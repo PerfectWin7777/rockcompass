@@ -5,5 +5,10 @@
   "panels": 8,
   "rise": 4,
   "panel_point_load": 12,
-  "show": {"node_numbers": true, "member_labels": true, "dimensions": true}
+  "show": {
+    "node_numbers": true,
+    "member_labels": true,
+    "dimensions": true,
+    "reactions": "unknown"
+  }
 }

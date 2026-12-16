@@ -62,7 +62,8 @@ the drawing.
 | `profiles` | `true` | section names on the drawing |
 | `node_numbers` | `false` | joint numbers 1, 2, ... |
 | `member_labels` | `false` | member marks b1, b2, ... |
-| `loads` | `true` | joint loads and support reactions, with their values |
+| `loads` | `true` | joint loads, with their values |
+| `reactions` | `values` | support reactions: `values` (the solution), `unknown` (arrows named $V_A$, $H_A$, $V_B$, to be computed) or `none` |
 | `forces` | `false` | member forces written along the members, + tension, - compression |
 
 ## Numbering
@@ -116,8 +117,10 @@ with the lengths and masses; its internal forces are not computed.
 ## Rules
 
 - Never write a force, a reaction or a mass by hand: quote the facts.
-- For a statement, show the loads, `node_numbers` and `member_labels`, and
-  keep `forces` off; draw the solution with `"forces": true`.
+- For a statement, show the loads, `node_numbers` and `member_labels`, set
+  `"reactions": "unknown"` and keep `forces` off; draw the solution with
+  `"forces": true` and the reactions' values. For the frame alone, set
+  `"loads": false` and `"reactions": "none"`.
 - These drawings check equilibrium, not resistance: the design checks
   (buckling, connections, Eurocode 3) stay in your text.
 

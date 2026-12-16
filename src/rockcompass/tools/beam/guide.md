@@ -56,6 +56,7 @@ statement and its solution say the same thing.
 
 ## Typical figures
 
+- **The beam alone** (supports and loads, no answer): `"show": {"shear": "none", "moment": "none"}`.
 - **A statement**: `"show": {"reactions": "unknown", "shear": "none", "moment": "none"}`.
 - **Its solution**: the same beam with `"show": {"reactions": "values"}`.
 - **Diagrams for the student to draw**: `"show": {"shear": "blank", "moment": "blank"}`.

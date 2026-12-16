@@ -147,7 +147,7 @@ def test_drawing_contents_and_options():
     t = rc.draw("steel_frame", {**ROOF, "show": {"node_numbers": True, "forces": True}}).tikz
     assert "Roof truss" in t and "Scale 1/100" in t and "slope 30" in t and "$-$50" in t
     assert "Member forces in kN" in t and r"30\,kN" in t
-    plain = rc.draw("steel_frame", {**ROOF, "show": {"dimensions": False, "loads": False}}).tikz
+    plain = rc.draw("steel_frame", {**ROOF, "show": {"dimensions": False, "loads": False, "reactions": "none"}}).tikz
     assert "12.00" not in plain and r"\,kN" not in plain
     comma = rc.draw("steel_frame", {**ROOF, "decimal_sign": ",", "show": {"forces": True}}).tikz
     assert "12,00" in comma and "43,3" in comma
@@ -164,3 +164,14 @@ def test_aliases():
     assert f["structure"] == "truss"
     g = rc.draw("portal_frame", {"structure": "portal", "span": 9, "truss": "solid web"}).facts
     assert g["structure"] == "portal_frame" and "rafters" in g["members"]
+
+
+def test_reactions_values_unknown_or_hidden():
+    solved = rc.draw("steel_frame", ROOF).tikz
+    assert r"\,kN" in solved and "$V_A$" not in solved
+    statement = rc.draw("steel_frame", {**ROOF, "show": {"reactions": "unknown"}}).tikz
+    assert "$V_A$" in statement and "$H_A$" in statement and "$V_B$" in statement and "$H_B$" not in statement
+    hidden = rc.draw("steel_frame", {**ROOF, "show": {"reactions": "none"}})
+    assert "$V_A$" not in hidden.tikz and hidden.facts["reactions_kN"]
+    only_frame = rc.draw("steel_frame", {**ROOF, "show": {"loads": False, "reactions": "none"}}).tikz
+    assert r"\,kN" not in only_frame

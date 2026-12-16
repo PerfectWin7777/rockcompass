@@ -142,21 +142,28 @@ class _Figure:
             side = "south" if uy < -0.5 else ("north" if uy > 0.5 else ("east" if ux > 0 else "west"))
             d.place_text([(tail, side), ((tail[0] + 0.1, tail[1]), "south west"), ((tail[0] - 0.1, tail[1]), "south east")],
                          self.kn(mag), r"\scriptsize")
+
+    def reactions(self, ground_y: float) -> None:
+        d, unknown = self.d, self.spec.show.reactions == "unknown"
+        pin = self.f.supports[0]
         for j, (rx, ry) in self.st.reactions.items():
+            letter = "A" if j == pin else "B"
+            if unknown:
+                ry, rx = 1.0, (1.0 if j == pin else 0.0)
             x, _ = self.P(j)
             top = ground_y - 0.08
             if abs(ry) > 1e-9:
                 a, b = (x, top - LOAD_ARROW), (x, top)
                 d.arrow(a if ry > 0 else b, b if ry > 0 else a, "line width=0.6pt")
                 d.place_text([((x + 0.08, top - LOAD_ARROW / 2), "west"), ((x - 0.08, top - LOAD_ARROW / 2), "east")],
-                             self.kn(ry), r"\scriptsize")
+                             f"$V_{letter}$" if unknown else self.kn(ry), r"\scriptsize")
             if abs(rx) > 1e-9:
                 y = self.P(j)[1] - 0.2
                 start = x - 0.55 - LOAD_ARROW if rx > 0 else x - 0.55
                 end = x - 0.55 if rx > 0 else x - 0.55 - LOAD_ARROW
                 d.arrow((start, y), (end, y), "line width=0.6pt")
                 d.place_text([((min(start, end), y), "east"), (((start + end) / 2, y + 0.06), "south")],
-                             self.kn(rx), r"\scriptsize")
+                             f"$H_{letter}$" if unknown else self.kn(rx), r"\scriptsize")
 
     def chord_names(self) -> None:
         spec, d, f = self.spec, self.d, self.f
@@ -232,6 +239,9 @@ class _Figure:
         low = self.columns() if self.portal else self.truss_supports()
         if self.st and spec.show.loads:
             self.loads(low)
+        if self.st and spec.show.reactions != "none":
+            self.reactions(low)
+        if self.st and (spec.show.loads or spec.show.reactions != "none"):
             low -= LOAD_ARROW + 0.2
         if spec.show.node_numbers:
             self.node_numbers()

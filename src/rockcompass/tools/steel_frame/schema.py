@@ -62,7 +62,10 @@ class FrameShow(Spec):
     profiles: bool = Field(True, description="Section names written on the drawing.")
     node_numbers: bool = Field(False, description="Joint numbers 1, 2, ... (method of joints).")
     member_labels: bool = Field(False, description="Member marks b1, b2, ...")
-    loads: bool = Field(True, description="Joint loads and support reactions, with their values.")
+    loads: bool = Field(True, description="Joint loads with their values.")
+    reactions: Literal["values", "unknown", "none"] = Field(
+        "values", description="Support reactions of a loaded truss: with their values (the solution), named "
+        "V_A, H_A, V_B without a value (to be computed, for a statement), or not drawn.")
     forces: bool = Field(False, description="Member forces written along the members (+ tension, - compression).")
 
 
