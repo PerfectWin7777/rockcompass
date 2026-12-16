@@ -1,0 +1,22 @@
+{
+  "map": "africa",
+  "title": "Locate these countries",
+  "statement": true,
+  "highlight": [
+    "Cameroon"
+  ],
+  "markers": [
+    "Nigeria",
+    "Chad",
+    "Egypt",
+    "Algeria",
+    "Democratic Republic of the Congo",
+    "Kenya",
+    "South Africa",
+    "Madagascar",
+    "Senegal",
+    "Ethiopia",
+    "Gabon",
+    "Rwanda"
+  ]
+}

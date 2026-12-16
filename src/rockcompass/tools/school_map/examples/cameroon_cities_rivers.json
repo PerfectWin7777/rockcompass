@@ -1,0 +1,7 @@
+{
+  "map": "cameroon",
+  "title": "Main cities and rivers of Cameroon",
+  "style": "blank",
+  "cities": ["Yaoundé", "Douala", "Garoua", "Maroua", "Bamenda", "Bafoussam", "Ngaoundéré", "Bertoua", "Ebolowa", "Buea", "Kribi"],
+  "show": {"borders": false, "rivers": true, "lakes": true, "graticule": true}
+}

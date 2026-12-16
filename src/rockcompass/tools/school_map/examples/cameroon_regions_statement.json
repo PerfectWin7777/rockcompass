@@ -1,0 +1,8 @@
+{
+  "map": "cameroon",
+  "title": "Name the ten regions of Cameroon",
+  "statement": true,
+  "markers": ["Far North", "North", "Adamawa", "Northwest", "Southwest", "West", "Littoral", "Centre", "East", "South"],
+  "cities": ["Yaoundé"],
+  "show": {"lakes": true}
+}

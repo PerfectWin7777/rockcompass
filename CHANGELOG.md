@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Twenty-three tools, each with a guide and runnable JSON examples:
+- Twenty-four tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -64,6 +64,10 @@ in English.
   - `timeline`: history timelines with periods as bands and events placed to scale by year
     or exact date, labels kept apart, years before the common era, durations without a
     year 0, and numbered statements.
+  - `school_map`: vector outline maps of the world, Africa and the regions of Cameroon
+    from Natural Earth (public domain), with numbered places to locate (countries,
+    regions, rivers, lakes, cities, points), highlights, graticule, north arrow and a
+    computed scale bar; statement or solution.
 - `steel_frame`: `show.reactions` draws the support reactions with their values, as named
   arrows to be computed, or not at all, so a truss can be drawn as a statement.
 - A drafting kernel for the engineering tools (`rockcompass.drafting`): ISO 128 lines,

@@ -26,6 +26,7 @@ BUILTIN_TOOLS = (
     "plot",
     "project_schedule",
     "reinforced_concrete",
+    "school_map",
     "sheet_metal",
     "sign",
     "table",

@@ -1,0 +1,7 @@
+{
+  "map": "world",
+  "title": "Some capitals of the world",
+  "highlight": [{"place": "Cameroon", "color": "green"}],
+  "cities": ["Yaoundé", "Paris", "Washington, D.C.", "Brasília", "Beijing", "Moscow", "Canberra", "New Delhi", "Cairo", "Tokyo"],
+  "show": {"graticule": true}
+}

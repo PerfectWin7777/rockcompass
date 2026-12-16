@@ -12,6 +12,9 @@ from .engine import BAND_GAP, BAND_H, BAND_Y0, CHAR, event_date_text, facts, lay
 from .schema import COLORS, PALETTE, TimelineSpec
 
 
+QUAD = r" \quad "
+
+
 def _tex(text: str, n: int = 60) -> str:
     return safe_text(text, max_length=n)
 
@@ -105,8 +108,9 @@ class _Timeline:
                 lines.append(r"\rule{2.2cm}{0.4pt}")
             cx = min(max(b.x, b.width / 2 - 0.6), W + 0.6 - b.width / 2)
             anchor = "north" if b.side == "below" else "south"
+            body = "\\\\".join(lines)
             out.append(rf"\node[rc label, fill=white, anchor={anchor}, text width={b.width:.2f}cm] at ({cx:.3f},{b.y:.3f}) "
-                       rf"{{{r'\\'.join(lines)}}};")
+                       rf"{{{body}}};")
 
         # Title and legend of the narrow periods
         top = max([lay.band_top] + [b.y + b.height for b in lay.events if b.side == "above"])
@@ -116,7 +120,7 @@ class _Timeline:
         if legend:
             bottom = min([-0.3] + [b.y - b.height for b in lay.events if b.side == "below"]) - 0.45
             out.append(rf"\node[anchor=north west, font=\scriptsize\sffamily, text width={W:.1f}cm] "
-                       rf"at (-0.6,{bottom:.2f}) {{{r' \quad '.join(legend)}}};")
+                       rf"at (-0.6,{bottom:.2f}) {{{QUAD.join(legend)}}};")
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
 

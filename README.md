@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 158 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 165 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -96,6 +96,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-support-with-boss"><img src="docs/gallery/mechanical_drawing/support_with_boss.png" alt="mechanical_drawing: support_with_boss" height="160"></a><br><sub><code>mechanical_drawing</code> · three views with hidden edges</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-shaft-with-keyway"><img src="docs/gallery/mechanical_drawing/shaft_with_keyway.png" alt="mechanical_drawing: shaft_with_keyway" height="160"></a><br><sub><code>mechanical_drawing</code> · stepped shaft and keyway</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-guide-plate-iso-comma"><img src="docs/gallery/mechanical_drawing/guide_plate_iso_comma.png" alt="mechanical_drawing: guide_plate_iso_comma" height="160"></a><br><sub><code>mechanical_drawing</code> · section A-A and isometric view</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-pert-solution"><img src="docs/gallery/project_schedule/site_pert_solution.png" alt="project_schedule: site_pert_solution" height="160"></a><br><sub><code>project_schedule</code> · PERT network with dates and dummies</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-gantt-solution"><img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="project_schedule: site_gantt_solution" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-house-mpm-weeks-comma"><img src="docs/gallery/project_schedule/house_mpm_weeks_comma.png" alt="project_schedule: house_mpm_weeks_comma" height="160"></a><br><sub><code>project_schedule</code> · MPM network and critical path</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-cold-war-dates"><img src="docs/gallery/timeline/cold_war_dates.png" alt="timeline: cold_war_dates" height="160"></a><br><sub><code>timeline</code> · periods and exact dates</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-ancient-rome-bc"><img src="docs/gallery/timeline/ancient_rome_bc.png" alt="timeline: ancient_rome_bc" height="160"></a><br><sub><code>timeline</code> · years before the common era</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-ancient-rome-statement"><img src="docs/gallery/timeline/ancient_rome_statement.png" alt="timeline: ancient_rome_statement" height="160"></a><br><sub><code>timeline</code> · numbered statement</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-cameroon-regions-statement"><img src="docs/gallery/school_map/cameroon_regions_statement.png" alt="school_map: cameroon_regions_statement" height="160"></a><br><sub><code>school_map</code> · regions of Cameroon to name</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-africa-rivers-lakes"><img src="docs/gallery/school_map/africa_rivers_lakes.png" alt="school_map: africa_rivers_lakes" height="160"></a><br><sub><code>school_map</code> · rivers and lakes of Africa</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-world-capitals"><img src="docs/gallery/school_map/world_capitals.png" alt="school_map: world_capitals" height="160"></a><br><sub><code>school_map</code> · capitals of the world</sub></td></tr>
 </table>
 
 ## Quick start
@@ -373,6 +374,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `building_section` | `construction_section`, `floor_section`, `roof_section`, `construction_detail` | engineering | Schematic sections of floors, flat roofs and timber trusses, with numbered parts to name | [guide](src/rockcompass/tools/building_section/guide.md) |
 | `foundation_section` | `wall_foundation`, `strip_footing`, `footing_section`, `quantity_surveying` | engineering | Wall foundation sections (blinding, footing, wall, ring beam, trench, backfill, slab) with their bill of quantities | [guide](src/rockcompass/tools/foundation_section/guide.md) |
 | `reinforced_concrete` | `concrete`, `rc_detailing`, `rebar`, `reinforcement` | engineering | Reinforcement drawings of beams, columns and footings: sections, elevations, footing plans, with steel areas | [guide](src/rockcompass/tools/reinforced_concrete/guide.md) |
+| `school_map` | `map`, `outline_map`, `blank_map`, `geography_map`, `carte`, `carte_scolaire`, `carte_muette` | humanities | Outline maps of the world, Africa and the regions of Cameroon: places to locate, highlights, rivers, lakes, cities, scale bar | [guide](src/rockcompass/tools/school_map/guide.md) |
 | `timeline` | `historical_timeline`, `chronology`, `time_line`, `frise`, `frise_chronologique` | humanities | History timelines: periods as bands, dated events to scale, labels kept apart, numbered statements | [guide](src/rockcompass/tools/timeline/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
@@ -656,6 +658,32 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 - **Checked:** vertex ids are unique and every edge joins two existing vertices.
 - **Facts:** `vertices`, `edges`, `directed`, `degree` (or `out_degree` and `in_degree`),
   `total_weight`.
+
+### `school_map`: outline maps for geography
+
+<p align="center">
+  <img src="docs/gallery/school_map/cameroon_regions_solution.png" alt="Map of Cameroon with its ten regions numbered and named in a legend, Yaounde marked, a north arrow and a scale bar" height="300">
+  <img src="docs/gallery/school_map/africa_countries_statement.png" alt="Map of Africa with twelve numbered countries to name and Cameroon filled" height="300">
+</p>
+
+```json
+{"map": "africa", "statement": true, "highlight": ["Cameroon"],
+ "markers": ["Nigeria", "Chad", "Egypt", "Rwanda", "Lake Victoria", "Niger River"],
+ "cities": ["Yaound\u00e9"], "show": {"rivers": true}}
+```
+
+- Three base maps: the world (Equal Earth projection), Africa and the ten regions of
+  Cameroon (Lambert azimuthal equal-area), as vector outlines from
+  [Natural Earth](https://www.naturalearthdata.com), which is in the public domain.
+- Places by English or French name or ISO code: countries, Cameroon regions, rivers,
+  lakes, capitals and cities, or any point by longitude and latitude.
+- Numbered or lettered places to locate: inside the place, or outside with a leader line
+  when it is small; `"statement": true` leaves blank lines in the legend, the solution
+  names them.
+- Highlighted countries in colour, place names, rivers and lakes, graticule with degrees,
+  north arrow and a scale bar computed in km; a `blank` style for printing.
+- **Facts:** the scale (`km_per_cm`, `1:...`), the numbered places with their names, the
+  cities with their coordinates and the great-circle distances between them.
 
 ### `timeline`: history timelines
 
@@ -1198,3 +1226,7 @@ PNG copies for places that do not show SVG.
 ## License
 
 [MIT](LICENSE) © 2026 Tony Winter (PerfectWin)
+
+The outlines, rivers, lakes and cities of `school_map` come from
+[Natural Earth](https://www.naturalearthdata.com), which is in the public domain; they
+are simplified by [`scripts/build_map_data.py`](scripts/build_map_data.py).

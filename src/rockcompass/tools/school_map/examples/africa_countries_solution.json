@@ -1,0 +1,7 @@
+{
+  "map": "africa",
+  "title": "Twelve countries of Africa",
+  "statement": false,
+  "highlight": ["Cameroon"],
+  "markers": ["Nigeria", "Chad", "Egypt", "Algeria", "Democratic Republic of the Congo", "Kenya", "South Africa", "Madagascar", "Senegal", "Ethiopia", "Gabon", "Rwanda"]
+}

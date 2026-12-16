@@ -1,0 +1,22 @@
+{
+  "map": "africa",
+  "title": "Great rivers and lakes of Africa",
+  "markers": [
+    "Nile River",
+    "Congo River",
+    "Niger River",
+    "Zambezi River",
+    "Orange River",
+    "Senegal River",
+    "Lake Victoria",
+    "Lake Tanganyika",
+    "Lake Chad"
+  ],
+  "marker_style": "letters",
+  "show": {
+    "rivers": true,
+    "lakes": true,
+    "borders": false,
+    "graticule": true
+  }
+}

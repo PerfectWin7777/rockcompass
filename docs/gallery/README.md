@@ -24,6 +24,7 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`plot`](#plot) | [Area between curves](#plot-area-between-curves), [Exponential logarithm](#plot-exponential-logarithm), [Polynomial study](#plot-polynomial-study), [Rational asymptotes](#plot-rational-asymptotes), [Tangent and area](#plot-tangent-and-area), [Trigonometric](#plot-trigonometric) |
 | [`project_schedule`](#project_schedule) | [House mpm weeks comma](#project_schedule-house-mpm-weeks-comma), [Site gantt blank calendar](#project_schedule-site-gantt-blank-calendar), [Site gantt solution](#project_schedule-site-gantt-solution), [Site pert solution](#project_schedule-site-pert-solution), [Site pert statement](#project_schedule-site-pert-statement), [Site precedence table](#project_schedule-site-precedence-table), [Site ranks solution](#project_schedule-site-ranks-solution), [Site workload latest](#project_schedule-site-workload-latest) |
 | [`reinforced_concrete`](#reinforced_concrete) | [Beam section elevation](#reinforced_concrete-beam-section-elevation), [Beam two layers ha](#reinforced_concrete-beam-two-layers-ha), [Circular column](#reinforced_concrete-circular-column), [Column eight bars uk](#reinforced_concrete-column-eight-bars-uk), [Column section elevation](#reinforced_concrete-column-section-elevation), [Footing plan statement](#reinforced_concrete-footing-plan-statement), [Footing section plan](#reinforced_concrete-footing-section-plan) |
+| [`school_map`](#school_map) | [Africa countries solution](#school_map-africa-countries-solution), [Africa countries statement](#school_map-africa-countries-statement), [Africa rivers lakes](#school_map-africa-rivers-lakes), [Cameroon cities rivers](#school_map-cameroon-cities-rivers), [Cameroon regions solution](#school_map-cameroon-regions-solution), [Cameroon regions statement](#school_map-cameroon-regions-statement), [World capitals](#school_map-world-capitals) |
 | [`sheet_metal`](#sheet_metal) | [Bent part comma](#sheet_metal-bent-part-comma), [Branch pipe](#sheet_metal-branch-pipe), [Cylinder inside diameter](#sheet_metal-cylinder-inside-diameter), [Elbow three elements](#sheet_metal-elbow-three-elements), [Frustum outside diameters](#sheet_metal-frustum-outside-diameters), [Frustum statement](#sheet_metal-frustum-statement), [Oblique cylinder table](#sheet_metal-oblique-cylinder-table) |
 | [`sign`](#sign) | [Hatched domain](#sign-hatched-domain), [Quadratic product](#sign-quadratic-product), [Rational function](#sign-rational-function) |
 | [`steel_frame`](#steel_frame) | [Howe statement](#steel_frame-howe-statement), [Portal frame rafters](#steel_frame-portal-frame-rafters), [Portal frame truss](#steel_frame-portal-frame-truss), [Pratt girder comma](#steel_frame-pratt-girder-comma), [Roof truss forces](#steel_frame-roof-truss-forces), [Warren method of joints](#steel_frame-warren-method-of-joints) |
@@ -15197,6 +15198,758 @@ Reinforcement drawings of beams, columns and pad footings, with bars placed and 
     ]
   },
   "starter_bars": "4 Ø12"
+}
+```
+
+</details>
+
+## school_map
+
+Outline maps of the world, Africa and Cameroon (regions) from Natural Earth: places to locate, highlighted countries, rivers, lakes, cities, graticule, north arrow and scale bar.
+
+<a id="school_map-africa-countries-solution"></a>
+### Africa countries solution
+
+![school_map / africa_countries_solution](school_map/africa_countries_solution.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "map": "africa",
+  "title": "Twelve countries of Africa",
+  "statement": false,
+  "highlight": [
+    "Cameroon"
+  ],
+  "markers": [
+    "Nigeria",
+    "Chad",
+    "Egypt",
+    "Algeria",
+    "Democratic Republic of the Congo",
+    "Kenya",
+    "South Africa",
+    "Madagascar",
+    "Senegal",
+    "Ethiopia",
+    "Gabon",
+    "Rwanda"
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "map": "africa",
+  "projection": "Lambert azimuthal equal-area",
+  "source": "Natural Earth (public domain)",
+  "km_per_cm": 601.8,
+  "scale": "1:60,000,000",
+  "highlighted": [
+    "Cameroon"
+  ],
+  "markers": [
+    {
+      "label": "1",
+      "name": "Nigeria",
+      "kind": "country"
+    },
+    {
+      "label": "2",
+      "name": "Chad",
+      "kind": "country"
+    },
+    {
+      "label": "3",
+      "name": "Egypt",
+      "kind": "country"
+    },
+    {
+      "label": "4",
+      "name": "Algeria",
+      "kind": "country"
+    },
+    {
+      "label": "5",
+      "name": "Democratic Republic of the Congo",
+      "kind": "country"
+    },
+    {
+      "label": "6",
+      "name": "Kenya",
+      "kind": "country"
+    },
+    {
+      "label": "7",
+      "name": "South Africa",
+      "kind": "country"
+    },
+    {
+      "label": "8",
+      "name": "Madagascar",
+      "kind": "country"
+    },
+    {
+      "label": "9",
+      "name": "Senegal",
+      "kind": "country"
+    },
+    {
+      "label": "10",
+      "name": "Ethiopia",
+      "kind": "country"
+    },
+    {
+      "label": "11",
+      "name": "Gabon",
+      "kind": "country"
+    },
+    {
+      "label": "12",
+      "name": "Rwanda",
+      "kind": "country"
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="school_map-africa-countries-statement"></a>
+### Africa countries statement
+
+![school_map / africa_countries_statement](school_map/africa_countries_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "map": "africa",
+  "title": "Locate these countries",
+  "statement": true,
+  "highlight": [
+    "Cameroon"
+  ],
+  "markers": [
+    "Nigeria",
+    "Chad",
+    "Egypt",
+    "Algeria",
+    "Democratic Republic of the Congo",
+    "Kenya",
+    "South Africa",
+    "Madagascar",
+    "Senegal",
+    "Ethiopia",
+    "Gabon",
+    "Rwanda"
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "map": "africa",
+  "projection": "Lambert azimuthal equal-area",
+  "source": "Natural Earth (public domain)",
+  "km_per_cm": 601.8,
+  "scale": "1:60,000,000",
+  "highlighted": [
+    "Cameroon"
+  ],
+  "markers": [
+    {
+      "label": "1",
+      "name": "Nigeria",
+      "kind": "country"
+    },
+    {
+      "label": "2",
+      "name": "Chad",
+      "kind": "country"
+    },
+    {
+      "label": "3",
+      "name": "Egypt",
+      "kind": "country"
+    },
+    {
+      "label": "4",
+      "name": "Algeria",
+      "kind": "country"
+    },
+    {
+      "label": "5",
+      "name": "Democratic Republic of the Congo",
+      "kind": "country"
+    },
+    {
+      "label": "6",
+      "name": "Kenya",
+      "kind": "country"
+    },
+    {
+      "label": "7",
+      "name": "South Africa",
+      "kind": "country"
+    },
+    {
+      "label": "8",
+      "name": "Madagascar",
+      "kind": "country"
+    },
+    {
+      "label": "9",
+      "name": "Senegal",
+      "kind": "country"
+    },
+    {
+      "label": "10",
+      "name": "Ethiopia",
+      "kind": "country"
+    },
+    {
+      "label": "11",
+      "name": "Gabon",
+      "kind": "country"
+    },
+    {
+      "label": "12",
+      "name": "Rwanda",
+      "kind": "country"
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="school_map-africa-rivers-lakes"></a>
+### Africa rivers lakes
+
+![school_map / africa_rivers_lakes](school_map/africa_rivers_lakes.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "map": "africa",
+  "title": "Great rivers and lakes of Africa",
+  "markers": [
+    "Nile River",
+    "Congo River",
+    "Niger River",
+    "Zambezi River",
+    "Orange River",
+    "Senegal River",
+    "Lake Victoria",
+    "Lake Tanganyika",
+    "Lake Chad"
+  ],
+  "marker_style": "letters",
+  "show": {
+    "rivers": true,
+    "lakes": true,
+    "borders": false,
+    "graticule": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "map": "africa",
+  "projection": "Lambert azimuthal equal-area",
+  "source": "Natural Earth (public domain)",
+  "km_per_cm": 601.8,
+  "scale": "1:60,000,000",
+  "markers": [
+    {
+      "label": "A",
+      "name": "Nile",
+      "kind": "river"
+    },
+    {
+      "label": "B",
+      "name": "Congo River",
+      "kind": "river"
+    },
+    {
+      "label": "C",
+      "name": "Niger River",
+      "kind": "river"
+    },
+    {
+      "label": "D",
+      "name": "Zambezi River",
+      "kind": "river"
+    },
+    {
+      "label": "E",
+      "name": "Orange River",
+      "kind": "river"
+    },
+    {
+      "label": "F",
+      "name": "Senegal River",
+      "kind": "river"
+    },
+    {
+      "label": "G",
+      "name": "Lake Victoria",
+      "kind": "lake"
+    },
+    {
+      "label": "H",
+      "name": "Lake Tanganyika",
+      "kind": "lake"
+    },
+    {
+      "label": "I",
+      "name": "Lake Chad",
+      "kind": "lake"
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="school_map-cameroon-cities-rivers"></a>
+### Cameroon cities rivers
+
+![school_map / cameroon_cities_rivers](school_map/cameroon_cities_rivers.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "map": "cameroon",
+  "title": "Main cities and rivers of Cameroon",
+  "style": "blank",
+  "cities": [
+    "Yaoundé",
+    "Douala",
+    "Garoua",
+    "Maroua",
+    "Bamenda",
+    "Bafoussam",
+    "Ngaoundéré",
+    "Bertoua",
+    "Ebolowa",
+    "Buea",
+    "Kribi"
+  ],
+  "show": {
+    "borders": false,
+    "rivers": true,
+    "lakes": true,
+    "graticule": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "map": "cameroon",
+  "projection": "Lambert azimuthal equal-area",
+  "source": "Natural Earth (public domain)",
+  "km_per_cm": 100.2,
+  "scale": "1:10,000,000",
+  "cities": [
+    {
+      "name": "Yaoundé",
+      "lon": 11.515,
+      "lat": 3.869
+    },
+    {
+      "name": "Douala",
+      "lon": 9.708,
+      "lat": 4.062
+    },
+    {
+      "name": "Garoua",
+      "lon": 13.39,
+      "lat": 9.3
+    },
+    {
+      "name": "Maroua",
+      "lon": 14.325,
+      "lat": 10.596
+    },
+    {
+      "name": "Bamenda",
+      "lon": 10.15,
+      "lat": 5.96
+    },
+    {
+      "name": "Bafoussam",
+      "lon": 10.41,
+      "lat": 5.49
+    },
+    {
+      "name": "Ngaoundéré",
+      "lon": 13.58,
+      "lat": 7.32
+    },
+    {
+      "name": "Bertoua",
+      "lon": 13.68,
+      "lat": 4.58
+    },
+    {
+      "name": "Ebolowa",
+      "lon": 11.15,
+      "lat": 2.9
+    },
+    {
+      "name": "Buea",
+      "lon": 9.231,
+      "lat": 4.155
+    },
+    {
+      "name": "Kribi",
+      "lon": 9.91,
+      "lat": 2.94
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="school_map-cameroon-regions-solution"></a>
+### Cameroon regions solution
+
+![school_map / cameroon_regions_solution](school_map/cameroon_regions_solution.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "map": "cameroon",
+  "title": "The ten regions of Cameroon",
+  "statement": false,
+  "markers": [
+    "Far North",
+    "North",
+    "Adamawa",
+    "Northwest",
+    "Southwest",
+    "West",
+    "Littoral",
+    "Centre",
+    "East",
+    "South"
+  ],
+  "cities": [
+    "Yaoundé"
+  ],
+  "show": {
+    "lakes": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "map": "cameroon",
+  "projection": "Lambert azimuthal equal-area",
+  "source": "Natural Earth (public domain)",
+  "km_per_cm": 100.2,
+  "scale": "1:10,000,000",
+  "markers": [
+    {
+      "label": "1",
+      "name": "Far North",
+      "kind": "region"
+    },
+    {
+      "label": "2",
+      "name": "North",
+      "kind": "region"
+    },
+    {
+      "label": "3",
+      "name": "Adamawa",
+      "kind": "region"
+    },
+    {
+      "label": "4",
+      "name": "Northwest",
+      "kind": "region"
+    },
+    {
+      "label": "5",
+      "name": "Southwest",
+      "kind": "region"
+    },
+    {
+      "label": "6",
+      "name": "West",
+      "kind": "region"
+    },
+    {
+      "label": "7",
+      "name": "Littoral",
+      "kind": "region"
+    },
+    {
+      "label": "8",
+      "name": "Centre",
+      "kind": "region"
+    },
+    {
+      "label": "9",
+      "name": "East",
+      "kind": "region"
+    },
+    {
+      "label": "10",
+      "name": "South",
+      "kind": "region"
+    }
+  ],
+  "cities": [
+    {
+      "name": "Yaoundé",
+      "lon": 11.515,
+      "lat": 3.869
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="school_map-cameroon-regions-statement"></a>
+### Cameroon regions statement
+
+![school_map / cameroon_regions_statement](school_map/cameroon_regions_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "map": "cameroon",
+  "title": "Name the ten regions of Cameroon",
+  "statement": true,
+  "markers": [
+    "Far North",
+    "North",
+    "Adamawa",
+    "Northwest",
+    "Southwest",
+    "West",
+    "Littoral",
+    "Centre",
+    "East",
+    "South"
+  ],
+  "cities": [
+    "Yaoundé"
+  ],
+  "show": {
+    "lakes": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "map": "cameroon",
+  "projection": "Lambert azimuthal equal-area",
+  "source": "Natural Earth (public domain)",
+  "km_per_cm": 100.2,
+  "scale": "1:10,000,000",
+  "markers": [
+    {
+      "label": "1",
+      "name": "Far North",
+      "kind": "region"
+    },
+    {
+      "label": "2",
+      "name": "North",
+      "kind": "region"
+    },
+    {
+      "label": "3",
+      "name": "Adamawa",
+      "kind": "region"
+    },
+    {
+      "label": "4",
+      "name": "Northwest",
+      "kind": "region"
+    },
+    {
+      "label": "5",
+      "name": "Southwest",
+      "kind": "region"
+    },
+    {
+      "label": "6",
+      "name": "West",
+      "kind": "region"
+    },
+    {
+      "label": "7",
+      "name": "Littoral",
+      "kind": "region"
+    },
+    {
+      "label": "8",
+      "name": "Centre",
+      "kind": "region"
+    },
+    {
+      "label": "9",
+      "name": "East",
+      "kind": "region"
+    },
+    {
+      "label": "10",
+      "name": "South",
+      "kind": "region"
+    }
+  ],
+  "cities": [
+    {
+      "name": "Yaoundé",
+      "lon": 11.515,
+      "lat": 3.869
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="school_map-world-capitals"></a>
+### World capitals
+
+![school_map / world_capitals](school_map/world_capitals.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "map": "world",
+  "title": "Some capitals of the world",
+  "highlight": [
+    {
+      "place": "Cameroon",
+      "color": "green"
+    }
+  ],
+  "cities": [
+    "Yaoundé",
+    "Paris",
+    "Washington, D.C.",
+    "Brasília",
+    "Beijing",
+    "Moscow",
+    "Canberra",
+    "New Delhi",
+    "Cairo",
+    "Tokyo"
+  ],
+  "show": {
+    "graticule": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "map": "world",
+  "projection": "Equal Earth",
+  "source": "Natural Earth (public domain)",
+  "highlighted": [
+    "Cameroon"
+  ],
+  "cities": [
+    {
+      "name": "Yaoundé",
+      "lon": 11.515,
+      "lat": 3.869
+    },
+    {
+      "name": "Paris",
+      "lon": 2.331,
+      "lat": 48.869
+    },
+    {
+      "name": "Washington,  D.C.",
+      "lon": -77.011,
+      "lat": 38.901
+    },
+    {
+      "name": "Brasília",
+      "lon": -47.918,
+      "lat": -15.781
+    },
+    {
+      "name": "Beijing",
+      "lon": 116.386,
+      "lat": 39.931
+    },
+    {
+      "name": "Moscow",
+      "lon": 37.614,
+      "lat": 55.754
+    },
+    {
+      "name": "Canberra",
+      "lon": 149.129,
+      "lat": -35.283
+    },
+    {
+      "name": "New Delhi",
+      "lon": 77.2,
+      "lat": 28.6
+    },
+    {
+      "name": "Cairo",
+      "lon": 31.248,
+      "lat": 30.052
+    },
+    {
+      "name": "Tokyo",
+      "lon": 139.749,
+      "lat": 35.687
+    }
+  ]
 }
 ```
 
