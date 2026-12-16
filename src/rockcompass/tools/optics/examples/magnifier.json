@@ -1,0 +1,16 @@
+{
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L",
+        "kind": "converging",
+        "focal_length": 4
+      }
+    ],
+    "object": {
+      "at": -2.5,
+      "height": 1.2
+    }
+  }
+}

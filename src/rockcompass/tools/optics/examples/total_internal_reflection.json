@@ -1,0 +1,19 @@
+{
+  "scene": {
+    "type": "refraction",
+    "first": {
+      "index": 1.5,
+      "label": "glass",
+      "fill": "cyan!10"
+    },
+    "second": {
+      "index": 1.0,
+      "label": "air"
+    },
+    "incidence": 55,
+    "angle_labels": [
+      "i",
+      ""
+    ]
+  }
+}

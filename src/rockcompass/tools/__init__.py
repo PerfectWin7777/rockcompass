@@ -13,6 +13,7 @@ BUILTIN_TOOLS = (
     "geometry2d",
     "graph",
     "mechanics",
+    "optics",
     "plot",
     "sign",
     "table",

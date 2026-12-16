@@ -1,0 +1,36 @@
+{
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "obj",
+        "kind": "converging",
+        "focal_length": 8,
+        "label": "L_1",
+        "center_label": "O_1",
+        "focus_labels": [
+          "F_1",
+          "F_1'"
+        ]
+      },
+      {
+        "id": "ocu",
+        "kind": "converging",
+        "focal_length": 2,
+        "at": 10,
+        "label": "L_2",
+        "center_label": "O_2",
+        "focus_labels": [
+          "F_2",
+          "F_2'"
+        ]
+      }
+    ],
+    "source_at_infinity": {
+      "angle": 8
+    }
+  },
+  "config": {
+    "y_scale": 2.5
+  }
+}

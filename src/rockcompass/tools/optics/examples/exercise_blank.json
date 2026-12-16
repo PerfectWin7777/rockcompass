@@ -1,0 +1,20 @@
+{
+  "config": {
+    "grid": true
+  },
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L",
+        "kind": "converging",
+        "focal_length": 2
+      }
+    ],
+    "object": {
+      "at": -5,
+      "height": 1.5
+    },
+    "exercise_mode": true
+  }
+}
