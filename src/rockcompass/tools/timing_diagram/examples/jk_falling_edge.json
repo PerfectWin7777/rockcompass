@@ -1,0 +1,16 @@
+{
+  "title": "JK flip-flop on the falling edge",
+  "clock": "H",
+  "signals": {
+    "J": "1111000011111111",
+    "K": "0000111111110000"
+  },
+  "outputs": {
+    "Q": {
+      "type": "JK",
+      "j": "J",
+      "k": "K",
+      "edge": "falling"
+    }
+  }
+}

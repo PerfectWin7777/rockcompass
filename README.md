@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams and ternary diagrams (QAPF, Folk, Shepard, soil texture), Punnett squares and pedigrees for genetics, climate diagrams and age pyramids, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams and ternary diagrams (QAPF, Folk, Shepard, soil texture), Punnett squares and pedigrees for genetics, climate diagrams and age pyramids, truth tables, Karnaugh maps, logic gates and timing diagrams for digital electronics, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 209 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 233 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -102,6 +102,8 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-dihybrid-peas"><img src="docs/gallery/punnett_square/dihybrid_peas.png" alt="punnett_square: dihybrid_peas" height="160"></a><br><sub><code>punnett_square</code> · Dihybrid cross, 9:3:3:1</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-drosophila-eye-colour"><img src="docs/gallery/punnett_square/drosophila_eye_colour.png" alt="punnett_square: drosophila_eye_colour" height="160"></a><br><sub><code>punnett_square</code> · X-linked eye colour</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-abo-blood-groups"><img src="docs/gallery/punnett_square/abo_blood_groups.png" alt="punnett_square: abo_blood_groups" height="160"></a><br><sub><code>punnett_square</code> · ABO blood groups</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-haemophilia-x-linked"><img src="docs/gallery/pedigree/haemophilia_x_linked.png" alt="pedigree: haemophilia_x_linked" height="160"></a><br><sub><code>pedigree</code> · X-linked genotypes deduced</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-cousin-marriage"><img src="docs/gallery/pedigree/cousin_marriage.png" alt="pedigree: cousin_marriage" height="160"></a><br><sub><code>pedigree</code> · Marriage between cousins</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-douala-monsoon"><img src="docs/gallery/climate_chart/douala_monsoon.png" alt="climate_chart: douala_monsoon" height="160"></a><br><sub><code>climate_chart</code> · Douala, tropical monsoon</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-maroua-gaussen"><img src="docs/gallery/climate_chart/maroua_gaussen.png" alt="climate_chart: maroua_gaussen" height="160"></a><br><sub><code>climate_chart</code> · Gaussen dry season</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#age_pyramid-cameroon-expansive"><img src="docs/gallery/age_pyramid/cameroon_expansive.png" alt="age_pyramid: cameroon_expansive" height="160"></a><br><sub><code>age_pyramid</code> · Expansive pyramid</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#truth_table-full-adder"><img src="docs/gallery/truth_table/full_adder.png" alt="truth_table: full_adder" height="160"></a><br><sub><code>truth_table</code> · Full adder truth table</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#karnaugh_map-four-variable-wrap"><img src="docs/gallery/karnaugh_map/four_variable_wrap.png" alt="karnaugh_map: four_variable_wrap" height="160"></a><br><sub><code>karnaugh_map</code> · Groups across the corners</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#logic_diagram-nand-only"><img src="docs/gallery/logic_diagram/nand_only.png" alt="logic_diagram: nand_only" height="160"></a><br><sub><code>logic_diagram</code> · NAND gates only</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#logic_diagram-full-adder"><img src="docs/gallery/logic_diagram/full_adder.png" alt="logic_diagram: full_adder" height="160"></a><br><sub><code>logic_diagram</code> · Full adder, IEC symbols</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timing_diagram-counter-t-flip-flops"><img src="docs/gallery/timing_diagram/counter_t_flip_flops.png" alt="timing_diagram: counter_t_flip_flops" height="160"></a><br><sub><code>timing_diagram</code> · Counter with T flip-flops</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timing_diagram-jk-falling-edge"><img src="docs/gallery/timing_diagram/jk_falling_edge.png" alt="timing_diagram: jk_falling_edge" height="160"></a><br><sub><code>timing_diagram</code> · JK flip-flop chronogram</sub></td></tr>
 </table>
 
 ## Quick start
@@ -387,6 +389,10 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `pedigree` | `family_tree`, `pedigree_chart`, `pedigree_analysis`, `arbre_genealogique` | biology | Pedigrees: generations laid out and numbered, the modes of inheritance that can or cannot explain the tree, and the genotypes deduced for a chosen mode | [guide](src/rockcompass/tools/pedigree/guide.md) |
 | `climate_chart` | `climatogram`, `climate_diagram`, `ombrothermic_diagram`, `walter_lieth`, `climatogramme` | geography | Climate diagrams on axes scaled P = 2T: precipitation and temperature by month, dry months, annual totals and the Koppen-Geiger type | [guide](src/rockcompass/tools/climate_chart/guide.md) |
 | `age_pyramid` | `population_pyramid`, `age_sex_pyramid`, `pyramide_des_ages` | geography | Population pyramids by age and sex with the shares under 15 and over 65, dependency ratios, median age, sex ratio and a comparison outline | [guide](src/rockcompass/tools/age_pyramid/guide.md) |
+| `truth_table` | `boolean_table`, `logic_table`, `table_de_verite`, `truthtable` | computing | Truth tables of Boolean expressions or minterms, with intermediate columns, don't-cares, the canonical forms and the simplified sum of products and product of sums | [guide](src/rockcompass/tools/truth_table/guide.md) |
+| `karnaugh_map` | `karnaugh`, `kmap`, `k_map`, `veitch_diagram`, `tableau_de_karnaugh` | computing | Karnaugh maps of 2 to 4 variables in Gray code, the groups of a minimal sum of products or product of sums circled in colour, wrapping round the edges | [guide](src/rockcompass/tools/karnaugh_map/guide.md) |
+| `logic_diagram` | `logic_gates`, `logic_circuit`, `gate_diagram`, `logigramme` | computing | Logic gate diagrams with input rails and their complements, in ANSI, IEC or IEEE symbols, as written, simplified, or with NAND or NOR gates only | [guide](src/rockcompass/tools/logic_diagram/guide.md) |
+| `timing_diagram` | `chronogram`, `chronogramme`, `timing_chart`, `waveform` | computing | Timing diagrams: waves and clocks, outputs from gates or D, T, JK and SR flip-flops on rising or falling edges, counters, blank outputs for exercises | [guide](src/rockcompass/tools/timing_diagram/guide.md) |
 | `timeline` | `historical_timeline`, `chronology`, `time_line`, `frise`, `frise_chronologique` | humanities | History timelines: periods as bands, dated events to scale, labels kept apart, numbered statements | [guide](src/rockcompass/tools/timeline/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
@@ -874,6 +880,84 @@ place can be drawn over the bars.
 ```json
 {"title": "A village", "groups": ["0-14", "15-29", "30-44", "45-59", "60-74", "75+"],
  "male": [410, 330, 240, 170, 90, 30], "female": [400, 340, 250, 180, 110, 50]}
+```
+
+### `truth_table`: truth tables
+
+<p align="center">
+  <img src="docs/gallery/truth_table/full_adder.png" alt="Truth table of a full adder with the sum and carry columns and their simplified expressions" height="300">
+  <img src="docs/gallery/truth_table/majority_vote.png" alt="Truth table of the majority of three voters with a column for each product" height="300">
+</p>
+
+Outputs are given as expressions (`A'B + AC`, `A xor B`, `not (A and B)`) or
+as minterms with don't-cares. Rows follow the binary order, so row `i` is
+minterm `i`. Intermediate columns help follow an expression step by step,
+and under the table come the canonical forms and the simplified sum of
+products and product of sums. The same expression syntax serves the other
+three logic tools.
+
+```json
+{"variables": ["A", "B", "Cin"], "outputs": {"S": "A xor B xor Cin", "Cout": "A.B + Cin.(A xor B)"}}
+```
+
+### `karnaugh_map`: Karnaugh maps
+
+<p align="center">
+  <img src="docs/gallery/karnaugh_map/four_variable_wrap.png" alt="Karnaugh map of four variables with one group in the four corners and one in the centre" height="280">
+  <img src="docs/gallery/karnaugh_map/with_dont_cares.png" alt="Karnaugh map with don't-care cells and the minterm numbers in the corners" height="280">
+  <img src="docs/gallery/karnaugh_map/product_of_sums.png" alt="Karnaugh map grouping the zeros for a product of sums" height="280">
+</p>
+
+Maps of 2 to 4 variables in Gray code. The groups of a minimal cover
+(Quine-McCluskey prime implicants and an exact search) are circled in
+colour, including those that wrap round the edges or take the four corners,
+and each term of the result is written in the colour of its group. With
+`form: "pos"` the zeros are grouped into a product of sums.
+
+```json
+{"variables": ["A", "B", "C", "D"], "minterms": [1, 2, 3, 7, 11, 15], "dont_cares": [0, 5]}
+```
+
+### `logic_diagram`: logic gate diagrams
+
+<p align="center">
+  <img src="docs/gallery/logic_diagram/sum_of_products.png" alt="Gate diagram of a sum of three products with input rails and NOT gates" height="260">
+  <img src="docs/gallery/logic_diagram/nand_only.png" alt="The same function simplified and drawn with NAND gates only" height="260">
+</p>
+<p align="center">
+  <img src="docs/gallery/logic_diagram/full_adder.png" alt="Full adder drawn with IEC rectangular gate symbols and the expression on each inner gate" height="300">
+</p>
+
+Input rails with their complements, the gates of each output in columns,
+the expression written at each output. The expression is drawn as written,
+simplified, or converted to NAND gates only or NOR gates only, with ANSI,
+IEC or IEEE symbols. `facts` counts the gates and their inputs.
+
+```json
+{"expression": "A'B + AC + BC'", "gates": "nand"}
+```
+
+### `timing_diagram`: timing diagrams
+
+<p align="center">
+  <img src="docs/gallery/timing_diagram/counter_t_flip_flops.png" alt="Timing diagram of a 3-bit counter built with T flip-flops" height="260">
+  <img src="docs/gallery/timing_diagram/gates_half_adder.png" alt="Timing diagram of a half adder with the levels and slot numbers written" height="260">
+</p>
+<p align="center">
+  <img src="docs/gallery/timing_diagram/jk_falling_edge.png" alt="Timing diagram of a JK flip-flop triggered on the falling edge" height="240">
+  <img src="docs/gallery/timing_diagram/timing_statement.png" alt="Exercise: a D flip-flop with its output left blank" height="240">
+</p>
+
+Inputs are waves (`"0011.10x"`) or clocks; outputs are expressions of the
+signals or D, T, JK and SR flip-flops on the rising or falling edge of a
+clock or of another flip-flop (ripple counters). Unknown levels are hatched,
+the active edges are marked, and with `statement: true` the outputs are left
+blank to be drawn. `facts` gives every wave and the sequence of states.
+
+```json
+{"clock": {"name": "CLK"}, "steps": 18,
+ "outputs": [{"name": "Q0", "type": "T", "t": "1"}, {"name": "Q1", "type": "T", "t": "Q0"},
+             {"name": "Q2", "type": "T", "t": "Q0.Q1"}]}
 ```
 
 ### `timeline`: history timelines

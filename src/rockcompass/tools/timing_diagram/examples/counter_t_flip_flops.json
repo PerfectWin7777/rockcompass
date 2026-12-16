@@ -1,0 +1,24 @@
+{
+  "title": "3-bit counter with T flip-flops",
+  "clock": {
+    "name": "CLK"
+  },
+  "outputs": [
+    {
+      "name": "Q0",
+      "type": "T",
+      "t": "1"
+    },
+    {
+      "name": "Q1",
+      "type": "T",
+      "t": "Q0"
+    },
+    {
+      "name": "Q2",
+      "type": "T",
+      "t": "Q0.Q1"
+    }
+  ],
+  "steps": 18
+}

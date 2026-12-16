@@ -1,0 +1,20 @@
+{
+  "title": "De Morgan's law: NOT (A AND B) = NOT A OR NOT B",
+  "variables": [
+    "A",
+    "B"
+  ],
+  "outputs": {
+    "X": "(A.B)'",
+    "Y": "A' + B'"
+  },
+  "columns": [
+    "A.B",
+    "A'",
+    "B'"
+  ],
+  "show": {
+    "minimal": false,
+    "highlight": false
+  }
+}

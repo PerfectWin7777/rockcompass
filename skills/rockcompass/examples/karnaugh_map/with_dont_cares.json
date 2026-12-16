@@ -1,0 +1,24 @@
+{
+  "title": "Don't-care cells widen the groups",
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    1,
+    2,
+    3,
+    7,
+    11,
+    15
+  ],
+  "dont_cares": [
+    0,
+    5
+  ],
+  "show": {
+    "indices": true
+  }
+}

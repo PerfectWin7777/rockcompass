@@ -1,0 +1,12 @@
+{
+  "title": "Full adder",
+  "variables": [
+    "A",
+    "B",
+    "Cin"
+  ],
+  "outputs": {
+    "S": "A xor B xor Cin",
+    "Cout": "A.B + Cin.(A xor B)"
+  }
+}

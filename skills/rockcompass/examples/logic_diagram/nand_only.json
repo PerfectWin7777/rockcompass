@@ -1,0 +1,5 @@
+{
+  "title": "The same function with NAND gates only",
+  "expression": "A'B + AC + BC'",
+  "gates": "nand"
+}

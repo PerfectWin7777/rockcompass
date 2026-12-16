@@ -93,7 +93,7 @@ jobs:
           import glob, sys, zipfile
           wheel = glob.glob("dist/*.whl")[0]
           names = set(zipfile.ZipFile(wheel).namelist())
-          tools = ["age_pyramid", "beam", "building_plan", "building_section", "chart", "chemistry", "circuit", "climate_chart", "foundation_section", "geometry2d", "geometry3d", "graph", "mechanical_drawing", "mechanics", "optics", "pedigree", "plot", "project_schedule", "punnett_square", "reinforced_concrete", "rose_diagram", "school_map", "sheet_metal", "sign", "steel_frame", "steel_profile", "stereonet", "table", "ternary", "timeline", "variation"]
+          tools = ["age_pyramid", "beam", "building_plan", "building_section", "chart", "chemistry", "circuit", "climate_chart", "foundation_section", "geometry2d", "geometry3d", "graph", "karnaugh_map", "logic_diagram", "mechanical_drawing", "mechanics", "optics", "pedigree", "plot", "project_schedule", "punnett_square", "reinforced_concrete", "rose_diagram", "school_map", "sheet_metal", "sign", "steel_frame", "steel_profile", "stereonet", "table", "ternary", "timeline", "timing_diagram", "truth_table", "variation"]
           missing = [f"rockcompass/tools/{t}/guide.md" for t in tools if f"rockcompass/tools/{t}/guide.md" not in names]
           missing += [t for t in tools if not any(n.startswith(f"rockcompass/tools/{t}/examples/") for n in names)]
           if "rockcompass/py.typed" not in names:

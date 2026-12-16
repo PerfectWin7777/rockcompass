@@ -1,0 +1,17 @@
+{
+  "title": "Majority of three voters",
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": [
+    {
+      "name": "M",
+      "expression": "AB + AC + BC"
+    }
+  ],
+  "show": {
+    "steps": true
+  }
+}

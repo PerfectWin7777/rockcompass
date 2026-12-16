@@ -1085,7 +1085,9 @@
 <g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
 <use xlink:href="#glyph-0-22" x="288.232925" y="153.748917"/>
 <use xlink:href="#glyph-0-26" x="290.762514" y="153.748917"/>
-<use xlink:href="#glyph-0-29" x="293.43709" y="153.748917"/>
+</g>
+<g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
+<use xlink:href="#glyph-0-29" x="293.43012" y="153.748917"/>
 </g>
 <g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
 <use xlink:href="#glyph-0-26" x="299.123613" y="153.748917"/>

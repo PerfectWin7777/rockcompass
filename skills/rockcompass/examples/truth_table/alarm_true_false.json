@@ -1,0 +1,12 @@
+{
+  "title": "Car alarm: door open (D), engine on (E), belt fastened (B)",
+  "variables": [
+    "D",
+    "E",
+    "B"
+  ],
+  "outputs": {
+    "Alarm": "D.E + E.B'"
+  },
+  "values": "TF"
+}

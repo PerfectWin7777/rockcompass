@@ -15,7 +15,7 @@ from .errors import RockCompassError
 #: LaTeX packages the built-in tools need.
 REQUIRED_PACKAGES = (
     "tikz.sty", "pgfplots.sty", "circuitikz.sty", "tkz-tab.sty", "tkz-euclide.sty",
-    "tkz-graph.sty", "tikz-3dplot.sty", "chemfig.sty", "mhchem.sty", "booktabs.sty",
+    "tkz-graph.sty", "tikz-3dplot.sty", "chemfig.sty", "mhchem.sty", "booktabs.sty", "colortbl.sty",
     "standalone.cls", "lmodern.sty",
 )
 

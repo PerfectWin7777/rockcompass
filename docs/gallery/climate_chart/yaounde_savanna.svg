@@ -1067,7 +1067,7 @@
 <use xlink:href="#glyph-8-7" x="385.230559" y="285.18073"/>
 <use xlink:href="#glyph-8-1" x="389.195223" y="285.18073"/>
 </g>
-<path fill="none" stroke-width="0.398" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 0.000162145 0.00105135 L 370.697831 0.00105135 " transform="matrix(0.998434, 0, 0, -0.998434, 28.152182, 287.766675)"/>
+<path fill="none" stroke-width="0.398" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M -0.000837855 0.00105135 L 370.696831 0.00105135 " transform="matrix(0.998434, 0, 0, -0.998434, 28.15318, 287.766675)"/>
 <g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
 <use xlink:href="#glyph-8-10" x="34.120821" y="293.536625"/>
 </g>

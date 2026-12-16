@@ -1,0 +1,5 @@
+{
+  "title": "Exercise: write the output of this circuit",
+  "expression": "(A + B).C'",
+  "statement": true
+}

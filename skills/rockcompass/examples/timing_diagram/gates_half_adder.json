@@ -1,0 +1,15 @@
+{
+  "title": "Half adder: sum and carry",
+  "signals": {
+    "A": "0011001101",
+    "B": "0101010111"
+  },
+  "outputs": {
+    "S": "A xor B",
+    "C": "A.B"
+  },
+  "show": {
+    "values": true,
+    "time": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "title": "D flip-flop on the rising edge",
+  "clock": {
+    "name": "CLK",
+    "period": 4
+  },
+  "signals": {
+    "D": "0001111100011111000011"
+  },
+  "outputs": [
+    {
+      "name": "Q",
+      "flip_flop": {
+        "type": "D",
+        "d": "D",
+        "initial": "x"
+      }
+    }
+  ]
+}

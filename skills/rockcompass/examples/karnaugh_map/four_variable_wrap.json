@@ -1,0 +1,19 @@
+{
+  "title": "Four corners and wrapped edges",
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    0,
+    2,
+    5,
+    7,
+    8,
+    10,
+    13,
+    15
+  ]
+}

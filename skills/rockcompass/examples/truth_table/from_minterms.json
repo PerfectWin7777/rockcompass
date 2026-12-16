@@ -1,0 +1,26 @@
+{
+  "title": "A function given by its minterms, with a don't-care",
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": [
+    {
+      "name": "F",
+      "minterms": [
+        1,
+        3,
+        4,
+        6
+      ],
+      "dont_cares": [
+        7
+      ]
+    }
+  ],
+  "show": {
+    "canonical": true,
+    "pos": true
+  }
+}

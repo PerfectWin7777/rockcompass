@@ -1,0 +1,20 @@
+{
+  "title": "Exercise: draw Q, the D flip-flop starting at 0",
+  "clock": {
+    "name": "CLK",
+    "period": 4
+  },
+  "signals": {
+    "D": "0001111100000111111100"
+  },
+  "outputs": [
+    {
+      "name": "Q",
+      "flip_flop": {
+        "type": "D",
+        "d": "D"
+      }
+    }
+  ],
+  "statement": true
+}

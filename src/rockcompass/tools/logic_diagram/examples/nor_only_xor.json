@@ -1,0 +1,5 @@
+{
+  "title": "Exclusive OR with NOR gates only",
+  "expression": "A xor B",
+  "gates": "nor"
+}

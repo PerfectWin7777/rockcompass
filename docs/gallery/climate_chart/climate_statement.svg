@@ -736,8 +736,8 @@
 </g>
 <path fill="none" stroke-width="0.398" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M -0.000152757 -0.000484083 L -0.000152757 7.970402 " transform="matrix(0.997282, 0, 0, -0.997282, 375.457184, 276.31983)"/>
 <g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
-<use xlink:href="#glyph-5-21" x="385.557653" y="273.935329"/>
-<use xlink:href="#glyph-5-20" x="389.51774" y="273.935329"/>
-<use xlink:href="#glyph-5-24" x="393.477828" y="273.935329"/>
+<use xlink:href="#glyph-5-21" x="385.556655" y="273.935329"/>
+<use xlink:href="#glyph-5-20" x="389.516743" y="273.935329"/>
+<use xlink:href="#glyph-5-24" x="393.476831" y="273.935329"/>
 </g>
 </svg>

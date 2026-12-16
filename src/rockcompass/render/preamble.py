@@ -27,6 +27,7 @@ PREAMBLE = r"""\documentclass[preview, border=1mm]{standalone}
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{booktabs}
+\usepackage{colortbl}
 \usepackage{caption}
 \usepackage{float}
 """

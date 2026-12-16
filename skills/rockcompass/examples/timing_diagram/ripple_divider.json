@@ -1,0 +1,21 @@
+{
+  "title": "Ripple counter: dividing the clock by 2 and by 4",
+  "clock": {
+    "name": "CLK"
+  },
+  "outputs": [
+    {
+      "name": "Q1",
+      "type": "D",
+      "d": "Q1'"
+    },
+    {
+      "name": "Q2",
+      "type": "D",
+      "d": "Q2'",
+      "clock": "Q1",
+      "edge": "falling"
+    }
+  ],
+  "steps": 18
+}

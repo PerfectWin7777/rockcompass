@@ -26,7 +26,7 @@ BUILTIN_TOOLS = (
     "stereonet",
     "plot",
     "project_schedule",
-    "age_pyramid", "climate_chart", "pedigree", "punnett_square",
+    "age_pyramid", "climate_chart", "pedigree", "punnett_square", "truth_table", "karnaugh_map", "logic_diagram", "timing_diagram",
     "reinforced_concrete",
     "rose_diagram",
     "school_map",

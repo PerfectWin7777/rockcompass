@@ -1,0 +1,7 @@
+{
+  "expression": "not (A and B) xor C",
+  "style": "ieee",
+  "show": {
+    "rails": false
+  }
+}

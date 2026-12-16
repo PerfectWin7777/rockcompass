@@ -20,6 +20,8 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`geometry2d`](#geometry2d) | [Circumcircle](#geometry2d-circumcircle), [Hexagon and sector](#geometry2d-hexagon-and-sector), [Incircle and bisectors](#geometry2d-incircle-and-bisectors), [Pythagoras](#geometry2d-pythagoras), [Rotation](#geometry2d-rotation), [Tangents from a point](#geometry2d-tangents-from-a-point), [Vectors parallelogram](#geometry2d-vectors-parallelogram) |
 | [`geometry3d`](#geometry3d) | [Axes plane](#geometry3d-axes-plane), [Cone section](#geometry3d-cone-section), [Cube diagonal](#geometry3d-cube-diagonal), [Cube section](#geometry3d-cube-section), [Cylinder](#geometry3d-cylinder), [Frustum](#geometry3d-frustum), [Prism](#geometry3d-prism), [Pyramid](#geometry3d-pyramid), [Sphere](#geometry3d-sphere), [Tetrahedron](#geometry3d-tetrahedron), [Vectors](#geometry3d-vectors) |
 | [`graph`](#graph) | [Directed cycle](#graph-directed-cycle), [Undirected k4](#graph-undirected-k4), [Weighted digraph](#graph-weighted-digraph) |
+| [`karnaugh_map`](#karnaugh_map) | [Four variable wrap](#karnaugh_map-four-variable-wrap), [Karnaugh statement](#karnaugh_map-karnaugh-statement), [Product of sums](#karnaugh_map-product-of-sums), [Seven segment a](#karnaugh_map-seven-segment-a), [Three variables](#karnaugh_map-three-variables), [With dont cares](#karnaugh_map-with-dont-cares) |
+| [`logic_diagram`](#logic_diagram) | [Full adder](#logic_diagram-full-adder), [Ieee terminals](#logic_diagram-ieee-terminals), [Logic statement](#logic_diagram-logic-statement), [Nand only](#logic_diagram-nand-only), [Nor only xor](#logic_diagram-nor-only-xor), [Sum of products](#logic_diagram-sum-of-products) |
 | [`mechanical_drawing`](#mechanical_drawing) | [Bracket statement](#mechanical_drawing-bracket-statement), [Cover counterbored circle](#mechanical_drawing-cover-counterbored-circle), [Flange section](#mechanical_drawing-flange-section), [Guide plate iso comma](#mechanical_drawing-guide-plate-iso-comma), [Shaft with keyway](#mechanical_drawing-shaft-with-keyway), [Spindle grooves](#mechanical_drawing-spindle-grooves), [Support with boss](#mechanical_drawing-support-with-boss) |
 | [`mechanics`](#mechanics) | [Atwood machine](#mechanics-atwood-machine), [Cantilever](#mechanics-cantilever), [Floating block](#mechanics-floating-block), [Free body incline](#mechanics-free-body-incline), [Incline pulley](#mechanics-incline-pulley), [Pendulum](#mechanics-pendulum), [Projectile](#mechanics-projectile), [Satellite](#mechanics-satellite), [Simply supported beam](#mechanics-simply-supported-beam), [Spring oscillator](#mechanics-spring-oscillator) |
 | [`optics`](#optics) | [Astronomical telescope](#optics-astronomical-telescope), [Concave mirror](#optics-concave-mirror), [Converging real image](#optics-converging-real-image), [Convex mirror](#optics-convex-mirror), [Diverging lens](#optics-diverging-lens), [Exercise blank](#optics-exercise-blank), [Magnifier](#optics-magnifier), [Microscope](#optics-microscope), [Plane mirror](#optics-plane-mirror), [Prism](#optics-prism), [Prism dispersion](#optics-prism-dispersion), [Refraction air water](#optics-refraction-air-water), [Total internal reflection](#optics-total-internal-reflection) |
@@ -38,6 +40,8 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`table`](#table) | [Grade distribution](#table-grade-distribution), [Material properties](#table-material-properties), [Values of a function](#table-values-of-a-function) |
 | [`ternary`](#ternary) | [Cas system](#ternary-cas-system), [Folk sandstones](#ternary-folk-sandstones), [Qapf granitoids](#ternary-qapf-granitoids), [Qapf statement](#ternary-qapf-statement), [Qapf volcanic series](#ternary-qapf-volcanic-series), [Shepard estuary](#ternary-shepard-estuary), [Usda soil statement](#ternary-usda-soil-statement), [Usda soil textures](#ternary-usda-soil-textures) |
 | [`timeline`](#timeline) | [African independence name events](#timeline-african-independence-name-events), [Ancient rome bc](#timeline-ancient-rome-bc), [Ancient rome statement](#timeline-ancient-rome-statement), [Cold war dates](#timeline-cold-war-dates), [French revolution days](#timeline-french-revolution-days), [Great periods bce ce](#timeline-great-periods-bce-ce) |
+| [`timing_diagram`](#timing_diagram) | [Counter t flip flops](#timing_diagram-counter-t-flip-flops), [D flip flop](#timing_diagram-d-flip-flop), [Gates half adder](#timing_diagram-gates-half-adder), [Jk falling edge](#timing_diagram-jk-falling-edge), [Ripple divider](#timing_diagram-ripple-divider), [Timing statement](#timing_diagram-timing-statement) |
+| [`truth_table`](#truth_table) | [Alarm true false](#truth_table-alarm-true-false), [De morgan](#truth_table-de-morgan), [From minterms](#truth_table-from-minterms), [Full adder](#truth_table-full-adder), [Majority vote](#truth_table-majority-vote), [Truth statement](#truth_table-truth-statement) |
 | [`variation`](#variation) | [Cubic inflection](#variation-cubic-inflection), [Intermediate value theorem](#variation-intermediate-value-theorem), [Logarithm](#variation-logarithm), [Rational asymptote](#variation-rational-asymptote), [Square without derivative](#variation-square-without-derivative) |
 
 ## age_pyramid
@@ -10235,6 +10239,959 @@ Graphs (vertices and edges), directed or not, weighted or not.
     "h": 2
   },
   "total_weight": 37.0
+}
+```
+
+</details>
+
+## karnaugh_map
+
+Karnaugh maps of 2 to 4 variables in Gray code: the ones, zeros and don't cares, the groups of a minimal sum of products or product of sums circled in colour, wrapping round the edges
+
+<a id="karnaugh_map-four-variable-wrap"></a>
+### Four variable wrap
+
+![karnaugh_map / four_variable_wrap](karnaugh_map/four_variable_wrap.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Four corners and wrapped edges",
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    0,
+    2,
+    5,
+    7,
+    8,
+    10,
+    13,
+    15
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    0,
+    2,
+    5,
+    7,
+    8,
+    10,
+    13,
+    15
+  ],
+  "maxterms": [
+    1,
+    3,
+    4,
+    6,
+    9,
+    11,
+    12,
+    14
+  ],
+  "dont_cares": [],
+  "canonical_sop": "sum m(0, 2, 5, 7, 8, 10, 13, 15)",
+  "canonical_pos": "product M(1, 3, 4, 6, 9, 11, 12, 14)",
+  "minimal_sop": "BD + B'D'",
+  "minimal_pos": "(B' + D).(B + D')",
+  "terms": 2,
+  "literals": 4,
+  "form": "sop",
+  "rows": [
+    "A",
+    "B"
+  ],
+  "columns": [
+    "C",
+    "D"
+  ],
+  "groups": [
+    {
+      "term": "BD",
+      "cells": [
+        5,
+        7,
+        13,
+        15
+      ],
+      "size": 4,
+      "literals": 2
+    },
+    {
+      "term": "B'D'",
+      "cells": [
+        0,
+        2,
+        8,
+        10
+      ],
+      "size": 4,
+      "literals": 2
+    }
+  ],
+  "result": "BD + B'D'"
+}
+```
+
+</details>
+
+<a id="karnaugh_map-karnaugh-statement"></a>
+### Karnaugh statement
+
+![karnaugh_map / karnaugh_statement](karnaugh_map/karnaugh_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Exercise: fill the map and simplify F",
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    4,
+    5,
+    6,
+    7,
+    12,
+    13
+  ],
+  "statement": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    4,
+    5,
+    6,
+    7,
+    12,
+    13
+  ],
+  "maxterms": [
+    0,
+    1,
+    2,
+    3,
+    8,
+    9,
+    10,
+    11,
+    14,
+    15
+  ],
+  "dont_cares": [],
+  "canonical_sop": "sum m(4, 5, 6, 7, 12, 13)",
+  "canonical_pos": "product M(0, 1, 2, 3, 8, 9, 10, 11, 14, 15)",
+  "minimal_sop": "A'B + BC'",
+  "minimal_pos": "B.(A' + C')",
+  "terms": 2,
+  "literals": 4,
+  "form": "sop",
+  "rows": [
+    "A",
+    "B"
+  ],
+  "columns": [
+    "C",
+    "D"
+  ],
+  "groups": [
+    {
+      "term": "A'B",
+      "cells": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "size": 4,
+      "literals": 2
+    },
+    {
+      "term": "BC'",
+      "cells": [
+        4,
+        5,
+        12,
+        13
+      ],
+      "size": 4,
+      "literals": 2
+    }
+  ],
+  "result": "A'B + BC'"
+}
+```
+
+</details>
+
+<a id="karnaugh_map-product-of-sums"></a>
+### Product of sums
+
+![karnaugh_map / product_of_sums](karnaugh_map/product_of_sums.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Grouping the zeros: product of sums",
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    0,
+    1,
+    2,
+    5,
+    8,
+    9,
+    10
+  ],
+  "form": "pos"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    0,
+    1,
+    2,
+    5,
+    8,
+    9,
+    10
+  ],
+  "maxterms": [
+    3,
+    4,
+    6,
+    7,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "dont_cares": [],
+  "canonical_sop": "sum m(0, 1, 2, 5, 8, 9, 10)",
+  "canonical_pos": "product M(3, 4, 6, 7, 11, 12, 13, 14, 15)",
+  "minimal_sop": "B'D' + B'C' + A'C'D",
+  "minimal_pos": "(A' + B').(B' + D).(C' + D')",
+  "terms": 3,
+  "literals": 7,
+  "form": "pos",
+  "rows": [
+    "A",
+    "B"
+  ],
+  "columns": [
+    "C",
+    "D"
+  ],
+  "groups": [
+    {
+      "term": "(A' + B')",
+      "cells": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "size": 4,
+      "literals": 2
+    },
+    {
+      "term": "(B' + D)",
+      "cells": [
+        4,
+        6,
+        12,
+        14
+      ],
+      "size": 4,
+      "literals": 2
+    },
+    {
+      "term": "(C' + D')",
+      "cells": [
+        3,
+        7,
+        11,
+        15
+      ],
+      "size": 4,
+      "literals": 2
+    }
+  ],
+  "result": "(A' + B').(B' + D).(C' + D')"
+}
+```
+
+</details>
+
+<a id="karnaugh_map-seven-segment-a"></a>
+### Seven segment a
+
+![karnaugh_map / seven_segment_a](karnaugh_map/seven_segment_a.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Segment a of a BCD seven-segment decoder",
+  "name": "a",
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "dont_cares": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "maxterms": [
+    1,
+    4
+  ],
+  "dont_cares": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "canonical_sop": "sum m(0, 2, 3, 5, 6, 7, 8, 9) + d(10, 11, 12, 13, 14, 15)",
+  "canonical_pos": "product M(1, 4)",
+  "minimal_sop": "A + C + BD + B'D'",
+  "minimal_pos": "(B' + C + D).(A + B + C + D')",
+  "terms": 4,
+  "literals": 6,
+  "form": "sop",
+  "rows": [
+    "A",
+    "B"
+  ],
+  "columns": [
+    "C",
+    "D"
+  ],
+  "groups": [
+    {
+      "term": "A",
+      "cells": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "size": 8,
+      "literals": 1
+    },
+    {
+      "term": "C",
+      "cells": [
+        2,
+        3,
+        6,
+        7,
+        10,
+        11,
+        14,
+        15
+      ],
+      "size": 8,
+      "literals": 1
+    },
+    {
+      "term": "BD",
+      "cells": [
+        5,
+        7,
+        13,
+        15
+      ],
+      "size": 4,
+      "literals": 2
+    },
+    {
+      "term": "B'D'",
+      "cells": [
+        0,
+        2,
+        8,
+        10
+      ],
+      "size": 4,
+      "literals": 2
+    }
+  ],
+  "result": "A + C + BD + B'D'"
+}
+```
+
+</details>
+
+<a id="karnaugh_map-three-variables"></a>
+### Three variables
+
+![karnaugh_map / three_variables](karnaugh_map/three_variables.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "name": "F",
+  "expression": "A'B + AC + BC'"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "minterms": [
+    2,
+    3,
+    5,
+    6,
+    7
+  ],
+  "maxterms": [
+    0,
+    1,
+    4
+  ],
+  "dont_cares": [],
+  "canonical_sop": "sum m(2, 3, 5, 6, 7)",
+  "canonical_pos": "product M(0, 1, 4)",
+  "minimal_sop": "B + AC",
+  "minimal_pos": "(A + B).(B + C)",
+  "terms": 2,
+  "literals": 3,
+  "form": "sop",
+  "rows": [
+    "A"
+  ],
+  "columns": [
+    "B",
+    "C"
+  ],
+  "groups": [
+    {
+      "term": "B",
+      "cells": [
+        2,
+        3,
+        6,
+        7
+      ],
+      "size": 4,
+      "literals": 1
+    },
+    {
+      "term": "AC",
+      "cells": [
+        5,
+        7
+      ],
+      "size": 2,
+      "literals": 2
+    }
+  ],
+  "result": "B + AC"
+}
+```
+
+</details>
+
+<a id="karnaugh_map-with-dont-cares"></a>
+### With dont cares
+
+![karnaugh_map / with_dont_cares](karnaugh_map/with_dont_cares.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Don't-care cells widen the groups",
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    1,
+    2,
+    3,
+    7,
+    11,
+    15
+  ],
+  "dont_cares": [
+    0,
+    5
+  ],
+  "show": {
+    "indices": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    1,
+    2,
+    3,
+    7,
+    11,
+    15
+  ],
+  "maxterms": [
+    4,
+    6,
+    8,
+    9,
+    10,
+    12,
+    13,
+    14
+  ],
+  "dont_cares": [
+    0,
+    5
+  ],
+  "canonical_sop": "sum m(1, 2, 3, 7, 11, 15) + d(0, 5)",
+  "canonical_pos": "product M(4, 6, 8, 9, 10, 12, 13, 14)",
+  "minimal_sop": "CD + A'B'",
+  "minimal_pos": "(A' + C).(A' + D).(B' + D)",
+  "terms": 2,
+  "literals": 4,
+  "form": "sop",
+  "rows": [
+    "A",
+    "B"
+  ],
+  "columns": [
+    "C",
+    "D"
+  ],
+  "groups": [
+    {
+      "term": "CD",
+      "cells": [
+        3,
+        7,
+        11,
+        15
+      ],
+      "size": 4,
+      "literals": 2
+    },
+    {
+      "term": "A'B'",
+      "cells": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "size": 4,
+      "literals": 2
+    }
+  ],
+  "result": "CD + A'B'"
+}
+```
+
+</details>
+
+## logic_diagram
+
+Logic gate diagrams of Boolean expressions with input rails and their complements, in ANSI, IEC or IEEE symbols, as written, simplified, or with NAND or NOR gates only
+
+<a id="logic_diagram-full-adder"></a>
+### Full adder
+
+![logic_diagram / full_adder](logic_diagram/full_adder.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Full adder",
+  "variables": [
+    "A",
+    "B",
+    "Cin"
+  ],
+  "outputs": {
+    "S": "A xor B xor Cin",
+    "Cout": "A.B + Cin.(A xor B)"
+  },
+  "style": "european",
+  "show": {
+    "labels": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "Cin"
+  ],
+  "outputs": {
+    "S": "A xor B xor Cin",
+    "Cout": "A.B + Cin.(A xor B)"
+  },
+  "gates": {
+    "and": 2,
+    "or": 1,
+    "xor": 2
+  },
+  "gate_count": 5,
+  "gate_inputs": 11,
+  "inverted_inputs": [],
+  "levels": 3
+}
+```
+
+</details>
+
+<a id="logic_diagram-ieee-terminals"></a>
+### Ieee terminals
+
+![logic_diagram / ieee_terminals](logic_diagram/ieee_terminals.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "expression": "not (A and B) xor C",
+  "style": "ieee",
+  "show": {
+    "rails": false
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": {
+    "F": "(A.B)' xor C"
+  },
+  "gates": {
+    "nand": 1,
+    "xor": 1
+  },
+  "gate_count": 2,
+  "gate_inputs": 4,
+  "inverted_inputs": [],
+  "levels": 2
+}
+```
+
+</details>
+
+<a id="logic_diagram-logic-statement"></a>
+### Logic statement
+
+![logic_diagram / logic_statement](logic_diagram/logic_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Exercise: write the output of this circuit",
+  "expression": "(A + B).C'",
+  "statement": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": {
+    "F": "(A + B).C'"
+  },
+  "gates": {
+    "and": 1,
+    "not": 1,
+    "or": 1
+  },
+  "gate_count": 3,
+  "gate_inputs": 4,
+  "inverted_inputs": [
+    "C"
+  ],
+  "levels": 3
+}
+```
+
+</details>
+
+<a id="logic_diagram-nand-only"></a>
+### Nand only
+
+![logic_diagram / nand_only](logic_diagram/nand_only.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "The same function with NAND gates only",
+  "expression": "A'B + AC + BC'",
+  "gates": "nand"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": {
+    "F": "B + AC"
+  },
+  "gates": {
+    "nand": 3
+  },
+  "gate_count": 3,
+  "gate_inputs": 4,
+  "inverted_inputs": [
+    "B"
+  ],
+  "levels": 3
+}
+```
+
+</details>
+
+<a id="logic_diagram-nor-only-xor"></a>
+### Nor only xor
+
+![logic_diagram / nor_only_xor](logic_diagram/nor_only_xor.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Exclusive OR with NOR gates only",
+  "expression": "A xor B",
+  "gates": "nor"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B"
+  ],
+  "outputs": {
+    "F": "(A' + B').(A + B)"
+  },
+  "gates": {
+    "nor": 5
+  },
+  "gate_count": 5,
+  "gate_inputs": 6,
+  "inverted_inputs": [
+    "A",
+    "B"
+  ],
+  "levels": 3
+}
+```
+
+</details>
+
+<a id="logic_diagram-sum-of-products"></a>
+### Sum of products
+
+![logic_diagram / sum_of_products](logic_diagram/sum_of_products.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "expression": "A'B + AC + BC'"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": {
+    "F": "A'.B + A.C + B.C'"
+  },
+  "gates": {
+    "and": 3,
+    "not": 2,
+    "or": 1
+  },
+  "gate_count": 6,
+  "gate_inputs": 9,
+  "inverted_inputs": [
+    "A",
+    "C"
+  ],
+  "levels": 3
 }
 ```
 
@@ -27598,6 +28555,961 @@ History timelines: periods as coloured bands and dated events placed to scale, l
       "years": 297.0
     }
   ]
+}
+```
+
+</details>
+
+## timing_diagram
+
+Timing diagrams of logic signals: inputs and clocks as waves, outputs computed from gates or D, T, JK and SR flip-flops on rising or falling edges, blank outputs for exercises
+
+<a id="timing_diagram-counter-t-flip-flops"></a>
+### Counter t flip flops
+
+![timing_diagram / counter_t_flip_flops](timing_diagram/counter_t_flip_flops.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "3-bit counter with T flip-flops",
+  "clock": {
+    "name": "CLK"
+  },
+  "outputs": [
+    {
+      "name": "Q0",
+      "type": "T",
+      "t": "1"
+    },
+    {
+      "name": "Q1",
+      "type": "T",
+      "t": "Q0"
+    },
+    {
+      "name": "Q2",
+      "type": "T",
+      "t": "Q0.Q1"
+    }
+  ],
+  "steps": 18
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "steps": 18,
+  "waves": {
+    "CLK": "010101010101010101",
+    "Q0": "011001100110011001",
+    "Q1": "000111100001111000",
+    "Q2": "000000011111111000"
+  },
+  "clock": {
+    "name": "CLK",
+    "period_slots": 2,
+    "rising_edges": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17
+    ],
+    "falling_edges": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ]
+  },
+  "flip_flops": {
+    "Q0": {
+      "type": "T",
+      "clock": "CLK",
+      "edge": "rising",
+      "inputs": {
+        "T": "1"
+      },
+      "states_after_edges": "101010101"
+    },
+    "Q1": {
+      "type": "T",
+      "clock": "CLK",
+      "edge": "rising",
+      "inputs": {
+        "T": "Q0"
+      },
+      "states_after_edges": "011001100"
+    },
+    "Q2": {
+      "type": "T",
+      "clock": "CLK",
+      "edge": "rising",
+      "inputs": {
+        "T": "Q0.Q1"
+      },
+      "states_after_edges": "000111100"
+    }
+  },
+  "state_sequence": {
+    "bits_msb_first": [
+      "Q2",
+      "Q1",
+      "Q0"
+    ],
+    "values": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      0,
+      1
+    ]
+  }
+}
+```
+
+</details>
+
+<a id="timing_diagram-d-flip-flop"></a>
+### D flip flop
+
+![timing_diagram / d_flip_flop](timing_diagram/d_flip_flop.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "D flip-flop on the rising edge",
+  "clock": {
+    "name": "CLK",
+    "period": 4
+  },
+  "signals": {
+    "D": "0001111100011111000011"
+  },
+  "outputs": [
+    {
+      "name": "Q",
+      "flip_flop": {
+        "type": "D",
+        "d": "D",
+        "initial": "x"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "steps": 22,
+  "waves": {
+    "CLK": "0011001100110011001100",
+    "D": "0001111100011111000011",
+    "Q": "xx00001111000011110000"
+  },
+  "clock": {
+    "name": "CLK",
+    "period_slots": 4,
+    "rising_edges": [
+      2,
+      6,
+      10,
+      14,
+      18
+    ],
+    "falling_edges": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ]
+  },
+  "flip_flops": {
+    "Q": {
+      "type": "D",
+      "clock": "CLK",
+      "edge": "rising",
+      "inputs": {
+        "D": "D"
+      },
+      "states_after_edges": "01010"
+    }
+  }
+}
+```
+
+</details>
+
+<a id="timing_diagram-gates-half-adder"></a>
+### Gates half adder
+
+![timing_diagram / gates_half_adder](timing_diagram/gates_half_adder.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Half adder: sum and carry",
+  "signals": {
+    "A": "0011001101",
+    "B": "0101010111"
+  },
+  "outputs": {
+    "S": "A xor B",
+    "C": "A.B"
+  },
+  "show": {
+    "values": true,
+    "time": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "steps": 10,
+  "waves": {
+    "A": "0011001101",
+    "B": "0101010111",
+    "S": "0110011010",
+    "C": "0001000101"
+  },
+  "expressions": {
+    "S": "A xor B",
+    "C": "A.B"
+  }
+}
+```
+
+</details>
+
+<a id="timing_diagram-jk-falling-edge"></a>
+### Jk falling edge
+
+![timing_diagram / jk_falling_edge](timing_diagram/jk_falling_edge.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "JK flip-flop on the falling edge",
+  "clock": "H",
+  "signals": {
+    "J": "1111000011111111",
+    "K": "0000111111110000"
+  },
+  "outputs": {
+    "Q": {
+      "type": "JK",
+      "j": "J",
+      "k": "K",
+      "edge": "falling"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "steps": 16,
+  "waves": {
+    "H": "0101010101010101",
+    "J": "1111000011111111",
+    "K": "0000111111110000",
+    "Q": "0011110000110011"
+  },
+  "clock": {
+    "name": "H",
+    "period_slots": 2,
+    "rising_edges": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15
+    ],
+    "falling_edges": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14
+    ]
+  },
+  "flip_flops": {
+    "Q": {
+      "type": "JK",
+      "clock": "H",
+      "edge": "falling",
+      "inputs": {
+        "J": "J",
+        "K": "K"
+      },
+      "states_after_edges": "1100101"
+    }
+  }
+}
+```
+
+</details>
+
+<a id="timing_diagram-ripple-divider"></a>
+### Ripple divider
+
+![timing_diagram / ripple_divider](timing_diagram/ripple_divider.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Ripple counter: dividing the clock by 2 and by 4",
+  "clock": {
+    "name": "CLK"
+  },
+  "outputs": [
+    {
+      "name": "Q1",
+      "type": "D",
+      "d": "Q1'"
+    },
+    {
+      "name": "Q2",
+      "type": "D",
+      "d": "Q2'",
+      "clock": "Q1",
+      "edge": "falling"
+    }
+  ],
+  "steps": 18
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "steps": 18,
+  "waves": {
+    "CLK": "010101010101010101",
+    "Q1": "011001100110011001",
+    "Q2": "000111100001111000"
+  },
+  "clock": {
+    "name": "CLK",
+    "period_slots": 2,
+    "rising_edges": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17
+    ],
+    "falling_edges": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ]
+  },
+  "flip_flops": {
+    "Q1": {
+      "type": "D",
+      "clock": "CLK",
+      "edge": "rising",
+      "inputs": {
+        "D": "Q1'"
+      },
+      "states_after_edges": "101010101"
+    },
+    "Q2": {
+      "type": "D",
+      "clock": "Q1",
+      "edge": "falling",
+      "inputs": {
+        "D": "Q2'"
+      },
+      "states_after_edges": "1010"
+    }
+  },
+  "state_sequence": {
+    "bits_msb_first": [
+      "Q2",
+      "Q1"
+    ],
+    "values": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1
+    ]
+  }
+}
+```
+
+</details>
+
+<a id="timing_diagram-timing-statement"></a>
+### Timing statement
+
+![timing_diagram / timing_statement](timing_diagram/timing_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Exercise: draw Q, the D flip-flop starting at 0",
+  "clock": {
+    "name": "CLK",
+    "period": 4
+  },
+  "signals": {
+    "D": "0001111100000111111100"
+  },
+  "outputs": [
+    {
+      "name": "Q",
+      "flip_flop": {
+        "type": "D",
+        "d": "D"
+      }
+    }
+  ],
+  "statement": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "steps": 22,
+  "waves": {
+    "CLK": "0011001100110011001100",
+    "D": "0001111100000111111100",
+    "Q": "0000001111000011111111"
+  },
+  "clock": {
+    "name": "CLK",
+    "period_slots": 4,
+    "rising_edges": [
+      2,
+      6,
+      10,
+      14,
+      18
+    ],
+    "falling_edges": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ]
+  },
+  "flip_flops": {
+    "Q": {
+      "type": "D",
+      "clock": "CLK",
+      "edge": "rising",
+      "inputs": {
+        "D": "D"
+      },
+      "states_after_edges": "01011"
+    }
+  }
+}
+```
+
+</details>
+
+## truth_table
+
+Truth tables of Boolean expressions or minterms, with intermediate columns, don't cares, the canonical forms and the simplified sum of products and product of sums
+
+<a id="truth_table-alarm-true-false"></a>
+### Alarm true false
+
+![truth_table / alarm_true_false](truth_table/alarm_true_false.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Car alarm: door open (D), engine on (E), belt fastened (B)",
+  "variables": [
+    "D",
+    "E",
+    "B"
+  ],
+  "outputs": {
+    "Alarm": "D.E + E.B'"
+  },
+  "values": "TF"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "D",
+    "E",
+    "B"
+  ],
+  "rows": 8,
+  "outputs": {
+    "Alarm": {
+      "minterms": [
+        2,
+        6,
+        7
+      ],
+      "maxterms": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ],
+      "dont_cares": [],
+      "canonical_sop": "sum m(2, 6, 7)",
+      "canonical_pos": "product M(0, 1, 3, 4, 5)",
+      "minimal_sop": "DE + EB'",
+      "minimal_pos": "E.(D + B')",
+      "terms": 2,
+      "literals": 4
+    }
+  }
+}
+```
+
+</details>
+
+<a id="truth_table-de-morgan"></a>
+### De morgan
+
+![truth_table / de_morgan](truth_table/de_morgan.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "De Morgan's law: NOT (A AND B) = NOT A OR NOT B",
+  "variables": [
+    "A",
+    "B"
+  ],
+  "outputs": {
+    "X": "(A.B)'",
+    "Y": "A' + B'"
+  },
+  "columns": [
+    "A.B",
+    "A'",
+    "B'"
+  ],
+  "show": {
+    "minimal": false,
+    "highlight": false
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B"
+  ],
+  "rows": 4,
+  "outputs": {
+    "X": {
+      "minterms": [
+        0,
+        1,
+        2
+      ],
+      "maxterms": [
+        3
+      ],
+      "dont_cares": [],
+      "canonical_sop": "sum m(0, 1, 2)",
+      "canonical_pos": "product M(3)",
+      "minimal_sop": "A' + B'",
+      "minimal_pos": "(A' + B')",
+      "terms": 2,
+      "literals": 2
+    },
+    "Y": {
+      "minterms": [
+        0,
+        1,
+        2
+      ],
+      "maxterms": [
+        3
+      ],
+      "dont_cares": [],
+      "canonical_sop": "sum m(0, 1, 2)",
+      "canonical_pos": "product M(3)",
+      "minimal_sop": "A' + B'",
+      "minimal_pos": "(A' + B')",
+      "terms": 2,
+      "literals": 2
+    }
+  }
+}
+```
+
+</details>
+
+<a id="truth_table-from-minterms"></a>
+### From minterms
+
+![truth_table / from_minterms](truth_table/from_minterms.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "A function given by its minterms, with a don't-care",
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": [
+    {
+      "name": "F",
+      "minterms": [
+        1,
+        3,
+        4,
+        6
+      ],
+      "dont_cares": [
+        7
+      ]
+    }
+  ],
+  "show": {
+    "canonical": true,
+    "pos": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "rows": 8,
+  "outputs": {
+    "F": {
+      "minterms": [
+        1,
+        3,
+        4,
+        6
+      ],
+      "maxterms": [
+        0,
+        2,
+        5
+      ],
+      "dont_cares": [
+        7
+      ],
+      "canonical_sop": "sum m(1, 3, 4, 6) + d(7)",
+      "canonical_pos": "product M(0, 2, 5)",
+      "minimal_sop": "AC' + A'C",
+      "minimal_pos": "(A' + C').(A + C)",
+      "terms": 2,
+      "literals": 4
+    }
+  }
+}
+```
+
+</details>
+
+<a id="truth_table-full-adder"></a>
+### Full adder
+
+![truth_table / full_adder](truth_table/full_adder.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Full adder",
+  "variables": [
+    "A",
+    "B",
+    "Cin"
+  ],
+  "outputs": {
+    "S": "A xor B xor Cin",
+    "Cout": "A.B + Cin.(A xor B)"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "Cin"
+  ],
+  "rows": 8,
+  "outputs": {
+    "S": {
+      "minterms": [
+        1,
+        2,
+        4,
+        7
+      ],
+      "maxterms": [
+        0,
+        3,
+        5,
+        6
+      ],
+      "dont_cares": [],
+      "canonical_sop": "sum m(1, 2, 4, 7)",
+      "canonical_pos": "product M(0, 3, 5, 6)",
+      "minimal_sop": "A.B.Cin + A.B'.Cin' + A'.B.Cin' + A'.B'.Cin",
+      "minimal_pos": "(A' + B' + Cin).(A' + B + Cin').(A + B' + Cin').(A + B + Cin)",
+      "terms": 4,
+      "literals": 12
+    },
+    "Cout": {
+      "minterms": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "maxterms": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "dont_cares": [],
+      "canonical_sop": "sum m(3, 5, 6, 7)",
+      "canonical_pos": "product M(0, 1, 2, 4)",
+      "minimal_sop": "A.B + A.Cin + B.Cin",
+      "minimal_pos": "(A + B).(A + Cin).(B + Cin)",
+      "terms": 3,
+      "literals": 6
+    }
+  }
+}
+```
+
+</details>
+
+<a id="truth_table-majority-vote"></a>
+### Majority vote
+
+![truth_table / majority_vote](truth_table/majority_vote.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Majority of three voters",
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": [
+    {
+      "name": "M",
+      "expression": "AB + AC + BC"
+    }
+  ],
+  "show": {
+    "steps": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "rows": 8,
+  "outputs": {
+    "M": {
+      "minterms": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "maxterms": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "dont_cares": [],
+      "canonical_sop": "sum m(3, 5, 6, 7)",
+      "canonical_pos": "product M(0, 1, 2, 4)",
+      "minimal_sop": "AB + AC + BC",
+      "minimal_pos": "(A + B).(A + C).(B + C)",
+      "terms": 3,
+      "literals": 6
+    }
+  }
+}
+```
+
+</details>
+
+<a id="truth_table-truth-statement"></a>
+### Truth statement
+
+![truth_table / truth_statement](truth_table/truth_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Exercise: complete the truth table",
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": {
+    "F": "A'B + AC'"
+  },
+  "statement": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "rows": 8,
+  "outputs": {
+    "F": {
+      "minterms": [
+        2,
+        3,
+        4,
+        6
+      ],
+      "maxterms": [
+        0,
+        1,
+        5,
+        7
+      ],
+      "dont_cares": [],
+      "canonical_sop": "sum m(2, 3, 4, 6)",
+      "canonical_pos": "product M(0, 1, 5, 7)",
+      "minimal_sop": "AC' + A'B",
+      "minimal_pos": "(A' + C').(A + B)",
+      "terms": 2,
+      "literals": 4
+    }
+  }
 }
 ```
 

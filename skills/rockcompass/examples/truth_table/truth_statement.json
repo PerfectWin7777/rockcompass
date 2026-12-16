@@ -1,0 +1,12 @@
+{
+  "title": "Exercise: complete the truth table",
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": {
+    "F": "A'B + AC'"
+  },
+  "statement": true
+}

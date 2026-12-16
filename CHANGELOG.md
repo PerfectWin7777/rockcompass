@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Thirty-one tools, each with a guide and runnable JSON examples:
+- Thirty-five tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -95,6 +95,18 @@ in English.
     shares under 15 and over 65, the dependency ratios, the median age, the sex ratio,
     a reading of the shape and the outline of another year to compare; statement or
     solution.
+  - `truth_table`: truth tables of Boolean expressions or minterms with don't-cares,
+    intermediate columns, the canonical forms and the simplified sum of products and
+    product of sums; statement or solution.
+  - `karnaugh_map`: Karnaugh maps of 2 to 4 variables in Gray code, with the groups of a
+    minimal cover circled in colour, wrapping round the edges and corners, as a sum of
+    products or a product of sums; statement or solution.
+  - `logic_diagram`: gate diagrams with input rails, as written, simplified, or with NAND
+    or NOR gates only, in ANSI, IEC or IEEE symbols, with the gate count; statement or
+    solution.
+  - `timing_diagram`: timing diagrams of waves and clocks, with outputs from gates or D, T,
+    JK and SR flip-flops on rising or falling edges, ripple counters and unknown levels;
+    statement or solution.
 - `steel_frame`: `show.reactions` draws the support reactions with their values, as named
   arrows to be computed, or not at all, so a truss can be drawn as a statement.
 - A drafting kernel for the engineering tools (`rockcompass.drafting`): ISO 128 lines,
