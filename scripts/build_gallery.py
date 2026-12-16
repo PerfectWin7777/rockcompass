@@ -29,7 +29,7 @@ def main() -> int:
     args = parser.parse_args()
 
     lines = [
-        "# RockCompass gallery",
+        '# <img src="../assets/rockcompass_icon.png" width="36" align="center" alt=""> RockCompass gallery',
         "",
         "Every figure on this page was drawn by RockCompass from the JSON shown under it,",
         "with `rockcompass draw <tool> <spec.json> -o figure.png`. The same JSON files ship",
