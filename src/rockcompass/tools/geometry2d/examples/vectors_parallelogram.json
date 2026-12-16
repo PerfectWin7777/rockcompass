@@ -1,0 +1,13 @@
+{
+  "config": {"grid": true},
+  "steps": [
+    {"type": "point", "id": "A", "at": [0, 0]},
+    {"type": "point", "id": "B", "at": [4, 1]},
+    {"type": "point", "id": "D", "at": [1, 3]},
+    {"type": "parallelogram", "id": "C", "vertices": ["B", "A", "D"]},
+    {"type": "draw_polygon", "vertices": ["A", "B", "C", "D"], "style": {"color": "gray", "line": "dashed", "fill": "orange", "opacity": 0.12}},
+    {"type": "draw_vectors", "vectors": [["A", "B"], ["A", "D"]], "labels": ["\\vec{u}", "\\vec{v}"], "style": {"color": "blue", "thickness": "thick"}},
+    {"type": "draw_vectors", "vectors": [["A", "C"]], "labels": ["\\vec{u} + \\vec{v}"], "style": {"color": "red", "thickness": "thick"}},
+    {"type": "draw_points", "points": ["A", "B", "C", "D"]}
+  ]
+}

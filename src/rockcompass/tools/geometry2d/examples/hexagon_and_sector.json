@@ -1,0 +1,16 @@
+{
+  "config": {"unit": "cm"},
+  "steps": [
+    {"type": "point", "id": "O", "at": [0, 0]},
+    {"type": "regular_polygon", "ids": ["A", "B", "C", "D", "E", "F"], "center": "O", "radius": 3, "start_angle": 0},
+    {"type": "circle", "id": "c", "center": "O", "through": "A"},
+    {"type": "draw_sector", "center": "O", "start": "A", "end": "B", "style": {"color": "orange", "fill": "orange", "opacity": 0.3}},
+    {"type": "draw_circles", "circles": ["c"], "style": {"color": "gray"}},
+    {"type": "draw_polygon", "vertices": ["A", "B", "C", "D", "E", "F"], "style": {"color": "blue", "thickness": "thick"}},
+    {"type": "draw_segments", "segments": [["O", "A"], ["O", "B"]], "style": {"color": "orange!70!black"}},
+    {"type": "mark_angle", "angle": ["A", "O", "B"], "label": "measure", "radius": 0.7},
+    {"type": "mark_equal", "segments": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "E"], ["E", "F"], ["F", "A"]]},
+    {"type": "label_segment", "segment": ["O", "A"], "text": "length", "side": "right"},
+    {"type": "draw_points", "points": ["O", "A", "B", "C", "D", "E", "F"]}
+  ]
+}

@@ -43,7 +43,8 @@ class Line:
         intercept = self.p[1] - slope * self.p[0]
         text = "y = "
         if abs(slope) > EPS:
-            text += f"{fmt(slope, decimals)} x"
+            m = fmt(slope, decimals)
+            text += {"1": "x", "-1": "-x"}.get(m, f"{m} x")
             if abs(intercept) > EPS:
                 text += f" {'+' if intercept > 0 else '-'} {fmt(abs(intercept), decimals)}"
         else:

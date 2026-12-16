@@ -1,0 +1,18 @@
+{
+  "config": {"grid": true, "axes": true, "window": [[-5, -1], [5, 5]], "scale": 0.8},
+  "steps": [
+    {"type": "point", "id": "O", "at": [0, 0]},
+    {"type": "point", "id": "A", "at": [2, 1]},
+    {"type": "point", "id": "B", "at": [4, 1]},
+    {"type": "point", "id": "C", "at": [2, 3]},
+    {"type": "rotation", "id": "A'", "point": "A", "center": "O", "angle": 90},
+    {"type": "rotation", "id": "B'", "point": "B", "center": "O", "angle": 90},
+    {"type": "rotation", "id": "C'", "point": "C", "center": "O", "angle": 90},
+    {"type": "draw_polygon", "vertices": ["A", "B", "C"], "style": {"color": "blue", "thickness": "thick", "fill": "blue", "opacity": 0.15}},
+    {"type": "draw_polygon", "vertices": ["A'", "B'", "C'"], "style": {"color": "red", "thickness": "thick", "fill": "red", "opacity": 0.15}},
+    {"type": "draw_segments", "segments": [["O", "B"], ["O", "B'"]], "style": {"color": "gray", "line": "dashed", "thickness": "thin"}},
+    {"type": "draw_arc", "center": "O", "start": "B", "end": "B'", "style": {"color": "gray", "line": "dotted"}},
+    {"type": "mark_angle", "angle": ["B", "O", "B'"], "label": "90^\\circ", "radius": 0.7},
+    {"type": "draw_points", "points": ["A", "B", "C", "A'", "B'", "C'"]}
+  ]
+}

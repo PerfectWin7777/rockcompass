@@ -1,0 +1,23 @@
+{
+  "config": {"scale": 0.7},
+  "steps": [
+    {"type": "point", "id": "A", "at": [0, 0]},
+    {"type": "point", "id": "B", "at": [4, 0]},
+    {"type": "point", "id": "C", "at": [0, 3]},
+    {"type": "square", "ids": ["B1", "A1"], "base": ["A", "B"], "side": "right"},
+    {"type": "square", "ids": ["A2", "C2"], "base": ["C", "A"], "side": "right"},
+    {"type": "square", "ids": ["C3", "B3"], "base": ["B", "C"], "side": "right"},
+    {"type": "draw_polygon", "vertices": ["A", "B", "B1", "A1"], "style": {"color": "blue", "fill": "blue", "opacity": 0.15}},
+    {"type": "draw_polygon", "vertices": ["C", "A", "A2", "C2"], "style": {"color": "red", "fill": "red", "opacity": 0.15}},
+    {"type": "draw_polygon", "vertices": ["B", "C", "C3", "B3"], "style": {"color": "teal", "fill": "teal", "opacity": 0.15}},
+    {"type": "draw_polygon", "vertices": ["A", "B", "C"], "style": {"thickness": "very thick"}},
+    {"type": "mark_right_angle", "angle": ["B", "A", "C"], "size": 0.3},
+    {"type": "text", "text": "$a^2 = 16$", "at": [2, -2], "color": "blue"},
+    {"type": "text", "text": "$b^2 = 9$", "at": [-1.5, 1.5], "color": "red"},
+    {"type": "text", "text": "$c^2 = 25$", "at": [3.5, 3.5], "color": "teal"},
+    {"type": "label_segment", "segment": ["A", "B"], "text": "a", "side": "left"},
+    {"type": "label_segment", "segment": ["C", "A"], "text": "b", "side": "left"},
+    {"type": "label_segment", "segment": ["B", "C"], "text": "c", "side": "left"},
+    {"type": "draw_points", "points": ["A", "B", "C"], "positions": {"A": "below left"}}
+  ]
+}
