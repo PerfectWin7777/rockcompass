@@ -1,0 +1,38 @@
+{
+  "title": "Texture of five soil horizons",
+  "template": "usda_soil",
+  "points": [
+    {
+      "label": "Ap",
+      "sand": 42,
+      "silt": 38,
+      "clay": 20
+    },
+    {
+      "label": "E",
+      "sand": 18,
+      "silt": 66,
+      "clay": 16
+    },
+    {
+      "label": "Bt",
+      "sand": 24,
+      "silt": 34,
+      "clay": 42
+    },
+    {
+      "label": "BC",
+      "sand": 58,
+      "silt": 17,
+      "clay": 25
+    },
+    {
+      "label": "C",
+      "sand": 78,
+      "silt": 14,
+      "clay": 8
+    }
+  ],
+  "color": "green",
+  "marker": "square"
+}

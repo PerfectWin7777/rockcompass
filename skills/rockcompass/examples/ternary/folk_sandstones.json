@@ -1,0 +1,51 @@
+{
+  "title": "Point counts of sandstones (Folk, 1980)",
+  "template": "folk_sandstone",
+  "points": [
+    {
+      "label": "A",
+      "Q": 97,
+      "F": 2,
+      "R": 1,
+      "position": "above left"
+    },
+    {
+      "label": "B",
+      "Q": 86,
+      "F": 10,
+      "R": 4
+    },
+    {
+      "label": "C",
+      "Q": 80,
+      "F": 4,
+      "R": 16
+    },
+    {
+      "label": "D",
+      "Q": 55,
+      "F": 38,
+      "R": 7
+    },
+    {
+      "label": "E",
+      "Q": 45,
+      "F": 33,
+      "R": 22
+    },
+    {
+      "label": "F",
+      "Q": 50,
+      "F": 18,
+      "R": 32
+    },
+    {
+      "label": "G",
+      "Q": 30,
+      "F": 10,
+      "R": 60
+    }
+  ],
+  "color": "brown",
+  "marker": "circle"
+}

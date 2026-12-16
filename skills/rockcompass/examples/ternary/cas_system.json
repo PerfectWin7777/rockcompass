@@ -1,0 +1,166 @@
+{
+  "title": "Phases of the CaO-Al2O3-SiO2 system (mol %)",
+  "apices": [
+    "SiO2",
+    "CaO",
+    "Al2O3"
+  ],
+  "points": [
+    {
+      "label": "quartz",
+      "values": [
+        1,
+        0,
+        0
+      ],
+      "position": "right"
+    },
+    {
+      "label": "wollastonite",
+      "values": [
+        1,
+        1,
+        0
+      ],
+      "position": "left"
+    },
+    {
+      "label": "larnite",
+      "values": [
+        1,
+        2,
+        0
+      ],
+      "position": "left"
+    },
+    {
+      "label": "lime",
+      "values": [
+        0,
+        1,
+        0
+      ],
+      "position": "above left"
+    },
+    {
+      "label": "anorthite",
+      "values": [
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "label": "gehlenite",
+      "values": [
+        1,
+        2,
+        1
+      ],
+      "position": "below"
+    },
+    {
+      "label": "mullite",
+      "values": [
+        2,
+        0,
+        3
+      ],
+      "position": "right"
+    },
+    {
+      "label": "corundum",
+      "values": [
+        0,
+        0,
+        1
+      ],
+      "position": "above right"
+    }
+  ],
+  "lines": [
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        2,
+        1,
+        1
+      ],
+      "style": "dashed"
+    },
+    {
+      "from": [
+        1,
+        1,
+        0
+      ],
+      "to": [
+        2,
+        1,
+        1
+      ],
+      "style": "dashed"
+    },
+    {
+      "from": [
+        2,
+        1,
+        1
+      ],
+      "to": [
+        2,
+        0,
+        3
+      ],
+      "style": "dashed"
+    },
+    {
+      "from": [
+        1,
+        1,
+        0
+      ],
+      "to": [
+        1,
+        2,
+        1
+      ],
+      "style": "dashed"
+    },
+    {
+      "from": [
+        2,
+        1,
+        1
+      ],
+      "to": [
+        1,
+        2,
+        1
+      ],
+      "style": "dashed"
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        2,
+        0,
+        3
+      ],
+      "style": "dashed"
+    }
+  ],
+  "color": "blue",
+  "marker": "square",
+  "show": {
+    "ticks": false
+  }
+}

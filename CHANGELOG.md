@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Twenty-six tools, each with a guide and runnable JSON examples:
+- Twenty-seven tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -75,6 +75,10 @@ in English.
   - `rose_diagram`: rose diagrams of axes or oriented directions, with weights, linear
     or equal-area petals, the modal class, the mean direction and resultant; statement
     or solution.
+  - `ternary`: ternary diagrams with the QAPF double triangle (plutonic and volcanic),
+    Folk's sandstones, Shepard's sand-silt-clay, the USDA soil texture triangle or any
+    three components; every point normalised, placed and named in its field, tie-lines
+    and trends; statement or solution.
 - `steel_frame`: `show.reactions` draws the support reactions with their values, as named
   arrows to be computed, or not at all, so a truss can be drawn as a statement.
 - A drafting kernel for the engineering tools (`rockcompass.drafting`): ISO 128 lines,

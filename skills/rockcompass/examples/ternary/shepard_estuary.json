@@ -1,0 +1,44 @@
+{
+  "title": "Surface sediments of an estuary",
+  "template": "shepard",
+  "points": [
+    {
+      "label": "E1",
+      "sand": 88,
+      "silt": 8,
+      "clay": 4
+    },
+    {
+      "label": "E2",
+      "sand": 62,
+      "silt": 28,
+      "clay": 10
+    },
+    {
+      "label": "E3",
+      "sand": 40,
+      "silt": 42,
+      "clay": 18
+    },
+    {
+      "label": "E4",
+      "sand": 22,
+      "silt": 50,
+      "clay": 28
+    },
+    {
+      "label": "E5",
+      "sand": 12,
+      "silt": 45,
+      "clay": 43
+    },
+    {
+      "label": "E6",
+      "sand": 5,
+      "silt": 35,
+      "clay": 60
+    }
+  ],
+  "connect": true,
+  "color": "teal"
+}

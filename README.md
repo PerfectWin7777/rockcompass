@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets and rose diagrams, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams and ternary diagrams (QAPF, Folk, Shepard, soil texture), function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 173 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 181 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -98,6 +98,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-cold-war-dates"><img src="docs/gallery/timeline/cold_war_dates.png" alt="timeline: cold_war_dates" height="160"></a><br><sub><code>timeline</code> · periods and exact dates</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-ancient-rome-bc"><img src="docs/gallery/timeline/ancient_rome_bc.png" alt="timeline: ancient_rome_bc" height="160"></a><br><sub><code>timeline</code> · years before the common era</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-ancient-rome-statement"><img src="docs/gallery/timeline/ancient_rome_statement.png" alt="timeline: ancient_rome_statement" height="160"></a><br><sub><code>timeline</code> · numbered statement</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-cameroon-regions-statement"><img src="docs/gallery/school_map/cameroon_regions_statement.png" alt="school_map: cameroon_regions_statement" height="160"></a><br><sub><code>school_map</code> · regions of Cameroon to name</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-africa-rivers-lakes"><img src="docs/gallery/school_map/africa_rivers_lakes.png" alt="school_map: africa_rivers_lakes" height="160"></a><br><sub><code>school_map</code> · rivers and lakes of Africa</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-world-capitals"><img src="docs/gallery/school_map/world_capitals.png" alt="school_map: world_capitals" height="160"></a><br><sub><code>school_map</code> · capitals of the world</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-faults-intersections"><img src="docs/gallery/stereonet/faults_intersections.png" alt="stereonet: faults_intersections" height="160"></a><br><sub><code>stereonet</code> · planes and their intersections</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-fold-pi-diagram"><img src="docs/gallery/stereonet/fold_pi_diagram.png" alt="stereonet: fold_pi_diagram" height="160"></a><br><sub><code>stereonet</code> · pi diagram with contours and fold axis</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#rose_diagram-quarry-joints"><img src="docs/gallery/rose_diagram/quarry_joints.png" alt="rose_diagram: quarry_joints" height="160"></a><br><sub><code>rose_diagram</code> · rose of joint strikes</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-qapf-granitoids"><img src="docs/gallery/ternary/qapf_granitoids.png" alt="ternary: qapf_granitoids" height="160"></a><br><sub><code>ternary</code> · QAPF diagram naming each rock</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-usda-soil-textures"><img src="docs/gallery/ternary/usda_soil_textures.png" alt="ternary: usda_soil_textures" height="160"></a><br><sub><code>ternary</code> · USDA soil texture triangle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-folk-sandstones"><img src="docs/gallery/ternary/folk_sandstones.png" alt="ternary: folk_sandstones" height="160"></a><br><sub><code>ternary</code> · Folk classification of sandstones</sub></td></tr>
 </table>
 
 ## Quick start
@@ -378,6 +379,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `school_map` | `map`, `outline_map`, `blank_map`, `geography_map`, `carte`, `carte_scolaire`, `carte_muette` | humanities | Outline maps of the world, Africa and the regions of Cameroon: places to locate, highlights, rivers, lakes, cities, scale bar | [guide](src/rockcompass/tools/school_map/guide.md) |
 | `stereonet` | `stereogram`, `stereographic_projection`, `schmidt_net`, `wulff_net`, `equal_area_net`, `pole_figure` | geology | Schmidt and Wulff nets: planes, poles, lines, intersections, Fisher mean, girdle and fold axis, density contours | [guide](src/rockcompass/tools/stereonet/guide.md) |
 | `rose_diagram` | `rose`, `fracture_rose`, `rose_of_directions`, `direction_rose`, `joint_rose`, `rosette` | geology | Rose diagrams of fractures, lineations or currents: classes, modal class, mean direction | [guide](src/rockcompass/tools/rose_diagram/guide.md) |
+| `ternary` | `ternary_diagram`, `triangular_diagram`, `qapf`, `qapf_diagram`, `streckeisen`, `soil_texture_triangle`, `diagramme_ternaire` | geology | Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments, USDA soil texture or any three components, each point named | [guide](src/rockcompass/tools/ternary/guide.md) |
 | `timeline` | `historical_timeline`, `chronology`, `time_line`, `frise`, `frise_chronologique` | humanities | History timelines: periods as bands, dated events to scale, labels kept apart, numbered statements | [guide](src/rockcompass/tools/timeline/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
@@ -729,6 +731,36 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   or equal-area, scale in counts or percent with round circles.
 - **Facts:** the count and percentage of every class, the modal class, the mean
   direction (doubled angles for axes) and the mean resultant length.
+
+### `ternary`: ternary diagrams and classification triangles
+
+<p align="center">
+  <img src="docs/gallery/ternary/qapf_granitoids.png" alt="QAPF double triangle with numbered fields, eight plutonic rocks plotted and named in a table, and the key of the 27 fields" height="300">
+  <img src="docs/gallery/ternary/usda_soil_textures.png" alt="USDA soil texture triangle with its grid, the twelve texture classes and five soil horizons plotted and named" height="300">
+</p>
+<p align="center">
+  <img src="docs/gallery/ternary/shepard_estuary.png" alt="Shepard sand-silt-clay triangle with six estuary sediments joined by arrows" height="250">
+  <img src="docs/gallery/ternary/cas_system.png" alt="CaO-Al2O3-SiO2 triangle with mineral phases and dashed tie-lines" height="250">
+</p>
+
+```json
+{"template": "qapf_plutonic",
+ "points": [{"label": "G1", "Q": 34, "A": 38, "P": 28}, {"label": "N1", "A": 55, "P": 10, "F": 35}]}
+```
+
+- Templates: the QAPF double triangle of Streckeisen for plutonic and volcanic rocks
+  (IUGS field numbers and names), Folk's classification of sandstones, Shepard's
+  sand-silt-clay triangle, the USDA soil texture triangle, or any three components
+  (`"apices": ["SiO2", "CaO", "Al2O3"]`) with fields of your own.
+- Points as named components (`{"sand": 40, "silt": 40, "clay": 20}`), lists or
+  `"20/40/40"`, in any amounts: they are normalised to 100 %. Each point is placed and
+  its field is named in the table.
+- Tie-lines, trends joined by arrows, grid and percentages along the edges, formulas
+  written with subscripts.
+- `"statement": true` draws the diagram and the compositions with blanks for the names;
+  the student plots and names the points.
+- **Facts:** the normalised composition of each point, its field (number and name),
+  the ratio P / (A + P) on QAPF, and the points that fall in no field.
 
 ### `timeline`: history timelines
 
