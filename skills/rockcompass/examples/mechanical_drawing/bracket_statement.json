@@ -1,0 +1,44 @@
+{
+  "name": "Bracket",
+  "base": {
+    "type": "block",
+    "length": 100,
+    "width": 60,
+    "height": 12
+  },
+  "features": [
+    {
+      "type": "hole",
+      "x": 20,
+      "y": 30,
+      "diameter": 10,
+      "depth": 8
+    },
+    {
+      "type": "counterbore",
+      "x": 80,
+      "y": 30,
+      "diameter": 20,
+      "depth": 4
+    },
+    {
+      "type": "boss",
+      "x": 50,
+      "y": 30,
+      "length": 20,
+      "width": 20,
+      "height": 25
+    }
+  ],
+  "views": [
+    "front",
+    "top",
+    "left"
+  ],
+  "blank_views": [
+    "left"
+  ],
+  "show": {
+    "mass": false
+  }
+}

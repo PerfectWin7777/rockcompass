@@ -1,6 +1,6 @@
 ---
 name: rockcompass
-description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, trusses, reinforced concrete drawings, building plans, foundation and building sections, sheet metal developments) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
+description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, trusses, reinforced concrete drawings, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
 ---
 
 # RockCompass
@@ -82,6 +82,7 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
 | `geometry2d` | mathematics | Plane geometry constructions (points, lines, circles, triangles, transformations) with measures. | [references/geometry2d.md](references/geometry2d.md) |
 | `geometry3d` | mathematics | Space geometry: cubes, prisms, pyramids, cylinders, cones and spheres with their hidden edges computed, sections by a plane, projections, intersections, planes and vectors, with volumes, areas, distances and angles. | [references/geometry3d.md](references/geometry3d.md) |
 | `graph` | mathematics | Graphs (vertices and edges), directed or not, weighted or not. | [references/graph.md](references/graph.md) |
+| `mechanical_drawing` | engineering | Machined parts described by their features (block, disc or stepped shaft; holes, counterbores, bores, pockets, slots, bosses, grooves, keyways), drawn in first-angle views with hidden edges, a section and dimensions, with the mass computed. | [references/mechanical_drawing.md](references/mechanical_drawing.md) |
 | `mechanics` | physics | Mechanics diagrams: inclines, blocks, pulleys and ropes, springs, beams and supports, forces, projectiles and orbits, with components, resultants and support reactions computed. | [references/mechanics.md](references/mechanics.md) |
 | `optics` | physics | Geometrical optics: thin lenses and lens systems with their characteristic rays and images, plane and spherical mirrors, refraction at a boundary and prisms, with images, magnifications and angles computed. | [references/optics.md](references/optics.md) |
 | `plot` | mathematics | Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots. | [references/plot.md](references/plot.md) |

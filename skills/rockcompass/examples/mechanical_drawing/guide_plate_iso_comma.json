@@ -1,0 +1,66 @@
+{
+  "name": "Guide plate",
+  "material": "aluminium",
+  "base": {
+    "type": "block",
+    "length": 140,
+    "width": 90,
+    "height": 20
+  },
+  "features": [
+    {
+      "type": "hole",
+      "x": 20,
+      "y": 20,
+      "diameter": 9,
+      "counterbore_diameter": 15,
+      "counterbore_depth": 8
+    },
+    {
+      "type": "hole",
+      "x": 120,
+      "y": 20,
+      "diameter": 9,
+      "counterbore_diameter": 15,
+      "counterbore_depth": 8
+    },
+    {
+      "type": "hole",
+      "x": 20,
+      "y": 70,
+      "diameter": 9,
+      "counterbore_diameter": 15,
+      "counterbore_depth": 8
+    },
+    {
+      "type": "hole",
+      "x": 120,
+      "y": 70,
+      "diameter": 9,
+      "counterbore_diameter": 15,
+      "counterbore_depth": 8
+    },
+    {
+      "type": "pocket",
+      "x": 70,
+      "y": 45,
+      "length": 50,
+      "width": 30,
+      "depth": 8
+    },
+    {
+      "type": "slot",
+      "x": 70,
+      "width": 16,
+      "depth": 6
+    }
+  ],
+  "views": [
+    "front",
+    "top",
+    "left",
+    "iso"
+  ],
+  "section": true,
+  "decimal_sign": ","
+}

@@ -1,0 +1,1 @@
+{"name": "Flange", "material": "cast_iron", "base": {"type": "disc", "diameter": 160, "thickness": 15}, "features": [{"type": "bore", "diameter": 80}, {"type": "hole_circle", "count": 8, "diameter": 12, "pitch_diameter": 120, "start_angle": 22.5}], "views": ["front", "top"], "section": true}

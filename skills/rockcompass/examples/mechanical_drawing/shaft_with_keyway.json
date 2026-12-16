@@ -1,0 +1,31 @@
+{
+  "name": "Shaft",
+  "material": "C35",
+  "base": {
+    "type": "shaft",
+    "chamfer": 1,
+    "segments": [
+      {
+        "length": 40,
+        "diameter": 30
+      },
+      {
+        "length": 70,
+        "diameter": 40
+      },
+      {
+        "length": 35,
+        "diameter": 25
+      }
+    ]
+  },
+  "features": [
+    {
+      "type": "keyway",
+      "x": 75,
+      "length": 40,
+      "width": 12,
+      "depth": 5
+    }
+  ]
+}

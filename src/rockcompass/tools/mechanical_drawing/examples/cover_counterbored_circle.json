@@ -1,0 +1,1 @@
+{"name": "Cover", "material": "brass", "base": {"type": "disc", "diameter": 120, "thickness": 18}, "features": [{"type": "bore", "diameter": 40}, {"type": "hole_circle", "count": 6, "diameter": 9, "pitch_diameter": 90, "counterbore_diameter": 15, "counterbore_depth": 9}], "views": ["front", "top", "bottom"], "section": true}

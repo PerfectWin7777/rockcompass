@@ -1,0 +1,1 @@
+{"name": "Support", "base": {"type": "block", "length": 120, "width": 80, "height": 15}, "features": [{"type": "hole", "x": 18, "y": 22, "diameter": 12}, {"type": "hole", "x": 102, "y": 22, "diameter": 12}, {"type": "boss", "x": 60, "y": 60, "length": 70, "width": 15, "height": 40}]}

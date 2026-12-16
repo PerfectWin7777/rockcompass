@@ -18,6 +18,7 @@ BUILTIN_TOOLS = (
     "geometry2d",
     "geometry3d",
     "graph",
+    "mechanical_drawing",
     "mechanics",
     "optics",
     "steel_frame",
