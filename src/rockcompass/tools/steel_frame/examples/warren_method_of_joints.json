@@ -1,0 +1,9 @@
+{
+  "span": 10,
+  "shape": "parallel",
+  "truss": "warren",
+  "panels": 5,
+  "depth": 1.2,
+  "loads": [{"node": 4, "fy": -20}, {"node": 6, "fx": 5, "fy": -10}],
+  "show": {"node_numbers": true, "member_labels": true}
+}

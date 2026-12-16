@@ -1,0 +1,11 @@
+{
+  "span": 18,
+  "shape": "parallel",
+  "truss": "pratt",
+  "panels": 6,
+  "depth": 2.0,
+  "panel_point_load": 25,
+  "profiles": {"top_chord": "HEA 160", "bottom_chord": "HEA 140", "verticals": "L 80x80x8", "diagonals": "L 90x90x9"},
+  "show": {"forces": true},
+  "decimal_sign": ","
+}

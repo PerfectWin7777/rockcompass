@@ -1,0 +1,8 @@
+{
+  "structure": "portal_frame",
+  "truss": "none",
+  "span": 20,
+  "slope": 8,
+  "column_height": 7,
+  "profiles": {"columns": "HEA 300", "rafters": "IPE 360"}
+}

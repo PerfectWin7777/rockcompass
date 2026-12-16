@@ -17,6 +17,7 @@ BUILTIN_TOOLS = (
     "graph",
     "mechanics",
     "optics",
+    "steel_frame",
     "steel_profile",
     "plot",
     "reinforced_concrete",

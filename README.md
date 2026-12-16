@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections, reinforced concrete, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 111 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 117 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -88,6 +88,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#beam-simply-supported"><img src="docs/gallery/beam/simply_supported.png" alt="beam: simply_supported" height="160"></a><br><sub><code>beam</code> · simply supported</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#beam-continuous-beam"><img src="docs/gallery/beam/continuous_beam.png" alt="beam: continuous_beam" height="160"></a><br><sub><code>beam</code> · continuous beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#beam-fixed-both-ends-comma"><img src="docs/gallery/beam/fixed_both_ends_comma.png" alt="beam: fixed_both_ends_comma" height="160"></a><br><sub><code>beam</code> · fixed both ends comma</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-comparison"><img src="docs/gallery/steel_profile/comparison.png" alt="steel_profile: comparison" height="160"></a><br><sub><code>steel_profile</code> · comparison</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-catalogue-extract"><img src="docs/gallery/steel_profile/catalogue_extract.png" alt="steel_profile: catalogue_extract" height="160"></a><br><sub><code>steel_profile</code> · catalogue extract</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-angles"><img src="docs/gallery/steel_profile/angles.png" alt="steel_profile: angles" height="160"></a><br><sub><code>steel_profile</code> · angles</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-beam-two-layers-ha"><img src="docs/gallery/reinforced_concrete/beam_two_layers_ha.png" alt="reinforced_concrete: beam_two_layers_ha" height="160"></a><br><sub><code>reinforced_concrete</code> · beam two layers</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-circular-column"><img src="docs/gallery/reinforced_concrete/circular_column.png" alt="reinforced_concrete: circular_column" height="160"></a><br><sub><code>reinforced_concrete</code> · circular column</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-footing-section-plan"><img src="docs/gallery/reinforced_concrete/footing_section_plan.png" alt="reinforced_concrete: footing_section_plan" height="160"></a><br><sub><code>reinforced_concrete</code> · footing section and plan</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-roof-truss-forces"><img src="docs/gallery/steel_frame/roof_truss_forces.png" alt="steel_frame: roof_truss_forces" height="160"></a><br><sub><code>steel_frame</code> · roof truss forces</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-portal-frame-truss"><img src="docs/gallery/steel_frame/portal_frame_truss.png" alt="steel_frame: portal_frame_truss" height="160"></a><br><sub><code>steel_frame</code> · portal frame</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-warren-method-of-joints"><img src="docs/gallery/steel_frame/warren_method_of_joints.png" alt="steel_frame: warren_method_of_joints" height="160"></a><br><sub><code>steel_frame</code> · Warren, method of joints</sub></td></tr>
 </table>
 
 ## Quick start
@@ -356,6 +357,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `graph` | `graph_drawing` | mathematics | Graphs, directed or not, weighted or not | [guide](src/rockcompass/tools/graph/guide.md) |
 | `circuit` | `electrical_circuit` | physics | Electrical circuits with CircuiTikZ | [guide](src/rockcompass/tools/circuit/guide.md) |
 | `beam` | `beam_diagram`, `shear_moment`, `bending_moment` | engineering | Beams on supports: reactions, shear force, bending moment and deflection, determinate or not | [guide](src/rockcompass/tools/beam/guide.md) |
+| `steel_frame` | `truss`, `roof_truss`, `portal_frame`, `steel_truss`, `lattice_girder` | engineering | Roof trusses, lattice girders and portal frames: lengths, masses, reactions and member forces | [guide](src/rockcompass/tools/steel_frame/guide.md) |
 | `steel_profile` | `steel_section`, `rolled_section`, `ipe`, `hea`, `heb`, `upn` | engineering | Dimensioned IPE, HEA, HEB, UPN and angle sections with their computed properties | [guide](src/rockcompass/tools/steel_profile/guide.md) |
 | `reinforced_concrete` | `concrete`, `rc_detailing`, `rebar`, `reinforcement` | engineering | Reinforcement drawings of beams, columns and footings: sections, elevations, footing plans, with steel areas | [guide](src/rockcompass/tools/reinforced_concrete/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
@@ -820,6 +822,36 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   `max_sagging_moment`, `max_hogging_moment`, `max_shear`, `zero_shear_at`, and
   `max_deflection` (EI times the deflection, or the deflection itself when `EI` is given).
 
+### `steel_frame`: trusses and portal frames, solved by the method of joints
+
+<p align="center">
+  <img src="docs/gallery/steel_frame/roof_truss_forces.png" alt="Pitched Pratt truss with its joint loads, reactions and member forces" height="230">
+  <img src="docs/gallery/steel_frame/portal_frame_truss.png" alt="Portal frame with a truss on two columns" height="230">
+</p>
+
+```json
+{
+  "span": 12, "panels": 6, "slope": 25,
+  "panel_point_load": 10,
+  "profiles": {"top_chord": "L 70x70x7", "bottom_chord": "L 60x60x6"},
+  "show": {"node_numbers": true, "forces": true}
+}
+```
+
+- Pitched trusses and parallel-chord girders in Pratt, Howe or Warren patterns, and
+  portal frames carrying a truss or solid-web rafters on pinned or fixed column bases.
+- Joints and members are numbered left to right, so a statement can quote them; give
+  loads on joints, or one load at every top-chord joint as purlins carry a roof.
+- The truss is solved by the method of joints: reactions, the force in every member
+  (+ tension, - compression), the largest tension and compression, zero-force members.
+- Lengths, slope and, for sections of the `steel_profile` catalogue, masses per member
+  family and in total.
+- **Checked:** even panels for a pitched truss, patterns that fit the shape, loads on
+  existing joints, section families that the structure has, and m + r = 2j.
+- **Facts:** `members` (count, lengths, total length, section, mass), `total_mass_kg`,
+  `determinacy`, `reactions_kN`, `member_forces_kN`, `max_tension_kN`,
+  `max_compression_kN`, `zero_force_members`.
+
 ### `steel_profile`: steel sections with their computed properties
 
 <p align="center">
@@ -932,8 +964,8 @@ mhchem, tikz-3dplot) is in
 Not built yet:
 
 - more tools: electromagnetism (charged plates, fields,
-  particle beams, rails), and more engineering drawings (steel
-  frames, foundations, building plans, mechanical parts, schedules);
+  particle beams, rails), and more engineering drawings
+  (foundations, building plans, mechanical parts, schedules);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
 - integration in [RockTranslate](https://github.com/PerfectWin7777/rocktranslate).

@@ -1,0 +1,13 @@
+{
+  "title": "Howe truss: find the forces in the members",
+  "span": 16,
+  "truss": "howe",
+  "panels": 8,
+  "rise": 4,
+  "panel_point_load": 12,
+  "show": {
+    "node_numbers": true,
+    "member_labels": true,
+    "dimensions": true
+  }
+}

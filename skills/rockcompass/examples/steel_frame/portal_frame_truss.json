@@ -1,0 +1,16 @@
+{
+  "structure": "portal_frame",
+  "title": "Warehouse portal frame, cross-section",
+  "span": 15,
+  "panels": 6,
+  "slope": 12,
+  "column_height": 6,
+  "base": "fixed",
+  "profiles": {
+    "columns": "HEA 240",
+    "top_chord": "L 80x80x8",
+    "bottom_chord": "L 70x70x7",
+    "verticals": "L 50x50x5",
+    "diagonals": "L 50x50x5"
+  }
+}

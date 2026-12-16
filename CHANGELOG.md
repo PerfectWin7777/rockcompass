@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Fifteen tools, each with a guide and runnable JSON examples:
+- Sixteen tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -36,6 +36,9 @@ in English.
   - `steel_profile`: dimensioned cross-sections of IPE, HEA, HEB, UPN and equal-angle
     sections from the standard catalogue, with area, mass, second moments of area,
     section moduli and radii of gyration integrated over the true outline;
+  - `steel_frame`: pitched trusses, parallel-chord girders (Pratt, Howe, Warren) and
+    portal frames, with member lengths and masses, and the reactions and member forces
+    of a loaded truss by the method of joints;
   - `reinforced_concrete`: reinforcement drawings of beams, rectangular and circular
     columns and pad footings (sections, elevations with stirrups at their true spacing,
     footing mesh plans), with detailing checks and the steel areas, effective depth and

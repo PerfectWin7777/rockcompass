@@ -1,0 +1,9 @@
+{
+  "span": 12,
+  "panels": 6,
+  "slope": 25,
+  "panel_point_load": 10,
+  "profiles": {"top_chord": "L 70x70x7", "bottom_chord": "L 60x60x6",
+               "verticals": "L 40x40x4", "diagonals": "L 50x50x5"},
+  "show": {"node_numbers": true, "forces": true}
+}
