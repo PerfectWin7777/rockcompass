@@ -1,0 +1,60 @@
+{
+  "title": "The great periods of history",
+  "start": -10000,
+  "end": 2025,
+  "era": "bce_ce",
+  "periods": [
+    {
+      "name": "Neolithic",
+      "start": -10000,
+      "end": -3300,
+      "color": "olive"
+    },
+    {
+      "name": "Antiquity",
+      "start": -3300,
+      "end": 476,
+      "color": "brown"
+    },
+    {
+      "name": "Middle Ages",
+      "start": 476,
+      "end": 1492,
+      "color": "blue"
+    },
+    {
+      "name": "Early modern period",
+      "start": 1492,
+      "end": 1789,
+      "color": "teal"
+    },
+    {
+      "name": "Modern period",
+      "start": 1789,
+      "end": 2025,
+      "color": "purple"
+    }
+  ],
+  "events": [
+    {
+      "year": -9500,
+      "title": "First farming"
+    },
+    {
+      "year": -3300,
+      "title": "Invention of writing"
+    },
+    {
+      "year": 476,
+      "title": "Fall of Rome"
+    },
+    {
+      "year": 1492,
+      "title": "Columbus reaches America"
+    },
+    {
+      "year": 1789,
+      "title": "French Revolution"
+    }
+  ]
+}

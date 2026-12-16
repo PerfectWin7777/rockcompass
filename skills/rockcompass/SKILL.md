@@ -1,6 +1,6 @@
 ---
 name: rockcompass
-description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, trusses, reinforced concrete drawings, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, PERT and Gantt schedules) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
+description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, trusses, reinforced concrete drawings, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, PERT and Gantt schedules, history timelines) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
 ---
 
 # RockCompass
@@ -93,6 +93,7 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
 | `steel_frame` | engineering | Roof trusses and portal frames: geometry, lengths, masses and member forces by the method of joints. | [references/steel_frame.md](references/steel_frame.md) |
 | `steel_profile` | engineering | Dimensioned cross-sections of IPE, HEA, HEB, UPN and angle sections, with their computed properties. | [references/steel_profile.md](references/steel_profile.md) |
 | `table` | general | Tables of values and data tables, with rules or a full grid. | [references/table.md](references/table.md) |
+| `timeline` | humanities | History timelines: periods as coloured bands and dated events placed to scale, labels kept apart, years before the common era, and numbered blanks for statements. | [references/timeline.md](references/timeline.md) |
 | `variation` | mathematics | Variation tables: derivative sign, arrows, extrema, asymptotes, forbidden values. | [references/variation.md](references/variation.md) |
 
 Written by rockcompass 0.1.0.dev0. Regenerate this folder with

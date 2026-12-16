@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 152 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 158 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -95,6 +95,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#sheet_metal-frustum-outside-diameters"><img src="docs/gallery/sheet_metal/frustum_outside_diameters.png" alt="sheet_metal: frustum_outside_diameters" height="160"></a><br><sub><code>sheet_metal</code> · frustum and its ring sector</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sheet_metal-elbow-three-elements"><img src="docs/gallery/sheet_metal/elbow_three_elements.png" alt="sheet_metal: elbow_three_elements" height="160"></a><br><sub><code>sheet_metal</code> · segmented elbow</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sheet_metal-bent-part-comma"><img src="docs/gallery/sheet_metal/bent_part_comma.png" alt="sheet_metal: bent_part_comma" height="160"></a><br><sub><code>sheet_metal</code> · bent part and flat blank</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-support-with-boss"><img src="docs/gallery/mechanical_drawing/support_with_boss.png" alt="mechanical_drawing: support_with_boss" height="160"></a><br><sub><code>mechanical_drawing</code> · three views with hidden edges</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-shaft-with-keyway"><img src="docs/gallery/mechanical_drawing/shaft_with_keyway.png" alt="mechanical_drawing: shaft_with_keyway" height="160"></a><br><sub><code>mechanical_drawing</code> · stepped shaft and keyway</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-guide-plate-iso-comma"><img src="docs/gallery/mechanical_drawing/guide_plate_iso_comma.png" alt="mechanical_drawing: guide_plate_iso_comma" height="160"></a><br><sub><code>mechanical_drawing</code> · section A-A and isometric view</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-pert-solution"><img src="docs/gallery/project_schedule/site_pert_solution.png" alt="project_schedule: site_pert_solution" height="160"></a><br><sub><code>project_schedule</code> · PERT network with dates and dummies</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-gantt-solution"><img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="project_schedule: site_gantt_solution" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-house-mpm-weeks-comma"><img src="docs/gallery/project_schedule/house_mpm_weeks_comma.png" alt="project_schedule: house_mpm_weeks_comma" height="160"></a><br><sub><code>project_schedule</code> · MPM network and critical path</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-cold-war-dates"><img src="docs/gallery/timeline/cold_war_dates.png" alt="timeline: cold_war_dates" height="160"></a><br><sub><code>timeline</code> · periods and exact dates</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-ancient-rome-bc"><img src="docs/gallery/timeline/ancient_rome_bc.png" alt="timeline: ancient_rome_bc" height="160"></a><br><sub><code>timeline</code> · years before the common era</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-ancient-rome-statement"><img src="docs/gallery/timeline/ancient_rome_statement.png" alt="timeline: ancient_rome_statement" height="160"></a><br><sub><code>timeline</code> · numbered statement</sub></td></tr>
 </table>
 
 ## Quick start
@@ -372,6 +373,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `building_section` | `construction_section`, `floor_section`, `roof_section`, `construction_detail` | engineering | Schematic sections of floors, flat roofs and timber trusses, with numbered parts to name | [guide](src/rockcompass/tools/building_section/guide.md) |
 | `foundation_section` | `wall_foundation`, `strip_footing`, `footing_section`, `quantity_surveying` | engineering | Wall foundation sections (blinding, footing, wall, ring beam, trench, backfill, slab) with their bill of quantities | [guide](src/rockcompass/tools/foundation_section/guide.md) |
 | `reinforced_concrete` | `concrete`, `rc_detailing`, `rebar`, `reinforcement` | engineering | Reinforcement drawings of beams, columns and footings: sections, elevations, footing plans, with steel areas | [guide](src/rockcompass/tools/reinforced_concrete/guide.md) |
+| `timeline` | `historical_timeline`, `chronology`, `time_line`, `frise`, `frise_chronologique` | humanities | History timelines: periods as bands, dated events to scale, labels kept apart, numbered statements | [guide](src/rockcompass/tools/timeline/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
 | `geometry3d` | `geometry_3d`, `space_geometry`, `solid_geometry` | mathematics | Solids with computed hidden lines, points on them, plane sections, vectors, axes | [guide](src/rockcompass/tools/geometry3d/guide.md) |
@@ -654,6 +656,29 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 - **Checked:** vertex ids are unique and every edge joins two existing vertices.
 - **Facts:** `vertices`, `edges`, `directed`, `degree` (or `out_degree` and `in_degree`),
   `total_weight`.
+
+### `timeline`: history timelines
+
+<p align="center">
+  <img src="docs/gallery/timeline/cold_war_dates.png" alt="Timeline from 1935 to 1965 with the Second World War, the Cold War and the Korean War as bands and ten dated events" height="250">
+</p>
+
+```json
+{"title": "Ancient Rome", "start": -800, "end": 600,
+ "periods": [{"name": "Republic", "start": -509, "end": -27}, {"name": "Empire", "start": -27, "end": 476}],
+ "events": [{"year": -44, "title": "Caesar assassinated"}, {"date": "0476-09-04", "title": "Fall of the Western Empire"}]}
+```
+
+- Periods as coloured bands, on several rows when they overlap, cut with an arrow at the
+  edge of the axis; events as pins with their year or exact date (`"1945-05-08"` is
+  written 8 May 1945).
+- The tool chooses the graduations and places every label on the side and at the level
+  where it overlaps no other label and no stem crosses it; names too long for their band
+  go to a numbered legend.
+- Years before the common era as 753 BC, 753 BCE or -753; durations and intervals counted
+  without a year 0.
+- `"statement": true` numbers the events and periods in chronological order and leaves
+  their titles, dates and names blank; the facts keep the answers.
 
 ### `table`: tables of values and data tables
 

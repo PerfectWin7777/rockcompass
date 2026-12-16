@@ -1,0 +1,5 @@
+{"title":"The world from 1935 to 1965","start":1935,"end":1965,
+"periods":[{"name":"Second World War","start":1939,"end":1945},{"name":"Cold War","start":1947,"end":1991},{"name":"Korean War","start":1950,"end":1953}],
+"events":[{"date":"1939-09-01","title":"Germany invades Poland"},{"date":"1941-12-07","title":"Pearl Harbor"},{"date":"1945-05-08","title":"Surrender of Germany"},
+{"date":"1945-06-26","title":"Charter of the United Nations","subtitle":"San Francisco"},{"year":1948,"title":"Berlin blockade"},{"year":1949,"title":"NATO founded"},
+{"year":1955,"title":"Warsaw Pact"},{"year":1957,"title":"Sputnik 1"},{"date":"1961-08-13","title":"Berlin Wall built"},{"date":"1962-10","title":"Cuban missile crisis"}]}

@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Twenty-two tools, each with a guide and runnable JSON examples:
+- Twenty-three tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -61,6 +61,9 @@ in English.
   - `project_schedule`: precedence and ranks tables, PERT networks with their dummy
     tasks, MPM networks, Gantt charts on real working days and workload histograms,
     with ranks, dates, floats and critical paths computed; statement or solution.
+  - `timeline`: history timelines with periods as bands and events placed to scale by year
+    or exact date, labels kept apart, years before the common era, durations without a
+    year 0, and numbered statements.
 - `steel_frame`: `show.reactions` draws the support reactions with their values, as named
   arrows to be computed, or not at all, so a truss can be drawn as a statement.
 - A drafting kernel for the engineering tools (`rockcompass.drafting`): ISO 128 lines,

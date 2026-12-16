@@ -1,0 +1,39 @@
+{
+  "title": "Independence in Africa",
+  "start": 1950,
+  "end": 1970,
+  "step": 2,
+  "events": [
+    {
+      "date": "1957-03-06",
+      "title": "Independence of Ghana"
+    },
+    {
+      "date": "1958-10-02",
+      "title": "Independence of Guinea"
+    },
+    {
+      "date": "1960-01-01",
+      "title": "Independence of Cameroon"
+    },
+    {
+      "date": "1960-10-01",
+      "title": "Independence of Nigeria"
+    },
+    {
+      "date": "1962-07-05",
+      "title": "Independence of Algeria"
+    },
+    {
+      "date": "1963-05-25",
+      "title": "Organisation of African Unity"
+    },
+    {
+      "date": "1963-12-12",
+      "title": "Independence of Kenya"
+    }
+  ],
+  "show": {
+    "event_titles": false
+  }
+}

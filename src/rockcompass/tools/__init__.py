@@ -29,6 +29,7 @@ BUILTIN_TOOLS = (
     "sheet_metal",
     "sign",
     "table",
+    "timeline",
     "variation",
 )
 
