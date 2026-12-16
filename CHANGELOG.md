@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Nine tools, each with a guide and runnable JSON examples:
+- Twelve tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -21,6 +21,14 @@ in English.
     damped signals;
   - `variation` (variation tables), `sign` (sign tables), `circuit` (electrical
     circuits), `graph` (graphs) and `table` (tables of values and data tables).
+  - `optics`: thin lenses and systems of lenses (magnifier, microscope, telescope) with
+    images from the conjugation formula, plane and spherical mirrors, refraction with
+    total internal reflection, prisms with dispersion;
+  - `geometry3d`: solids, points built on them, plane sections, vectors and axes, with
+    hidden lines computed by projection for any view;
+  - `chemistry`: molecules from SMILES laid out in 2D (fused and spiro rings, zigzag
+    chains) and drawn as skeletal, condensed or developed formulas, chemical equations
+    checked and balanced atom by atom, reaction schemes with conditions on the arrows.
 - An MCP server (`rockcompass mcp`, extra `rockcompass[mcp]`) with seven tools: list the
   drawing tools, read a guide, get examples and the JSON Schema, validate, get the LaTeX
   source, and render with a preview image, the facts and the saved file. It works with
@@ -31,7 +39,9 @@ in English.
   problem is reported at once.
 - Computed facts for every tool: support reactions, resultants, accelerations,
   projectile range and orbital period; zeros, extrema, tangents and areas of functions;
-  lengths, angles and areas of constructions; means, quartiles, regressions and signal
+  lengths, angles and areas of constructions; volumes, sections and exact distances in
+  space; images and magnifications of lenses and mirrors, refraction angles; formulas,
+  molar masses, functional groups and balanced coefficients in chemistry; means, quartiles, regressions and signal
   periods; sign intervals, extrema and limits, circuit loops, graph degrees, table column
   statistics.
 - The `Figure` object: TikZ body, standalone LaTeX document, PDF, PNG (optionally

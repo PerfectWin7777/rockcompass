@@ -40,8 +40,9 @@ PREVIEW_DPI = 150
 
 INSTRUCTIONS = """\
 RockCompass draws exact scientific figures (sign and variation tables, function
-plots, charts, graphs, circuits, plane and space geometry, mechanics, optics...)
-from a JSON specification, and returns the values it computed (the facts).
+plots, charts, graphs, circuits, plane and space geometry, mechanics, optics,
+chemistry...) from a JSON specification, and returns the values it computed (the
+facts).
 
 How to use it:
 1. Call list_figure_tools to see the tools and what each draws.

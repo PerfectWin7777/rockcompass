@@ -9,10 +9,13 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | Tool | Examples |
 | --- | --- |
 | [`chart`](#chart) | [Boxplots](#chart-boxplots), [Damped oscillation](#chart-damped-oscillation), [Donut energy](#chart-donut-energy), [Grouped bars](#chart-grouped-bars), [Histogram unequal classes](#chart-histogram-unequal-classes), [Histogram with polygon](#chart-histogram-with-polygon), [Horizontal bars](#chart-horizontal-bars), [Pie budget](#chart-pie-budget), [Rlc phase shift](#chart-rlc-phase-shift), [Scatter regression](#chart-scatter-regression), [Square and triangle](#chart-square-and-triangle), [Stacked bars](#chart-stacked-bars), [Stem children](#chart-stem-children), [Temperature lines](#chart-temperature-lines) |
+| [`chemistry`](#chemistry) | [Aromatic circles](#chemistry-aromatic-circles), [Chemfig passthrough](#chemistry-chemfig-passthrough), [Combustion balanced](#chemistry-combustion-balanced), [Condensed formulas](#chemistry-condensed-formulas), [Developed formulas](#chemistry-developed-formulas), [Drugs](#chemistry-drugs), [Equilibrium](#chemistry-equilibrium), [Esterification](#chemistry-esterification), [Functional groups](#chemistry-functional-groups), [Ions and salts](#chemistry-ions-and-salts), [Redox permanganate](#chemistry-redox-permanganate), [Two step synthesis](#chemistry-two-step-synthesis) |
 | [`circuit`](#circuit) | [Parallel motor](#circuit-parallel-motor), [Rc charging](#circuit-rc-charging), [Rlc oscilloscope](#circuit-rlc-oscilloscope), [Series lamp](#circuit-series-lamp) |
 | [`geometry2d`](#geometry2d) | [Circumcircle](#geometry2d-circumcircle), [Hexagon and sector](#geometry2d-hexagon-and-sector), [Incircle and bisectors](#geometry2d-incircle-and-bisectors), [Pythagoras](#geometry2d-pythagoras), [Rotation](#geometry2d-rotation), [Tangents from a point](#geometry2d-tangents-from-a-point), [Vectors parallelogram](#geometry2d-vectors-parallelogram) |
+| [`geometry3d`](#geometry3d) | [Axes plane](#geometry3d-axes-plane), [Cone section](#geometry3d-cone-section), [Cube diagonal](#geometry3d-cube-diagonal), [Cube section](#geometry3d-cube-section), [Cylinder](#geometry3d-cylinder), [Frustum](#geometry3d-frustum), [Prism](#geometry3d-prism), [Pyramid](#geometry3d-pyramid), [Sphere](#geometry3d-sphere), [Tetrahedron](#geometry3d-tetrahedron), [Vectors](#geometry3d-vectors) |
 | [`graph`](#graph) | [Directed cycle](#graph-directed-cycle), [Undirected k4](#graph-undirected-k4), [Weighted digraph](#graph-weighted-digraph) |
 | [`mechanics`](#mechanics) | [Atwood machine](#mechanics-atwood-machine), [Cantilever](#mechanics-cantilever), [Floating block](#mechanics-floating-block), [Free body incline](#mechanics-free-body-incline), [Incline pulley](#mechanics-incline-pulley), [Pendulum](#mechanics-pendulum), [Projectile](#mechanics-projectile), [Satellite](#mechanics-satellite), [Simply supported beam](#mechanics-simply-supported-beam), [Spring oscillator](#mechanics-spring-oscillator) |
+| [`optics`](#optics) | [Astronomical telescope](#optics-astronomical-telescope), [Concave mirror](#optics-concave-mirror), [Converging real image](#optics-converging-real-image), [Convex mirror](#optics-convex-mirror), [Diverging lens](#optics-diverging-lens), [Exercise blank](#optics-exercise-blank), [Magnifier](#optics-magnifier), [Microscope](#optics-microscope), [Plane mirror](#optics-plane-mirror), [Prism](#optics-prism), [Prism dispersion](#optics-prism-dispersion), [Refraction air water](#optics-refraction-air-water), [Total internal reflection](#optics-total-internal-reflection) |
 | [`plot`](#plot) | [Area between curves](#plot-area-between-curves), [Exponential logarithm](#plot-exponential-logarithm), [Polynomial study](#plot-polynomial-study), [Rational asymptotes](#plot-rational-asymptotes), [Tangent and area](#plot-tangent-and-area), [Trigonometric](#plot-trigonometric) |
 | [`sign`](#sign) | [Hatched domain](#sign-hatched-domain), [Quadratic product](#sign-quadratic-product), [Rational function](#sign-rational-function) |
 | [`table`](#table) | [Grade distribution](#table-grade-distribution), [Material properties](#table-material-properties), [Values of a function](#table-values-of-a-function) |
@@ -1389,6 +1392,1604 @@ Statistical charts (bars, stems, histograms, lines, scatter with regression, box
         5.0
       ]
     }
+  ]
+}
+```
+
+</details>
+
+## chemistry
+
+Chemistry: molecules drawn from SMILES (skeletal, condensed or developed formulas, laid out by RockCompass), chemical equations checked and balanced, and reaction schemes with conditions, with formulas, molar masses and functional groups computed.
+
+<a id="chemistry-aromatic-circles"></a>
+### Aromatic circles
+
+![chemistry / aromatic_circles](chemistry/aromatic_circles.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "aromatic": "circle",
+    "columns": 4
+  },
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {
+        "smiles": "c1ccccc1",
+        "label": "benzene"
+      },
+      {
+        "smiles": "Cc1ccccc1",
+        "label": "toluene"
+      },
+      {
+        "smiles": "c1ccc2ccccc2c1",
+        "label": "naphthalene"
+      },
+      {
+        "smiles": "c1ccncc1",
+        "label": "pyridine"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "molecules",
+  "molecules": [
+    {
+      "label": "benzene",
+      "smiles": "c1ccccc1",
+      "formula": "C6H6",
+      "molar_mass": 78.114,
+      "atoms": {
+        "C": 6,
+        "H": 6
+      },
+      "rings": 1,
+      "aromatic_rings": 1,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 4,
+      "charge": 0,
+      "functional_groups": [
+        "aromatic ring"
+      ]
+    },
+    {
+      "label": "toluene",
+      "smiles": "Cc1ccccc1",
+      "formula": "C7H8",
+      "molar_mass": 92.141,
+      "atoms": {
+        "C": 7,
+        "H": 8
+      },
+      "rings": 1,
+      "aromatic_rings": 1,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 4,
+      "charge": 0,
+      "functional_groups": [
+        "aromatic ring"
+      ]
+    },
+    {
+      "label": "naphthalene",
+      "smiles": "c1ccc2ccccc2c1",
+      "formula": "C10H8",
+      "molar_mass": 128.174,
+      "atoms": {
+        "C": 10,
+        "H": 8
+      },
+      "rings": 2,
+      "aromatic_rings": 2,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 7,
+      "charge": 0,
+      "functional_groups": [
+        "aromatic ring"
+      ]
+    },
+    {
+      "label": "pyridine",
+      "smiles": "c1ccncc1",
+      "formula": "C5H5N",
+      "molar_mass": 79.102,
+      "atoms": {
+        "C": 5,
+        "H": 5,
+        "N": 1
+      },
+      "rings": 1,
+      "aromatic_rings": 1,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 4,
+      "charge": 0,
+      "functional_groups": [
+        "aromatic ring"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="chemistry-chemfig-passthrough"></a>
+### Chemfig passthrough
+
+![chemistry / chemfig_passthrough](chemistry/chemfig_passthrough.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {
+        "chemfig": "*6(-=-(-OH)=-=)",
+        "label": "phenol (chemfig code)"
+      },
+      {
+        "smiles": "Oc1ccccc1",
+        "label": "phenol (SMILES)"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "molecules",
+  "molecules": [
+    {
+      "label": "phenol (chemfig code)",
+      "source": "chemfig"
+    },
+    {
+      "label": "phenol (SMILES)",
+      "smiles": "Oc1ccccc1",
+      "formula": "C6H6O",
+      "molar_mass": 94.113,
+      "atoms": {
+        "C": 6,
+        "H": 6,
+        "O": 1
+      },
+      "rings": 1,
+      "aromatic_rings": 1,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 4,
+      "charge": 0,
+      "functional_groups": [
+        "phenol",
+        "aromatic ring"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="chemistry-combustion-balanced"></a>
+### Combustion balanced
+
+![chemistry / combustion_balanced](chemistry/combustion_balanced.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "equation",
+    "equation": "C3H8(g) + O2(g) -> CO2(g) + H2O(l)",
+    "balance": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "equation",
+  "species": [
+    {
+      "species": "C3H8",
+      "charge": 0,
+      "formula": "C3H8",
+      "molar_mass": 44.097,
+      "state": "g",
+      "coefficient": 1
+    },
+    {
+      "species": "O2",
+      "charge": 0,
+      "formula": "O2",
+      "molar_mass": 31.998,
+      "state": "g",
+      "coefficient": 5
+    },
+    {
+      "species": "CO2",
+      "charge": 0,
+      "formula": "CO2",
+      "molar_mass": 44.009,
+      "state": "g",
+      "coefficient": 3
+    },
+    {
+      "species": "H2O",
+      "charge": 0,
+      "formula": "H2O",
+      "molar_mass": 18.015,
+      "state": "l",
+      "coefficient": 4
+    }
+  ],
+  "atoms": {
+    "C": {
+      "left": 3,
+      "right": 3
+    },
+    "H": {
+      "left": 8,
+      "right": 8
+    },
+    "O": {
+      "left": 10,
+      "right": 10
+    }
+  },
+  "charge": {
+    "left": 0,
+    "right": 0
+  },
+  "balanced": true,
+  "unbalanced_elements": [],
+  "coefficients": [
+    1,
+    5,
+    3,
+    4
+  ],
+  "mass": {
+    "reactants": 204.087,
+    "products": 204.087
+  }
+}
+```
+
+</details>
+
+<a id="chemistry-condensed-formulas"></a>
+### Condensed formulas
+
+![chemistry / condensed_formulas](chemistry/condensed_formulas.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "display": "condensed",
+    "columns": 2
+  },
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {
+        "smiles": "CCCO",
+        "label": "propan-1-ol"
+      },
+      {
+        "smiles": "CC(C)CO",
+        "label": "2-methylpropan-1-ol"
+      },
+      {
+        "smiles": "CC(C)(C)O",
+        "label": "2-methylpropan-2-ol"
+      },
+      {
+        "smiles": "CCC(=O)OC",
+        "label": "methyl propanoate"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "molecules",
+  "molecules": [
+    {
+      "label": "propan-1-ol",
+      "smiles": "CCCO",
+      "formula": "C3H8O",
+      "molar_mass": 60.096,
+      "atoms": {
+        "C": 3,
+        "H": 8,
+        "O": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 0,
+      "charge": 0,
+      "functional_groups": [
+        "alcohol"
+      ]
+    },
+    {
+      "label": "2-methylpropan-1-ol",
+      "smiles": "CC(C)CO",
+      "formula": "C4H10O",
+      "molar_mass": 74.123,
+      "atoms": {
+        "C": 4,
+        "H": 10,
+        "O": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 0,
+      "charge": 0,
+      "functional_groups": [
+        "alcohol"
+      ]
+    },
+    {
+      "label": "2-methylpropan-2-ol",
+      "smiles": "CC(C)(C)O",
+      "formula": "C4H10O",
+      "molar_mass": 74.123,
+      "atoms": {
+        "C": 4,
+        "H": 10,
+        "O": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 0,
+      "charge": 0,
+      "functional_groups": [
+        "alcohol"
+      ]
+    },
+    {
+      "label": "methyl propanoate",
+      "smiles": "CCC(=O)OC",
+      "formula": "C4H8O2",
+      "molar_mass": 88.106,
+      "atoms": {
+        "C": 4,
+        "H": 8,
+        "O": 2
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "ester"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="chemistry-developed-formulas"></a>
+### Developed formulas
+
+![chemistry / developed_formulas](chemistry/developed_formulas.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "display": "developed",
+    "columns": 3
+  },
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {
+        "smiles": "CC",
+        "label": "ethane"
+      },
+      {
+        "smiles": "C=C",
+        "label": "ethene"
+      },
+      {
+        "smiles": "C#C",
+        "label": "ethyne"
+      },
+      {
+        "smiles": "CO",
+        "label": "methanol"
+      },
+      {
+        "smiles": "C=O",
+        "label": "methanal"
+      },
+      {
+        "smiles": "CN",
+        "label": "methylamine"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "molecules",
+  "molecules": [
+    {
+      "label": "ethane",
+      "smiles": "CC",
+      "formula": "C2H6",
+      "molar_mass": 30.07,
+      "atoms": {
+        "C": 2,
+        "H": 6
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 0,
+      "charge": 0,
+      "functional_groups": []
+    },
+    {
+      "label": "ethene",
+      "smiles": "C=C",
+      "formula": "C2H4",
+      "molar_mass": 28.054,
+      "atoms": {
+        "C": 2,
+        "H": 4
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "alkene"
+      ]
+    },
+    {
+      "label": "ethyne",
+      "smiles": "C#C",
+      "formula": "C2H2",
+      "molar_mass": 26.038,
+      "atoms": {
+        "C": 2,
+        "H": 2
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 1,
+      "unsaturation": 2,
+      "charge": 0,
+      "functional_groups": [
+        "alkyne"
+      ]
+    },
+    {
+      "label": "methanol",
+      "smiles": "CO",
+      "formula": "CH4O",
+      "molar_mass": 32.042,
+      "atoms": {
+        "C": 1,
+        "H": 4,
+        "O": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 0,
+      "charge": 0,
+      "functional_groups": [
+        "alcohol"
+      ]
+    },
+    {
+      "label": "methanal",
+      "smiles": "C=O",
+      "formula": "CH2O",
+      "molar_mass": 30.026,
+      "atoms": {
+        "C": 1,
+        "H": 2,
+        "O": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "aldehyde"
+      ]
+    },
+    {
+      "label": "methylamine",
+      "smiles": "CN",
+      "formula": "CH5N",
+      "molar_mass": 31.058,
+      "atoms": {
+        "C": 1,
+        "H": 5,
+        "N": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 0,
+      "charge": 0,
+      "functional_groups": [
+        "primary amine"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="chemistry-drugs"></a>
+### Drugs
+
+![chemistry / drugs](chemistry/drugs.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "columns": 3
+  },
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {
+        "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+        "label": "aspirin"
+      },
+      {
+        "smiles": "CC(=O)Nc1ccc(O)cc1",
+        "label": "paracetamol"
+      },
+      {
+        "smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C",
+        "label": "caffeine"
+      },
+      {
+        "smiles": "CC(C)Cc1ccc(cc1)C(C)C(=O)O",
+        "label": "ibuprofen"
+      },
+      {
+        "smiles": "CC12CCC3C(CCC4=CC(=O)CCC34C)C1CCC2O",
+        "label": "testosterone"
+      },
+      {
+        "smiles": "OC1C(O)C(O)C(CO)OC1O",
+        "label": "glucose (ring form)"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "molecules",
+  "molecules": [
+    {
+      "label": "aspirin",
+      "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "formula": "C9H8O4",
+      "molar_mass": 180.159,
+      "atoms": {
+        "C": 9,
+        "H": 8,
+        "O": 4
+      },
+      "rings": 1,
+      "aromatic_rings": 1,
+      "double_bonds": 2,
+      "triple_bonds": 0,
+      "unsaturation": 6,
+      "charge": 0,
+      "functional_groups": [
+        "carboxylic acid",
+        "ester",
+        "aromatic ring"
+      ]
+    },
+    {
+      "label": "paracetamol",
+      "smiles": "CC(=O)Nc1ccc(O)cc1",
+      "formula": "C8H9NO2",
+      "molar_mass": 151.165,
+      "atoms": {
+        "C": 8,
+        "H": 9,
+        "N": 1,
+        "O": 2
+      },
+      "rings": 1,
+      "aromatic_rings": 1,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 5,
+      "charge": 0,
+      "functional_groups": [
+        "amide",
+        "phenol",
+        "aromatic ring"
+      ]
+    },
+    {
+      "label": "caffeine",
+      "smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C",
+      "formula": "C8H10N4O2",
+      "molar_mass": 194.194,
+      "atoms": {
+        "C": 8,
+        "H": 10,
+        "N": 4,
+        "O": 2
+      },
+      "rings": 2,
+      "aromatic_rings": 0,
+      "double_bonds": 4,
+      "triple_bonds": 0,
+      "unsaturation": 6,
+      "charge": 0,
+      "functional_groups": [
+        "amide",
+        "tertiary amine",
+        "imine",
+        "alkene"
+      ]
+    },
+    {
+      "label": "ibuprofen",
+      "smiles": "CC(C)Cc1ccc(cc1)C(C)C(=O)O",
+      "formula": "C13H18O2",
+      "molar_mass": 206.285,
+      "atoms": {
+        "C": 13,
+        "H": 18,
+        "O": 2
+      },
+      "rings": 1,
+      "aromatic_rings": 1,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 5,
+      "charge": 0,
+      "functional_groups": [
+        "carboxylic acid",
+        "aromatic ring"
+      ]
+    },
+    {
+      "label": "testosterone",
+      "smiles": "CC12CCC3C(CCC4=CC(=O)CCC34C)C1CCC2O",
+      "formula": "C19H28O2",
+      "molar_mass": 288.431,
+      "atoms": {
+        "C": 19,
+        "H": 28,
+        "O": 2
+      },
+      "rings": 4,
+      "aromatic_rings": 0,
+      "double_bonds": 2,
+      "triple_bonds": 0,
+      "unsaturation": 6,
+      "charge": 0,
+      "functional_groups": [
+        "ketone",
+        "alcohol",
+        "alkene"
+      ]
+    },
+    {
+      "label": "glucose (ring form)",
+      "smiles": "OC1C(O)C(O)C(CO)OC1O",
+      "formula": "C6H12O6",
+      "molar_mass": 180.156,
+      "atoms": {
+        "C": 6,
+        "H": 12,
+        "O": 6
+      },
+      "rings": 1,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "alcohol",
+        "ether"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="chemistry-equilibrium"></a>
+### Equilibrium
+
+![chemistry / equilibrium](chemistry/equilibrium.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "equation",
+    "equation": "N2(g) + 3 H2(g) <=>[Fe][450 °C, 200 bar] 2 NH3(g)"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "equation",
+  "species": [
+    {
+      "species": "N2",
+      "charge": 0,
+      "formula": "N2",
+      "molar_mass": 28.014,
+      "state": "g",
+      "coefficient": 1
+    },
+    {
+      "species": "H2",
+      "charge": 0,
+      "formula": "H2",
+      "molar_mass": 2.016,
+      "state": "g",
+      "coefficient": 3
+    },
+    {
+      "species": "NH3",
+      "charge": 0,
+      "formula": "H3N",
+      "molar_mass": 17.031,
+      "state": "g",
+      "coefficient": 2
+    }
+  ],
+  "atoms": {
+    "H": {
+      "left": 6,
+      "right": 6
+    },
+    "N": {
+      "left": 2,
+      "right": 2
+    }
+  },
+  "charge": {
+    "left": 0,
+    "right": 0
+  },
+  "balanced": true,
+  "unbalanced_elements": [],
+  "mass": {
+    "reactants": 34.062,
+    "products": 34.062
+  }
+}
+```
+
+</details>
+
+<a id="chemistry-esterification"></a>
+### Esterification
+
+![chemistry / esterification](chemistry/esterification.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "reaction",
+    "stages": [
+      [
+        {
+          "smiles": "CC(=O)O",
+          "label": "ethanoic acid"
+        },
+        {
+          "smiles": "CCO",
+          "label": "ethanol"
+        }
+      ],
+      [
+        {
+          "smiles": "CC(=O)OCC",
+          "label": "ethyl ethanoate"
+        },
+        {
+          "formula": "H2O",
+          "label": "water"
+        }
+      ]
+    ],
+    "arrows": [
+      {
+        "kind": "<=>",
+        "above": "H2SO4",
+        "below": "heat"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "reaction",
+  "stages": [
+    [
+      {
+        "label": "ethanoic acid",
+        "smiles": "CC(=O)O",
+        "formula": "C2H4O2",
+        "molar_mass": 60.052,
+        "atoms": {
+          "C": 2,
+          "H": 4,
+          "O": 2
+        },
+        "rings": 0,
+        "aromatic_rings": 0,
+        "double_bonds": 1,
+        "triple_bonds": 0,
+        "unsaturation": 1,
+        "charge": 0,
+        "functional_groups": [
+          "carboxylic acid"
+        ]
+      },
+      {
+        "label": "ethanol",
+        "smiles": "CCO",
+        "formula": "C2H6O",
+        "molar_mass": 46.069,
+        "atoms": {
+          "C": 2,
+          "H": 6,
+          "O": 1
+        },
+        "rings": 0,
+        "aromatic_rings": 0,
+        "double_bonds": 0,
+        "triple_bonds": 0,
+        "unsaturation": 0,
+        "charge": 0,
+        "functional_groups": [
+          "alcohol"
+        ]
+      }
+    ],
+    [
+      {
+        "label": "ethyl ethanoate",
+        "smiles": "CC(=O)OCC",
+        "formula": "C4H8O2",
+        "molar_mass": 88.106,
+        "atoms": {
+          "C": 4,
+          "H": 8,
+          "O": 2
+        },
+        "rings": 0,
+        "aromatic_rings": 0,
+        "double_bonds": 1,
+        "triple_bonds": 0,
+        "unsaturation": 1,
+        "charge": 0,
+        "functional_groups": [
+          "ester"
+        ]
+      },
+      {
+        "label": "water",
+        "formula": "H2O",
+        "molar_mass": 18.015,
+        "charge": 0
+      }
+    ]
+  ],
+  "arrows": [
+    "<=>"
+  ],
+  "balance": {
+    "atoms": {
+      "C": {
+        "left": 4,
+        "right": 4
+      },
+      "H": {
+        "left": 10,
+        "right": 10
+      },
+      "O": {
+        "left": 3,
+        "right": 3
+      }
+    },
+    "charge": {
+      "left": 0,
+      "right": 0
+    },
+    "balanced": true,
+    "unbalanced_elements": []
+  }
+}
+```
+
+</details>
+
+<a id="chemistry-functional-groups"></a>
+### Functional groups
+
+![chemistry / functional_groups](chemistry/functional_groups.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "columns": 4,
+    "show_formula": true
+  },
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {
+        "smiles": "CCO",
+        "label": "ethanol"
+      },
+      {
+        "smiles": "CC=O",
+        "label": "ethanal"
+      },
+      {
+        "smiles": "CC(C)=O",
+        "label": "propanone"
+      },
+      {
+        "smiles": "CC(=O)O",
+        "label": "ethanoic acid"
+      },
+      {
+        "smiles": "CC(=O)OCC",
+        "label": "ethyl ethanoate"
+      },
+      {
+        "smiles": "CC(N)=O",
+        "label": "ethanamide"
+      },
+      {
+        "smiles": "CCN",
+        "label": "ethanamine"
+      },
+      {
+        "smiles": "CCOCC",
+        "label": "ethoxyethane"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "molecules",
+  "molecules": [
+    {
+      "label": "ethanol",
+      "smiles": "CCO",
+      "formula": "C2H6O",
+      "molar_mass": 46.069,
+      "atoms": {
+        "C": 2,
+        "H": 6,
+        "O": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 0,
+      "charge": 0,
+      "functional_groups": [
+        "alcohol"
+      ]
+    },
+    {
+      "label": "ethanal",
+      "smiles": "CC=O",
+      "formula": "C2H4O",
+      "molar_mass": 44.053,
+      "atoms": {
+        "C": 2,
+        "H": 4,
+        "O": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "aldehyde"
+      ]
+    },
+    {
+      "label": "propanone",
+      "smiles": "CC(C)=O",
+      "formula": "C3H6O",
+      "molar_mass": 58.08,
+      "atoms": {
+        "C": 3,
+        "H": 6,
+        "O": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "ketone"
+      ]
+    },
+    {
+      "label": "ethanoic acid",
+      "smiles": "CC(=O)O",
+      "formula": "C2H4O2",
+      "molar_mass": 60.052,
+      "atoms": {
+        "C": 2,
+        "H": 4,
+        "O": 2
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "carboxylic acid"
+      ]
+    },
+    {
+      "label": "ethyl ethanoate",
+      "smiles": "CC(=O)OCC",
+      "formula": "C4H8O2",
+      "molar_mass": 88.106,
+      "atoms": {
+        "C": 4,
+        "H": 8,
+        "O": 2
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "ester"
+      ]
+    },
+    {
+      "label": "ethanamide",
+      "smiles": "CC(N)=O",
+      "formula": "C2H5NO",
+      "molar_mass": 59.068,
+      "atoms": {
+        "C": 2,
+        "H": 5,
+        "N": 1,
+        "O": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "amide"
+      ]
+    },
+    {
+      "label": "ethanamine",
+      "smiles": "CCN",
+      "formula": "C2H7N",
+      "molar_mass": 45.085,
+      "atoms": {
+        "C": 2,
+        "H": 7,
+        "N": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 0,
+      "charge": 0,
+      "functional_groups": [
+        "primary amine"
+      ]
+    },
+    {
+      "label": "ethoxyethane",
+      "smiles": "CCOCC",
+      "formula": "C4H10O",
+      "molar_mass": 74.123,
+      "atoms": {
+        "C": 4,
+        "H": 10,
+        "O": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 0,
+      "charge": 0,
+      "functional_groups": [
+        "ether"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="chemistry-ions-and-salts"></a>
+### Ions and salts
+
+![chemistry / ions_and_salts](chemistry/ions_and_salts.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "columns": 4
+  },
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {
+        "smiles": "[NH4+]",
+        "label": "ammonium"
+      },
+      {
+        "smiles": "CC(=O)[O-].[Na+]",
+        "label": "sodium ethanoate"
+      },
+      {
+        "smiles": "C[N+](=O)[O-]",
+        "label": "nitromethane"
+      },
+      {
+        "formula": "SO4^2-",
+        "label": "sulfate ion"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "molecules",
+  "molecules": [
+    {
+      "label": "ammonium",
+      "smiles": "[NH4+]",
+      "formula": "H4N",
+      "molar_mass": 18.039,
+      "atoms": {
+        "H": 4,
+        "N": 1
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 0,
+      "triple_bonds": 0,
+      "unsaturation": 0,
+      "charge": 1,
+      "functional_groups": []
+    },
+    {
+      "label": "sodium ethanoate",
+      "smiles": "CC(=O)[O-].[Na+]",
+      "formula": "C2H3NaO2",
+      "molar_mass": 82.034,
+      "atoms": {
+        "C": 2,
+        "H": 3,
+        "Na": 1,
+        "O": 2
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "carboxylate"
+      ]
+    },
+    {
+      "label": "nitromethane",
+      "smiles": "C[N+](=O)[O-]",
+      "formula": "CH3NO2",
+      "molar_mass": 61.04,
+      "atoms": {
+        "C": 1,
+        "H": 3,
+        "N": 1,
+        "O": 2
+      },
+      "rings": 0,
+      "aromatic_rings": 0,
+      "double_bonds": 1,
+      "triple_bonds": 0,
+      "unsaturation": 1,
+      "charge": 0,
+      "functional_groups": [
+        "nitro"
+      ]
+    },
+    {
+      "label": "sulfate ion",
+      "formula": "O4S",
+      "molar_mass": 96.056,
+      "charge": -2
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="chemistry-redox-permanganate"></a>
+### Redox permanganate
+
+![chemistry / redox_permanganate](chemistry/redox_permanganate.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "equation",
+    "equation": "MnO4^- + Fe^2+ + H^+ -> Mn^2+ + Fe^3+ + H2O",
+    "balance": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "equation",
+  "species": [
+    {
+      "species": "MnO4^-",
+      "charge": -1,
+      "formula": "MnO4",
+      "molar_mass": 118.934,
+      "coefficient": 1
+    },
+    {
+      "species": "Fe^2+",
+      "charge": 2,
+      "formula": "Fe",
+      "molar_mass": 55.845,
+      "coefficient": 5
+    },
+    {
+      "species": "H^+",
+      "charge": 1,
+      "formula": "H",
+      "molar_mass": 1.008,
+      "coefficient": 8
+    },
+    {
+      "species": "Mn^2+",
+      "charge": 2,
+      "formula": "Mn",
+      "molar_mass": 54.938,
+      "coefficient": 1
+    },
+    {
+      "species": "Fe^3+",
+      "charge": 3,
+      "formula": "Fe",
+      "molar_mass": 55.845,
+      "coefficient": 5
+    },
+    {
+      "species": "H2O",
+      "charge": 0,
+      "formula": "H2O",
+      "molar_mass": 18.015,
+      "coefficient": 4
+    }
+  ],
+  "atoms": {
+    "Fe": {
+      "left": 5,
+      "right": 5
+    },
+    "H": {
+      "left": 8,
+      "right": 8
+    },
+    "Mn": {
+      "left": 1,
+      "right": 1
+    },
+    "O": {
+      "left": 4,
+      "right": 4
+    }
+  },
+  "charge": {
+    "left": 17,
+    "right": 17
+  },
+  "balanced": true,
+  "unbalanced_elements": [],
+  "coefficients": [
+    1,
+    5,
+    8,
+    1,
+    5,
+    4
+  ],
+  "mass": {
+    "reactants": 406.223,
+    "products": 406.223
+  }
+}
+```
+
+</details>
+
+<a id="chemistry-two-step-synthesis"></a>
+### Two step synthesis
+
+![chemistry / two_step_synthesis](chemistry/two_step_synthesis.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "reaction",
+    "stages": [
+      [
+        {
+          "smiles": "c1ccccc1",
+          "label": "benzene"
+        }
+      ],
+      [
+        {
+          "smiles": "[O-][N+](=O)c1ccccc1",
+          "label": "nitrobenzene"
+        }
+      ],
+      [
+        {
+          "smiles": "Nc1ccccc1",
+          "label": "aniline"
+        }
+      ]
+    ],
+    "arrows": [
+      {
+        "kind": "->",
+        "above": "HNO3",
+        "below": "H2SO4, 50 °C"
+      },
+      {
+        "kind": "->",
+        "above": "Sn, HCl",
+        "below": "then NaOH"
+      }
+    ],
+    "check_balance": false
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "reaction",
+  "stages": [
+    [
+      {
+        "label": "benzene",
+        "smiles": "c1ccccc1",
+        "formula": "C6H6",
+        "molar_mass": 78.114,
+        "atoms": {
+          "C": 6,
+          "H": 6
+        },
+        "rings": 1,
+        "aromatic_rings": 1,
+        "double_bonds": 0,
+        "triple_bonds": 0,
+        "unsaturation": 4,
+        "charge": 0,
+        "functional_groups": [
+          "aromatic ring"
+        ]
+      }
+    ],
+    [
+      {
+        "label": "nitrobenzene",
+        "smiles": "[O-][N+](=O)c1ccccc1",
+        "formula": "C6H5NO2",
+        "molar_mass": 123.111,
+        "atoms": {
+          "C": 6,
+          "H": 5,
+          "N": 1,
+          "O": 2
+        },
+        "rings": 1,
+        "aromatic_rings": 1,
+        "double_bonds": 1,
+        "triple_bonds": 0,
+        "unsaturation": 5,
+        "charge": 0,
+        "functional_groups": [
+          "nitro",
+          "aromatic ring"
+        ]
+      }
+    ],
+    [
+      {
+        "label": "aniline",
+        "smiles": "Nc1ccccc1",
+        "formula": "C6H7N",
+        "molar_mass": 93.129,
+        "atoms": {
+          "C": 6,
+          "H": 7,
+          "N": 1
+        },
+        "rings": 1,
+        "aromatic_rings": 1,
+        "double_bonds": 0,
+        "triple_bonds": 0,
+        "unsaturation": 4,
+        "charge": 0,
+        "functional_groups": [
+          "primary amine",
+          "aromatic ring"
+        ]
+      }
+    ]
+  ],
+  "arrows": [
+    "->",
+    "->"
   ]
 }
 ```
@@ -3549,6 +5150,1691 @@ Plane geometry constructions (points, lines, circles, triangles, transformations
 
 </details>
 
+## geometry3d
+
+Space geometry: cubes, prisms, pyramids, cylinders, cones and spheres with their hidden edges computed, sections by a plane, projections, intersections, planes and vectors, with volumes, areas, distances and angles.
+
+<a id="geometry3d-axes-plane"></a>
+### Axes plane
+
+![geometry3d / axes_plane](geometry3d/axes_plane.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "view": {
+      "projection": "orthographic",
+      "azimuth": 25,
+      "elevation": 22
+    },
+    "axes": {
+      "length": [
+        5,
+        5,
+        4.5
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "point",
+      "id": "A",
+      "at": [
+        3,
+        0,
+        0
+      ],
+      "dot": true
+    },
+    {
+      "type": "point",
+      "id": "B",
+      "at": [
+        0,
+        4,
+        0
+      ],
+      "dot": true
+    },
+    {
+      "type": "point",
+      "id": "C",
+      "at": [
+        0,
+        0,
+        3
+      ],
+      "dot": true
+    },
+    {
+      "type": "face",
+      "points": [
+        "A",
+        "B",
+        "C"
+      ],
+      "fill": "blue",
+      "opacity": 0.15,
+      "outline": true
+    },
+    {
+      "type": "point",
+      "id": "O",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "label": ""
+    },
+    {
+      "type": "projection",
+      "id": "H",
+      "point": "O",
+      "onto": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "segment",
+      "points": [
+        "O",
+        "H"
+      ],
+      "style": {
+        "color": "red!80!black",
+        "visibility": "visible"
+      }
+    },
+    {
+      "type": "measure",
+      "name": "distance_O_ABC",
+      "distance": [
+        "O",
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "A": [
+      3.0,
+      0.0,
+      0.0
+    ],
+    "B": [
+      0.0,
+      4.0,
+      0.0
+    ],
+    "C": [
+      0.0,
+      0.0,
+      3.0
+    ],
+    "O": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "H": [
+      1.170732,
+      0.878049,
+      1.170732
+    ]
+  },
+  "segments": {
+    "OH": 1.874085
+  },
+  "measures": {
+    "distance_O_ABC": {
+      "value": 1.874085,
+      "exact": "12*sqrt(41)/41"
+    }
+  }
+}
+```
+
+</details>
+
+<a id="geometry3d-cone-section"></a>
+### Cone section
+
+![geometry3d / cone_section](geometry3d/cone_section.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "steps": [
+    {
+      "type": "cone",
+      "id": "cone",
+      "radius": 2.5,
+      "height": 5
+    },
+    {
+      "type": "point",
+      "id": "K",
+      "at": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "type": "point",
+      "id": "K1",
+      "at": [
+        1,
+        0,
+        2
+      ],
+      "label": ""
+    },
+    {
+      "type": "point",
+      "id": "K2",
+      "at": [
+        0,
+        1,
+        2
+      ],
+      "label": ""
+    },
+    {
+      "type": "section",
+      "id": "disc",
+      "solid": "cone",
+      "plane": [
+        "K",
+        "K1",
+        "K2"
+      ],
+      "fill": "orange"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "O": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "S": [
+      0.0,
+      0.0,
+      5.0
+    ],
+    "A": [
+      2.5,
+      0.0,
+      0.0
+    ],
+    "K": [
+      0.0,
+      0.0,
+      2.0
+    ],
+    "K1": [
+      1.0,
+      0.0,
+      2.0
+    ],
+    "K2": [
+      0.0,
+      1.0,
+      2.0
+    ]
+  },
+  "solids": {
+    "cone": {
+      "kind": "cone",
+      "radius": 2.5,
+      "height": 5.0,
+      "volume": 32.724923,
+      "slant_height": 5.59017,
+      "lateral_area": 43.905092,
+      "surface_area": 63.540046,
+      "half_apex_angle_deg": 26.565051
+    }
+  },
+  "sections": {
+    "disc": {
+      "shape": "circle",
+      "center": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "radius": 1.5,
+      "area": 7.068583,
+      "height_from_base": 2.0,
+      "reduction_ratio": 0.6
+    }
+  }
+}
+```
+
+</details>
+
+<a id="geometry3d-cube-diagonal"></a>
+### Cube diagonal
+
+![geometry3d / cube_diagonal](geometry3d/cube_diagonal.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "steps": [
+    {
+      "type": "cube",
+      "id": "cube",
+      "side": 4,
+      "style": {
+        "fill": "blue!30"
+      }
+    },
+    {
+      "type": "segment",
+      "points": [
+        "A",
+        "G"
+      ],
+      "style": {
+        "color": "red!80!black"
+      }
+    },
+    {
+      "type": "section",
+      "id": "t",
+      "solid": "cube",
+      "plane": [
+        "E",
+        "B",
+        "D"
+      ],
+      "fill": "orange"
+    },
+    {
+      "type": "intersection",
+      "id": "M",
+      "line": [
+        "A",
+        "G"
+      ],
+      "with": [
+        "E",
+        "B",
+        "D"
+      ],
+      "label_position": "right"
+    },
+    {
+      "type": "measure",
+      "name": "AG",
+      "distance": [
+        "A",
+        "G"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "AM",
+      "distance": [
+        "A",
+        "M"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "angle_AG_EBD",
+      "angle": [
+        "A",
+        "G",
+        "E",
+        "B",
+        "D"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "A": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "B": [
+      4.0,
+      0.0,
+      0.0
+    ],
+    "C": [
+      4.0,
+      4.0,
+      0.0
+    ],
+    "D": [
+      0.0,
+      4.0,
+      0.0
+    ],
+    "E": [
+      0.0,
+      0.0,
+      4.0
+    ],
+    "F": [
+      4.0,
+      0.0,
+      4.0
+    ],
+    "G": [
+      4.0,
+      4.0,
+      4.0
+    ],
+    "H": [
+      0.0,
+      4.0,
+      4.0
+    ],
+    "M": [
+      1.333333,
+      1.333333,
+      1.333333
+    ]
+  },
+  "solids": {
+    "cube": {
+      "kind": "cube",
+      "vertices": 8,
+      "edges": 12,
+      "faces": 6,
+      "volume": 64.0,
+      "surface_area": 96.0,
+      "edge_lengths": {
+        "DC": 4.0,
+        "CB": 4.0,
+        "BA": 4.0,
+        "AD": 4.0,
+        "EF": 4.0,
+        "FG": 4.0,
+        "GH": 4.0,
+        "HE": 4.0,
+        "BF": 4.0,
+        "EA": 4.0,
+        "CG": 4.0,
+        "DH": 4.0
+      },
+      "space_diagonal": 6.928203
+    }
+  },
+  "sections": {
+    "t": {
+      "vertices": [
+        "B",
+        "D",
+        "E"
+      ],
+      "coordinates": [
+        [
+          4.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          4.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "sides": 3,
+      "shape": "equilateral triangle",
+      "side_lengths": [
+        5.656854,
+        5.656854,
+        5.656854
+      ],
+      "perimeter": 16.970563,
+      "area": 13.856406
+    }
+  },
+  "segments": {
+    "AG": 6.928203
+  },
+  "measures": {
+    "AG": {
+      "value": 6.928203,
+      "exact": "4*sqrt(3)"
+    },
+    "AM": {
+      "value": 2.309401,
+      "exact": "4*sqrt(3)/3"
+    },
+    "angle_AG_EBD": {
+      "value": 90.0
+    }
+  }
+}
+```
+
+</details>
+
+<a id="geometry3d-cube-section"></a>
+### Cube section
+
+![geometry3d / cube_section](geometry3d/cube_section.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "steps": [
+    {
+      "type": "cube",
+      "id": "cube",
+      "side": 4
+    },
+    {
+      "type": "midpoint",
+      "id": "I",
+      "of": [
+        "B",
+        "F"
+      ]
+    },
+    {
+      "type": "midpoint",
+      "id": "J",
+      "of": [
+        "E",
+        "H"
+      ]
+    },
+    {
+      "type": "midpoint",
+      "id": "K",
+      "of": [
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "section",
+      "id": "hexagon",
+      "solid": "cube",
+      "plane": [
+        "I",
+        "J",
+        "K"
+      ],
+      "names": [
+        "L",
+        "M",
+        "N"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "IK",
+      "distance": [
+        "I",
+        "K"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "A": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "B": [
+      4.0,
+      0.0,
+      0.0
+    ],
+    "C": [
+      4.0,
+      4.0,
+      0.0
+    ],
+    "D": [
+      0.0,
+      4.0,
+      0.0
+    ],
+    "E": [
+      0.0,
+      0.0,
+      4.0
+    ],
+    "F": [
+      4.0,
+      0.0,
+      4.0
+    ],
+    "G": [
+      4.0,
+      4.0,
+      4.0
+    ],
+    "H": [
+      0.0,
+      4.0,
+      4.0
+    ],
+    "I": [
+      4.0,
+      0.0,
+      2.0
+    ],
+    "J": [
+      0.0,
+      2.0,
+      4.0
+    ],
+    "K": [
+      4.0,
+      2.0,
+      0.0
+    ],
+    "L": [
+      0.0,
+      4.0,
+      2.0
+    ],
+    "M": [
+      2.0,
+      4.0,
+      0.0
+    ],
+    "N": [
+      2.0,
+      0.0,
+      4.0
+    ]
+  },
+  "solids": {
+    "cube": {
+      "kind": "cube",
+      "vertices": 8,
+      "edges": 12,
+      "faces": 6,
+      "volume": 64.0,
+      "surface_area": 96.0,
+      "edge_lengths": {
+        "DC": 4.0,
+        "CB": 4.0,
+        "BA": 4.0,
+        "AD": 4.0,
+        "EF": 4.0,
+        "FG": 4.0,
+        "GH": 4.0,
+        "HE": 4.0,
+        "BF": 4.0,
+        "EA": 4.0,
+        "CG": 4.0,
+        "DH": 4.0
+      },
+      "space_diagonal": 6.928203
+    }
+  },
+  "sections": {
+    "hexagon": {
+      "vertices": [
+        "J",
+        "L",
+        "M",
+        "K",
+        "I",
+        "N"
+      ],
+      "coordinates": [
+        [
+          0.0,
+          2.0,
+          4.0
+        ],
+        [
+          0.0,
+          4.0,
+          2.0
+        ],
+        [
+          2.0,
+          4.0,
+          0.0
+        ],
+        [
+          4.0,
+          2.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0,
+          2.0
+        ],
+        [
+          2.0,
+          0.0,
+          4.0
+        ]
+      ],
+      "sides": 6,
+      "shape": "regular hexagon",
+      "side_lengths": [
+        2.828427,
+        2.828427,
+        2.828427,
+        2.828427,
+        2.828427,
+        2.828427
+      ],
+      "perimeter": 16.970563,
+      "area": 20.78461
+    }
+  },
+  "measures": {
+    "IK": {
+      "value": 2.828427,
+      "exact": "2*sqrt(2)"
+    }
+  }
+}
+```
+
+</details>
+
+<a id="geometry3d-cylinder"></a>
+### Cylinder
+
+![geometry3d / cylinder](geometry3d/cylinder.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "steps": [
+    {
+      "type": "cylinder",
+      "id": "cyl",
+      "radius": 2,
+      "height": 5,
+      "style": {
+        "fill": "blue!20"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "O": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "O'": [
+      0.0,
+      0.0,
+      5.0
+    ],
+    "A": [
+      2.0,
+      0.0,
+      0.0
+    ]
+  },
+  "solids": {
+    "cyl": {
+      "kind": "cylinder",
+      "radius": 2.0,
+      "height": 5.0,
+      "volume": 62.831853,
+      "lateral_area": 62.831853,
+      "surface_area": 87.964594
+    }
+  }
+}
+```
+
+</details>
+
+<a id="geometry3d-frustum"></a>
+### Frustum
+
+![geometry3d / frustum](geometry3d/frustum.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "steps": [
+    {
+      "type": "cone",
+      "id": "f",
+      "radius": 3,
+      "top_radius": 1.5,
+      "height": 3,
+      "names": [
+        "O",
+        "O'",
+        "A"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "O": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "O'": [
+      0.0,
+      0.0,
+      3.0
+    ],
+    "A": [
+      3.0,
+      0.0,
+      0.0
+    ]
+  },
+  "solids": {
+    "f": {
+      "kind": "cone_frustum",
+      "radius": 3.0,
+      "height": 3.0,
+      "volume": 49.480084,
+      "slant_height": 3.354102,
+      "lateral_area": 47.417499,
+      "surface_area": 82.760417,
+      "top_radius": 1.5
+    }
+  }
+}
+```
+
+</details>
+
+<a id="geometry3d-prism"></a>
+### Prism
+
+![geometry3d / prism](geometry3d/prism.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "steps": [
+    {
+      "type": "regular_polygon",
+      "id": "base",
+      "sides": 6,
+      "radius": 2,
+      "rotation": 0
+    },
+    {
+      "type": "prism",
+      "id": "P",
+      "base": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "vector": [
+        0,
+        0,
+        4
+      ],
+      "style": {
+        "fill": "teal!40"
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "projection": "orthographic",
+      "azimuth": 20,
+      "elevation": 25
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "A": [
+      2.0,
+      0.0,
+      0.0
+    ],
+    "B": [
+      1.0,
+      1.732051,
+      0.0
+    ],
+    "C": [
+      -1.0,
+      1.732051,
+      0.0
+    ],
+    "D": [
+      -2.0,
+      0.0,
+      0.0
+    ],
+    "E": [
+      -1.0,
+      -1.732051,
+      0.0
+    ],
+    "F": [
+      1.0,
+      -1.732051,
+      0.0
+    ],
+    "A'": [
+      2.0,
+      0.0,
+      4.0
+    ],
+    "B'": [
+      1.0,
+      1.732051,
+      4.0
+    ],
+    "C'": [
+      -1.0,
+      1.732051,
+      4.0
+    ],
+    "D'": [
+      -2.0,
+      0.0,
+      4.0
+    ],
+    "E'": [
+      -1.0,
+      -1.732051,
+      4.0
+    ],
+    "F'": [
+      1.0,
+      -1.732051,
+      4.0
+    ]
+  },
+  "solids": {
+    "P": {
+      "kind": "prism",
+      "vertices": 12,
+      "edges": 18,
+      "faces": 8,
+      "volume": 41.569219,
+      "surface_area": 68.78461,
+      "edge_lengths": {
+        "FE": 2.0,
+        "ED": 2.0,
+        "DC": 2.0,
+        "CB": 2.0,
+        "BA": 2.0,
+        "AF": 2.0,
+        "A'B'": 2.0,
+        "B'C'": 2.0,
+        "C'D'": 2.0,
+        "D'E'": 2.0,
+        "E'F'": 2.0,
+        "F'A'": 2.0,
+        "BB'": 4.0,
+        "A'A": 4.0,
+        "CC'": 4.0,
+        "DD'": 4.0,
+        "EE'": 4.0,
+        "FF'": 4.0
+      },
+      "base_area": 10.392305,
+      "height": 4.0
+    }
+  }
+}
+```
+
+</details>
+
+<a id="geometry3d-pyramid"></a>
+### Pyramid
+
+![geometry3d / pyramid](geometry3d/pyramid.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "steps": [
+    {
+      "type": "point",
+      "id": "A",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "B",
+      "at": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "C",
+      "at": [
+        4,
+        4,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "D",
+      "at": [
+        0,
+        4,
+        0
+      ]
+    },
+    {
+      "type": "pyramid",
+      "id": "P",
+      "base": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "apex": "S",
+      "height": 5
+    },
+    {
+      "type": "projection",
+      "id": "H",
+      "point": "S",
+      "onto": [
+        "A",
+        "B",
+        "C"
+      ],
+      "label_position": "below"
+    },
+    {
+      "type": "segment",
+      "points": [
+        "S",
+        "H"
+      ]
+    },
+    {
+      "type": "segment",
+      "points": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "type": "segment",
+      "points": [
+        "B",
+        "D"
+      ]
+    },
+    {
+      "type": "right_angle",
+      "at": "H",
+      "between": [
+        "S",
+        "B"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "SA",
+      "distance": [
+        "S",
+        "A"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "angle_SA_base",
+      "angle": [
+        "S",
+        "A",
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "A": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "B": [
+      4.0,
+      0.0,
+      0.0
+    ],
+    "C": [
+      4.0,
+      4.0,
+      0.0
+    ],
+    "D": [
+      0.0,
+      4.0,
+      0.0
+    ],
+    "S": [
+      2.0,
+      2.0,
+      5.0
+    ],
+    "H": [
+      2.0,
+      2.0,
+      0.0
+    ]
+  },
+  "solids": {
+    "P": {
+      "kind": "pyramid",
+      "vertices": 5,
+      "edges": 8,
+      "faces": 5,
+      "volume": 26.666667,
+      "surface_area": 59.081318,
+      "edge_lengths": {
+        "DC": 4.0,
+        "CB": 4.0,
+        "BA": 4.0,
+        "AD": 4.0,
+        "BS": 5.744563,
+        "SA": 5.744563,
+        "CS": 5.744563,
+        "DS": 5.744563
+      },
+      "base_area": 16.0,
+      "height": 5.0
+    }
+  },
+  "segments": {
+    "SH": 5.0,
+    "AC": 5.656854,
+    "BD": 5.656854
+  },
+  "measures": {
+    "SA": {
+      "value": 5.744563,
+      "exact": "sqrt(33)"
+    },
+    "angle_SA_base": {
+      "value": 60.503792
+    }
+  }
+}
+```
+
+</details>
+
+<a id="geometry3d-sphere"></a>
+### Sphere
+
+![geometry3d / sphere](geometry3d/sphere.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "view": {
+      "projection": "orthographic",
+      "azimuth": 30,
+      "elevation": 20
+    }
+  },
+  "steps": [
+    {
+      "type": "sphere",
+      "id": "ball",
+      "radius": 3,
+      "style": {
+        "fill": "gray!25"
+      }
+    },
+    {
+      "type": "point",
+      "id": "P",
+      "at": [
+        0,
+        0,
+        1.5
+      ],
+      "label": ""
+    },
+    {
+      "type": "point",
+      "id": "Q",
+      "at": [
+        1,
+        0,
+        1.5
+      ],
+      "label": ""
+    },
+    {
+      "type": "point",
+      "id": "R",
+      "at": [
+        0,
+        1,
+        1.5
+      ],
+      "label": ""
+    },
+    {
+      "type": "section",
+      "id": "cap",
+      "solid": "ball",
+      "plane": [
+        "P",
+        "Q",
+        "R"
+      ],
+      "fill": "red"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "O": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "A": [
+      3.0,
+      0.0,
+      0.0
+    ],
+    "P": [
+      0.0,
+      0.0,
+      1.5
+    ],
+    "Q": [
+      1.0,
+      0.0,
+      1.5
+    ],
+    "R": [
+      0.0,
+      1.0,
+      1.5
+    ]
+  },
+  "solids": {
+    "ball": {
+      "kind": "sphere",
+      "radius": 3.0,
+      "volume": 113.097336,
+      "surface_area": 113.097336
+    }
+  },
+  "sections": {
+    "cap": {
+      "shape": "circle",
+      "center": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "radius": 2.598076,
+      "area": 21.20575,
+      "distance_to_center": 1.5
+    }
+  }
+}
+```
+
+</details>
+
+<a id="geometry3d-tetrahedron"></a>
+### Tetrahedron
+
+![geometry3d / tetrahedron](geometry3d/tetrahedron.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "view": {
+      "projection": "orthographic",
+      "azimuth": -25,
+      "elevation": 18
+    }
+  },
+  "steps": [
+    {
+      "type": "point",
+      "id": "A",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "B",
+      "at": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "C",
+      "at": [
+        2,
+        3.4641,
+        0
+      ]
+    },
+    {
+      "type": "pyramid",
+      "id": "T",
+      "base": [
+        "A",
+        "B",
+        "C"
+      ],
+      "apex": "D",
+      "apex_at": [
+        2,
+        1.1547,
+        3.266
+      ]
+    },
+    {
+      "type": "centroid",
+      "id": "G",
+      "of": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "segment",
+      "points": [
+        "D",
+        "G"
+      ],
+      "style": {
+        "color": "red!80!black"
+      }
+    },
+    {
+      "type": "measure",
+      "name": "height",
+      "distance": [
+        "D",
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "A": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "B": [
+      4.0,
+      0.0,
+      0.0
+    ],
+    "C": [
+      2.0,
+      3.4641,
+      0.0
+    ],
+    "D": [
+      2.0,
+      1.1547,
+      3.266
+    ],
+    "G": [
+      2.0,
+      1.1547,
+      0.0
+    ]
+  },
+  "solids": {
+    "T": {
+      "kind": "tetrahedron",
+      "vertices": 4,
+      "edges": 6,
+      "faces": 4,
+      "volume": 7.5425,
+      "surface_area": 27.712882,
+      "edge_lengths": {
+        "CB": 3.999999,
+        "BA": 4.0,
+        "AC": 3.999999,
+        "BD": 4.000011,
+        "DA": 4.000011,
+        "CD": 4.000011
+      },
+      "base_area": 6.9282,
+      "height": 3.266
+    }
+  },
+  "segments": {
+    "DG": 3.266
+  },
+  "measures": {
+    "height": {
+      "value": 3.266
+    }
+  }
+}
+```
+
+</details>
+
+<a id="geometry3d-vectors"></a>
+### Vectors
+
+![geometry3d / vectors](geometry3d/vectors.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "view": {
+      "projection": "orthographic",
+      "azimuth": 35,
+      "elevation": 20
+    },
+    "axes": {
+      "unit_vectors": true,
+      "length": [
+        1,
+        1,
+        1
+      ]
+    },
+    "scale": 1.5
+  },
+  "steps": [
+    {
+      "type": "point",
+      "id": "O",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "label": ""
+    },
+    {
+      "type": "point",
+      "id": "M",
+      "at": [
+        2,
+        3,
+        2.5
+      ],
+      "dot": true
+    },
+    {
+      "type": "vector",
+      "id": "u",
+      "start": "O",
+      "end": "M",
+      "label": "\\vec{u}"
+    },
+    {
+      "type": "point",
+      "id": "m",
+      "at": [
+        2,
+        3,
+        0
+      ],
+      "label": "M'"
+    },
+    {
+      "type": "segment",
+      "points": [
+        "M",
+        "m"
+      ],
+      "style": {
+        "line": "dashed",
+        "thickness": "thin"
+      }
+    },
+    {
+      "type": "point",
+      "id": "mx",
+      "at": [
+        2,
+        0,
+        0
+      ],
+      "label": ""
+    },
+    {
+      "type": "point",
+      "id": "my",
+      "at": [
+        0,
+        3,
+        0
+      ],
+      "label": ""
+    },
+    {
+      "type": "segment",
+      "points": [
+        "mx",
+        "m",
+        "my"
+      ],
+      "style": {
+        "line": "dashed",
+        "thickness": "thin"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "O": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "M": [
+      2.0,
+      3.0,
+      2.5
+    ],
+    "m": [
+      2.0,
+      3.0,
+      0.0
+    ],
+    "mx": [
+      2.0,
+      0.0,
+      0.0
+    ],
+    "my": [
+      0.0,
+      3.0,
+      0.0
+    ]
+  },
+  "segments": {
+    "Mm": 2.5,
+    "mxm": 3.0,
+    "mmy": 2.0
+  },
+  "vectors": {
+    "u": {
+      "components": [
+        2.0,
+        3.0,
+        2.5
+      ],
+      "norm": 4.387482
+    }
+  }
+}
+```
+
+</details>
+
 ## graph
 
 Graphs (vertices and edges), directed or not, weighted or not.
@@ -5235,6 +8521,870 @@ Mechanics diagrams: inclines, blocks, pulleys and ropes, springs, beams and supp
       "direction_deg": 180.0
     }
   }
+}
+```
+
+</details>
+
+## optics
+
+Geometrical optics: thin lenses and lens systems with their characteristic rays and images, plane and spherical mirrors, refraction at a boundary and prisms, with images, magnifications and angles computed.
+
+<a id="optics-astronomical-telescope"></a>
+### Astronomical telescope
+
+![optics / astronomical_telescope](optics/astronomical_telescope.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "obj",
+        "kind": "converging",
+        "focal_length": 8,
+        "label": "L_1",
+        "center_label": "O_1",
+        "focus_labels": [
+          "F_1",
+          "F_1'"
+        ]
+      },
+      {
+        "id": "ocu",
+        "kind": "converging",
+        "focal_length": 2,
+        "at": 10,
+        "label": "L_2",
+        "center_label": "O_2",
+        "focus_labels": [
+          "F_2",
+          "F_2'"
+        ]
+      }
+    ],
+    "source_at_infinity": {
+      "angle": 8
+    }
+  },
+  "config": {
+    "y_scale": 2.5
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "lenses",
+  "unit": "cm",
+  "lenses": {
+    "obj": {
+      "kind": "converging",
+      "focal_length": 8.0,
+      "O": 0.0,
+      "F": -8.0,
+      "F'": 8.0,
+      "object": {
+        "at_infinity": true,
+        "angle_deg": 8.0
+      },
+      "image": {
+        "position": 8.0,
+        "height": -1.124327,
+        "OA'": 8.0,
+        "real": true
+      },
+      "vergence_dioptres": 12.5
+    },
+    "ocu": {
+      "kind": "converging",
+      "focal_length": 2.0,
+      "O": 10.0,
+      "F": 8.0,
+      "F'": 12.0,
+      "object": {
+        "position": 8.0,
+        "height": -1.124327,
+        "OA": -2.0,
+        "real": true
+      },
+      "image": {
+        "at_infinity": true,
+        "angle_deg": -29.343098
+      },
+      "vergence_dioptres": 50.0
+    }
+  },
+  "system": {
+    "final_image": {
+      "at_infinity": true,
+      "angle_deg": -29.343098
+    },
+    "afocal": true,
+    "angular_magnification": -4.0
+  }
+}
+```
+
+</details>
+
+<a id="optics-concave-mirror"></a>
+### Concave mirror
+
+![optics / concave_mirror](optics/concave_mirror.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "mirror",
+    "kind": "concave",
+    "focal_length": 2.5,
+    "object": {
+      "at": -7,
+      "height": 1.5
+    },
+    "rays": [
+      "parallel",
+      "focus",
+      "vertex"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "mirror",
+  "unit": "cm",
+  "kind": "concave",
+  "S": 0.0,
+  "object": {
+    "position": -7.0,
+    "height": 1.5,
+    "SA": -7.0
+  },
+  "focal_length": 2.5,
+  "F": -2.5,
+  "C": -5.0,
+  "radius": 5.0,
+  "image": {
+    "position": -3.888889,
+    "height": -0.833333,
+    "SA'": -3.888889,
+    "real": true,
+    "magnification": -0.555556
+  }
+}
+```
+
+</details>
+
+<a id="optics-converging-real-image"></a>
+### Converging real image
+
+![optics / converging_real_image](optics/converging_real_image.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L",
+        "kind": "converging",
+        "focal_length": 3,
+        "label": "L",
+        "show_double_foci": true
+      }
+    ],
+    "object": {
+      "at": -7,
+      "height": 2
+    },
+    "rays": {
+      "focus": true
+    },
+    "axis_label": "\\Delta"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "lenses",
+  "unit": "cm",
+  "lenses": {
+    "L": {
+      "kind": "converging",
+      "focal_length": 3.0,
+      "O": 0.0,
+      "F": -3.0,
+      "F'": 3.0,
+      "object": {
+        "position": -7.0,
+        "height": 2.0,
+        "OA": -7.0,
+        "real": true
+      },
+      "image": {
+        "position": 5.25,
+        "height": -1.5,
+        "OA'": 5.25,
+        "real": true
+      },
+      "vergence_dioptres": 33.333333,
+      "magnification": -0.75
+    }
+  }
+}
+```
+
+</details>
+
+<a id="optics-convex-mirror"></a>
+### Convex mirror
+
+![optics / convex_mirror](optics/convex_mirror.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "mirror",
+    "kind": "convex",
+    "focal_length": 3,
+    "object": {
+      "at": -5,
+      "height": 2
+    },
+    "rays": [
+      "parallel",
+      "vertex"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "mirror",
+  "unit": "cm",
+  "kind": "convex",
+  "S": 0.0,
+  "object": {
+    "position": -5.0,
+    "height": 2.0,
+    "SA": -5.0
+  },
+  "focal_length": -3.0,
+  "F": 3.0,
+  "C": 6.0,
+  "radius": -6.0,
+  "image": {
+    "position": 1.875,
+    "height": 0.75,
+    "SA'": 1.875,
+    "real": false,
+    "magnification": 0.375
+  }
+}
+```
+
+</details>
+
+<a id="optics-diverging-lens"></a>
+### Diverging lens
+
+![optics / diverging_lens](optics/diverging_lens.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L",
+        "kind": "diverging",
+        "focal_length": 3
+      }
+    ],
+    "object": {
+      "at": -6,
+      "height": 2
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "lenses",
+  "unit": "cm",
+  "lenses": {
+    "L": {
+      "kind": "diverging",
+      "focal_length": -3.0,
+      "O": 0.0,
+      "F": 3.0,
+      "F'": -3.0,
+      "object": {
+        "position": -6.0,
+        "height": 2.0,
+        "OA": -6.0,
+        "real": true
+      },
+      "image": {
+        "position": -2.0,
+        "height": 0.666667,
+        "OA'": -2.0,
+        "real": false
+      },
+      "vergence_dioptres": -33.333333,
+      "magnification": 0.333333
+    }
+  }
+}
+```
+
+</details>
+
+<a id="optics-exercise-blank"></a>
+### Exercise blank
+
+![optics / exercise_blank](optics/exercise_blank.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "grid": true
+  },
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L",
+        "kind": "converging",
+        "focal_length": 2
+      }
+    ],
+    "object": {
+      "at": -5,
+      "height": 1.5
+    },
+    "exercise_mode": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "lenses",
+  "unit": "cm",
+  "lenses": {
+    "L": {
+      "kind": "converging",
+      "focal_length": 2.0,
+      "O": 0.0,
+      "F": -2.0,
+      "F'": 2.0,
+      "object": {
+        "position": -5.0,
+        "height": 1.5,
+        "OA": -5.0,
+        "real": true
+      },
+      "image": {
+        "position": 3.333333,
+        "height": -1.0,
+        "OA'": 3.333333,
+        "real": true
+      },
+      "vergence_dioptres": 50.0,
+      "magnification": -0.666667
+    }
+  }
+}
+```
+
+</details>
+
+<a id="optics-magnifier"></a>
+### Magnifier
+
+![optics / magnifier](optics/magnifier.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L",
+        "kind": "converging",
+        "focal_length": 4
+      }
+    ],
+    "object": {
+      "at": -2.5,
+      "height": 1.2
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "lenses",
+  "unit": "cm",
+  "lenses": {
+    "L": {
+      "kind": "converging",
+      "focal_length": 4.0,
+      "O": 0.0,
+      "F": -4.0,
+      "F'": 4.0,
+      "object": {
+        "position": -2.5,
+        "height": 1.2,
+        "OA": -2.5,
+        "real": true
+      },
+      "image": {
+        "position": -6.666667,
+        "height": 3.2,
+        "OA'": -6.666667,
+        "real": false
+      },
+      "vergence_dioptres": 25.0,
+      "magnification": 2.666667
+    }
+  }
+}
+```
+
+</details>
+
+<a id="optics-microscope"></a>
+### Microscope
+
+![optics / microscope](optics/microscope.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "y_scale": 1.4
+  },
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "obj",
+        "kind": "converging",
+        "focal_length": 2,
+        "label": "L_1",
+        "center_label": "O_1",
+        "focus_labels": [
+          "F_1",
+          "F_1'"
+        ]
+      },
+      {
+        "id": "ocu",
+        "kind": "converging",
+        "focal_length": 4,
+        "at": 14,
+        "label": "L_2",
+        "center_label": "O_2",
+        "focus_labels": [
+          "F_2",
+          "F_2'"
+        ]
+      }
+    ],
+    "object": {
+      "at": -2.5,
+      "height": 0.6
+    },
+    "images": {
+      "labels": [
+        [
+          "A_1",
+          "B_1"
+        ],
+        [
+          "A'",
+          "B'"
+        ]
+      ]
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "lenses",
+  "unit": "cm",
+  "lenses": {
+    "obj": {
+      "kind": "converging",
+      "focal_length": 2.0,
+      "O": 0.0,
+      "F": -2.0,
+      "F'": 2.0,
+      "object": {
+        "position": -2.5,
+        "height": 0.6,
+        "OA": -2.5,
+        "real": true
+      },
+      "image": {
+        "position": 10.0,
+        "height": -2.4,
+        "OA'": 10.0,
+        "real": true
+      },
+      "vergence_dioptres": 50.0,
+      "magnification": -4.0
+    },
+    "ocu": {
+      "kind": "converging",
+      "focal_length": 4.0,
+      "O": 14.0,
+      "F": 10.0,
+      "F'": 18.0,
+      "object": {
+        "position": 10.0,
+        "height": -2.4,
+        "OA": -4.0,
+        "real": true
+      },
+      "image": {
+        "at_infinity": true,
+        "angle_deg": -30.963757
+      },
+      "vergence_dioptres": 25.0
+    }
+  },
+  "system": {
+    "final_image": {
+      "at_infinity": true,
+      "angle_deg": -30.963757
+    }
+  }
+}
+```
+
+</details>
+
+<a id="optics-plane-mirror"></a>
+### Plane mirror
+
+![optics / plane_mirror](optics/plane_mirror.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "mirror",
+    "kind": "plane",
+    "object": {
+      "at": -4,
+      "height": 2
+    },
+    "rays": [
+      "parallel",
+      "vertex"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "mirror",
+  "unit": "cm",
+  "kind": "plane",
+  "S": 0.0,
+  "object": {
+    "position": -4.0,
+    "height": 2.0,
+    "SA": -4.0
+  },
+  "image": {
+    "position": 4.0,
+    "height": 2.0,
+    "SA'": 4.0,
+    "real": false,
+    "magnification": 1.0
+  }
+}
+```
+
+</details>
+
+<a id="optics-prism"></a>
+### Prism
+
+![optics / prism](optics/prism.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "prism",
+    "apex_angle": 60,
+    "index": 1.5,
+    "incidence": 50
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "prism",
+  "apex_angle_deg": 60.0,
+  "incidence_deg": 50.0,
+  "index": 1.5,
+  "refraction_first_face_deg": 30.710221,
+  "incidence_second_face_deg": 29.289779,
+  "emergence_deg": 47.209315,
+  "deviation_deg": 37.209315,
+  "critical_angle_deg": 41.810315,
+  "minimum_deviation_deg": 37.180756,
+  "incidence_for_minimum_deviation_deg": 48.590378
+}
+```
+
+</details>
+
+<a id="optics-prism-dispersion"></a>
+### Prism dispersion
+
+![optics / prism_dispersion](optics/prism_dispersion.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "prism",
+    "apex_angle": 60,
+    "incidence": 50,
+    "show_angles": false,
+    "show_normals": false,
+    "rays": [
+      {
+        "index": 1.47,
+        "color": "red",
+        "label": "red"
+      },
+      {
+        "index": 1.52,
+        "color": "green!60!black"
+      },
+      {
+        "index": 1.58,
+        "color": "violet",
+        "label": "violet"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "prism",
+  "apex_angle_deg": 60.0,
+  "incidence_deg": 50.0,
+  "rays": [
+    {
+      "index": 1.47,
+      "refraction_first_face_deg": 31.40732,
+      "incidence_second_face_deg": 28.59268,
+      "emergence_deg": 44.709468,
+      "deviation_deg": 34.709468,
+      "critical_angle_deg": 42.86491,
+      "minimum_deviation_deg": 34.614432,
+      "incidence_for_minimum_deviation_deg": 47.307216
+    },
+    {
+      "index": 1.52,
+      "refraction_first_face_deg": 30.263441,
+      "incidence_second_face_deg": 29.736559,
+      "emergence_deg": 48.932791,
+      "deviation_deg": 38.932791,
+      "critical_angle_deg": 41.13951,
+      "minimum_deviation_deg": 38.928396,
+      "incidence_for_minimum_deviation_deg": 49.464198
+    },
+    {
+      "index": 1.58,
+      "refraction_first_face_deg": 29.001876,
+      "incidence_second_face_deg": 30.998124,
+      "emergence_deg": 54.460582,
+      "deviation_deg": 44.460582,
+      "critical_angle_deg": 39.265248,
+      "minimum_deviation_deg": 44.371023,
+      "incidence_for_minimum_deviation_deg": 52.185511
+    }
+  ],
+  "angular_dispersion_deg": 9.751114
+}
+```
+
+</details>
+
+<a id="optics-refraction-air-water"></a>
+### Refraction air water
+
+![optics / refraction_air_water](optics/refraction_air_water.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "refraction",
+    "first": {
+      "index": 1.0,
+      "label": "air"
+    },
+    "second": {
+      "index": 1.33,
+      "label": "water",
+      "fill": "blue!8"
+    },
+    "incidence": 45,
+    "show_reflected": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "refraction",
+  "n1": 1.0,
+  "n2": 1.33,
+  "incidence_deg": 45.0,
+  "reflection_deg": 45.0,
+  "total_internal_reflection": false,
+  "refraction_deg": 32.117631,
+  "deviation_deg": 12.882369
+}
+```
+
+</details>
+
+<a id="optics-total-internal-reflection"></a>
+### Total internal reflection
+
+![optics / total_internal_reflection](optics/total_internal_reflection.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "refraction",
+    "first": {
+      "index": 1.5,
+      "label": "glass",
+      "fill": "cyan!10"
+    },
+    "second": {
+      "index": 1.0,
+      "label": "air"
+    },
+    "incidence": 55,
+    "angle_labels": [
+      "i",
+      ""
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "refraction",
+  "n1": 1.5,
+  "n2": 1.0,
+  "incidence_deg": 55.0,
+  "reflection_deg": 55.0,
+  "critical_angle_deg": 41.810315,
+  "total_internal_reflection": true
 }
 ```
 

@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, function plots, plane geometry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -31,9 +31,9 @@
 
 RockCompass turns a small JSON description of a figure into a publication-quality drawing.
 You describe *what* the figure says (the forces on a block, the function to plot, the
-construction of a circumcircle, the x values of a variation table, the branches of a
-circuit); RockCompass checks that the description is coherent, computes the geometry and
-the physics, writes the TikZ, PGFPlots, tkz-tab or CircuiTikZ code, compiles it, and crops
+construction of a circumcircle, the section of a cube, the lenses of a microscope, the
+SMILES of a molecule, the branches of a circuit); RockCompass checks that the description is coherent, computes the geometry and
+the physics, writes the TikZ, PGFPlots, tkz-tab, CircuiTikZ or mhchem code, compiles it, and crops
 the result.
 
 It is built for teachers who need figures for exercises and exams, for authors of
@@ -47,11 +47,15 @@ drawing it pixel by pixel.
 - **Facts, not only pictures.** Each tool also returns values computed from the
   specification: support reactions, resultants and the range of a projectile; zeros,
   extrema, tangent equations and areas of a function; lengths, angles and areas of a
-  construction; means, quartiles, regression lines and periods; sign intervals, circuit
-  loops, graph degrees and table statistics.
+  construction; volumes, section shapes and exact distances in space; image positions
+  and magnifications of lenses and mirrors, refraction angles; formulas, molar masses,
+  functional groups and balanced coefficients of molecules and equations; means,
+  quartiles, regression lines and periods; sign intervals, circuit loops, graph degrees
+  and table statistics.
 - **Exact by construction.** Ropes leave pulleys along their true tangents, a
   circumcentre really is on the perpendicular bisectors, a curve is cut at its
-  asymptotes: the coordinates are computed in Python, not guessed by the drawing.
+  asymptotes, the hidden edges of a solid are found by projection, an image sits where
+  the conjugation formula puts it, a benzene ring is a regular hexagon: the coordinates are computed in Python, not guessed by the drawing.
 - **Real LaTeX output.** The figure body is plain TikZ you can paste into your own
   document, or a standalone `.tex` file, or a cropped PDF, PNG or SVG.
 - **No model required.** The core has no dependency on any language model. It is a
@@ -61,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 55 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 91 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -75,6 +79,12 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#sign-rational-function"><img src="docs/gallery/sign/rational_function.png" alt="sign: rational_function" height="160"></a><br><sub><code>sign</code> · rational function</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sign-hatched-domain"><img src="docs/gallery/sign/hatched_domain.png" alt="sign: hatched_domain" height="160"></a><br><sub><code>sign</code> · hatched domain</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sign-quadratic-product"><img src="docs/gallery/sign/quadratic_product.png" alt="sign: quadratic_product" height="160"></a><br><sub><code>sign</code> · quadratic product</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#graph-weighted-digraph"><img src="docs/gallery/graph/weighted_digraph.png" alt="graph: weighted_digraph" height="160"></a><br><sub><code>graph</code> · weighted digraph</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#graph-undirected-k4"><img src="docs/gallery/graph/undirected_k4.png" alt="graph: undirected_k4" height="160"></a><br><sub><code>graph</code> · undirected k4</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#graph-directed-cycle"><img src="docs/gallery/graph/directed_cycle.png" alt="graph: directed_cycle" height="160"></a><br><sub><code>graph</code> · directed cycle</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#table-material-properties"><img src="docs/gallery/table/material_properties.png" alt="table: material_properties" height="160"></a><br><sub><code>table</code> · material properties</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#table-values-of-a-function"><img src="docs/gallery/table/values_of_a_function.png" alt="table: values_of_a_function" height="160"></a><br><sub><code>table</code> · values of a function</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#table-grade-distribution"><img src="docs/gallery/table/grade_distribution.png" alt="table: grade_distribution" height="160"></a><br><sub><code>table</code> · grade distribution</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#optics-converging-real-image"><img src="docs/gallery/optics/converging_real_image.png" alt="optics: converging_real_image" height="160"></a><br><sub><code>optics</code> · converging real image</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#optics-microscope"><img src="docs/gallery/optics/microscope.png" alt="optics: microscope" height="160"></a><br><sub><code>optics</code> · microscope</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#optics-total-internal-reflection"><img src="docs/gallery/optics/total_internal_reflection.png" alt="optics: total_internal_reflection" height="160"></a><br><sub><code>optics</code> · total internal reflection</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#optics-concave-mirror"><img src="docs/gallery/optics/concave_mirror.png" alt="optics: concave_mirror" height="160"></a><br><sub><code>optics</code> · concave mirror</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#optics-prism-dispersion"><img src="docs/gallery/optics/prism_dispersion.png" alt="optics: prism_dispersion" height="160"></a><br><sub><code>optics</code> · prism dispersion</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#optics-astronomical-telescope"><img src="docs/gallery/optics/astronomical_telescope.png" alt="optics: astronomical_telescope" height="160"></a><br><sub><code>optics</code> · astronomical telescope</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cube-section"><img src="docs/gallery/geometry3d/cube_section.png" alt="geometry3d: cube_section" height="160"></a><br><sub><code>geometry3d</code> · cube section</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cone-section"><img src="docs/gallery/geometry3d/cone_section.png" alt="geometry3d: cone_section" height="160"></a><br><sub><code>geometry3d</code> · cone section</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-pyramid"><img src="docs/gallery/geometry3d/pyramid.png" alt="geometry3d: pyramid" height="160"></a><br><sub><code>geometry3d</code> · pyramid</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cube-diagonal"><img src="docs/gallery/geometry3d/cube_diagonal.png" alt="geometry3d: cube_diagonal" height="160"></a><br><sub><code>geometry3d</code> · cube diagonal</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-axes-plane"><img src="docs/gallery/geometry3d/axes_plane.png" alt="geometry3d: axes_plane" height="160"></a><br><sub><code>geometry3d</code> · axes plane</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cylinder"><img src="docs/gallery/geometry3d/cylinder.png" alt="geometry3d: cylinder" height="160"></a><br><sub><code>geometry3d</code> · cylinder</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-drugs"><img src="docs/gallery/chemistry/drugs.png" alt="chemistry: drugs" height="160"></a><br><sub><code>chemistry</code> · drugs</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-esterification"><img src="docs/gallery/chemistry/esterification.png" alt="chemistry: esterification" height="160"></a><br><sub><code>chemistry</code> · esterification</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-combustion-balanced"><img src="docs/gallery/chemistry/combustion_balanced.png" alt="chemistry: combustion_balanced" height="160"></a><br><sub><code>chemistry</code> · combustion balanced</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-functional-groups"><img src="docs/gallery/chemistry/functional_groups.png" alt="chemistry: functional_groups" height="160"></a><br><sub><code>chemistry</code> · functional groups</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-equilibrium"><img src="docs/gallery/chemistry/equilibrium.png" alt="chemistry: equilibrium" height="160"></a><br><sub><code>chemistry</code> · equilibrium</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-aromatic-circles"><img src="docs/gallery/chemistry/aromatic_circles.png" alt="chemistry: aromatic_circles" height="160"></a><br><sub><code>chemistry</code> · aromatic circles</sub></td></tr>
 </table>
 
 ## Quick start
@@ -343,6 +353,9 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `graph` | `graph_drawing` | mathematics | Graphs, directed or not, weighted or not | [guide](src/rockcompass/tools/graph/guide.md) |
 | `circuit` | `electrical_circuit` | physics | Electrical circuits with CircuiTikZ | [guide](src/rockcompass/tools/circuit/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
+| `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
+| `geometry3d` | `geometry_3d`, `space_geometry`, `solid_geometry` | mathematics | Solids with computed hidden lines, points on them, plane sections, vectors, axes | [guide](src/rockcompass/tools/geometry3d/guide.md) |
+| `chemistry` | `chem`, `molecule`, `chemical_equation`, `reaction_scheme` | chemistry | Molecules from SMILES (skeletal, condensed, developed), balanced equations, reaction schemes | [guide](src/rockcompass/tools/chemistry/guide.md) |
 
 ### `mechanics`: mechanics diagrams
 
@@ -647,6 +660,122 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 - **Facts:** `columns`, `header_rows`, `data_rows`, `footer_rows`, and under
   `numeric_columns` the `sum`, `mean`, `min` and `max` of every numeric column.
 
+### `optics`: geometrical optics with computed images
+
+<p align="center">
+  <img src="docs/gallery/optics/converging_real_image.png" alt="Real image through a converging lens" height="170">
+  <img src="docs/gallery/optics/microscope.png" alt="Microscope with two lenses" height="170">
+</p>
+<p align="center">
+  <img src="docs/gallery/optics/total_internal_reflection.png" alt="Total internal reflection" height="170">
+  <img src="docs/gallery/optics/prism_dispersion.png" alt="Dispersion of white light by a prism" height="170">
+</p>
+
+```json
+{
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {"id": "L", "kind": "converging", "focal_length": 3, "label": "L", "show_double_foci": true}
+    ],
+    "object": {"at": -7, "height": 2},
+    "rays": {"focus": true},
+    "axis_label": "\\Delta"
+  }
+}
+```
+
+- Four scenes: `lenses` (one lens or a system: magnifier, microscope, astronomical
+  telescope, with an object or a source at infinity), `mirror` (plane, concave, convex),
+  `refraction` (two media, reflected and refracted rays, total internal reflection) and
+  `prism` (one ray or several colours).
+- Nothing is placed by hand: images come from the conjugation formula, rays are traced
+  lens after lens with their characteristic rays, angles come from Snell's law.
+- **Checked:** the object is in front of the first lens or the mirror, lenses are in
+  order at distinct positions with unique ids, a lens scene has an object or a source
+  at infinity but not both, a spherical mirror has a focal length.
+- **Facts:** per lens its focal length, foci, vergence, image (position, height, real or
+  virtual) and magnification; for a system the final image, total magnification and
+  angular magnification; for a mirror the image and magnification; for refraction the
+  angles, deviation, critical angle and `total_internal_reflection`.
+
+### `geometry3d`: space geometry with real hidden lines
+
+<p align="center">
+  <img src="docs/gallery/geometry3d/cube_section.png" alt="Hexagonal section of a cube" height="190">
+  <img src="docs/gallery/geometry3d/cone_section.png" alt="Section of a cone" height="190">
+  <img src="docs/gallery/geometry3d/pyramid.png" alt="Pyramid with its height" height="190">
+</p>
+
+```json
+{
+  "steps": [
+    {"type": "cube", "id": "cube", "side": 4},
+    {"type": "midpoint", "id": "I", "of": ["B", "F"]},
+    {"type": "midpoint", "id": "J", "of": ["E", "H"]},
+    {"type": "midpoint", "id": "K", "of": ["B", "C"]},
+    {"type": "section", "id": "hexagon", "solid": "cube", "plane": ["I", "J", "K"], "names": ["L", "M", "N"]},
+    {"type": "measure", "name": "IK", "distance": ["I", "K"]}
+  ]
+}
+```
+
+- Solids: cube, cuboid, prism, pyramid, frustum, tetrahedron, cylinder, cone and sphere.
+  Points built on them: midpoints, centroids, projections, intersections. Plane
+  sections, vectors, planes and a coordinate system, seen from any view.
+- You never say which edges are hidden: RockCompass projects the scene and finds the
+  hidden part of every line (edges, segments inside a solid, section outlines, several
+  solids at once), so hidden parts are dashed.
+- **Checked:** names are unique, polyhedra are convex with flat faces, a section of a
+  cylinder or a cone is perpendicular to its axis, an intersection or a projection that
+  does not exist is refused.
+- **Facts:** `points`, per solid its volume, surface area, edge lengths and space
+  diagonal, per section its vertices, shape, side lengths, perimeter and area, and every
+  measure with an exact form such as `4*sqrt(3)` when the value allows one.
+
+### `chemistry`: molecules, equations and reaction schemes
+
+<p align="center">
+  <img src="docs/gallery/chemistry/drugs.png" alt="Six drug molecules drawn from SMILES" height="230">
+</p>
+<p align="center">
+  <img src="docs/gallery/chemistry/esterification.png" alt="Esterification reaction scheme" height="110">
+</p>
+<p align="center">
+  <img src="docs/gallery/chemistry/combustion_balanced.png" alt="Balanced combustion equation" height="40">
+</p>
+
+```json
+{
+  "config": {"columns": 3},
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {"smiles": "CC(=O)Oc1ccccc1C(=O)O", "label": "aspirin"},
+      {"smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C", "label": "caffeine"},
+      {"smiles": "CC12CCC3C(CCC4=CC(=O)CCC34C)C1CCC2O", "label": "testosterone"}
+    ]
+  }
+}
+```
+
+- Three scenes: `molecules` (a grid of labelled structures), `equation` (written as text,
+  checked atom by atom and charge by charge, balanced on request) and `reaction` (stages
+  joined by arrows `->`, `<=>`, `<->`, `<-` or the retrosynthesis arrow `=>`, with
+  conditions above and below).
+- A structure is a SMILES, a formula or raw chemfig code. RockCompass parses the SMILES
+  and lays the molecule out itself: regular rings, fused and spiro rings, 120-degree
+  zigzag or straight chains, ions and salts. It draws it as a skeletal, condensed or
+  developed formula, with Kekulé bonds or aromatic circles.
+- **Checked:** each structure has exactly one source, a SMILES has closed rings and
+  branches, existing elements and possible valences, a reaction has one arrow fewer than
+  stages, an equation asked to be balanced has a unique balance.
+- **Facts:** per molecule its formula, molar mass, atoms, rings, aromatic rings, double
+  and triple bonds, unsaturation, charge and functional groups (acids, esters, amides,
+  amines, alcohols, phenols, ketones, aldehydes, nitriles, halides and more); per
+  equation the species, the atom and charge balance, the coefficients and the mass of
+  each side; per reaction the balance between the first and last stages.
+
 ## Writing your own tool
 
 A tool is a Pydantic model for its specification and a class that turns it into LaTeX.
@@ -694,7 +823,7 @@ mhchem, tikz-3dplot) is in
 
 Not built yet:
 
-- more tools: 3D geometry, optics, chemistry, electromagnetism (charged plates, fields,
+- more tools: electromagnetism (charged plates, fields,
   particle beams, rails), and engineering drawings (beams, steel and concrete sections,
   building plans, schedules);
 - `describe()`: a figure from a sentence in plain language, through a language model that

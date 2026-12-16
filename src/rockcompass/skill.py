@@ -21,7 +21,8 @@ SKILL_NAME = "rockcompass"
 
 DESCRIPTION = (
     "Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical "
-    "charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams) from a "
+    "charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, "
+    "molecules and chemical equations) from a "
     "JSON specification with the rockcompass Python package, and get the values it computes. Use it when "
     "the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, "
     "or its LaTeX/TikZ source."
