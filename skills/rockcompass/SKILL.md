@@ -1,0 +1,88 @@
+---
+name: rockcompass
+description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
+---
+
+# RockCompass
+
+RockCompass turns a JSON specification into an exact figure, rendered with
+LaTeX (TikZ) to PNG, PDF or SVG, and returns the **facts**: the values it
+computed (roots and extrema, images of a lens, currents, volumes, section
+shapes, distances...). You describe *what* to draw; RockCompass computes
+*where* everything goes, so the figure is right by construction.
+
+## Setup
+
+```bash
+pip install rockcompass        # Python 3.9+
+rockcompass doctor             # checks LaTeX, which rendering needs
+```
+
+Rendering PNG, PDF and SVG needs a LaTeX distribution (TeX Live, MiKTeX or
+MacTeX). Without one, `validate`, the facts and the LaTeX source (`tikz`)
+still work. If `rockcompass` is not installed and you cannot install it, say
+so instead of drawing the figure another way.
+
+## Workflow
+
+1. Pick the tool from the table below.
+2. Read its reference, `references/<tool>.md`, before writing anything. It
+   gives every field, the rules, the facts and a complete example. Examples
+   that already work are in `examples/<tool>/`.
+3. Write the specification to a JSON file and render it:
+
+   ```bash
+   rockcompass draw <tool> spec.json -o figure.png --facts
+   ```
+
+   `-o` picks the format by extension: `.png`, `.pdf`, `.svg`, `.tex` (a
+   complete document) or `.tikz` (the picture only, to paste into a
+   document). `--dpi 300` sets the PNG resolution.
+4. If the specification is refused, the message lists every problem with
+   where it is (`steps.3 (section): ...`). Fix those fields and run again.
+5. Read the facts printed by `--facts` and check them against the question
+   before you rely on the figure or quote a value.
+
+From Python:
+
+```python
+import rockcompass as rc
+
+fig = rc.draw("geometry3d", spec)   # dict or JSON string
+fig.save("cube.png", dpi=300)
+print(fig.facts)
+print(fig.tikz)
+```
+
+Other commands: `rockcompass list`, `rockcompass guide <tool>`,
+`rockcompass example <tool> [name]`, `rockcompass validate <tool> spec.json`,
+`rockcompass tikz <tool> spec.json [--full]`, `rockcompass schema <tool>`.
+
+## Rules
+
+- Give the data, not the drawing: a function, a construction, a circuit, a
+  lens and an object. Do not compute coordinates, images, roots or hidden
+  edges yourself when the tool does it.
+- Follow the reference exactly: unknown fields are refused, not ignored.
+- Write labels in the language of the user; formulas in LaTeX math
+  (`"f'(x)"`, `"\\vec{u}"`).
+- One figure per specification. For several figures, run several specs.
+
+## Tools
+
+| Tool | Domain | Draws | Reference |
+| --- | --- | --- | --- |
+| `chart` | statistics | Statistical charts (bars, stems, histograms, lines, scatter with regression, box plots, pies) and periodic signals. | [references/chart.md](references/chart.md) |
+| `circuit` | physics | Electrical circuits: resistors, capacitors, coils, sources, meters, switches, oscilloscope. | [references/circuit.md](references/circuit.md) |
+| `geometry2d` | mathematics | Plane geometry constructions (points, lines, circles, triangles, transformations) with measures. | [references/geometry2d.md](references/geometry2d.md) |
+| `geometry3d` | mathematics | Space geometry: cubes, prisms, pyramids, cylinders, cones and spheres with their hidden edges computed, sections by a plane, projections, intersections, planes and vectors, with volumes, areas, distances and angles. | [references/geometry3d.md](references/geometry3d.md) |
+| `graph` | mathematics | Graphs (vertices and edges), directed or not, weighted or not. | [references/graph.md](references/graph.md) |
+| `mechanics` | physics | Mechanics diagrams: inclines, blocks, pulleys and ropes, springs, beams and supports, forces, projectiles and orbits, with components, resultants and support reactions computed. | [references/mechanics.md](references/mechanics.md) |
+| `optics` | physics | Geometrical optics: thin lenses and lens systems with their characteristic rays and images, plane and spherical mirrors, refraction at a boundary and prisms, with images, magnifications and angles computed. | [references/optics.md](references/optics.md) |
+| `plot` | mathematics | Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots. | [references/plot.md](references/plot.md) |
+| `sign` | mathematics | Sign tables: the sign of each factor and of the whole expression. | [references/sign.md](references/sign.md) |
+| `table` | general | Tables of values and data tables, with rules or a full grid. | [references/table.md](references/table.md) |
+| `variation` | mathematics | Variation tables: derivative sign, arrows, extrema, asymptotes, forbidden values. | [references/variation.md](references/variation.md) |
+
+Written by rockcompass 0.1.0.dev0. Regenerate this folder with
+`rockcompass skill <folder>` after upgrading the package.

@@ -1,0 +1,22 @@
+{
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L",
+        "kind": "converging",
+        "focal_length": 3,
+        "label": "L",
+        "show_double_foci": true
+      }
+    ],
+    "object": {
+      "at": -7,
+      "height": 2
+    },
+    "rays": {
+      "focus": true
+    },
+    "axis_label": "\\Delta"
+  }
+}

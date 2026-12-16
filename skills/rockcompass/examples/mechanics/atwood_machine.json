@@ -1,0 +1,93 @@
+{
+  "steps": [
+    {
+      "type": "ceiling",
+      "id": "top",
+      "at": [
+        0,
+        1.2
+      ],
+      "width": 2
+    },
+    {
+      "type": "pulley",
+      "id": "P",
+      "at": [
+        0,
+        0
+      ],
+      "radius": 0.55,
+      "mount": "top"
+    },
+    {
+      "type": "ball",
+      "id": "A",
+      "hang_from": "P",
+      "side": "left",
+      "drop": 2.4,
+      "radius": 0.32,
+      "label": "m_A",
+      "label_position": "left",
+      "mass": 2
+    },
+    {
+      "type": "ball",
+      "id": "B",
+      "hang_from": "P",
+      "side": "right",
+      "drop": 3.4,
+      "radius": 0.28,
+      "label": "m_B",
+      "mass": 1.5
+    },
+    {
+      "type": "rope",
+      "id": "r",
+      "path": [
+        "A",
+        "P",
+        "B"
+      ]
+    },
+    {
+      "type": "vector",
+      "id": "PA",
+      "on": "A",
+      "direction": "down",
+      "value": 19.62,
+      "label": "\\vec{P}_A",
+      "label_position": "left"
+    },
+    {
+      "type": "vector",
+      "id": "TA",
+      "on": "A",
+      "at": "rope",
+      "direction": "toward",
+      "toward": "r",
+      "value": 16.8,
+      "label": "\\vec{T}",
+      "label_position": "left"
+    },
+    {
+      "type": "vector",
+      "id": "PB",
+      "on": "B",
+      "direction": "down",
+      "value": 14.72,
+      "label": "\\vec{P}_B",
+      "label_position": "right"
+    },
+    {
+      "type": "vector",
+      "id": "TB",
+      "on": "B",
+      "at": "rope",
+      "direction": "toward",
+      "toward": "r",
+      "value": 16.8,
+      "label": "\\vec{T}",
+      "label_position": "right"
+    }
+  ]
+}

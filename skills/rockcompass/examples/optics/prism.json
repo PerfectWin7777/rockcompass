@@ -1,0 +1,8 @@
+{
+  "scene": {
+    "type": "prism",
+    "apex_angle": 60,
+    "index": 1.5,
+    "incidence": 50
+  }
+}

@@ -21,6 +21,12 @@ in English.
     damped signals;
   - `variation` (variation tables), `sign` (sign tables), `circuit` (electrical
     circuits), `graph` (graphs) and `table` (tables of values and data tables).
+- An MCP server (`rockcompass mcp`, extra `rockcompass[mcp]`) with seven tools: list the
+  drawing tools, read a guide, get examples and the JSON Schema, validate, get the LaTeX
+  source, and render with a preview image, the facts and the saved file. It works with
+  the `mcp` package 1.25 and later, including 2.x.
+- An agent skill (`rockcompass skill FOLDER`): `SKILL.md`, the guide of every tool and the
+  examples, written from the installed package. A copy is kept in `skills/rockcompass/`.
 - Validation of every specification with Pydantic; unknown fields are rejected and every
   problem is reported at once.
 - Computed facts for every tool: support reactions, resultants, accelerations,

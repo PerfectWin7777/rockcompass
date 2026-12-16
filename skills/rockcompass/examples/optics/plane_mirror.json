@@ -1,0 +1,14 @@
+{
+  "scene": {
+    "type": "mirror",
+    "kind": "plane",
+    "object": {
+      "at": -4,
+      "height": 2
+    },
+    "rays": [
+      "parallel",
+      "vertex"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "nodes": [
+    {
+      "id": "P",
+      "coords": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "Q",
+      "coords": [
+        4,
+        3
+      ]
+    },
+    {
+      "id": "S",
+      "coords": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": "N",
+      "coords": [
+        0,
+        0
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "N",
+      "to_node": "P",
+      "component": "battery",
+      "label": "E",
+      "value": "12\\,\\mathrm{V}"
+    },
+    {
+      "from_node": "P",
+      "to_node": "Q",
+      "component": "switch_open",
+      "label": "K"
+    },
+    {
+      "from_node": "Q",
+      "to_node": "S",
+      "component": "resistor",
+      "label": "R",
+      "current": {
+        "label": "i",
+        "direction": "forward"
+      },
+      "voltage": {
+        "label": "u_R",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "S",
+      "to_node": "N",
+      "component": "capacitor",
+      "label": "C",
+      "voltage": {
+        "label": "u_C",
+        "direction": "forward"
+      }
+    }
+  ]
+}

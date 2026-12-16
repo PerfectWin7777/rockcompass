@@ -1,0 +1,55 @@
+{
+  "studied_function": "f(x) = \\frac{x-1}{x+2}",
+  "x_values": [
+    "-\\infty",
+    "-2",
+    "1",
+    "+\\infty"
+  ],
+  "lines": [
+    {
+      "label": "x-1",
+      "contents": [
+        "-",
+        "-",
+        "+"
+      ],
+      "separators": [
+        "",
+        "t",
+        "z",
+        ""
+      ]
+    },
+    {
+      "label": "x+2",
+      "contents": [
+        "-",
+        "+",
+        "+"
+      ],
+      "separators": [
+        "",
+        "z",
+        "t",
+        ""
+      ]
+    },
+    {
+      "label": "\\frac{x-1}{x+2}",
+      "height": 1.5,
+      "contents": [
+        "+",
+        "-",
+        "+"
+      ],
+      "separators": [
+        "",
+        "d",
+        "z",
+        ""
+      ],
+      "is_conclusion": true
+    }
+  ]
+}

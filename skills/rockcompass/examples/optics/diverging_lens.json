@@ -1,0 +1,16 @@
+{
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L",
+        "kind": "diverging",
+        "focal_length": 3
+      }
+    ],
+    "object": {
+      "at": -6,
+      "height": 2
+    }
+  }
+}

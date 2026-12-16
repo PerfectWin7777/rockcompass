@@ -1,0 +1,45 @@
+{
+  "config": {
+    "x_range": [
+      -4,
+      6
+    ],
+    "y_range": [
+      -8,
+      12
+    ],
+    "x_step": 1,
+    "y_step": 2
+  },
+  "elements": [
+    {
+      "type": "function",
+      "expression": "(x^2 + 1)/(x - 1)",
+      "label": {
+        "text": "\\mathcal{C}_f",
+        "pos": 0.9,
+        "anchor": "above left"
+      }
+    },
+    {
+      "type": "asymptote",
+      "orientation": "vertical",
+      "position": 1,
+      "label": {
+        "text": "x = 1",
+        "pos": 0.97,
+        "anchor": "right"
+      }
+    },
+    {
+      "type": "asymptote",
+      "orientation": "oblique",
+      "expression": "x + 1",
+      "label": {
+        "text": "y = x + 1",
+        "pos": 0.97,
+        "anchor": "below right"
+      }
+    }
+  ]
+}

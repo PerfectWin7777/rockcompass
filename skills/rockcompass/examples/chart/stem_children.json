@@ -1,0 +1,30 @@
+{
+  "config": {
+    "title": "Number of children per family",
+    "x_label": "Number of children",
+    "y_label": "Number of families"
+  },
+  "chart": {
+    "type": "stem",
+    "x": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "series": [
+      {
+        "values": [
+          12,
+          25,
+          31,
+          18,
+          9,
+          5
+        ]
+      }
+    ]
+  }
+}

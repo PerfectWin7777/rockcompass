@@ -113,6 +113,23 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     return 1 if problems else 0
 
 
+def _cmd_mcp(args: argparse.Namespace) -> int:
+    try:
+        from .mcp_server import main as serve
+    except ImportError as exc:
+        raise RockCompassError(str(exc)) from exc
+    serve()
+    return 0
+
+
+def _cmd_skill(args: argparse.Namespace) -> int:
+    from .skill import write_skill
+
+    folder = write_skill(args.folder)
+    print(f"Wrote the RockCompass skill to {folder}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rockcompass",
@@ -161,6 +178,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("doctor", help="check the LaTeX installation")
     p.set_defaults(func=_cmd_doctor)
+
+    p = sub.add_parser("mcp", help="run the MCP server on stdio (needs: pip install \"rockcompass[mcp]\")")
+    p.set_defaults(func=_cmd_mcp)
+
+    p = sub.add_parser("skill", help="write the agent skill (SKILL.md and every tool's guide) to a folder")
+    p.add_argument("folder", nargs="?", default="rockcompass-skill",
+                   help="destination folder (default: ./rockcompass-skill)")
+    p.set_defaults(func=_cmd_skill)
     return parser
 
 

@@ -1,0 +1,63 @@
+{
+  "style": "modern",
+  "table_config": {
+    "title": "Test scores of a class of 40 students",
+    "column_alignments": "lccc"
+  },
+  "rows": [
+    {
+      "type": "header",
+      "cells": [
+        "Score range",
+        "Count",
+        "Frequency (%)",
+        "Cumulative count"
+      ]
+    },
+    {
+      "type": "data_row",
+      "cells": [
+        "[0, 25)",
+        "4",
+        "10",
+        "4"
+      ]
+    },
+    {
+      "type": "data_row",
+      "cells": [
+        "[25, 50)",
+        "12",
+        "30",
+        "16"
+      ]
+    },
+    {
+      "type": "data_row",
+      "cells": [
+        "[50, 75)",
+        "18",
+        "45",
+        "34"
+      ]
+    },
+    {
+      "type": "data_row",
+      "cells": [
+        "[75, 100]",
+        "6",
+        "15",
+        "40"
+      ]
+    },
+    {
+      "type": "footer",
+      "cells": [
+        "Total",
+        "40",
+        "100",
+        ""
+      ]
+    }
+  ]
+}

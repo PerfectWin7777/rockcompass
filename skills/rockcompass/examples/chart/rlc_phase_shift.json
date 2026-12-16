@@ -1,0 +1,30 @@
+{
+  "config": {
+    "title": "Voltage and current in an RLC circuit",
+    "y_label": "$u$ (V), $i$ (A)",
+    "legend_position": "outer north east"
+  },
+  "chart": {
+    "type": "periodic",
+    "signals": [
+      {
+        "name": "$u(t)$",
+        "amplitude": 10,
+        "frequency": 50
+      },
+      {
+        "name": "$i(t)$",
+        "amplitude": 6,
+        "frequency": 50,
+        "phase": -0.7854
+      }
+    ],
+    "amplitude_lines": true,
+    "phase_shift": {
+      "between": [
+        "$u(t)$",
+        "$i(t)$"
+      ]
+    }
+  }
+}

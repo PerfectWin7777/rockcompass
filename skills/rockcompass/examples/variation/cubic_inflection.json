@@ -1,0 +1,47 @@
+{
+  "labels": {
+    "x": 1,
+    "f'(x)": 1,
+    "f(x)": 2.5
+  },
+  "x_values": [
+    "-\\infty",
+    "+\\infty"
+  ],
+  "lines": [
+    {
+      "type": "sign",
+      "contents": [
+        "+"
+      ],
+      "separators": [
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "variation",
+      "points": [
+        {
+          "type": "start",
+          "y": "-\\infty"
+        },
+        {
+          "type": "end",
+          "y": "+\\infty"
+        }
+      ]
+    }
+  ],
+  "intermediate_values": [
+    {
+      "on_interval": [
+        "-\\infty",
+        "+\\infty"
+      ],
+      "position": 0.5,
+      "point_x": "0",
+      "point_y": "0"
+    }
+  ]
+}

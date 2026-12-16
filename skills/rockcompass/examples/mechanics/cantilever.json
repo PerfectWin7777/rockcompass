@@ -1,0 +1,63 @@
+{
+  "config": {
+    "force_unit": "kN"
+  },
+  "steps": [
+    {
+      "type": "point",
+      "id": "A",
+      "at": [
+        0,
+        0
+      ],
+      "label": "A",
+      "label_position": "below right"
+    },
+    {
+      "type": "point",
+      "id": "B",
+      "at": [
+        5,
+        0
+      ],
+      "label": "B",
+      "label_position": "above right"
+    },
+    {
+      "type": "beam",
+      "id": "AB",
+      "between": [
+        "A",
+        "B"
+      ],
+      "length_value": 3,
+      "show_reactions": true
+    },
+    {
+      "type": "support",
+      "id": "fix",
+      "at": "A",
+      "kind": "fixed",
+      "size": 0.9
+    },
+    {
+      "type": "vector",
+      "id": "F",
+      "on": "AB",
+      "at": "B",
+      "direction": "down",
+      "value": 6,
+      "label": "\\vec{F}",
+      "label_position": "right"
+    },
+    {
+      "type": "dimension",
+      "between": [
+        "A",
+        "B"
+      ],
+      "text": "3 m",
+      "offset": -1.0
+    }
+  ]
+}

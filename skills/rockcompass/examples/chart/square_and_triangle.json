@@ -1,0 +1,27 @@
+{
+  "config": {
+    "title": "Signals from a function generator",
+    "y_label": "$u$ (V)",
+    "legend_position": "outer north east"
+  },
+  "chart": {
+    "type": "periodic",
+    "periods": 3,
+    "signals": [
+      {
+        "name": "square",
+        "waveform": "square",
+        "amplitude": 4,
+        "frequency": 1000
+      },
+      {
+        "name": "triangle",
+        "waveform": "triangle",
+        "amplitude": 2.5,
+        "frequency": 1000,
+        "offset": 0
+      }
+    ],
+    "period_mark": true
+  }
+}

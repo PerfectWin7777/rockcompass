@@ -1,0 +1,15 @@
+{
+  "scene": {
+    "type": "mirror",
+    "kind": "convex",
+    "focal_length": 3,
+    "object": {
+      "at": -5,
+      "height": 2
+    },
+    "rays": [
+      "parallel",
+      "vertex"
+    ]
+  }
+}

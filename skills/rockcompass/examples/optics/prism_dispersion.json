@@ -1,0 +1,25 @@
+{
+  "scene": {
+    "type": "prism",
+    "apex_angle": 60,
+    "incidence": 50,
+    "show_angles": false,
+    "show_normals": false,
+    "rays": [
+      {
+        "index": 1.47,
+        "color": "red",
+        "label": "red"
+      },
+      {
+        "index": 1.52,
+        "color": "green!60!black"
+      },
+      {
+        "index": 1.58,
+        "color": "violet",
+        "label": "violet"
+      }
+    ]
+  }
+}

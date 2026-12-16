@@ -1,0 +1,82 @@
+{
+  "config": {
+    "view": {
+      "projection": "orthographic",
+      "azimuth": -25,
+      "elevation": 18
+    }
+  },
+  "steps": [
+    {
+      "type": "point",
+      "id": "A",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "B",
+      "at": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "C",
+      "at": [
+        2,
+        3.4641,
+        0
+      ]
+    },
+    {
+      "type": "pyramid",
+      "id": "T",
+      "base": [
+        "A",
+        "B",
+        "C"
+      ],
+      "apex": "D",
+      "apex_at": [
+        2,
+        1.1547,
+        3.266
+      ]
+    },
+    {
+      "type": "centroid",
+      "id": "G",
+      "of": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "segment",
+      "points": [
+        "D",
+        "G"
+      ],
+      "style": {
+        "color": "red!80!black"
+      }
+    },
+    {
+      "type": "measure",
+      "name": "height",
+      "distance": [
+        "D",
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ]
+}

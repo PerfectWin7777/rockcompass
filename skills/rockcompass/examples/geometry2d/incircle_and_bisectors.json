@@ -1,0 +1,207 @@
+{
+  "steps": [
+    {
+      "type": "point",
+      "id": "A",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "B",
+      "at": [
+        7,
+        0
+      ]
+    },
+    {
+      "type": "third_vertex",
+      "id": "C",
+      "base": [
+        "A",
+        "B"
+      ],
+      "kind": "angles",
+      "angles": [
+        64,
+        48
+      ]
+    },
+    {
+      "type": "angle_bisector",
+      "id": "dA",
+      "angle": [
+        "B",
+        "A",
+        "C"
+      ]
+    },
+    {
+      "type": "angle_bisector",
+      "id": "dB",
+      "angle": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "intersection",
+      "ids": [
+        "I"
+      ],
+      "of": [
+        "dA",
+        "dB"
+      ]
+    },
+    {
+      "type": "incircle",
+      "id": "w",
+      "triangle": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "line",
+      "id": "AB",
+      "through": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "type": "projection",
+      "id": "H",
+      "point": "I",
+      "line": "AB"
+    },
+    {
+      "type": "draw_circles",
+      "circles": [
+        "w"
+      ],
+      "style": {
+        "color": "teal",
+        "thickness": "thick",
+        "fill": "teal",
+        "opacity": 0.08
+      }
+    },
+    {
+      "type": "draw_polygon",
+      "vertices": [
+        "A",
+        "B",
+        "C"
+      ],
+      "style": {
+        "thickness": "thick"
+      }
+    },
+    {
+      "type": "draw_segments",
+      "segments": [
+        [
+          "A",
+          "I"
+        ],
+        [
+          "B",
+          "I"
+        ]
+      ],
+      "style": {
+        "color": "gray",
+        "line": "dashed"
+      }
+    },
+    {
+      "type": "draw_segments",
+      "segments": [
+        [
+          "I",
+          "H"
+        ]
+      ],
+      "style": {
+        "color": "teal"
+      }
+    },
+    {
+      "type": "mark_right_angle",
+      "angle": [
+        "I",
+        "H",
+        "B"
+      ],
+      "color": "teal"
+    },
+    {
+      "type": "mark_angle",
+      "angle": [
+        "B",
+        "A",
+        "I"
+      ],
+      "radius": 1.1,
+      "color": "blue"
+    },
+    {
+      "type": "mark_angle",
+      "angle": [
+        "I",
+        "A",
+        "C"
+      ],
+      "radius": 1.1,
+      "color": "blue"
+    },
+    {
+      "type": "mark_angle",
+      "angle": [
+        "A",
+        "B",
+        "I"
+      ],
+      "radius": 0.9,
+      "arcs": 2,
+      "color": "red"
+    },
+    {
+      "type": "mark_angle",
+      "angle": [
+        "I",
+        "B",
+        "C"
+      ],
+      "radius": 0.9,
+      "arcs": 2,
+      "color": "red"
+    },
+    {
+      "type": "label_segment",
+      "segment": [
+        "I",
+        "H"
+      ],
+      "text": "r",
+      "side": "left",
+      "color": "teal"
+    },
+    {
+      "type": "draw_points",
+      "points": [
+        "A",
+        "B",
+        "C",
+        "I",
+        "H"
+      ]
+    }
+  ]
+}

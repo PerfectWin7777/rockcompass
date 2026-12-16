@@ -1,0 +1,30 @@
+{
+  "labels": {
+    "x": 1,
+    "f(x) = x^2": 2
+  },
+  "x_values": [
+    "-3",
+    "0",
+    "3"
+  ],
+  "lines": [
+    {
+      "type": "variation",
+      "points": [
+        {
+          "type": "start",
+          "y": "9"
+        },
+        {
+          "type": "min",
+          "y": "0"
+        },
+        {
+          "type": "end",
+          "y": "9"
+        }
+      ]
+    }
+  ]
+}

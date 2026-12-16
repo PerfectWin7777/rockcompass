@@ -1,0 +1,43 @@
+{
+  "labels": {
+    "x": 1,
+    "f'(x)": 1,
+    "f(x) = \\ln x - x": 2.5
+  },
+  "x_values": [
+    "0",
+    "1",
+    "+\\infty"
+  ],
+  "lines": [
+    {
+      "type": "sign",
+      "contents": [
+        "+",
+        "-"
+      ],
+      "separators": [
+        "d",
+        "0",
+        ""
+      ]
+    },
+    {
+      "type": "variation",
+      "points": [
+        {
+          "type": "forbidden_start",
+          "y": "-\\infty"
+        },
+        {
+          "type": "max",
+          "y": "-1"
+        },
+        {
+          "type": "end",
+          "y": "-\\infty"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "steps": [
+    {
+      "type": "regular_polygon",
+      "id": "base",
+      "sides": 6,
+      "radius": 2,
+      "rotation": 0
+    },
+    {
+      "type": "prism",
+      "id": "P",
+      "base": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "vector": [
+        0,
+        0,
+        4
+      ],
+      "style": {
+        "fill": "teal!40"
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "projection": "orthographic",
+      "azimuth": 20,
+      "elevation": 25
+    }
+  }
+}

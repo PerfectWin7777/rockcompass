@@ -21,6 +21,7 @@
   <a href="#installation">Installation</a> ·
   <a href="#python-api">Python API</a> ·
   <a href="#command-line">Command line</a> ·
+  <a href="#use-it-from-an-ai-assistant">AI assistants</a> ·
   <a href="#the-tools">Tools</a> ·
   <a href="#writing-your-own-tool">Your own tool</a> ·
   <a href="#roadmap">Roadmap</a>
@@ -231,6 +232,8 @@ rockcompass guide TOOL
 rockcompass schema TOOL
 rockcompass example TOOL [NAME]
 rockcompass doctor
+rockcompass mcp
+rockcompass skill [FOLDER]
 rockcompass --version
 ```
 
@@ -244,6 +247,8 @@ rockcompass --version
 | `schema` | Print the JSON Schema of a tool's specification. |
 | `example` | Without `NAME`, list the tool's examples; with it, print that example as JSON. |
 | `doctor` | Check the LaTeX installation and list missing packages. |
+| `mcp` | Run the MCP server on standard input and output (see [Use it from an AI assistant](#use-it-from-an-ai-assistant)). |
+| `skill` | Write the agent skill to `FOLDER` (default `./rockcompass-skill`). |
 
 `SPEC` is a JSON file, or `-` to read standard input:
 
@@ -253,6 +258,73 @@ rockcompass example sign rational_function | rockcompass draw sign - -o sign.svg
 
 `python -m rockcompass` works the same way. Any RockCompass error is printed as
 `error: ...` and the command exits with status 1.
+
+## Use it from an AI assistant
+
+RockCompass calls no language model and needs no API key. An assistant you
+already use writes the JSON specification; RockCompass validates it, renders
+it and returns the facts. There are two ways to connect them.
+
+### MCP server
+
+Any client that speaks the [Model Context Protocol](https://modelcontextprotocol.io)
+(desktop chat apps, IDEs, coding agents) can call RockCompass directly.
+
+```bash
+pip install "rockcompass[mcp]"     # Python 3.10+
+rockcompass doctor                 # rendering needs LaTeX on the same machine
+```
+
+Add the server to your client. Most clients take this JSON in their MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "rockcompass": {
+      "command": "rockcompass",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Command-line agents usually take it in one line, of the form
+`<agent> mcp add rockcompass -- rockcompass mcp`. `rockcompass-mcp` starts the
+server too.
+
+The server offers seven tools:
+
+| Tool | What it does | Needs LaTeX |
+| --- | --- | --- |
+| `list_figure_tools` | The drawing tools, with their domains, summaries and examples. | No |
+| `get_guide` | The full guide of one tool: every field, the rules, the facts, an example. | No |
+| `get_examples` | Ready-made specifications of one tool. | No |
+| `get_schema` | The JSON Schema of one tool's specification. | No |
+| `validate_figure` | Check a specification and return the facts. | No |
+| `get_latex` | The TikZ source, or a complete standalone document. | No |
+| `draw_figure` | Render to PNG, PDF, SVG, TEX or TikZ: returns a preview image, the facts and the path of the saved file. | Yes |
+
+Rendered files are saved in `~/rockcompass-figures`, or in the folder named by
+the `ROCKCOMPASS_OUTPUT_DIR` environment variable. A refused specification comes
+back as an error that lists every problem, so the assistant can fix it and call
+again. Without LaTeX, `draw_figure` returns the LaTeX source and the facts
+instead of an image, with the reason.
+
+### Agent skill
+
+Assistants that load skills (a folder with a `SKILL.md` that tells them when and
+how to use a tool) can use RockCompass through its command line:
+
+```bash
+pip install rockcompass
+rockcompass skill <skills-folder>/rockcompass     # the skills folder your assistant reads
+```
+
+The folder holds `SKILL.md` (when to use RockCompass, the workflow, the rules
+and the list of tools), `references/<tool>.md` (the guide of every tool) and
+`examples/<tool>/` (the example specifications). It is written from the
+installed package, so run the command again after an upgrade. A copy of the
+current skill is kept in [`skills/rockcompass/`](skills/rockcompass/SKILL.md).
 
 ## The tools
 
@@ -627,7 +699,6 @@ Not built yet:
   building plans, schedules);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
-- an MCP server so that assistants can call the tools directly;
 - integration in [RockTranslate](https://github.com/PerfectWin7777/rocktranslate).
 
 ## Development
@@ -635,7 +706,7 @@ Not built yet:
 ```bash
 git clone https://github.com/PerfectWin7777/rockcompass.git
 cd rockcompass
-pip install -e ".[test]"
+pip install -e ".[test,mcp]"
 pytest                                # compile tests are skipped when LaTeX is missing
 python scripts/build_gallery.py       # regenerate docs/gallery
 ```

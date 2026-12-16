@@ -1,0 +1,12 @@
+{
+  "steps": [
+    {
+      "type": "projectile",
+      "id": "shot",
+      "speed": 15,
+      "angle": 50,
+      "height": 2,
+      "width": 9
+    }
+  ]
+}

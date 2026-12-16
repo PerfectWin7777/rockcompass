@@ -1,0 +1,51 @@
+{
+  "config": {
+    "title": "Electricity production (TWh)",
+    "y_label": "TWh",
+    "legend_position": "outer north east",
+    "decimals": 0
+  },
+  "chart": {
+    "type": "bar",
+    "stacked": true,
+    "bar_width": 0.6,
+    "categories": [
+      "2010",
+      "2015",
+      "2020",
+      "2025"
+    ],
+    "series": [
+      {
+        "name": "Hydro",
+        "values": [
+          52,
+          58,
+          63,
+          71
+        ],
+        "color": "blue!60"
+      },
+      {
+        "name": "Solar",
+        "values": [
+          2,
+          9,
+          21,
+          38
+        ],
+        "color": "orange!80"
+      },
+      {
+        "name": "Gas",
+        "values": [
+          40,
+          37,
+          30,
+          22
+        ],
+        "color": "gray!60"
+      }
+    ]
+  }
+}

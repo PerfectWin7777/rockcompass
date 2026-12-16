@@ -1,0 +1,134 @@
+{
+  "config": {
+    "unit": "cm",
+    "decimals": 2
+  },
+  "steps": [
+    {
+      "type": "point",
+      "id": "O",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "circle",
+      "id": "c",
+      "center": "O",
+      "radius": 2
+    },
+    {
+      "type": "point",
+      "id": "P",
+      "at": [
+        5,
+        1
+      ]
+    },
+    {
+      "type": "tangents_from",
+      "ids": [
+        "T1",
+        "T2"
+      ],
+      "circle": "c",
+      "point": "P"
+    },
+    {
+      "type": "draw_circles",
+      "circles": [
+        "c"
+      ],
+      "labels": {
+        "c": "\\mathcal{C}"
+      },
+      "style": {
+        "color": "blue",
+        "thickness": "thick"
+      }
+    },
+    {
+      "type": "draw_rays",
+      "rays": [
+        [
+          "P",
+          "T1"
+        ],
+        [
+          "P",
+          "T2"
+        ]
+      ],
+      "style": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "draw_segments",
+      "segments": [
+        [
+          "O",
+          "T1"
+        ],
+        [
+          "O",
+          "T2"
+        ],
+        [
+          "O",
+          "P"
+        ]
+      ],
+      "style": {
+        "line": "dashed",
+        "color": "gray"
+      }
+    },
+    {
+      "type": "mark_right_angle",
+      "angle": [
+        "O",
+        "T1",
+        "P"
+      ]
+    },
+    {
+      "type": "mark_right_angle",
+      "angle": [
+        "O",
+        "T2",
+        "P"
+      ]
+    },
+    {
+      "type": "label_segment",
+      "segment": [
+        "P",
+        "T1"
+      ],
+      "text": "length",
+      "side": "right"
+    },
+    {
+      "type": "mark_angle",
+      "angle": [
+        "T1",
+        "P",
+        "T2"
+      ],
+      "label": "measure",
+      "radius": 0.9,
+      "fill": "orange"
+    },
+    {
+      "type": "draw_points",
+      "points": [
+        "O",
+        "P",
+        "T1",
+        "T2"
+      ]
+    }
+  ]
+}

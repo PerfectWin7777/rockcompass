@@ -1,0 +1,34 @@
+{
+  "config": {
+    "title": "Monthly budget of a household"
+  },
+  "chart": {
+    "type": "pie",
+    "slices": [
+      {
+        "label": "Housing",
+        "value": 450
+      },
+      {
+        "label": "Food",
+        "value": 300
+      },
+      {
+        "label": "Transport",
+        "value": 150
+      },
+      {
+        "label": "Education",
+        "value": 120
+      },
+      {
+        "label": "Leisure",
+        "value": 60
+      },
+      {
+        "label": "Savings",
+        "value": 20
+      }
+    ]
+  }
+}

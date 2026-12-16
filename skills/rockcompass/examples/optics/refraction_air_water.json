@@ -1,0 +1,16 @@
+{
+  "scene": {
+    "type": "refraction",
+    "first": {
+      "index": 1.0,
+      "label": "air"
+    },
+    "second": {
+      "index": 1.33,
+      "label": "water",
+      "fill": "blue!8"
+    },
+    "incidence": 45,
+    "show_reflected": true
+  }
+}

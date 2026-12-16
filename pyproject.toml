@@ -31,6 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+mcp = ["mcp>=1.25; python_version >= '3.10'"]
 test = ["pytest>=7"]
 
 [project.urls]
@@ -39,6 +40,7 @@ Issues = "https://github.com/PerfectWin7777/rockcompass/issues"
 
 [project.scripts]
 rockcompass = "rockcompass.cli:main"
+rockcompass-mcp = "rockcompass.mcp_server:main"
 
 [tool.setuptools.dynamic]
 version = {attr = "rockcompass.__version__"}
