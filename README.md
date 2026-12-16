@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams and ternary diagrams (QAPF, Folk, Shepard, soil texture), Punnett squares for genetic crosses, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams and ternary diagrams (QAPF, Folk, Shepard, soil texture), Punnett squares and pedigrees for genetics, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 189 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 196 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -100,6 +100,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-faults-intersections"><img src="docs/gallery/stereonet/faults_intersections.png" alt="stereonet: faults_intersections" height="160"></a><br><sub><code>stereonet</code> · planes and their intersections</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-fold-pi-diagram"><img src="docs/gallery/stereonet/fold_pi_diagram.png" alt="stereonet: fold_pi_diagram" height="160"></a><br><sub><code>stereonet</code> · pi diagram with contours and fold axis</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#rose_diagram-quarry-joints"><img src="docs/gallery/rose_diagram/quarry_joints.png" alt="rose_diagram: quarry_joints" height="160"></a><br><sub><code>rose_diagram</code> · rose of joint strikes</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-qapf-granitoids"><img src="docs/gallery/ternary/qapf_granitoids.png" alt="ternary: qapf_granitoids" height="160"></a><br><sub><code>ternary</code> · QAPF diagram naming each rock</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-usda-soil-textures"><img src="docs/gallery/ternary/usda_soil_textures.png" alt="ternary: usda_soil_textures" height="160"></a><br><sub><code>ternary</code> · USDA soil texture triangle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-folk-sandstones"><img src="docs/gallery/ternary/folk_sandstones.png" alt="ternary: folk_sandstones" height="160"></a><br><sub><code>ternary</code> · Folk classification of sandstones</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-dihybrid-peas"><img src="docs/gallery/punnett_square/dihybrid_peas.png" alt="punnett_square: dihybrid_peas" height="160"></a><br><sub><code>punnett_square</code> · Dihybrid cross, 9:3:3:1</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-drosophila-eye-colour"><img src="docs/gallery/punnett_square/drosophila_eye_colour.png" alt="punnett_square: drosophila_eye_colour" height="160"></a><br><sub><code>punnett_square</code> · X-linked eye colour</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-abo-blood-groups"><img src="docs/gallery/punnett_square/abo_blood_groups.png" alt="punnett_square: abo_blood_groups" height="160"></a><br><sub><code>punnett_square</code> · ABO blood groups</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-haemophilia-x-linked"><img src="docs/gallery/pedigree/haemophilia_x_linked.png" alt="pedigree: haemophilia_x_linked" height="160"></a><br><sub><code>pedigree</code> · X-linked genotypes deduced</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-cousin-marriage"><img src="docs/gallery/pedigree/cousin_marriage.png" alt="pedigree: cousin_marriage" height="160"></a><br><sub><code>pedigree</code> · Marriage between cousins</sub></td></tr>
 </table>
 
 ## Quick start
@@ -382,6 +383,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `rose_diagram` | `rose`, `fracture_rose`, `rose_of_directions`, `direction_rose`, `joint_rose`, `rosette` | geology | Rose diagrams of fractures, lineations or currents: classes, modal class, mean direction | [guide](src/rockcompass/tools/rose_diagram/guide.md) |
 | `ternary` | `ternary_diagram`, `triangular_diagram`, `qapf`, `qapf_diagram`, `streckeisen`, `soil_texture_triangle`, `diagramme_ternaire` | geology | Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments, USDA soil texture or any three components, each point named | [guide](src/rockcompass/tools/ternary/guide.md) |
 | `punnett_square` | `punnett`, `genetic_cross`, `monohybrid_cross`, `dihybrid_cross`, `echiquier_de_croisement` | biology | Punnett squares for one to three genes: gametes, offspring coloured by phenotype, genotypic and phenotypic ratios, with dominance, codominance, multiple alleles and X-linked genes | [guide](src/rockcompass/tools/punnett_square/guide.md) |
+| `pedigree` | `family_tree`, `pedigree_chart`, `pedigree_analysis`, `arbre_genealogique` | biology | Pedigrees: generations laid out and numbered, the modes of inheritance that can or cannot explain the tree, and the genotypes deduced for a chosen mode | [guide](src/rockcompass/tools/pedigree/guide.md) |
 | `timeline` | `historical_timeline`, `chronology`, `time_line`, `frise`, `frise_chronologique` | humanities | History timelines: periods as bands, dated events to scale, labels kept apart, numbered statements | [guide](src/rockcompass/tools/timeline/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
@@ -792,6 +794,38 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   genotypes, phenotypes and ratios.
 - **Facts:** gametes, cells, the probability of every genotype and phenotype and the
   two ratios.
+
+### `pedigree`: family trees with the analysis of the mode of inheritance
+
+<p align="center">
+  <img src="docs/gallery/pedigree/albinism_analysis.png" alt="Three-generation pedigree with two affected children and the table of the six modes of inheritance, each possible or ruled out by a named individual" height="300">
+  <img src="docs/gallery/pedigree/haemophilia_x_linked.png" alt="Pedigree of haemophilia with a carrier grandmother, affected males in red and the X-linked genotype of everyone" height="300">
+</p>
+<p align="center">
+  <img src="docs/gallery/pedigree/cousin_marriage.png" alt="Four-generation pedigree with a marriage between first cousins drawn as a double line and the recessive genotypes deduced" height="280">
+  <img src="docs/gallery/pedigree/huntington_dominant.png" alt="Pedigree of Huntington's disease with deceased founders and dominant genotypes" height="280">
+</p>
+
+```json
+{"trait": "albinism",
+ "individuals": [{"id": "f", "sex": "male"}, {"id": "m", "sex": "female"},
+                 {"id": "s", "sex": "male", "father": "f", "mother": "m", "affected": true},
+                 {"id": "d", "sex": "female", "father": "f", "mother": "m"}]}
+```
+
+- Individuals with their sex, parents and phenotype; carriers, deceased people,
+  the proband, couples of relatives (double line) and childless couples.
+- Generations laid out by the tool, siblings kept together, people who marry in
+  placed beside their spouse, children centred under their parents; Roman numerals
+  and numbers (II-3) as in class.
+- The six modes (autosomal recessive and dominant, X-linked recessive and dominant,
+  Y-linked, mitochondrial) tested exactly against the tree, with the individual that
+  rules each one out ("III-3 is an affected daughter of an unaffected father").
+- With `"inheritance"`, the genotype of every individual deduced and written under
+  its symbol (`Aa`, `A_`, `XHXh`).
+- `"statement": true` draws the tree alone for an exercise.
+- **Facts:** numbers and generations, the possible modes with their reasons and the
+  possible genotypes of everyone.
 
 ### `timeline`: history timelines
 

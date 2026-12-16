@@ -1,0 +1,65 @@
+{
+  "title": "Leber's optic neuropathy: transmitted by the mother only",
+  "trait": "the neuropathy",
+  "inheritance": "mitochondrial",
+  "color": "purple",
+  "individuals": [
+    {
+      "id": "f",
+      "sex": "male"
+    },
+    {
+      "id": "m",
+      "sex": "female",
+      "affected": true
+    },
+    {
+      "id": "a",
+      "sex": "female",
+      "father": "f",
+      "mother": "m",
+      "affected": true
+    },
+    {
+      "id": "ah",
+      "sex": "male"
+    },
+    {
+      "id": "b",
+      "sex": "male",
+      "father": "f",
+      "mother": "m",
+      "affected": true
+    },
+    {
+      "id": "bw",
+      "sex": "female"
+    },
+    {
+      "id": "a1",
+      "sex": "male",
+      "father": "ah",
+      "mother": "a",
+      "affected": true
+    },
+    {
+      "id": "a2",
+      "sex": "female",
+      "father": "ah",
+      "mother": "a",
+      "affected": true
+    },
+    {
+      "id": "b1",
+      "sex": "female",
+      "father": "b",
+      "mother": "bw"
+    },
+    {
+      "id": "b2",
+      "sex": "male",
+      "father": "b",
+      "mother": "bw"
+    }
+  ]
+}

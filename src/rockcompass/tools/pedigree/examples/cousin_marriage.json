@@ -1,0 +1,14 @@
+{"title": "A recessive disease revealed by a marriage between first cousins", "trait": "the disease",
+ "inheritance": "autosomal_recessive", "color": "blue",
+ "couples": [{"partners": ["c1", "c2"], "consanguineous": true}],
+ "individuals": [
+  {"id": "g1", "sex": "male"}, {"id": "g2", "sex": "female"},
+  {"id": "s1", "sex": "male", "father": "g1", "mother": "g2"}, {"id": "w1", "sex": "female"},
+  {"id": "s2", "sex": "female", "father": "g1", "mother": "g2"}, {"id": "h2", "sex": "male"},
+  {"id": "c0", "sex": "female", "father": "s1", "mother": "w1"},
+  {"id": "c1", "sex": "male", "father": "s1", "mother": "w1"},
+  {"id": "c2", "sex": "female", "father": "h2", "mother": "s2"},
+  {"id": "c3", "sex": "male", "father": "h2", "mother": "s2"},
+  {"id": "d1", "sex": "male", "father": "c1", "mother": "c2"},
+  {"id": "d2", "sex": "female", "father": "c1", "mother": "c2", "affected": true, "proband": true},
+  {"id": "d3", "sex": "male", "father": "c1", "mother": "c2"}]}

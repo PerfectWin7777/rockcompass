@@ -26,7 +26,7 @@ BUILTIN_TOOLS = (
     "stereonet",
     "plot",
     "project_schedule",
-    "punnett_square",
+    "pedigree", "punnett_square",
     "reinforced_concrete",
     "rose_diagram",
     "school_map",

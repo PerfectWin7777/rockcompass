@@ -1,0 +1,85 @@
+{
+  "title": "Haemophilia A: an X-linked recessive disease",
+  "trait": "haemophilia",
+  "symbol": "H",
+  "inheritance": "x_linked_recessive",
+  "color": "red",
+  "individuals": [
+    {
+      "id": "f1",
+      "sex": "male",
+      "deceased": true
+    },
+    {
+      "id": "m1",
+      "sex": "female",
+      "carrier": true,
+      "deceased": true
+    },
+    {
+      "id": "s1",
+      "sex": "male",
+      "father": "f1",
+      "mother": "m1",
+      "affected": true
+    },
+    {
+      "id": "d1",
+      "sex": "female",
+      "father": "f1",
+      "mother": "m1"
+    },
+    {
+      "id": "h1",
+      "sex": "male"
+    },
+    {
+      "id": "d2",
+      "sex": "female",
+      "father": "f1",
+      "mother": "m1"
+    },
+    {
+      "id": "h2",
+      "sex": "male"
+    },
+    {
+      "id": "s2",
+      "sex": "male",
+      "father": "f1",
+      "mother": "m1"
+    },
+    {
+      "id": "k1",
+      "sex": "male",
+      "father": "h1",
+      "mother": "d1",
+      "affected": true,
+      "proband": true
+    },
+    {
+      "id": "k2",
+      "sex": "female",
+      "father": "h1",
+      "mother": "d1"
+    },
+    {
+      "id": "k3",
+      "sex": "male",
+      "father": "h1",
+      "mother": "d1"
+    },
+    {
+      "id": "k4",
+      "sex": "female",
+      "father": "h2",
+      "mother": "d2"
+    },
+    {
+      "id": "k5",
+      "sex": "male",
+      "father": "h2",
+      "mother": "d2"
+    }
+  ]
+}

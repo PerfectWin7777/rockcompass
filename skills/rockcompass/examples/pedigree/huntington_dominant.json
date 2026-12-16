@@ -1,0 +1,84 @@
+{
+  "title": "Huntington's disease: an autosomal dominant disease",
+  "trait": "Huntington's disease",
+  "symbol": "H",
+  "inheritance": "autosomal_dominant",
+  "individuals": [
+    {
+      "id": "p1",
+      "sex": "male",
+      "affected": true,
+      "deceased": true
+    },
+    {
+      "id": "p2",
+      "sex": "female",
+      "deceased": true
+    },
+    {
+      "id": "a1",
+      "sex": "female",
+      "father": "p1",
+      "mother": "p2",
+      "affected": true
+    },
+    {
+      "id": "a1h",
+      "sex": "male"
+    },
+    {
+      "id": "a2",
+      "sex": "male",
+      "father": "p1",
+      "mother": "p2"
+    },
+    {
+      "id": "a2w",
+      "sex": "female"
+    },
+    {
+      "id": "a3",
+      "sex": "male",
+      "father": "p1",
+      "mother": "p2",
+      "affected": true
+    },
+    {
+      "id": "a3w",
+      "sex": "female"
+    },
+    {
+      "id": "b1",
+      "sex": "male",
+      "father": "a1h",
+      "mother": "a1",
+      "affected": true
+    },
+    {
+      "id": "b2",
+      "sex": "female",
+      "father": "a1h",
+      "mother": "a1"
+    },
+    {
+      "id": "b3",
+      "sex": "female",
+      "father": "a2",
+      "mother": "a2w"
+    },
+    {
+      "id": "b4",
+      "sex": "male",
+      "father": "a3",
+      "mother": "a3w"
+    },
+    {
+      "id": "b5",
+      "sex": "female",
+      "father": "a3",
+      "mother": "a3w",
+      "affected": true,
+      "proband": true
+    }
+  ]
+}

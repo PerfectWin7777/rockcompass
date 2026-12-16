@@ -1,0 +1,10 @@
+{"title": "Exercise: find the mode of inheritance and the genotypes", "trait": "the disease", "statement": true,
+ "inheritance": "autosomal_recessive",
+ "individuals": [
+  {"id": "g1", "sex": "male"}, {"id": "g2", "sex": "female"},
+  {"id": "a", "sex": "male", "father": "g1", "mother": "g2"}, {"id": "w", "sex": "female"},
+  {"id": "b", "sex": "female", "father": "g1", "mother": "g2", "affected": true}, {"id": "h", "sex": "male"},
+  {"id": "c1", "sex": "female", "father": "a", "mother": "w"},
+  {"id": "c2", "sex": "male", "father": "a", "mother": "w", "affected": true},
+  {"id": "c3", "sex": "male", "father": "h", "mother": "b"},
+  {"id": "c4", "sex": "female", "father": "h", "mother": "b"}]}
