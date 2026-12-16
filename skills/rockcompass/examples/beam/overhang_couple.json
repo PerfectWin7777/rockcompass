@@ -1,0 +1,41 @@
+{
+  "length": 8,
+  "supports": [
+    {
+      "name": "A",
+      "x": 1,
+      "type": "pin"
+    },
+    {
+      "name": "B",
+      "x": 6,
+      "type": "roller"
+    }
+  ],
+  "point_loads": [
+    {
+      "name": "F",
+      "x": 8,
+      "value": 12
+    }
+  ],
+  "distributed_loads": [
+    {
+      "name": "q",
+      "x_start": 1,
+      "x_end": 6,
+      "q_start": 8
+    }
+  ],
+  "couples": [
+    {
+      "name": "C",
+      "x": 3.5,
+      "value": 15
+    }
+  ],
+  "show": {
+    "reactions": "values",
+    "moment": "blank"
+  }
+}

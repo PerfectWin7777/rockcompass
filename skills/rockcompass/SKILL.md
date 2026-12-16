@@ -72,6 +72,7 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
 
 | Tool | Domain | Draws | Reference |
 | --- | --- | --- | --- |
+| `beam` | engineering | Beams on supports: reactions, shear force, bending moment and deflection diagrams. | [references/beam.md](references/beam.md) |
 | `chart` | statistics | Statistical charts (bars, stems, histograms, lines, scatter with regression, box plots, pies) and periodic signals. | [references/chart.md](references/chart.md) |
 | `chemistry` | chemistry | Chemistry: molecules drawn from SMILES (skeletal, condensed or developed formulas, laid out by RockCompass), chemical equations checked and balanced, and reaction schemes with conditions, with formulas, molar masses and functional groups computed. | [references/chemistry.md](references/chemistry.md) |
 | `circuit` | physics | Electrical circuits: resistors, capacitors, coils, sources, meters, switches, oscilloscope. | [references/circuit.md](references/circuit.md) |

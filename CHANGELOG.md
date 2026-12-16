@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Twelve tools, each with a guide and runnable JSON examples:
+- Thirteen tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -28,7 +28,14 @@ in English.
     hidden lines computed by projection for any view;
   - `chemistry`: molecules from SMILES laid out in 2D (fused and spiro rings, zigzag
     chains) and drawn as skeletal, condensed or developed formulas, chemical equations
-    checked and balanced atom by atom, reaction schemes with conditions on the arrows.
+    checked and balanced atom by atom, reaction schemes with conditions on the arrows;
+  - `beam`: beams on pin, roller and fixed supports under point, distributed and
+    triangular loads and couples, with the reactions, the shear force, bending moment
+    and deflection diagrams, for statically determinate and indeterminate beams
+    (propped cantilevers, fixed ends, continuous beams).
+- A drafting kernel for the engineering tools (`rockcompass.drafting`): ISO 128 lines,
+  ISO 129 dimensions, standard hatching, support symbols, title blocks, standard
+  scales, and text placement without overlaps.
 - An MCP server (`rockcompass mcp`, extra `rockcompass[mcp]`) with seven tools: list the
   drawing tools, read a guide, get examples and the JSON Schema, validate, get the LaTeX
   source, and render with a preview image, the facts and the saved file. It works with

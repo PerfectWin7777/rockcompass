@@ -1,0 +1,29 @@
+{
+  "title": "Propped cantilever (statically indeterminate)",
+  "length": 6,
+  "supports": [
+    {
+      "name": "A",
+      "x": 0,
+      "type": "fixed"
+    },
+    {
+      "name": "B",
+      "x": 6,
+      "type": "roller"
+    }
+  ],
+  "distributed_loads": [
+    {
+      "name": "q",
+      "x_start": 0,
+      "x_end": 6,
+      "q_start": 10
+    }
+  ],
+  "EI": 20000,
+  "show": {
+    "reactions": "values",
+    "deflection": "drawn"
+  }
+}

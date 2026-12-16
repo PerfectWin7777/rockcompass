@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 91 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 98 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -85,6 +85,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cube-diagonal"><img src="docs/gallery/geometry3d/cube_diagonal.png" alt="geometry3d: cube_diagonal" height="160"></a><br><sub><code>geometry3d</code> · cube diagonal</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-axes-plane"><img src="docs/gallery/geometry3d/axes_plane.png" alt="geometry3d: axes_plane" height="160"></a><br><sub><code>geometry3d</code> · axes plane</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cylinder"><img src="docs/gallery/geometry3d/cylinder.png" alt="geometry3d: cylinder" height="160"></a><br><sub><code>geometry3d</code> · cylinder</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-drugs"><img src="docs/gallery/chemistry/drugs.png" alt="chemistry: drugs" height="160"></a><br><sub><code>chemistry</code> · drugs</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-esterification"><img src="docs/gallery/chemistry/esterification.png" alt="chemistry: esterification" height="160"></a><br><sub><code>chemistry</code> · esterification</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-combustion-balanced"><img src="docs/gallery/chemistry/combustion_balanced.png" alt="chemistry: combustion_balanced" height="160"></a><br><sub><code>chemistry</code> · combustion balanced</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-functional-groups"><img src="docs/gallery/chemistry/functional_groups.png" alt="chemistry: functional_groups" height="160"></a><br><sub><code>chemistry</code> · functional groups</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-equilibrium"><img src="docs/gallery/chemistry/equilibrium.png" alt="chemistry: equilibrium" height="160"></a><br><sub><code>chemistry</code> · equilibrium</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-aromatic-circles"><img src="docs/gallery/chemistry/aromatic_circles.png" alt="chemistry: aromatic_circles" height="160"></a><br><sub><code>chemistry</code> · aromatic circles</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#beam-simply-supported"><img src="docs/gallery/beam/simply_supported.png" alt="beam: simply_supported" height="160"></a><br><sub><code>beam</code> · simply supported</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#beam-continuous-beam"><img src="docs/gallery/beam/continuous_beam.png" alt="beam: continuous_beam" height="160"></a><br><sub><code>beam</code> · continuous beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#beam-fixed-both-ends-comma"><img src="docs/gallery/beam/fixed_both_ends_comma.png" alt="beam: fixed_both_ends_comma" height="160"></a><br><sub><code>beam</code> · fixed both ends comma</sub></td></tr>
 </table>
 
 ## Quick start
@@ -352,6 +353,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `sign` | `sign_table` | mathematics | Sign tables: the sign of each factor and of the whole expression | [guide](src/rockcompass/tools/sign/guide.md) |
 | `graph` | `graph_drawing` | mathematics | Graphs, directed or not, weighted or not | [guide](src/rockcompass/tools/graph/guide.md) |
 | `circuit` | `electrical_circuit` | physics | Electrical circuits with CircuiTikZ | [guide](src/rockcompass/tools/circuit/guide.md) |
+| `beam` | `beam_diagram`, `shear_moment`, `bending_moment` | engineering | Beams on supports: reactions, shear force, bending moment and deflection, determinate or not | [guide](src/rockcompass/tools/beam/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
 | `geometry3d` | `geometry_3d`, `space_geometry`, `solid_geometry` | mathematics | Solids with computed hidden lines, points on them, plane sections, vectors, axes | [guide](src/rockcompass/tools/geometry3d/guide.md) |
@@ -776,6 +778,44 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   equation the species, the atom and charge balance, the coefficients and the mass of
   each side; per reaction the balance between the first and last stages.
 
+### `beam`: beams, reactions, shear force and bending moment
+
+<p align="center">
+  <img src="docs/gallery/beam/simply_supported.png" alt="Simply supported beam with its shear and moment diagrams" height="300">
+  <img src="docs/gallery/beam/continuous_beam.png" alt="Continuous beam over three supports with its deflection" height="300">
+</p>
+
+```json
+{
+  "length": 6,
+  "supports": [
+    {"name": "A", "x": 0, "type": "pin"},
+    {"name": "B", "x": 6, "type": "roller"}
+  ],
+  "point_loads": [{"name": "F", "x": 2, "value": 20}],
+  "distributed_loads": [{"name": "q", "x_start": 0, "x_end": 6, "q_start": 10}],
+  "show": {"reactions": "values"}
+}
+```
+
+- Pin, roller and fixed supports; point loads, uniform, triangular and trapezoidal
+  loads, couples. The beam is drawn with its dimensions, and under it the shear force
+  V(x), the bending moment M(x) and, on request, the deflected shape, all aligned.
+- Statically determinate and indeterminate beams are solved the same way: a propped
+  cantilever, a beam fixed at both ends or a continuous beam over several supports.
+- Made for exercises: reactions can be named without values, diagrams can be left blank
+  for the student, load values can be hidden. Decimal comma and `T(x)` are available
+  for French courses.
+- Drawn with the drafting kernel shared by the engineering tools (ISO 128 lines, ISO 129
+  dimensions, texts placed without overlaps).
+- **Checked:** the beam is stable, supports and loads lie on it, a fixed support is at an
+  end, names and positions of supports are unique, a distributed load does not change
+  direction.
+- **Facts:** `reactions` (with the moment of a fixed end), `degree_of_indeterminacy`,
+  `total_load`, shear and moment on each side of every key point, `max_moment`,
+  `max_sagging_moment`, `max_hogging_moment`, `max_shear`, `zero_shear_at`, and
+  `max_deflection` (EI times the deflection, or the deflection itself when `EI` is given).
+
 ## Writing your own tool
 
 A tool is a Pydantic model for its specification and a class that turns it into LaTeX.
@@ -824,7 +864,7 @@ mhchem, tikz-3dplot) is in
 Not built yet:
 
 - more tools: electromagnetism (charged plates, fields,
-  particle beams, rails), and engineering drawings (beams, steel and concrete sections,
+  particle beams, rails), and more engineering drawings (steel and concrete sections,
   building plans, schedules);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;

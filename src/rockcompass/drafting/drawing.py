@@ -1,0 +1,502 @@
+"""The drawing kernel: ISO 128 lines, ISO 129 dimensions, hatching, symbols and text placement.
+
+All coordinates are paper centimetres. A tool converts its model (mm, m)
+with :func:`rockcompass.drafting.paper_factor`, then calls these primitives.
+Every text goes through :meth:`Drawing.place_text`: several candidate
+positions are tried and the one that touches no other text and crosses the
+fewest lines wins, so values and dimensions never overlap.
+"""
+
+import math
+import random
+import re
+from dataclasses import dataclass
+from typing import Iterable, List, Optional, Sequence, Tuple
+
+from ..render.escape import safe_text
+from .numbers import pt, tikz
+
+Point = Tuple[float, float]
+
+#: Line styles (ISO 128 widths for an A4 print that photocopies well in black and white).
+STYLES = (
+    "rc thick/.style={line width=0.7pt, line cap=round, line join=round},"
+    "rc medium/.style={line width=0.45pt, line join=round},"
+    "rc thin/.style={line width=0.25pt},"
+    "rc hidden/.style={line width=0.35pt, dash pattern=on 2.4pt off 1.2pt},"
+    "rc axis/.style={line width=0.22pt, dash pattern=on 7pt off 1.3pt on 0.9pt off 1.3pt},"
+    "rc cut/.style={line width=0.6pt, dash pattern=on 7pt off 1.3pt on 0.9pt off 1.3pt},"
+    "rc rebar/.style={line width=1.1pt, line cap=round, line join=round},"
+    "rc arrow/.style={-{Stealth[length=1.9mm,width=0.75mm]}},"
+    "rc dim/.style={line width=0.22pt, {Stealth[length=1.9mm,width=0.75mm]}-{Stealth[length=1.9mm,width=0.75mm]}}"
+)
+
+#: Mean character width and line height (cm) per font size, for a 10 pt document.
+_FONT = {
+    r"\scriptsize": (0.125, 0.26),
+    r"\footnotesize": (0.145, 0.30),
+    r"\small": (0.165, 0.34),
+    r"\normalsize": (0.18, 0.38),
+}
+_ANCHORS = {
+    "center": (0.5, 0.5), "north": (0.5, 1.0), "south": (0.5, 0.0), "east": (1.0, 0.5), "west": (0.0, 0.5),
+    "north east": (1.0, 1.0), "north west": (0.0, 1.0), "south east": (1.0, 0.0), "south west": (0.0, 0.0),
+}
+_LATEX_CMD = re.compile(r"\\[a-zA-Z]+\*?|[{}$^_]")
+
+
+@dataclass
+class Box:
+    """An axis-aligned box (paper centimetres)."""
+
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+
+    def overlap(self, other: "Box") -> float:
+        w = min(self.x1, other.x1) - max(self.x0, other.x0)
+        h = min(self.y1, other.y1) - max(self.y0, other.y0)
+        return w * h if w > 0 and h > 0 else 0.0
+
+    def grow(self, m: float) -> "Box":
+        return Box(self.x0 - m, self.y0 - m, self.x1 + m, self.y1 + m)
+
+
+def text_size(label: str, font: str = r"\footnotesize") -> Tuple[float, float]:
+    """Approximate size (cm) of a LaTeX text: close enough to avoid overlaps."""
+    w_char, h_line = _FONT.get(font, _FONT[r"\footnotesize"])
+    visible = _LATEX_CMD.sub("", label.replace(r"\times", "x").replace(r"\varnothing", "O")
+                             .replace("{,}", ","))
+    lines = visible.split(r"\\") if r"\\" in label else [visible]
+    width = max(len(line.strip()) for line in lines) * w_char + 0.08
+    return width, h_line * len(lines)
+
+
+def _segment_hits_box(a: Point, b: Point, box: Box) -> bool:
+    """Liang-Barsky: does the segment [a, b] cross the box?"""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, a[0] - box.x0), (dx, box.x1 - a[0]), (-dy, a[1] - box.y0), (dy, box.y1 - a[1])):
+        if abs(p) < 1e-12:
+            if q < 0:
+                return False
+            continue
+        t = q / p
+        if p < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True
+
+
+def polygon_area(pts: Sequence[Point]) -> float:
+    """Signed area (positive when the points turn counterclockwise)."""
+    return 0.5 * sum(pts[i][0] * pts[i - 1][1] - pts[i - 1][0] * pts[i][1] for i in range(len(pts)))
+
+
+class Drawing:
+    """A technical figure: TikZ commands plus a record of lines and texts used to place new texts."""
+
+    def __init__(self) -> None:
+        self.commands: List[str] = []
+        self.segments: List[Tuple[Point, Point]] = []
+        self.texts: List[Box] = []
+        self.soft: List[Box] = []      # hatched areas: a text is readable there but better elsewhere
+
+    # ------------------------------------------------------------------ lines
+    def raw(self, command: str) -> None:
+        self.commands.append(command)
+
+    def _register(self, pts: Sequence[Point], closed: bool = False) -> None:
+        for a, b in zip(pts, pts[1:]):
+            self.segments.append((tuple(a), tuple(b)))
+        if closed and len(pts) > 2:
+            self.segments.append((tuple(pts[-1]), tuple(pts[0])))
+
+    def line(self, pts: Sequence[Point], style: str = "rc thick", closed: bool = False,
+             register: bool = True) -> None:
+        if len(pts) < 2:
+            return
+        self.commands.append(rf"\draw[{style}] " + " -- ".join(pt(p) for p in pts)
+                             + (" -- cycle" if closed else "") + ";")
+        if register:
+            self._register(pts, closed)
+
+    def segment(self, a: Point, b: Point, style: str = "rc thick", register: bool = True) -> None:
+        self.line([a, b], style, register=register)
+
+    def rect(self, a: Point, b: Point, style: str = "rc thick", fill: Optional[str] = None) -> None:
+        pts = [a, (b[0], a[1]), b, (a[0], b[1])]
+        if fill:
+            self.commands.append(rf"\fill[{fill}] {pt(a)} rectangle {pt(b)};")
+        self.line(pts, style, closed=True)
+
+    def polygon(self, pts: Sequence[Point], style: str = "rc thick", fill: Optional[str] = None) -> None:
+        if fill:
+            self.commands.append(rf"\fill[{fill}] " + " -- ".join(pt(p) for p in pts) + " -- cycle;")
+        self.line(pts, style, closed=True)
+
+    def circle(self, c: Point, r: float, style: str = "rc thick", fill: Optional[str] = None) -> None:
+        opts = style + (f", fill={fill}" if fill else "")
+        self.commands.append(rf"\draw[{opts}] {pt(c)} circle ({tikz(r)});")
+        n = 16
+        self._register([(c[0] + r * math.cos(2 * math.pi * i / n), c[1] + r * math.sin(2 * math.pi * i / n))
+                        for i in range(n + 1)])
+
+    def dot(self, c: Point, r: float) -> None:
+        self.commands.append(rf"\fill {pt(c)} circle ({tikz(r)});")
+        self._register([(c[0] - r, c[1]), (c[0] + r, c[1])])
+
+    def arrow(self, a: Point, b: Point, style: str = "rc medium",
+              head: str = "Stealth[length=2.2mm,width=1.2mm]") -> None:
+        self.commands.append(rf"\draw[{style}, -{{{head}}}] {pt(a)} -- {pt(b)};")
+        self._register([a, b])
+
+    def arc(self, c: Point, r: float, a0: float, a1: float, style: str = "rc medium", arrow: bool = False) -> None:
+        """Circular arc (angles in degrees), with an arrow head at its end for a couple or a moment."""
+        head = ", -{Stealth[length=2mm,width=1.1mm]}" if arrow else ""
+        start = (c[0] + r * math.cos(math.radians(a0)), c[1] + r * math.sin(math.radians(a0)))
+        self.commands.append(
+            rf"\draw[{style}{head}] {pt(start)} arc[start angle={tikz(a0)}, end angle={tikz(a1)}, radius={tikz(r)}];")
+        n = 10
+        self._register([(c[0] + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                         c[1] + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)])
+
+    def axis(self, a: Point, b: Point, extension: float = 0.25) -> None:
+        """Axis of symmetry or revolution (thin chain line), extended by ``extension`` at both ends."""
+        d = (b[0] - a[0], b[1] - a[1])
+        n = math.hypot(*d) or 1.0
+        u = (d[0] / n, d[1] / n)
+        self.segment((a[0] - u[0] * extension, a[1] - u[1] * extension),
+                     (b[0] + u[0] * extension, b[1] + u[1] * extension), "rc axis", register=False)
+
+    def center_mark(self, c: Point, r: float) -> None:
+        """Centre lines of a hole or a circle."""
+        self.axis((c[0] - r, c[1]), (c[0] + r, c[1]), 0.15)
+        self.axis((c[0], c[1] - r), (c[0], c[1] + r), 0.15)
+
+    # ------------------------------------------------------------------ hatching
+    def hatch(self, pts: Sequence[Point], material: str = "steel", holes: Iterable[Sequence[Point]] = (),
+              spacing: Optional[float] = None) -> None:
+        """Standard hatching (ISO 128-50 and building practice) inside a polygon, holes left out."""
+        holes = list(holes)
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        box = Box(min(xs), min(ys), max(xs), max(ys))
+        path = " -- ".join(pt(p) for p in pts) + " -- cycle"
+        for h in holes:
+            path += " " + " -- ".join(pt(p) for p in h) + " -- cycle"
+        self.commands.append(r"\begin{scope}[even odd rule]\clip " + path + ";")
+        size = max(box.x1 - box.x0, box.y1 - box.y0)
+        step = spacing or min(0.14, max(0.06, size / 14))
+        if material in ("steel", "metal"):
+            self._hatch_lines(box, 45, step)
+        elif material in ("light_metal", "aluminium"):
+            self._hatch_lines(box, 45, step * 1.4)
+            self._hatch_lines(box, 45, step * 1.4, offset=0.035)
+        elif material == "masonry":
+            self._hatch_lines(box, 45, step * 0.8)
+        elif material == "wood":
+            self._hatch_lines(box, 45, step * 1.3)
+            self._hatch_lines(box, -45, step * 2.6)
+        elif material in ("concrete", "reinforced_concrete"):
+            self._concrete_pattern(box)
+        elif material == "earth":
+            self._hatch_lines(box, 45, step * 1.6)
+            self._hatch_lines(box, -45, step * 1.6)
+        else:
+            self._hatch_lines(box, 45, step)
+        self.commands.append(r"\end{scope}")
+        self.soft.append(box)
+
+    def _hatch_lines(self, box: Box, angle: float, step: float, offset: float = 0.0) -> None:
+        cx, cy = (box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2
+        r = math.hypot(box.x1 - box.x0, box.y1 - box.y0) / 2 + step
+        a = math.radians(angle)
+        d, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+        k = -r + offset
+        lines = []
+        while k <= r:
+            o = (cx + n[0] * k, cy + n[1] * k)
+            lines.append(f"{pt((o[0] - d[0] * r, o[1] - d[1] * r))} -- {pt((o[0] + d[0] * r, o[1] + d[1] * r))}")
+            k += step
+        if lines:
+            self.commands.append(r"\draw[rc thin] " + " ".join(lines) + ";")
+
+    def _concrete_pattern(self, box: Box) -> None:
+        """Concrete: dots and small triangles (fixed seed: the same drawing every time)."""
+        rng = random.Random(round(box.x0 * 100) * 7919 + round(box.y0 * 100))
+        area = (box.x1 - box.x0) * (box.y1 - box.y0)
+        count = int(min(600, max(6, area * 9)))
+        for i in range(count):
+            x, y = rng.uniform(box.x0, box.x1), rng.uniform(box.y0, box.y1)
+            if i % 3 == 0:
+                s, a = 0.05, rng.uniform(0, 2 * math.pi)
+                tri = [(x + s * math.cos(a + k * 2.094), y + s * math.sin(a + k * 2.094)) for k in range(3)]
+                self.commands.append(r"\draw[rc thin] " + " -- ".join(pt(p) for p in tri) + " -- cycle;")
+            else:
+                self.commands.append(rf"\fill {pt((x, y))} circle (0.012);")
+
+    # ------------------------------------------------------------------ texts
+    def _box(self, p: Point, label: str, anchor: str, font: str, rotate: float) -> Box:
+        w, h = text_size(label, font)
+        if abs(abs(rotate) - 90) < 1:
+            w, h = h, w
+            ax, ay = _ANCHORS.get(anchor, (0.5, 0.5))
+            if rotate > 0:   # a text turned by +90 degrees has its "south" on the right
+                ax, ay = 1 - ay, ax
+            else:
+                ax, ay = ay, 1 - ax
+        else:
+            ax, ay = _ANCHORS.get(anchor, (0.5, 0.5))
+        return Box(p[0] - ax * w, p[1] - ay * h, p[0] + (1 - ax) * w, p[1] + (1 - ay) * h)
+
+    def cost(self, box: Box) -> float:
+        """How bad a text box is: touching a text is forbidden, crossing lines is penalised."""
+        cost = 0.0
+        for other in self.texts:
+            ov = box.grow(0.03).overlap(other)
+            if ov > 0:
+                cost += 1000 + ov * 1000
+        inner = box.grow(-0.02)
+        cost += 10 * sum(1 for a, b in self.segments if _segment_hits_box(a, b, inner))
+        cost += 3 * sum(1 for s in self.soft if inner.overlap(s) > 0)
+        return cost
+
+    def place_text(self, candidates: Sequence[Tuple], label: str, font: str = r"\footnotesize",
+                   rotate: float = 0.0, options: str = "", raw: bool = True) -> Tuple[Point, str]:
+        """Write ``label`` at the best candidate ``(point, anchor[, rotation])``.
+
+        The best candidate touches no text and crosses the fewest lines; on a
+        tie the first one wins, so candidates are listed by preference. When
+        every candidate touches a text, rings of growing size around the first
+        one are searched for the nearest free place.
+        """
+        text = label if raw else safe_text(label)
+        best, best_cost = None, None
+        for cand in candidates:
+            p, anchor = cand[0], cand[1]
+            rot = cand[2] if len(cand) > 2 else rotate
+            c = self.cost(self._box(p, text, anchor, font, rot))
+            if best_cost is None or c < best_cost - 1e-9:
+                best, best_cost = (p, anchor, rot), c
+            if c == 0:
+                break
+        if best_cost >= 1000:
+            rot = best[2]
+            origin = candidates[0][0]
+            _, h = text_size(text, font)
+            for ring in range(1, 15):
+                r = ring * (h + 0.05)
+                ring_best = None
+                for i in range(16):
+                    ang = 2 * math.pi * i / 16 + math.pi / 2
+                    p = (origin[0] + r * math.cos(ang) * 1.6, origin[1] + r * math.sin(ang))
+                    c = self.cost(self._box(p, text, "center", font, rot))
+                    if c < 1000 and (ring_best is None or c < ring_best[0]):
+                        ring_best = (c, p)
+                if ring_best:
+                    best = (ring_best[1], "center", rot)
+                    break
+        self.put_text(best[0], text, best[1], font, best[2], options)
+        return best[0], best[1]
+
+    def put_text(self, p: Point, text: str, anchor: str = "center", font: str = r"\footnotesize",
+                 rotate: float = 0.0, options: str = "") -> None:
+        """A text at a fixed place (titles, marks); later texts avoid it."""
+        opts = [f"anchor={anchor}", f"font={font}", "inner sep=1pt"]
+        if rotate:
+            opts.append(f"rotate={tikz(rotate)}")
+        if options:
+            opts.append(options)
+        self.commands.append(rf"\node[{', '.join(opts)}] at {pt(p)} {{{text}}};")
+        self.texts.append(self._box(p, text, anchor, font, rotate))
+
+    def label(self, p: Point, text: str, prefer: str = "above", distance: float = 0.12,
+              font: str = r"\footnotesize", raw: bool = True) -> Tuple[Point, str]:
+        """Label of a point (a value, a name): eight places around it, starting with ``prefer``."""
+        d = distance
+        around = {
+            "above": ((p[0], p[1] + d), "south"), "below": ((p[0], p[1] - d), "north"),
+            "right": ((p[0] + d, p[1]), "west"), "left": ((p[0] - d, p[1]), "east"),
+            "above right": ((p[0] + d, p[1] + d), "south west"), "above left": ((p[0] - d, p[1] + d), "south east"),
+            "below right": ((p[0] + d, p[1] - d), "north west"), "below left": ((p[0] - d, p[1] - d), "north east"),
+        }
+        order = [prefer] + [k for k in around if k != prefer]
+        candidates = [around[k] for k in order if k in around]
+        near = list(candidates)
+        for k in (2.5, 4.5):
+            candidates += [((p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k), a) for q, a in near]
+        return self.place_text(candidates, text, font, raw=raw)
+
+    # ------------------------------------------------------------------ dimensions
+    def dimension(self, a: Point, b: Point, offset: float, label: str, style: str = "arrows",
+                  font: str = r"\footnotesize", gap: float = 0.1, extension: float = 0.15,
+                  extension_lines: bool = True) -> None:
+        """ISO 129 linear dimension between a and b, offset by ``offset`` cm on the left normal of a->b.
+
+        ``style`` is ``arrows`` (mechanical drawing) or ``ticks`` (building
+        drawing, oblique strokes). The text goes above the middle, else along
+        the line, else outside.
+        """
+        d = (b[0] - a[0], b[1] - a[1])
+        length = math.hypot(*d)
+        if length < 1e-9:
+            return
+        u = (d[0] / length, d[1] / length)
+        n = (-u[1], u[0])
+        s = 1 if offset >= 0 else -1
+        A = (a[0] + n[0] * offset, a[1] + n[1] * offset)
+        B = (b[0] + n[0] * offset, b[1] + n[1] * offset)
+        if extension_lines and abs(offset) > gap:
+            for p, q in ((a, A), (b, B)):
+                self.segment((p[0] + n[0] * gap * s, p[1] + n[1] * gap * s),
+                             (q[0] + n[0] * extension * s, q[1] + n[1] * extension * s), "rc thin")
+        if style == "ticks":
+            self.segment(A, B, "rc thin")
+            for Q in (A, B):
+                self.segment((Q[0] - 0.09 * (u[0] + n[0]), Q[1] - 0.09 * (u[1] + n[1])),
+                             (Q[0] + 0.09 * (u[0] + n[0]), Q[1] + 0.09 * (u[1] + n[1])), "rc medium")
+        elif length < 0.55:   # short dimension: arrows outside
+            for Q, sign in ((A, -1), (B, 1)):
+                self.commands.append(
+                    rf"\draw[rc thin, rc arrow] {pt((Q[0] + sign * u[0] * 0.45, Q[1] + sign * u[1] * 0.45))} -- {pt(Q)};")
+            self.segment(A, B, "rc thin")
+        else:
+            self.commands.append(rf"\draw[rc dim] {pt(A)} -- {pt(B)};")
+            self._register([A, B])
+        angle = math.degrees(math.atan2(u[1], u[0]))
+        if angle > 90.01 or angle <= -90:
+            angle -= 180 if angle > 0 else -180
+        # The text reads from below or from the right: its reading normal points up or left.
+        up = (-math.sin(math.radians(angle)), math.cos(math.radians(angle)))
+        mid = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)
+        w, _ = text_size(label, font)
+        candidates: List[Tuple] = []
+        for t in (0.0, 0.3, -0.3):
+            if abs(t) > 0 and length < w + 0.4:
+                continue
+            m = (mid[0] + u[0] * t * length, mid[1] + u[1] * t * length)
+            candidates.append(((m[0] + up[0] * 0.03, m[1] + up[1] * 0.03), "south"))
+        for t in (0.0, 0.3, -0.3):
+            m = (mid[0] + u[0] * t * length, mid[1] + u[1] * t * length)
+            candidates.append(((m[0] - up[0] * 0.05, m[1] - up[1] * 0.05), "north"))
+        if length < w + 0.4 and abs(u[0]) < 0.9:   # short, not horizontal: horizontal text beside it
+            side = (n[0] * s, n[1] * s)
+            horiz = "west" if side[0] > 0.3 else "east" if side[0] < -0.3 else ("south" if side[1] > 0 else "north")
+            candidates[0:0] = [((mid[0] + side[0] * k, mid[1] + side[1] * k), horiz, 0.0) for k in (0.1, 0.45)]
+        out = length / 2 + w / 2 + 0.25   # beyond one end (very short dimensions)
+        candidates += [((mid[0] + u[0] * out, mid[1] + u[1] * out), "south"),
+                       ((mid[0] - u[0] * out, mid[1] - u[1] * out), "south")]
+        self.place_text(candidates, label, font, rotate=angle)
+
+    def chain_dimensions(self, points: Sequence[Point], offset: float, labels: Sequence[str],
+                         style: str = "arrows", font: str = r"\footnotesize") -> None:
+        """Chained dimensions along a line of aligned points."""
+        for (a, b), lab in zip(zip(points, points[1:]), labels):
+            self.dimension(a, b, offset, lab, style, font)
+
+    def diameter(self, c: Point, r: float, label: str, angle: float = 45.0) -> None:
+        """Diameter dimension with a leader line, the text outside the circle."""
+        a = math.radians(angle)
+        p = (c[0] + r * math.cos(a), c[1] + r * math.sin(a))
+        q = (c[0] + (r + 0.6) * math.cos(a), c[1] + (r + 0.6) * math.sin(a))
+        self.commands.append(rf"\draw[rc thin, {{Stealth[length=1.9mm,width=0.75mm]}}-] {pt(p)} -- {pt(q)};")
+        self._register([p, q])
+        side = "west" if math.cos(a) >= 0 else "east"
+        self.place_text([(q, side), (q, "south"), (q, "north")], label)
+
+    def leader(self, target: Point, label: str, toward: Point, font: str = r"\footnotesize",
+               dot: bool = True) -> None:
+        """Leader line from a point (a bar, a part) to a label near ``toward``; the label moves up or
+        down step by step when the place is taken."""
+        side = "west" if toward[0] >= target[0] else "east"
+        h = text_size(label, font)[1] + 0.05
+        candidates = [((toward[0], toward[1] + k * h), side) for k in (0, -1, 1, -2, 2, -3, 3, -4, 4)]
+        q, anchor = self._best(candidates, label, font)
+        start = "{Circle[length=0.8mm]}-" if dot else "-"
+        self.commands.append(rf"\draw[rc thin, {start}] {pt(target)} -- {pt(q)};")
+        self._register([target, q])
+        self.put_text(q, label, anchor, font)
+
+    def _best(self, candidates, label, font):
+        scored = [(self.cost(self._box(p, label, a, font, 0)), i, (p, a)) for i, (p, a) in enumerate(candidates)]
+        return min(scored)[2]
+
+    # ------------------------------------------------------------------ standard symbols
+    def ground(self, a: Point, b: Point, depth: float = 0.12) -> None:
+        """Ground or frame: a line with short hatches under it."""
+        self.segment(a, b, "rc medium")
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        n = max(3, int(length / 0.12))
+        lines = []
+        for i in range(n + 1):
+            x = a[0] + (b[0] - a[0]) * i / n
+            y = a[1] + (b[1] - a[1]) * i / n
+            lines.append(f"{pt((x, y))} -- {pt((x - depth, y - depth))}")
+        self.commands.append(r"\draw[rc thin] " + " ".join(lines) + ";")
+
+    def support_pin(self, p: Point, size: float = 0.42) -> float:
+        """Pin support under a point of a beam; returns the height of the ground line."""
+        self.polygon([p, (p[0] - size * 0.66, p[1] - size), (p[0] + size * 0.66, p[1] - size)], "rc medium")
+        y = p[1] - size
+        self.ground((p[0] - size, y), (p[0] + size, y))
+        return y
+
+    def support_roller(self, p: Point, size: float = 0.42) -> float:
+        """Roller support; returns the height of the ground line."""
+        self.polygon([p, (p[0] - size * 0.66, p[1] - size * 0.8), (p[0] + size * 0.66, p[1] - size * 0.8)],
+                     "rc medium")
+        y = p[1] - size * 0.8
+        for dx in (-size * 0.36, size * 0.36):
+            self.circle((p[0] + dx, y - 0.08), 0.08, "rc medium")
+        y -= 0.16
+        self.ground((p[0] - size, y), (p[0] + size, y))
+        return y
+
+    def support_fixed(self, p: Point, height: float = 0.9, side: int = -1) -> None:
+        """Fixed support: a hatched vertical wall on the ``side`` of the point (-1: left)."""
+        x = p[0]
+        top, bottom = (x, p[1] + height / 2), (x, p[1] - height / 2)
+        self.segment(top, bottom, "rc thick")
+        n = max(4, int(height / 0.12))
+        lines = []
+        for i in range(n + 1):
+            y = bottom[1] + height * i / n
+            lines.append(f"{pt((x, y))} -- {pt((x + side * 0.15, y - 0.15))}")
+        self.commands.append(r"\draw[rc thin] " + " ".join(lines) + ";")
+
+    def section_marks(self, a: Point, b: Point, name: str, direction: Point) -> None:
+        """Cutting plane A-A: thick end strokes, arrows in the viewing direction, letters."""
+        for p in (a, b):
+            d = (b[0] - a[0], b[1] - a[1]) if p is a else (a[0] - b[0], a[1] - b[1])
+            n = math.hypot(*d) or 1
+            q = (p[0] - d[0] / n * 0.35, p[1] - d[1] / n * 0.35)
+            self.segment(q, p, "line width=1.1pt")
+            tip = (q[0] + direction[0] * 0.5, q[1] + direction[1] * 0.5)
+            self.arrow(q, tip, "rc medium")
+            self.label(tip, rf"\textbf{{{name}}}", "right" if direction[0] >= 0 else "left", font=r"\small")
+        self.segment(a, b, "rc cut", register=False)
+
+    def title_block(self, origin: Point, rows: Sequence[Tuple[str, str]], width: float = 8.0,
+                    row_height: float = 0.5) -> None:
+        """Title block: rows of ``label | value``, its lower right corner at ``origin``."""
+        x1, y0 = origin
+        x0 = x1 - width
+        y1 = y0 + row_height * len(rows)
+        self.rect((x0, y0), (x1, y1), "rc medium")
+        split = x0 + width * 0.32
+        self.segment((split, y0), (split, y1), "rc thin")
+        for i, (key, value) in enumerate(reversed(list(rows))):
+            y = y0 + row_height * i
+            if i:
+                self.segment((x0, y), (x1, y), "rc thin")
+            self.put_text((x0 + 0.1, y + row_height / 2), safe_text(key, 40), "west", r"\scriptsize")
+            self.put_text((split + 0.1, y + row_height / 2), safe_text(value, 60), "west", r"\footnotesize")
+
+    # ------------------------------------------------------------------ output
+    def to_tikz(self) -> str:
+        """The figure body: one ``tikzpicture`` that carries its own line styles."""
+        return "\\begin{tikzpicture}[" + STYLES + "]\n" + "\n".join(self.commands) + "\n\\end{tikzpicture}"

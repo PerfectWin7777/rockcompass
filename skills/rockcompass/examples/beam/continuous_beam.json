@@ -1,0 +1,41 @@
+{
+  "title": "Continuous beam over three supports",
+  "length": 10,
+  "supports": [
+    {
+      "name": "A",
+      "x": 0,
+      "type": "pin"
+    },
+    {
+      "name": "B",
+      "x": 5,
+      "type": "roller"
+    },
+    {
+      "name": "C",
+      "x": 10,
+      "type": "roller"
+    }
+  ],
+  "point_loads": [
+    {
+      "name": "P",
+      "x": 7.5,
+      "value": 40
+    }
+  ],
+  "distributed_loads": [
+    {
+      "name": "q",
+      "x_start": 0,
+      "x_end": 5,
+      "q_start": 12
+    }
+  ],
+  "EI": 35000,
+  "show": {
+    "reactions": "values",
+    "deflection": "drawn"
+  }
+}
