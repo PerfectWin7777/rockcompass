@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 144 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 152 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -94,6 +94,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-two-bedroom-house"><img src="docs/gallery/building_plan/two_bedroom_house.png" alt="building_plan: two_bedroom_house" height="160"></a><br><sub><code>building_plan</code> · floor plan</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-foundation-plan"><img src="docs/gallery/building_plan/foundation_plan.png" alt="building_plan: foundation_plan" height="160"></a><br><sub><code>building_plan</code> · foundation plan</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-l-shaped-statement-comma"><img src="docs/gallery/building_plan/l_shaped_statement_comma.png" alt="building_plan: l_shaped_statement_comma" height="160"></a><br><sub><code>building_plan</code> · statement, areas to compute</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#sheet_metal-frustum-outside-diameters"><img src="docs/gallery/sheet_metal/frustum_outside_diameters.png" alt="sheet_metal: frustum_outside_diameters" height="160"></a><br><sub><code>sheet_metal</code> · frustum and its ring sector</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sheet_metal-elbow-three-elements"><img src="docs/gallery/sheet_metal/elbow_three_elements.png" alt="sheet_metal: elbow_three_elements" height="160"></a><br><sub><code>sheet_metal</code> · segmented elbow</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sheet_metal-bent-part-comma"><img src="docs/gallery/sheet_metal/bent_part_comma.png" alt="sheet_metal: bent_part_comma" height="160"></a><br><sub><code>sheet_metal</code> · bent part and flat blank</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-support-with-boss"><img src="docs/gallery/mechanical_drawing/support_with_boss.png" alt="mechanical_drawing: support_with_boss" height="160"></a><br><sub><code>mechanical_drawing</code> · three views with hidden edges</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-shaft-with-keyway"><img src="docs/gallery/mechanical_drawing/shaft_with_keyway.png" alt="mechanical_drawing: shaft_with_keyway" height="160"></a><br><sub><code>mechanical_drawing</code> · stepped shaft and keyway</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-guide-plate-iso-comma"><img src="docs/gallery/mechanical_drawing/guide_plate_iso_comma.png" alt="mechanical_drawing: guide_plate_iso_comma" height="160"></a><br><sub><code>mechanical_drawing</code> · section A-A and isometric view</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-pert-solution"><img src="docs/gallery/project_schedule/site_pert_solution.png" alt="project_schedule: site_pert_solution" height="160"></a><br><sub><code>project_schedule</code> · PERT network with dates and dummies</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-gantt-solution"><img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="project_schedule: site_gantt_solution" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-house-mpm-weeks-comma"><img src="docs/gallery/project_schedule/house_mpm_weeks_comma.png" alt="project_schedule: house_mpm_weeks_comma" height="160"></a><br><sub><code>project_schedule</code> · MPM network and critical path</sub></td></tr>
 </table>
 
 ## Quick start
@@ -367,6 +368,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `building_plan` | `floor_plan`, `house_plan`, `foundation_plan`, `plan_view` | engineering | Floor plans and foundation plans from rooms and openings, with floor areas and quantities | [guide](src/rockcompass/tools/building_plan/guide.md) |
 | `sheet_metal` | `development`, `flat_pattern`, `sheet_metal_development`, `plate_work` | engineering | Developments of shells, oblique cuts, frustums, branch pipes, segmented elbows and bent parts | [guide](src/rockcompass/tools/sheet_metal/guide.md) |
 | `mechanical_drawing` | `machine_part`, `part_drawing`, `technical_drawing`, `orthographic_views`, `engineering_drawing` | engineering | Machined parts from their features: first-angle views with hidden edges, section A-A, isometric view, dimensions and mass | [guide](src/rockcompass/tools/mechanical_drawing/guide.md) |
+| `project_schedule` | `schedule`, `pert`, `gantt`, `mpm`, `critical_path`, `project_planning`, `planning` | engineering | Precedence and ranks tables, PERT and MPM networks, Gantt charts and workload histograms, with dates, floats and the critical path | [guide](src/rockcompass/tools/project_schedule/guide.md) |
 | `building_section` | `construction_section`, `floor_section`, `roof_section`, `construction_detail` | engineering | Schematic sections of floors, flat roofs and timber trusses, with numbered parts to name | [guide](src/rockcompass/tools/building_section/guide.md) |
 | `foundation_section` | `wall_foundation`, `strip_footing`, `footing_section`, `quantity_surveying` | engineering | Wall foundation sections (blinding, footing, wall, ring beam, trench, backfill, slab) with their bill of quantities | [guide](src/rockcompass/tools/foundation_section/guide.md) |
 | `reinforced_concrete` | `concrete`, `rc_detailing`, `rebar`, `reinforcement` | engineering | Reinforcement drawings of beams, columns and footings: sections, elevations, footing plans, with steel areas | [guide](src/rockcompass/tools/reinforced_concrete/guide.md) |
@@ -1008,6 +1010,30 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   slant height, radii R and r and the sector angle theta; for an elbow the cut angle;
   for a bent part the bend allowances, the developed length and the blank.
 
+### `project_schedule`: PERT, MPM and Gantt
+
+<p align="center">
+  <img src="docs/gallery/project_schedule/site_pert_solution.png" alt="PERT network of a site project with event dates, two dummy tasks and the critical path in bold" height="230">
+  <img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="Gantt chart of the same project on real working days, critical tasks dark and total floats dashed" height="230">
+</p>
+
+```json
+{"figure": "pert", "solution": true, "tasks": [
+  {"id": "A", "duration": 2}, {"id": "B", "duration": 4, "predecessors": "A"},
+  {"id": "C", "duration": 6, "predecessors": "A"}, {"id": "D", "duration": 5, "predecessors": "B"},
+  {"id": "F", "duration": 4, "predecessors": "C, D"}]}
+```
+
+- Tasks with their predecessors, durations and workers; one call per figure: the
+  precedence table, the table of ranks, the PERT network (activity on arrow), the MPM
+  network (activity on node), the Gantt chart and the workload histogram.
+- Computed: ranks, earliest and latest dates, total and free floats, critical tasks and
+  every critical path, the dummy tasks of the PERT network, workers per unit of time,
+  and real dates over working days when a calendar is given.
+- Each figure is a statement by default (empty dates, blank Gantt grid, empty ranks) and
+  the full solution with `"solution": true`; cycles and unknown predecessors are
+  rejected with the cycle named.
+
 ### `mechanical_drawing`: views of a machined part
 
 <p align="center">
@@ -1113,8 +1139,7 @@ mhchem, tikz-3dplot) is in
 Not built yet:
 
 - more tools: electromagnetism (charged plates, fields,
-  particle beams, rails), and more engineering drawings
-  (schedules);
+  particle beams, rails);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
 - integration in [RockTranslate](https://github.com/PerfectWin7777/rocktranslate).

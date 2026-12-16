@@ -22,6 +22,7 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`mechanics`](#mechanics) | [Atwood machine](#mechanics-atwood-machine), [Cantilever](#mechanics-cantilever), [Floating block](#mechanics-floating-block), [Free body incline](#mechanics-free-body-incline), [Incline pulley](#mechanics-incline-pulley), [Pendulum](#mechanics-pendulum), [Projectile](#mechanics-projectile), [Satellite](#mechanics-satellite), [Simply supported beam](#mechanics-simply-supported-beam), [Spring oscillator](#mechanics-spring-oscillator) |
 | [`optics`](#optics) | [Astronomical telescope](#optics-astronomical-telescope), [Concave mirror](#optics-concave-mirror), [Converging real image](#optics-converging-real-image), [Convex mirror](#optics-convex-mirror), [Diverging lens](#optics-diverging-lens), [Exercise blank](#optics-exercise-blank), [Magnifier](#optics-magnifier), [Microscope](#optics-microscope), [Plane mirror](#optics-plane-mirror), [Prism](#optics-prism), [Prism dispersion](#optics-prism-dispersion), [Refraction air water](#optics-refraction-air-water), [Total internal reflection](#optics-total-internal-reflection) |
 | [`plot`](#plot) | [Area between curves](#plot-area-between-curves), [Exponential logarithm](#plot-exponential-logarithm), [Polynomial study](#plot-polynomial-study), [Rational asymptotes](#plot-rational-asymptotes), [Tangent and area](#plot-tangent-and-area), [Trigonometric](#plot-trigonometric) |
+| [`project_schedule`](#project_schedule) | [House mpm weeks comma](#project_schedule-house-mpm-weeks-comma), [Site gantt blank calendar](#project_schedule-site-gantt-blank-calendar), [Site gantt solution](#project_schedule-site-gantt-solution), [Site pert solution](#project_schedule-site-pert-solution), [Site pert statement](#project_schedule-site-pert-statement), [Site precedence table](#project_schedule-site-precedence-table), [Site ranks solution](#project_schedule-site-ranks-solution), [Site workload latest](#project_schedule-site-workload-latest) |
 | [`reinforced_concrete`](#reinforced_concrete) | [Beam section elevation](#reinforced_concrete-beam-section-elevation), [Beam two layers ha](#reinforced_concrete-beam-two-layers-ha), [Circular column](#reinforced_concrete-circular-column), [Column eight bars uk](#reinforced_concrete-column-eight-bars-uk), [Column section elevation](#reinforced_concrete-column-section-elevation), [Footing plan statement](#reinforced_concrete-footing-plan-statement), [Footing section plan](#reinforced_concrete-footing-section-plan) |
 | [`sheet_metal`](#sheet_metal) | [Bent part comma](#sheet_metal-bent-part-comma), [Branch pipe](#sheet_metal-branch-pipe), [Cylinder inside diameter](#sheet_metal-cylinder-inside-diameter), [Elbow three elements](#sheet_metal-elbow-three-elements), [Frustum outside diameters](#sheet_metal-frustum-outside-diameters), [Frustum statement](#sheet_metal-frustum-statement), [Oblique cylinder table](#sheet_metal-oblique-cylinder-table) |
 | [`sign`](#sign) | [Hatched domain](#sign-hatched-domain), [Quadratic product](#sign-quadratic-product), [Rational function](#sign-rational-function) |
@@ -12846,6 +12847,1885 @@ Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots.
       "y_intercept": 1.0
     }
   ]
+}
+```
+
+</details>
+
+## project_schedule
+
+Project planning: precedence and ranks tables, PERT and MPM networks, Gantt charts and workload histograms, with dates, floats and the critical path computed.
+
+<a id="project_schedule-house-mpm-weeks-comma"></a>
+### House mpm weeks comma
+
+![project_schedule / house_mpm_weeks_comma](project_schedule/house_mpm_weeks_comma.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "tasks": [
+    {
+      "id": "T1",
+      "label": "Foundations",
+      "duration": 2
+    },
+    {
+      "id": "T2",
+      "label": "Walls",
+      "duration": 3.5,
+      "predecessors": "T1"
+    },
+    {
+      "id": "T3",
+      "label": "Networks in the slab",
+      "duration": 1,
+      "predecessors": "T1"
+    },
+    {
+      "id": "T4",
+      "label": "Roof",
+      "duration": 2,
+      "predecessors": "T2"
+    },
+    {
+      "id": "T5",
+      "label": "Plumbing",
+      "duration": 1.5,
+      "predecessors": [
+        "T2",
+        "T3"
+      ]
+    },
+    {
+      "id": "T6",
+      "label": "Electricity",
+      "duration": 1.5,
+      "predecessors": "T2"
+    },
+    {
+      "id": "T7",
+      "label": "Plastering",
+      "duration": 2,
+      "predecessors": [
+        "T4",
+        "T5",
+        "T6"
+      ]
+    },
+    {
+      "id": "T8",
+      "label": "Painting",
+      "duration": 1.5,
+      "predecessors": "T7"
+    }
+  ],
+  "figure": "mpm",
+  "duration_unit": "weeks",
+  "solution": true,
+  "decimal_sign": ","
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "ranks": {
+    "1": [
+      "T1"
+    ],
+    "2": [
+      "T2",
+      "T3"
+    ],
+    "3": [
+      "T4",
+      "T5",
+      "T6"
+    ],
+    "4": [
+      "T7"
+    ],
+    "5": [
+      "T8"
+    ]
+  },
+  "total_duration": 11,
+  "critical_tasks": [
+    "T1",
+    "T2",
+    "T4",
+    "T7",
+    "T8"
+  ],
+  "critical_paths": [
+    [
+      "T1",
+      "T2",
+      "T4",
+      "T7",
+      "T8"
+    ]
+  ],
+  "dates": {
+    "T1": {
+      "earliest_start": 0,
+      "earliest_finish": 2,
+      "latest_start": 0,
+      "latest_finish": 2,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "T2": {
+      "earliest_start": 2,
+      "earliest_finish": 5.5,
+      "latest_start": 2,
+      "latest_finish": 5.5,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "T3": {
+      "earliest_start": 2,
+      "earliest_finish": 3,
+      "latest_start": 5,
+      "latest_finish": 6,
+      "total_float": 3,
+      "free_float": 2.5
+    },
+    "T4": {
+      "earliest_start": 5.5,
+      "earliest_finish": 7.5,
+      "latest_start": 5.5,
+      "latest_finish": 7.5,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "T5": {
+      "earliest_start": 5.5,
+      "earliest_finish": 7,
+      "latest_start": 6,
+      "latest_finish": 7.5,
+      "total_float": 0.5,
+      "free_float": 0.5
+    },
+    "T6": {
+      "earliest_start": 5.5,
+      "earliest_finish": 7,
+      "latest_start": 6,
+      "latest_finish": 7.5,
+      "total_float": 0.5,
+      "free_float": 0.5
+    },
+    "T7": {
+      "earliest_start": 7.5,
+      "earliest_finish": 9.5,
+      "latest_start": 7.5,
+      "latest_finish": 9.5,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "T8": {
+      "earliest_start": 9.5,
+      "earliest_finish": 11,
+      "latest_start": 9.5,
+      "latest_finish": 11,
+      "total_float": 0,
+      "free_float": 0
+    }
+  },
+  "unit": "weeks"
+}
+```
+
+</details>
+
+<a id="project_schedule-site-gantt-blank-calendar"></a>
+### Site gantt blank calendar
+
+![project_schedule / site_gantt_blank_calendar](project_schedule/site_gantt_blank_calendar.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "tasks": [
+    {
+      "id": "A",
+      "label": "Site setup",
+      "duration": 2,
+      "workers": 3
+    },
+    {
+      "id": "B",
+      "label": "Earthworks",
+      "duration": 4,
+      "predecessors": "A",
+      "workers": 5
+    },
+    {
+      "id": "C",
+      "label": "Order of steel",
+      "duration": 6,
+      "predecessors": "A",
+      "workers": 1
+    },
+    {
+      "id": "D",
+      "label": "Foundations",
+      "duration": 5,
+      "predecessors": "B",
+      "workers": 6
+    },
+    {
+      "id": "E",
+      "label": "Drainage",
+      "duration": 3,
+      "predecessors": "B",
+      "workers": 4
+    },
+    {
+      "id": "F",
+      "label": "Steel frame",
+      "duration": 4,
+      "predecessors": [
+        "C",
+        "D"
+      ],
+      "workers": 5
+    },
+    {
+      "id": "G",
+      "label": "Ground slab",
+      "duration": 3,
+      "predecessors": [
+        "D",
+        "E"
+      ],
+      "workers": 4
+    },
+    {
+      "id": "H",
+      "label": "Roofing",
+      "duration": 3,
+      "predecessors": "F",
+      "workers": 3
+    },
+    {
+      "id": "I",
+      "label": "Finishes",
+      "duration": 2,
+      "predecessors": [
+        "G",
+        "H"
+      ],
+      "workers": 2
+    }
+  ],
+  "figure": "gantt",
+  "calendar": {
+    "start": "2027-01-25"
+  },
+  "show": {
+    "bars": false,
+    "labels": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "ranks": {
+    "1": [
+      "A"
+    ],
+    "2": [
+      "B",
+      "C"
+    ],
+    "3": [
+      "D",
+      "E"
+    ],
+    "4": [
+      "F",
+      "G"
+    ],
+    "5": [
+      "H"
+    ],
+    "6": [
+      "I"
+    ]
+  },
+  "total_duration": 20,
+  "critical_tasks": [
+    "A",
+    "B",
+    "D",
+    "F",
+    "H",
+    "I"
+  ],
+  "critical_paths": [
+    [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H",
+      "I"
+    ]
+  ],
+  "dates": {
+    "A": {
+      "earliest_start": 0,
+      "earliest_finish": 2,
+      "latest_start": 0,
+      "latest_finish": 2,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "B": {
+      "earliest_start": 2,
+      "earliest_finish": 6,
+      "latest_start": 2,
+      "latest_finish": 6,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "C": {
+      "earliest_start": 2,
+      "earliest_finish": 8,
+      "latest_start": 5,
+      "latest_finish": 11,
+      "total_float": 3,
+      "free_float": 3
+    },
+    "D": {
+      "earliest_start": 6,
+      "earliest_finish": 11,
+      "latest_start": 6,
+      "latest_finish": 11,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "E": {
+      "earliest_start": 6,
+      "earliest_finish": 9,
+      "latest_start": 12,
+      "latest_finish": 15,
+      "total_float": 6,
+      "free_float": 2
+    },
+    "F": {
+      "earliest_start": 11,
+      "earliest_finish": 15,
+      "latest_start": 11,
+      "latest_finish": 15,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "G": {
+      "earliest_start": 11,
+      "earliest_finish": 14,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 4,
+      "free_float": 4
+    },
+    "H": {
+      "earliest_start": 15,
+      "earliest_finish": 18,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "I": {
+      "earliest_start": 18,
+      "earliest_finish": 20,
+      "latest_start": 18,
+      "latest_finish": 20,
+      "total_float": 0,
+      "free_float": 0
+    }
+  },
+  "unit": "days",
+  "workload": [
+    3,
+    3,
+    6,
+    6,
+    6,
+    6,
+    11,
+    11,
+    10,
+    6,
+    6,
+    9,
+    9,
+    9,
+    5,
+    3,
+    3,
+    3,
+    2,
+    2
+  ],
+  "peak_workers": 11,
+  "start_date": "2027-01-25",
+  "end_date": "2027-02-19"
+}
+```
+
+</details>
+
+<a id="project_schedule-site-gantt-solution"></a>
+### Site gantt solution
+
+![project_schedule / site_gantt_solution](project_schedule/site_gantt_solution.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "tasks": [
+    {
+      "id": "A",
+      "label": "Site setup",
+      "duration": 2,
+      "workers": 3
+    },
+    {
+      "id": "B",
+      "label": "Earthworks",
+      "duration": 4,
+      "predecessors": "A",
+      "workers": 5
+    },
+    {
+      "id": "C",
+      "label": "Order of steel",
+      "duration": 6,
+      "predecessors": "A",
+      "workers": 1
+    },
+    {
+      "id": "D",
+      "label": "Foundations",
+      "duration": 5,
+      "predecessors": "B",
+      "workers": 6
+    },
+    {
+      "id": "E",
+      "label": "Drainage",
+      "duration": 3,
+      "predecessors": "B",
+      "workers": 4
+    },
+    {
+      "id": "F",
+      "label": "Steel frame",
+      "duration": 4,
+      "predecessors": [
+        "C",
+        "D"
+      ],
+      "workers": 5
+    },
+    {
+      "id": "G",
+      "label": "Ground slab",
+      "duration": 3,
+      "predecessors": [
+        "D",
+        "E"
+      ],
+      "workers": 4
+    },
+    {
+      "id": "H",
+      "label": "Roofing",
+      "duration": 3,
+      "predecessors": "F",
+      "workers": 3
+    },
+    {
+      "id": "I",
+      "label": "Finishes",
+      "duration": 2,
+      "predecessors": [
+        "G",
+        "H"
+      ],
+      "workers": 2
+    }
+  ],
+  "figure": "gantt",
+  "calendar": {
+    "start": "2027-01-25"
+  },
+  "solution": true,
+  "show": {
+    "labels": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "ranks": {
+    "1": [
+      "A"
+    ],
+    "2": [
+      "B",
+      "C"
+    ],
+    "3": [
+      "D",
+      "E"
+    ],
+    "4": [
+      "F",
+      "G"
+    ],
+    "5": [
+      "H"
+    ],
+    "6": [
+      "I"
+    ]
+  },
+  "total_duration": 20,
+  "critical_tasks": [
+    "A",
+    "B",
+    "D",
+    "F",
+    "H",
+    "I"
+  ],
+  "critical_paths": [
+    [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H",
+      "I"
+    ]
+  ],
+  "dates": {
+    "A": {
+      "earliest_start": 0,
+      "earliest_finish": 2,
+      "latest_start": 0,
+      "latest_finish": 2,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "B": {
+      "earliest_start": 2,
+      "earliest_finish": 6,
+      "latest_start": 2,
+      "latest_finish": 6,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "C": {
+      "earliest_start": 2,
+      "earliest_finish": 8,
+      "latest_start": 5,
+      "latest_finish": 11,
+      "total_float": 3,
+      "free_float": 3
+    },
+    "D": {
+      "earliest_start": 6,
+      "earliest_finish": 11,
+      "latest_start": 6,
+      "latest_finish": 11,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "E": {
+      "earliest_start": 6,
+      "earliest_finish": 9,
+      "latest_start": 12,
+      "latest_finish": 15,
+      "total_float": 6,
+      "free_float": 2
+    },
+    "F": {
+      "earliest_start": 11,
+      "earliest_finish": 15,
+      "latest_start": 11,
+      "latest_finish": 15,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "G": {
+      "earliest_start": 11,
+      "earliest_finish": 14,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 4,
+      "free_float": 4
+    },
+    "H": {
+      "earliest_start": 15,
+      "earliest_finish": 18,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "I": {
+      "earliest_start": 18,
+      "earliest_finish": 20,
+      "latest_start": 18,
+      "latest_finish": 20,
+      "total_float": 0,
+      "free_float": 0
+    }
+  },
+  "unit": "days",
+  "workload": [
+    3,
+    3,
+    6,
+    6,
+    6,
+    6,
+    11,
+    11,
+    10,
+    6,
+    6,
+    9,
+    9,
+    9,
+    5,
+    3,
+    3,
+    3,
+    2,
+    2
+  ],
+  "peak_workers": 11,
+  "start_date": "2027-01-25",
+  "end_date": "2027-02-19"
+}
+```
+
+</details>
+
+<a id="project_schedule-site-pert-solution"></a>
+### Site pert solution
+
+![project_schedule / site_pert_solution](project_schedule/site_pert_solution.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "tasks": [
+    {
+      "id": "A",
+      "label": "Site setup",
+      "duration": 2,
+      "workers": 3
+    },
+    {
+      "id": "B",
+      "label": "Earthworks",
+      "duration": 4,
+      "predecessors": "A",
+      "workers": 5
+    },
+    {
+      "id": "C",
+      "label": "Order of steel",
+      "duration": 6,
+      "predecessors": "A",
+      "workers": 1
+    },
+    {
+      "id": "D",
+      "label": "Foundations",
+      "duration": 5,
+      "predecessors": "B",
+      "workers": 6
+    },
+    {
+      "id": "E",
+      "label": "Drainage",
+      "duration": 3,
+      "predecessors": "B",
+      "workers": 4
+    },
+    {
+      "id": "F",
+      "label": "Steel frame",
+      "duration": 4,
+      "predecessors": [
+        "C",
+        "D"
+      ],
+      "workers": 5
+    },
+    {
+      "id": "G",
+      "label": "Ground slab",
+      "duration": 3,
+      "predecessors": [
+        "D",
+        "E"
+      ],
+      "workers": 4
+    },
+    {
+      "id": "H",
+      "label": "Roofing",
+      "duration": 3,
+      "predecessors": "F",
+      "workers": 3
+    },
+    {
+      "id": "I",
+      "label": "Finishes",
+      "duration": 2,
+      "predecessors": [
+        "G",
+        "H"
+      ],
+      "workers": 2
+    }
+  ],
+  "figure": "pert",
+  "solution": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "ranks": {
+    "1": [
+      "A"
+    ],
+    "2": [
+      "B",
+      "C"
+    ],
+    "3": [
+      "D",
+      "E"
+    ],
+    "4": [
+      "F",
+      "G"
+    ],
+    "5": [
+      "H"
+    ],
+    "6": [
+      "I"
+    ]
+  },
+  "total_duration": 20,
+  "critical_tasks": [
+    "A",
+    "B",
+    "D",
+    "F",
+    "H",
+    "I"
+  ],
+  "critical_paths": [
+    [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H",
+      "I"
+    ]
+  ],
+  "dates": {
+    "A": {
+      "earliest_start": 0,
+      "earliest_finish": 2,
+      "latest_start": 0,
+      "latest_finish": 2,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "B": {
+      "earliest_start": 2,
+      "earliest_finish": 6,
+      "latest_start": 2,
+      "latest_finish": 6,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "C": {
+      "earliest_start": 2,
+      "earliest_finish": 8,
+      "latest_start": 5,
+      "latest_finish": 11,
+      "total_float": 3,
+      "free_float": 3
+    },
+    "D": {
+      "earliest_start": 6,
+      "earliest_finish": 11,
+      "latest_start": 6,
+      "latest_finish": 11,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "E": {
+      "earliest_start": 6,
+      "earliest_finish": 9,
+      "latest_start": 12,
+      "latest_finish": 15,
+      "total_float": 6,
+      "free_float": 2
+    },
+    "F": {
+      "earliest_start": 11,
+      "earliest_finish": 15,
+      "latest_start": 11,
+      "latest_finish": 15,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "G": {
+      "earliest_start": 11,
+      "earliest_finish": 14,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 4,
+      "free_float": 4
+    },
+    "H": {
+      "earliest_start": 15,
+      "earliest_finish": 18,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "I": {
+      "earliest_start": 18,
+      "earliest_finish": 20,
+      "latest_start": 18,
+      "latest_finish": 20,
+      "total_float": 0,
+      "free_float": 0
+    }
+  },
+  "unit": "days",
+  "events": 9,
+  "dummy_tasks": 2,
+  "workload": [
+    3,
+    3,
+    6,
+    6,
+    6,
+    6,
+    11,
+    11,
+    10,
+    6,
+    6,
+    9,
+    9,
+    9,
+    5,
+    3,
+    3,
+    3,
+    2,
+    2
+  ],
+  "peak_workers": 11
+}
+```
+
+</details>
+
+<a id="project_schedule-site-pert-statement"></a>
+### Site pert statement
+
+![project_schedule / site_pert_statement](project_schedule/site_pert_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "tasks": [
+    {
+      "id": "A",
+      "label": "Site setup",
+      "duration": 2,
+      "workers": 3
+    },
+    {
+      "id": "B",
+      "label": "Earthworks",
+      "duration": 4,
+      "predecessors": "A",
+      "workers": 5
+    },
+    {
+      "id": "C",
+      "label": "Order of steel",
+      "duration": 6,
+      "predecessors": "A",
+      "workers": 1
+    },
+    {
+      "id": "D",
+      "label": "Foundations",
+      "duration": 5,
+      "predecessors": "B",
+      "workers": 6
+    },
+    {
+      "id": "E",
+      "label": "Drainage",
+      "duration": 3,
+      "predecessors": "B",
+      "workers": 4
+    },
+    {
+      "id": "F",
+      "label": "Steel frame",
+      "duration": 4,
+      "predecessors": [
+        "C",
+        "D"
+      ],
+      "workers": 5
+    },
+    {
+      "id": "G",
+      "label": "Ground slab",
+      "duration": 3,
+      "predecessors": [
+        "D",
+        "E"
+      ],
+      "workers": 4
+    },
+    {
+      "id": "H",
+      "label": "Roofing",
+      "duration": 3,
+      "predecessors": "F",
+      "workers": 3
+    },
+    {
+      "id": "I",
+      "label": "Finishes",
+      "duration": 2,
+      "predecessors": [
+        "G",
+        "H"
+      ],
+      "workers": 2
+    }
+  ],
+  "figure": "pert"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "ranks": {
+    "1": [
+      "A"
+    ],
+    "2": [
+      "B",
+      "C"
+    ],
+    "3": [
+      "D",
+      "E"
+    ],
+    "4": [
+      "F",
+      "G"
+    ],
+    "5": [
+      "H"
+    ],
+    "6": [
+      "I"
+    ]
+  },
+  "total_duration": 20,
+  "critical_tasks": [
+    "A",
+    "B",
+    "D",
+    "F",
+    "H",
+    "I"
+  ],
+  "critical_paths": [
+    [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H",
+      "I"
+    ]
+  ],
+  "dates": {
+    "A": {
+      "earliest_start": 0,
+      "earliest_finish": 2,
+      "latest_start": 0,
+      "latest_finish": 2,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "B": {
+      "earliest_start": 2,
+      "earliest_finish": 6,
+      "latest_start": 2,
+      "latest_finish": 6,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "C": {
+      "earliest_start": 2,
+      "earliest_finish": 8,
+      "latest_start": 5,
+      "latest_finish": 11,
+      "total_float": 3,
+      "free_float": 3
+    },
+    "D": {
+      "earliest_start": 6,
+      "earliest_finish": 11,
+      "latest_start": 6,
+      "latest_finish": 11,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "E": {
+      "earliest_start": 6,
+      "earliest_finish": 9,
+      "latest_start": 12,
+      "latest_finish": 15,
+      "total_float": 6,
+      "free_float": 2
+    },
+    "F": {
+      "earliest_start": 11,
+      "earliest_finish": 15,
+      "latest_start": 11,
+      "latest_finish": 15,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "G": {
+      "earliest_start": 11,
+      "earliest_finish": 14,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 4,
+      "free_float": 4
+    },
+    "H": {
+      "earliest_start": 15,
+      "earliest_finish": 18,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "I": {
+      "earliest_start": 18,
+      "earliest_finish": 20,
+      "latest_start": 18,
+      "latest_finish": 20,
+      "total_float": 0,
+      "free_float": 0
+    }
+  },
+  "unit": "days",
+  "events": 9,
+  "dummy_tasks": 2,
+  "workload": [
+    3,
+    3,
+    6,
+    6,
+    6,
+    6,
+    11,
+    11,
+    10,
+    6,
+    6,
+    9,
+    9,
+    9,
+    5,
+    3,
+    3,
+    3,
+    2,
+    2
+  ],
+  "peak_workers": 11
+}
+```
+
+</details>
+
+<a id="project_schedule-site-precedence-table"></a>
+### Site precedence table
+
+![project_schedule / site_precedence_table](project_schedule/site_precedence_table.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "tasks": [
+    {
+      "id": "A",
+      "label": "Site setup",
+      "duration": 2,
+      "workers": 3
+    },
+    {
+      "id": "B",
+      "label": "Earthworks",
+      "duration": 4,
+      "predecessors": "A",
+      "workers": 5
+    },
+    {
+      "id": "C",
+      "label": "Order of steel",
+      "duration": 6,
+      "predecessors": "A",
+      "workers": 1
+    },
+    {
+      "id": "D",
+      "label": "Foundations",
+      "duration": 5,
+      "predecessors": "B",
+      "workers": 6
+    },
+    {
+      "id": "E",
+      "label": "Drainage",
+      "duration": 3,
+      "predecessors": "B",
+      "workers": 4
+    },
+    {
+      "id": "F",
+      "label": "Steel frame",
+      "duration": 4,
+      "predecessors": [
+        "C",
+        "D"
+      ],
+      "workers": 5
+    },
+    {
+      "id": "G",
+      "label": "Ground slab",
+      "duration": 3,
+      "predecessors": [
+        "D",
+        "E"
+      ],
+      "workers": 4
+    },
+    {
+      "id": "H",
+      "label": "Roofing",
+      "duration": 3,
+      "predecessors": "F",
+      "workers": 3
+    },
+    {
+      "id": "I",
+      "label": "Finishes",
+      "duration": 2,
+      "predecessors": [
+        "G",
+        "H"
+      ],
+      "workers": 2
+    }
+  ],
+  "figure": "precedence_table",
+  "show": {
+    "labels": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "ranks": {
+    "1": [
+      "A"
+    ],
+    "2": [
+      "B",
+      "C"
+    ],
+    "3": [
+      "D",
+      "E"
+    ],
+    "4": [
+      "F",
+      "G"
+    ],
+    "5": [
+      "H"
+    ],
+    "6": [
+      "I"
+    ]
+  },
+  "total_duration": 20,
+  "critical_tasks": [
+    "A",
+    "B",
+    "D",
+    "F",
+    "H",
+    "I"
+  ],
+  "critical_paths": [
+    [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H",
+      "I"
+    ]
+  ],
+  "dates": {
+    "A": {
+      "earliest_start": 0,
+      "earliest_finish": 2,
+      "latest_start": 0,
+      "latest_finish": 2,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "B": {
+      "earliest_start": 2,
+      "earliest_finish": 6,
+      "latest_start": 2,
+      "latest_finish": 6,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "C": {
+      "earliest_start": 2,
+      "earliest_finish": 8,
+      "latest_start": 5,
+      "latest_finish": 11,
+      "total_float": 3,
+      "free_float": 3
+    },
+    "D": {
+      "earliest_start": 6,
+      "earliest_finish": 11,
+      "latest_start": 6,
+      "latest_finish": 11,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "E": {
+      "earliest_start": 6,
+      "earliest_finish": 9,
+      "latest_start": 12,
+      "latest_finish": 15,
+      "total_float": 6,
+      "free_float": 2
+    },
+    "F": {
+      "earliest_start": 11,
+      "earliest_finish": 15,
+      "latest_start": 11,
+      "latest_finish": 15,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "G": {
+      "earliest_start": 11,
+      "earliest_finish": 14,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 4,
+      "free_float": 4
+    },
+    "H": {
+      "earliest_start": 15,
+      "earliest_finish": 18,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "I": {
+      "earliest_start": 18,
+      "earliest_finish": 20,
+      "latest_start": 18,
+      "latest_finish": 20,
+      "total_float": 0,
+      "free_float": 0
+    }
+  },
+  "unit": "days",
+  "workload": [
+    3,
+    3,
+    6,
+    6,
+    6,
+    6,
+    11,
+    11,
+    10,
+    6,
+    6,
+    9,
+    9,
+    9,
+    5,
+    3,
+    3,
+    3,
+    2,
+    2
+  ],
+  "peak_workers": 11
+}
+```
+
+</details>
+
+<a id="project_schedule-site-ranks-solution"></a>
+### Site ranks solution
+
+![project_schedule / site_ranks_solution](project_schedule/site_ranks_solution.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "tasks": [
+    {
+      "id": "A",
+      "label": "Site setup",
+      "duration": 2,
+      "workers": 3
+    },
+    {
+      "id": "B",
+      "label": "Earthworks",
+      "duration": 4,
+      "predecessors": "A",
+      "workers": 5
+    },
+    {
+      "id": "C",
+      "label": "Order of steel",
+      "duration": 6,
+      "predecessors": "A",
+      "workers": 1
+    },
+    {
+      "id": "D",
+      "label": "Foundations",
+      "duration": 5,
+      "predecessors": "B",
+      "workers": 6
+    },
+    {
+      "id": "E",
+      "label": "Drainage",
+      "duration": 3,
+      "predecessors": "B",
+      "workers": 4
+    },
+    {
+      "id": "F",
+      "label": "Steel frame",
+      "duration": 4,
+      "predecessors": [
+        "C",
+        "D"
+      ],
+      "workers": 5
+    },
+    {
+      "id": "G",
+      "label": "Ground slab",
+      "duration": 3,
+      "predecessors": [
+        "D",
+        "E"
+      ],
+      "workers": 4
+    },
+    {
+      "id": "H",
+      "label": "Roofing",
+      "duration": 3,
+      "predecessors": "F",
+      "workers": 3
+    },
+    {
+      "id": "I",
+      "label": "Finishes",
+      "duration": 2,
+      "predecessors": [
+        "G",
+        "H"
+      ],
+      "workers": 2
+    }
+  ],
+  "figure": "ranks_table",
+  "solution": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "ranks": {
+    "1": [
+      "A"
+    ],
+    "2": [
+      "B",
+      "C"
+    ],
+    "3": [
+      "D",
+      "E"
+    ],
+    "4": [
+      "F",
+      "G"
+    ],
+    "5": [
+      "H"
+    ],
+    "6": [
+      "I"
+    ]
+  },
+  "total_duration": 20,
+  "critical_tasks": [
+    "A",
+    "B",
+    "D",
+    "F",
+    "H",
+    "I"
+  ],
+  "critical_paths": [
+    [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H",
+      "I"
+    ]
+  ],
+  "dates": {
+    "A": {
+      "earliest_start": 0,
+      "earliest_finish": 2,
+      "latest_start": 0,
+      "latest_finish": 2,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "B": {
+      "earliest_start": 2,
+      "earliest_finish": 6,
+      "latest_start": 2,
+      "latest_finish": 6,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "C": {
+      "earliest_start": 2,
+      "earliest_finish": 8,
+      "latest_start": 5,
+      "latest_finish": 11,
+      "total_float": 3,
+      "free_float": 3
+    },
+    "D": {
+      "earliest_start": 6,
+      "earliest_finish": 11,
+      "latest_start": 6,
+      "latest_finish": 11,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "E": {
+      "earliest_start": 6,
+      "earliest_finish": 9,
+      "latest_start": 12,
+      "latest_finish": 15,
+      "total_float": 6,
+      "free_float": 2
+    },
+    "F": {
+      "earliest_start": 11,
+      "earliest_finish": 15,
+      "latest_start": 11,
+      "latest_finish": 15,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "G": {
+      "earliest_start": 11,
+      "earliest_finish": 14,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 4,
+      "free_float": 4
+    },
+    "H": {
+      "earliest_start": 15,
+      "earliest_finish": 18,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "I": {
+      "earliest_start": 18,
+      "earliest_finish": 20,
+      "latest_start": 18,
+      "latest_finish": 20,
+      "total_float": 0,
+      "free_float": 0
+    }
+  },
+  "unit": "days",
+  "workload": [
+    3,
+    3,
+    6,
+    6,
+    6,
+    6,
+    11,
+    11,
+    10,
+    6,
+    6,
+    9,
+    9,
+    9,
+    5,
+    3,
+    3,
+    3,
+    2,
+    2
+  ],
+  "peak_workers": 11
+}
+```
+
+</details>
+
+<a id="project_schedule-site-workload-latest"></a>
+### Site workload latest
+
+![project_schedule / site_workload_latest](project_schedule/site_workload_latest.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "tasks": [
+    {
+      "id": "A",
+      "label": "Site setup",
+      "duration": 2,
+      "workers": 3
+    },
+    {
+      "id": "B",
+      "label": "Earthworks",
+      "duration": 4,
+      "predecessors": "A",
+      "workers": 5
+    },
+    {
+      "id": "C",
+      "label": "Order of steel",
+      "duration": 6,
+      "predecessors": "A",
+      "workers": 1
+    },
+    {
+      "id": "D",
+      "label": "Foundations",
+      "duration": 5,
+      "predecessors": "B",
+      "workers": 6
+    },
+    {
+      "id": "E",
+      "label": "Drainage",
+      "duration": 3,
+      "predecessors": "B",
+      "workers": 4
+    },
+    {
+      "id": "F",
+      "label": "Steel frame",
+      "duration": 4,
+      "predecessors": [
+        "C",
+        "D"
+      ],
+      "workers": 5
+    },
+    {
+      "id": "G",
+      "label": "Ground slab",
+      "duration": 3,
+      "predecessors": [
+        "D",
+        "E"
+      ],
+      "workers": 4
+    },
+    {
+      "id": "H",
+      "label": "Roofing",
+      "duration": 3,
+      "predecessors": "F",
+      "workers": 3
+    },
+    {
+      "id": "I",
+      "label": "Finishes",
+      "duration": 2,
+      "predecessors": [
+        "G",
+        "H"
+      ],
+      "workers": 2
+    }
+  ],
+  "figure": "workload",
+  "gantt_schedule": "latest",
+  "solution": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "ranks": {
+    "1": [
+      "A"
+    ],
+    "2": [
+      "B",
+      "C"
+    ],
+    "3": [
+      "D",
+      "E"
+    ],
+    "4": [
+      "F",
+      "G"
+    ],
+    "5": [
+      "H"
+    ],
+    "6": [
+      "I"
+    ]
+  },
+  "total_duration": 20,
+  "critical_tasks": [
+    "A",
+    "B",
+    "D",
+    "F",
+    "H",
+    "I"
+  ],
+  "critical_paths": [
+    [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H",
+      "I"
+    ]
+  ],
+  "dates": {
+    "A": {
+      "earliest_start": 0,
+      "earliest_finish": 2,
+      "latest_start": 0,
+      "latest_finish": 2,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "B": {
+      "earliest_start": 2,
+      "earliest_finish": 6,
+      "latest_start": 2,
+      "latest_finish": 6,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "C": {
+      "earliest_start": 2,
+      "earliest_finish": 8,
+      "latest_start": 5,
+      "latest_finish": 11,
+      "total_float": 3,
+      "free_float": 3
+    },
+    "D": {
+      "earliest_start": 6,
+      "earliest_finish": 11,
+      "latest_start": 6,
+      "latest_finish": 11,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "E": {
+      "earliest_start": 6,
+      "earliest_finish": 9,
+      "latest_start": 12,
+      "latest_finish": 15,
+      "total_float": 6,
+      "free_float": 2
+    },
+    "F": {
+      "earliest_start": 11,
+      "earliest_finish": 15,
+      "latest_start": 11,
+      "latest_finish": 15,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "G": {
+      "earliest_start": 11,
+      "earliest_finish": 14,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 4,
+      "free_float": 4
+    },
+    "H": {
+      "earliest_start": 15,
+      "earliest_finish": 18,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "I": {
+      "earliest_start": 18,
+      "earliest_finish": 20,
+      "latest_start": 18,
+      "latest_finish": 20,
+      "total_float": 0,
+      "free_float": 0
+    }
+  },
+  "unit": "days",
+  "workload": [
+    3,
+    3,
+    5,
+    5,
+    5,
+    6,
+    7,
+    7,
+    7,
+    7,
+    7,
+    5,
+    9,
+    9,
+    9,
+    7,
+    7,
+    7,
+    2,
+    2
+  ],
+  "peak_workers": 9
 }
 ```
 
