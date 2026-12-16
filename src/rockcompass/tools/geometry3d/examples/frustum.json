@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "type": "cone",
+      "id": "f",
+      "radius": 3,
+      "top_radius": 1.5,
+      "height": 3,
+      "names": [
+        "O",
+        "O'",
+        "A"
+      ]
+    }
+  ]
+}

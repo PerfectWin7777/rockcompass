@@ -1,0 +1,100 @@
+{
+  "config": {
+    "view": {
+      "projection": "orthographic",
+      "azimuth": 25,
+      "elevation": 22
+    },
+    "axes": {
+      "length": [
+        5,
+        5,
+        4.5
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "point",
+      "id": "A",
+      "at": [
+        3,
+        0,
+        0
+      ],
+      "dot": true
+    },
+    {
+      "type": "point",
+      "id": "B",
+      "at": [
+        0,
+        4,
+        0
+      ],
+      "dot": true
+    },
+    {
+      "type": "point",
+      "id": "C",
+      "at": [
+        0,
+        0,
+        3
+      ],
+      "dot": true
+    },
+    {
+      "type": "face",
+      "points": [
+        "A",
+        "B",
+        "C"
+      ],
+      "fill": "blue",
+      "opacity": 0.15,
+      "outline": true
+    },
+    {
+      "type": "point",
+      "id": "O",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "label": ""
+    },
+    {
+      "type": "projection",
+      "id": "H",
+      "point": "O",
+      "onto": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "segment",
+      "points": [
+        "O",
+        "H"
+      ],
+      "style": {
+        "color": "red!80!black",
+        "visibility": "visible"
+      }
+    },
+    {
+      "type": "measure",
+      "name": "distance_O_ABC",
+      "distance": [
+        "O",
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ]
+}

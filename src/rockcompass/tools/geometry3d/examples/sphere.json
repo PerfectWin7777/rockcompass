@@ -1,0 +1,60 @@
+{
+  "config": {
+    "view": {
+      "projection": "orthographic",
+      "azimuth": 30,
+      "elevation": 20
+    }
+  },
+  "steps": [
+    {
+      "type": "sphere",
+      "id": "ball",
+      "radius": 3,
+      "style": {
+        "fill": "gray!25"
+      }
+    },
+    {
+      "type": "point",
+      "id": "P",
+      "at": [
+        0,
+        0,
+        1.5
+      ],
+      "label": ""
+    },
+    {
+      "type": "point",
+      "id": "Q",
+      "at": [
+        1,
+        0,
+        1.5
+      ],
+      "label": ""
+    },
+    {
+      "type": "point",
+      "id": "R",
+      "at": [
+        0,
+        1,
+        1.5
+      ],
+      "label": ""
+    },
+    {
+      "type": "section",
+      "id": "cap",
+      "solid": "ball",
+      "plane": [
+        "P",
+        "Q",
+        "R"
+      ],
+      "fill": "red"
+    }
+  ]
+}

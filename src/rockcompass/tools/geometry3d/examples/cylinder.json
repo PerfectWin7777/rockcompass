@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "type": "cylinder",
+      "id": "cyl",
+      "radius": 2,
+      "height": 5,
+      "style": {
+        "fill": "blue!20"
+      }
+    }
+  ]
+}

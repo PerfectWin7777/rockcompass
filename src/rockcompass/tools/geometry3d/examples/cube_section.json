@@ -1,0 +1,56 @@
+{
+  "steps": [
+    {
+      "type": "cube",
+      "id": "cube",
+      "side": 4
+    },
+    {
+      "type": "midpoint",
+      "id": "I",
+      "of": [
+        "B",
+        "F"
+      ]
+    },
+    {
+      "type": "midpoint",
+      "id": "J",
+      "of": [
+        "E",
+        "H"
+      ]
+    },
+    {
+      "type": "midpoint",
+      "id": "K",
+      "of": [
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "section",
+      "id": "hexagon",
+      "solid": "cube",
+      "plane": [
+        "I",
+        "J",
+        "K"
+      ],
+      "names": [
+        "L",
+        "M",
+        "N"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "IK",
+      "distance": [
+        "I",
+        "K"
+      ]
+    }
+  ]
+}

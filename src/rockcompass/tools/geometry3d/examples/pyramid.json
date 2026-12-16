@@ -1,0 +1,111 @@
+{
+  "steps": [
+    {
+      "type": "point",
+      "id": "A",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "B",
+      "at": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "C",
+      "at": [
+        4,
+        4,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "D",
+      "at": [
+        0,
+        4,
+        0
+      ]
+    },
+    {
+      "type": "pyramid",
+      "id": "P",
+      "base": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "apex": "S",
+      "height": 5
+    },
+    {
+      "type": "projection",
+      "id": "H",
+      "point": "S",
+      "onto": [
+        "A",
+        "B",
+        "C"
+      ],
+      "label_position": "below"
+    },
+    {
+      "type": "segment",
+      "points": [
+        "S",
+        "H"
+      ]
+    },
+    {
+      "type": "segment",
+      "points": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "type": "segment",
+      "points": [
+        "B",
+        "D"
+      ]
+    },
+    {
+      "type": "right_angle",
+      "at": "H",
+      "between": [
+        "S",
+        "B"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "SA",
+      "distance": [
+        "S",
+        "A"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "angle_SA_base",
+      "angle": [
+        "S",
+        "A",
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ]
+}

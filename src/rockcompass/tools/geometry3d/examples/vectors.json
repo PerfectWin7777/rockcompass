@@ -1,0 +1,100 @@
+{
+  "config": {
+    "view": {
+      "projection": "orthographic",
+      "azimuth": 35,
+      "elevation": 20
+    },
+    "axes": {
+      "unit_vectors": true,
+      "length": [
+        1,
+        1,
+        1
+      ]
+    },
+    "scale": 1.5
+  },
+  "steps": [
+    {
+      "type": "point",
+      "id": "O",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "label": ""
+    },
+    {
+      "type": "point",
+      "id": "M",
+      "at": [
+        2,
+        3,
+        2.5
+      ],
+      "dot": true
+    },
+    {
+      "type": "vector",
+      "id": "u",
+      "start": "O",
+      "end": "M",
+      "label": "\\vec{u}"
+    },
+    {
+      "type": "point",
+      "id": "m",
+      "at": [
+        2,
+        3,
+        0
+      ],
+      "label": "M'"
+    },
+    {
+      "type": "segment",
+      "points": [
+        "M",
+        "m"
+      ],
+      "style": {
+        "line": "dashed",
+        "thickness": "thin"
+      }
+    },
+    {
+      "type": "point",
+      "id": "mx",
+      "at": [
+        2,
+        0,
+        0
+      ],
+      "label": ""
+    },
+    {
+      "type": "point",
+      "id": "my",
+      "at": [
+        0,
+        3,
+        0
+      ],
+      "label": ""
+    },
+    {
+      "type": "segment",
+      "points": [
+        "mx",
+        "m",
+        "my"
+      ],
+      "style": {
+        "line": "dashed",
+        "thickness": "thin"
+      }
+    }
+  ]
+}

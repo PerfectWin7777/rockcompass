@@ -1,0 +1,50 @@
+{
+  "steps": [
+    {
+      "type": "cone",
+      "id": "cone",
+      "radius": 2.5,
+      "height": 5
+    },
+    {
+      "type": "point",
+      "id": "K",
+      "at": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "type": "point",
+      "id": "K1",
+      "at": [
+        1,
+        0,
+        2
+      ],
+      "label": ""
+    },
+    {
+      "type": "point",
+      "id": "K2",
+      "at": [
+        0,
+        1,
+        2
+      ],
+      "label": ""
+    },
+    {
+      "type": "section",
+      "id": "disc",
+      "solid": "cone",
+      "plane": [
+        "K",
+        "K1",
+        "K2"
+      ],
+      "fill": "orange"
+    }
+  ]
+}

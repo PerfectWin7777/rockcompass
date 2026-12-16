@@ -11,6 +11,7 @@ BUILTIN_TOOLS = (
     "chart",
     "circuit",
     "geometry2d",
+    "geometry3d",
     "graph",
     "mechanics",
     "optics",

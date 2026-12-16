@@ -1,0 +1,74 @@
+{
+  "steps": [
+    {
+      "type": "cube",
+      "id": "cube",
+      "side": 4,
+      "style": {
+        "fill": "blue!30"
+      }
+    },
+    {
+      "type": "segment",
+      "points": [
+        "A",
+        "G"
+      ],
+      "style": {
+        "color": "red!80!black"
+      }
+    },
+    {
+      "type": "section",
+      "id": "t",
+      "solid": "cube",
+      "plane": [
+        "E",
+        "B",
+        "D"
+      ],
+      "fill": "orange"
+    },
+    {
+      "type": "intersection",
+      "id": "M",
+      "line": [
+        "A",
+        "G"
+      ],
+      "with": [
+        "E",
+        "B",
+        "D"
+      ],
+      "label_position": "right"
+    },
+    {
+      "type": "measure",
+      "name": "AG",
+      "distance": [
+        "A",
+        "G"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "AM",
+      "distance": [
+        "A",
+        "M"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "angle_AG_EBD",
+      "angle": [
+        "A",
+        "G",
+        "E",
+        "B",
+        "D"
+      ]
+    }
+  ]
+}
