@@ -10,13 +10,24 @@ in English.
 
 ### Added
 
-- Five tools: `variation` (variation tables), `sign` (sign tables), `circuit`
-  (electrical circuits), `graph` (graphs) and `table` (tables of values and data
-  tables), each with a guide and runnable JSON examples.
+- Nine tools, each with a guide and runnable JSON examples:
+  - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
+    rods, beams on fixed, pin and roller supports with point and distributed loads,
+    couples, vectors and components, projectile and orbit scenes, floating bodies;
+  - `plot`: graphs of functions read with SymPy, cut at their singularities, with
+    asymptotes, tangents, areas and marked points;
+  - `geometry2d`: plane geometry by construction, computed exactly in Python;
+  - `chart`: bar, stem, histogram, line, scatter, box and pie charts, and periodic or
+    damped signals;
+  - `variation` (variation tables), `sign` (sign tables), `circuit` (electrical
+    circuits), `graph` (graphs) and `table` (tables of values and data tables).
 - Validation of every specification with Pydantic; unknown fields are rejected and every
   problem is reported at once.
-- Computed facts for every tool: sign intervals, extrema and limits, circuit loops,
-  graph degrees, table column statistics.
+- Computed facts for every tool: support reactions, resultants, accelerations,
+  projectile range and orbital period; zeros, extrema, tangents and areas of functions;
+  lengths, angles and areas of constructions; means, quartiles, regressions and signal
+  periods; sign intervals, extrema and limits, circuit loops, graph degrees, table column
+  statistics.
 - The `Figure` object: TikZ body, standalone LaTeX document, PDF, PNG (optionally
   transparent) and SVG, compiled once and cached.
 - Variation tables without a derivative row (arrows deduced from the values).
@@ -34,3 +45,8 @@ in English.
 - In sign tables the separator `0` is drawn as a zero (`z`).
 - Open intervals in facts are written `(a, b)`.
 - Field aliases in French were removed.
+- `geometry2d` computes every point in Python and writes plain TikZ instead of
+  delegating constructions to tkz-euclide; `plot` reads expressions with SymPy.
+- `mechanics` was rewritten around named objects; the electromagnetism elements of
+  Hevra (charged plates, field regions, screens, particle beams, rails) are not part of
+  it yet.

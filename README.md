@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Variation and sign tables, electrical circuits, graphs and data tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, function plots, plane geometry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -29,9 +29,11 @@
 ---
 
 RockCompass turns a small JSON description of a figure into a publication-quality drawing.
-You describe *what* the figure says (the x values of a variation table, the branches of a
-circuit, the edges of a graph); RockCompass checks that the description is coherent, writes
-the TikZ, tkz-tab or CircuiTikZ code, compiles it, and crops the result.
+You describe *what* the figure says (the forces on a block, the function to plot, the
+construction of a circumcircle, the x values of a variation table, the branches of a
+circuit); RockCompass checks that the description is coherent, computes the geometry and
+the physics, writes the TikZ, PGFPlots, tkz-tab or CircuiTikZ code, compiles it, and crops
+the result.
 
 It is built for teachers who need figures for exercises and exams, for authors of
 scientific papers, and for language models that should describe a figure instead of
@@ -42,8 +44,13 @@ drawing it pixel by pixel.
   branch that points to a missing node or a graph edge to an unknown vertex is rejected
   with a message that lists every problem at once.
 - **Facts, not only pictures.** Each tool also returns values computed from the
-  specification: zeros and sign intervals, extrema and limits, independent loops of a
-  circuit, degrees of a graph, column statistics of a table.
+  specification: support reactions, resultants and the range of a projectile; zeros,
+  extrema, tangent equations and areas of a function; lengths, angles and areas of a
+  construction; means, quartiles, regression lines and periods; sign intervals, circuit
+  loops, graph degrees and table statistics.
+- **Exact by construction.** Ropes leave pulleys along their true tangents, a
+  circumcentre really is on the perpendicular bisectors, a curve is cut at its
+  asymptotes: the coordinates are computed in Python, not guessed by the drawing.
 - **Real LaTeX output.** The figure body is plain TikZ you can paste into your own
   document, or a standalone `.tex` file, or a cropped PDF, PNG or SVG.
 - **No model required.** The core has no dependency on any language model. It is a
@@ -53,15 +60,20 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 55 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-parallel-motor"><img src="docs/gallery/circuit/parallel_motor.png" alt="circuit: parallel_motor" height="160"></a><br><sub><code>circuit</code> · parallel motor</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-rc-charging"><img src="docs/gallery/circuit/rc_charging.png" alt="circuit: rc_charging" height="160"></a><br><sub><code>circuit</code> · rc charging</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-rlc-oscilloscope"><img src="docs/gallery/circuit/rlc_oscilloscope.png" alt="circuit: rlc_oscilloscope" height="160"></a><br><sub><code>circuit</code> · rlc oscilloscope</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-series-lamp"><img src="docs/gallery/circuit/series_lamp.png" alt="circuit: series_lamp" height="160"></a><br><sub><code>circuit</code> · series lamp</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#graph-directed-cycle"><img src="docs/gallery/graph/directed_cycle.png" alt="graph: directed_cycle" height="160"></a><br><sub><code>graph</code> · directed cycle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#graph-undirected-k4"><img src="docs/gallery/graph/undirected_k4.png" alt="graph: undirected_k4" height="160"></a><br><sub><code>graph</code> · undirected k4</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#graph-weighted-digraph"><img src="docs/gallery/graph/weighted_digraph.png" alt="graph: weighted_digraph" height="160"></a><br><sub><code>graph</code> · weighted digraph</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sign-hatched-domain"><img src="docs/gallery/sign/hatched_domain.png" alt="sign: hatched_domain" height="160"></a><br><sub><code>sign</code> · hatched domain</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sign-quadratic-product"><img src="docs/gallery/sign/quadratic_product.png" alt="sign: quadratic_product" height="160"></a><br><sub><code>sign</code> · quadratic product</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#sign-rational-function"><img src="docs/gallery/sign/rational_function.png" alt="sign: rational_function" height="160"></a><br><sub><code>sign</code> · rational function</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#table-grade-distribution"><img src="docs/gallery/table/grade_distribution.png" alt="table: grade_distribution" height="160"></a><br><sub><code>table</code> · grade distribution</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#table-material-properties"><img src="docs/gallery/table/material_properties.png" alt="table: material_properties" height="160"></a><br><sub><code>table</code> · material properties</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#table-values-of-a-function"><img src="docs/gallery/table/values_of_a_function.png" alt="table: values_of_a_function" height="160"></a><br><sub><code>table</code> · values of a function</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#variation-cubic-inflection"><img src="docs/gallery/variation/cubic_inflection.png" alt="variation: cubic_inflection" height="160"></a><br><sub><code>variation</code> · cubic inflection</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#variation-intermediate-value-theorem"><img src="docs/gallery/variation/intermediate_value_theorem.png" alt="variation: intermediate_value_theorem" height="160"></a><br><sub><code>variation</code> · intermediate value theorem</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#variation-logarithm"><img src="docs/gallery/variation/logarithm.png" alt="variation: logarithm" height="160"></a><br><sub><code>variation</code> · logarithm</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#variation-rational-asymptote"><img src="docs/gallery/variation/rational_asymptote.png" alt="variation: rational_asymptote" height="160"></a><br><sub><code>variation</code> · rational asymptote</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#variation-square-without-derivative"><img src="docs/gallery/variation/square_without_derivative.png" alt="variation: square_without_derivative" height="160"></a><br><sub><code>variation</code> · square without derivative</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-atwood-machine"><img src="docs/gallery/mechanics/atwood_machine.png" alt="mechanics: atwood_machine" height="160"></a><br><sub><code>mechanics</code> · atwood machine</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-free-body-incline"><img src="docs/gallery/mechanics/free_body_incline.png" alt="mechanics: free_body_incline" height="160"></a><br><sub><code>mechanics</code> · free body incline</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-satellite"><img src="docs/gallery/mechanics/satellite.png" alt="mechanics: satellite" height="160"></a><br><sub><code>mechanics</code> · satellite</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#plot-rational-asymptotes"><img src="docs/gallery/plot/rational_asymptotes.png" alt="plot: rational_asymptotes" height="160"></a><br><sub><code>plot</code> · rational asymptotes</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#plot-tangent-and-area"><img src="docs/gallery/plot/tangent_and_area.png" alt="plot: tangent_and_area" height="160"></a><br><sub><code>plot</code> · tangent and area</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#plot-trigonometric"><img src="docs/gallery/plot/trigonometric.png" alt="plot: trigonometric" height="160"></a><br><sub><code>plot</code> · trigonometric</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#geometry2d-circumcircle"><img src="docs/gallery/geometry2d/circumcircle.png" alt="geometry2d: circumcircle" height="160"></a><br><sub><code>geometry2d</code> · circumcircle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry2d-tangents-from-a-point"><img src="docs/gallery/geometry2d/tangents_from_a_point.png" alt="geometry2d: tangents_from_a_point" height="160"></a><br><sub><code>geometry2d</code> · tangents from a point</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry2d-incircle-and-bisectors"><img src="docs/gallery/geometry2d/incircle_and_bisectors.png" alt="geometry2d: incircle_and_bisectors" height="160"></a><br><sub><code>geometry2d</code> · incircle and bisectors</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#chart-histogram-with-polygon"><img src="docs/gallery/chart/histogram_with_polygon.png" alt="chart: histogram_with_polygon" height="160"></a><br><sub><code>chart</code> · histogram with polygon</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chart-pie-budget"><img src="docs/gallery/chart/pie_budget.png" alt="chart: pie_budget" height="160"></a><br><sub><code>chart</code> · pie budget</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chart-rlc-phase-shift"><img src="docs/gallery/chart/rlc_phase_shift.png" alt="chart: rlc_phase_shift" height="160"></a><br><sub><code>chart</code> · rlc phase shift</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#chart-boxplots"><img src="docs/gallery/chart/boxplots.png" alt="chart: boxplots" height="160"></a><br><sub><code>chart</code> · boxplots</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chart-scatter-regression"><img src="docs/gallery/chart/scatter_regression.png" alt="chart: scatter_regression" height="160"></a><br><sub><code>chart</code> · scatter regression</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chart-grouped-bars"><img src="docs/gallery/chart/grouped_bars.png" alt="chart: grouped_bars" height="160"></a><br><sub><code>chart</code> · grouped bars</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-rlc-oscilloscope"><img src="docs/gallery/circuit/rlc_oscilloscope.png" alt="circuit: rlc_oscilloscope" height="160"></a><br><sub><code>circuit</code> · rlc oscilloscope</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-parallel-motor"><img src="docs/gallery/circuit/parallel_motor.png" alt="circuit: parallel_motor" height="160"></a><br><sub><code>circuit</code> · parallel motor</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-rc-charging"><img src="docs/gallery/circuit/rc_charging.png" alt="circuit: rc_charging" height="160"></a><br><sub><code>circuit</code> · rc charging</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#variation-logarithm"><img src="docs/gallery/variation/logarithm.png" alt="variation: logarithm" height="160"></a><br><sub><code>variation</code> · logarithm</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#variation-rational-asymptote"><img src="docs/gallery/variation/rational_asymptote.png" alt="variation: rational_asymptote" height="160"></a><br><sub><code>variation</code> · rational asymptote</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#variation-intermediate-value-theorem"><img src="docs/gallery/variation/intermediate_value_theorem.png" alt="variation: intermediate_value_theorem" height="160"></a><br><sub><code>variation</code> · intermediate value theorem</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#sign-rational-function"><img src="docs/gallery/sign/rational_function.png" alt="sign: rational_function" height="160"></a><br><sub><code>sign</code> · rational function</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sign-hatched-domain"><img src="docs/gallery/sign/hatched_domain.png" alt="sign: hatched_domain" height="160"></a><br><sub><code>sign</code> · hatched domain</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sign-quadratic-product"><img src="docs/gallery/sign/quadratic_product.png" alt="sign: quadratic_product" height="160"></a><br><sub><code>sign</code> · quadratic product</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#graph-weighted-digraph"><img src="docs/gallery/graph/weighted_digraph.png" alt="graph: weighted_digraph" height="160"></a><br><sub><code>graph</code> · weighted digraph</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#graph-undirected-k4"><img src="docs/gallery/graph/undirected_k4.png" alt="graph: undirected_k4" height="160"></a><br><sub><code>graph</code> · undirected k4</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#graph-directed-cycle"><img src="docs/gallery/graph/directed_cycle.png" alt="graph: directed_cycle" height="160"></a><br><sub><code>graph</code> · directed cycle</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#table-material-properties"><img src="docs/gallery/table/material_properties.png" alt="table: material_properties" height="160"></a><br><sub><code>table</code> · material properties</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#table-values-of-a-function"><img src="docs/gallery/table/values_of_a_function.png" alt="table: values_of_a_function" height="160"></a><br><sub><code>table</code> · values of a function</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#table-grade-distribution"><img src="docs/gallery/table/grade_distribution.png" alt="table: grade_distribution" height="160"></a><br><sub><code>table</code> · grade distribution</sub></td></tr>
 </table>
 
 ## Quick start
@@ -108,7 +120,7 @@ pip install rockcompass
 > `pip install git+https://github.com/PerfectWin7777/rockcompass.git@dev`
 
 Python 3.9 or newer is required. The Python dependencies are `pydantic`, `pypdfium2`,
-`numpy` and `pillow`.
+`numpy`, `pillow` and `sympy` (used by `plot` to read and study functions).
 
 ### LaTeX
 
@@ -250,11 +262,171 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 
 | Tool | Alias | Domain | Draws | Guide |
 | --- | --- | --- | --- | --- |
+| `mechanics` | `physics_mechanics`, `free_body_diagram` | physics | Inclines, blocks, pulleys and ropes, springs, beams and supports, forces, projectiles, orbits | [guide](src/rockcompass/tools/mechanics/guide.md) |
+| `plot` | `plot_function` | mathematics | Graphs of functions: curves, asymptotes, tangents, areas, points | [guide](src/rockcompass/tools/plot/guide.md) |
+| `geometry2d` | `geometry`, `plane_geometry` | mathematics | Plane geometry by construction: points, lines, circles, triangles, transformations | [guide](src/rockcompass/tools/geometry2d/guide.md) |
+| `chart` | `statistic_chart` | statistics | Bar, stem, histogram, line, scatter, box and pie charts, periodic signals | [guide](src/rockcompass/tools/chart/guide.md) |
 | `variation` | `variation_table` | mathematics | Variation tables: derivative sign, arrows, extrema, asymptotes, forbidden values | [guide](src/rockcompass/tools/variation/guide.md) |
 | `sign` | `sign_table` | mathematics | Sign tables: the sign of each factor and of the whole expression | [guide](src/rockcompass/tools/sign/guide.md) |
 | `graph` | `graph_drawing` | mathematics | Graphs, directed or not, weighted or not | [guide](src/rockcompass/tools/graph/guide.md) |
 | `circuit` | `electrical_circuit` | physics | Electrical circuits with CircuiTikZ | [guide](src/rockcompass/tools/circuit/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
+
+### `mechanics`: mechanics diagrams
+
+<p align="center">
+  <img src="docs/gallery/mechanics/incline_pulley.png" alt="Block on an incline pulled over a pulley by a hanging mass" height="170">
+  <img src="docs/gallery/mechanics/simply_supported_beam.png" alt="Simply supported beam with its reactions" height="170">
+</p>
+
+```json
+{
+  "config": {"force_unit": "N"},
+  "steps": [
+    {"type": "incline", "id": "plane", "foot": [0, 0], "angle": 30, "length": 6},
+    {"type": "block", "id": "A", "on": "plane", "position": 2.8, "label": "m_1", "mass": 2},
+    {"type": "pulley", "id": "P", "top_of": "plane", "label": "(P)"},
+    {"type": "ball", "id": "B", "hang_from": "P", "side": "right", "drop": 2.2, "label": "m_2", "mass": 1.5},
+    {"type": "rope", "id": "r", "path": ["A", "P", "B"]},
+    {"type": "vector", "id": "P1", "on": "A", "direction": "down", "value": 19.62, "label": "\\vec{P}_1"},
+    {"type": "vector", "id": "R1", "on": "A", "at": "contact", "direction": "normal", "value": 16.99, "label": "\\vec{R}"},
+    {"type": "vector", "id": "T1", "on": "A", "at": "rope", "direction": "toward", "toward": "r", "value": 12.5, "label": "\\vec{T}_1"}
+  ]
+}
+```
+
+- The figure is built step by step from named objects: `ground`, `ceiling`, `wall`,
+  `incline`, `point`, `fluid`; bodies `block`, `ball`, `pulley`, `pivot`; connectors
+  `rope`, `spring`, `rod`; statics `beam`, `support` (`fixed`, `pin`, `roller`), `load`
+  (distributed), `moment`, `dimension`; marks `vector`, `components`, `axes`, `angle`,
+  `center_of_mass`, `trajectory`, `text`; and whole scenes `projectile` and `orbit`.
+- A rope is wound round each pulley along the true common tangents; a pulley `top_of` an
+  incline keeps the rope parallel to the slope. A block `on` an incline follows the slope.
+- Vectors take an angle or a direction such as `normal`, `up_slope`, `down_slope` or
+  `toward` a rope (a tension); with a `value`, all forces are drawn to one scale. A force on
+  a beam presses on the beam. Support reactions can be drawn from the computed statics.
+- **Checked:** ids defined before use and only once, objects of the right kind, a block
+  placed by `at` or `on`, a position on the slope, `normal` and `up_slope` only on blocks
+  that have them, ropes that really end at the body, a projectile that leaves the ground.
+- **Facts:** `inclines` (height, base), `ropes` (wrap angle on each pulley), `springs`
+  (extension, force, state), `vectors` (components, along and normal to the slope),
+  `bodies` (weight, resultant, balanced or not, acceleration, submerged fraction),
+  `beams` (reactions and moment of each support, or "statically indeterminate"),
+  `projectiles` (time of flight, range, maximum height, impact speed, equation), `orbits`
+  (speed, period, field).
+
+### `plot`: graphs of functions
+
+<p align="center">
+  <img src="docs/gallery/plot/rational_asymptotes.png" alt="Rational function with its asymptotes" height="170">
+  <img src="docs/gallery/plot/tangent_and_area.png" alt="Tangent and area under a curve" height="170">
+</p>
+
+```json
+{
+  "config": {"x_range": [-4, 6], "y_range": [-8, 12], "x_step": 1, "y_step": 2},
+  "elements": [
+    {"type": "function", "expression": "(x^2 + 1)/(x - 1)", "label": {"text": "\\mathcal{C}_f"}},
+    {"type": "asymptote", "orientation": "vertical", "position": 1},
+    {"type": "asymptote", "orientation": "oblique", "expression": "x + 1"}
+  ]
+}
+```
+
+- Elements: `function`, `asymptote` (vertical, horizontal, oblique), `tangent`, `area`
+  (under a curve or between two curves, filled or hatched), `points` (with projections on
+  the axes) and `text`.
+- Expressions are ordinary math in `x` (`2x e^(-x)`, `ln(x)/x`, `sqrt(x + 1)`), read by
+  SymPy. A curve is cut at every singularity, so the two branches of `1/x` are never
+  joined. Axes in the middle, in a box or on the left; ticks by step or explicit, such as
+  multiples of π; equal axes; a legend; inline labels placed on the visible part of a curve.
+- **Checked:** every expression can be read and uses only `x`, intervals go upwards, an
+  asymptote has what its orientation needs, a tangent's function is differentiable at its
+  point.
+- **Facts:** the computed `y_range`, and per function its `derivative`, `zeros`, local
+  extrema, `singularities` and `y_intercept`; the equation of every tangent; the signed
+  integral and the area of every region (exact for polynomials and rational functions);
+  the equations of the asymptotes.
+
+### `geometry2d`: plane geometry by construction
+
+<p align="center">
+  <img src="docs/gallery/geometry2d/circumcircle.png" alt="Circumscribed circle of a triangle" height="170">
+  <img src="docs/gallery/geometry2d/tangents_from_a_point.png" alt="Tangents to a circle from a point" height="170">
+</p>
+
+```json
+{
+  "steps": [
+    {"type": "point", "id": "O", "at": [0, 0]},
+    {"type": "point", "id": "P", "at": [6, 1.5]},
+    {"type": "circle", "id": "c", "center": "O", "radius": 2},
+    {"type": "tangents_from", "ids": ["T1", "T2"], "circle": "c", "point": "P"},
+    {"type": "line", "id": "t1", "through": ["P", "T1"]},
+    {"type": "line", "id": "t2", "through": ["P", "T2"]},
+    {"type": "draw_circles", "circles": ["c"], "style": {"color": "blue"}},
+    {"type": "draw_lines", "lines": ["t1", "t2"], "style": {"color": "red"}},
+    {"type": "mark_right_angle", "angle": ["O", "T1", "P"]},
+    {"type": "draw_points", "points": ["O", "P", "T1", "T2"]}
+  ]
+}
+```
+
+- Construction steps compute every point exactly: `point`, `polar_point`, `midpoint`,
+  `point_on_line`, `point_on_circle`, `projection`, `reflection`, `rotation`,
+  `translation`, `homothety`, `intersection` (lines and circles), `triangle_center`
+  (centroid, orthocentre, circumcentre, incentre), `third_vertex` (from angles or sides),
+  `square`, `rectangle`, `parallelogram`, `regular_polygon`; and the lines and circles
+  `line`, `parallel`, `perpendicular`, `perpendicular_bisector`, `angle_bisector`,
+  `tangent`, `tangents_from`, `circle`, `circle_diameter`, `circumcircle`, `incircle`.
+- Drawing steps say what to show: `draw_points` (names placed in the widest free gap),
+  `draw_segments`, `draw_polygon`, `draw_lines`, `draw_rays`, `draw_circles`, `draw_arc`,
+  `draw_sector`, `draw_vectors`, `mark_angle`, `mark_right_angle`, `mark_equal`,
+  `label_segment` and `text`.
+- **Checked:** ids defined once and before use, objects of the right kind, distinct points
+  where a line needs two, objects that really meet, non-degenerate triangles, the triangle
+  inequality, a point on its circle for a tangent, and a right-angle mark only on an angle
+  of 90 degrees.
+- **Facts:** coordinates of every point, line equations, centre, radius, circumference and
+  area of every circle, lengths of segments, perimeter and area of polygons, measures of
+  marked angles, coordinates of vectors.
+
+### `chart`: statistical charts and periodic signals
+
+<p align="center">
+  <img src="docs/gallery/chart/histogram_with_polygon.png" alt="Histogram with its frequency polygon" height="170">
+  <img src="docs/gallery/chart/rlc_phase_shift.png" alt="Voltage and current out of phase" height="170">
+</p>
+
+```json
+{
+  "config": {"title": "Average grade by subject", "y_label": "Grade (out of 20)", "y_range": [0, 20], "legend_position": "below"},
+  "chart": {
+    "type": "bar",
+    "categories": ["Maths", "Physics", "Biology", "History", "English"],
+    "series": [
+      {"name": "Class A", "values": [12.5, 11, 14.2, 13, 15.1]},
+      {"name": "Class B", "values": [14, 12.8, 11.5, 12.2, 13.4]}
+    ]
+  }
+}
+```
+
+- Chart types: `bar` (grouped, stacked or horizontal), `stem` (diagrams of a discrete
+  variable), `histogram` (equal or unequal classes, with the frequency polygon), `line`,
+  `scatter` (with the least-squares line), `boxplot` (three quartile methods), `pie` and
+  donut, and `periodic` signals (sine, cosine, square, triangle, sawtooth, damped sine and
+  cosine with their envelopes) with period and phase-shift marks.
+- Every statistic is computed in Python before drawing, so the figure and the facts agree.
+  Text fields take math between dollars; the rest is written as plain text.
+- **Checked:** one value per category, classes with an upper bound above the lower one,
+  values of zero or more in stacked bars, at least two distinct x values for a regression,
+  five box-plot numbers in order, two signals of the same period for a phase shift, ranges
+  that go upwards.
+- **Facts:** totals, means, standard deviations, medians and modes; per histogram class its
+  height and relative frequency; regression slope, intercept, r and r²; the five numbers of
+  every box plot; percentages and angles of every slice; amplitude, period, frequency,
+  phase, RMS value or time constant of every signal, and the phase difference between two.
 
 ### `variation`: variation tables
 
@@ -450,7 +622,9 @@ mhchem, tikz-3dplot) is in
 
 Not built yet:
 
-- more tools: 2D geometry, function plots, charts, mechanics diagrams;
+- more tools: 3D geometry, optics, chemistry, electromagnetism (charged plates, fields,
+  particle beams, rails), and engineering drawings (beams, steel and concrete sections,
+  building plans, schedules);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
 - an MCP server so that assistants can call the tools directly;
