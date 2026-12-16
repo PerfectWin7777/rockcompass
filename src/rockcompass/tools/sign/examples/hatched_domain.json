@@ -1,0 +1,9 @@
+{
+  "options": ["lgt=2.5", "espcl=2"],
+  "studied_function": "h(x) = \\sqrt{x^2-1}",
+  "x_values": ["-\\infty", "-1", "1", "+\\infty"],
+  "lines": [
+    {"label": "x^2-1", "contents": ["+", "-", "+"], "separators": ["", "z", "z", ""]},
+    {"label": "\\sqrt{x^2-1}", "height": 1.2, "contents": ["+", "h", "+"], "separators": ["", "z", "z", ""], "is_conclusion": true}
+  ]
+}

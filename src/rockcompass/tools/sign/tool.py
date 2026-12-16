@@ -1,0 +1,82 @@
+"""The ``sign`` tool: sign tables with tkz-tab."""
+
+import re
+from typing import Any, Dict, List
+
+from ...registry import register
+from ...render.escape import strip_dollars
+from .._base import BaseTool
+from .schema import SignLine, SignSpec
+
+
+def _visible_length(latex: str) -> int:
+    """Rough number of characters a LaTeX label shows (commands and braces removed)."""
+    without_fractions = re.sub(r"\\[dt]?frac", "", latex)
+    commands_as_two = re.sub(r"\\[a-zA-Z]+", "xx", without_fractions)
+    return len(re.sub(r"[{}$^_ ]", "", commands_as_two))
+
+
+def default_label_width(labels: List[str]) -> float:
+    """Width (cm) of the first column, wide enough for the longest row title."""
+    longest = max((_visible_length(label) for label in labels), default=1)
+    return round(min(5.0, max(1.5, 0.6 + 0.25 * longest)), 1)
+
+
+def _separator(mark: str) -> str:
+    return "z" if mark == "0" else mark
+
+
+def _open_interval(left: str, right: str) -> str:
+    """An open interval in LaTeX, e.g. '(-\\infty, 2)'. A sign holds strictly inside it."""
+    return f"({left}, {right})"
+
+
+@register
+class SignTool(BaseTool):
+    name = "sign"
+    aliases = ("sign_table",)
+    domain = "mathematics"
+    summary = "Sign tables: the sign of each factor and of the whole expression."
+    spec_model = SignSpec
+
+    def to_tikz(self, spec: SignSpec) -> str:
+        labels = ["$x$/1"] + [f"${strip_dollars(line.label)}$/{line.height:g}" for line in spec.lines]
+        values = [f"${strip_dollars(value)}$" for value in spec.x_values]
+        options_list = list(spec.options or [])
+        if not any(option.strip().startswith("lgt") for option in options_list):
+            options_list.insert(0, f"lgt={default_label_width([line.label for line in spec.lines]):g}")
+        options = f"[{','.join(options_list)}]"
+        body = [
+            r"\begin{tikzpicture}",
+            f"  \\tkzTabInit{options}{{{','.join(labels)}}}{{{','.join(values)}}}",
+        ]
+        body.extend(f"  {self._line(line)}" for line in spec.lines)
+        body.append(r"\end{tikzpicture}")
+        return "\n".join(body)
+
+    @staticmethod
+    def _line(line: SignLine) -> str:
+        parts = [_separator(line.separators[0])]
+        for index, sign in enumerate(line.contents):
+            parts.append(sign)
+            parts.append(_separator(line.separators[index + 1]))
+        return f"\\tkzTabLine{{{','.join(parts)}}}"
+
+    def facts(self, spec: SignSpec) -> Dict[str, Any]:
+        conclusion = next((line for line in spec.lines if line.is_conclusion), spec.lines[-1])
+        x = [strip_dollars(value) for value in spec.x_values]
+        positive: List[str] = []
+        negative: List[str] = []
+        for index, sign in enumerate(conclusion.contents):
+            if sign == "+":
+                positive.append(_open_interval(x[index], x[index + 1]))
+            elif sign == "-":
+                negative.append(_open_interval(x[index], x[index + 1]))
+        facts: Dict[str, Any] = {
+            "expression": spec.studied_function or strip_dollars(conclusion.label),
+            "zeros": [x[i] for i, mark in enumerate(conclusion.separators) if mark in ("0", "z")],
+            "forbidden_values": [x[i] for i, mark in enumerate(conclusion.separators) if mark == "d"],
+            "positive_on": positive,
+            "negative_on": negative,
+        }
+        return facts

@@ -1,0 +1,27 @@
+{
+  "config": {"scale": 1.1},
+  "nodes": [
+    {"id": "A", "coords": [0, 3]},
+    {"id": "N1", "coords": [3, 3]},
+    {"id": "C", "coords": [6, 3]},
+    {"id": "D", "coords": [6, 0]},
+    {"id": "N2", "coords": [3, 0]},
+    {"id": "F", "coords": [0, 0]}
+  ],
+  "branches": [
+    {"from_node": "F", "to_node": "A", "component": "battery", "label": "E", "value": "12\\,\\mathrm{V}"},
+    {"from_node": "A", "to_node": "N1", "component": "switch_closed", "label": "K",
+     "current": {"label": "I", "direction": "forward"}},
+    {"from_node": "N1", "to_node": "C", "component": "wire"},
+    {"from_node": "N1", "to_node": "N2", "component": "motor", "label": "M"},
+    {"from_node": "C", "to_node": "D", "component": "resistor", "label": "R", "value": "100\\,\\Omega",
+     "voltage": {"label": "U_R", "direction": "backward"}},
+    {"from_node": "D", "to_node": "N2", "component": "wire"},
+    {"from_node": "N2", "to_node": "F", "component": "wire"}
+  ],
+  "junction_dots": ["N1", "N2"],
+  "node_labels": [
+    {"node_id": "N1", "label": "N_1", "position": "above"},
+    {"node_id": "N2", "label": "N_2", "position": "below"}
+  ]
+}

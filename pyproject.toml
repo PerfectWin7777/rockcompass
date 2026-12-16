@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rockcompass"
+dynamic = ["version"]
+description = "Exact scientific figures from validated JSON: sign and variation tables, graphs, circuits, tables and more, rendered with TikZ to PDF, SVG and PNG."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Tony Winter (PerfectWin)"}
+]
+keywords = ["tikz", "latex", "figures", "diagrams", "education", "scientific", "circuitikz", "tkz-tab"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Text Processing :: Markup :: LaTeX",
+]
+dependencies = [
+    "pydantic>=2.5",
+    "pypdfium2>=4.20",
+    "numpy>=1.22",
+    "pillow>=9.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Source = "https://github.com/PerfectWin7777/rockcompass"
+Issues = "https://github.com/PerfectWin7777/rockcompass/issues"
+
+[project.scripts]
+rockcompass = "rockcompass.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "rockcompass.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rockcompass = ["tools/*/guide.md", "tools/*/examples/*.json", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

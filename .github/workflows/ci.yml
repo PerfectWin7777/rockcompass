@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, second, main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests (Python ${{ matrix.python }}, no LaTeX)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      # Python 3.9 (end of life) is no longer shipped on GitHub runners: uv provides it
+      - uses: actions/setup-python@v6
+        if: matrix.python != '3.9'
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - uses: astral-sh/setup-uv@v6
+        if: matrix.python == '3.9'
+        with:
+          python-version: "3.9"
+          activate-environment: true
+      - name: Install
+        run: |
+          if [ "${{ matrix.python }}" = "3.9" ]; then
+            uv pip install -e ".[test]"
+          else
+            python -m pip install --upgrade pip
+            pip install -e ".[test]"
+          fi
+      - name: Tests (compile tests are skipped without LaTeX)
+        run: python -m pytest -q
+
+  latex:
+    name: Tests with LaTeX (every example compiles)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install TeX Live and Poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-pictures texlive-science texlive-plain-generic \
+            texlive-fonts-recommended lmodern poppler-utils
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[test]"
+      - run: rockcompass doctor
+      - run: python -m pytest -q
+      - name: Render the gallery
+        run: python scripts/build_gallery.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery
+          path: docs/gallery
+          if-no-files-found: error
+
+  package:
+    name: Build & check the Python package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+      - name: The wheel must ship every guide and example
+        run: |
+          python - <<'PY'
+          import glob, sys, zipfile
+          wheel = glob.glob("dist/*.whl")[0]
+          names = set(zipfile.ZipFile(wheel).namelist())
+          tools = ["circuit", "graph", "sign", "table", "variation"]
+          missing = [f"rockcompass/tools/{t}/guide.md" for t in tools if f"rockcompass/tools/{t}/guide.md" not in names]
+          missing += [t for t in tools if not any(n.startswith(f"rockcompass/tools/{t}/examples/") for n in names)]
+          if "rockcompass/py.typed" not in names:
+              missing.append("rockcompass/py.typed")
+          print(f"{wheel}: {len(names)} files")
+          if missing:
+              print("missing:", missing)
+              sys.exit(1)
+          PY
+      - name: Smoke test of the installed wheel
+        run: |
+          python -m venv /tmp/wheel-venv
+          /tmp/wheel-venv/bin/pip install dist/*.whl
+          /tmp/wheel-venv/bin/rockcompass --version
+          /tmp/wheel-venv/bin/rockcompass list
+          /tmp/wheel-venv/bin/rockcompass example variation logarithm | /tmp/wheel-venv/bin/rockcompass tikz variation -

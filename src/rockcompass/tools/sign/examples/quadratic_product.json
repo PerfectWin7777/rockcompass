@@ -1,0 +1,9 @@
+{
+  "studied_function": "g(x) = (x+3)(2-x)",
+  "x_values": ["-\\infty", "-3", "2", "+\\infty"],
+  "lines": [
+    {"label": "x+3", "contents": ["-", "+", "+"], "separators": ["", "z", "t", ""]},
+    {"label": "2-x", "contents": ["+", "+", "-"], "separators": ["", "t", "z", ""]},
+    {"label": "(x+3)(2-x)", "contents": ["-", "+", "-"], "separators": ["", "z", "z", ""], "is_conclusion": true}
+  ]
+}

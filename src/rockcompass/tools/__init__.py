@@ -1,0 +1,28 @@
+"""Built-in figure tools.
+
+Each tool lives in its own folder with ``schema.py`` (the specification),
+``tool.py`` (the translation to LaTeX), ``guide.md`` and ``examples/``.
+"""
+
+import importlib
+
+#: Built-in tool packages, imported on first use of the registry.
+BUILTIN_TOOLS = (
+    "circuit",
+    "graph",
+    "sign",
+    "table",
+    "variation",
+)
+
+_loaded = False
+
+
+def load_builtin() -> None:
+    """Import every built-in tool so that it registers itself."""
+    global _loaded
+    if _loaded:
+        return
+    _loaded = True
+    for name in BUILTIN_TOOLS:
+        importlib.import_module(f"{__name__}.{name}.tool")

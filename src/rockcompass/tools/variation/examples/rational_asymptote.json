@@ -1,0 +1,14 @@
+{
+  "labels": {"x": 1, "f'(x)": 1, "f(x)": 2.5},
+  "x_values": ["-\\infty", "1", "2", "3", "+\\infty"],
+  "lines": [
+    {"type": "sign", "contents": ["+", "-", "-", "+"], "separators": ["", "0", "d", "0", ""]},
+    {"type": "variation", "points": [
+      {"type": "start", "y": "-\\infty"},
+      {"type": "max", "y": "1"},
+      {"type": "discontinuity", "y_left": "-\\infty", "y_right": "+\\infty"},
+      {"type": "min", "y": "5"},
+      {"type": "end", "y": "+\\infty"}
+    ]}
+  ]
+}

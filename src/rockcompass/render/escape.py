@@ -1,0 +1,136 @@
+"""Make free text safe to place inside a LaTeX figure.
+
+A label typed by a person or written by a language model must never break the
+compilation. :func:`safe_text` turns any string into text that pdflatex
+(``inputenc utf8`` + ``fontenc T1``) can typeset:
+
+- LaTeX special characters are escaped (``\\ { } $ & % # _ ^ ~ < > |``);
+- common symbols are translated (comparison signs, arrows, degree sign,
+  superscripts, Greek letters...);
+- rare accented letters fall back to their base letter, and characters with
+  no glyph (emoji, ideograms, control characters) are removed;
+- runs of whitespace become a single space;
+- the length is bounded.
+
+The result is meant for text mode (a table cell, a TikZ node...).
+"""
+
+import re
+import unicodedata
+from typing import Optional
+
+DEFAULT_MAX_LENGTH = 120
+
+_LATEX_SPECIALS = {
+    "\\": r"\textbackslash{}",
+    "{": r"\{",
+    "}": r"\}",
+    "$": r"\$",
+    "&": r"\&",
+    "%": r"\%",
+    "#": r"\#",
+    "_": r"\_",
+    "^": r"\^{}",
+    "~": r"\~{}",
+    "<": r"\textless{}",
+    ">": r"\textgreater{}",
+    "|": r"\textbar{}",
+}
+
+_GREEK = {
+    "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta",
+    "ε": "varepsilon", "ζ": "zeta", "η": "eta", "θ": "theta",
+    "ι": "iota", "κ": "kappa", "λ": "lambda", "μ": "mu",
+    "ν": "nu", "ξ": "xi", "π": "pi", "ρ": "rho",
+    "σ": "sigma", "ς": "sigma", "τ": "tau", "υ": "upsilon",
+    "φ": "varphi", "χ": "chi", "ψ": "psi", "ω": "omega",
+    "Γ": "Gamma", "Δ": "Delta", "Θ": "Theta", "Λ": "Lambda",
+    "Ξ": "Xi", "Π": "Pi", "Σ": "Sigma", "Υ": "Upsilon",
+    "Φ": "Phi", "Ψ": "Psi", "Ω": "Omega",
+}
+
+_SYMBOLS = {
+    "≥": r"\ensuremath{\geq}", "≤": r"\ensuremath{\leq}",
+    "≠": r"\ensuremath{\neq}", "≈": r"\ensuremath{\approx}",
+    "±": r"\ensuremath{\pm}", "×": r"\ensuremath{\times}",
+    "÷": r"\ensuremath{\div}", "→": r"\ensuremath{\rightarrow}",
+    "←": r"\ensuremath{\leftarrow}", "↔": r"\ensuremath{\leftrightarrow}",
+    "⇒": r"\ensuremath{\Rightarrow}", "⇔": r"\ensuremath{\Leftrightarrow}",
+    "∞": r"\ensuremath{\infty}", "√": r"\ensuremath{\sqrt{}}",
+    "∑": r"\ensuremath{\sum}",
+    "°": r"\ensuremath{^{\circ}}", "º": r"\ensuremath{^{\circ}}",
+    "²": r"\ensuremath{^{2}}", "³": r"\ensuremath{^{3}}", "¹": r"\ensuremath{^{1}}",
+    "µ": r"\ensuremath{\mu}", "·": r"\ensuremath{\cdot}", "•": r"\ensuremath{\bullet}",
+    "⌀": "Ø", "∅": "Ø",
+    "½": "1/2", "¼": "1/4", "¾": "3/4",
+    "€": "EUR", "£": "GBP",
+    "‘": "'", "’": "'", "“": "``", "”": "''",
+    "«": r"\guillemotleft{}", "»": r"\guillemotright{}",
+    "–": "--", "—": "---", "‐": "-", "‑": "-", "−": "-",
+    "…": "...",
+    "œ": r"\oe{}", "Œ": r"\OE{}",
+}
+
+# Accented letters covered by the T1 font encoding are kept as they are.
+_T1_LETTERS = set(
+    "àâäáãåæçèéêëìíîï"
+    "ñòóôöõøùúûüýÿ"
+    "ÀÂÄÁÃÅÆÇÈÉÊËÌÍÎÏ"
+    "ÑÒÓÔÖÕØÙÚÛÜÝßÐðÞþ"
+)
+
+_SPACES = re.compile(r"\s+")
+
+
+def _convert_char(ch: str) -> str:
+    if ch in _LATEX_SPECIALS:
+        return _LATEX_SPECIALS[ch]
+    if " " <= ch <= "~":  # printable ASCII
+        return ch
+    if ch in _T1_LETTERS:
+        return ch
+    if ch in _SYMBOLS:
+        return _SYMBOLS[ch]
+    if ch in _GREEK:
+        return rf"\ensuremath{{\{_GREEK[ch]}}}"
+    if ch.isspace():
+        return " "
+    # Rare accented letter: keep its base letter.
+    base = "".join(c for c in unicodedata.normalize("NFKD", ch) if not unicodedata.combining(c))
+    if base and all(" " <= c <= "~" for c in base):
+        return "".join(_LATEX_SPECIALS.get(c, c) for c in base)
+    return ""  # emoji, ideogram, control character: dropped
+
+
+def safe_text(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH, fallback: str = "") -> str:
+    """Turn any free text into LaTeX text that always compiles."""
+    if text is None:
+        return fallback
+    raw = unicodedata.normalize("NFC", str(text))
+    raw = _SPACES.sub(" ", raw).strip()
+    if max_length and len(raw) > max_length:
+        raw = raw[: max(0, max_length - 3)].rstrip() + "..."
+    out = "".join(_convert_char(ch) for ch in raw)
+    out = _SPACES.sub(" ", out).strip()
+    return out or fallback
+
+
+def safe_identifier(text: Optional[object], max_length: int = 6) -> str:
+    """A short identifier made only of ASCII letters and digits."""
+    if text is None:
+        return ""
+    raw = unicodedata.normalize("NFKD", str(text))
+    kept = "".join(c for c in raw if c.isascii() and c.isalnum())
+    return kept[:max_length]
+
+
+def strip_dollars(text: Optional[str]) -> str:
+    """Remove the ``$`` delimiters that often surround a math label."""
+    if not text:
+        return ""
+    value = text.strip()
+    while value.startswith("$"):
+        value = value[1:].strip()
+    while value.endswith("$"):
+        value = value[:-1].strip()
+    return value
