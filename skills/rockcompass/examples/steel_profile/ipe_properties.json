@@ -1,0 +1,10 @@
+{
+  "title": "IPE 400 beam",
+  "profiles": [
+    "IPE 400"
+  ],
+  "show": {
+    "properties": true,
+    "radii": true
+  }
+}

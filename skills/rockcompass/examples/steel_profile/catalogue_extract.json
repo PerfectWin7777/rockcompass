@@ -1,0 +1,14 @@
+{
+  "title": "Sections for exercise 3",
+  "profiles": [
+    "IPE 200",
+    "UPN 160",
+    "L 60x60x6"
+  ],
+  "show": {
+    "properties": true,
+    "principal_axes": true,
+    "radii": true
+  },
+  "decimal_sign": ","
+}

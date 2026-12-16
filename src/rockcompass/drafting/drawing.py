@@ -387,7 +387,7 @@ class Drawing:
             side = (n[0] * s, n[1] * s)
             horiz = "west" if side[0] > 0.3 else "east" if side[0] < -0.3 else ("south" if side[1] > 0 else "north")
             candidates[0:0] = [((mid[0] + side[0] * k, mid[1] + side[1] * k), horiz, 0.0) for k in (0.1, 0.45)]
-        out = length / 2 + w / 2 + 0.25   # beyond one end (very short dimensions)
+        out = length / 2 + w / 2 + (0.5 if length < 0.55 else 0.25)   # beyond one end, past the outside arrow
         candidates += [((mid[0] + u[0] * out, mid[1] + u[1] * out), "south"),
                        ((mid[0] - u[0] * out, mid[1] - u[1] * out), "south")]
         self.place_text(candidates, label, font, rotate=angle)

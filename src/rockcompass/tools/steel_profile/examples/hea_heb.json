@@ -1,0 +1,5 @@
+{
+  "title": "Same nominal size, two series",
+  "profiles": ["HE 300 A", "HE 300 B"],
+  "show": {"properties": true}
+}

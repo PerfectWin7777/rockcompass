@@ -1,0 +1,5 @@
+{
+  "title": "Find the centroid and the second moments of area",
+  "profiles": ["UPN 240"],
+  "show": {"dimensions": true, "centroid": false, "axes": false}
+}

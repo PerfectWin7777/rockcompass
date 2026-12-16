@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 98 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 104 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -86,6 +86,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-drugs"><img src="docs/gallery/chemistry/drugs.png" alt="chemistry: drugs" height="160"></a><br><sub><code>chemistry</code> · drugs</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-esterification"><img src="docs/gallery/chemistry/esterification.png" alt="chemistry: esterification" height="160"></a><br><sub><code>chemistry</code> · esterification</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-combustion-balanced"><img src="docs/gallery/chemistry/combustion_balanced.png" alt="chemistry: combustion_balanced" height="160"></a><br><sub><code>chemistry</code> · combustion balanced</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-functional-groups"><img src="docs/gallery/chemistry/functional_groups.png" alt="chemistry: functional_groups" height="160"></a><br><sub><code>chemistry</code> · functional groups</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-equilibrium"><img src="docs/gallery/chemistry/equilibrium.png" alt="chemistry: equilibrium" height="160"></a><br><sub><code>chemistry</code> · equilibrium</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-aromatic-circles"><img src="docs/gallery/chemistry/aromatic_circles.png" alt="chemistry: aromatic_circles" height="160"></a><br><sub><code>chemistry</code> · aromatic circles</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#beam-simply-supported"><img src="docs/gallery/beam/simply_supported.png" alt="beam: simply_supported" height="160"></a><br><sub><code>beam</code> · simply supported</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#beam-continuous-beam"><img src="docs/gallery/beam/continuous_beam.png" alt="beam: continuous_beam" height="160"></a><br><sub><code>beam</code> · continuous beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#beam-fixed-both-ends-comma"><img src="docs/gallery/beam/fixed_both_ends_comma.png" alt="beam: fixed_both_ends_comma" height="160"></a><br><sub><code>beam</code> · fixed both ends comma</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-comparison"><img src="docs/gallery/steel_profile/comparison.png" alt="steel_profile: comparison" height="160"></a><br><sub><code>steel_profile</code> · comparison</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-catalogue-extract"><img src="docs/gallery/steel_profile/catalogue_extract.png" alt="steel_profile: catalogue_extract" height="160"></a><br><sub><code>steel_profile</code> · catalogue extract</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-angles"><img src="docs/gallery/steel_profile/angles.png" alt="steel_profile: angles" height="160"></a><br><sub><code>steel_profile</code> · angles</sub></td></tr>
 </table>
 
 ## Quick start
@@ -354,6 +355,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `graph` | `graph_drawing` | mathematics | Graphs, directed or not, weighted or not | [guide](src/rockcompass/tools/graph/guide.md) |
 | `circuit` | `electrical_circuit` | physics | Electrical circuits with CircuiTikZ | [guide](src/rockcompass/tools/circuit/guide.md) |
 | `beam` | `beam_diagram`, `shear_moment`, `bending_moment` | engineering | Beams on supports: reactions, shear force, bending moment and deflection, determinate or not | [guide](src/rockcompass/tools/beam/guide.md) |
+| `steel_profile` | `steel_section`, `rolled_section`, `ipe`, `hea`, `heb`, `upn` | engineering | Dimensioned IPE, HEA, HEB, UPN and angle sections with their computed properties | [guide](src/rockcompass/tools/steel_profile/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
 | `geometry3d` | `geometry_3d`, `space_geometry`, `solid_geometry` | mathematics | Solids with computed hidden lines, points on them, plane sections, vectors, axes | [guide](src/rockcompass/tools/geometry3d/guide.md) |
@@ -816,6 +818,37 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   `max_sagging_moment`, `max_hogging_moment`, `max_shear`, `zero_shear_at`, and
   `max_deflection` (EI times the deflection, or the deflection itself when `EI` is given).
 
+### `steel_profile`: steel sections with their computed properties
+
+<p align="center">
+  <img src="docs/gallery/steel_profile/comparison.png" alt="HEA 200, IPE 300, UPN 200 and an angle at one scale" height="230">
+  <img src="docs/gallery/steel_profile/catalogue_extract.png" alt="IPE, UPN and angle with their properties" height="230">
+</p>
+
+```json
+{
+  "profiles": ["IPE 200", "UPN 160", "L 60x60x6"],
+  "show": {"properties": true, "principal_axes": true, "radii": true},
+  "decimal_sign": ","
+}
+```
+
+- Give only the designations: IPE 80 to 600, HEA 100 to 500, HEB 100 to 300, UPN 80 to
+  300 and equal-leg angles from L 20x20x3 to L 120x120x12. The dimensions come from the
+  standard catalogue.
+- The true outline is drawn, root radii and sloped UPN flanges included, hatched as
+  steel, with its dimensions, centroidal axes, the centroid distance of channels and
+  angles, and on request the principal axes of an angle and the root radii.
+- Area, mass per metre, Iy, Iz, Wel,y, Wel,z and radii of gyration are integrated over
+  that outline: they agree with the published tables within about 2 %.
+- All the sections of a figure share one scale, so their sizes compare at a glance; a
+  much smaller section gets its own scale, written under its name.
+- **Checked:** every designation is in the catalogue (the error lists the available
+  ones), at most four sections per figure.
+- **Facts:** for each section its `dimensions_mm`, `area_cm2`, `mass_kg_per_m`,
+  `Iy_cm4`, `Iz_cm4`, `Wel_y_cm3`, `Wel_z_cm3`, `iy_cm`, `iz_cm`, the centroid distance
+  of channels and angles, and `Iu_cm4`, `Iv_cm4`, `iv_cm` for angles.
+
 ## Writing your own tool
 
 A tool is a Pydantic model for its specification and a class that turns it into LaTeX.
@@ -864,8 +897,8 @@ mhchem, tikz-3dplot) is in
 Not built yet:
 
 - more tools: electromagnetism (charged plates, fields,
-  particle beams, rails), and more engineering drawings (steel and concrete sections,
-  building plans, schedules);
+  particle beams, rails), and more engineering drawings (reinforced concrete,
+  steel frames, building plans, schedules);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
 - integration in [RockTranslate](https://github.com/PerfectWin7777/rocktranslate).

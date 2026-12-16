@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rockcompass"
 dynamic = ["version"]
-description = "Exact scientific figures from validated JSON: function plots, geometry in the plane and in space, mechanics, optics, chemistry, sign and variation tables, circuits, graphs and more, rendered with TikZ to PDF, SVG and PNG."
+description = "Exact scientific figures from validated JSON: function plots, geometry in the plane and in space, mechanics, optics, chemistry, beam diagrams, steel sections, sign and variation tables, circuits, graphs and more, rendered with TikZ to PDF, SVG and PNG."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [
     {name = "Tony Winter (PerfectWin)"}
 ]
-keywords = ["tikz", "latex", "figures", "diagrams", "education", "scientific", "circuitikz", "tkz-tab", "chemistry", "optics", "geometry"]
+keywords = ["tikz", "latex", "figures", "diagrams", "education", "scientific", "circuitikz", "tkz-tab", "chemistry", "optics", "geometry", "engineering", "structural"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",

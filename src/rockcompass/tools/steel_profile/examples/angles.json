@@ -1,0 +1,5 @@
+{
+  "title": "Equal-leg angles",
+  "profiles": ["L 40x40x4", "L 80x80x8", "L 120x12"],
+  "show": {"principal_axes": true}
+}
