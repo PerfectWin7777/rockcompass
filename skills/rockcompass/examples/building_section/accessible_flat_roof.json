@@ -1,0 +1,15 @@
+{
+  "kind": "flat_roof",
+  "labels": "names",
+  "protection": "paving",
+  "roof_layers": [
+    "screed_to_falls",
+    "vapour_barrier",
+    "insulation",
+    "waterproofing",
+    "protection"
+  ],
+  "slope_percent": 1.5,
+  "roof_length": 10,
+  "title": "Accessible flat roof"
+}

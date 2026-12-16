@@ -1,0 +1,8 @@
+{
+    "kind": "timber_truss",
+    "labels": "names",
+    "span": 9,
+    "rise": 3.2,
+    "purlins_per_side": 3,
+    "decimal_sign": ","
+}

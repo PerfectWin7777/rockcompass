@@ -1,0 +1,6 @@
+{
+    "kind": "flat_roof",
+    "slope_percent": 2,
+    "roof_length": 7.5,
+    "min_thickness": 4
+}

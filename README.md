@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, foundation sections, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, foundation and building sections, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 121 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 127 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -90,6 +90,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-beam-two-layers-ha"><img src="docs/gallery/reinforced_concrete/beam_two_layers_ha.png" alt="reinforced_concrete: beam_two_layers_ha" height="160"></a><br><sub><code>reinforced_concrete</code> · beam two layers</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-circular-column"><img src="docs/gallery/reinforced_concrete/circular_column.png" alt="reinforced_concrete: circular_column" height="160"></a><br><sub><code>reinforced_concrete</code> · circular column</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-footing-section-plan"><img src="docs/gallery/reinforced_concrete/footing_section_plan.png" alt="reinforced_concrete: footing_section_plan" height="160"></a><br><sub><code>reinforced_concrete</code> · footing section and plan</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-roof-truss-forces"><img src="docs/gallery/steel_frame/roof_truss_forces.png" alt="steel_frame: roof_truss_forces" height="160"></a><br><sub><code>steel_frame</code> · roof truss forces</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-portal-frame-truss"><img src="docs/gallery/steel_frame/portal_frame_truss.png" alt="steel_frame: portal_frame_truss" height="160"></a><br><sub><code>steel_frame</code> · portal frame</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-warren-method-of-joints"><img src="docs/gallery/steel_frame/warren_method_of_joints.png" alt="steel_frame: warren_method_of_joints" height="160"></a><br><sub><code>steel_frame</code> · Warren, method of joints</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-block-wall-quantities"><img src="docs/gallery/foundation_section/block_wall_quantities.png" alt="foundation_section: block_wall_quantities" height="160"></a><br><sub><code>foundation_section</code> · block wall quantities</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-numbered-statement"><img src="docs/gallery/foundation_section/numbered_statement.png" alt="foundation_section: numbered_statement" height="160"></a><br><sub><code>foundation_section</code> · numbered parts</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-concrete-wall-slab-comma"><img src="docs/gallery/foundation_section/concrete_wall_slab_comma.png" alt="foundation_section: concrete_wall_slab_comma" height="160"></a><br><sub><code>foundation_section</code> · concrete wall and slab</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#building_section-rib-and-block-numbers"><img src="docs/gallery/building_section/rib_and_block_numbers.png" alt="building_section: rib_and_block_numbers" height="160"></a><br><sub><code>building_section</code> · rib-and-block floor</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_section-flat-roof-statement"><img src="docs/gallery/building_section/flat_roof_statement.png" alt="building_section: flat_roof_statement" height="160"></a><br><sub><code>building_section</code> · flat roof, numbered</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_section-timber-truss-names"><img src="docs/gallery/building_section/timber_truss_names.png" alt="building_section: timber_truss_names" height="160"></a><br><sub><code>building_section</code> · timber truss</sub></td></tr>
 </table>
 
 ## Quick start
@@ -360,6 +361,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `beam` | `beam_diagram`, `shear_moment`, `bending_moment` | engineering | Beams on supports: reactions, shear force, bending moment and deflection, determinate or not | [guide](src/rockcompass/tools/beam/guide.md) |
 | `steel_frame` | `truss`, `roof_truss`, `portal_frame`, `steel_truss`, `lattice_girder` | engineering | Roof trusses, lattice girders and portal frames: lengths, masses, reactions and member forces | [guide](src/rockcompass/tools/steel_frame/guide.md) |
 | `steel_profile` | `steel_section`, `rolled_section`, `ipe`, `hea`, `heb`, `upn` | engineering | Dimensioned IPE, HEA, HEB, UPN and angle sections with their computed properties | [guide](src/rockcompass/tools/steel_profile/guide.md) |
+| `building_section` | `construction_section`, `floor_section`, `roof_section`, `construction_detail` | engineering | Schematic sections of floors, flat roofs and timber trusses, with numbered parts to name | [guide](src/rockcompass/tools/building_section/guide.md) |
 | `foundation_section` | `wall_foundation`, `strip_footing`, `footing_section`, `quantity_surveying` | engineering | Wall foundation sections (blinding, footing, wall, ring beam, trench, backfill, slab) with their bill of quantities | [guide](src/rockcompass/tools/foundation_section/guide.md) |
 | `reinforced_concrete` | `concrete`, `rc_detailing`, `rebar`, `reinforcement` | engineering | Reinforcement drawings of beams, columns and footings: sections, elevations, footing plans, with steel areas | [guide](src/rockcompass/tools/reinforced_concrete/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
@@ -811,8 +813,9 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   V(x), the bending moment M(x) and, on request, the deflected shape, all aligned.
 - Statically determinate and indeterminate beams are solved the same way: a propped
   cantilever, a beam fixed at both ends or a continuous beam over several supports.
-- Made for exercises: reactions can be named without values, diagrams can be left blank
-  for the student, load values can be hidden. Decimal comma and `T(x)` are available
+- Made for exercises: the beam alone with its supports and loads for a teacher's
+  statement, or everything drawn for the solution. Reactions can be named without values,
+  diagrams can be left out or blank for the student, load values can be hidden. Decimal comma and `T(x)` are available
   for French courses.
 - Drawn with the drafting kernel shared by the engineering tools (ISO 128 lines, ISO 129
   dimensions, texts placed without overlaps).
@@ -846,6 +849,8 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   loads on joints, or one load at every top-chord joint as purlins carry a roof.
 - The truss is solved by the method of joints: reactions, the force in every member
   (+ tension, - compression), the largest tension and compression, zero-force members.
+- The statement or its solution: reactions as named arrows ($V_A$, $H_A$, $V_B$) or with
+  their values, member forces on or off, or the frame alone without loads.
 - Lengths, slope and, for sections of the `steel_profile` catalogue, masses per member
   family and in total.
 - **Checked:** even panels for a pitched truss, patterns that fit the shape, loads on
@@ -917,6 +922,27 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   its footing, and fields that do not belong to the element.
 - **Facts:** steel areas, effective depth d, steel ratio, clear spacings, stirrup and tie
   counts, and for a footing the true spacing of each mesh.
+
+### `building_section`: floors, flat roofs and timber trusses, with parts to name
+
+<p align="center">
+  <img src="docs/gallery/building_section/flat_roof_statement.png" alt="Flat roof with numbered layers, upstand and parapet" height="200">
+  <img src="docs/gallery/building_section/timber_truss_names.png" alt="King post truss with struts and purlins, parts named" height="200">
+</p>
+
+```json
+{"kind": "flat_roof", "slope_percent": 2, "roof_length": 7.5, "min_thickness": 4}
+```
+
+- Five schematic sections of construction technology: rib-and-block floor, solid slab
+  floor, timber floor on battens, flat roof with its layers, timber king post truss.
+- Circled numbers for the student to name, or the names written for the lesson and the
+  solution; the usual dimensions.
+- **Checked:** known roof layers, put back in physical order; an upstand needs a
+  waterproofing layer; a field of another kind is refused.
+- **Facts:** `part_numbers` (the answer to "name the parts"), floor designation and
+  depth, joists or battens per metre, fall and thicknesses of a screed to falls, rafter
+  length and pitch of a truss.
 
 ### `foundation_section`: wall foundations with their bill of quantities
 
@@ -994,7 +1020,7 @@ Not built yet:
 
 - more tools: electromagnetism (charged plates, fields,
   particle beams, rails), and more engineering drawings
-  (building plans and sections, mechanical parts, schedules);
+  (building plans, mechanical parts, schedules);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
 - integration in [RockTranslate](https://github.com/PerfectWin7777/rocktranslate).

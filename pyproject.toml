@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rockcompass"
 dynamic = ["version"]
-description = "Exact scientific figures from validated JSON: function plots, geometry in the plane and in space, mechanics, optics, chemistry, beam diagrams, steel sections, trusses, reinforced concrete, foundation sections, sign and variation tables, circuits, graphs and more, rendered with TikZ to PDF, SVG and PNG."
+description = "Exact scientific figures from validated JSON: function plots, geometry in the plane and in space, mechanics, optics, chemistry, beam diagrams, steel sections, trusses, reinforced concrete, foundation and building sections, sign and variation tables, circuits, graphs and more, rendered with TikZ to PDF, SVG and PNG."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"

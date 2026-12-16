@@ -8,6 +8,7 @@
   "show": {
     "node_numbers": true,
     "member_labels": true,
-    "dimensions": true
+    "dimensions": true,
+    "reactions": "unknown"
   }
 }

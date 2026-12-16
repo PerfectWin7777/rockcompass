@@ -1,0 +1,7 @@
+{
+    "kind": "timber_floor",
+    "labels": "names",
+    "batten_insulation": true,
+    "batten_spacing": 45,
+    "board_thickness": 2.2
+}

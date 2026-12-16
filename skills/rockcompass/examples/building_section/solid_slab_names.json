@@ -1,0 +1,7 @@
+{
+  "kind": "solid_slab_floor",
+  "labels": "names",
+  "slab_thickness": 15,
+  "floor_finish": "tiles",
+  "title": "Solid slab floor on a load-bearing wall"
+}
