@@ -1,0 +1,83 @@
+{
+  "steps": [
+    {
+      "type": "ground",
+      "id": "floor",
+      "y": 0
+    },
+    {
+      "type": "wall",
+      "id": "w",
+      "x": 0,
+      "y_range": [
+        0,
+        1.8
+      ],
+      "side": "left"
+    },
+    {
+      "type": "block",
+      "id": "M",
+      "on": "floor",
+      "position": 4,
+      "label": "m",
+      "width": 1.2,
+      "height": 1
+    },
+    {
+      "type": "spring",
+      "id": "k",
+      "between": [
+        "w",
+        "M"
+      ],
+      "coils": 9,
+      "label": "k",
+      "stiffness": 40,
+      "rest_length": 0.25,
+      "length_value": 0.32
+    },
+    {
+      "type": "vector",
+      "id": "W",
+      "on": "M",
+      "direction": "down",
+      "length": 1.2,
+      "label": "\\vec{P}"
+    },
+    {
+      "type": "vector",
+      "id": "R",
+      "on": "M",
+      "at": "contact",
+      "direction": "up",
+      "length": 1.2,
+      "label": "\\vec{R}",
+      "label_position": "right"
+    },
+    {
+      "type": "vector",
+      "id": "T",
+      "on": "M",
+      "at": "back",
+      "direction": "left",
+      "length": 0.8,
+      "label": "\\vec{T}",
+      "label_position": "above"
+    },
+    {
+      "type": "axes",
+      "id": "ax",
+      "origin": [
+        0,
+        -0.7
+      ],
+      "labels": [
+        "x",
+        "y"
+      ],
+      "length": 5.5,
+      "draw": "x"
+    }
+  ]
+}

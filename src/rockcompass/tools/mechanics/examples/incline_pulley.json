@@ -1,0 +1,15 @@
+{
+  "config": {"force_unit": "N"},
+  "steps": [
+    {"type": "incline", "id": "plane", "foot": [0, 0], "angle": 30, "length": 6},
+    {"type": "block", "id": "A", "on": "plane", "position": 2.8, "label": "m_1", "mass": 2},
+    {"type": "pulley", "id": "P", "top_of": "plane", "label": "(P)"},
+    {"type": "ball", "id": "B", "hang_from": "P", "side": "right", "drop": 2.2, "radius": 0.3, "label": "m_2", "mass": 1.5},
+    {"type": "rope", "id": "r", "path": ["A", "P", "B"]},
+    {"type": "vector", "id": "P1", "on": "A", "direction": "down", "value": 19.62, "label": "\\vec{P}_1"},
+    {"type": "vector", "id": "R1", "on": "A", "at": "contact", "direction": "normal", "value": 16.99, "label": "\\vec{R}"},
+    {"type": "vector", "id": "T1", "on": "A", "at": "rope", "direction": "toward", "toward": "r", "value": 12.5, "label": "\\vec{T}_1"},
+    {"type": "vector", "id": "P2", "on": "B", "direction": "down", "value": 14.72, "label": "\\vec{P}_2"},
+    {"type": "vector", "id": "T2", "on": "B", "at": "rope", "direction": "toward", "toward": "r", "value": 12.5, "label": "\\vec{T}_2", "label_position": "left"}
+  ]
+}

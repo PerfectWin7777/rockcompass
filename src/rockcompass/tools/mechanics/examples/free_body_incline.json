@@ -1,0 +1,12 @@
+{
+  "steps": [
+    {"type": "incline", "id": "plane", "foot": [0, 0], "angle": 25, "length": 7, "angle_label": "\\alpha"},
+    {"type": "block", "id": "S", "on": "plane", "position": 3.6, "width": 1.6, "height": 1, "label": "S", "mass": 3},
+    {"type": "axes", "id": "frame", "origin": "S", "labels": ["x", "y"], "length": 2.2, "both_ways": true},
+    {"type": "vector", "id": "W", "on": "S", "direction": "down", "value": 29.43, "label": "\\vec{P}"},
+    {"type": "components", "vector": "W", "axes": "frame", "labels": ["\\vec{P}_x", "\\vec{P}_y"]},
+    {"type": "vector", "id": "N", "on": "S", "at": "contact", "direction": "normal", "value": 26.67, "label": "\\vec{R}_n"},
+    {"type": "vector", "id": "f", "on": "S", "at": "contact", "direction": "up_slope", "value": 8, "label": "\\vec{f}"},
+    {"type": "center_of_mass", "on": "S"}
+  ]
+}

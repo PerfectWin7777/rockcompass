@@ -1,0 +1,8 @@
+{
+  "steps": [
+    {"type": "fluid", "id": "tank", "corner": [0, 0], "size": [5, 3.4], "level": 2.4, "label": "water"},
+    {"type": "block", "id": "C", "at": [2.5, 2.2], "width": 1.6, "height": 1.0, "label": "C"},
+    {"type": "vector", "id": "W", "on": "C", "direction": "down", "value": 6, "label": "\\vec{P}", "label_position": "right"},
+    {"type": "vector", "id": "A", "on": "C", "direction": "up", "value": 6, "label": "\\vec{\\Pi}_A", "label_position": "right"}
+  ]
+}

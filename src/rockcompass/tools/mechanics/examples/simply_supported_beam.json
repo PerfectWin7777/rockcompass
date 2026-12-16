@@ -1,0 +1,15 @@
+{
+  "config": {"force_unit": "kN"},
+  "steps": [
+    {"type": "point", "id": "A", "at": [0, 0], "label": "A", "label_position": "above left"},
+    {"type": "point", "id": "B", "at": [8, 0], "label": "B", "label_position": "above right"},
+    {"type": "point", "id": "C", "at": [2, 0]},
+    {"type": "beam", "id": "AB", "between": ["A", "B"], "length_value": 8, "show_reactions": true},
+    {"type": "support", "id": "sA", "at": "A", "kind": "pin"},
+    {"type": "support", "id": "sB", "at": "B", "kind": "roller"},
+    {"type": "vector", "id": "F", "on": "AB", "at": "C", "direction": "down", "value": 10, "label": "\\vec{F}", "label_position": "left"},
+    {"type": "load", "id": "q", "beam": "AB", "span": [0.5, 1], "value": 2, "label": "$q = 2$ kN/m"},
+    {"type": "dimension", "between": ["A", "C"], "text": "2 m", "offset": -1.2},
+    {"type": "dimension", "between": ["A", "B"], "text": "8 m", "offset": -1.9}
+  ]
+}

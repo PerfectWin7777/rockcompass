@@ -91,7 +91,7 @@ jobs:
           import glob, sys, zipfile
           wheel = glob.glob("dist/*.whl")[0]
           names = set(zipfile.ZipFile(wheel).namelist())
-          tools = ["chart", "circuit", "geometry2d", "graph", "plot", "sign", "table", "variation"]
+          tools = ["chart", "circuit", "geometry2d", "graph", "mechanics", "plot", "sign", "table", "variation"]
           missing = [f"rockcompass/tools/{t}/guide.md" for t in tools if f"rockcompass/tools/{t}/guide.md" not in names]
           missing += [t for t in tools if not any(n.startswith(f"rockcompass/tools/{t}/examples/") for n in names)]
           if "rockcompass/py.typed" not in names:

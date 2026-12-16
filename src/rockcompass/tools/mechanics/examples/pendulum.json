@@ -1,0 +1,130 @@
+{
+  "steps": [
+    {
+      "type": "ceiling",
+      "id": "c",
+      "at": [
+        0,
+        0
+      ],
+      "width": 2.4
+    },
+    {
+      "type": "point",
+      "id": "O",
+      "at": [
+        0,
+        0
+      ],
+      "label": "O",
+      "label_position": "below left"
+    },
+    {
+      "type": "point",
+      "id": "M",
+      "at": [
+        1.71,
+        -3.76
+      ]
+    },
+    {
+      "type": "ball",
+      "id": "bob",
+      "at": [
+        1.71,
+        -3.76
+      ],
+      "radius": 0.28,
+      "label": "M",
+      "label_position": "right"
+    },
+    {
+      "type": "rod",
+      "id": "arm",
+      "between": [
+        "O",
+        "bob"
+      ],
+      "label": "\\ell"
+    },
+    {
+      "type": "angle",
+      "at": "O",
+      "between": [
+        -90,
+        -65.5
+      ],
+      "label": "\\theta",
+      "radius": 1.3,
+      "reference_line": true
+    },
+    {
+      "type": "vector",
+      "id": "W",
+      "on": "bob",
+      "direction": "down",
+      "length": 1.5,
+      "label": "\\vec{P}"
+    },
+    {
+      "type": "vector",
+      "id": "T",
+      "on": "bob",
+      "direction": "toward",
+      "toward": "O",
+      "length": 1.3,
+      "label": "\\vec{T}",
+      "label_position": "left"
+    },
+    {
+      "type": "trajectory",
+      "points": [
+        [
+          -1.746,
+          -3.744
+        ],
+        [
+          -1.413,
+          -3.881
+        ],
+        [
+          -1.069,
+          -3.99
+        ],
+        [
+          -0.717,
+          -4.068
+        ],
+        [
+          -0.36,
+          -4.115
+        ],
+        [
+          0.0,
+          -4.131
+        ],
+        [
+          0.36,
+          -4.115
+        ],
+        [
+          0.717,
+          -4.068
+        ],
+        [
+          1.069,
+          -3.99
+        ],
+        [
+          1.413,
+          -3.881
+        ],
+        [
+          1.746,
+          -3.744
+        ]
+      ],
+      "arrow": false
+    }
+  ]
+}

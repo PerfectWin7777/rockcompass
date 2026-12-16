@@ -12,6 +12,7 @@ BUILTIN_TOOLS = (
     "circuit",
     "geometry2d",
     "graph",
+    "mechanics",
     "plot",
     "sign",
     "table",
