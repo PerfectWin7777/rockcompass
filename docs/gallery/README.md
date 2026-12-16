@@ -23,6 +23,7 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`optics`](#optics) | [Astronomical telescope](#optics-astronomical-telescope), [Concave mirror](#optics-concave-mirror), [Converging real image](#optics-converging-real-image), [Convex mirror](#optics-convex-mirror), [Diverging lens](#optics-diverging-lens), [Exercise blank](#optics-exercise-blank), [Magnifier](#optics-magnifier), [Microscope](#optics-microscope), [Plane mirror](#optics-plane-mirror), [Prism](#optics-prism), [Prism dispersion](#optics-prism-dispersion), [Refraction air water](#optics-refraction-air-water), [Total internal reflection](#optics-total-internal-reflection) |
 | [`plot`](#plot) | [Area between curves](#plot-area-between-curves), [Exponential logarithm](#plot-exponential-logarithm), [Polynomial study](#plot-polynomial-study), [Rational asymptotes](#plot-rational-asymptotes), [Tangent and area](#plot-tangent-and-area), [Trigonometric](#plot-trigonometric) |
 | [`project_schedule`](#project_schedule) | [House mpm weeks comma](#project_schedule-house-mpm-weeks-comma), [Site gantt blank calendar](#project_schedule-site-gantt-blank-calendar), [Site gantt solution](#project_schedule-site-gantt-solution), [Site pert solution](#project_schedule-site-pert-solution), [Site pert statement](#project_schedule-site-pert-statement), [Site precedence table](#project_schedule-site-precedence-table), [Site ranks solution](#project_schedule-site-ranks-solution), [Site workload latest](#project_schedule-site-workload-latest) |
+| [`punnett_square`](#punnett_square) | [Abo blood groups](#punnett_square-abo-blood-groups), [Dihybrid peas](#punnett_square-dihybrid-peas), [Dihybrid statement](#punnett_square-dihybrid-statement), [Drosophila eye colour](#punnett_square-drosophila-eye-colour), [Haemophilia carrier](#punnett_square-haemophilia-carrier), [Monohybrid cross](#punnett_square-monohybrid-cross), [Snapdragon incomplete dominance](#punnett_square-snapdragon-incomplete-dominance), [Testcross](#punnett_square-testcross) |
 | [`reinforced_concrete`](#reinforced_concrete) | [Beam section elevation](#reinforced_concrete-beam-section-elevation), [Beam two layers ha](#reinforced_concrete-beam-two-layers-ha), [Circular column](#reinforced_concrete-circular-column), [Column eight bars uk](#reinforced_concrete-column-eight-bars-uk), [Column section elevation](#reinforced_concrete-column-section-elevation), [Footing plan statement](#reinforced_concrete-footing-plan-statement), [Footing section plan](#reinforced_concrete-footing-section-plan) |
 | [`rose_diagram`](#rose_diagram) | [Palaeocurrents](#rose_diagram-palaeocurrents), [Quarry joints](#rose_diagram-quarry-joints), [Quarry joints statement](#rose_diagram-quarry-joints-statement) |
 | [`school_map`](#school_map) | [Africa countries solution](#school_map-africa-countries-solution), [Africa countries statement](#school_map-africa-countries-statement), [Africa rivers lakes](#school_map-africa-rivers-lakes), [Cameroon cities rivers](#school_map-cameroon-cities-rivers), [Cameroon regions solution](#school_map-cameroon-regions-solution), [Cameroon regions statement](#school_map-cameroon-regions-statement), [World capitals](#school_map-world-capitals) |
@@ -14731,6 +14732,1479 @@ Project planning: precedence and ranks tables, PERT and MPM networks, Gantt char
     2
   ],
   "peak_workers": 9
+}
+```
+
+</details>
+
+## punnett_square
+
+Punnett squares of genetic crosses: gametes, offspring, genotypic and phenotypic ratios, with dominance, incomplete dominance, codominance, multiple alleles and X-linked genes
+
+<a id="punnett_square-abo-blood-groups"></a>
+### Abo blood groups
+
+![punnett_square / abo_blood_groups](punnett_square/abo_blood_groups.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "ABO blood groups: multiple alleles and codominance",
+  "parents": [
+    [
+      [
+        "IA",
+        "i"
+      ]
+    ],
+    [
+      [
+        "IB",
+        "i"
+      ]
+    ]
+  ],
+  "parent_labels": [
+    "Mother",
+    "Father"
+  ],
+  "genes": [
+    {
+      "symbol": "I",
+      "name": "blood group",
+      "alleles": [
+        "IA",
+        "IB",
+        "i"
+      ],
+      "codominant": [
+        [
+          "IA",
+          "IB"
+        ]
+      ],
+      "phenotypes": {
+        "IA": "A",
+        "IB": "B",
+        "i": "O"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "parents": [
+    {
+      "label": "Mother",
+      "genotype": "IAi",
+      "sex": null,
+      "phenotype": "A"
+    },
+    {
+      "label": "Father",
+      "genotype": "IBi",
+      "sex": null,
+      "phenotype": "B"
+    }
+  ],
+  "genes": [
+    {
+      "key": "I",
+      "x_linked": false,
+      "mode": "complete"
+    }
+  ],
+  "gametes": [
+    [
+      {
+        "gamete": "IA",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "i",
+        "frequency": "1/2"
+      }
+    ],
+    [
+      {
+        "gamete": "IB",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "i",
+        "frequency": "1/2"
+      }
+    ]
+  ],
+  "square_size": [
+    2,
+    2
+  ],
+  "cells": [
+    {
+      "row": 1,
+      "col": 1,
+      "genotype": "IAIB",
+      "phenotype": "AB",
+      "probability": "1/4"
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "genotype": "IAi",
+      "phenotype": "A",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "genotype": "IBi",
+      "phenotype": "B",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "genotype": "ii",
+      "phenotype": "O",
+      "probability": "1/4"
+    }
+  ],
+  "genotypes": [
+    {
+      "genotype": "IAIB",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "IAi",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "IBi",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "ii",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "phenotypes": [
+    {
+      "phenotype": "AB",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "A",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "B",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "O",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "genotypic_ratio": "1:1:1:1",
+  "phenotypic_ratio": "1:1:1:1"
+}
+```
+
+</details>
+
+<a id="punnett_square-dihybrid-peas"></a>
+### Dihybrid peas
+
+![punnett_square / dihybrid_peas](punnett_square/dihybrid_peas.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Dihybrid cross of peas (Mendel)",
+  "parents": [
+    "RrYy",
+    "RrYy"
+  ],
+  "genes": [
+    {
+      "symbol": "R",
+      "name": "seed shape",
+      "dominant": "round",
+      "recessive": "wrinkled"
+    },
+    {
+      "symbol": "Y",
+      "name": "seed colour",
+      "dominant": "yellow",
+      "recessive": "green"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "parents": [
+    {
+      "label": "Parent 1",
+      "genotype": "RrYy",
+      "sex": null,
+      "phenotype": "round, yellow"
+    },
+    {
+      "label": "Parent 2",
+      "genotype": "RrYy",
+      "sex": null,
+      "phenotype": "round, yellow"
+    }
+  ],
+  "genes": [
+    {
+      "key": "R",
+      "x_linked": false,
+      "mode": "complete"
+    },
+    {
+      "key": "Y",
+      "x_linked": false,
+      "mode": "complete"
+    }
+  ],
+  "gametes": [
+    [
+      {
+        "gamete": "RY",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "Ry",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "rY",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "ry",
+        "frequency": "1/4"
+      }
+    ],
+    [
+      {
+        "gamete": "RY",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "Ry",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "rY",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "ry",
+        "frequency": "1/4"
+      }
+    ]
+  ],
+  "square_size": [
+    4,
+    4
+  ],
+  "cells": [
+    {
+      "row": 1,
+      "col": 1,
+      "genotype": "RRYY",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "genotype": "RRYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "genotype": "RrYY",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 1,
+      "col": 4,
+      "genotype": "RrYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "genotype": "RRYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "genotype": "RRyy",
+      "phenotype": "round, green",
+      "probability": "1/16"
+    },
+    {
+      "row": 2,
+      "col": 3,
+      "genotype": "RrYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 2,
+      "col": 4,
+      "genotype": "Rryy",
+      "phenotype": "round, green",
+      "probability": "1/16"
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "genotype": "RrYY",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "genotype": "RrYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 3,
+      "col": 3,
+      "genotype": "rrYY",
+      "phenotype": "wrinkled, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 3,
+      "col": 4,
+      "genotype": "rrYy",
+      "phenotype": "wrinkled, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 4,
+      "col": 1,
+      "genotype": "RrYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 4,
+      "col": 2,
+      "genotype": "Rryy",
+      "phenotype": "round, green",
+      "probability": "1/16"
+    },
+    {
+      "row": 4,
+      "col": 3,
+      "genotype": "rrYy",
+      "phenotype": "wrinkled, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 4,
+      "col": 4,
+      "genotype": "rryy",
+      "phenotype": "wrinkled, green",
+      "probability": "1/16"
+    }
+  ],
+  "genotypes": [
+    {
+      "genotype": "RRYY",
+      "probability": "1/16",
+      "ratio": 1
+    },
+    {
+      "genotype": "RRYy",
+      "probability": "1/8",
+      "ratio": 2
+    },
+    {
+      "genotype": "RRyy",
+      "probability": "1/16",
+      "ratio": 1
+    },
+    {
+      "genotype": "RrYY",
+      "probability": "1/8",
+      "ratio": 2
+    },
+    {
+      "genotype": "RrYy",
+      "probability": "1/4",
+      "ratio": 4
+    },
+    {
+      "genotype": "Rryy",
+      "probability": "1/8",
+      "ratio": 2
+    },
+    {
+      "genotype": "rrYY",
+      "probability": "1/16",
+      "ratio": 1
+    },
+    {
+      "genotype": "rrYy",
+      "probability": "1/8",
+      "ratio": 2
+    },
+    {
+      "genotype": "rryy",
+      "probability": "1/16",
+      "ratio": 1
+    }
+  ],
+  "phenotypes": [
+    {
+      "phenotype": "round, yellow",
+      "probability": "9/16",
+      "ratio": 9
+    },
+    {
+      "phenotype": "round, green",
+      "probability": "3/16",
+      "ratio": 3
+    },
+    {
+      "phenotype": "wrinkled, yellow",
+      "probability": "3/16",
+      "ratio": 3
+    },
+    {
+      "phenotype": "wrinkled, green",
+      "probability": "1/16",
+      "ratio": 1
+    }
+  ],
+  "genotypic_ratio": "1:2:1:2:4:2:1:2:1",
+  "phenotypic_ratio": "9:3:3:1"
+}
+```
+
+</details>
+
+<a id="punnett_square-dihybrid-statement"></a>
+### Dihybrid statement
+
+![punnett_square / dihybrid_statement](punnett_square/dihybrid_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Exercise: complete the square and give the ratios",
+  "parents": [
+    "AaBb",
+    "Aabb"
+  ],
+  "statement": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "parents": [
+    {
+      "label": "Parent 1",
+      "genotype": "AaBb",
+      "sex": null,
+      "phenotype": "[A B]"
+    },
+    {
+      "label": "Parent 2",
+      "genotype": "Aabb",
+      "sex": null,
+      "phenotype": "[A b]"
+    }
+  ],
+  "genes": [
+    {
+      "key": "A",
+      "x_linked": false,
+      "mode": "complete"
+    },
+    {
+      "key": "B",
+      "x_linked": false,
+      "mode": "complete"
+    }
+  ],
+  "gametes": [
+    [
+      {
+        "gamete": "AB",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "Ab",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "aB",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "ab",
+        "frequency": "1/4"
+      }
+    ],
+    [
+      {
+        "gamete": "Ab",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "ab",
+        "frequency": "1/2"
+      }
+    ]
+  ],
+  "square_size": [
+    4,
+    2
+  ],
+  "cells": [
+    {
+      "row": 1,
+      "col": 1,
+      "genotype": "AABb",
+      "phenotype": "[A B]",
+      "probability": "1/8"
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "genotype": "AaBb",
+      "phenotype": "[A B]",
+      "probability": "1/8"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "genotype": "AAbb",
+      "phenotype": "[A b]",
+      "probability": "1/8"
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "genotype": "Aabb",
+      "phenotype": "[A b]",
+      "probability": "1/8"
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "genotype": "AaBb",
+      "phenotype": "[A B]",
+      "probability": "1/8"
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "genotype": "aaBb",
+      "phenotype": "[a B]",
+      "probability": "1/8"
+    },
+    {
+      "row": 4,
+      "col": 1,
+      "genotype": "Aabb",
+      "phenotype": "[A b]",
+      "probability": "1/8"
+    },
+    {
+      "row": 4,
+      "col": 2,
+      "genotype": "aabb",
+      "phenotype": "[a b]",
+      "probability": "1/8"
+    }
+  ],
+  "genotypes": [
+    {
+      "genotype": "AABb",
+      "probability": "1/8",
+      "ratio": 1
+    },
+    {
+      "genotype": "AAbb",
+      "probability": "1/8",
+      "ratio": 1
+    },
+    {
+      "genotype": "AaBb",
+      "probability": "1/4",
+      "ratio": 2
+    },
+    {
+      "genotype": "Aabb",
+      "probability": "1/4",
+      "ratio": 2
+    },
+    {
+      "genotype": "aaBb",
+      "probability": "1/8",
+      "ratio": 1
+    },
+    {
+      "genotype": "aabb",
+      "probability": "1/8",
+      "ratio": 1
+    }
+  ],
+  "phenotypes": [
+    {
+      "phenotype": "[A B]",
+      "probability": "3/8",
+      "ratio": 3
+    },
+    {
+      "phenotype": "[A b]",
+      "probability": "3/8",
+      "ratio": 3
+    },
+    {
+      "phenotype": "[a B]",
+      "probability": "1/8",
+      "ratio": 1
+    },
+    {
+      "phenotype": "[a b]",
+      "probability": "1/8",
+      "ratio": 1
+    }
+  ],
+  "genotypic_ratio": "1:1:2:2:1:1",
+  "phenotypic_ratio": "3:3:1:1"
+}
+```
+
+</details>
+
+<a id="punnett_square-drosophila-eye-colour"></a>
+### Drosophila eye colour
+
+![punnett_square / drosophila_eye_colour](punnett_square/drosophila_eye_colour.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "X-linked eye colour in Drosophila",
+  "parents": [
+    "XRXr",
+    "XrY"
+  ],
+  "genes": [
+    {
+      "symbol": "X",
+      "name": "eye colour",
+      "dominant": "red eyes",
+      "recessive": "white eyes"
+    }
+  ],
+  "show": {
+    "probabilities": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "parents": [
+    {
+      "label": "Mother",
+      "genotype": "XRXr",
+      "sex": "female",
+      "phenotype": "female red eyes"
+    },
+    {
+      "label": "Father",
+      "genotype": "XrY",
+      "sex": "male",
+      "phenotype": "male white eyes"
+    }
+  ],
+  "genes": [
+    {
+      "key": "X",
+      "x_linked": true,
+      "mode": "complete"
+    }
+  ],
+  "gametes": [
+    [
+      {
+        "gamete": "XR",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "Xr",
+        "frequency": "1/2"
+      }
+    ],
+    [
+      {
+        "gamete": "Xr",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "Y",
+        "frequency": "1/2"
+      }
+    ]
+  ],
+  "square_size": [
+    2,
+    2
+  ],
+  "cells": [
+    {
+      "row": 1,
+      "col": 1,
+      "genotype": "XRXr",
+      "phenotype": "female red eyes",
+      "probability": "1/4"
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "genotype": "XRY",
+      "phenotype": "male red eyes",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "genotype": "XrXr",
+      "phenotype": "female white eyes",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "genotype": "XrY",
+      "phenotype": "male white eyes",
+      "probability": "1/4"
+    }
+  ],
+  "genotypes": [
+    {
+      "genotype": "XRXr",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "XRY",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "XrXr",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "XrY",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "phenotypes": [
+    {
+      "phenotype": "female red eyes",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "male red eyes",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "female white eyes",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "male white eyes",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "genotypic_ratio": "1:1:1:1",
+  "phenotypic_ratio": "1:1:1:1"
+}
+```
+
+</details>
+
+<a id="punnett_square-haemophilia-carrier"></a>
+### Haemophilia carrier
+
+![punnett_square / haemophilia_carrier](punnett_square/haemophilia_carrier.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Haemophilia: carrier mother and healthy father",
+  "parents": [
+    "XHXh",
+    "XHY"
+  ],
+  "genes": [
+    {
+      "symbol": "X",
+      "name": "blood clotting",
+      "dominant": "healthy",
+      "recessive": "haemophilia"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "parents": [
+    {
+      "label": "Mother",
+      "genotype": "XHXh",
+      "sex": "female",
+      "phenotype": "female healthy"
+    },
+    {
+      "label": "Father",
+      "genotype": "XHY",
+      "sex": "male",
+      "phenotype": "male healthy"
+    }
+  ],
+  "genes": [
+    {
+      "key": "X",
+      "x_linked": true,
+      "mode": "complete"
+    }
+  ],
+  "gametes": [
+    [
+      {
+        "gamete": "XH",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "Xh",
+        "frequency": "1/2"
+      }
+    ],
+    [
+      {
+        "gamete": "XH",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "Y",
+        "frequency": "1/2"
+      }
+    ]
+  ],
+  "square_size": [
+    2,
+    2
+  ],
+  "cells": [
+    {
+      "row": 1,
+      "col": 1,
+      "genotype": "XHXH",
+      "phenotype": "female healthy",
+      "probability": "1/4"
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "genotype": "XHY",
+      "phenotype": "male healthy",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "genotype": "XHXh",
+      "phenotype": "female healthy",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "genotype": "XhY",
+      "phenotype": "male haemophilia",
+      "probability": "1/4"
+    }
+  ],
+  "genotypes": [
+    {
+      "genotype": "XHXH",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "XHXh",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "XHY",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "XhY",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "phenotypes": [
+    {
+      "phenotype": "female healthy",
+      "probability": "1/2",
+      "ratio": 2
+    },
+    {
+      "phenotype": "male healthy",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "male haemophilia",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "genotypic_ratio": "1:1:1:1",
+  "phenotypic_ratio": "2:1:1"
+}
+```
+
+</details>
+
+<a id="punnett_square-monohybrid-cross"></a>
+### Monohybrid cross
+
+![punnett_square / monohybrid_cross](punnett_square/monohybrid_cross.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Monohybrid cross: two heterozygous pea plants",
+  "parents": "Pp x Pp",
+  "genes": [
+    {
+      "symbol": "P",
+      "name": "flower colour",
+      "dominant": "purple",
+      "recessive": "white"
+    }
+  ],
+  "show": {
+    "probabilities": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "parents": [
+    {
+      "label": "Parent 1",
+      "genotype": "Pp",
+      "sex": null,
+      "phenotype": "purple"
+    },
+    {
+      "label": "Parent 2",
+      "genotype": "Pp",
+      "sex": null,
+      "phenotype": "purple"
+    }
+  ],
+  "genes": [
+    {
+      "key": "P",
+      "x_linked": false,
+      "mode": "complete"
+    }
+  ],
+  "gametes": [
+    [
+      {
+        "gamete": "P",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "p",
+        "frequency": "1/2"
+      }
+    ],
+    [
+      {
+        "gamete": "P",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "p",
+        "frequency": "1/2"
+      }
+    ]
+  ],
+  "square_size": [
+    2,
+    2
+  ],
+  "cells": [
+    {
+      "row": 1,
+      "col": 1,
+      "genotype": "PP",
+      "phenotype": "purple",
+      "probability": "1/4"
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "genotype": "Pp",
+      "phenotype": "purple",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "genotype": "Pp",
+      "phenotype": "purple",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "genotype": "pp",
+      "phenotype": "white",
+      "probability": "1/4"
+    }
+  ],
+  "genotypes": [
+    {
+      "genotype": "PP",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "Pp",
+      "probability": "1/2",
+      "ratio": 2
+    },
+    {
+      "genotype": "pp",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "phenotypes": [
+    {
+      "phenotype": "purple",
+      "probability": "3/4",
+      "ratio": 3
+    },
+    {
+      "phenotype": "white",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "genotypic_ratio": "1:2:1",
+  "phenotypic_ratio": "3:1"
+}
+```
+
+</details>
+
+<a id="punnett_square-snapdragon-incomplete-dominance"></a>
+### Snapdragon incomplete dominance
+
+![punnett_square / snapdragon_incomplete_dominance](punnett_square/snapdragon_incomplete_dominance.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Incomplete dominance: snapdragon flower colour",
+  "parents": "Rr x Rr",
+  "genes": [
+    {
+      "symbol": "R",
+      "name": "flower colour",
+      "mode": "incomplete",
+      "dominant": "red",
+      "intermediate": "pink",
+      "recessive": "white"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "parents": [
+    {
+      "label": "Parent 1",
+      "genotype": "Rr",
+      "sex": null,
+      "phenotype": "pink"
+    },
+    {
+      "label": "Parent 2",
+      "genotype": "Rr",
+      "sex": null,
+      "phenotype": "pink"
+    }
+  ],
+  "genes": [
+    {
+      "key": "R",
+      "x_linked": false,
+      "mode": "incomplete"
+    }
+  ],
+  "gametes": [
+    [
+      {
+        "gamete": "R",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "r",
+        "frequency": "1/2"
+      }
+    ],
+    [
+      {
+        "gamete": "R",
+        "frequency": "1/2"
+      },
+      {
+        "gamete": "r",
+        "frequency": "1/2"
+      }
+    ]
+  ],
+  "square_size": [
+    2,
+    2
+  ],
+  "cells": [
+    {
+      "row": 1,
+      "col": 1,
+      "genotype": "RR",
+      "phenotype": "red",
+      "probability": "1/4"
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "genotype": "Rr",
+      "phenotype": "pink",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "genotype": "Rr",
+      "phenotype": "pink",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "genotype": "rr",
+      "phenotype": "white",
+      "probability": "1/4"
+    }
+  ],
+  "genotypes": [
+    {
+      "genotype": "RR",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "Rr",
+      "probability": "1/2",
+      "ratio": 2
+    },
+    {
+      "genotype": "rr",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "phenotypes": [
+    {
+      "phenotype": "pink",
+      "probability": "1/2",
+      "ratio": 2
+    },
+    {
+      "phenotype": "red",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "white",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "genotypic_ratio": "1:2:1",
+  "phenotypic_ratio": "2:1:1"
+}
+```
+
+</details>
+
+<a id="punnett_square-testcross"></a>
+### Testcross
+
+![punnett_square / testcross](punnett_square/testcross.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Testcross of a double heterozygote",
+  "parents": [
+    "RrYy",
+    "rryy"
+  ],
+  "parent_labels": [
+    "Tested plant",
+    "Tester"
+  ],
+  "genes": [
+    {
+      "symbol": "R",
+      "dominant": "round",
+      "recessive": "wrinkled"
+    },
+    {
+      "symbol": "Y",
+      "dominant": "yellow",
+      "recessive": "green"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "parents": [
+    {
+      "label": "Tested plant",
+      "genotype": "RrYy",
+      "sex": null,
+      "phenotype": "round, yellow"
+    },
+    {
+      "label": "Tester",
+      "genotype": "rryy",
+      "sex": null,
+      "phenotype": "wrinkled, green"
+    }
+  ],
+  "genes": [
+    {
+      "key": "R",
+      "x_linked": false,
+      "mode": "complete"
+    },
+    {
+      "key": "Y",
+      "x_linked": false,
+      "mode": "complete"
+    }
+  ],
+  "gametes": [
+    [
+      {
+        "gamete": "RY",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "Ry",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "rY",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "ry",
+        "frequency": "1/4"
+      }
+    ],
+    [
+      {
+        "gamete": "ry",
+        "frequency": "1"
+      }
+    ]
+  ],
+  "square_size": [
+    4,
+    1
+  ],
+  "cells": [
+    {
+      "row": 1,
+      "col": 1,
+      "genotype": "RrYy",
+      "phenotype": "round, yellow",
+      "probability": "1/4"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "genotype": "Rryy",
+      "phenotype": "round, green",
+      "probability": "1/4"
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "genotype": "rrYy",
+      "phenotype": "wrinkled, yellow",
+      "probability": "1/4"
+    },
+    {
+      "row": 4,
+      "col": 1,
+      "genotype": "rryy",
+      "phenotype": "wrinkled, green",
+      "probability": "1/4"
+    }
+  ],
+  "genotypes": [
+    {
+      "genotype": "RrYy",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "Rryy",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "rrYy",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "genotype": "rryy",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "phenotypes": [
+    {
+      "phenotype": "round, yellow",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "round, green",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "wrinkled, yellow",
+      "probability": "1/4",
+      "ratio": 1
+    },
+    {
+      "phenotype": "wrinkled, green",
+      "probability": "1/4",
+      "ratio": 1
+    }
+  ],
+  "genotypic_ratio": "1:1:1:1",
+  "phenotypic_ratio": "1:1:1:1"
 }
 ```
 

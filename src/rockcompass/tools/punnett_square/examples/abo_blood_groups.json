@@ -1,0 +1,1 @@
+{"title": "ABO blood groups: multiple alleles and codominance", "parents": [[["IA", "i"]], [["IB", "i"]]], "parent_labels": ["Mother", "Father"], "genes": [{"symbol": "I", "name": "blood group", "alleles": ["IA", "IB", "i"], "codominant": [["IA", "IB"]], "phenotypes": {"IA": "A", "IB": "B", "i": "O"}}]}

@@ -1,0 +1,1 @@
+{"title": "Testcross of a double heterozygote", "parents": ["RrYy", "rryy"], "parent_labels": ["Tested plant", "Tester"], "genes": [{"symbol": "R", "dominant": "round", "recessive": "wrinkled"}, {"symbol": "Y", "dominant": "yellow", "recessive": "green"}]}

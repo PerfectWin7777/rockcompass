@@ -1,0 +1,21 @@
+{
+  "title": "Dihybrid cross of peas (Mendel)",
+  "parents": [
+    "RrYy",
+    "RrYy"
+  ],
+  "genes": [
+    {
+      "symbol": "R",
+      "name": "seed shape",
+      "dominant": "round",
+      "recessive": "wrinkled"
+    },
+    {
+      "symbol": "Y",
+      "name": "seed colour",
+      "dominant": "yellow",
+      "recessive": "green"
+    }
+  ]
+}

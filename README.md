@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams and ternary diagrams (QAPF, Folk, Shepard, soil texture), function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams and ternary diagrams (QAPF, Folk, Shepard, soil texture), Punnett squares for genetic crosses, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 181 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 189 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -99,6 +99,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-cameroon-regions-statement"><img src="docs/gallery/school_map/cameroon_regions_statement.png" alt="school_map: cameroon_regions_statement" height="160"></a><br><sub><code>school_map</code> · regions of Cameroon to name</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-africa-rivers-lakes"><img src="docs/gallery/school_map/africa_rivers_lakes.png" alt="school_map: africa_rivers_lakes" height="160"></a><br><sub><code>school_map</code> · rivers and lakes of Africa</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-world-capitals"><img src="docs/gallery/school_map/world_capitals.png" alt="school_map: world_capitals" height="160"></a><br><sub><code>school_map</code> · capitals of the world</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-faults-intersections"><img src="docs/gallery/stereonet/faults_intersections.png" alt="stereonet: faults_intersections" height="160"></a><br><sub><code>stereonet</code> · planes and their intersections</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-fold-pi-diagram"><img src="docs/gallery/stereonet/fold_pi_diagram.png" alt="stereonet: fold_pi_diagram" height="160"></a><br><sub><code>stereonet</code> · pi diagram with contours and fold axis</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#rose_diagram-quarry-joints"><img src="docs/gallery/rose_diagram/quarry_joints.png" alt="rose_diagram: quarry_joints" height="160"></a><br><sub><code>rose_diagram</code> · rose of joint strikes</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-qapf-granitoids"><img src="docs/gallery/ternary/qapf_granitoids.png" alt="ternary: qapf_granitoids" height="160"></a><br><sub><code>ternary</code> · QAPF diagram naming each rock</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-usda-soil-textures"><img src="docs/gallery/ternary/usda_soil_textures.png" alt="ternary: usda_soil_textures" height="160"></a><br><sub><code>ternary</code> · USDA soil texture triangle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-folk-sandstones"><img src="docs/gallery/ternary/folk_sandstones.png" alt="ternary: folk_sandstones" height="160"></a><br><sub><code>ternary</code> · Folk classification of sandstones</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-dihybrid-peas"><img src="docs/gallery/punnett_square/dihybrid_peas.png" alt="punnett_square: dihybrid_peas" height="160"></a><br><sub><code>punnett_square</code> · Dihybrid cross, 9:3:3:1</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-drosophila-eye-colour"><img src="docs/gallery/punnett_square/drosophila_eye_colour.png" alt="punnett_square: drosophila_eye_colour" height="160"></a><br><sub><code>punnett_square</code> · X-linked eye colour</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-abo-blood-groups"><img src="docs/gallery/punnett_square/abo_blood_groups.png" alt="punnett_square: abo_blood_groups" height="160"></a><br><sub><code>punnett_square</code> · ABO blood groups</sub></td></tr>
 </table>
 
 ## Quick start
@@ -380,6 +381,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `stereonet` | `stereogram`, `stereographic_projection`, `schmidt_net`, `wulff_net`, `equal_area_net`, `pole_figure` | geology | Schmidt and Wulff nets: planes, poles, lines, intersections, Fisher mean, girdle and fold axis, density contours | [guide](src/rockcompass/tools/stereonet/guide.md) |
 | `rose_diagram` | `rose`, `fracture_rose`, `rose_of_directions`, `direction_rose`, `joint_rose`, `rosette` | geology | Rose diagrams of fractures, lineations or currents: classes, modal class, mean direction | [guide](src/rockcompass/tools/rose_diagram/guide.md) |
 | `ternary` | `ternary_diagram`, `triangular_diagram`, `qapf`, `qapf_diagram`, `streckeisen`, `soil_texture_triangle`, `diagramme_ternaire` | geology | Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments, USDA soil texture or any three components, each point named | [guide](src/rockcompass/tools/ternary/guide.md) |
+| `punnett_square` | `punnett`, `genetic_cross`, `monohybrid_cross`, `dihybrid_cross`, `echiquier_de_croisement` | biology | Punnett squares for one to three genes: gametes, offspring coloured by phenotype, genotypic and phenotypic ratios, with dominance, codominance, multiple alleles and X-linked genes | [guide](src/rockcompass/tools/punnett_square/guide.md) |
 | `timeline` | `historical_timeline`, `chronology`, `time_line`, `frise`, `frise_chronologique` | humanities | History timelines: periods as bands, dated events to scale, labels kept apart, numbered statements | [guide](src/rockcompass/tools/timeline/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
@@ -761,6 +763,35 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   the student plots and names the points.
 - **Facts:** the normalised composition of each point, its field (number and name),
   the ratio P / (A + P) on QAPF, and the points that fall in no field.
+
+### `punnett_square`: Punnett squares and genetic crosses
+
+<p align="center">
+  <img src="docs/gallery/punnett_square/dihybrid_peas.png" alt="Punnett square of the dihybrid cross RrYy x RrYy with sixteen cells coloured by phenotype and the 9:3:3:1 ratio" height="300">
+  <img src="docs/gallery/punnett_square/drosophila_eye_colour.png" alt="Punnett square of an X-linked cross in Drosophila with female and male offspring and the probability of each cell" height="300">
+</p>
+<p align="center">
+  <img src="docs/gallery/punnett_square/abo_blood_groups.png" alt="Punnett square of the ABO blood groups with the four groups A, B, AB and O" height="250">
+  <img src="docs/gallery/punnett_square/dihybrid_statement.png" alt="Empty Punnett square with the gametes, as an exercise, and blanks for the ratios" height="250">
+</p>
+
+```json
+{"parents": ["RrYy", "RrYy"],
+ "genes": [{"symbol": "R", "dominant": "round", "recessive": "wrinkled"},
+           {"symbol": "Y", "dominant": "yellow", "recessive": "green"}]}
+```
+
+- Genotypes written as in class: `"AaBb"`, `"Aa x aa"`, `"XAXa"` and `"XaY"` for an
+  X-linked gene, `[["IA", "i"]]` for multiple alleles; one to three genes.
+- The gametes of each parent with their frequencies, every offspring in its cell with
+  its phenotype and colour, and the table of probabilities with the genotypic and
+  phenotypic ratios (3:1, 1:2:1, 9:3:3:1, 1:1:1:1...).
+- Complete and incomplete dominance, codominance, multiple alleles (ABO blood groups)
+  and X-linked genes with the sex of each offspring.
+- `"statement": true` draws the gametes and an empty square with blanks for the
+  genotypes, phenotypes and ratios.
+- **Facts:** gametes, cells, the probability of every genotype and phenotype and the
+  two ratios.
 
 ### `timeline`: history timelines
 

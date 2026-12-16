@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Twenty-seven tools, each with a guide and runnable JSON examples:
+- Twenty-eight tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -79,6 +79,10 @@ in English.
     Folk's sandstones, Shepard's sand-silt-clay, the USDA soil texture triangle or any
     three components; every point normalised, placed and named in its field, tie-lines
     and trends; statement or solution.
+  - `punnett_square`: Punnett squares for one to three genes, with the gametes and
+    their frequencies, cells coloured by phenotype and the genotypic and phenotypic
+    ratios; complete and incomplete dominance, codominance, multiple alleles (ABO) and
+    X-linked genes; statement or solution.
 - `steel_frame`: `show.reactions` draws the support reactions with their values, as named
   arrows to be computed, or not at all, so a truss can be drawn as a statement.
 - A drafting kernel for the engineering tools (`rockcompass.drafting`): ISO 128 lines,

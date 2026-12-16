@@ -1,0 +1,15 @@
+{
+  "title": "Monohybrid cross: two heterozygous pea plants",
+  "parents": "Pp x Pp",
+  "genes": [
+    {
+      "symbol": "P",
+      "name": "flower colour",
+      "dominant": "purple",
+      "recessive": "white"
+    }
+  ],
+  "show": {
+    "probabilities": true
+  }
+}
