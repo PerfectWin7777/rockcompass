@@ -1,0 +1,19 @@
+{
+  "element": "column",
+  "view": "section_and_elevation",
+  "width": 25,
+  "height": 25,
+  "length": 300,
+  "longitudinal": {
+    "count": 4,
+    "diameter": 12
+  },
+  "stirrups": {
+    "diameter": 6,
+    "spacings": [
+      {
+        "spacing": 15
+      }
+    ]
+  }
+}

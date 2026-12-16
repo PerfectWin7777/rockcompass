@@ -1,0 +1,10 @@
+{
+  "element": "column",
+  "view": "section_and_elevation",
+  "width": 30,
+  "height": 40,
+  "length": 280,
+  "longitudinal": {"count": 8, "diameter": 16},
+  "stirrups": {"diameter": 8, "first": 5, "spacings": [{"count": 4, "spacing": 10}, {"spacing": 20}]},
+  "bar_notation": "H"
+}

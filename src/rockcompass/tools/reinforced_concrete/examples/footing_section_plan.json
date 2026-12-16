@@ -1,0 +1,12 @@
+{
+  "element": "footing",
+  "view": "section_and_plan",
+  "length": 120,
+  "width": 100,
+  "height": 30,
+  "column_width": 25,
+  "column_depth": 25,
+  "mesh_a": {"diameter": 12, "spacing": 15},
+  "mesh_b": {"count": 8, "diameter": 12},
+  "starters": {"count": 4, "diameter": 12}
+}

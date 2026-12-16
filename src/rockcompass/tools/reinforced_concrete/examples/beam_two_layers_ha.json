@@ -1,0 +1,15 @@
+{
+  "title": "Beam 30 x 60, solution",
+  "element": "beam",
+  "view": "section_and_elevation",
+  "width": 30,
+  "height": 60,
+  "length": 500,
+  "support_width": 30,
+  "bottom": [{"count": 4, "diameter": 20}, {"count": 2, "diameter": 16}],
+  "top": {"count": 2, "diameter": 12},
+  "stirrups": {"diameter": 8, "first": 5, "spacings": [{"count": 5, "spacing": 10}, {"count": 4, "spacing": 15}, {"spacing": 25}]},
+  "show": {"steel_area": true},
+  "bar_notation": "HA",
+  "decimal_sign": ","
+}

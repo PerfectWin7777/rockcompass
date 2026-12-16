@@ -1,0 +1,10 @@
+{
+  "element": "column",
+  "view": "section",
+  "width": 40,
+  "height": 40,
+  "circular": true,
+  "longitudinal": {"count": 8, "diameter": 16},
+  "stirrups": {"diameter": 8},
+  "show": {"steel_area": true}
+}

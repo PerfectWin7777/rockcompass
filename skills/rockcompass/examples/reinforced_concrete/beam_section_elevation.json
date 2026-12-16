@@ -1,0 +1,30 @@
+{
+  "element": "beam",
+  "view": "section_and_elevation",
+  "width": 20,
+  "height": 40,
+  "length": 400,
+  "bottom": [
+    {
+      "count": 3,
+      "diameter": 14
+    }
+  ],
+  "top": {
+    "count": 2,
+    "diameter": 10
+  },
+  "stirrups": {
+    "diameter": 6,
+    "first": 7,
+    "spacings": [
+      {
+        "count": 3,
+        "spacing": 12
+      },
+      {
+        "spacing": 20
+      }
+    ]
+  }
+}

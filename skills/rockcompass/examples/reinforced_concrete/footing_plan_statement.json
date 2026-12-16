@@ -1,0 +1,18 @@
+{
+  "title": "Pad footing under a 30 x 30 column",
+  "element": "footing",
+  "view": "plan",
+  "length": 160,
+  "width": 140,
+  "height": 35,
+  "column_width": 30,
+  "column_depth": 30,
+  "mesh_a": {
+    "diameter": 14,
+    "spacing": 15
+  },
+  "mesh_b": {
+    "diameter": 12,
+    "spacing": 15
+  }
+}

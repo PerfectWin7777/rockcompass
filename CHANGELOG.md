@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Fourteen tools, each with a guide and runnable JSON examples:
+- Fifteen tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -35,7 +35,11 @@ in English.
     (propped cantilevers, fixed ends, continuous beams);
   - `steel_profile`: dimensioned cross-sections of IPE, HEA, HEB, UPN and equal-angle
     sections from the standard catalogue, with area, mass, second moments of area,
-    section moduli and radii of gyration integrated over the true outline.
+    section moduli and radii of gyration integrated over the true outline;
+  - `reinforced_concrete`: reinforcement drawings of beams, rectangular and circular
+    columns and pad footings (sections, elevations with stirrups at their true spacing,
+    footing mesh plans), with detailing checks and the steel areas, effective depth and
+    stirrup counts as facts.
 - A drafting kernel for the engineering tools (`rockcompass.drafting`): ISO 128 lines,
   ISO 129 dimensions, standard hatching, support symbols, title blocks, standard
   scales, and text placement without overlaps.

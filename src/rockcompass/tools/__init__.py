@@ -19,6 +19,7 @@ BUILTIN_TOOLS = (
     "optics",
     "steel_profile",
     "plot",
+    "reinforced_concrete",
     "sign",
     "table",
     "variation",

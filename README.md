@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections, reinforced concrete, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 104 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 111 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -87,6 +87,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-functional-groups"><img src="docs/gallery/chemistry/functional_groups.png" alt="chemistry: functional_groups" height="160"></a><br><sub><code>chemistry</code> · functional groups</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-equilibrium"><img src="docs/gallery/chemistry/equilibrium.png" alt="chemistry: equilibrium" height="160"></a><br><sub><code>chemistry</code> · equilibrium</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-aromatic-circles"><img src="docs/gallery/chemistry/aromatic_circles.png" alt="chemistry: aromatic_circles" height="160"></a><br><sub><code>chemistry</code> · aromatic circles</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#beam-simply-supported"><img src="docs/gallery/beam/simply_supported.png" alt="beam: simply_supported" height="160"></a><br><sub><code>beam</code> · simply supported</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#beam-continuous-beam"><img src="docs/gallery/beam/continuous_beam.png" alt="beam: continuous_beam" height="160"></a><br><sub><code>beam</code> · continuous beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#beam-fixed-both-ends-comma"><img src="docs/gallery/beam/fixed_both_ends_comma.png" alt="beam: fixed_both_ends_comma" height="160"></a><br><sub><code>beam</code> · fixed both ends comma</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-comparison"><img src="docs/gallery/steel_profile/comparison.png" alt="steel_profile: comparison" height="160"></a><br><sub><code>steel_profile</code> · comparison</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-catalogue-extract"><img src="docs/gallery/steel_profile/catalogue_extract.png" alt="steel_profile: catalogue_extract" height="160"></a><br><sub><code>steel_profile</code> · catalogue extract</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-angles"><img src="docs/gallery/steel_profile/angles.png" alt="steel_profile: angles" height="160"></a><br><sub><code>steel_profile</code> · angles</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-beam-two-layers-ha"><img src="docs/gallery/reinforced_concrete/beam_two_layers_ha.png" alt="reinforced_concrete: beam_two_layers_ha" height="160"></a><br><sub><code>reinforced_concrete</code> · beam two layers</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-circular-column"><img src="docs/gallery/reinforced_concrete/circular_column.png" alt="reinforced_concrete: circular_column" height="160"></a><br><sub><code>reinforced_concrete</code> · circular column</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-footing-section-plan"><img src="docs/gallery/reinforced_concrete/footing_section_plan.png" alt="reinforced_concrete: footing_section_plan" height="160"></a><br><sub><code>reinforced_concrete</code> · footing section and plan</sub></td></tr>
 </table>
 
 ## Quick start
@@ -356,6 +357,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `circuit` | `electrical_circuit` | physics | Electrical circuits with CircuiTikZ | [guide](src/rockcompass/tools/circuit/guide.md) |
 | `beam` | `beam_diagram`, `shear_moment`, `bending_moment` | engineering | Beams on supports: reactions, shear force, bending moment and deflection, determinate or not | [guide](src/rockcompass/tools/beam/guide.md) |
 | `steel_profile` | `steel_section`, `rolled_section`, `ipe`, `hea`, `heb`, `upn` | engineering | Dimensioned IPE, HEA, HEB, UPN and angle sections with their computed properties | [guide](src/rockcompass/tools/steel_profile/guide.md) |
+| `reinforced_concrete` | `concrete`, `rc_detailing`, `rebar`, `reinforcement` | engineering | Reinforcement drawings of beams, columns and footings: sections, elevations, footing plans, with steel areas | [guide](src/rockcompass/tools/reinforced_concrete/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
 | `geometry3d` | `geometry_3d`, `space_geometry`, `solid_geometry` | mathematics | Solids with computed hidden lines, points on them, plane sections, vectors, axes | [guide](src/rockcompass/tools/geometry3d/guide.md) |
@@ -849,6 +851,39 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   `Iy_cm4`, `Iz_cm4`, `Wel_y_cm3`, `Wel_z_cm3`, `iy_cm`, `iz_cm`, the centroid distance
   of channels and angles, and `Iu_cm4`, `Iv_cm4`, `iv_cm` for angles.
 
+### `reinforced_concrete`: reinforcement drawings with their steel areas
+
+<p align="center">
+  <img src="docs/gallery/reinforced_concrete/beam_section_elevation.png" alt="Beam section and half elevation with its stirrups" height="230">
+  <img src="docs/gallery/reinforced_concrete/footing_section_plan.png" alt="Pad footing section and plan of its bottom mesh" height="230">
+</p>
+
+```json
+{
+  "element": "beam",
+  "view": "section_and_elevation",
+  "width": 20, "height": 40, "length": 400,
+  "bottom": [{"count": 3, "diameter": 14}],
+  "top": {"count": 2, "diameter": 10},
+  "stirrups": {"diameter": 6, "first": 7,
+               "spacings": [{"count": 3, "spacing": 12}, {"spacing": 20}]}
+}
+```
+
+- Beams (section, elevation or both, up to three bottom layers and top bars),
+  rectangular or circular columns with their ties, and pad footings (section and plan of
+  the bottom mesh, starter bars), in centimetres with bar diameters in millimetres.
+- Bars are placed inside the cover and the stirrups; stirrups follow your spacing runs
+  from each support to mid-span and are drawn at their true positions, with the chain of
+  spacings under the elevation. Long beams are drawn as a half elevation.
+- A footing mesh is given by its bar count or by a maximum spacing.
+- Bar marks in the notation you use: `3 Ø14`, `3 HA 14`, `3H14` or `3T14`.
+- **Checked:** clear spacing between bars (at least the diameter and 2 cm), minimum and
+  even bar counts in columns, mesh spacing up to 25 cm, cover, the column smaller than
+  its footing, and fields that do not belong to the element.
+- **Facts:** steel areas, effective depth d, steel ratio, clear spacings, stirrup and tie
+  counts, and for a footing the true spacing of each mesh.
+
 ## Writing your own tool
 
 A tool is a Pydantic model for its specification and a class that turns it into LaTeX.
@@ -897,8 +932,8 @@ mhchem, tikz-3dplot) is in
 Not built yet:
 
 - more tools: electromagnetism (charged plates, fields,
-  particle beams, rails), and more engineering drawings (reinforced concrete,
-  steel frames, building plans, schedules);
+  particle beams, rails), and more engineering drawings (steel
+  frames, foundations, building plans, mechanical parts, schedules);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
 - integration in [RockTranslate](https://github.com/PerfectWin7777/rocktranslate).

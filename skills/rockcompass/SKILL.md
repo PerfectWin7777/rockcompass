@@ -1,6 +1,6 @@
 ---
 name: rockcompass
-description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
+description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, reinforced concrete drawings) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
 ---
 
 # RockCompass
@@ -82,6 +82,7 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
 | `mechanics` | physics | Mechanics diagrams: inclines, blocks, pulleys and ropes, springs, beams and supports, forces, projectiles and orbits, with components, resultants and support reactions computed. | [references/mechanics.md](references/mechanics.md) |
 | `optics` | physics | Geometrical optics: thin lenses and lens systems with their characteristic rays and images, plane and spherical mirrors, refraction at a boundary and prisms, with images, magnifications and angles computed. | [references/optics.md](references/optics.md) |
 | `plot` | mathematics | Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots. | [references/plot.md](references/plot.md) |
+| `reinforced_concrete` | engineering | Reinforcement drawings of beams, columns and pad footings, with bars placed and checked. | [references/reinforced_concrete.md](references/reinforced_concrete.md) |
 | `sign` | mathematics | Sign tables: the sign of each factor and of the whole expression. | [references/sign.md](references/sign.md) |
 | `steel_profile` | engineering | Dimensioned cross-sections of IPE, HEA, HEB, UPN and angle sections, with their computed properties. | [references/steel_profile.md](references/steel_profile.md) |
 | `table` | general | Tables of values and data tables, with rules or a full grid. | [references/table.md](references/table.md) |
