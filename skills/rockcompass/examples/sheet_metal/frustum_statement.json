@@ -1,0 +1,10 @@
+{
+  "title": "Hopper: develop the frustum",
+  "part": "frustum",
+  "large_diameter": 400,
+  "small_diameter": 200,
+  "height": 250,
+  "show": {
+    "values": false
+  }
+}

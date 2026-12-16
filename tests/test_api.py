@@ -15,7 +15,7 @@ SIGN = {
 
 
 def test_list_tools():
-    assert rc.list_tools() == ["beam", "building_plan", "building_section", "chart", "chemistry", "circuit", "foundation_section", "geometry2d", "geometry3d", "graph", "mechanics", "optics", "plot", "reinforced_concrete", "sign", "steel_frame", "steel_profile", "table", "variation"]
+    assert rc.list_tools() == ["beam", "building_plan", "building_section", "chart", "chemistry", "circuit", "foundation_section", "geometry2d", "geometry3d", "graph", "mechanics", "optics", "plot", "reinforced_concrete", "sheet_metal", "sign", "steel_frame", "steel_profile", "table", "variation"]
 
 
 def test_aliases_reach_the_same_tool():

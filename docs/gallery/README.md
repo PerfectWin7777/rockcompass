@@ -22,6 +22,7 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`optics`](#optics) | [Astronomical telescope](#optics-astronomical-telescope), [Concave mirror](#optics-concave-mirror), [Converging real image](#optics-converging-real-image), [Convex mirror](#optics-convex-mirror), [Diverging lens](#optics-diverging-lens), [Exercise blank](#optics-exercise-blank), [Magnifier](#optics-magnifier), [Microscope](#optics-microscope), [Plane mirror](#optics-plane-mirror), [Prism](#optics-prism), [Prism dispersion](#optics-prism-dispersion), [Refraction air water](#optics-refraction-air-water), [Total internal reflection](#optics-total-internal-reflection) |
 | [`plot`](#plot) | [Area between curves](#plot-area-between-curves), [Exponential logarithm](#plot-exponential-logarithm), [Polynomial study](#plot-polynomial-study), [Rational asymptotes](#plot-rational-asymptotes), [Tangent and area](#plot-tangent-and-area), [Trigonometric](#plot-trigonometric) |
 | [`reinforced_concrete`](#reinforced_concrete) | [Beam section elevation](#reinforced_concrete-beam-section-elevation), [Beam two layers ha](#reinforced_concrete-beam-two-layers-ha), [Circular column](#reinforced_concrete-circular-column), [Column eight bars uk](#reinforced_concrete-column-eight-bars-uk), [Column section elevation](#reinforced_concrete-column-section-elevation), [Footing plan statement](#reinforced_concrete-footing-plan-statement), [Footing section plan](#reinforced_concrete-footing-section-plan) |
+| [`sheet_metal`](#sheet_metal) | [Bent part comma](#sheet_metal-bent-part-comma), [Branch pipe](#sheet_metal-branch-pipe), [Cylinder inside diameter](#sheet_metal-cylinder-inside-diameter), [Elbow three elements](#sheet_metal-elbow-three-elements), [Frustum outside diameters](#sheet_metal-frustum-outside-diameters), [Frustum statement](#sheet_metal-frustum-statement), [Oblique cylinder table](#sheet_metal-oblique-cylinder-table) |
 | [`sign`](#sign) | [Hatched domain](#sign-hatched-domain), [Quadratic product](#sign-quadratic-product), [Rational function](#sign-rational-function) |
 | [`steel_frame`](#steel_frame) | [Howe statement](#steel_frame-howe-statement), [Portal frame rafters](#steel_frame-portal-frame-rafters), [Portal frame truss](#steel_frame-portal-frame-truss), [Pratt girder comma](#steel_frame-pratt-girder-comma), [Roof truss forces](#steel_frame-roof-truss-forces), [Warren method of joints](#steel_frame-warren-method-of-joints) |
 | [`steel_profile`](#steel_profile) | [Angles](#steel_profile-angles), [Catalogue extract](#steel_profile-catalogue-extract), [Channel blank](#steel_profile-channel-blank), [Comparison](#steel_profile-comparison), [Hea heb](#steel_profile-hea-heb), [Ipe properties](#steel_profile-ipe-properties) |
@@ -12743,6 +12744,333 @@ Reinforcement drawings of beams, columns and pad footings, with bars placed and 
     ]
   },
   "starter_bars": "4 Ø12"
+}
+```
+
+</details>
+
+## sheet_metal
+
+Sheet metal parts and their developments: cylinders, oblique cuts, frustums, branch pipes, segmented elbows and bent parts, with radii, sector angle and generatrix lengths computed.
+
+<a id="sheet_metal-bent-part-comma"></a>
+### Bent part comma
+
+![sheet_metal / bent_part_comma](sheet_metal/bent_part_comma.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Channel bent in a press brake",
+  "part": "bent_part",
+  "straight_lengths": [
+    40,
+    60,
+    30
+  ],
+  "bend_angles": [
+    90,
+    -90
+  ],
+  "thickness": 3,
+  "inner_radius": 4,
+  "width": 50,
+  "decimal_sign": ","
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "part": "bent_part",
+  "unit": "mm",
+  "thickness_mm": 3.0,
+  "developed_length_mm": 147.3,
+  "neutral_radius_mm": 5.5,
+  "bend_allowances_mm": [
+    8.6,
+    8.6
+  ],
+  "flat_lengths_mm": [
+    40.0,
+    60.0,
+    30.0
+  ],
+  "blank_mm": [
+    147.3,
+    50.0
+  ]
+}
+```
+
+</details>
+
+<a id="sheet_metal-branch-pipe"></a>
+### Branch pipe
+
+![sheet_metal / branch_pipe](sheet_metal/branch_pipe.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "part": "branch",
+  "diameter": 100,
+  "main_diameter": 200,
+  "height": 220,
+  "thickness": 2,
+  "show": {
+    "table": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "part": "branch",
+  "unit": "mm",
+  "thickness_mm": 2.0,
+  "mean_diameter_mm": 100.0,
+  "developed_length_mm": 314.2,
+  "generatrix_lengths_mm": {
+    "0": 133.4,
+    "1": 129.9,
+    "2": 123.2,
+    "3": 120.0,
+    "4": 123.2,
+    "5": 129.9,
+    "6": 133.4
+  },
+  "main_mean_diameter_mm": 200.0
+}
+```
+
+</details>
+
+<a id="sheet_metal-cylinder-inside-diameter"></a>
+### Cylinder inside diameter
+
+![sheet_metal / cylinder_inside_diameter](sheet_metal/cylinder_inside_diameter.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "part": "cylinder",
+  "diameter": 300,
+  "height": 400,
+  "thickness": 4,
+  "diameter_type": "inside",
+  "figure": "development"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "part": "cylinder",
+  "unit": "mm",
+  "thickness_mm": 4.0,
+  "mean_diameter_mm": 304.0,
+  "developed_length_mm": 955.0,
+  "generatrix_lengths_mm": {
+    "0": 400.0,
+    "1": 400.0,
+    "2": 400.0,
+    "3": 400.0,
+    "4": 400.0,
+    "5": 400.0,
+    "6": 400.0
+  },
+  "blank_mm": [
+    955.0,
+    400.0
+  ]
+}
+```
+
+</details>
+
+<a id="sheet_metal-elbow-three-elements"></a>
+### Elbow three elements
+
+![sheet_metal / elbow_three_elements](sheet_metal/elbow_three_elements.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "part": "elbow",
+  "diameter": 150,
+  "bend_radius": 250,
+  "bend_angle": 90,
+  "elements": 3
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "part": "elbow",
+  "unit": "mm",
+  "thickness_mm": 2.0,
+  "mean_diameter_mm": 150.0,
+  "developed_length_mm": 471.2,
+  "generatrix_lengths_mm": {
+    "0": 72.5,
+    "1": 76.6,
+    "2": 88.0,
+    "3": 103.6,
+    "4": 119.1,
+    "5": 130.5,
+    "6": 134.6
+  },
+  "cut_angle_beta_deg": 22.5,
+  "elements": 3,
+  "half_elements": 2,
+  "full_elements": 1,
+  "note": "generatrix lengths of a half-element; a full element is twice these lengths"
+}
+```
+
+</details>
+
+<a id="sheet_metal-frustum-outside-diameters"></a>
+### Frustum outside diameters
+
+![sheet_metal / frustum_outside_diameters](sheet_metal/frustum_outside_diameters.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "part": "frustum",
+  "large_diameter": 500,
+  "small_diameter": 150,
+  "height": 300,
+  "thickness": 3,
+  "diameter_type": "outside",
+  "generatrices": 16
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "part": "frustum",
+  "unit": "mm",
+  "thickness_mm": 3.0,
+  "mean_diameters_mm": [
+    497.0,
+    147.0
+  ],
+  "slant_height_g_mm": 347.3,
+  "development_outer_radius_R_mm": 493.2,
+  "development_inner_radius_r_mm": 145.9,
+  "sector_angle_theta_deg": 181.39
+}
+```
+
+</details>
+
+<a id="sheet_metal-frustum-statement"></a>
+### Frustum statement
+
+![sheet_metal / frustum_statement](sheet_metal/frustum_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Hopper: develop the frustum",
+  "part": "frustum",
+  "large_diameter": 400,
+  "small_diameter": 200,
+  "height": 250,
+  "show": {
+    "values": false
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "part": "frustum",
+  "unit": "mm",
+  "thickness_mm": 2.0,
+  "mean_diameters_mm": [
+    400.0,
+    200.0
+  ],
+  "slant_height_g_mm": 269.3,
+  "development_outer_radius_R_mm": 538.5,
+  "development_inner_radius_r_mm": 269.3,
+  "sector_angle_theta_deg": 133.7
+}
+```
+
+</details>
+
+<a id="sheet_metal-oblique-cylinder-table"></a>
+### Oblique cylinder table
+
+![sheet_metal / oblique_cylinder_table](sheet_metal/oblique_cylinder_table.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "part": "oblique_cylinder",
+  "diameter": 160,
+  "min_height": 60,
+  "cut_angle": 30,
+  "show": {
+    "table": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "part": "oblique_cylinder",
+  "unit": "mm",
+  "thickness_mm": 2.0,
+  "mean_diameter_mm": 160.0,
+  "developed_length_mm": 502.7,
+  "generatrix_lengths_mm": {
+    "0": 60.0,
+    "1": 66.2,
+    "2": 83.1,
+    "3": 106.2,
+    "4": 129.3,
+    "5": 146.2,
+    "6": 152.4
+  }
 }
 ```
 

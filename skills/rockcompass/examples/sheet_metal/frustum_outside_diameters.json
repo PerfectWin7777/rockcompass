@@ -1,0 +1,9 @@
+{
+  "part": "frustum",
+  "large_diameter": 500,
+  "small_diameter": 150,
+  "height": 300,
+  "thickness": 3,
+  "diameter_type": "outside",
+  "generatrices": 16
+}

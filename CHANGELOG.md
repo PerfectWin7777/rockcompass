@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Nineteen tools, each with a guide and runnable JSON examples:
+- Twenty tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -50,6 +50,9 @@ in English.
     windows, chained dimensions, floor areas, wall areas and footing concrete;
   - `building_section`: schematic sections of rib-and-block, solid slab and timber floors,
     flat roofs and timber trusses, with numbered parts and the values of the solution.
+  - `sheet_metal`: developments of cylindrical shells, oblique cuts, frustums, branch
+    pipes, segmented elbows and bent parts on the mean diameter, with generatrix tables,
+    sector radii and angles, bend allowances and blanks.
 - `steel_frame`: `show.reactions` draws the support reactions with their values, as named
   arrows to be computed, or not at all, so a truss can be drawn as a statement.
 - A drafting kernel for the engineering tools (`rockcompass.drafting`): ISO 128 lines,

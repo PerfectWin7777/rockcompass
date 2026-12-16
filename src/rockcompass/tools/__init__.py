@@ -24,6 +24,7 @@ BUILTIN_TOOLS = (
     "steel_profile",
     "plot",
     "reinforced_concrete",
+    "sheet_metal",
     "sign",
     "table",
     "variation",

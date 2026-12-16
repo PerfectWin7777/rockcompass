@@ -1,0 +1,10 @@
+{
+  "part": "branch",
+  "diameter": 100,
+  "main_diameter": 200,
+  "height": 220,
+  "thickness": 2,
+  "show": {
+    "table": true
+  }
+}
