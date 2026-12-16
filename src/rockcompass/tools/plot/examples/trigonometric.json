@@ -1,0 +1,11 @@
+{
+  "config": {
+    "x_range": [-6.8, 6.8], "y_range": [-1.6, 1.6], "y_step": 0.5,
+    "x_ticks": [[-6.28319, "-2\\pi"], [-4.71239, "-\\frac{3\\pi}{2}"], [-3.14159, "-\\pi"], [-1.5708, "-\\frac{\\pi}{2}"], [1.5708, "\\frac{\\pi}{2}"], [3.14159, "\\pi"], [4.71239, "\\frac{3\\pi}{2}"], [6.28319, "2\\pi"]],
+    "legend": true, "legend_position": "outer north east", "width": 12, "height": 5
+  },
+  "elements": [
+    {"type": "function", "expression": "sin(x)", "legend": "$\\sin x$", "style": {"color": "blue"}},
+    {"type": "function", "expression": "cos(x)", "legend": "$\\cos x$", "style": {"color": "red", "line": "dashed"}}
+  ]
+}

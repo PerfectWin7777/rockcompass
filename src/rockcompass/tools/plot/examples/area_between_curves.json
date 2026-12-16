@@ -1,0 +1,81 @@
+{
+  "config": {
+    "x_range": [
+      -0.2,
+      1.4
+    ],
+    "y_range": [
+      -0.2,
+      1.4
+    ],
+    "x_step": 0.5,
+    "y_step": 0.5,
+    "equal_axes": true,
+    "width": 8
+  },
+  "elements": [
+    {
+      "type": "area",
+      "expression": "sqrt(x)",
+      "lower_expression": "x^2",
+      "domain": [
+        0,
+        1
+      ],
+      "label": "\\mathcal{A}",
+      "style": {
+        "color": "teal",
+        "fill": "teal",
+        "opacity": 0.2,
+        "thickness": "thin"
+      }
+    },
+    {
+      "type": "function",
+      "expression": "sqrt(x)",
+      "domain": [
+        0,
+        1.4
+      ],
+      "label": {
+        "text": "y = \\sqrt{x}",
+        "pos": 0.55,
+        "anchor": "above left"
+      }
+    },
+    {
+      "type": "function",
+      "expression": "x^2",
+      "domain": [
+        -0.2,
+        1.18
+      ],
+      "label": {
+        "text": "y = x^2",
+        "pos": 0.97,
+        "anchor": "right"
+      },
+      "style": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "points",
+      "coordinates": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "labels": [
+        "O",
+        "A(1, 1)"
+      ],
+      "label_anchor": "below right"
+    }
+  ]
+}

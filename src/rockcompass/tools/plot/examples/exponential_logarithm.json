@@ -1,0 +1,8 @@
+{
+  "config": {"x_range": [-3, 5], "y_range": [-3, 5], "x_step": 1, "y_step": 1, "equal_axes": true, "width": 9},
+  "elements": [
+    {"type": "function", "expression": "e^x", "domain": [-3, 1.6], "label": {"text": "y = e^x", "pos": 0.85, "anchor": "left"}, "style": {"color": "blue"}},
+    {"type": "function", "expression": "ln(x)", "domain": [0.04, 5], "label": {"text": "y = \\ln x", "pos": 0.85, "anchor": "below"}, "style": {"color": "red"}},
+    {"type": "function", "expression": "x", "label": {"text": "y = x", "pos": 0.95, "anchor": "above left"}, "style": {"color": "gray", "line": "dotted", "thickness": "semithick"}}
+  ]
+}

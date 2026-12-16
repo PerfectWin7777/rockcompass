@@ -1,0 +1,451 @@
+"""The ``plot`` tool: graphs of functions with PGFPlots."""
+
+import math
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import sympy
+
+from ...registry import register
+from ...render.escape import strip_dollars
+from .._base import BaseTool
+from . import expression as ex
+from .schema import (
+    AreaElement,
+    AsymptoteElement,
+    FunctionElement,
+    InlineLabel,
+    PlotSpec,
+    PointsElement,
+    Style,
+    TangentElement,
+    TextElement,
+)
+
+
+def _num(value: float) -> str:
+    return f"{float(value):.6g}"
+
+
+def _line_options(style: Style) -> List[str]:
+    options = [style.color, style.thickness]
+    if style.line != "solid":
+        options.append(style.line)
+    return options
+
+
+def _place(label: InlineLabel, x: float, y: float, default_color: str) -> str:
+    options = [label.anchor, label.color or default_color]
+    if label.rotate is not None:
+        options.append(f"rotate={label.rotate:g}")
+    return f"  \\node[{', '.join(options)}] at (axis cs:{_num(x)},{_num(y)}) {{${strip_dollars(label.text)}$}};"
+
+
+class _Plot:
+    """Everything computed once for a specification: ranges, singularities, curves."""
+
+    def __init__(self, spec: PlotSpec) -> None:
+        self.spec = spec
+        self.config = spec.config
+        self.x_min, self.x_max = self.config.x_range
+        self.vertical = [
+            el.position for el in spec.elements if isinstance(el, AsymptoteElement) and el.orientation == "vertical"
+        ]
+        self.y_min, self.y_max = self.config.y_range or self._auto_y_range()
+
+    # -- ranges --------------------------------------------------------------
+    def domain(self, element) -> Tuple[float, float]:
+        domain = getattr(element, "domain", None)
+        if domain is None:
+            return (self.x_min, self.x_max)
+        return (max(domain[0], self.x_min), min(domain[1], self.x_max))
+
+    def breaks(self, expr: sympy.Expr, domain: Tuple[float, float]) -> List[float]:
+        points = set(ex.singularities(expr, domain))
+        points.update(p for p in self.vertical if domain[0] < p < domain[1])
+        return sorted(points)
+
+    def _auto_y_range(self) -> Tuple[float, float]:
+        values: List[float] = []
+        for element in self.spec.elements:
+            if isinstance(element, (FunctionElement, AreaElement)):
+                expr = ex.parse(element.expression)
+                a, b = self.domain(element)
+                grid = np.linspace(a, b, 801)
+                breaks = self.breaks(expr, (a, b))
+                if breaks:
+                    gap = 0.04 * (b - a)
+                    keep = np.ones_like(grid, dtype=bool)
+                    for p in breaks:
+                        keep &= np.abs(grid - p) > gap
+                    grid = grid[keep]
+                y = ex.numeric(expr)(grid)
+                y = y[np.isfinite(y)]
+                if y.size:
+                    low, high = np.percentile(y, [1, 99]) if breaks else (y.min(), y.max())
+                    values += [float(low), float(high)]
+                if isinstance(element, AreaElement):
+                    values.append(0.0)
+            elif isinstance(element, PointsElement):
+                values += [y for _, y in element.coordinates]
+            elif isinstance(element, AsymptoteElement) and element.orientation == "horizontal":
+                values.append(element.position)
+        if not values:
+            return (-5.0, 5.0)
+        low, high = min(values), max(values)
+        span = high - low
+        if span < 1e-9:
+            return (low - 1, high + 1)
+        if self.config.axes == "middle" and (low > 0 and low < 0.5 * span):
+            low = 0.0
+        if self.config.axes == "middle" and (high < 0 and -high < 0.5 * span):
+            high = 0.0
+        margin = 0.1 * (high - low)
+        return (_nice(low - margin, down=True), _nice(high + margin, down=False))
+
+    def curve_label(self, label: Optional[InlineLabel], f, a: float, b: float, color: str) -> List[str]:
+        """Put an inline label on the visible part of a curve, at the fraction ``pos`` of it."""
+        if label is None:
+            return []
+        grid = np.linspace(a, b, 801)
+        values = f(grid)
+        inset = 0.03 * (self.y_max - self.y_min)
+        visible = np.isfinite(values) & (values >= self.y_min + inset) & (values <= self.y_max - inset)
+        if not visible.any():
+            return []
+        xs, ys = grid[visible], values[visible]
+        index = min(len(xs) - 1, int(round(label.pos * (len(xs) - 1))))
+        return [_place(label, float(xs[index]), float(ys[index]), color)]
+
+    # -- LaTeX ---------------------------------------------------------------
+    def header(self) -> List[str]:
+        c = self.config
+        height = c.height or 0.75 * c.width
+        options = [
+            f"width={c.width:g}cm",
+            f"height={height:g}cm",
+            f"xmin={_num(self.x_min)}, xmax={_num(self.x_max)}",
+            f"ymin={_num(self.y_min)}, ymax={_num(self.y_max)}",
+            f"xlabel={{{c.x_label}}}",
+            f"ylabel={{{c.y_label}}}",
+            "trig format plots=rad",
+            "unbounded coords=jump",
+            f"restrict y to domain*={_num(self.y_min - (self.y_max - self.y_min))}:"
+            f"{_num(self.y_max + (self.y_max - self.y_min))}",
+            "clip mode=individual",
+            "tick label style={font=\\small}",
+        ]
+        if c.axes == "middle":
+            options += [
+                "axis lines=middle",
+                "every axis x label/.style={at={(ticklabel* cs:1)}, anchor=west}",
+                "every axis y label/.style={at={(ticklabel* cs:1)}, anchor=south}",
+            ]
+        elif c.axes == "left":
+            options.append("axis lines=left")
+        elif c.axes == "none":
+            options.append("axis lines=none")
+        if c.grid != "none":
+            options.append(f"grid={c.grid}")
+            options.append("grid style={gray!25}")
+        for axis, ticks, step in (("x", c.x_ticks, c.x_step), ("y", c.y_ticks, c.y_step)):
+            if ticks:
+                values = ",".join(_num(value) for value, _ in ticks)
+                labels = ",".join(f"{{${strip_dollars(text)}$}}" for _, text in ticks)
+                options.append(f"{axis}tick={{{values}}}")
+                options.append(f"{axis}ticklabels={{{labels}}}")
+            elif step:
+                options.append(f"{axis}tick distance={_num(step)}")
+        if c.equal_axes:
+            options.append("axis equal image")
+        if c.title:
+            options.append(f"title={{{c.title}}}")
+            if c.axes == "middle":
+                options.append("title style={yshift=1.5ex}")
+        if c.legend:
+            if c.legend_position == "outer north east":
+                options.append("legend style={at={(1.03,1)}, anchor=north west}")
+            else:
+                options.append(f"legend pos={c.legend_position}")
+            options.append("legend cell align=left")
+        return [r"\begin{tikzpicture}", r"\begin{axis}[", "    " + ",\n    ".join(options), "]"]
+
+    def legend(self, options: List[str], entry: Optional[str]) -> Tuple[List[str], str]:
+        """Plot options and the legend command for one plotted item."""
+        if self.config.legend and entry:
+            return options, f"\n  \\addlegendentry{{{entry}}}"
+        return options + ["forget plot"], ""
+
+    def function(self, el: FunctionElement) -> List[str]:
+        expr = ex.parse(el.expression)
+        a, b = self.domain(el)
+        points = [a] + self.breaks(expr, (a, b)) + [b]
+        margin = 1e-3 * (b - a)
+        pieces = []
+        for i in range(len(points) - 1):
+            start = points[i] + (margin if i > 0 else 0)
+            end = points[i + 1] - (margin if i < len(points) - 2 else 0)
+            if end > start:
+                pieces.append((start, end))
+        lines = []
+        pgf = ex.to_pgf(expr)
+        for i, (start, end) in enumerate(pieces):
+            options = _line_options(el.style) + [
+                f"domain={_num(start)}:{_num(end)}",
+                f"samples={el.samples}",
+                "smooth",
+            ]
+            if i == 0:
+                options, legend = self.legend(options, el.legend)
+            else:
+                options, legend = options + ["forget plot"], ""
+            lines.append(f"  \\addplot[{', '.join(options)}] {{{pgf}}};{legend}")
+        lines += self.curve_label(el.label, ex.numeric(expr), a, b, el.style.color)
+        return lines
+
+    def asymptote(self, el: AsymptoteElement) -> List[str]:
+        options = _line_options(el.style)
+        if el.orientation == "vertical":
+            line = (
+                f"  \\draw[{', '.join(options)}] (axis cs:{_num(el.position)},{_num(self.y_min)})"
+                f" -- (axis cs:{_num(el.position)},{_num(self.y_max)});"
+            )
+            if self.config.legend and el.legend:
+                line += f"\n  \\addlegendimage{{{', '.join(options)}}}\n  \\addlegendentry{{{el.legend}}}"
+            lines = [line]
+            if el.label:
+                y = self.y_min + el.label.pos * (self.y_max - self.y_min)
+                lines.append(_place(el.label, el.position, y, el.style.color))
+            return lines
+        if el.orientation == "horizontal":
+            expr = sympy.Float(el.position)
+        else:
+            expr = ex.parse(el.expression)
+        options += [f"domain={_num(self.x_min)}:{_num(self.x_max)}", "samples=2"]
+        options, legend = self.legend(options, el.legend)
+        lines = [f"  \\addplot[{', '.join(options)}] {{{ex.to_pgf(expr)}}};{legend}"]
+        lines += self.curve_label(el.label, ex.numeric(expr), self.x_min, self.x_max, el.style.color)
+        return lines
+
+    def tangent(self, el: TangentElement) -> List[str]:
+        info = tangent_facts(el)
+        a, b = self.domain(el)
+        line_expr = sympy.nsimplify(info["_slope"]) * (ex.X - el.at_x) + sympy.nsimplify(info["_value"])
+        options = _line_options(el.style) + [f"domain={_num(a)}:{_num(b)}", "samples=2"]
+        options, legend = self.legend(options, el.legend)
+        line_expr = sympy.expand(line_expr)
+        lines = [f"  \\addplot[{', '.join(options)}] {{{ex.to_pgf(line_expr)}}};{legend}"]
+        lines += self.curve_label(el.label, ex.numeric(line_expr), a, b, el.style.color)
+        if el.mark_point:
+            lines.append(
+                f"  \\addplot[only marks, mark=*, mark size=1.6pt, {el.style.color}, forget plot] "
+                f"coordinates {{({_num(el.at_x)},{_num(info['_value'])})}};"
+            )
+        return lines
+
+    def area(self, el: AreaElement) -> List[str]:
+        a, b = el.domain
+        grid = np.linspace(a, b, el.samples)
+        upper = ex.numeric(ex.parse(el.expression))(grid)
+        lower = (
+            ex.numeric(ex.parse(el.lower_expression))(grid) if el.lower_expression else np.zeros_like(grid)
+        )
+        ok = np.isfinite(upper) & np.isfinite(lower)
+        top = [f"({_num(x)},{_num(y)})" for x, y in zip(grid[ok], upper[ok])]
+        bottom = [f"({_num(x)},{_num(y)})" for x, y in zip(grid[ok][::-1], lower[ok][::-1])]
+        style = el.style
+        options = [f"draw={style.color}", style.thickness]
+        if style.fill:
+            options.append(f"fill={style.fill}")
+        if style.opacity is not None:
+            options.append(f"fill opacity={style.opacity:g}")
+        if style.hatch:
+            options += [f"pattern={style.hatch}", f"pattern color={style.color}"]
+        options, legend = self.legend(options, el.legend)
+        lines = [f"  \\addplot[{', '.join(options)}] coordinates {{{' '.join(top + bottom)}}} -- cycle;{legend}"]
+        if el.label:
+            mid = (a + b) / 2
+            y_top = float(ex.numeric(ex.parse(el.expression))([mid])[0])
+            y_low = float(ex.numeric(ex.parse(el.lower_expression))([mid])[0]) if el.lower_expression else 0.0
+            if math.isfinite(y_top) and math.isfinite(y_low):
+                lines.append(
+                    f"  \\node[{style.color}!70!black] at (axis cs:{_num(mid)},{_num((y_top + y_low) / 2)}) "
+                    f"{{${strip_dollars(el.label)}$}};"
+                )
+        return lines
+
+    def points(self, el: PointsElement) -> List[str]:
+        style = el.style
+        mark = style.mark or "*"
+        coords = " ".join(f"({_num(x)},{_num(y)})" for x, y in el.coordinates)
+        lines = []
+        if el.projections:
+            for x, y in el.coordinates:
+                lines.append(
+                    f"  \\draw[dotted, gray] (axis cs:{_num(x)},0) -- (axis cs:{_num(x)},{_num(y)})"
+                    f" -- (axis cs:0,{_num(y)});"
+                )
+        lines.append(f"  \\addplot[only marks, mark={mark}, {style.color}, forget plot] coordinates {{{coords}}};")
+        for (x, y), label in zip(el.coordinates, el.labels or []):
+            if label:
+                lines.append(
+                    f"  \\node[anchor={_opposite(el.label_anchor)}, {style.color}] at (axis cs:{_num(x)},{_num(y)}) "
+                    f"{{${strip_dollars(label)}$}};"
+                )
+        return lines
+
+    def text(self, el: TextElement) -> List[str]:
+        options = [f"anchor={el.anchor}", el.color]
+        if el.rotate is not None:
+            options.append(f"rotate={el.rotate:g}")
+        return [f"  \\node[{', '.join(options)}] at (axis cs:{_num(el.at[0])},{_num(el.at[1])}) {{{el.text}}};"]
+
+
+_OPPOSITE = {
+    "north": "south", "south": "north", "east": "west", "west": "east",
+    "above": "south", "below": "north", "left": "east", "right": "west",
+}
+
+
+def _opposite(position: str) -> str:
+    """Anchor of a label that sits on the given side of its point."""
+    words = position.replace("above", "north").replace("below", "south").replace("left", "west").replace(
+        "right", "east"
+    ).split()
+    if words in (["center"],):
+        return "center"
+    return " ".join(_OPPOSITE.get(word, word) for word in words)
+
+
+def _nice(value: float, down: bool) -> float:
+    """Round a range bound outwards to a readable number."""
+    if value == 0:
+        return 0.0
+    magnitude = 10 ** math.floor(math.log10(abs(value)))
+    step = magnitude / 2
+    return (math.floor if down else math.ceil)(value / step) * step
+
+
+def tangent_facts(el: TangentElement) -> Dict[str, Any]:
+    expr = ex.parse(el.expression)
+    derivative = sympy.diff(expr, ex.X)
+    value_exact = sympy.simplify(expr.subs(ex.X, sympy.nsimplify(el.at_x)))
+    slope_exact = sympy.simplify(derivative.subs(ex.X, sympy.nsimplify(el.at_x)))
+    value, slope = float(value_exact), float(slope_exact)
+    line = sympy.expand(slope_exact * (ex.X - sympy.nsimplify(el.at_x)) + value_exact)
+    return {
+        "function": ex.to_latex(expr),
+        "at_x": ex.round_number(el.at_x),
+        "point": [ex.round_number(el.at_x), ex.round_number(value)],
+        "slope": ex.round_number(slope),
+        "equation": f"y = {sympy.latex(line, order='lex')}",
+        "_value": value,
+        "_slope": slope,
+    }
+
+
+def function_facts(el: FunctionElement, plot: _Plot) -> Dict[str, Any]:
+    expr = ex.parse(el.expression)
+    a, b = plot.domain(el)
+    derivative = sympy.diff(expr, ex.X)
+    evaluate = ex.numeric(expr)
+    slope = ex.numeric(derivative)
+    minima, maxima = [], []
+    for zero in ex.zeros(derivative, (a, b)):
+        x = zero["x"]
+        h = 1e-4 * (b - a)
+        left, right = slope([x - h, x + h])
+        y = float(evaluate([x])[0])
+        if not math.isfinite(y) or np.isnan(left) or np.isnan(right):
+            continue
+        item = {"x": x, "y": ex.round_number(y)}
+        if "exact" in zero:
+            item["x_exact"] = zero["exact"]
+        if left < 0 < right:
+            minima.append(item)
+        elif left > 0 > right:
+            maxima.append(item)
+    facts: Dict[str, Any] = {
+        "expression": ex.to_latex(expr),
+        "domain": [ex.round_number(a), ex.round_number(b)],
+        "derivative": ex.to_latex(sympy.simplify(derivative)),
+        "zeros": ex.zeros(expr, (a, b)),
+        "local_minima": minima,
+        "local_maxima": maxima,
+        "singularities": [ex.round_number(p) for p in plot.breaks(expr, (a, b))],
+    }
+    if a <= 0 <= b:
+        y0 = float(evaluate([0.0])[0])
+        if math.isfinite(y0):
+            facts["y_intercept"] = ex.round_number(y0)
+    return facts
+
+
+def area_facts(el: AreaElement) -> Dict[str, Any]:
+    upper = ex.parse(el.expression)
+    lower = ex.parse(el.lower_expression) if el.lower_expression else sympy.Integer(0)
+    difference = sympy.simplify(upper - lower)
+    a, b = el.domain
+    grid = np.linspace(a, b, 20001)
+    values = ex.numeric(difference)(grid)
+    ok = np.isfinite(values)
+    trapezoid = getattr(np, "trapezoid", None) or getattr(np, "trapz")
+    integral = float(trapezoid(values[ok], grid[ok]))
+    area = float(trapezoid(np.abs(values[ok]), grid[ok]))
+    facts: Dict[str, Any] = {
+        "between": [ex.to_latex(upper), ex.to_latex(lower)],
+        "interval": [ex.round_number(a), ex.round_number(b)],
+        "integral": ex.round_number(integral),
+        "area": ex.round_number(area),
+    }
+    if difference.is_polynomial(ex.X) or difference.is_rational_function(ex.X):
+        try:
+            exact = sympy.integrate(difference, (ex.X, sympy.nsimplify(a), sympy.nsimplify(b)))
+            if exact.is_finite and not exact.has(sympy.Integral):
+                facts["integral_exact"] = sympy.latex(sympy.nsimplify(exact))
+        except Exception:
+            pass
+    return facts
+
+
+@register
+class PlotTool(BaseTool):
+    name = "plot"
+    aliases = ("plot_function", "function_plot")
+    domain = "mathematics"
+    summary = "Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots."
+    spec_model = PlotSpec
+
+    def to_tikz(self, spec: PlotSpec) -> str:
+        plot = _Plot(spec)
+        lines = plot.header()
+        for element in spec.elements:
+            lines += getattr(plot, element.type)(element)
+        lines += [r"\end{axis}", r"\end{tikzpicture}"]
+        return "\n".join(lines)
+
+    def facts(self, spec: PlotSpec) -> Dict[str, Any]:
+        plot = _Plot(spec)
+        facts: Dict[str, Any] = {
+            "x_range": [ex.round_number(plot.x_min), ex.round_number(plot.x_max)],
+            "y_range": [ex.round_number(plot.y_min), ex.round_number(plot.y_max)],
+            "functions": [],
+            "tangents": [],
+            "areas": [],
+            "asymptotes": [],
+        }
+        for el in spec.elements:
+            if isinstance(el, FunctionElement):
+                facts["functions"].append(function_facts(el, plot))
+            elif isinstance(el, TangentElement):
+                facts["tangents"].append({k: v for k, v in tangent_facts(el).items() if not k.startswith("_")})
+            elif isinstance(el, AreaElement):
+                facts["areas"].append(area_facts(el))
+            elif isinstance(el, AsymptoteElement):
+                if el.orientation == "vertical":
+                    facts["asymptotes"].append(f"x = {el.position:g}")
+                elif el.orientation == "horizontal":
+                    facts["asymptotes"].append(f"y = {el.position:g}")
+                else:
+                    facts["asymptotes"].append(f"y = {ex.to_latex(ex.parse(el.expression))}")
+        return {key: value for key, value in facts.items() if value != []}

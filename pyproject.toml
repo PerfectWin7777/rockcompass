@@ -27,6 +27,7 @@ dependencies = [
     "pypdfium2>=4.20",
     "numpy>=1.22",
     "pillow>=9.0",
+    "sympy>=1.10",
 ]
 
 [project.optional-dependencies]

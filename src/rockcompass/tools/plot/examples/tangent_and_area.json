@@ -1,0 +1,9 @@
+{
+  "config": {"x_range": [-1, 4], "y_range": [-1, 7], "x_step": 1, "y_step": 1},
+  "elements": [
+    {"type": "area", "expression": "x^2 - 2x + 3", "domain": [0, 2], "label": "\\mathcal{A}", "style": {"color": "blue", "fill": "blue", "opacity": 0.15, "hatch": "north east lines", "thickness": "thin"}},
+    {"type": "function", "expression": "x^2 - 2x + 3", "label": {"text": "\\mathcal{C}_f", "pos": 0.95, "anchor": "left"}},
+    {"type": "tangent", "expression": "x^2 - 2x + 3", "at_x": 2.5, "domain": [1.2, 3.6], "label": {"text": "T", "pos": 0.95, "anchor": "right"}},
+    {"type": "points", "coordinates": [[1, 2]], "labels": ["S(1, 2)"], "label_anchor": "below", "projections": true}
+  ]
+}

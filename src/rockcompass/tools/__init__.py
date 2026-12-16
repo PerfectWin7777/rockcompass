@@ -10,6 +10,7 @@ import importlib
 BUILTIN_TOOLS = (
     "circuit",
     "graph",
+    "plot",
     "sign",
     "table",
     "variation",

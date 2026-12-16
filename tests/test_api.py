@@ -15,7 +15,7 @@ SIGN = {
 
 
 def test_list_tools():
-    assert rc.list_tools() == ["circuit", "graph", "sign", "table", "variation"]
+    assert rc.list_tools() == ["circuit", "graph", "plot", "sign", "table", "variation"]
 
 
 def test_aliases_reach_the_same_tool():
