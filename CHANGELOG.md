@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Twenty-nine tools, each with a guide and runnable JSON examples:
+- Thirty-one tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -86,6 +86,14 @@ in English.
   - `pedigree`: family trees with the standard symbols, generations laid out and
     numbered, the six modes of inheritance tested against the tree with the individual
     that rules each one out, and the genotypes deduced for a chosen mode; statement or
+    solution.
+  - `climate_chart`: climate diagrams of a station on axes scaled P = 2T (Gaussen), with
+    the dry months shaded or filled between the curves, the Walter and Lieth reduced
+    scale above 100 mm, minimum and maximum temperatures, the annual totals and the
+    Koppen-Geiger climate type; statement or solution.
+  - `age_pyramid`: population pyramids by age and sex in counts or per cent, with the
+    shares under 15 and over 65, the dependency ratios, the median age, the sex ratio,
+    a reading of the shape and the outline of another year to compare; statement or
     solution.
 - `steel_frame`: `show.reactions` draws the support reactions with their values, as named
   arrows to be computed, or not at all, so a truss can be drawn as a statement.

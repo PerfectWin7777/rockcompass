@@ -1,6 +1,6 @@
 ---
 name: rockcompass
-description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, trusses, reinforced concrete drawings, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, PERT and Gantt schedules, history timelines, school maps, stereonets, rose diagrams, ternary diagrams, Punnett squares, pedigrees) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
+description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, trusses, reinforced concrete drawings, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, PERT and Gantt schedules, history timelines, school maps, stereonets, rose diagrams, ternary diagrams, Punnett squares, pedigrees, climate diagrams, age pyramids) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
 ---
 
 # RockCompass
@@ -72,12 +72,14 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
 
 | Tool | Domain | Draws | Reference |
 | --- | --- | --- | --- |
+| `age_pyramid` | geography | Population pyramids by age and sex, in counts or per cent, with the shares under 15 and over 65, dependency ratio, median age and sex ratio, and the outline of another year to compare | [references/age_pyramid.md](references/age_pyramid.md) |
 | `beam` | engineering | Beams on supports: reactions, shear force, bending moment and deflection diagrams. | [references/beam.md](references/beam.md) |
 | `building_plan` | engineering | Floor plan or foundation plan of a building from its rooms and openings: walls, doors with their swing, windows, chained dimensions, floor areas and quantities. | [references/building_plan.md](references/building_plan.md) |
 | `building_section` | engineering | Schematic sections of floors (rib and block, solid slab, timber), flat roofs and timber trusses, with numbered parts to name. | [references/building_section.md](references/building_section.md) |
 | `chart` | statistics | Statistical charts (bars, stems, histograms, lines, scatter with regression, box plots, pies) and periodic signals. | [references/chart.md](references/chart.md) |
 | `chemistry` | chemistry | Chemistry: molecules drawn from SMILES (skeletal, condensed or developed formulas, laid out by RockCompass), chemical equations checked and balanced, and reaction schemes with conditions, with formulas, molar masses and functional groups computed. | [references/chemistry.md](references/chemistry.md) |
 | `circuit` | physics | Electrical circuits: resistors, capacitors, coils, sources, meters, switches, oscilloscope. | [references/circuit.md](references/circuit.md) |
+| `climate_chart` | geography | Climate diagrams of a station: monthly precipitation and temperature on axes scaled P = 2T (Gaussen), the dry months, annual totals and the Koppen-Geiger climate type | [references/climate_chart.md](references/climate_chart.md) |
 | `foundation_section` | engineering | Cross-section of a wall on a strip footing (blinding, footing, wall, ring beam, trench, backfill, slab), with the quantities of a bill of quantities. | [references/foundation_section.md](references/foundation_section.md) |
 | `geometry2d` | mathematics | Plane geometry constructions (points, lines, circles, triangles, transformations) with measures. | [references/geometry2d.md](references/geometry2d.md) |
 | `geometry3d` | mathematics | Space geometry: cubes, prisms, pyramids, cylinders, cones and spheres with their hidden edges computed, sections by a plane, projections, intersections, planes and vectors, with volumes, areas, distances and angles. | [references/geometry3d.md](references/geometry3d.md) |

@@ -1,0 +1,30 @@
+{
+  "title": "Exercise: draw the age pyramid of this village",
+  "subtitle": "illustrative counts",
+  "unit": "count",
+  "groups": [
+    "0-14",
+    "15-29",
+    "30-44",
+    "45-59",
+    "60-74",
+    "75+"
+  ],
+  "male": [
+    410,
+    330,
+    240,
+    170,
+    90,
+    30
+  ],
+  "female": [
+    400,
+    340,
+    250,
+    180,
+    110,
+    50
+  ],
+  "statement": true
+}

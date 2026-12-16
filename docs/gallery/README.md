@@ -8,12 +8,14 @@ Regenerate this page with `python scripts/build_gallery.py`.
 
 | Tool | Examples |
 | --- | --- |
+| [`age_pyramid`](#age_pyramid) | [Cameroon expansive](#age_pyramid-cameroon-expansive), [Country in thousands](#age_pyramid-country-in-thousands), [Japan constrictive](#age_pyramid-japan-constrictive), [Pyramid statement](#age_pyramid-pyramid-statement), [Town comparison](#age_pyramid-town-comparison) |
 | [`beam`](#beam) | [Cantilever triangular](#beam-cantilever-triangular), [Continuous beam](#beam-continuous-beam), [Exercise statement](#beam-exercise-statement), [Fixed both ends comma](#beam-fixed-both-ends-comma), [Overhang couple](#beam-overhang-couple), [Propped cantilever](#beam-propped-cantilever), [Simply supported](#beam-simply-supported) |
 | [`building_plan`](#building_plan) | [Foundation plan](#building_plan-foundation-plan), [L shaped statement comma](#building_plan-l-shaped-statement-comma), [Two bedroom house](#building_plan-two-bedroom-house) |
 | [`building_section`](#building_section) | [Accessible flat roof](#building_section-accessible-flat-roof), [Flat roof statement](#building_section-flat-roof-statement), [Rib and block numbers](#building_section-rib-and-block-numbers), [Solid slab names](#building_section-solid-slab-names), [Timber floor insulated](#building_section-timber-floor-insulated), [Timber truss names](#building_section-timber-truss-names) |
 | [`chart`](#chart) | [Boxplots](#chart-boxplots), [Damped oscillation](#chart-damped-oscillation), [Donut energy](#chart-donut-energy), [Grouped bars](#chart-grouped-bars), [Histogram unequal classes](#chart-histogram-unequal-classes), [Histogram with polygon](#chart-histogram-with-polygon), [Horizontal bars](#chart-horizontal-bars), [Pie budget](#chart-pie-budget), [Rlc phase shift](#chart-rlc-phase-shift), [Scatter regression](#chart-scatter-regression), [Square and triangle](#chart-square-and-triangle), [Stacked bars](#chart-stacked-bars), [Stem children](#chart-stem-children), [Temperature lines](#chart-temperature-lines) |
 | [`chemistry`](#chemistry) | [Aromatic circles](#chemistry-aromatic-circles), [Chemfig passthrough](#chemistry-chemfig-passthrough), [Combustion balanced](#chemistry-combustion-balanced), [Condensed formulas](#chemistry-condensed-formulas), [Developed formulas](#chemistry-developed-formulas), [Drugs](#chemistry-drugs), [Equilibrium](#chemistry-equilibrium), [Esterification](#chemistry-esterification), [Functional groups](#chemistry-functional-groups), [Ions and salts](#chemistry-ions-and-salts), [Redox permanganate](#chemistry-redox-permanganate), [Two step synthesis](#chemistry-two-step-synthesis) |
 | [`circuit`](#circuit) | [Parallel motor](#circuit-parallel-motor), [Rc charging](#circuit-rc-charging), [Rlc oscilloscope](#circuit-rlc-oscilloscope), [Series lamp](#circuit-series-lamp) |
+| [`climate_chart`](#climate_chart) | [Cairo desert](#climate_chart-cairo-desert), [Climate statement](#climate_chart-climate-statement), [Douala monsoon](#climate_chart-douala-monsoon), [Maroua gaussen](#climate_chart-maroua-gaussen), [Moscow continental](#climate_chart-moscow-continental), [Paris oceanic](#climate_chart-paris-oceanic), [Sydney southern](#climate_chart-sydney-southern), [Yaounde savanna](#climate_chart-yaounde-savanna) |
 | [`foundation_section`](#foundation_section) | [Block wall quantities](#foundation_section-block-wall-quantities), [Concrete wall slab comma](#foundation_section-concrete-wall-slab-comma), [Numbered statement](#foundation_section-numbered-statement), [Rubble wall flat footing](#foundation_section-rubble-wall-flat-footing) |
 | [`geometry2d`](#geometry2d) | [Circumcircle](#geometry2d-circumcircle), [Hexagon and sector](#geometry2d-hexagon-and-sector), [Incircle and bisectors](#geometry2d-incircle-and-bisectors), [Pythagoras](#geometry2d-pythagoras), [Rotation](#geometry2d-rotation), [Tangents from a point](#geometry2d-tangents-from-a-point), [Vectors parallelogram](#geometry2d-vectors-parallelogram) |
 | [`geometry3d`](#geometry3d) | [Axes plane](#geometry3d-axes-plane), [Cone section](#geometry3d-cone-section), [Cube diagonal](#geometry3d-cube-diagonal), [Cube section](#geometry3d-cube-section), [Cylinder](#geometry3d-cylinder), [Frustum](#geometry3d-frustum), [Prism](#geometry3d-prism), [Pyramid](#geometry3d-pyramid), [Sphere](#geometry3d-sphere), [Tetrahedron](#geometry3d-tetrahedron), [Vectors](#geometry3d-vectors) |
@@ -37,6 +39,453 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`ternary`](#ternary) | [Cas system](#ternary-cas-system), [Folk sandstones](#ternary-folk-sandstones), [Qapf granitoids](#ternary-qapf-granitoids), [Qapf statement](#ternary-qapf-statement), [Qapf volcanic series](#ternary-qapf-volcanic-series), [Shepard estuary](#ternary-shepard-estuary), [Usda soil statement](#ternary-usda-soil-statement), [Usda soil textures](#ternary-usda-soil-textures) |
 | [`timeline`](#timeline) | [African independence name events](#timeline-african-independence-name-events), [Ancient rome bc](#timeline-ancient-rome-bc), [Ancient rome statement](#timeline-ancient-rome-statement), [Cold war dates](#timeline-cold-war-dates), [French revolution days](#timeline-french-revolution-days), [Great periods bce ce](#timeline-great-periods-bce-ce) |
 | [`variation`](#variation) | [Cubic inflection](#variation-cubic-inflection), [Intermediate value theorem](#variation-intermediate-value-theorem), [Logarithm](#variation-logarithm), [Rational asymptote](#variation-rational-asymptote), [Square without derivative](#variation-square-without-derivative) |
+
+## age_pyramid
+
+Population pyramids by age and sex, in counts or per cent, with the shares under 15 and over 65, dependency ratio, median age and sex ratio, and the outline of another year to compare
+
+<a id="age_pyramid-cameroon-expansive"></a>
+### Cameroon expansive
+
+![age_pyramid / cameroon_expansive](age_pyramid/cameroon_expansive.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Population pyramid of Cameroon",
+  "subtitle": "around 2020, approximate values",
+  "unit": "percent",
+  "male": [
+    7.9,
+    7.0,
+    6.3,
+    5.6,
+    4.8,
+    4.0,
+    3.4,
+    2.9,
+    2.3,
+    1.8,
+    1.4,
+    1.1,
+    0.8,
+    0.6,
+    0.4,
+    0.25,
+    0.2
+  ],
+  "female": [
+    7.7,
+    6.9,
+    6.2,
+    5.5,
+    4.8,
+    4.1,
+    3.5,
+    2.9,
+    2.3,
+    1.8,
+    1.5,
+    1.2,
+    0.9,
+    0.7,
+    0.5,
+    0.3,
+    0.3
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "groups": 17,
+  "unit": "percent",
+  "total": 101.85,
+  "male_total": 50.75,
+  "female_total": 51.1,
+  "sex_ratio": 99.3,
+  "percent_under_15": 41.2,
+  "percent_15_64": 55.6,
+  "percent_65_and_over": 3.2,
+  "dependency_ratio": 79.9,
+  "young_dependency_ratio": 74.2,
+  "old_dependency_ratio": 5.7,
+  "median_age": 19.0,
+  "median_age_male": 18.7,
+  "median_age_female": 19.3,
+  "mean_age": 23.3,
+  "largest_group": "0-4",
+  "shape": "expansive",
+  "open_group_width_assumed": 10.0
+}
+```
+
+</details>
+
+<a id="age_pyramid-country-in-thousands"></a>
+### Country in thousands
+
+![age_pyramid / country_in_thousands](age_pyramid/country_in_thousands.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "An imaginary country",
+  "subtitle": "census counts in thousands, illustrative",
+  "unit": "count",
+  "unit_label": "thousands",
+  "display": "count",
+  "male": [
+    1210,
+    1150,
+    1090,
+    1020,
+    940,
+    860,
+    780,
+    700,
+    620,
+    540,
+    450,
+    370,
+    290,
+    220,
+    150,
+    90,
+    60
+  ],
+  "female": [
+    1180,
+    1130,
+    1070,
+    1010,
+    940,
+    870,
+    790,
+    720,
+    640,
+    560,
+    480,
+    400,
+    320,
+    250,
+    180,
+    120,
+    90
+  ],
+  "show": {
+    "table": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "groups": 17,
+  "unit": "count",
+  "total": 21290.0,
+  "male_total": 10540.0,
+  "female_total": 10750.0,
+  "sex_ratio": 98.0,
+  "percent_under_15": 32.1,
+  "percent_15_64": 62.5,
+  "percent_65_and_over": 5.4,
+  "dependency_ratio": 60.1,
+  "young_dependency_ratio": 51.4,
+  "old_dependency_ratio": 8.7,
+  "median_age": 24.7,
+  "median_age_male": 24.3,
+  "median_age_female": 25.3,
+  "mean_age": 28.3,
+  "largest_group": "0-4",
+  "shape": "expansive",
+  "open_group_width_assumed": 10.0
+}
+```
+
+</details>
+
+<a id="age_pyramid-japan-constrictive"></a>
+### Japan constrictive
+
+![age_pyramid / japan_constrictive](age_pyramid/japan_constrictive.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Population pyramid of Japan",
+  "subtitle": "around 2020, approximate values",
+  "unit": "percent",
+  "male": [
+    1.8,
+    2.0,
+    2.1,
+    2.2,
+    2.5,
+    2.5,
+    2.6,
+    2.9,
+    3.3,
+    3.9,
+    3.5,
+    3.1,
+    2.9,
+    3.3,
+    3.6,
+    2.5,
+    3.3
+  ],
+  "female": [
+    1.7,
+    1.9,
+    2.0,
+    2.1,
+    2.4,
+    2.4,
+    2.5,
+    2.8,
+    3.2,
+    3.8,
+    3.5,
+    3.1,
+    3.0,
+    3.5,
+    4.1,
+    3.1,
+    6.0
+  ],
+  "colors": [
+    "teal",
+    "orange"
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "groups": 17,
+  "unit": "percent",
+  "total": 99.1,
+  "male_total": 48.0,
+  "female_total": 51.1,
+  "sex_ratio": 93.9,
+  "percent_under_15": 11.6,
+  "percent_15_64": 58.7,
+  "percent_65_and_over": 29.7,
+  "dependency_ratio": 70.3,
+  "young_dependency_ratio": 19.8,
+  "old_dependency_ratio": 50.5,
+  "median_age": 49.3,
+  "median_age_male": 47.7,
+  "median_age_female": 51.1,
+  "mean_age": 48.1,
+  "largest_group": "80+",
+  "shape": "constrictive",
+  "open_group_width_assumed": 10.0
+}
+```
+
+</details>
+
+<a id="age_pyramid-pyramid-statement"></a>
+### Pyramid statement
+
+![age_pyramid / pyramid_statement](age_pyramid/pyramid_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Exercise: draw the age pyramid of this village",
+  "subtitle": "illustrative counts",
+  "unit": "count",
+  "groups": [
+    "0-14",
+    "15-29",
+    "30-44",
+    "45-59",
+    "60-74",
+    "75+"
+  ],
+  "male": [
+    410,
+    330,
+    240,
+    170,
+    90,
+    30
+  ],
+  "female": [
+    400,
+    340,
+    250,
+    180,
+    110,
+    50
+  ],
+  "statement": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "groups": 6,
+  "unit": "count",
+  "total": 2600.0,
+  "male_total": 1270.0,
+  "female_total": 1330.0,
+  "sex_ratio": 95.5,
+  "percent_under_15": 31.2,
+  "percent_15_64": 60.6,
+  "percent_65_and_over": 8.2,
+  "dependency_ratio": 64.9,
+  "young_dependency_ratio": 51.4,
+  "old_dependency_ratio": 13.5,
+  "median_age": 26.0,
+  "median_age_male": 25.2,
+  "median_age_female": 26.7,
+  "mean_age": 29.9,
+  "largest_group": "0-14",
+  "shape": "expansive",
+  "open_group_width_assumed": 10.0
+}
+```
+
+</details>
+
+<a id="age_pyramid-town-comparison"></a>
+### Town comparison
+
+![age_pyramid / town_comparison](age_pyramid/town_comparison.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "An imaginary town, 2000 and 2025",
+  "subtitle": "2025",
+  "unit": "count",
+  "unit_label": "people",
+  "groups": [
+    "0-9",
+    "10-19",
+    "20-29",
+    "30-39",
+    "40-49",
+    "50-59",
+    "60-69",
+    "70-79",
+    "80+"
+  ],
+  "male": [
+    1180,
+    1250,
+    1100,
+    1210,
+    1290,
+    1150,
+    980,
+    620,
+    310
+  ],
+  "female": [
+    1120,
+    1190,
+    1080,
+    1230,
+    1320,
+    1210,
+    1080,
+    760,
+    520
+  ],
+  "compare": {
+    "label": "2000",
+    "male": [
+      1520,
+      1480,
+      1350,
+      1300,
+      1120,
+      860,
+      610,
+      380,
+      150
+    ],
+    "female": [
+      1460,
+      1430,
+      1330,
+      1310,
+      1150,
+      900,
+      700,
+      480,
+      260
+    ]
+  },
+  "show": {
+    "values": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "groups": 9,
+  "unit": "count",
+  "total": 18600.0,
+  "male_total": 9090.0,
+  "female_total": 9510.0,
+  "sex_ratio": 95.6,
+  "percent_under_15": 18.9,
+  "percent_15_64": 63.7,
+  "percent_65_and_over": 17.4,
+  "dependency_ratio": 57.1,
+  "young_dependency_ratio": 29.7,
+  "old_dependency_ratio": 27.4,
+  "median_age": 39.8,
+  "median_age_male": 38.4,
+  "median_age_female": 41.0,
+  "mean_age": 40.0,
+  "largest_group": "40-49",
+  "shape": "stationary",
+  "open_group_width_assumed": 10.0,
+  "compare": {
+    "label": "2000",
+    "total": 17790.0,
+    "percent_under_15": 24.9,
+    "percent_65_and_over": 10.8,
+    "median_age": 31.2,
+    "change_percent": 4.6
+  }
+}
+```
+
+</details>
 
 ## beam
 
@@ -5188,6 +5637,658 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
   "independent_loops": 1,
   "connected_parts": 1,
   "open_switch": false
+}
+```
+
+</details>
+
+## climate_chart
+
+Climate diagrams of a station: monthly precipitation and temperature on axes scaled P = 2T (Gaussen), the dry months, annual totals and the Koppen-Geiger climate type
+
+<a id="climate_chart-cairo-desert"></a>
+### Cairo desert
+
+![climate_chart / cairo_desert](climate_chart/cairo_desert.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "station": "Cairo, Egypt",
+  "location": "30.1 N, approximate normals",
+  "latitude": 30.1,
+  "temperature": [
+    14.0,
+    15.2,
+    17.5,
+    21.3,
+    24.8,
+    27.4,
+    28.0,
+    28.0,
+    26.3,
+    23.9,
+    19.4,
+    15.6
+  ],
+  "precipitation": [
+    5,
+    4,
+    4,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3,
+    6
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "station": "Cairo, Egypt",
+  "mean_temperature": 21.8,
+  "annual_range": 14.0,
+  "warmest_month": "July",
+  "coldest_month": "January",
+  "annual_precipitation": 24.0,
+  "wettest_month": "December",
+  "driest_month": "May",
+  "ratio": 2.0,
+  "dry_months": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ],
+  "dry_month_count": 12,
+  "dry_seasons": [
+    [
+      "January",
+      "December"
+    ]
+  ],
+  "hemisphere": "north",
+  "koppen": "BWh",
+  "koppen_name": "hot desert"
+}
+```
+
+</details>
+
+<a id="climate_chart-climate-statement"></a>
+### Climate statement
+
+![climate_chart / climate_statement](climate_chart/climate_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Exercise: draw the climate diagram of Garoua (Cameroon)",
+  "station": "Garoua",
+  "latitude": 9.3,
+  "temperature": [
+    26.4,
+    28.9,
+    31.9,
+    32.9,
+    30.6,
+    27.8,
+    26.3,
+    25.9,
+    26.3,
+    27.4,
+    27.6,
+    26.4
+  ],
+  "precipitation": [
+    0,
+    0,
+    3,
+    30,
+    110,
+    155,
+    190,
+    240,
+    190,
+    60,
+    2,
+    0
+  ],
+  "compress": "none",
+  "statement": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "station": "Garoua",
+  "mean_temperature": 28.2,
+  "annual_range": 7.0,
+  "warmest_month": "April",
+  "coldest_month": "August",
+  "annual_precipitation": 980.0,
+  "wettest_month": "August",
+  "driest_month": "January",
+  "ratio": 2.0,
+  "dry_months": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "November",
+    "December"
+  ],
+  "dry_month_count": 6,
+  "dry_seasons": [
+    [
+      "November",
+      "April"
+    ]
+  ],
+  "hemisphere": "north",
+  "koppen": "Aw",
+  "koppen_name": "tropical savanna"
+}
+```
+
+</details>
+
+<a id="climate_chart-douala-monsoon"></a>
+### Douala monsoon
+
+![climate_chart / douala_monsoon](climate_chart/douala_monsoon.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "station": "Douala, Cameroon",
+  "location": "4.0 N, 13 m, approximate normals",
+  "latitude": 4.0,
+  "temperature": [
+    27.0,
+    27.4,
+    27.2,
+    26.9,
+    26.6,
+    25.7,
+    24.6,
+    24.6,
+    25.2,
+    25.6,
+    26.3,
+    26.8
+  ],
+  "precipitation": [
+    51,
+    77,
+    191,
+    233,
+    326,
+    416,
+    695,
+    712,
+    597,
+    423,
+    140,
+    56
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "station": "Douala, Cameroon",
+  "mean_temperature": 26.2,
+  "annual_range": 2.8,
+  "warmest_month": "February",
+  "coldest_month": "July",
+  "annual_precipitation": 3917.0,
+  "wettest_month": "August",
+  "driest_month": "January",
+  "ratio": 2.0,
+  "dry_months": [
+    "January"
+  ],
+  "dry_month_count": 1,
+  "dry_seasons": [
+    [
+      "January",
+      "January"
+    ]
+  ],
+  "hemisphere": "north",
+  "koppen": "Am",
+  "koppen_name": "tropical monsoon"
+}
+```
+
+</details>
+
+<a id="climate_chart-maroua-gaussen"></a>
+### Maroua gaussen
+
+![climate_chart / maroua_gaussen](climate_chart/maroua_gaussen.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "station": "Maroua, Cameroon",
+  "location": "10.6 N, 420 m, approximate normals",
+  "latitude": 10.6,
+  "temperature": [
+    25.3,
+    27.9,
+    31.4,
+    33.4,
+    31.6,
+    28.6,
+    26.6,
+    25.8,
+    26.5,
+    27.6,
+    26.9,
+    25.3
+  ],
+  "precipitation": [
+    0,
+    0,
+    3,
+    22,
+    66,
+    117,
+    193,
+    250,
+    140,
+    33,
+    1,
+    0
+  ],
+  "precipitation_style": "line",
+  "compress": "none"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "station": "Maroua, Cameroon",
+  "mean_temperature": 28.1,
+  "annual_range": 8.1,
+  "warmest_month": "April",
+  "coldest_month": "January",
+  "annual_precipitation": 825.0,
+  "wettest_month": "August",
+  "driest_month": "January",
+  "ratio": 2.0,
+  "dry_months": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "October",
+    "November",
+    "December"
+  ],
+  "dry_month_count": 7,
+  "dry_seasons": [
+    [
+      "October",
+      "April"
+    ]
+  ],
+  "hemisphere": "north",
+  "koppen": "BSh",
+  "koppen_name": "hot steppe"
+}
+```
+
+</details>
+
+<a id="climate_chart-moscow-continental"></a>
+### Moscow continental
+
+![climate_chart / moscow_continental](climate_chart/moscow_continental.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "station": "Moscow, Russia",
+  "location": "55.8 N, approximate normals",
+  "latitude": 55.8,
+  "temperature": [
+    -6.2,
+    -5.9,
+    -0.7,
+    6.9,
+    13.4,
+    17.2,
+    19.2,
+    17.0,
+    11.3,
+    5.4,
+    -0.4,
+    -4.4
+  ],
+  "precipitation": [
+    53,
+    44,
+    39,
+    37,
+    61,
+    78,
+    84,
+    78,
+    66,
+    71,
+    55,
+    52
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "station": "Moscow, Russia",
+  "mean_temperature": 6.1,
+  "annual_range": 25.4,
+  "warmest_month": "July",
+  "coldest_month": "January",
+  "annual_precipitation": 718.0,
+  "wettest_month": "July",
+  "driest_month": "April",
+  "ratio": 2.0,
+  "dry_months": [],
+  "dry_month_count": 0,
+  "dry_seasons": [],
+  "hemisphere": "north",
+  "koppen": "Dfb",
+  "koppen_name": "humid continental, warm summer"
+}
+```
+
+</details>
+
+<a id="climate_chart-paris-oceanic"></a>
+### Paris oceanic
+
+![climate_chart / paris_oceanic](climate_chart/paris_oceanic.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "station": "Paris, France",
+  "location": "48.8 N, approximate normals",
+  "latitude": 48.8,
+  "temperature": [
+    5.0,
+    5.6,
+    8.8,
+    11.5,
+    15.2,
+    18.3,
+    20.5,
+    20.3,
+    16.9,
+    13.0,
+    8.3,
+    5.5
+  ],
+  "precipitation": [
+    51,
+    41,
+    48,
+    52,
+    63,
+    50,
+    62,
+    53,
+    48,
+    62,
+    51,
+    58
+  ],
+  "precipitation_style": "line",
+  "t_min": [
+    2.7,
+    2.8,
+    5.3,
+    7.3,
+    10.9,
+    13.8,
+    15.8,
+    15.7,
+    12.7,
+    9.6,
+    5.8,
+    3.4
+  ],
+  "t_max": [
+    7.2,
+    8.3,
+    12.2,
+    15.6,
+    19.6,
+    22.7,
+    25.2,
+    25.0,
+    21.1,
+    16.3,
+    10.8,
+    7.5
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "station": "Paris, France",
+  "mean_temperature": 12.4,
+  "annual_range": 15.5,
+  "warmest_month": "July",
+  "coldest_month": "January",
+  "annual_precipitation": 639.0,
+  "wettest_month": "May",
+  "driest_month": "February",
+  "ratio": 2.0,
+  "dry_months": [],
+  "dry_month_count": 0,
+  "dry_seasons": [],
+  "hemisphere": "north",
+  "koppen": "Cfb",
+  "koppen_name": "temperate oceanic"
+}
+```
+
+</details>
+
+<a id="climate_chart-sydney-southern"></a>
+### Sydney southern
+
+![climate_chart / sydney_southern](climate_chart/sydney_southern.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "station": "Sydney, Australia",
+  "location": "33.9 S, approximate normals, year from July",
+  "latitude": -33.9,
+  "temperature": [
+    23.0,
+    22.9,
+    21.7,
+    19.1,
+    16.3,
+    13.9,
+    13.0,
+    14.1,
+    16.4,
+    18.5,
+    20.3,
+    22.0
+  ],
+  "precipitation": [
+    101,
+    118,
+    130,
+    127,
+    123,
+    130,
+    98,
+    80,
+    69,
+    77,
+    84,
+    77
+  ],
+  "start_month": 7
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "station": "Sydney, Australia",
+  "mean_temperature": 18.4,
+  "annual_range": 10.0,
+  "warmest_month": "January",
+  "coldest_month": "July",
+  "annual_precipitation": 1214.0,
+  "wettest_month": "March",
+  "driest_month": "September",
+  "ratio": 2.0,
+  "dry_months": [],
+  "dry_month_count": 0,
+  "dry_seasons": [],
+  "hemisphere": "south",
+  "koppen": "Cfa",
+  "koppen_name": "humid subtropical"
+}
+```
+
+</details>
+
+<a id="climate_chart-yaounde-savanna"></a>
+### Yaounde savanna
+
+![climate_chart / yaounde_savanna](climate_chart/yaounde_savanna.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "station": "Yaounde, Cameroon",
+  "location": "3.9 N, 760 m, approximate normals",
+  "latitude": 3.9,
+  "temperature": [
+    24.4,
+    25.0,
+    24.7,
+    24.4,
+    24.0,
+    23.2,
+    22.3,
+    22.4,
+    22.9,
+    23.0,
+    23.8,
+    24.1
+  ],
+  "precipitation": [
+    16,
+    46,
+    136,
+    176,
+    200,
+    152,
+    63,
+    87,
+    215,
+    293,
+    122,
+    23
+  ],
+  "show": {
+    "values": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "station": "Yaounde, Cameroon",
+  "mean_temperature": 23.7,
+  "annual_range": 2.7,
+  "warmest_month": "February",
+  "coldest_month": "July",
+  "annual_precipitation": 1529.0,
+  "wettest_month": "October",
+  "driest_month": "January",
+  "ratio": 2.0,
+  "dry_months": [
+    "January",
+    "February",
+    "December"
+  ],
+  "dry_month_count": 3,
+  "dry_seasons": [
+    [
+      "December",
+      "February"
+    ]
+  ],
+  "hemisphere": "north",
+  "koppen": "Aw",
+  "koppen_name": "tropical savanna"
 }
 ```
 

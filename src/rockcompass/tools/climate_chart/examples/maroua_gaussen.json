@@ -1,0 +1,35 @@
+{
+  "station": "Maroua, Cameroon",
+  "location": "10.6 N, 420 m, approximate normals",
+  "latitude": 10.6,
+  "temperature": [
+    25.3,
+    27.9,
+    31.4,
+    33.4,
+    31.6,
+    28.6,
+    26.6,
+    25.8,
+    26.5,
+    27.6,
+    26.9,
+    25.3
+  ],
+  "precipitation": [
+    0,
+    0,
+    3,
+    22,
+    66,
+    117,
+    193,
+    250,
+    140,
+    33,
+    1,
+    0
+  ],
+  "precipitation_style": "line",
+  "compress": "none"
+}

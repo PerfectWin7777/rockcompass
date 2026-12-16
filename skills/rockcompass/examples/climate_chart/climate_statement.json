@@ -1,0 +1,35 @@
+{
+  "title": "Exercise: draw the climate diagram of Garoua (Cameroon)",
+  "station": "Garoua",
+  "latitude": 9.3,
+  "temperature": [
+    26.4,
+    28.9,
+    31.9,
+    32.9,
+    30.6,
+    27.8,
+    26.3,
+    25.9,
+    26.3,
+    27.4,
+    27.6,
+    26.4
+  ],
+  "precipitation": [
+    0,
+    0,
+    3,
+    30,
+    110,
+    155,
+    190,
+    240,
+    190,
+    60,
+    2,
+    0
+  ],
+  "compress": "none",
+  "statement": true
+}

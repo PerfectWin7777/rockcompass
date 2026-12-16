@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams and ternary diagrams (QAPF, Folk, Shepard, soil texture), Punnett squares and pedigrees for genetics, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams and ternary diagrams (QAPF, Folk, Shepard, soil texture), Punnett squares and pedigrees for genetics, climate diagrams and age pyramids, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 196 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 209 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -101,6 +101,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-qapf-granitoids"><img src="docs/gallery/ternary/qapf_granitoids.png" alt="ternary: qapf_granitoids" height="160"></a><br><sub><code>ternary</code> · QAPF diagram naming each rock</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-usda-soil-textures"><img src="docs/gallery/ternary/usda_soil_textures.png" alt="ternary: usda_soil_textures" height="160"></a><br><sub><code>ternary</code> · USDA soil texture triangle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-folk-sandstones"><img src="docs/gallery/ternary/folk_sandstones.png" alt="ternary: folk_sandstones" height="160"></a><br><sub><code>ternary</code> · Folk classification of sandstones</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-dihybrid-peas"><img src="docs/gallery/punnett_square/dihybrid_peas.png" alt="punnett_square: dihybrid_peas" height="160"></a><br><sub><code>punnett_square</code> · Dihybrid cross, 9:3:3:1</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-drosophila-eye-colour"><img src="docs/gallery/punnett_square/drosophila_eye_colour.png" alt="punnett_square: drosophila_eye_colour" height="160"></a><br><sub><code>punnett_square</code> · X-linked eye colour</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-abo-blood-groups"><img src="docs/gallery/punnett_square/abo_blood_groups.png" alt="punnett_square: abo_blood_groups" height="160"></a><br><sub><code>punnett_square</code> · ABO blood groups</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-haemophilia-x-linked"><img src="docs/gallery/pedigree/haemophilia_x_linked.png" alt="pedigree: haemophilia_x_linked" height="160"></a><br><sub><code>pedigree</code> · X-linked genotypes deduced</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-cousin-marriage"><img src="docs/gallery/pedigree/cousin_marriage.png" alt="pedigree: cousin_marriage" height="160"></a><br><sub><code>pedigree</code> · Marriage between cousins</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-douala-monsoon"><img src="docs/gallery/climate_chart/douala_monsoon.png" alt="climate_chart: douala_monsoon" height="160"></a><br><sub><code>climate_chart</code> · Douala, tropical monsoon</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-maroua-gaussen"><img src="docs/gallery/climate_chart/maroua_gaussen.png" alt="climate_chart: maroua_gaussen" height="160"></a><br><sub><code>climate_chart</code> · Gaussen dry season</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#age_pyramid-cameroon-expansive"><img src="docs/gallery/age_pyramid/cameroon_expansive.png" alt="age_pyramid: cameroon_expansive" height="160"></a><br><sub><code>age_pyramid</code> · Expansive pyramid</sub></td></tr>
 </table>
 
 ## Quick start
@@ -384,6 +385,8 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `ternary` | `ternary_diagram`, `triangular_diagram`, `qapf`, `qapf_diagram`, `streckeisen`, `soil_texture_triangle`, `diagramme_ternaire` | geology | Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments, USDA soil texture or any three components, each point named | [guide](src/rockcompass/tools/ternary/guide.md) |
 | `punnett_square` | `punnett`, `genetic_cross`, `monohybrid_cross`, `dihybrid_cross`, `echiquier_de_croisement` | biology | Punnett squares for one to three genes: gametes, offspring coloured by phenotype, genotypic and phenotypic ratios, with dominance, codominance, multiple alleles and X-linked genes | [guide](src/rockcompass/tools/punnett_square/guide.md) |
 | `pedigree` | `family_tree`, `pedigree_chart`, `pedigree_analysis`, `arbre_genealogique` | biology | Pedigrees: generations laid out and numbered, the modes of inheritance that can or cannot explain the tree, and the genotypes deduced for a chosen mode | [guide](src/rockcompass/tools/pedigree/guide.md) |
+| `climate_chart` | `climatogram`, `climate_diagram`, `ombrothermic_diagram`, `walter_lieth`, `climatogramme` | geography | Climate diagrams on axes scaled P = 2T: precipitation and temperature by month, dry months, annual totals and the Koppen-Geiger type | [guide](src/rockcompass/tools/climate_chart/guide.md) |
+| `age_pyramid` | `population_pyramid`, `age_sex_pyramid`, `pyramide_des_ages` | geography | Population pyramids by age and sex with the shares under 15 and over 65, dependency ratios, median age, sex ratio and a comparison outline | [guide](src/rockcompass/tools/age_pyramid/guide.md) |
 | `timeline` | `historical_timeline`, `chronology`, `time_line`, `frise`, `frise_chronologique` | humanities | History timelines: periods as bands, dated events to scale, labels kept apart, numbered statements | [guide](src/rockcompass/tools/timeline/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
@@ -826,6 +829,52 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 - `"statement": true` draws the tree alone for an exercise.
 - **Facts:** numbers and generations, the possible modes with their reasons and the
   possible genotypes of everyone.
+
+### `climate_chart`: climate diagrams (Gaussen, Walter and Lieth)
+
+<p align="center">
+  <img src="docs/gallery/climate_chart/douala_monsoon.png" alt="Climate diagram of Douala with very wet months drawn at a reduced scale above 100 mm, one dry month and the Koppen type Am" height="300">
+  <img src="docs/gallery/climate_chart/maroua_gaussen.png" alt="Gaussen diagram of Maroua with the dry season filled in orange between the temperature and precipitation curves" height="300">
+</p>
+<p align="center">
+  <img src="docs/gallery/climate_chart/paris_oceanic.png" alt="Climate diagram of Paris with the band of minimum and maximum temperatures and no dry month" height="260">
+  <img src="docs/gallery/climate_chart/moscow_continental.png" alt="Climate diagram of Moscow with winter temperatures below zero" height="260">
+</p>
+
+Twelve monthly temperatures and precipitation totals give the diagram on axes
+scaled P = 2T, the dry months (P < 2T) shaded, or filled between the curves
+with `"precipitation_style": "line"`, the annual mean and total, and the
+Koppen-Geiger type computed from the data (Af, Am, Aw, BWh, BSk, Csa, Cfb,
+Dfb, ET...). Very wet months are drawn at one tenth of the scale above
+100 mm, as Walter and Lieth did. A southern station can start its year in
+July, and `"statement": true` gives the table and empty axes for an exercise.
+
+```json
+{"station": "Paris, France", "latitude": 48.8, "precipitation_style": "line",
+ "temperature": [5.0, 5.6, 8.8, 11.5, 15.2, 18.3, 20.5, 20.3, 16.9, 13.0, 8.3, 5.5],
+ "precipitation": [51, 41, 48, 52, 63, 50, 62, 53, 48, 62, 51, 58]}
+```
+
+### `age_pyramid`: population pyramids
+
+<p align="center">
+  <img src="docs/gallery/age_pyramid/cameroon_expansive.png" alt="Expansive age pyramid of Cameroon with a wide base and 41 percent of the population under 15" height="300">
+  <img src="docs/gallery/age_pyramid/japan_constrictive.png" alt="Constrictive age pyramid of Japan with a narrow base and many people over 65" height="300">
+</p>
+<p align="center">
+  <img src="docs/gallery/age_pyramid/town_comparison.png" alt="Age pyramid of a town in 2025 with the outline of 2000 drawn over the bars" height="280">
+</p>
+
+Males on the left, females on the right, in counts or per cent. The figure
+gives the shares under 15 and over 65, the median age and the sex ratio;
+`facts` adds the dependency ratios, the mean age and a reading of the shape
+(expansive, stationary or constrictive). The outline of another year or
+place can be drawn over the bars.
+
+```json
+{"title": "A village", "groups": ["0-14", "15-29", "30-44", "45-59", "60-74", "75+"],
+ "male": [410, 330, 240, 170, 90, 30], "female": [400, 340, 250, 180, 110, 50]}
+```
 
 ### `timeline`: history timelines
 

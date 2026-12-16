@@ -1,0 +1,48 @@
+{
+  "title": "An imaginary country",
+  "subtitle": "census counts in thousands, illustrative",
+  "unit": "count",
+  "unit_label": "thousands",
+  "display": "count",
+  "male": [
+    1210,
+    1150,
+    1090,
+    1020,
+    940,
+    860,
+    780,
+    700,
+    620,
+    540,
+    450,
+    370,
+    290,
+    220,
+    150,
+    90,
+    60
+  ],
+  "female": [
+    1180,
+    1130,
+    1070,
+    1010,
+    940,
+    870,
+    790,
+    720,
+    640,
+    560,
+    480,
+    400,
+    320,
+    250,
+    180,
+    120,
+    90
+  ],
+  "show": {
+    "table": true
+  }
+}
