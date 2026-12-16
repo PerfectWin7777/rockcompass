@@ -41,7 +41,7 @@ PREVIEW_DPI = 150
 INSTRUCTIONS = """\
 RockCompass draws exact scientific figures (sign and variation tables, function
 plots, charts, graphs, circuits, plane and space geometry, mechanics, optics,
-chemistry, beam diagrams, steel sections, trusses, reinforced concrete, foundations, floors and roofs...) from a JSON specification, and returns the values it computed (the
+chemistry, beam diagrams, steel sections, trusses, reinforced concrete, building plans, foundations, floors and roofs...) from a JSON specification, and returns the values it computed (the
 facts).
 
 How to use it:

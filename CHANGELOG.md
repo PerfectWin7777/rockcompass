@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Eighteen tools, each with a guide and runnable JSON examples:
+- Nineteen tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -46,6 +46,8 @@ in English.
   - `foundation_section`: cross-sections of walls on strip footings (blinding, sloped
     top, ring beam, trench, backfill, slab on hardcore), with the bill of quantities:
     excavation, concrete, backfill, masonry units and cement;
+  - `building_plan`: floor plans and foundation plans from rooms and openings, with doors,
+    windows, chained dimensions, floor areas, wall areas and footing concrete;
   - `building_section`: schematic sections of rib-and-block, solid slab and timber floors,
     flat roofs and timber trusses, with numbered parts and the values of the solution.
 - `steel_frame`: `show.reactions` draws the support reactions with their values, as named

@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, foundation and building sections, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 127 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 130 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -91,6 +91,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-roof-truss-forces"><img src="docs/gallery/steel_frame/roof_truss_forces.png" alt="steel_frame: roof_truss_forces" height="160"></a><br><sub><code>steel_frame</code> · roof truss forces</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-portal-frame-truss"><img src="docs/gallery/steel_frame/portal_frame_truss.png" alt="steel_frame: portal_frame_truss" height="160"></a><br><sub><code>steel_frame</code> · portal frame</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-warren-method-of-joints"><img src="docs/gallery/steel_frame/warren_method_of_joints.png" alt="steel_frame: warren_method_of_joints" height="160"></a><br><sub><code>steel_frame</code> · Warren, method of joints</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-block-wall-quantities"><img src="docs/gallery/foundation_section/block_wall_quantities.png" alt="foundation_section: block_wall_quantities" height="160"></a><br><sub><code>foundation_section</code> · block wall quantities</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-numbered-statement"><img src="docs/gallery/foundation_section/numbered_statement.png" alt="foundation_section: numbered_statement" height="160"></a><br><sub><code>foundation_section</code> · numbered parts</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-concrete-wall-slab-comma"><img src="docs/gallery/foundation_section/concrete_wall_slab_comma.png" alt="foundation_section: concrete_wall_slab_comma" height="160"></a><br><sub><code>foundation_section</code> · concrete wall and slab</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#building_section-rib-and-block-numbers"><img src="docs/gallery/building_section/rib_and_block_numbers.png" alt="building_section: rib_and_block_numbers" height="160"></a><br><sub><code>building_section</code> · rib-and-block floor</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_section-flat-roof-statement"><img src="docs/gallery/building_section/flat_roof_statement.png" alt="building_section: flat_roof_statement" height="160"></a><br><sub><code>building_section</code> · flat roof, numbered</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_section-timber-truss-names"><img src="docs/gallery/building_section/timber_truss_names.png" alt="building_section: timber_truss_names" height="160"></a><br><sub><code>building_section</code> · timber truss</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-two-bedroom-house"><img src="docs/gallery/building_plan/two_bedroom_house.png" alt="building_plan: two_bedroom_house" height="160"></a><br><sub><code>building_plan</code> · floor plan</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-foundation-plan"><img src="docs/gallery/building_plan/foundation_plan.png" alt="building_plan: foundation_plan" height="160"></a><br><sub><code>building_plan</code> · foundation plan</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-l-shaped-statement-comma"><img src="docs/gallery/building_plan/l_shaped_statement_comma.png" alt="building_plan: l_shaped_statement_comma" height="160"></a><br><sub><code>building_plan</code> · statement, areas to compute</sub></td></tr>
 </table>
 
 ## Quick start
@@ -361,6 +362,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `beam` | `beam_diagram`, `shear_moment`, `bending_moment` | engineering | Beams on supports: reactions, shear force, bending moment and deflection, determinate or not | [guide](src/rockcompass/tools/beam/guide.md) |
 | `steel_frame` | `truss`, `roof_truss`, `portal_frame`, `steel_truss`, `lattice_girder` | engineering | Roof trusses, lattice girders and portal frames: lengths, masses, reactions and member forces | [guide](src/rockcompass/tools/steel_frame/guide.md) |
 | `steel_profile` | `steel_section`, `rolled_section`, `ipe`, `hea`, `heb`, `upn` | engineering | Dimensioned IPE, HEA, HEB, UPN and angle sections with their computed properties | [guide](src/rockcompass/tools/steel_profile/guide.md) |
+| `building_plan` | `floor_plan`, `house_plan`, `foundation_plan`, `plan_view` | engineering | Floor plans and foundation plans from rooms and openings, with floor areas and quantities | [guide](src/rockcompass/tools/building_plan/guide.md) |
 | `building_section` | `construction_section`, `floor_section`, `roof_section`, `construction_detail` | engineering | Schematic sections of floors, flat roofs and timber trusses, with numbered parts to name | [guide](src/rockcompass/tools/building_section/guide.md) |
 | `foundation_section` | `wall_foundation`, `strip_footing`, `footing_section`, `quantity_surveying` | engineering | Wall foundation sections (blinding, footing, wall, ring beam, trench, backfill, slab) with their bill of quantities | [guide](src/rockcompass/tools/foundation_section/guide.md) |
 | `reinforced_concrete` | `concrete`, `rc_detailing`, `rebar`, `reinforcement` | engineering | Reinforcement drawings of beams, columns and footings: sections, elevations, footing plans, with steel areas | [guide](src/rockcompass/tools/reinforced_concrete/guide.md) |
@@ -923,6 +925,40 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 - **Facts:** steel areas, effective depth d, steel ratio, clear spacings, stirrup and tie
   counts, and for a footing the true spacing of each mesh.
 
+### `building_plan`: floor plans and foundation plans, with their quantities
+
+<p align="center">
+  <img src="docs/gallery/building_plan/two_bedroom_house.png" alt="Floor plan of a two-bedroom house with doors, windows, areas and dimensions" height="260">
+  <img src="docs/gallery/building_plan/foundation_plan.png" alt="Foundation plan of the same house with its strip footings" height="260">
+</p>
+
+```json
+{
+  "rooms": [
+    {"name": "Living room", "x0": 0, "y0": 0, "x1": 5, "y1": 4},
+    {"name": "Kitchen", "x0": 5, "y0": 0, "x1": 8, "y1": 4}
+  ],
+  "openings": [
+    {"room": "Living room", "side": "south", "position": 1.8, "width": 0.9},
+    {"room": "Kitchen", "side": "east", "position": 1.4, "width": 1.2, "type": "window"}
+  ]
+}
+```
+
+- Rooms are rectangles given by the axes of their walls; the tool finds the exterior
+  walls and the partitions, closes the corners and the junctions.
+- Doors open with their swing (two leaves when wide), windows show their glass; room
+  names and floor areas in the rooms; chained dimensions at the wall axes and overall
+  dimensions; a north arrow.
+- A foundation plan draws the outline of the strip footings under every wall.
+- For a statement, hide the areas and write the widths of the openings.
+- **Checked:** rooms that do not overlap, unique names, openings on their wall and clear
+  of the corners, no two openings on one wall overlapping.
+- **Facts:** `rooms` (inside dimensions and area), `total_floor_area_m2`,
+  `gross_floor_area_m2`, `overall_dimensions_m`, `exterior_walls_length_m`,
+  `partitions_length_m`, `openings`, `walls` (gross, openings, net areas) and
+  `foundations` (footing length and concrete).
+
 ### `building_section`: floors, flat roofs and timber trusses, with parts to name
 
 <p align="center">
@@ -1020,7 +1056,7 @@ Not built yet:
 
 - more tools: electromagnetism (charged plates, fields,
   particle beams, rails), and more engineering drawings
-  (building plans, mechanical parts, schedules);
+  (sheet metal, mechanical parts, schedules);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
 - integration in [RockTranslate](https://github.com/PerfectWin7777/rocktranslate).

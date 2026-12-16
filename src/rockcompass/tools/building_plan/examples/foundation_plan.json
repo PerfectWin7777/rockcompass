@@ -1,0 +1,14 @@
+{
+  "figure": "foundations",
+  "title": "Two-bedroom house: foundation plan",
+  "rooms": [
+    {"name": "Living room", "x0": 0, "y0": 0, "x1": 5, "y1": 4},
+    {"name": "Kitchen", "x0": 5, "y0": 0, "x1": 8, "y1": 2.5},
+    {"name": "Shower", "x0": 5, "y0": 2.5, "x1": 8, "y1": 4},
+    {"name": "Bedroom 1", "x0": 0, "y0": 4, "x1": 4, "y1": 7.5},
+    {"name": "Bedroom 2", "x0": 4, "y0": 4, "x1": 8, "y1": 7.5}
+  ],
+  "footing_width": 0.6,
+  "footing_depth": 0.3,
+  "show": {"areas": false}
+}

@@ -9,6 +9,7 @@ import importlib
 #: Built-in tool packages, imported on first use of the registry.
 BUILTIN_TOOLS = (
     "beam",
+    "building_plan",
     "building_section",
     "chart",
     "chemistry",
