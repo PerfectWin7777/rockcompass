@@ -1,0 +1,26 @@
+{
+  "title": "Exercise: plot the planes and find their intersections",
+  "planes": [
+    {
+      "orientation": "120/30",
+      "label": "S0"
+    },
+    {
+      "orientation": "240/60",
+      "label": "F1"
+    },
+    {
+      "orientation": "010/75",
+      "label": "F2",
+      "draw": "both"
+    }
+  ],
+  "lines": [
+    {
+      "orientation": "300/20",
+      "label": "L1"
+    }
+  ],
+  "intersections": true,
+  "statement": true
+}

@@ -1,6 +1,6 @@
 ---
 name: rockcompass
-description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, trusses, reinforced concrete drawings, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, PERT and Gantt schedules, history timelines, school maps) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
+description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, trusses, reinforced concrete drawings, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, PERT and Gantt schedules, history timelines, school maps, stereonets, rose diagrams) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
 ---
 
 # RockCompass
@@ -88,11 +88,13 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
 | `plot` | mathematics | Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots. | [references/plot.md](references/plot.md) |
 | `project_schedule` | engineering | Project planning: precedence and ranks tables, PERT and MPM networks, Gantt charts and workload histograms, with dates, floats and the critical path computed. | [references/project_schedule.md](references/project_schedule.md) |
 | `reinforced_concrete` | engineering | Reinforcement drawings of beams, columns and pad footings, with bars placed and checked. | [references/reinforced_concrete.md](references/reinforced_concrete.md) |
+| `rose_diagram` | geology | Rose diagrams of fractures, lineations or currents: counts and percentages per class, modal class, mean direction and resultant, linear or equal-area petals. | [references/rose_diagram.md](references/rose_diagram.md) |
 | `school_map` | humanities | Outline maps of the world, Africa and Cameroon (regions) from Natural Earth: places to locate, highlighted countries, rivers, lakes, cities, graticule, north arrow and scale bar. | [references/school_map.md](references/school_map.md) |
 | `sheet_metal` | engineering | Sheet metal parts and their developments: cylinders, oblique cuts, frustums, branch pipes, segmented elbows and bent parts, with radii, sector angle and generatrix lengths computed. | [references/sheet_metal.md](references/sheet_metal.md) |
 | `sign` | mathematics | Sign tables: the sign of each factor and of the whole expression. | [references/sign.md](references/sign.md) |
 | `steel_frame` | engineering | Roof trusses and portal frames: geometry, lengths, masses and member forces by the method of joints. | [references/steel_frame.md](references/steel_frame.md) |
 | `steel_profile` | engineering | Dimensioned cross-sections of IPE, HEA, HEB, UPN and angle sections, with their computed properties. | [references/steel_profile.md](references/steel_profile.md) |
+| `stereonet` | geology | Schmidt and Wulff nets: planes as great circles and poles, lines, intersections and angles, mean orientation with Fisher statistics, girdle and fold axis, density contours. | [references/stereonet.md](references/stereonet.md) |
 | `table` | general | Tables of values and data tables, with rules or a full grid. | [references/table.md](references/table.md) |
 | `timeline` | humanities | History timelines: periods as coloured bands and dated events placed to scale, labels kept apart, years before the common era, and numbered blanks for statements. | [references/timeline.md](references/timeline.md) |
 | `variation` | mathematics | Variation tables: derivative sign, arrows, extrema, asymptotes, forbidden values. | [references/variation.md](references/variation.md) |

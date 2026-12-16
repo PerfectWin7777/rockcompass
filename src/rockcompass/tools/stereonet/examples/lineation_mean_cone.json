@@ -1,0 +1,1 @@
+{"title": "Stretching lineation on a Wulff net", "net": "wulff", "planes": [{"orientation": "N30W/60NE", "label": "S1"}], "datasets": [{"kind": "lines", "label": "Stretching lineation", "values": ["040/30", "035/25", "048/35", "030/28", "044/22", "052/31", "038/40", "041/27", "046/33", "036/30"], "mean": true, "cone": true, "marker": "triangle", "color": "red"}]}

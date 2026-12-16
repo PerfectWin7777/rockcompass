@@ -1,0 +1,145 @@
+"""The ``rose_diagram`` tool: roses of directions with computed classes and mean, drawn with TikZ."""
+
+from __future__ import annotations
+
+import math
+from typing import Any, Dict, List
+
+from ...registry import register
+from ...render.escape import safe_text
+from .._base import BaseTool
+from ..stereonet.schema import COLORS
+from .engine import _g, classes, facts, fmt_dir, radius_of, scale_max
+from .schema import RoseSpec
+
+BLANK = r"\rule{1.6cm}{0.4pt}"
+ROW_END = r" \\"
+
+
+def _pt(az: float, r: float) -> str:
+    a = math.radians(az)
+    return f"({r * math.sin(a):.3f},{r * math.cos(a):.3f})"
+
+
+class _Rose:
+    def __init__(self, spec: RoseSpec) -> None:
+        self.spec = spec
+        self.res = classes(spec)
+        self.outer, self.circles = scale_max(spec, self.res)
+
+    def value(self, c) -> float:
+        return c.percent if self.spec.unit == "percent" else c.count
+
+    def draw(self) -> str:
+        spec, res, R = self.spec, self.res, self.spec.radius
+        show = spec.show
+        color = COLORS[spec.color]
+        out = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily]",
+               rf"\colorlet{{rcrose}}{{{color}}}"]
+        if show.spokes:
+            for a in range(0, 180, 30):
+                out.append(rf"\draw[gray!45, line width=0.3pt] {_pt(a, R)} -- {_pt(a + 180, R)};")
+        if show.circles:
+            for v in self.circles[:-1]:
+                r = radius_of(v, self.outer, R, spec.scale)
+                out.append(rf"\draw[gray!55, line width=0.35pt, dashed] (0,0) circle ({r:.3f});")
+        # petals
+        if not spec.statement:
+            for c in res.classes:
+                if c.count <= 0:
+                    continue
+                r = radius_of(self.value(c), self.outer, R, spec.scale)
+                starts = [c.start, c.start + 180] if spec.axial else [c.start]
+                for copy, s in enumerate(starts):
+                    e = s + spec.bin_width
+                    out.append(rf"\filldraw[fill=rcrose!40, draw=rcrose, line width=0.7pt, line join=round] (0,0) -- "
+                               rf"{_pt(s, r)} arc[start angle={90 - s:.3f}, end angle={90 - e:.3f}, radius={r:.3f}] "
+                               r"-- cycle;")
+                    if show.values and copy == 0 and r > 0.7:
+                        mid = s + spec.bin_width / 2
+                        out.append(rf"\node[font=\scriptsize\sffamily, text=rcrose!70!black] at {_pt(mid, r + 0.25)} "
+                                   rf"{{{_g(c.count)}}};")
+            if show.mean and res.mean is not None:
+                m = res.mean
+                if spec.axial:
+                    out.append(rf"\draw[black!80, line width=1.1pt, dashed] {_pt(m + 180, R + 0.15)} -- "
+                               rf"{_pt(m, R + 0.15)};")
+                else:
+                    out.append(rf"\draw[black!80, line width=1.1pt, dashed, -{{Stealth[length=3mm]}}] (0,0) -- "
+                               rf"{_pt(m, R + 0.15)};")
+        out.append(rf"\draw[line width=1pt] (0,0) circle ({R:.3f});")
+        for a in range(0, 360, 10):
+            L = 0.2 if a % 30 == 0 else 0.1
+            out.append(rf"\draw[line width=0.5pt] {_pt(a, R)} -- {_pt(a, R + L)};")
+        if show.azimuths:
+            for a in range(30, 360, 30):
+                out.append(rf"\node[font=\scriptsize\sffamily, text=black!75] at {_pt(a, R + 0.45)} {{{a}}};")
+        out.append(rf"\node[font=\bfseries\sffamily, anchor=south] at (0,{R + 0.22:.3f}) {{N}};")
+        if show.circles:
+            suffix = r"\,\%" if spec.unit == "percent" else ""
+            for v in self.circles:
+                r = radius_of(v, self.outer, R, spec.scale)
+                out.append(rf"\node[font=\tiny\sffamily, text=black!70, fill=white, inner sep=1pt, "
+                           rf"fill opacity=0.8, text opacity=1] at {_pt(105, r)} {{{_g(v)}{suffix}}};")
+        # table
+        if show.table:
+            rows = self.table()
+            body = "\n".join(rows)
+            out.append(rf"\node[anchor=north west, font=\small\sffamily, inner sep=0pt] at ({R + 0.9:.2f},{R:.2f}) "
+                       rf"{{\renewcommand{{\arraystretch}}{{1.25}}\begin{{tabular}}{{@{{}}l l@{{}}}}"
+                       f"\n{body}\n" + r"\end{tabular}};")
+        if spec.statement:
+            vals = ", ".join(fmt_dir(v) for v in spec.values[:120])
+            more = f" (and {len(spec.values) - 120} more)" if len(spec.values) > 120 else ""
+            out.append(rf"\node[anchor=north west, font=\small\sffamily, text width={2 * R + 0.5:.1f}cm, inner sep=0pt, "
+                       rf"align=left] at ({-R:.2f},{-R - (0.85 if show.azimuths else 0.45):.2f}) {{\textbf{{Measurements}}: {vals}{more}}};")
+        if spec.title:
+            out.append(rf"\node[font=\large\bfseries\sffamily, anchor=south] at (0,{R + 0.75:.2f}) "
+                       rf"{{{safe_text(spec.title, max_length=80)}}};")
+        out.append(r"\end{tikzpicture}")
+        return "\n".join(out)
+
+    def table(self) -> List[str]:
+        spec, res = self.spec, self.res
+        st = spec.statement
+        rows = []
+        if spec.label:
+            rows.append(rf"\multicolumn{{2}}{{@{{}}l}}{{\textbf{{{safe_text(spec.label, max_length=40)}}}}}" + ROW_END)
+        kind = "axes, 0--180" if spec.axial else "directions, 0--360"
+        rows.append(rf"Measurements & {res.n} ({kind})" + ROW_END)
+        rows.append(rf"Classes & {spec.bin_width}$^\circ$" + ROW_END)
+        unit = "percent" if spec.unit == "percent" else "count"
+        rows.append(rf"Scale & {unit}, {'equal-area' if spec.scale == 'area' else 'linear'}" + ROW_END)
+        if st:
+            rows.append(rf"Modal class & {BLANK}" + ROW_END)
+            rows.append(rf"Mean direction & {BLANK}" + ROW_END)
+            return rows
+        modal = ", ".join(f"{fmt_dir(c.start)}--{fmt_dir(c.end) if c.end < 360 else '360'}" for c in res.modal[:3])
+        top = res.modal[0]
+        share = rf"{_g(top.count)} ({top.percent:.1f}\,\%)"
+        rows.append(rf"Modal class & {modal}: {share}" + ROW_END)
+        if res.mean is None:
+            rows.append(r"Mean direction & none" + ROW_END)
+        else:
+            mean = (rf"{fmt_dir(res.mean)}--{fmt_dir(res.mean + 180)}" if spec.axial else fmt_dir(res.mean))
+            sample = r"\tikz[baseline=-0.6ex]{\draw[black!80, line width=1.1pt, dashed] (0,0) -- (0.45,0);}"
+            rows.append(rf"Mean direction & {mean} {sample if spec.show.mean else ''}" + ROW_END)
+        rows.append(rf"Mean resultant $\bar R$ & {res.resultant:.2f}" + ROW_END)
+        return rows
+
+
+@register
+class RoseDiagramTool(BaseTool):
+    name = "rose_diagram"
+    aliases = ("rose", "fracture_rose", "rose_of_directions", "direction_rose", "joint_rose", "rosette",
+               "rose_des_directions", "rosace")
+    domain = "geology"
+    summary = ("Rose diagrams of fractures, lineations or currents: counts and percentages per class, modal class, "
+               "mean direction and resultant, linear or equal-area petals.")
+    spec_model = RoseSpec
+
+    def to_tikz(self, spec: RoseSpec) -> str:
+        return _Rose(spec).draw()
+
+    def facts(self, spec: RoseSpec) -> Dict[str, Any]:
+        return facts(spec)

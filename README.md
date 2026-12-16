@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets and rose diagrams, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 165 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 173 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -97,6 +97,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-pert-solution"><img src="docs/gallery/project_schedule/site_pert_solution.png" alt="project_schedule: site_pert_solution" height="160"></a><br><sub><code>project_schedule</code> · PERT network with dates and dummies</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-gantt-solution"><img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="project_schedule: site_gantt_solution" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-house-mpm-weeks-comma"><img src="docs/gallery/project_schedule/house_mpm_weeks_comma.png" alt="project_schedule: house_mpm_weeks_comma" height="160"></a><br><sub><code>project_schedule</code> · MPM network and critical path</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-cold-war-dates"><img src="docs/gallery/timeline/cold_war_dates.png" alt="timeline: cold_war_dates" height="160"></a><br><sub><code>timeline</code> · periods and exact dates</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-ancient-rome-bc"><img src="docs/gallery/timeline/ancient_rome_bc.png" alt="timeline: ancient_rome_bc" height="160"></a><br><sub><code>timeline</code> · years before the common era</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-ancient-rome-statement"><img src="docs/gallery/timeline/ancient_rome_statement.png" alt="timeline: ancient_rome_statement" height="160"></a><br><sub><code>timeline</code> · numbered statement</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-cameroon-regions-statement"><img src="docs/gallery/school_map/cameroon_regions_statement.png" alt="school_map: cameroon_regions_statement" height="160"></a><br><sub><code>school_map</code> · regions of Cameroon to name</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-africa-rivers-lakes"><img src="docs/gallery/school_map/africa_rivers_lakes.png" alt="school_map: africa_rivers_lakes" height="160"></a><br><sub><code>school_map</code> · rivers and lakes of Africa</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-world-capitals"><img src="docs/gallery/school_map/world_capitals.png" alt="school_map: world_capitals" height="160"></a><br><sub><code>school_map</code> · capitals of the world</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-faults-intersections"><img src="docs/gallery/stereonet/faults_intersections.png" alt="stereonet: faults_intersections" height="160"></a><br><sub><code>stereonet</code> · planes and their intersections</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-fold-pi-diagram"><img src="docs/gallery/stereonet/fold_pi_diagram.png" alt="stereonet: fold_pi_diagram" height="160"></a><br><sub><code>stereonet</code> · pi diagram with contours and fold axis</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#rose_diagram-quarry-joints"><img src="docs/gallery/rose_diagram/quarry_joints.png" alt="rose_diagram: quarry_joints" height="160"></a><br><sub><code>rose_diagram</code> · rose of joint strikes</sub></td></tr>
 </table>
 
 ## Quick start
@@ -375,6 +376,8 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `foundation_section` | `wall_foundation`, `strip_footing`, `footing_section`, `quantity_surveying` | engineering | Wall foundation sections (blinding, footing, wall, ring beam, trench, backfill, slab) with their bill of quantities | [guide](src/rockcompass/tools/foundation_section/guide.md) |
 | `reinforced_concrete` | `concrete`, `rc_detailing`, `rebar`, `reinforcement` | engineering | Reinforcement drawings of beams, columns and footings: sections, elevations, footing plans, with steel areas | [guide](src/rockcompass/tools/reinforced_concrete/guide.md) |
 | `school_map` | `map`, `outline_map`, `blank_map`, `geography_map`, `carte`, `carte_scolaire`, `carte_muette` | humanities | Outline maps of the world, Africa and the regions of Cameroon: places to locate, highlights, rivers, lakes, cities, scale bar | [guide](src/rockcompass/tools/school_map/guide.md) |
+| `stereonet` | `stereogram`, `stereographic_projection`, `schmidt_net`, `wulff_net`, `equal_area_net`, `pole_figure` | geology | Schmidt and Wulff nets: planes, poles, lines, intersections, Fisher mean, girdle and fold axis, density contours | [guide](src/rockcompass/tools/stereonet/guide.md) |
+| `rose_diagram` | `rose`, `fracture_rose`, `rose_of_directions`, `direction_rose`, `joint_rose`, `rosette` | geology | Rose diagrams of fractures, lineations or currents: classes, modal class, mean direction | [guide](src/rockcompass/tools/rose_diagram/guide.md) |
 | `timeline` | `historical_timeline`, `chronology`, `time_line`, `frise`, `frise_chronologique` | humanities | History timelines: periods as bands, dated events to scale, labels kept apart, numbered statements | [guide](src/rockcompass/tools/timeline/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
@@ -684,6 +687,48 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   north arrow and a scale bar computed in km; a `blank` style for printing.
 - **Facts:** the scale (`km_per_cm`, `1:...`), the numbered places with their names, the
   cities with their coordinates and the great-circle distances between them.
+
+### `stereonet`: stereographic projection for structural geology
+
+<p align="center">
+  <img src="docs/gallery/stereonet/faults_intersections.png" alt="Schmidt net with bedding and two faults as great circles, a pole, a lineation and three lines of intersection, with a table of results" height="300">
+  <img src="docs/gallery/stereonet/joint_sets_contours.png" alt="Schmidt net with the poles of two joint sets, density contours, the two joint planes and their line of intersection" height="300">
+</p>
+
+```json
+{"planes": [{"orientation": "120/30", "label": "S0"}, {"orientation": "240/60", "label": "F1"}],
+ "lines": ["300/20"], "intersections": true,
+ "datasets": [{"label": "Bedding", "values": ["122/35", "305/48", "118/22", "296/61"], "contours": true, "girdle": true}]}
+```
+
+- Schmidt (equal-area) or Wulff (equal-angle) net, lower or upper hemisphere, with its
+  grid every 10, 5 or 2 degrees.
+- Planes as `"120/30"` (dip direction/dip), `"030/30"` with the right-hand rule, or
+  `"N30E/40SE"`; lines as trend/plunge. Planes drawn as great circles, poles or both.
+- Computed: poles, lines of intersection and angles between planes, the mean of a set
+  with Fisher `k` and the 95 % cone, the best-fit girdle and its axis (the fold axis of a
+  pi diagram), and density contours by the exponential Kamb method.
+- `"statement": true` leaves the net empty with the measurements to plot and blanks for
+  the results.
+- **Facts:** planes with their poles, intersections, and for each set the mean,
+  eigenvalues, Woodcock shape, girdle, contour levels and density maximum.
+
+### `rose_diagram`: roses of directions
+
+<p align="center">
+  <img src="docs/gallery/rose_diagram/quarry_joints.png" alt="Symmetric rose diagram of joint strikes in 10 degree classes with the counts at the petal tips and the mean axis" height="280">
+  <img src="docs/gallery/rose_diagram/palaeocurrents.png" alt="Rose diagram of palaeocurrent directions in 30 degree classes with equal-area petals and the mean direction as an arrow" height="280">
+</p>
+
+```json
+{"label": "Joint strikes", "values": [32, 38, 41, 35, "N40E", 118, 125, 131, 36, 29], "bin_width": 10}
+```
+
+- Axes (strikes, symmetric rose over 0 to 180) or oriented directions over 360 degrees.
+- Classes of 5 to 45 degrees, optional weights such as fracture lengths, petals linear
+  or equal-area, scale in counts or percent with round circles.
+- **Facts:** the count and percentage of every class, the modal class, the mean
+  direction (doubled angles for axes) and the mean resultant length.
 
 ### `timeline`: history timelines
 

@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Twenty-four tools, each with a guide and runnable JSON examples:
+- Twenty-six tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -68,6 +68,13 @@ in English.
     from Natural Earth (public domain), with numbered places to locate (countries,
     regions, rivers, lakes, cities, points), highlights, graticule, north arrow and a
     computed scale bar; statement or solution.
+  - `stereonet`: Schmidt and Wulff nets with planes, poles and lines, lines of
+    intersection and angles, Fisher mean and cone of confidence, best-fit girdle and
+    fold axis, and density contours by the exponential Kamb method; statement or
+    solution.
+  - `rose_diagram`: rose diagrams of axes or oriented directions, with weights, linear
+    or equal-area petals, the modal class, the mean direction and resultant; statement
+    or solution.
 - `steel_frame`: `show.reactions` draws the support reactions with their values, as named
   arrows to be computed, or not at all, so a truss can be drawn as a statement.
 - A drafting kernel for the engineering tools (`rockcompass.drafting`): ISO 128 lines,
