@@ -1,0 +1,12 @@
+{
+  "config": {"aromatic": "circle", "columns": 4},
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {"smiles": "c1ccccc1", "label": "benzene"},
+      {"smiles": "Cc1ccccc1", "label": "toluene"},
+      {"smiles": "c1ccc2ccccc2c1", "label": "naphthalene"},
+      {"smiles": "c1ccncc1", "label": "pyridine"}
+    ]
+  }
+}

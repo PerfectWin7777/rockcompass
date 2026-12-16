@@ -1,0 +1,6 @@
+{
+  "scene": {
+    "type": "equation",
+    "equation": "N2(g) + 3 H2(g) <=>[Fe][450 °C, 200 bar] 2 NH3(g)"
+  }
+}

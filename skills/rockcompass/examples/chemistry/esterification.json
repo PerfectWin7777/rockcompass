@@ -1,0 +1,34 @@
+{
+  "scene": {
+    "type": "reaction",
+    "stages": [
+      [
+        {
+          "smiles": "CC(=O)O",
+          "label": "ethanoic acid"
+        },
+        {
+          "smiles": "CCO",
+          "label": "ethanol"
+        }
+      ],
+      [
+        {
+          "smiles": "CC(=O)OCC",
+          "label": "ethyl ethanoate"
+        },
+        {
+          "formula": "H2O",
+          "label": "water"
+        }
+      ]
+    ],
+    "arrows": [
+      {
+        "kind": "<=>",
+        "above": "H2SO4",
+        "below": "heat"
+      }
+    ]
+  }
+}

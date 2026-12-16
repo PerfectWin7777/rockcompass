@@ -1,0 +1,14 @@
+{
+  "config": {"display": "developed", "columns": 3},
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {"smiles": "CC", "label": "ethane"},
+      {"smiles": "C=C", "label": "ethene"},
+      {"smiles": "C#C", "label": "ethyne"},
+      {"smiles": "CO", "label": "methanol"},
+      {"smiles": "C=O", "label": "methanal"},
+      {"smiles": "CN", "label": "methylamine"}
+    ]
+  }
+}

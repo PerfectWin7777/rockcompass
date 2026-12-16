@@ -1,0 +1,15 @@
+{
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {
+        "chemfig": "*6(-=-(-OH)=-=)",
+        "label": "phenol (chemfig code)"
+      },
+      {
+        "smiles": "Oc1ccccc1",
+        "label": "phenol (SMILES)"
+      }
+    ]
+  }
+}

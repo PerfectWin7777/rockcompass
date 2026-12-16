@@ -1,0 +1,15 @@
+{
+  "scene": {
+    "type": "reaction",
+    "stages": [
+      [{"smiles": "c1ccccc1", "label": "benzene"}],
+      [{"smiles": "[O-][N+](=O)c1ccccc1", "label": "nitrobenzene"}],
+      [{"smiles": "Nc1ccccc1", "label": "aniline"}]
+    ],
+    "arrows": [
+      {"kind": "->", "above": "HNO3", "below": "H2SO4, 50 °C"},
+      {"kind": "->", "above": "Sn, HCl", "below": "then NaOH"}
+    ],
+    "check_balance": false
+  }
+}

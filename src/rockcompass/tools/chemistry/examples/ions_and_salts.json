@@ -1,0 +1,12 @@
+{
+  "config": {"columns": 4},
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {"smiles": "[NH4+]", "label": "ammonium"},
+      {"smiles": "CC(=O)[O-].[Na+]", "label": "sodium ethanoate"},
+      {"smiles": "C[N+](=O)[O-]", "label": "nitromethane"},
+      {"formula": "SO4^2-", "label": "sulfate ion"}
+    ]
+  }
+}

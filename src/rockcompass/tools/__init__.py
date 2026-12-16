@@ -9,6 +9,7 @@ import importlib
 #: Built-in tool packages, imported on first use of the registry.
 BUILTIN_TOOLS = (
     "chart",
+    "chemistry",
     "circuit",
     "geometry2d",
     "geometry3d",

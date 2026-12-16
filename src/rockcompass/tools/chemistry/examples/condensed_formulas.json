@@ -1,0 +1,12 @@
+{
+  "config": {"display": "condensed", "columns": 2},
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {"smiles": "CCCO", "label": "propan-1-ol"},
+      {"smiles": "CC(C)CO", "label": "2-methylpropan-1-ol"},
+      {"smiles": "CC(C)(C)O", "label": "2-methylpropan-2-ol"},
+      {"smiles": "CCC(=O)OC", "label": "methyl propanoate"}
+    ]
+  }
+}

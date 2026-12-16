@@ -1,0 +1,16 @@
+{
+  "config": {"columns": 4, "show_formula": true},
+  "scene": {
+    "type": "molecules",
+    "molecules": [
+      {"smiles": "CCO", "label": "ethanol"},
+      {"smiles": "CC=O", "label": "ethanal"},
+      {"smiles": "CC(C)=O", "label": "propanone"},
+      {"smiles": "CC(=O)O", "label": "ethanoic acid"},
+      {"smiles": "CC(=O)OCC", "label": "ethyl ethanoate"},
+      {"smiles": "CC(N)=O", "label": "ethanamide"},
+      {"smiles": "CCN", "label": "ethanamine"},
+      {"smiles": "CCOCC", "label": "ethoxyethane"}
+    ]
+  }
+}
