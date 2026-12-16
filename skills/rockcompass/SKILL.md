@@ -1,6 +1,6 @@
 ---
 name: rockcompass
-description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, trusses, reinforced concrete drawings) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
+description: Draw exact scientific and teaching figures (sign and variation tables, function plots, statistical charts, graphs, electrical circuits, plane and space geometry, mechanics and optics diagrams, molecules and chemical equations, beam shear and moment diagrams, steel sections, trusses, reinforced concrete drawings, foundation sections) from a JSON specification with the rockcompass Python package, and get the values it computes. Use it when the user wants a figure, diagram, table or schematic for a course, an exercise, a paper or a report, or its LaTeX/TikZ source.
 ---
 
 # RockCompass
@@ -76,6 +76,7 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
 | `chart` | statistics | Statistical charts (bars, stems, histograms, lines, scatter with regression, box plots, pies) and periodic signals. | [references/chart.md](references/chart.md) |
 | `chemistry` | chemistry | Chemistry: molecules drawn from SMILES (skeletal, condensed or developed formulas, laid out by RockCompass), chemical equations checked and balanced, and reaction schemes with conditions, with formulas, molar masses and functional groups computed. | [references/chemistry.md](references/chemistry.md) |
 | `circuit` | physics | Electrical circuits: resistors, capacitors, coils, sources, meters, switches, oscilloscope. | [references/circuit.md](references/circuit.md) |
+| `foundation_section` | engineering | Cross-section of a wall on a strip footing (blinding, footing, wall, ring beam, trench, backfill, slab), with the quantities of a bill of quantities. | [references/foundation_section.md](references/foundation_section.md) |
 | `geometry2d` | mathematics | Plane geometry constructions (points, lines, circles, triangles, transformations) with measures. | [references/geometry2d.md](references/geometry2d.md) |
 | `geometry3d` | mathematics | Space geometry: cubes, prisms, pyramids, cylinders, cones and spheres with their hidden edges computed, sections by a plane, projections, intersections, planes and vectors, with volumes, areas, distances and angles. | [references/geometry3d.md](references/geometry3d.md) |
 | `graph` | mathematics | Graphs (vertices and edges), directed or not, weighted or not. | [references/graph.md](references/graph.md) |

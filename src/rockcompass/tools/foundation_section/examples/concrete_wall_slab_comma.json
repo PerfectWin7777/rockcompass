@@ -1,0 +1,16 @@
+{
+  "title": "Basement wall with ground-floor slab",
+  "footing_width": 100,
+  "footing_height": 30,
+  "sloped_top_height": 12.5,
+  "wall_thickness": 20,
+  "wall_material": "concrete",
+  "wall_height": 280,
+  "ring_beam_height": 25,
+  "ground_above_footing": 60,
+  "trench_overwidth": 20,
+  "slab": {"side": "right", "hardcore": 20, "thickness": 12, "width": 110},
+  "wall_length": 9.6,
+  "cement_bag": 25,
+  "decimal_sign": ","
+}

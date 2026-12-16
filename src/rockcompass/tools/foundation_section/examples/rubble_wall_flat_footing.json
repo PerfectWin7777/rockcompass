@@ -1,0 +1,14 @@
+{
+  "title": "Rubble stone wall on a flat footing",
+  "lean_thickness": 10,
+  "lean_overhang": 10,
+  "footing_width": 90,
+  "footing_height": 30,
+  "sloped_top_height": 0,
+  "wall_thickness": 40,
+  "wall_material": "rubble",
+  "wall_height": 150,
+  "ring_beam_height": 0,
+  "ground_above_footing": 40,
+  "wall_length": 12
+}

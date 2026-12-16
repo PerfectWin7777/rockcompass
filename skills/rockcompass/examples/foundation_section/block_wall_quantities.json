@@ -1,0 +1,11 @@
+{
+  "title": "Section through a facade wall",
+  "footing_width": 60,
+  "footing_height": 20,
+  "sloped_top_height": 15,
+  "wall_thickness": 20,
+  "wall_height": 320,
+  "ring_beam_height": 20,
+  "ground_above_footing": 10,
+  "wall_length": 24
+}

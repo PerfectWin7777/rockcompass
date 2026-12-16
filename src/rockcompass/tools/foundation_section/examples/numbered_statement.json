@@ -1,0 +1,15 @@
+{
+  "title": "Section A-A",
+  "footing_width": 80,
+  "footing_height": 25,
+  "sloped_top_height": 10,
+  "wall_thickness": 15,
+  "wall_material": "bricks",
+  "units_per_m2": 60,
+  "wall_height": 45,
+  "ground_above_footing": 20,
+  "trench_overwidth": 15,
+  "slab": {"side": "left", "hardcore": 15, "thickness": 10, "width": 90},
+  "labels": "numbers",
+  "wall_length": 18.5
+}

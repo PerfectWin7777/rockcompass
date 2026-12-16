@@ -12,6 +12,7 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`chart`](#chart) | [Boxplots](#chart-boxplots), [Damped oscillation](#chart-damped-oscillation), [Donut energy](#chart-donut-energy), [Grouped bars](#chart-grouped-bars), [Histogram unequal classes](#chart-histogram-unequal-classes), [Histogram with polygon](#chart-histogram-with-polygon), [Horizontal bars](#chart-horizontal-bars), [Pie budget](#chart-pie-budget), [Rlc phase shift](#chart-rlc-phase-shift), [Scatter regression](#chart-scatter-regression), [Square and triangle](#chart-square-and-triangle), [Stacked bars](#chart-stacked-bars), [Stem children](#chart-stem-children), [Temperature lines](#chart-temperature-lines) |
 | [`chemistry`](#chemistry) | [Aromatic circles](#chemistry-aromatic-circles), [Chemfig passthrough](#chemistry-chemfig-passthrough), [Combustion balanced](#chemistry-combustion-balanced), [Condensed formulas](#chemistry-condensed-formulas), [Developed formulas](#chemistry-developed-formulas), [Drugs](#chemistry-drugs), [Equilibrium](#chemistry-equilibrium), [Esterification](#chemistry-esterification), [Functional groups](#chemistry-functional-groups), [Ions and salts](#chemistry-ions-and-salts), [Redox permanganate](#chemistry-redox-permanganate), [Two step synthesis](#chemistry-two-step-synthesis) |
 | [`circuit`](#circuit) | [Parallel motor](#circuit-parallel-motor), [Rc charging](#circuit-rc-charging), [Rlc oscilloscope](#circuit-rlc-oscilloscope), [Series lamp](#circuit-series-lamp) |
+| [`foundation_section`](#foundation_section) | [Block wall quantities](#foundation_section-block-wall-quantities), [Concrete wall slab comma](#foundation_section-concrete-wall-slab-comma), [Numbered statement](#foundation_section-numbered-statement), [Rubble wall flat footing](#foundation_section-rubble-wall-flat-footing) |
 | [`geometry2d`](#geometry2d) | [Circumcircle](#geometry2d-circumcircle), [Hexagon and sector](#geometry2d-hexagon-and-sector), [Incircle and bisectors](#geometry2d-incircle-and-bisectors), [Pythagoras](#geometry2d-pythagoras), [Rotation](#geometry2d-rotation), [Tangents from a point](#geometry2d-tangents-from-a-point), [Vectors parallelogram](#geometry2d-vectors-parallelogram) |
 | [`geometry3d`](#geometry3d) | [Axes plane](#geometry3d-axes-plane), [Cone section](#geometry3d-cone-section), [Cube diagonal](#geometry3d-cube-diagonal), [Cube section](#geometry3d-cube-section), [Cylinder](#geometry3d-cylinder), [Frustum](#geometry3d-frustum), [Prism](#geometry3d-prism), [Pyramid](#geometry3d-pyramid), [Sphere](#geometry3d-sphere), [Tetrahedron](#geometry3d-tetrahedron), [Vectors](#geometry3d-vectors) |
 | [`graph`](#graph) | [Directed cycle](#graph-directed-cycle), [Undirected k4](#graph-undirected-k4), [Weighted digraph](#graph-weighted-digraph) |
@@ -4385,6 +4386,274 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
   "independent_loops": 1,
   "connected_parts": 1,
   "open_switch": false
+}
+```
+
+</details>
+
+## foundation_section
+
+Cross-section of a wall on a strip footing (blinding, footing, wall, ring beam, trench, backfill, slab), with the quantities of a bill of quantities.
+
+<a id="foundation_section-block-wall-quantities"></a>
+### Block wall quantities
+
+![foundation_section / block_wall_quantities](foundation_section/block_wall_quantities.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Section through a facade wall",
+  "footing_width": 60,
+  "footing_height": 20,
+  "sloped_top_height": 15,
+  "wall_thickness": 20,
+  "wall_height": 320,
+  "ring_beam_height": 20,
+  "ground_above_footing": 10,
+  "wall_length": 24
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "units": {
+    "sizes": "cm",
+    "lengths": "m",
+    "areas": "m2",
+    "volumes": "m3",
+    "cement": "kg"
+  },
+  "wall_length_m": 24.0,
+  "trench_width_m": 0.7,
+  "trench_depth_m": 0.5,
+  "volumes_m3": {
+    "excavation": 8.4,
+    "lean_concrete": 0.84,
+    "footing": 2.88,
+    "sloped_top": 1.44,
+    "ring_beam": 0.96,
+    "reinforced_concrete_total": 5.28,
+    "backfill": 2.76,
+    "surplus_spoil": 5.64
+  },
+  "masonry_area_m2": 76.8,
+  "units_per_m2": 12.5,
+  "masonry_units": 960,
+  "cement_kg": 1974.0,
+  "cement_bags": 40,
+  "note": "Volumes for the whole wall length. Reinforced concrete = footing + sloped top + ring beam, at 350 kg of cement per m3; blinding at 150 kg/m3. Backfill = trench under the natural ground minus what the concrete and the wall fill. No bulking or wastage factor is applied."
+}
+```
+
+</details>
+
+<a id="foundation_section-concrete-wall-slab-comma"></a>
+### Concrete wall slab comma
+
+![foundation_section / concrete_wall_slab_comma](foundation_section/concrete_wall_slab_comma.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Basement wall with ground-floor slab",
+  "footing_width": 100,
+  "footing_height": 30,
+  "sloped_top_height": 12.5,
+  "wall_thickness": 20,
+  "wall_material": "concrete",
+  "wall_height": 280,
+  "ring_beam_height": 25,
+  "ground_above_footing": 60,
+  "trench_overwidth": 20,
+  "slab": {
+    "side": "right",
+    "hardcore": 20,
+    "thickness": 12,
+    "width": 110
+  },
+  "wall_length": 9.6,
+  "cement_bag": 25,
+  "decimal_sign": ","
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "units": {
+    "sizes": "cm",
+    "lengths": "m",
+    "areas": "m2",
+    "volumes": "m3",
+    "cement": "kg"
+  },
+  "wall_length_m": 9.6,
+  "trench_width_m": 1.5,
+  "trench_depth_m": 1.075,
+  "volumes_m3": {
+    "excavation": 15.48,
+    "lean_concrete": 0.528,
+    "footing": 2.88,
+    "sloped_top": 0.72,
+    "ring_beam": 0.48,
+    "concrete_wall": 5.376,
+    "reinforced_concrete_total": 9.456,
+    "backfill": 10.2,
+    "surplus_spoil": 5.28
+  },
+  "slab_m3_per_m": 0.132,
+  "hardcore_m3_per_m": 0.22,
+  "cement_kg": 3388.8,
+  "cement_bags": 136,
+  "note": "Volumes for the whole wall length. Reinforced concrete = footing + sloped top + ring beam + concrete wall, at 350 kg of cement per m3; blinding at 150 kg/m3. Backfill = trench under the natural ground minus what the concrete and the wall fill. No bulking or wastage factor is applied."
+}
+```
+
+</details>
+
+<a id="foundation_section-numbered-statement"></a>
+### Numbered statement
+
+![foundation_section / numbered_statement](foundation_section/numbered_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Section A-A",
+  "footing_width": 80,
+  "footing_height": 25,
+  "sloped_top_height": 10,
+  "wall_thickness": 15,
+  "wall_material": "bricks",
+  "units_per_m2": 60,
+  "wall_height": 45,
+  "ground_above_footing": 20,
+  "trench_overwidth": 15,
+  "slab": {
+    "side": "left",
+    "hardcore": 15,
+    "thickness": 10,
+    "width": 90
+  },
+  "labels": "numbers",
+  "wall_length": 18.5
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "units": {
+    "sizes": "cm",
+    "lengths": "m",
+    "areas": "m2",
+    "volumes": "m3",
+    "cement": "kg"
+  },
+  "wall_length_m": 18.5,
+  "trench_width_m": 1.2,
+  "trench_depth_m": 0.6,
+  "volumes_m3": {
+    "excavation": 13.32,
+    "lean_concrete": 0.8325,
+    "footing": 3.7,
+    "sloped_top": 0.8788,
+    "ring_beam": 0.555,
+    "reinforced_concrete_total": 5.1338,
+    "backfill": 7.3538,
+    "surplus_spoil": 5.9663
+  },
+  "masonry_area_m2": 8.325,
+  "units_per_m2": 60.0,
+  "masonry_units": 500,
+  "slab_m3_per_m": 0.09,
+  "hardcore_m3_per_m": 0.135,
+  "cement_kg": 1921.69,
+  "cement_bags": 39,
+  "part_numbers": {
+    "1": "lean concrete",
+    "2": "footing",
+    "3": "sloped top",
+    "4": "brick wall",
+    "5": "ring beam",
+    "6": "backfill",
+    "7": "hardcore",
+    "8": "slab on grade"
+  },
+  "note": "Volumes for the whole wall length. Reinforced concrete = footing + sloped top + ring beam, at 350 kg of cement per m3; blinding at 150 kg/m3. Backfill = trench under the natural ground minus what the concrete and the wall fill. No bulking or wastage factor is applied."
+}
+```
+
+</details>
+
+<a id="foundation_section-rubble-wall-flat-footing"></a>
+### Rubble wall flat footing
+
+![foundation_section / rubble_wall_flat_footing](foundation_section/rubble_wall_flat_footing.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Rubble stone wall on a flat footing",
+  "lean_thickness": 10,
+  "lean_overhang": 10,
+  "footing_width": 90,
+  "footing_height": 30,
+  "sloped_top_height": 0,
+  "wall_thickness": 40,
+  "wall_material": "rubble",
+  "wall_height": 150,
+  "ring_beam_height": 0,
+  "ground_above_footing": 40,
+  "wall_length": 12
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "units": {
+    "sizes": "cm",
+    "lengths": "m",
+    "areas": "m2",
+    "volumes": "m3",
+    "cement": "kg"
+  },
+  "wall_length_m": 12.0,
+  "trench_width_m": 1.1,
+  "trench_depth_m": 0.8,
+  "volumes_m3": {
+    "excavation": 10.56,
+    "lean_concrete": 1.32,
+    "footing": 3.24,
+    "sloped_top": 0.0,
+    "ring_beam": 0.0,
+    "reinforced_concrete_total": 3.24,
+    "backfill": 4.08,
+    "surplus_spoil": 6.48
+  },
+  "masonry_area_m2": 18.0,
+  "cement_kg": 1332.0,
+  "cement_bags": 27,
+  "note": "Volumes for the whole wall length. Reinforced concrete = footing + sloped top + ring beam, at 350 kg of cement per m3; blinding at 150 kg/m3. Backfill = trench under the natural ground minus what the concrete and the wall fill. No bulking or wastage factor is applied."
 }
 ```
 

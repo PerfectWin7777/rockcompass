@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, foundation sections, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 117 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 121 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -89,6 +89,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-comparison"><img src="docs/gallery/steel_profile/comparison.png" alt="steel_profile: comparison" height="160"></a><br><sub><code>steel_profile</code> · comparison</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-catalogue-extract"><img src="docs/gallery/steel_profile/catalogue_extract.png" alt="steel_profile: catalogue_extract" height="160"></a><br><sub><code>steel_profile</code> · catalogue extract</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-angles"><img src="docs/gallery/steel_profile/angles.png" alt="steel_profile: angles" height="160"></a><br><sub><code>steel_profile</code> · angles</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-beam-two-layers-ha"><img src="docs/gallery/reinforced_concrete/beam_two_layers_ha.png" alt="reinforced_concrete: beam_two_layers_ha" height="160"></a><br><sub><code>reinforced_concrete</code> · beam two layers</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-circular-column"><img src="docs/gallery/reinforced_concrete/circular_column.png" alt="reinforced_concrete: circular_column" height="160"></a><br><sub><code>reinforced_concrete</code> · circular column</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-footing-section-plan"><img src="docs/gallery/reinforced_concrete/footing_section_plan.png" alt="reinforced_concrete: footing_section_plan" height="160"></a><br><sub><code>reinforced_concrete</code> · footing section and plan</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-roof-truss-forces"><img src="docs/gallery/steel_frame/roof_truss_forces.png" alt="steel_frame: roof_truss_forces" height="160"></a><br><sub><code>steel_frame</code> · roof truss forces</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-portal-frame-truss"><img src="docs/gallery/steel_frame/portal_frame_truss.png" alt="steel_frame: portal_frame_truss" height="160"></a><br><sub><code>steel_frame</code> · portal frame</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-warren-method-of-joints"><img src="docs/gallery/steel_frame/warren_method_of_joints.png" alt="steel_frame: warren_method_of_joints" height="160"></a><br><sub><code>steel_frame</code> · Warren, method of joints</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-block-wall-quantities"><img src="docs/gallery/foundation_section/block_wall_quantities.png" alt="foundation_section: block_wall_quantities" height="160"></a><br><sub><code>foundation_section</code> · block wall quantities</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-numbered-statement"><img src="docs/gallery/foundation_section/numbered_statement.png" alt="foundation_section: numbered_statement" height="160"></a><br><sub><code>foundation_section</code> · numbered parts</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-concrete-wall-slab-comma"><img src="docs/gallery/foundation_section/concrete_wall_slab_comma.png" alt="foundation_section: concrete_wall_slab_comma" height="160"></a><br><sub><code>foundation_section</code> · concrete wall and slab</sub></td></tr>
 </table>
 
 ## Quick start
@@ -359,6 +360,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `beam` | `beam_diagram`, `shear_moment`, `bending_moment` | engineering | Beams on supports: reactions, shear force, bending moment and deflection, determinate or not | [guide](src/rockcompass/tools/beam/guide.md) |
 | `steel_frame` | `truss`, `roof_truss`, `portal_frame`, `steel_truss`, `lattice_girder` | engineering | Roof trusses, lattice girders and portal frames: lengths, masses, reactions and member forces | [guide](src/rockcompass/tools/steel_frame/guide.md) |
 | `steel_profile` | `steel_section`, `rolled_section`, `ipe`, `hea`, `heb`, `upn` | engineering | Dimensioned IPE, HEA, HEB, UPN and angle sections with their computed properties | [guide](src/rockcompass/tools/steel_profile/guide.md) |
+| `foundation_section` | `wall_foundation`, `strip_footing`, `footing_section`, `quantity_surveying` | engineering | Wall foundation sections (blinding, footing, wall, ring beam, trench, backfill, slab) with their bill of quantities | [guide](src/rockcompass/tools/foundation_section/guide.md) |
 | `reinforced_concrete` | `concrete`, `rc_detailing`, `rebar`, `reinforcement` | engineering | Reinforcement drawings of beams, columns and footings: sections, elevations, footing plans, with steel areas | [guide](src/rockcompass/tools/reinforced_concrete/guide.md) |
 | `table` | `generic_table` | general | Tables of values and data tables | [guide](src/rockcompass/tools/table/guide.md) |
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
@@ -916,6 +918,33 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 - **Facts:** steel areas, effective depth d, steel ratio, clear spacings, stirrup and tie
   counts, and for a footing the true spacing of each mesh.
 
+### `foundation_section`: wall foundations with their bill of quantities
+
+<p align="center">
+  <img src="docs/gallery/foundation_section/block_wall_quantities.png" alt="Block wall on a strip footing with its names and dimensions" height="230">
+  <img src="docs/gallery/foundation_section/concrete_wall_slab_comma.png" alt="Concrete basement wall with a slab on hardcore" height="230">
+</p>
+
+```json
+{
+  "footing_width": 60, "footing_height": 20, "sloped_top_height": 15,
+  "wall_thickness": 20, "wall_height": 320, "ring_beam_height": 20,
+  "ground_above_footing": 10, "wall_length": 24
+}
+```
+
+- The cross-section of a quantity surveying exercise: blinding, footing with a sloped
+  top, wall in blocks, bricks, rubble stone or concrete, ring beam, trench, backfill,
+  natural ground and a slab on hardcore, dimensioned in cm at a standard scale.
+- A tall wall is drawn broken, its true height dimensioned.
+- Parts named with leader lines, or numbered so that a statement can say "compute the
+  volume of part 2".
+- **Checked:** the wall is thinner than the footing, the natural ground lies between
+  the footing and the top of the wall.
+- **Facts:** trench width and depth, volumes of excavation, blinding, footing, sloped
+  top, ring beam, reinforced concrete, backfill and surplus spoil, masonry area and
+  number of units, cement in kg and in bags, slab and hardcore per metre.
+
 ## Writing your own tool
 
 A tool is a Pydantic model for its specification and a class that turns it into LaTeX.
@@ -965,7 +994,7 @@ Not built yet:
 
 - more tools: electromagnetism (charged plates, fields,
   particle beams, rails), and more engineering drawings
-  (foundations, building plans, mechanical parts, schedules);
+  (building plans and sections, mechanical parts, schedules);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
 - integration in [RockTranslate](https://github.com/PerfectWin7777/rocktranslate).
