@@ -1,0 +1,240 @@
+{
+ "title": "Well DB-2, composite log",
+ "location": "Offshore carbonate platform (synthetic data)",
+ "order": "top_down",
+ "axis": "depth",
+ "origin": 1200,
+ "symbols": "french",
+ "language": "fr",
+ "layers": [
+  {
+   "thickness": 12,
+   "lithology": "marl",
+   "grain": "lime_mudstone",
+   "series": "Miocene",
+   "stage": "Burdigalian",
+   "facies": "F1",
+   "environment": "Basin",
+   "description": "Grey marl with planktonic foraminifera",
+   "fossils": [
+    "foraminifera"
+   ]
+  },
+  {
+   "thickness": 8,
+   "lithology": "limestone",
+   "secondary": "chert",
+   "mix": "nodules",
+   "grain": "wackestone",
+   "series": "Miocene",
+   "stage": "Aquitanian",
+   "facies": "F2",
+   "environment": "Slope",
+   "description": "Limestone with chert nodules",
+   "base_contact": "gradational"
+  },
+  {
+   "thickness": 10,
+   "lithology": "bioclastic_limestone",
+   "grain": "packstone",
+   "grain_top": "wackestone",
+   "series": "Oligocene",
+   "stage": "Chattian",
+   "facies": "F3",
+   "environment": "Outer platform",
+   "description": "Bioclastic packstone, fining up",
+   "fossils": [
+    "nummulite",
+    "echinoid"
+   ],
+   "structures": [
+    "bioturbation"
+   ],
+   "base_contact": "unconformity",
+   "age_base": 28.1,
+   "age_top": 23.0
+  },
+  {
+   "thickness": 9,
+   "lithology": "oolitic_limestone",
+   "grain": "grainstone",
+   "series": "Oligocene",
+   "stage": "Rupelian",
+   "facies": "F4",
+   "environment": "Oolitic shoal",
+   "structures": [
+    "cross_bedding",
+    "herringbone"
+   ],
+   "description": "Oolitic grainstone with cross-bedding",
+   "age_base": 33.9
+  },
+  {
+   "thickness": 6,
+   "lithology": "reef_limestone",
+   "grain": "boundstone",
+   "series": "Eocene",
+   "stage": "Priabonian",
+   "facies": "F5",
+   "environment": "Reef",
+   "fossils": [
+    "colonial_coral",
+    "algae"
+   ],
+   "description": "Coral boundstone",
+   "base_contact": "fault"
+  },
+  {
+   "thickness": 5,
+   "lithology": "dolomite",
+   "secondary": "anhydrite",
+   "mix": "lenses",
+   "ratio": 0.4,
+   "grain": "crystalline",
+   "series": "Eocene",
+   "stage": "Bartonian",
+   "facies": "F6",
+   "environment": "Sabkha",
+   "structures": [
+    "fenestrae",
+    "stylolites"
+   ],
+   "description": "Dolomite with anhydrite lenses",
+   "base_contact": "uncertain"
+  },
+  {
+   "thickness": 4,
+   "lithology": "covered",
+   "description": "No core"
+  }
+ ],
+ "curves": [
+  {
+   "name": "GR",
+   "unit": "API",
+   "fill": true,
+   "points": [
+    [
+     0,
+     20
+    ],
+    [
+     4,
+     25
+    ],
+    [
+     8,
+     40
+    ],
+    [
+     9,
+     30
+    ],
+    [
+     13,
+     22
+    ],
+    [
+     18,
+     18
+    ],
+    [
+     22,
+     30
+    ],
+    [
+     26,
+     25
+    ],
+    [
+     30,
+     45
+    ],
+    [
+     34,
+     60
+    ],
+    [
+     38,
+     70
+    ],
+    [
+     42,
+     75
+    ],
+    [
+     46,
+     80
+    ],
+    [
+     50,
+     85
+    ],
+    [
+     54,
+     95
+    ]
+   ]
+  },
+  {
+   "name": "d13C",
+   "unit": "permil",
+   "style": "line_points",
+   "points": [
+    [
+     5,
+     1.2
+    ],
+    [
+     12,
+     1.8
+    ],
+    [
+     20,
+     2.1
+    ],
+    [
+     28,
+     2.6
+    ],
+    [
+     36,
+     1.9
+    ],
+    [
+     44,
+     1.1
+    ],
+    [
+     50,
+     0.8
+    ]
+   ]
+  }
+ ],
+ "marks": [
+  {
+   "height": 30,
+   "label": "C-12",
+   "kind": "sample"
+  },
+  {
+   "height": 15,
+   "kind": "photo",
+   "label": "P3"
+  }
+ ],
+ "trends": [
+  {
+   "base": 0,
+   "top": 15,
+   "kind": "shallowing"
+  },
+  {
+   "base": 15,
+   "top": 54,
+   "kind": "deepening",
+   "label": "T-R cycle"
+  }
+ ]
+}

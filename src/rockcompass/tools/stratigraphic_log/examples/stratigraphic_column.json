@@ -1,0 +1,74 @@
+{
+ "title": "Synthetic stratigraphic column of a rift basin",
+ "location": "Formation thicknesses in metres (teaching example)",
+ "grain_scale": "none",
+ "column_width": 3,
+ "layers": [
+  {
+   "thickness": 300,
+   "lithology": "basement",
+   "name": "Basement",
+   "system": "Precambrian"
+  },
+  {
+   "thickness": 450,
+   "lithology": "conglomerate/sandstone",
+   "beds": 6,
+   "base_contact": "unconformity",
+   "formation": "Lower Clastics",
+   "system": "Cretaceous",
+   "series": "Lower Cretaceous",
+   "age_base": 130
+  },
+  {
+   "thickness": 250,
+   "lithology": "halite",
+   "secondary": "anhydrite",
+   "mix": "interbedded",
+   "formation": "Salt",
+   "system": "Cretaceous",
+   "series": "Lower Cretaceous",
+   "age_top": 112
+  },
+  {
+   "thickness": 600,
+   "lithology": "limestone",
+   "secondary": "marl",
+   "mix": "interbedded",
+   "formation": "Platform",
+   "system": "Cretaceous",
+   "series": "Upper Cretaceous"
+  },
+  {
+   "hiatus": "Paleocene missing",
+   "age_base": 66,
+   "age_top": 56
+  },
+  {
+   "thickness": 500,
+   "lithology": "shale",
+   "formation": "Marine Shales",
+   "system": "Paleogene",
+   "series": "Eocene",
+   "base_contact": "unconformity",
+   "age_base": 56
+  },
+  {
+   "thickness": 350,
+   "lithology": "sandstone",
+   "formation": "Deltaic Sands",
+   "system": "Neogene",
+   "series": "Miocene"
+  },
+  {
+   "thickness": 150,
+   "lithology": "sand",
+   "formation": "Recent",
+   "system": "Quaternary"
+  }
+ ],
+ "show": {
+  "description": false,
+  "structures": false
+ }
+}

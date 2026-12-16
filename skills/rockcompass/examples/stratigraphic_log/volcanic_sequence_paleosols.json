@@ -1,0 +1,88 @@
+{
+  "title": "Lava pile with soils, Mount Cameroon flank",
+  "location": "Teaching example (thicknesses invented)",
+  "layers": [
+    {
+      "thickness": 3,
+      "lithology": "gneiss",
+      "description": "Pan-African gneiss basement",
+      "name": "G"
+    },
+    {
+      "thickness": 2,
+      "lithology": "tuff",
+      "grain": "fine",
+      "structures": [
+        "planar_lamination"
+      ],
+      "base_contact": "unconformity",
+      "description": "Ash-fall tuff"
+    },
+    {
+      "thickness": 6,
+      "lithology": "basalt",
+      "description": "Flow 1, vesicular top",
+      "name": "F1"
+    },
+    {
+      "thickness": 1,
+      "lithology": "soil",
+      "structures": [
+        "rootlets"
+      ],
+      "description": "Red paleosol on flow 1"
+    },
+    {
+      "thickness": 4,
+      "lithology": "volcanic_breccia",
+      "grain": "cobble",
+      "description": "Scoria and block breccia"
+    },
+    {
+      "thickness": 5,
+      "lithology": "basalt",
+      "description": "Flow 2, columnar jointing",
+      "name": "F2"
+    },
+    {
+      "thickness": 1.5,
+      "lithology": "soil",
+      "structures": [
+        "rootlets"
+      ],
+      "fossils": [
+        "plant"
+      ],
+      "description": "Brown paleosol on flow 2"
+    },
+    {
+      "thickness": 4,
+      "lithology": "andesite",
+      "description": "Flow 3",
+      "name": "F3",
+      "base_contact": "sharp"
+    },
+    {
+      "thickness": 3,
+      "lithology": "laterite",
+      "structures": [
+        "concretions"
+      ],
+      "description": "Ferruginous laterite with pisoliths",
+      "color": "red brown"
+    }
+  ],
+  "grain_scale": "clastic",
+  "marks": [
+    {
+      "height": 12,
+      "label": "K-Ar 1",
+      "kind": "sample"
+    },
+    {
+      "height": 18,
+      "label": "K-Ar 2",
+      "kind": "sample"
+    }
+  ]
+}

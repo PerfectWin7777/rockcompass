@@ -1,0 +1,136 @@
+{
+  "title": "Fluvial channel cycles",
+  "location": "Braided to meandering river (synthetic data)",
+  "unit": "m",
+  "layers": [
+    {
+      "thickness": 1.2,
+      "lithology": "conglomerate",
+      "grain": "pebble",
+      "grain_top": "granule",
+      "base_contact": "erosional",
+      "structures": [
+        "imbrication",
+        "mud_clasts"
+      ],
+      "description": "Channel lag, quartz pebbles and mud clasts",
+      "name": "1"
+    },
+    {
+      "thickness": 2.0,
+      "lithology": "sandstone",
+      "grain": "coarse",
+      "grain_top": "medium",
+      "structures": [
+        "trough_cross_bedding"
+      ],
+      "description": "Trough cross-bedded sandstone",
+      "name": "2"
+    },
+    {
+      "thickness": 1.3,
+      "lithology": "sandstone",
+      "grain": "fine",
+      "grain_top": "very_fine",
+      "structures": [
+        "current_ripples",
+        "climbing_ripples"
+      ],
+      "description": "Rippled fine sandstone, point-bar top",
+      "name": "3"
+    },
+    {
+      "thickness": 2.5,
+      "lithology": "mudstone",
+      "grain": "clay",
+      "structures": [
+        "rootlets",
+        "mud_cracks"
+      ],
+      "fossils": [
+        "leaf"
+      ],
+      "description": "Red floodplain mudstone with roots",
+      "name": "4"
+    },
+    {
+      "thickness": 0.8,
+      "lithology": "conglomerate",
+      "grain": "granule",
+      "base_contact": "erosional",
+      "structures": [
+        "mud_clasts"
+      ],
+      "description": "Second channel lag",
+      "name": "5"
+    },
+    {
+      "thickness": 1.8,
+      "lithology": "sandstone",
+      "grain": "medium",
+      "grain_top": "fine",
+      "structures": [
+        "cross_bedding",
+        "planar_lamination"
+      ],
+      "description": "Cross-bedded sandstone",
+      "name": "6"
+    },
+    {
+      "thickness": 1.0,
+      "lithology": "siltstone/mudstone",
+      "beds": 5,
+      "grain": "silt",
+      "structures": [
+        "wavy_bedding"
+      ],
+      "description": "Levee silts and muds",
+      "name": "7"
+    },
+    {
+      "thickness": 2.2,
+      "lithology": "mudstone",
+      "secondary": "coal",
+      "mix": "lenses",
+      "ratio": 0.2,
+      "grain": "clay",
+      "fossils": [
+        "plant"
+      ],
+      "structures": [
+        "rootlets"
+      ],
+      "description": "Swamp mudstone with coaly lenses",
+      "name": "8"
+    }
+  ],
+  "trends": [
+    {
+      "base": 0,
+      "top": 7,
+      "kind": "fining",
+      "label": "Cycle 1"
+    },
+    {
+      "base": 7,
+      "top": 12.8,
+      "kind": "fining",
+      "label": "Cycle 2"
+    }
+  ],
+  "marks": [
+    {
+      "height": 2.1,
+      "label": "palaeocurrent 045",
+      "kind": "note"
+    },
+    {
+      "height": 9.5,
+      "label": "S-4",
+      "kind": "sample"
+    }
+  ],
+  "show": {
+    "thickness": true
+  }
+}

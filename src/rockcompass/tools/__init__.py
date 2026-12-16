@@ -24,6 +24,7 @@ BUILTIN_TOOLS = (
     "steel_frame",
     "steel_profile",
     "stereonet",
+    "stratigraphic_log",
     "plot",
     "project_schedule",
     "age_pyramid", "climate_chart", "pedigree", "punnett_square", "truth_table", "karnaugh_map", "logic_diagram", "timing_diagram",

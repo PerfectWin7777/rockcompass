@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Thirty-five tools, each with a guide and runnable JSON examples:
+- Thirty-six tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -71,6 +71,15 @@ in English.
   - `stereonet`: Schmidt and Wulff nets with planes, poles and lines, lines of
     intersection and angles, Fisher mean and cone of confidence, best-fit girdle and
     fold axis, and density contours by the exponential Kamb method; statement or
+    solution.
+  - `stratigraphic_log`: sedimentary logs and stratigraphic columns from the base to the
+    top, with the width set by the grain size (clastic and Dunham scales), USGS or
+    francophone lithology patterns, mixed and interbedded layers, lenses and nodules,
+    graded beds, sharp, gradational, erosional, unconformable, faulted and uncertain
+    contacts, hiatuses, ICS-coloured chronostratigraphy, formations, samples, trends,
+    structures and fossils, gamma-ray and other curves, facies, environments and an
+    automatic legend in English or French; lithology shares, sand-to-shale ratio,
+    grain-size sequences, missing time and sedimentation rates computed; statement or
     solution.
   - `rose_diagram`: rose diagrams of axes or oriented directions, with weights, linear
     or equal-area petals, the modal class, the mean direction and resultant; statement

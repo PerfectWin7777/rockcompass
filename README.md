@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams and ternary diagrams (QAPF, Folk, Shepard, soil texture), Punnett squares and pedigrees for genetics, climate diagrams and age pyramids, truth tables, Karnaugh maps, logic gates and timing diagrams for digital electronics, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams, ternary diagrams (QAPF, Folk, Shepard, soil texture) and stratigraphic logs, Punnett squares and pedigrees for genetics, climate diagrams and age pyramids, truth tables, Karnaugh maps, logic gates and timing diagrams for digital electronics, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 233 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 243 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -99,6 +99,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-cameroon-regions-statement"><img src="docs/gallery/school_map/cameroon_regions_statement.png" alt="school_map: cameroon_regions_statement" height="160"></a><br><sub><code>school_map</code> · regions of Cameroon to name</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-africa-rivers-lakes"><img src="docs/gallery/school_map/africa_rivers_lakes.png" alt="school_map: africa_rivers_lakes" height="160"></a><br><sub><code>school_map</code> · rivers and lakes of Africa</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-world-capitals"><img src="docs/gallery/school_map/world_capitals.png" alt="school_map: world_capitals" height="160"></a><br><sub><code>school_map</code> · capitals of the world</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-faults-intersections"><img src="docs/gallery/stereonet/faults_intersections.png" alt="stereonet: faults_intersections" height="160"></a><br><sub><code>stereonet</code> · planes and their intersections</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-fold-pi-diagram"><img src="docs/gallery/stereonet/fold_pi_diagram.png" alt="stereonet: fold_pi_diagram" height="160"></a><br><sub><code>stereonet</code> · pi diagram with contours and fold axis</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#rose_diagram-quarry-joints"><img src="docs/gallery/rose_diagram/quarry_joints.png" alt="rose_diagram: quarry_joints" height="160"></a><br><sub><code>rose_diagram</code> · rose of joint strikes</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-qapf-granitoids"><img src="docs/gallery/ternary/qapf_granitoids.png" alt="ternary: qapf_granitoids" height="160"></a><br><sub><code>ternary</code> · QAPF diagram naming each rock</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-usda-soil-textures"><img src="docs/gallery/ternary/usda_soil_textures.png" alt="ternary: usda_soil_textures" height="160"></a><br><sub><code>ternary</code> · USDA soil texture triangle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-folk-sandstones"><img src="docs/gallery/ternary/folk_sandstones.png" alt="ternary: folk_sandstones" height="160"></a><br><sub><code>ternary</code> · Folk classification of sandstones</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-field-log-unconformities"><img src="docs/gallery/stratigraphic_log/field_log_unconformities.png" alt="stratigraphic_log: field_log_unconformities" height="160"></a><br><sub><code>stratigraphic_log</code> · field log with unconformities</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-carbonate-well-french"><img src="docs/gallery/stratigraphic_log/carbonate_well_french.png" alt="stratigraphic_log: carbonate_well_french" height="160"></a><br><sub><code>stratigraphic_log</code> · well log with curves, French symbols</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-deltaic-coarsening-upward"><img src="docs/gallery/stratigraphic_log/deltaic_coarsening_upward.png" alt="stratigraphic_log: deltaic_coarsening_upward" height="160"></a><br><sub><code>stratigraphic_log</code> · delta parasequences with gamma ray</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-dihybrid-peas"><img src="docs/gallery/punnett_square/dihybrid_peas.png" alt="punnett_square: dihybrid_peas" height="160"></a><br><sub><code>punnett_square</code> · Dihybrid cross, 9:3:3:1</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-drosophila-eye-colour"><img src="docs/gallery/punnett_square/drosophila_eye_colour.png" alt="punnett_square: drosophila_eye_colour" height="160"></a><br><sub><code>punnett_square</code> · X-linked eye colour</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-abo-blood-groups"><img src="docs/gallery/punnett_square/abo_blood_groups.png" alt="punnett_square: abo_blood_groups" height="160"></a><br><sub><code>punnett_square</code> · ABO blood groups</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-haemophilia-x-linked"><img src="docs/gallery/pedigree/haemophilia_x_linked.png" alt="pedigree: haemophilia_x_linked" height="160"></a><br><sub><code>pedigree</code> · X-linked genotypes deduced</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-cousin-marriage"><img src="docs/gallery/pedigree/cousin_marriage.png" alt="pedigree: cousin_marriage" height="160"></a><br><sub><code>pedigree</code> · Marriage between cousins</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-douala-monsoon"><img src="docs/gallery/climate_chart/douala_monsoon.png" alt="climate_chart: douala_monsoon" height="160"></a><br><sub><code>climate_chart</code> · Douala, tropical monsoon</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-maroua-gaussen"><img src="docs/gallery/climate_chart/maroua_gaussen.png" alt="climate_chart: maroua_gaussen" height="160"></a><br><sub><code>climate_chart</code> · Gaussen dry season</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#age_pyramid-cameroon-expansive"><img src="docs/gallery/age_pyramid/cameroon_expansive.png" alt="age_pyramid: cameroon_expansive" height="160"></a><br><sub><code>age_pyramid</code> · Expansive pyramid</sub></td></tr>
@@ -385,6 +386,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `stereonet` | `stereogram`, `stereographic_projection`, `schmidt_net`, `wulff_net`, `equal_area_net`, `pole_figure` | geology | Schmidt and Wulff nets: planes, poles, lines, intersections, Fisher mean, girdle and fold axis, density contours | [guide](src/rockcompass/tools/stereonet/guide.md) |
 | `rose_diagram` | `rose`, `fracture_rose`, `rose_of_directions`, `direction_rose`, `joint_rose`, `rosette` | geology | Rose diagrams of fractures, lineations or currents: classes, modal class, mean direction | [guide](src/rockcompass/tools/rose_diagram/guide.md) |
 | `ternary` | `ternary_diagram`, `triangular_diagram`, `qapf`, `qapf_diagram`, `streckeisen`, `soil_texture_triangle`, `diagramme_ternaire` | geology | Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments, USDA soil texture or any three components, each point named | [guide](src/rockcompass/tools/ternary/guide.md) |
+| `stratigraphic_log` | `strat_log`, `sedimentary_log`, `stratigraphic_column`, `lithostratigraphic_log`, `litholog`, `well_log`, `log_stratigraphique`, `colonne_stratigraphique`, `log_sedimentologique` | geology | Sedimentary logs and stratigraphic columns: grain-size widths, USGS or francophone patterns, contacts, hiatuses, chronostratigraphy, structures, fossils, curves, facies and legend | [guide](src/rockcompass/tools/stratigraphic_log/guide.md) |
 | `punnett_square` | `punnett`, `genetic_cross`, `monohybrid_cross`, `dihybrid_cross`, `echiquier_de_croisement` | biology | Punnett squares for one to three genes: gametes, offspring coloured by phenotype, genotypic and phenotypic ratios, with dominance, codominance, multiple alleles and X-linked genes | [guide](src/rockcompass/tools/punnett_square/guide.md) |
 | `pedigree` | `family_tree`, `pedigree_chart`, `pedigree_analysis`, `arbre_genealogique` | biology | Pedigrees: generations laid out and numbered, the modes of inheritance that can or cannot explain the tree, and the genotypes deduced for a chosen mode | [guide](src/rockcompass/tools/pedigree/guide.md) |
 | `climate_chart` | `climatogram`, `climate_diagram`, `ombrothermic_diagram`, `walter_lieth`, `climatogramme` | geography | Climate diagrams on axes scaled P = 2T: precipitation and temperature by month, dry months, annual totals and the Koppen-Geiger type | [guide](src/rockcompass/tools/climate_chart/guide.md) |
@@ -774,6 +776,51 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   the student plots and names the points.
 - **Facts:** the normalised composition of each point, its field (number and name),
   the ratio P / (A + P) on QAPF, and the points that fall in no field.
+
+### `stratigraphic_log`: sedimentary logs and stratigraphic columns
+
+<p align="center">
+  <img src="docs/gallery/stratigraphic_log/field_log_unconformities.png" alt="Field log of a basin section: granite basement, an unconformity and hiatus, a fining-upward conglomerate and sandstone, shales with ammonites, limestone, coal and marl, with system, series, stage and formation columns, samples, trends, structures, descriptions and a legend" height="420">
+  <img src="docs/gallery/stratigraphic_log/carbonate_well_french.png" alt="Carbonate well log with a depth scale, French patterns and headers, chert nodules, anhydrite lenses, a fault and an uncertain contact, gamma-ray and carbon isotope curves, facies and environments" height="420">
+</p>
+<p align="center">
+  <img src="docs/gallery/stratigraphic_log/fluvial_fining_upward.png" alt="Fluvial log with two fining-upward channel cycles, erosional bases, cross-bedding, ripples, rooted floodplain mudstones and coaly lenses" height="320">
+  <img src="docs/gallery/stratigraphic_log/statement_draw_the_log.png" alt="The same field log as an exercise, with the lithology, grain sizes, structures and trends left blank" height="320">
+  <img src="docs/gallery/stratigraphic_log/stratigraphic_column.png" alt="Stratigraphic column of a rift basin in metres, with ages in the margin, interbedded salt and anhydrite and a hiatus" height="320">
+</p>
+
+```json
+{"title": "Field log",
+ "layers": [{"thickness": 4, "lithology": "granite"},
+            {"hiatus": "Paleozoic to Lower Cretaceous missing"},
+            {"thickness": 6, "lithology": "conglomerate", "grain": "pebble", "grain_top": "coarse",
+             "base_contact": "unconformity", "structures": ["imbrication"], "stage": "Albian"},
+            {"thickness": 3, "lithology": "sandstone/shale", "grain": "fine", "beds": 6},
+            {"thickness": 4, "lithology": "shale", "fossils": ["ammonite"], "stage": "Turonian"}],
+ "trends": [{"base": 4, "top": 10, "kind": "fining"}]}
+```
+
+- Layers from the base to the top (or `"order": "top_down"` for a well), in m, cm, km
+  or ft, with a height or a depth scale from any origin.
+- The width of each layer follows its grain size, on the clastic scale (clay to
+  boulder), the Dunham scale for carbonates, both, or none for a plain stratigraphic
+  column. `grain_top` draws a graded bed with a sloping side.
+- About fifty lithologies with USGS (FGDC) or francophone patterns, simplified;
+  mixed (`"limestone+shale"`) and interbedded (`"sandstone/shale"`) layers, lenses and
+  nodules; French names accepted (`gres`, `calcaire`, `marne`...).
+- Contacts: sharp, gradational, erosional, unconformity, fault, uncertain; hiatuses with
+  the missing time.
+- Margins built from the data: ages in Ma, system, series and stage in ICS colours,
+  formation and member, samples and marks, bed numbers, trends (fining, coarsening,
+  deepening, transgressive...), 32 structures and 28 fossils as symbols, up to four
+  curves (gamma ray, isotopes...), facies, environment and description, then an
+  automatic legend. Headers and legend in English or French.
+- `"statement": true` leaves the lithology, grain sizes, structures, trends and legend
+  blank (or the columns you list in `blank`) for the student to draw or interpret.
+- **Facts:** thickness and share of each lithology, sand share and sand-to-shale ratio,
+  carbonate share, exposed share, surfaces, hiatuses and missing time, graded beds and
+  fining- or coarsening-upward sequences, extent of each stage, formation, facies and
+  environment, and sedimentation rates when ages are given.
 
 ### `punnett_square`: Punnett squares and genetic crosses
 

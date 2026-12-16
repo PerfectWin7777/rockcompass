@@ -1,0 +1,253 @@
+{
+  "title": "Lithology patterns",
+  "layers": [
+    {
+      "thickness": 1,
+      "lithology": "claystone",
+      "description": "claystone"
+    },
+    {
+      "thickness": 1,
+      "lithology": "shale",
+      "description": "shale"
+    },
+    {
+      "thickness": 1,
+      "lithology": "mudstone",
+      "description": "mudstone"
+    },
+    {
+      "thickness": 1,
+      "lithology": "siltstone",
+      "description": "siltstone"
+    },
+    {
+      "thickness": 1,
+      "lithology": "sandstone",
+      "description": "sandstone"
+    },
+    {
+      "thickness": 1,
+      "lithology": "conglomerate",
+      "description": "conglomerate"
+    },
+    {
+      "thickness": 1,
+      "lithology": "breccia",
+      "description": "breccia"
+    },
+    {
+      "thickness": 1,
+      "lithology": "arkose",
+      "description": "arkose"
+    },
+    {
+      "thickness": 1,
+      "lithology": "greywacke",
+      "description": "greywacke"
+    },
+    {
+      "thickness": 1,
+      "lithology": "clay",
+      "description": "clay"
+    },
+    {
+      "thickness": 1,
+      "lithology": "silt",
+      "description": "silt"
+    },
+    {
+      "thickness": 1,
+      "lithology": "sand",
+      "description": "sand"
+    },
+    {
+      "thickness": 1,
+      "lithology": "gravel",
+      "description": "gravel"
+    },
+    {
+      "thickness": 1,
+      "lithology": "soil",
+      "description": "soil"
+    },
+    {
+      "thickness": 1,
+      "lithology": "laterite",
+      "description": "laterite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "till",
+      "description": "till"
+    },
+    {
+      "thickness": 1,
+      "lithology": "limestone",
+      "description": "limestone"
+    },
+    {
+      "thickness": 1,
+      "lithology": "chalk",
+      "description": "chalk"
+    },
+    {
+      "thickness": 1,
+      "lithology": "dolomite",
+      "description": "dolomite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "marl",
+      "description": "marl"
+    },
+    {
+      "thickness": 1,
+      "lithology": "oolitic_limestone",
+      "description": "oolitic limestone"
+    },
+    {
+      "thickness": 1,
+      "lithology": "bioclastic_limestone",
+      "description": "bioclastic limestone"
+    },
+    {
+      "thickness": 1,
+      "lithology": "reef_limestone",
+      "description": "reef limestone"
+    },
+    {
+      "thickness": 1,
+      "lithology": "travertine",
+      "description": "travertine"
+    },
+    {
+      "thickness": 1,
+      "lithology": "gypsum",
+      "description": "gypsum"
+    },
+    {
+      "thickness": 1,
+      "lithology": "anhydrite",
+      "description": "anhydrite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "halite",
+      "description": "halite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "chert",
+      "description": "chert"
+    },
+    {
+      "thickness": 1,
+      "lithology": "ironstone",
+      "description": "ironstone"
+    },
+    {
+      "thickness": 1,
+      "lithology": "phosphorite",
+      "description": "phosphorite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "coal",
+      "description": "coal"
+    },
+    {
+      "thickness": 1,
+      "lithology": "lignite",
+      "description": "lignite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "black_shale",
+      "description": "black shale"
+    },
+    {
+      "thickness": 1,
+      "lithology": "tuff",
+      "description": "tuff"
+    },
+    {
+      "thickness": 1,
+      "lithology": "basalt",
+      "description": "basalt"
+    },
+    {
+      "thickness": 1,
+      "lithology": "andesite",
+      "description": "andesite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "rhyolite",
+      "description": "rhyolite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "volcanic_breccia",
+      "description": "volcanic breccia"
+    },
+    {
+      "thickness": 1,
+      "lithology": "granite",
+      "description": "granite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "gabbro",
+      "description": "gabbro"
+    },
+    {
+      "thickness": 1,
+      "lithology": "diorite",
+      "description": "diorite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "schist",
+      "description": "schist"
+    },
+    {
+      "thickness": 1,
+      "lithology": "gneiss",
+      "description": "gneiss"
+    },
+    {
+      "thickness": 1,
+      "lithology": "quartzite",
+      "description": "quartzite"
+    },
+    {
+      "thickness": 1,
+      "lithology": "marble",
+      "description": "marble"
+    },
+    {
+      "thickness": 1,
+      "lithology": "slate",
+      "description": "slate"
+    },
+    {
+      "thickness": 1,
+      "lithology": "basement",
+      "description": "basement"
+    },
+    {
+      "thickness": 1,
+      "lithology": "covered",
+      "description": "covered"
+    }
+  ],
+  "grain_scale": "none",
+  "column_width": 2.5,
+  "height": 34,
+  "show": {
+    "legend": false
+  },
+  "symbols": "french",
+  "language": "fr"
+}

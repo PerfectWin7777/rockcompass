@@ -1,0 +1,143 @@
+{
+  "title": "Interpret this log",
+  "location": "Douala Basin, Cameroon (teaching example)",
+  "layers": [
+    {
+      "thickness": 4,
+      "lithology": "granite",
+      "description": "Weathered granite basement",
+      "system": "Precambrian"
+    },
+    {
+      "hiatus": "Paleozoic to Lower Cretaceous missing"
+    },
+    {
+      "thickness": 6,
+      "lithology": "conglomerate",
+      "grain": "pebble",
+      "grain_top": "coarse",
+      "base_contact": "unconformity",
+      "structures": [
+        "imbrication",
+        "trough_cross_bedding"
+      ],
+      "description": "Polygenic conglomerate, rounded quartz pebbles, fining up into coarse sandstone",
+      "system": "Cretaceous",
+      "series": "Lower Cretaceous",
+      "stage": "Albian",
+      "formation": "Mundeck",
+      "color": "reddish"
+    },
+    {
+      "thickness": 5,
+      "lithology": "sandstone",
+      "grain": "medium",
+      "structures": [
+        "cross_bedding",
+        "current_ripples"
+      ],
+      "fossils": [
+        "wood"
+      ],
+      "description": "Cross-bedded medium sandstone with plant debris",
+      "system": "Cretaceous",
+      "series": "Lower Cretaceous",
+      "stage": "Albian",
+      "formation": "Mundeck"
+    },
+    {
+      "thickness": 3,
+      "lithology": "sandstone/shale",
+      "grain": "fine",
+      "beds": 6,
+      "description": "Fine sandstone and shale alternations",
+      "system": "Cretaceous",
+      "series": "Upper Cretaceous",
+      "stage": "Cenomanian",
+      "formation": "Logbaba",
+      "base_contact": "erosional"
+    },
+    {
+      "thickness": 4,
+      "lithology": "shale",
+      "grain": "clay",
+      "fossils": [
+        "ammonite",
+        "bivalve"
+      ],
+      "structures": [
+        "planar_lamination"
+      ],
+      "description": "Dark laminated shale with ammonites",
+      "system": "Cretaceous",
+      "series": "Upper Cretaceous",
+      "stage": "Turonian",
+      "formation": "Logbaba"
+    },
+    {
+      "thickness": 2.5,
+      "lithology": "limestone+shale",
+      "grain": "wackestone",
+      "fossils": [
+        "foraminifera"
+      ],
+      "description": "Argillaceous limestone",
+      "system": "Cretaceous",
+      "series": "Upper Cretaceous",
+      "stage": "Turonian",
+      "formation": "Logbaba",
+      "base_contact": "gradational"
+    },
+    {
+      "thickness": 1,
+      "lithology": "coal",
+      "description": "Coal seam",
+      "system": "Cretaceous",
+      "series": "Upper Cretaceous",
+      "stage": "Turonian",
+      "formation": "Logbaba"
+    },
+    {
+      "thickness": 5,
+      "lithology": "marl",
+      "grain": "clay",
+      "structures": [
+        "bioturbation"
+      ],
+      "description": "Grey marl, bioturbated",
+      "system": "Paleogene",
+      "series": "Paleocene",
+      "formation": "N'Kapa",
+      "base_contact": "unconformity"
+    }
+  ],
+  "marks": [
+    {
+      "height": 12,
+      "label": "MG-1"
+    },
+    {
+      "height": 20.5,
+      "label": "MG-2",
+      "kind": "fossil_bed"
+    }
+  ],
+  "trends": [
+    {
+      "base": 4,
+      "top": 15,
+      "kind": "fining"
+    },
+    {
+      "base": 15,
+      "top": 24.5,
+      "kind": "transgressive"
+    }
+  ],
+  "statement": true,
+  "blank": [
+    "description",
+    "facies",
+    "structures"
+  ]
+}

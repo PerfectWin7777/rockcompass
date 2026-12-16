@@ -1,0 +1,192 @@
+{
+  "title": "Prograding delta, two parasequences",
+  "location": "Deltaic wedge (synthetic data)",
+  "layers": [
+    {
+      "thickness": 6,
+      "lithology": "shale",
+      "grain": "clay",
+      "fossils": [
+        "foraminifera",
+        "bivalve"
+      ],
+      "structures": [
+        "planar_lamination"
+      ],
+      "facies": "Prodelta",
+      "environment": "Offshore",
+      "description": "Grey prodelta shale"
+    },
+    {
+      "thickness": 4,
+      "lithology": "shale/siltstone",
+      "beds": 8,
+      "grain": "silt",
+      "structures": [
+        "bioturbation",
+        "lenticular"
+      ],
+      "facies": "Distal front",
+      "environment": "Delta front",
+      "description": "Heterolithic shale and siltstone"
+    },
+    {
+      "thickness": 5,
+      "lithology": "sandstone",
+      "grain": "very_fine",
+      "grain_top": "medium",
+      "structures": [
+        "hummocky",
+        "wave_ripples"
+      ],
+      "facies": "Proximal front",
+      "environment": "Delta front",
+      "description": "Coarsening-up sandstone with hummocks"
+    },
+    {
+      "thickness": 3,
+      "lithology": "sandstone",
+      "grain": "medium",
+      "grain_top": "coarse",
+      "structures": [
+        "trough_cross_bedding"
+      ],
+      "base_contact": "erosional",
+      "facies": "Distributary channel",
+      "environment": "Delta plain",
+      "description": "Channel sandstone"
+    },
+    {
+      "thickness": 1,
+      "lithology": "coal",
+      "facies": "Swamp",
+      "environment": "Delta plain",
+      "description": "Coal, flooding surface on top"
+    },
+    {
+      "thickness": 5,
+      "lithology": "shale",
+      "grain": "clay",
+      "fossils": [
+        "ammonite"
+      ],
+      "facies": "Prodelta",
+      "environment": "Offshore",
+      "base_contact": "sharp",
+      "description": "Marine shale above the flooding surface"
+    },
+    {
+      "thickness": 6,
+      "lithology": "siltstone",
+      "grain": "silt",
+      "grain_top": "fine",
+      "structures": [
+        "bioturbation",
+        "flaser"
+      ],
+      "facies": "Distal front",
+      "environment": "Delta front",
+      "description": "Silty to sandy heterolithics"
+    }
+  ],
+  "curves": [
+    {
+      "name": "GR",
+      "unit": "API",
+      "fill": true,
+      "reverse": false,
+      "points": [
+        [
+          0,
+          110
+        ],
+        [
+          3,
+          115
+        ],
+        [
+          6,
+          105
+        ],
+        [
+          8,
+          95
+        ],
+        [
+          10,
+          85
+        ],
+        [
+          12,
+          65
+        ],
+        [
+          14,
+          50
+        ],
+        [
+          16,
+          40
+        ],
+        [
+          18,
+          35
+        ],
+        [
+          19,
+          30
+        ],
+        [
+          20,
+          120
+        ],
+        [
+          22,
+          118
+        ],
+        [
+          24,
+          110
+        ],
+        [
+          26,
+          90
+        ],
+        [
+          28,
+          75
+        ],
+        [
+          30,
+          68
+        ]
+      ]
+    }
+  ],
+  "trends": [
+    {
+      "base": 0,
+      "top": 19,
+      "kind": "coarsening",
+      "label": "Parasequence 1"
+    },
+    {
+      "base": 20,
+      "top": 30,
+      "kind": "coarsening",
+      "label": "Parasequence 2"
+    },
+    {
+      "base": 0,
+      "top": 20,
+      "kind": "shallowing"
+    }
+  ],
+  "marks": [
+    {
+      "height": 20,
+      "label": "Flooding surface",
+      "kind": "key_bed"
+    }
+  ]
+}
