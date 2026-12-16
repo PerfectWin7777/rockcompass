@@ -1,0 +1,13 @@
+{
+  "config": {"title": "Ages of the members of a sports club", "x_label": "Age (years)"},
+  "chart": {
+    "type": "histogram",
+    "classes": [
+      {"lower": 10, "upper": 15, "count": 20},
+      {"lower": 15, "upper": 20, "count": 35},
+      {"lower": 20, "upper": 30, "count": 40},
+      {"lower": 30, "upper": 50, "count": 30},
+      {"lower": 50, "upper": 70, "count": 12}
+    ]
+  }
+}

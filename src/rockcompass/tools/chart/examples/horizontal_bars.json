@@ -1,0 +1,9 @@
+{
+  "config": {"title": "Most spoken languages (millions of speakers)", "grid": true, "decimals": 0},
+  "chart": {
+    "type": "bar",
+    "horizontal": true,
+    "categories": ["English", "Mandarin Chinese", "Hindi", "Spanish", "French", "Arabic"],
+    "series": [{"values": [1515, 1140, 609, 560, 312, 335], "color": "teal!70"}]
+  }
+}

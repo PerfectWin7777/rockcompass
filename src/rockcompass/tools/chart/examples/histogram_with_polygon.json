@@ -1,0 +1,16 @@
+{
+  "config": {"title": "Heights of 100 students", "x_label": "Height (cm)", "y_step": 5},
+  "chart": {
+    "type": "histogram",
+    "color": "orange!40",
+    "polygon": true,
+    "classes": [
+      {"lower": 150, "upper": 155, "count": 6},
+      {"lower": 155, "upper": 160, "count": 14},
+      {"lower": 160, "upper": 165, "count": 24},
+      {"lower": 165, "upper": 170, "count": 28},
+      {"lower": 170, "upper": 175, "count": 18},
+      {"lower": 175, "upper": 180, "count": 10}
+    ]
+  }
+}

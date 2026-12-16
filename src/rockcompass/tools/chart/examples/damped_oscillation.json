@@ -1,0 +1,11 @@
+{
+  "config": {"title": "Damped oscillations of an RLC circuit", "y_label": "$u_C$ (V)", "legend": false},
+  "chart": {
+    "type": "periodic",
+    "periods": 6,
+    "signals": [
+      {"amplitude": 5, "period": 0.002, "waveform": "cosine", "damping": 0.004, "envelope": true}
+    ],
+    "period_mark": true
+  }
+}

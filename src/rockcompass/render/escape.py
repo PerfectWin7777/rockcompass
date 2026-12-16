@@ -134,3 +134,27 @@ def strip_dollars(text: Optional[str]) -> str:
     while value.endswith("$"):
         value = value[:-1].strip()
     return value
+
+
+def safe_mixed(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH) -> str:
+    """Text that may hold math between dollars, such as ``"Mass $m$ (kg)"``.
+
+    The parts outside dollars go through :func:`safe_text`; the parts between
+    dollars are kept as LaTeX math. When the dollars are not balanced, the
+    whole string is treated as plain text, so it still compiles.
+    """
+    if text is None:
+        return ""
+    raw = str(text)
+    parts = raw.split("$")
+    if len(parts) % 2 == 0 or len(parts) == 1:
+        return safe_text(raw, max_length=max_length)
+    out = []
+    for index, part in enumerate(parts):
+        if index % 2:
+            out.append(f"${part}$" if part.strip() else "")
+        else:
+            lead = " " if part[:1].isspace() else ""
+            trail = " " if part[-1:].isspace() else ""
+            out.append(lead + safe_text(part, max_length=0) + trail if part.strip() else (" " if part else ""))
+    return "".join(out).strip()
