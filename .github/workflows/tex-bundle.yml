@@ -105,7 +105,8 @@ jobs:
       - name: Cut the network
         run: |
           # The later commands run in an empty network namespace; blocking ports on
-          # the whole machine would also cut the runner's own link to GitHub.
+          # the whole machine would also cut the runner's own link to GitHub. sudo drops
+          # most variables, so each command passes the ones it needs again.
           echo "OFFLINE=sudo -E unshare --net -- sudo -E -u $USER env PATH=$PATH HOME=$HOME" >> "$GITHUB_ENV"
           offline="sudo -E unshare --net -- sudo -E -u $USER env PATH=$PATH"
           if $offline curl -sS -m 10 https://relay.fullyjustified.net > /dev/null 2>&1; then echo "network still on"; exit 1; fi
@@ -116,13 +117,13 @@ jobs:
         timeout-minutes: 10
         run: |
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
-          $OFFLINE python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --limit 3 --timeout 60
+          $OFFLINE env TECTONIC_CACHE_DIR="$TECTONIC_CACHE_DIR" python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --limit 3 --timeout 60
 
       - name: No network, with --only-cached, every document
         timeout-minutes: 25
         run: |
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
-          $OFFLINE python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --only-cached --timeout 120
+          $OFFLINE env TECTONIC_CACHE_DIR="$TECTONIC_CACHE_DIR" python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --only-cached --timeout 120
 
       - name: Moved and read-only cache
         continue-on-error: true
@@ -130,14 +131,14 @@ jobs:
         run: |
           mkdir -p elsewhere && cp -r tex-cache elsewhere/ro-cache && chmod -R a-w elsewhere/ro-cache
           export TECTONIC_CACHE_DIR="$PWD/elsewhere/ro-cache"
-          $OFFLINE python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --only-cached --limit 5 --timeout 60
+          $OFFLINE env TECTONIC_CACHE_DIR="$TECTONIC_CACHE_DIR" python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --only-cached --limit 5 --timeout 60
 
       - name: Moved and read-only cache, without --only-cached
         continue-on-error: true
         timeout-minutes: 10
         run: |
           export TECTONIC_CACHE_DIR="$PWD/elsewhere/ro-cache"
-          $OFFLINE python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --limit 3 --timeout 60
+          $OFFLINE env TECTONIC_CACHE_DIR="$TECTONIC_CACHE_DIR" python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --limit 3 --timeout 60
 
   portable:
     name: Use the Linux cache on ${{ matrix.os }}
