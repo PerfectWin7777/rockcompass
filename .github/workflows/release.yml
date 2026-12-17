@@ -251,6 +251,12 @@ jobs:
           $OFFLINE "$PY" scripts/measure_install.py render --out results-${{ matrix.os }}-${{ matrix.python }}.json
       - uses: actions/upload-artifact@v4
         if: always()
+        env:  # undo the dead proxy of "Cut the network", or the upload fails too
+          HTTPS_PROXY: ""
+          HTTP_PROXY: ""
+          ALL_PROXY: ""
+          https_proxy: ""
+          http_proxy: ""
         with:
           name: install-${{ matrix.os }}-${{ matrix.python }}
           path: results*.json
