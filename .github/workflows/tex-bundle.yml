@@ -1,0 +1,168 @@
+name: TeX bundle
+
+# Builds the Tectonic package cache that rockcompass-tex ships, and checks
+# that it works with no network, read-only, moved, and on every system.
+# Nothing is published.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - ".github/workflows/tex-bundle.yml"
+      - "scripts/tex_bundle.py"
+      - "src/rockcompass/render/preamble.py"
+
+permissions:
+  contents: read
+
+env:
+  TECTONIC_TAG: "tectonic@0.17.0"
+  PYTHONUTF8: "1"
+
+jobs:
+  cache:
+    name: Build the cache (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install rockcompass
+        run: python -m pip install --quiet .
+
+      - name: Download every Tectonic build and print its SHA-256
+        run: |
+          gh release download "$TECTONIC_TAG" -R tectonic-typesetting/tectonic -D tectonic-download
+          {
+            echo "### Tectonic $TECTONIC_TAG builds"
+            echo ""
+            echo '```'
+            (cd tectonic-download && ls -l && sha256sum *)
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p tectonic-bin
+          tar -xzf tectonic-download/*x86_64-unknown-linux-musl.tar.gz -C tectonic-bin
+          ./tectonic-bin/tectonic --version
+
+      - name: Write one document per example
+        run: python scripts/tex_bundle.py write-docs docs-out
+
+      - name: Fill the cache (network on)
+        run: |
+          export TECTONIC_CACHE_DIR="$PWD/tex-cache"
+          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --report warm.json
+
+      - name: What is in the cache
+        run: |
+          {
+            echo "### Cache content"
+            echo '```'
+            du -sh tex-cache
+            du -sh tex-cache/* 
+            echo "files: $(find tex-cache -type f | wc -l)"
+            find tex-cache -maxdepth 2 | head -20
+            ls -la tex-cache/formats 2>/dev/null || true
+            ls -la tex-cache/urls 2>/dev/null || true
+            tar -czf tex-cache.tar.gz tex-cache && ls -l tex-cache.tar.gz
+            python -c "import shutil; shutil.make_archive('tex-cache-zip', 'zip', '.', 'tex-cache')" && ls -l tex-cache-zip.zip
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Cut the network
+        run: |
+          for t in iptables ip6tables; do
+            sudo $t -A OUTPUT -p tcp --dport 443 -j REJECT
+            sudo $t -A OUTPUT -p tcp --dport 80 -j REJECT
+          done
+          if curl -sS -m 10 https://relay.fullyjustified.net > /dev/null 2>&1; then echo "network still on"; exit 1; fi
+          echo "network off"
+
+      - name: No network, without --only-cached
+        continue-on-error: true
+        run: |
+          export TECTONIC_CACHE_DIR="$PWD/tex-cache"
+          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --limit 15 --timeout 120
+
+      - name: No network, with --only-cached, every document
+        run: |
+          export TECTONIC_CACHE_DIR="$PWD/tex-cache"
+          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --only-cached --report offline.json
+
+      - name: Moved and read-only cache
+        continue-on-error: true
+        run: |
+          mkdir -p elsewhere && cp -r tex-cache elsewhere/ro-cache && chmod -R a-w elsewhere/ro-cache
+          export TECTONIC_CACHE_DIR="$PWD/elsewhere/ro-cache"
+          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --only-cached --limit 15 --timeout 120
+
+      - name: Moved and read-only cache, without --only-cached
+        continue-on-error: true
+        run: |
+          export TECTONIC_CACHE_DIR="$PWD/elsewhere/ro-cache"
+          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --limit 5 --timeout 120
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tex-cache
+          path: |
+            tex-cache.tar.gz
+            docs-out
+            tectonic-download
+          retention-days: 7
+
+  portable:
+    name: Use the Linux cache on ${{ matrix.os }}
+    needs: cache
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v5
+        with:
+          name: tex-cache
+          path: artifact
+      - name: Unpack
+        run: |
+          tar -xzf artifact/tex-cache.tar.gz
+          mkdir -p tectonic-bin
+          for file in artifact/tectonic-download/*${{ matrix.target }}*; do
+            case "$file" in
+              *.zip) python -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$file" tectonic-bin ;;
+              *) tar -xzf "$file" -C tectonic-bin ;;
+            esac
+          done
+          ls -l tectonic-bin
+      - name: No network (dead proxy), --only-cached, every document
+        env:
+          HTTPS_PROXY: "http://127.0.0.1:9"
+          HTTP_PROXY: "http://127.0.0.1:9"
+          ALL_PROXY: "http://127.0.0.1:9"
+          https_proxy: "http://127.0.0.1:9"
+          http_proxy: "http://127.0.0.1:9"
+        run: |
+          export TECTONIC_CACHE_DIR="$PWD/tex-cache"
+          exe=tectonic-bin/tectonic; [ -f tectonic-bin/tectonic.exe ] && exe=tectonic-bin/tectonic.exe
+          python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic "$exe" --only-cached --report offline-${{ matrix.target }}.json
