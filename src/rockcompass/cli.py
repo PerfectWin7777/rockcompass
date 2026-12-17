@@ -3,22 +3,16 @@
 import argparse
 import json
 import os
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__
+from . import __version__, texsetup
 from .api import describe_tools, draw, examples, guide, schema, validate
 from .errors import RockCompassError
 
-#: LaTeX packages the built-in tools need.
-REQUIRED_PACKAGES = (
-    "tikz.sty", "pgfplots.sty", "circuitikz.sty", "tkz-tab.sty", "tkz-euclide.sty",
-    "tkz-graph.sty", "tikz-3dplot.sty", "chemfig.sty", "mhchem.sty", "booktabs.sty", "colortbl.sty",
-    "standalone.cls", "lmodern.sty",
-)
+#: LaTeX files the built-in tools need (kept for compatibility).
+REQUIRED_PACKAGES = texsetup.REQUIRED_FILES
 
 
 def _read_spec(source: str) -> str:
@@ -94,31 +88,81 @@ def _cmd_example(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_doctor(args: argparse.Namespace) -> int:
-    problems = 0
-    for program in ("pdflatex", "lualatex", "tectonic", "dvisvgm", "pdftocairo", "kpsewhich"):
-        path = shutil.which(program)
-        print(f"{program:<11} {path or 'not found'}")
-    has_tex = bool(shutil.which("pdflatex") or shutil.which("lualatex"))
-    if not (has_tex or shutil.which("tectonic")):
-        print("\nNo LaTeX engine: figures cannot be rendered (the LaTeX source still can).")
-        problems += 1
-    elif not has_tex:
-        print("\nTectonic will download the LaTeX packages it needs the first time it uses them.")
-    if has_tex and shutil.which("kpsewhich"):
-        missing = []
-        for package in REQUIRED_PACKAGES:
-            result = subprocess.run(["kpsewhich", package], capture_output=True, text=True, check=False)
-            if not result.stdout.strip():
-                missing.append(package)
-        if missing:
-            problems += 1
-            print("\nMissing LaTeX packages: " + ", ".join(missing))
+def _describe_tectonic(report: "texsetup.Report") -> str:
+    if report.bundled_tectonic:
+        return f"{report.bundled_tectonic} (shipped by rockcompass-tex)"
+    if report.installed_tectonic:
+        return f"{report.installed_tectonic} (installed by rockcompass setup)"
+    if report.path_tectonic:
+        return f"{report.path_tectonic} (on the PATH)"
+    return "not found"
+
+
+def _print_report(report: "texsetup.Report") -> None:
+    import platform
+
+    print(f"RockCompass {__version__}, Python {platform.python_version()}, "
+          f"{platform.system()} {platform.machine()}")
+    print("\nLaTeX")
+    distribution = f" ({report.distribution})" if report.distribution else ""
+    print(f"  pdflatex     {(report.pdflatex or 'not found') + (distribution if report.pdflatex else '')}")
+    print(f"  lualatex     {report.lualatex or 'not found'}")
+    print(f"  tectonic     {_describe_tectonic(report)}")
+    if report.tex_engine:
+        if report.missing_files is None:
+            files = "not checked (kpsewhich not found)"
+        elif report.missing_files:
+            files = "missing " + ", ".join(report.missing_files)
         else:
-            print("\nAll required LaTeX packages are installed.")
-    if not (shutil.which("dvisvgm") or shutil.which("pdftocairo")):
-        print("SVG export needs dvisvgm or pdftocairo.")
-    return 1 if problems else 0
+            files = f"all {len(texsetup.REQUIRED_FILES)} found"
+        print(f"  packages     {files}")
+    print(f"  engine used  {report.engine or 'none'}")
+    print("\nOutput formats")
+    raster = "yes" if report.can_render else "no (needs LaTeX)"
+    print(f"  PDF PNG JPG WebP  {raster}")
+    svg = report.dvisvgm or report.pdftocairo
+    if svg and report.can_render:
+        svg_text = "yes, with " + svg
+    else:
+        svg_text = "no (needs dvisvgm or pdftocairo)"
+    print(f"  SVG               {svg_text}")
+    print("  TEX TikZ          yes")
+    print("\nAgents")
+    mcp_text = "available" if report.mcp else 'not installed: pip install "rockcompass[mcp]"'
+    print(f"  MCP server   {mcp_text}")
+    for note in report.notes:
+        print(f"\nNote: {note}")
+
+
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    report = texsetup.inspect()
+    _print_report(report)
+    step = texsetup.plan(report)
+    if not report.can_render:
+        print("\nNo LaTeX engine: figures cannot be rendered (the LaTeX source still can).")
+    if step.kind == "nothing":
+        print("\n" + step.text)
+    else:
+        print("\nTo fix it, run: rockcompass setup --install")
+        print("  " + step.text.replace("\n", "\n  "))
+    return 0 if report.can_render else 1
+
+
+def _cmd_setup(args: argparse.Namespace) -> int:
+    report = texsetup.inspect()
+    step = texsetup.plan(report, prefer=args.with_)
+    if not args.install:
+        if step.kind == "nothing":
+            print(step.text)
+            return 0
+        print("What `rockcompass setup --install` would do:")
+        print("  " + step.text.replace("\n", "\n  "))
+        return 0 if report.can_render else 1
+    ok = texsetup.install(step, echo=print)
+    if ok and step.kind != "nothing":
+        after = texsetup.inspect()
+        print(f"RockCompass will now render with {after.engine}.")
+    return 0 if ok else 1
 
 
 def _cmd_mcp(args: argparse.Namespace) -> int:
@@ -185,8 +229,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("name", nargs="?")
     p.set_defaults(func=_cmd_example)
 
-    p = sub.add_parser("doctor", help="check the LaTeX installation")
+    p = sub.add_parser("doctor", help="check the LaTeX installation and what RockCompass can export")
     p.set_defaults(func=_cmd_doctor)
+
+    p = sub.add_parser(
+        "setup",
+        help="say what LaTeX RockCompass would install; --install does it",
+        description="Without options, says what is missing and what --install would do. "
+        "With --install: if no LaTeX is found, downloads Tectonic (checked against its "
+        "known SHA-256) and the LaTeX packages RockCompass uses; with TeX Live or TinyTeX, "
+        "installs the missing packages with tlmgr; with MiKTeX, lets MiKTeX install them.",
+    )
+    p.add_argument("--install", action="store_true", help="install what is missing")
+    p.add_argument("--with", dest="with_", choices=("tectonic", "tex"),
+                   help="tectonic: install Tectonic even if a TeX distribution is there; "
+                   "tex: complete the TeX distribution instead of installing Tectonic")
+    p.set_defaults(func=_cmd_setup)
 
     p = sub.add_parser("mcp", help="run the MCP server on stdio (needs: pip install \"rockcompass[mcp]\")")
     p.set_defaults(func=_cmd_mcp)

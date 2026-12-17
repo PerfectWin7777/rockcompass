@@ -149,16 +149,59 @@ rockcompass draw variation spec.json -o variation.png --facts
 pip install rockcompass
 ```
 
+That one command is enough to draw figures. It installs the library and a LaTeX
+engine, [Tectonic](https://tectonic-typesetting.github.io/), with every LaTeX package
+RockCompass uses already downloaded: the first figure needs no other program and no
+network. This works on Windows (x64), macOS (Intel and Apple silicon) and Linux
+(x86-64 and ARM64).
+
 > RockCompass is not on PyPI yet. Until the first release, install it from GitHub:
 > `pip install git+https://github.com/PerfectWin7777/rockcompass.git@dev`
+> (this installs the library only; add LaTeX with `rockcompass setup --install`).
 
 Python 3.9 or newer is required. The Python dependencies are `pydantic`, `pypdfium2`,
 `numpy`, `pillow` and `sympy` (used by `plot` to read and study functions).
 
-### LaTeX
+| Package | What it installs | For whom |
+| --- | --- | --- |
+| `rockcompass` | the library and `rockcompass-tex` (Tectonic and the LaTeX packages) | everyone |
+| `rockcompass-core` | the library only, without LaTeX | you already have TeX Live, MacTeX, TinyTeX or MiKTeX, or you only need the TikZ source, the validation and the computed facts |
+| `rockcompass[mcp]`, `rockcompass-core[mcp]` | the same, plus the MCP server for AI assistants | see [Use it from an AI assistant](#use-it-from-an-ai-assistant) |
 
-Rendering needs a LaTeX distribution with `pdflatex` (or `lualatex`). Producing the TikZ
-source, validating a specification and computing facts work without it.
+Then check what RockCompass found:
+
+```bash
+rockcompass doctor
+```
+
+`doctor` shows the LaTeX engines found (`pdflatex`, `lualatex`, `tectonic`) and which
+one RockCompass uses, the LaTeX packages missing from a TeX distribution, the output
+formats available and whether the MCP server is installed.
+
+### Adding or completing LaTeX: `rockcompass setup`
+
+```bash
+rockcompass setup                    # say what is missing and what --install would do
+rockcompass setup --install          # do it
+rockcompass setup --install --with tectonic   # install Tectonic even next to a TeX distribution
+rockcompass setup --install --with tex        # complete the TeX distribution instead
+```
+
+What `--install` does depends on what is already there:
+
+| Found | `rockcompass setup --install` |
+| --- | --- |
+| nothing (for example after `pip install rockcompass-core`) | downloads Tectonic from its official release, checks it against its known SHA-256, puts it in the RockCompass data folder, then downloads the LaTeX packages RockCompass uses (about 50 MB) |
+| TeX Live, MacTeX or TinyTeX with packages missing | installs the missing packages with `tlmgr`, finding each one from the missing file |
+| MiKTeX with packages missing | lets MiKTeX install the missing packages |
+| a TeX Live installed by the system (`apt`, `dnf`, `pacman`) | prints the command that installs the missing packages, or installs Tectonic if you prefer |
+| everything needed | nothing |
+
+The data folder is `%LOCALAPPDATA%\rockcompass` on Windows,
+`~/Library/Application Support/rockcompass` on macOS and `~/.local/share/rockcompass` on
+Linux (`ROCKCOMPASS_HOME` changes it). Deleting it removes what `setup` installed.
+
+To install a TeX distribution yourself instead:
 
 | System | Command |
 | --- | --- |
@@ -167,14 +210,8 @@ source, validating a specification and computing facts work without it.
 | macOS | install [MacTeX](https://www.tug.org/mactex/) |
 | Windows | install [MiKTeX](https://miktex.org/) (missing packages are installed on first use) or TeX Live |
 
-Then check the installation:
-
-```bash
-rockcompass doctor
-```
-
-`doctor` lists the programs it found (`pdflatex`, `lualatex`, `tectonic`, `dvisvgm`,
-`pdftocairo`, `kpsewhich`) and every LaTeX package of the preamble that is missing.
+Producing the TikZ source, validating a specification and computing facts never need
+LaTeX.
 
 ### SVG export
 
@@ -182,14 +219,18 @@ SVG files are made from the compiled PDF by `dvisvgm` (shipped with TeX Live and
 or, if that fails, by `pdftocairo` (Poppler: `apt install poppler-utils`, `brew install poppler`).
 Recent `dvisvgm` versions need `mutool` (MuPDF) or a Ghostscript older than 10.01 to read
 PDF files; when neither is present RockCompass falls back to `pdftocairo` automatically.
+`pip install rockcompass` alone does not install either program, so with it PNG, PDF,
+JPG and WebP work out of the box and SVG needs one of the two.
 
 ### Choosing the LaTeX engine
 
 The engine is picked in this order: the `engine=` argument (or `--engine` on the command
-line), the `ROCKCOMPASS_LATEX` environment variable, then `pdflatex`, then `lualatex`,
-then `tectonic`. [Tectonic](https://tectonic-typesetting.github.io/) is a single program
-that downloads the LaTeX packages it needs the first time it uses them, so its first
-figure takes longer.
+line), the `ROCKCOMPASS_LATEX` environment variable, then `pdflatex` or `lualatex` from a
+TeX distribution, then Tectonic: the one installed by `pip install rockcompass`, the one
+installed by `rockcompass setup --install`, then one on the PATH. A TeX distribution that
+lacks some of the packages RockCompass needs is passed over when RockCompass has its own
+Tectonic. `pdflatex` is the fastest (under a second per figure); Tectonic takes two to
+three seconds.
 
 ```bash
 export ROCKCOMPASS_LATEX=lualatex
@@ -268,6 +309,7 @@ rockcompass guide TOOL
 rockcompass schema TOOL
 rockcompass example TOOL [NAME]
 rockcompass doctor
+rockcompass setup [--install] [--with {tectonic,tex}]
 rockcompass mcp
 rockcompass skill [FOLDER]
 rockcompass --version
@@ -276,13 +318,14 @@ rockcompass --version
 | Command | What it does |
 | --- | --- |
 | `list` | List the tools with their domains and summaries; `-l` adds their other names, `--json` gives machine-readable output. |
-| `draw` | Render a specification. `-o`/`--output` picks the file and its format (`.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex`, `.tikz`; default `TOOL.png`); `--dpi` sets the PNG resolution (default 300); `--transparent` removes the white background; `--engine` picks `pdflatex` or `lualatex`; `--facts` also prints the computed facts as JSON on standard output (the `Saved` line then goes to standard error). |
+| `draw` | Render a specification. `-o`/`--output` picks the file and its format (`.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex`, `.tikz`; default `TOOL.png`); `--dpi` sets the PNG resolution (default 300); `--transparent` removes the white background; `--engine` picks `pdflatex`, `lualatex` or `tectonic`; `--facts` also prints the computed facts as JSON on standard output (the `Saved` line then goes to standard error). |
 | `validate` | Check a specification without rendering it. Exits with status 1 and lists the problems if it is invalid. |
 | `tikz` | Print the LaTeX body of the figure; `--full` prints a complete standalone document. |
 | `guide` | Print the guide of a tool. |
 | `schema` | Print the JSON Schema of a tool's specification. |
 | `example` | Without `NAME`, list the tool's examples; with it, print that example as JSON. |
-| `doctor` | Check the LaTeX installation and list missing packages. |
+| `doctor` | Show the LaTeX found, the engine used, the missing LaTeX packages, the output formats and whether the MCP server is installed. Exits with status 1 when figures cannot be rendered. |
+| `setup` | Say what LaTeX is missing; with `--install`, install it (see [Adding or completing LaTeX](#adding-or-completing-latex-rockcompass-setup)). |
 | `mcp` | Run the MCP server on standard input and output (see [Use it from an AI assistant](#use-it-from-an-ai-assistant)). |
 | `skill` | Write the agent skill to `FOLDER` (default `./rockcompass-skill`). |
 

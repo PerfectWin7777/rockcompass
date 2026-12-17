@@ -1,0 +1,40 @@
+# Template for the "rockcompass" package, filled by scripts/build_packages.py.
+# It holds no code: it installs rockcompass-core (the library) and, on systems
+# Tectonic supports, rockcompass-tex (a LaTeX engine with its packages), so
+# that one command gives everything needed to draw figures.
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rockcompass"
+version = "@VERSION@"
+description = "Exact scientific figures from validated JSON, with everything needed to render them: one command, no separate LaTeX installation."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Tony Winter (PerfectWin)"}]
+keywords = ["tikz", "latex", "figures", "diagrams", "education", "scientific", "tectonic"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Text Processing :: Markup :: LaTeX",
+]
+dependencies = [
+    "rockcompass-core==@VERSION@",
+    "rockcompass-tex==@TEX_VERSION@; @TEX_MARKER@",
+]
+
+[project.optional-dependencies]
+mcp = ["rockcompass-core[mcp]==@VERSION@"]
+
+[project.urls]
+Source = "https://github.com/PerfectWin7777/rockcompass"
+Issues = "https://github.com/PerfectWin7777/rockcompass/issues"
+
+[tool.setuptools]
+packages = []

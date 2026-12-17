@@ -10,7 +10,7 @@ Quick start::
     print(fig.facts)                 # values computed from the specification
 """
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
 
 from .api import describe_tools, draw, examples, guide, schema, validate
 from .errors import (

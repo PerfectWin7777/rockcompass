@@ -1,6 +1,5 @@
 """Engine selection, including Tectonic, checked with a stand-in program."""
 
-import os
 import stat
 import sys
 
@@ -73,7 +72,7 @@ def test_doctor_accepts_tectonic_alone(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("PATH", str(tmp_path))
     assert main(["doctor"]) == 0
     out = capsys.readouterr().out
-    assert "tectonic" in out and "download the LaTeX packages" in out
+    assert "tectonic" in out and "downloads the LaTeX packages" in out
 
 
 def test_doctor_without_any_engine(tmp_path, monkeypatch, capsys):

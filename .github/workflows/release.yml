@@ -1,17 +1,37 @@
 name: Build & Release
 
-# second -> builds the Python package (downloadable artifact, for testing)
-# main   -> same build, then publishes GitHub Release vX.Y.Z (once per version,
-#           never for a pre-release such as 0.1.0.dev0) and, when the repository
-#           variable PUBLISH_TO_PYPI is "true", publishes to PyPI.
+# Builds the three PyPI packages and installs them on every system with the
+# network cut:
+#
+#   rockcompass       what people install; no code, it installs the two others
+#   rockcompass-core  the library, no LaTeX inside
+#   rockcompass-tex   Tectonic and the LaTeX files RockCompass uses (one wheel per system)
+#
+# Runs on every push to second and main. Publishing happens only when the
+# workflow is started by hand from main with "publish" ticked: it creates the
+# GitHub release vX.Y.Z and uploads the packages to PyPI (trusted publisher,
+# environment "pypi"). A version already released is skipped.
+
 on:
   push:
     branches: [second, main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the GitHub release and the PyPI packages (only from main)"
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TECTONIC_TAG: "tectonic@0.17.0"
+  PYTHONUTF8: "1"
 
 jobs:
   version:
@@ -29,71 +49,270 @@ jobs:
           echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
           echo "RockCompass $VERSION (pre-release: $PRE)"
 
-  python-dist:
-    needs: version
+  tex-cache:
+    name: LaTeX files for rockcompass-tex
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: |
-          python -m pip install --upgrade pip build twine
-          python -m build
-          twine check dist/*
+      - run: python -m pip install --quiet .
+      - name: Download Tectonic and its licence
+        run: |
+          gh release download "$TECTONIC_TAG" -R tectonic-typesetting/tectonic -D tectonic-download
+          (cd tectonic-download && sha256sum *) | tee -a "$GITHUB_STEP_SUMMARY"
+          # The builds we ship must be the ones `rockcompass setup` trusts.
+          python - <<'PY'
+          import hashlib, pathlib
+          from rockcompass.texsetup import TECTONIC_ASSETS
+          for asset, expected in TECTONIC_ASSETS.values():
+              got = hashlib.sha256(pathlib.Path("tectonic-download", asset).read_bytes()).hexdigest()
+              assert got == expected, f"{asset}: {got} != {expected}"
+              print("checked", asset)
+          PY
+          ref=$(python -c "import urllib.parse, os; print(urllib.parse.quote(os.environ['TECTONIC_TAG']))")
+          gh api "repos/tectonic-typesetting/tectonic/contents/LICENSE?ref=$ref" --jq .content | base64 -d > TECTONIC-LICENSE.txt
+          head -3 TECTONIC-LICENSE.txt
+          grep -q "Permission is hereby granted" TECTONIC-LICENSE.txt
+          mkdir -p tectonic-bin
+          tar -xzf tectonic-download/*x86_64-unknown-linux-musl.tar.gz -C tectonic-bin
+      - name: Fill the cache by compiling every example
+        timeout-minutes: 35
+        run: |
+          python scripts/tex_bundle.py write-docs docs-out
+          TECTONIC_CACHE_DIR="$PWD/tex-cache" python scripts/tex_bundle.py compile-all docs-out \
+            --tectonic ./tectonic-bin/tectonic --timeout 300
+      - name: Check the cache alone is enough (network cut)
+        timeout-minutes: 30
+        run: |
+          for t in iptables ip6tables; do
+            sudo $t -A OUTPUT -p tcp --dport 443 -j REJECT
+            sudo $t -A OUTPUT -p tcp --dport 80 -j REJECT
+          done
+          TECTONIC_CACHE_DIR="$PWD/tex-cache" python scripts/tex_bundle.py compile-all docs-out \
+            --tectonic ./tectonic-bin/tectonic --only-cached --timeout 120
       - uses: actions/upload-artifact@v4
         with:
-          name: python-dist
-          path: dist/*
-          if-no-files-found: error
+          name: tex-inputs
+          path: |
+            tex-cache
+            tectonic-download
+            TECTONIC-LICENSE.txt
+          retention-days: 7
+
+  build:
+    name: Build the packages
+    needs: tex-cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v5
+        with:
+          name: tex-inputs
+          path: tex-inputs
+      - run: python -m pip install --quiet build twine
+      - name: rockcompass-core and rockcompass
+        run: |
+          python -m build --outdir dist
+          python scripts/build_packages.py meta --out dist
+      - name: rockcompass-tex, one wheel per system
+        run: |
+          for target in x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc; do
+            rm -rf bin && mkdir bin
+            file=$(ls tex-inputs/tectonic-download/*"$target"*)
+            case "$file" in
+              *.zip) python -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$file" bin; program=bin/tectonic.exe ;;
+              *) tar -xzf "$file" -C bin; program=bin/tectonic ;;
+            esac
+            plat=$(python -c "import sys; sys.path.insert(0, 'scripts'); import build_packages as b; print(b.PLATFORMS[sys.argv[1]])" "$target")
+            python scripts/build_packages.py tex --binary "$program" --cache tex-inputs/tex-cache \
+              --tectonic-license tex-inputs/TECTONIC-LICENSE.txt --plat "$plat" --out dist
+          done
+      - name: Check
+        run: |
+          python -m twine check --strict dist/*
+          {
+            echo "### Packages"
+            echo ""
+            echo "| File | MB |"
+            echo "|---|---|"
+            for f in dist/*; do echo "| $(basename "$f") | $(python -c "import os, sys; print(round(os.path.getsize(sys.argv[1]) / 1e6, 1))" "$f") |"; done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 14
+
+  install:
+    name: pip install rockcompass on ${{ matrix.os }} (Python ${{ matrix.python }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: ubuntu-24.04-arm
+            python: "3.12"
+          - os: macos-latest
+            python: "3.12"
+          - os: macos-15-intel
+            python: "3.12"
+          - os: windows-latest
+            python: "3.12"
+          - os: windows-latest
+            python: "3.9"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist
+      - name: pip install rockcompass (the packages built above, the rest from PyPI)
+        run: |
+          python -m venv user-env
+          if [ -f user-env/Scripts/python.exe ]; then PY=user-env/Scripts/python.exe; BIN=user-env/Scripts; else PY=user-env/bin/python; BIN=user-env/bin; fi
+          echo "PY=$PY" >> "$GITHUB_ENV"
+          dir="$PWD/$BIN"; if command -v cygpath > /dev/null; then dir=$(cygpath -w "$dir"); fi
+          echo "$dir" >> "$GITHUB_PATH"
+          version=$(python -c "import re; print(re.search(r'__version__ = \"([^\"]+)\"', open('src/rockcompass/__init__.py').read()).group(1))")
+          start=$(date +%s)
+          "$PY" -m pip install --quiet --find-links dist "rockcompass[mcp]==$version"
+          echo "pip install rockcompass[mcp]: $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          "$PY" -m pip list | grep -i rockcompass
+          "$PY" scripts/measure_install.py packages | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Cut the network
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            for t in iptables ip6tables; do
+              sudo $t -A OUTPUT -p tcp --dport 443 -j REJECT
+              sudo $t -A OUTPUT -p tcp --dport 80 -j REJECT
+            done
+          else
+            for name in HTTPS_PROXY HTTP_PROXY ALL_PROXY https_proxy http_proxy; do
+              echo "$name=http://127.0.0.1:9" >> "$GITHUB_ENV"
+            done
+          fi
+      - name: doctor
+        run: rockcompass doctor
+      - name: Draw every tool offline
+        timeout-minutes: 30
+        run: |
+          rm -rf src  # use the installed package, not the checkout
+          "$PY" scripts/measure_install.py render --out results-${{ matrix.os }}-${{ matrix.python }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install-${{ matrix.os }}-${{ matrix.python }}
+          path: results*.json
+          if-no-files-found: ignore
 
   github-release:
-    if: github.ref == 'refs/heads/main' && needs.version.outputs.prerelease == 'false'
-    needs: [version, python-dist]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && needs.version.outputs.prerelease == 'false'
+    needs: [version, install]
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    outputs:
-      created: ${{ steps.release.outputs.created }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
-          name: python-dist
+          name: dist
           path: dist
       - name: Create the release once per version
-        id: release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           TAG="v$VERSION"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists: nothing to publish."
-            echo "created=false" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists."
             exit 0
           fi
           # Release notes = the matching section of CHANGELOG.md
           awk -v v="$VERSION" '$0 ~ "^## "v {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "RockCompass $VERSION" > notes.md
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "RockCompass $TAG" --notes-file notes.md dist/*
-          echo "created=true" >> "$GITHUB_OUTPUT"
+          # The rockcompass-tex wheels are on PyPI; the release keeps the library files.
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "RockCompass $TAG" --notes-file notes.md \
+            dist/rockcompass-*.whl dist/rockcompass-*.tar.gz dist/rockcompass_core-*
 
-  pypi:
-    # Enable with: Settings > Secrets and variables > Actions > Variables > PUBLISH_TO_PYPI = true
-    # and configure a "Trusted Publisher" for this repository on pypi.org (no token needed).
-    # A version already on PyPI is skipped (skip-existing).
-    if: github.ref == 'refs/heads/main' && vars.PUBLISH_TO_PYPI == 'true' && needs.github-release.result == 'success'
-    needs: [github-release]
+  pypi-parts:
+    # Needs, on pypi.org, one trusted publisher per project: owner
+    # PerfectWin7777, repository rockcompass, workflow release.yml, and the
+    # environment named here (pypi-core for rockcompass-core, pypi-tex for
+    # rockcompass-tex, pypi for rockcompass). PyPI refuses two identical
+    # publishers for two projects, hence one environment each.
+    # The parts go first, so rockcompass never points at missing packages.
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && needs.version.outputs.prerelease == 'false'
+    needs: [version, github-release]
     runs-on: ubuntu-latest
-    environment: pypi
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - project: rockcompass-core
+            files: rockcompass_core-*
+            environment: pypi-core
+          - project: rockcompass-tex
+            files: rockcompass_tex-*
+            environment: pypi-tex
+    environment:
+      name: ${{ matrix.environment }}
+      url: https://pypi.org/project/${{ matrix.project }}/
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
-          name: python-dist
-          path: dist
+          name: dist
+          path: all
+      - name: Keep the files of ${{ matrix.project }}
+        run: |
+          mkdir dist
+          mv all/${{ matrix.files }} dist/
+          ls -l dist
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
+          packages-dir: dist
+          skip-existing: true
+
+  pypi:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && needs.version.outputs.prerelease == 'false'
+    needs: [version, pypi-parts]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/rockcompass/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: all
+      - name: Keep the files of rockcompass
+        run: |
+          mkdir dist
+          mv all/rockcompass-[0-9]* dist/
+          ls -l dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist
           skip-existing: true

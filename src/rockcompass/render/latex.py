@@ -13,8 +13,10 @@ import subprocess
 import tempfile
 import threading
 from pathlib import Path
-from typing import Optional
+from functools import lru_cache
+from typing import Optional, Sequence
 
+from .. import texsetup
 from ..errors import CompileError, LatexNotFoundError
 from .preamble import build_document
 
@@ -36,24 +38,50 @@ def find_engine(engine: Optional[str] = None) -> str:
     """Return the path of a LaTeX engine.
 
     Args:
-        engine: ``"pdflatex"``, ``"lualatex"``, ``"tectonic"`` or a path. When omitted, the
-            ``ROCKCOMPASS_LATEX`` environment variable is used, then the first
-            engine of :data:`DEFAULT_ENGINES` found on the PATH.
+        engine: ``"pdflatex"``, ``"lualatex"``, ``"tectonic"`` or a path. When
+            omitted, the ``ROCKCOMPASS_LATEX`` environment variable is used,
+            then pdflatex or lualatex from a TeX distribution, then Tectonic:
+            the one shipped by rockcompass-tex, the one installed by
+            ``rockcompass setup --install``, then one on the PATH. A TeX
+            distribution that lacks some of the packages RockCompass needs is
+            passed over when RockCompass has its own Tectonic.
 
     Raises:
         LatexNotFoundError: no engine could be found.
     """
     wanted = engine or os.environ.get("ROCKCOMPASS_LATEX")
-    candidates = [wanted] if wanted else list(DEFAULT_ENGINES)
-    for name in candidates:
-        path = shutil.which(name)
-        if path:
-            return path
+    if wanted:
+        if wanted == "tectonic":
+            found = texsetup.tectonic_candidates()
+            if found:
+                return str(found[0])
+        else:
+            path = shutil.which(wanted)
+            if path:
+                return path
+        raise LatexNotFoundError(f"LaTeX engine {wanted!r} not found. {_HOW_TO_INSTALL}")
+    return _default_engine(os.environ.get("PATH", ""))
+
+
+_HOW_TO_INSTALL = (
+    "Run `rockcompass setup --install`, install the full package with "
+    "`pip install rockcompass`, or install TeX Live or MiKTeX."
+)
+
+
+@lru_cache(maxsize=4)
+def _default_engine(path_variable: str) -> str:
+    tex = shutil.which("pdflatex") or shutil.which("lualatex")
+    managed = [p for p in (texsetup.bundled_tectonic(), texsetup.installed_tectonic()) if p]
+    if tex and (not managed or not texsetup.missing_latex_files()):
+        return tex
+    if managed:
+        return str(managed[0])
+    on_path = shutil.which("tectonic")
+    if on_path:
+        return on_path
     raise LatexNotFoundError(
-        "No LaTeX engine found (looked for: " + ", ".join(candidates) + "). "
-        "Install a TeX distribution such as TeX Live or MiKTeX and make sure "
-        "pdflatex is on the PATH, install Tectonic (a single program that "
-        "fetches what it needs), or set ROCKCOMPASS_LATEX."
+        "No LaTeX engine found (looked for pdflatex, lualatex and tectonic). " + _HOW_TO_INSTALL
     )
 
 
@@ -80,6 +108,7 @@ def compile_pdf(
     engine: Optional[str] = None,
     timeout: float = DEFAULT_TIMEOUT,
     preamble: Optional[str] = None,
+    extra_args: Sequence[str] = (),
 ) -> bytes:
     """Compile a figure body to a one-page PDF and return its bytes.
 
@@ -89,6 +118,7 @@ def compile_pdf(
         engine: LaTeX engine to use, see :func:`find_engine`.
         timeout: seconds before the compilation is stopped.
         preamble: replaces the default preamble when given.
+        extra_args: more command-line options for the engine.
 
     Raises:
         LatexNotFoundError: no LaTeX engine is installed.
@@ -101,9 +131,17 @@ def compile_pdf(
         workdir = Path(tmp)
         source = workdir / "figure.tex"
         source.write_text(document, encoding="utf-8")
+        attempts = 1
         if is_tectonic(executable):
-            command = [executable, "--keep-logs", "--chatter", "minimal", "--untrusted", "figure.tex"]
+            command = [executable, "--keep-logs", "--chatter", "minimal", "--untrusted",
+                       *extra_args, "figure.tex"]
+            environment = texsetup.tectonic_environment(executable)
             timeout = max(timeout, TECTONIC_MIN_TIMEOUT)
+            if texsetup.is_bundled_tectonic(executable) and "--only-cached" not in command:
+                # The shipped cache holds every file RockCompass uses: work
+                # offline first, and go online only for a file it lacks.
+                command.insert(-1, "--only-cached")
+                attempts = 2
         else:
             command = [
                 executable,
@@ -111,22 +149,30 @@ def compile_pdf(
                 "-halt-on-error",
                 "-file-line-error",
                 "-no-shell-escape",
+                *extra_args,
                 "figure.tex",
             ]
-        try:
-            result = subprocess.run(
-                command,
-                cwd=workdir,
-                capture_output=True,
-                timeout=timeout,
-                check=False,
-            )
-        except subprocess.TimeoutExpired as exc:
-            raise CompileError(
-                f"LaTeX did not finish within {timeout:g} seconds.", source=document
-            ) from exc
-
+            environment = None
         pdf = workdir / "figure.pdf"
+        for attempt in range(attempts):
+            if attempt:
+                command.remove("--only-cached")
+            try:
+                result = subprocess.run(
+                    command,
+                    cwd=workdir,
+                    capture_output=True,
+                    timeout=timeout,
+                    check=False,
+                    env=environment,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise CompileError(
+                    f"LaTeX did not finish within {timeout:g} seconds.", source=document
+                ) from exc
+            if pdf.exists() and pdf.stat().st_size > 0:
+                break
+
         log_file = workdir / "figure.log"
         log_text = log_file.read_text(encoding="utf-8", errors="replace") if log_file.exists() else ""
         if not pdf.exists() or pdf.stat().st_size == 0:
