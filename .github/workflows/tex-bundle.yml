@@ -160,9 +160,8 @@ jobs:
           HTTPS_PROXY: "http://127.0.0.1:9"
           HTTP_PROXY: "http://127.0.0.1:9"
           ALL_PROXY: "http://127.0.0.1:9"
-          https_proxy: "http://127.0.0.1:9"
-          http_proxy: "http://127.0.0.1:9"
         run: |
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
+          if [ "$RUNNER_OS" != "Windows" ]; then export https_proxy="$HTTPS_PROXY" http_proxy="$HTTP_PROXY"; fi
           exe=tectonic-bin/tectonic; [ -f tectonic-bin/tectonic.exe ] && exe=tectonic-bin/tectonic.exe
           python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic "$exe" --only-cached --report offline-${{ matrix.target }}.json
