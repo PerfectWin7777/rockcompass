@@ -57,30 +57,50 @@ jobs:
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
           python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --report warm.json --timeout 300
 
-      - name: Keep the cache (before any other check)
-        uses: actions/upload-artifact@v4
+      - name: Machine after the fill
+        run: |
+          df -h . || true
+          free -m || true
+
+      - name: Where the space goes
+        timeout-minutes: 5
+        run: python scripts/tex_bundle.py sizes tex-cache
+
+      - name: Pack the cache
+        timeout-minutes: 10
+        run: |
+          tar -czf tex-cache.tar.gz tex-cache
+          ls -l tex-cache.tar.gz | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: tex-cache-raw
+          name: tex-cache
           path: |
-            tex-cache
+            tex-cache.tar.gz
             docs-out
             tectonic-download
             warm.json
           retention-days: 7
 
-      - name: Size of the cache
-        timeout-minutes: 5
+  offline:
+    name: No network, moved, read only (Linux)
+    needs: cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v5
+        with:
+          name: tex-cache
+          path: artifact
+      - name: Unpack
         run: |
-          timeout 120 du -sh tex-cache || true
-          for d in tex-cache/*; do timeout 60 du -sh "$d" || true; done
-          echo "files: $(timeout 60 find tex-cache -type f | wc -l)"
-          timeout 60 find tex-cache -maxdepth 1 -type d -o -maxdepth 1 -type f || true
-          ls -la tex-cache/formats tex-cache/urls 2>/dev/null || true
-
-      - name: Size of the cache compressed
-        timeout-minutes: 10
-        run: |
-          timeout 300 tar -czf tex-cache.tar.gz tex-cache && ls -l tex-cache.tar.gz
+          tar -xzf artifact/tex-cache.tar.gz
+          mkdir -p tectonic-bin
+          tar -xzf artifact/tectonic-download/*x86_64-unknown-linux-musl.tar.gz -C tectonic-bin
 
       - name: Cut the network
         run: |
@@ -96,13 +116,13 @@ jobs:
         timeout-minutes: 10
         run: |
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
-          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --limit 3 --timeout 60
+          python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --limit 3 --timeout 60
 
       - name: No network, with --only-cached, every document
         timeout-minutes: 25
         run: |
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
-          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --only-cached --report offline.json
+          python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --only-cached --timeout 120
 
       - name: Moved and read-only cache
         continue-on-error: true
@@ -110,24 +130,14 @@ jobs:
         run: |
           mkdir -p elsewhere && cp -r tex-cache elsewhere/ro-cache && chmod -R a-w elsewhere/ro-cache
           export TECTONIC_CACHE_DIR="$PWD/elsewhere/ro-cache"
-          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --only-cached --limit 5 --timeout 60
+          python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --only-cached --limit 5 --timeout 60
 
       - name: Moved and read-only cache, without --only-cached
         continue-on-error: true
         timeout-minutes: 10
         run: |
           export TECTONIC_CACHE_DIR="$PWD/elsewhere/ro-cache"
-          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --limit 3 --timeout 60
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tex-cache
-          path: |
-            tex-cache.tar.gz
-            docs-out
-            tectonic-download
-            offline.json
-          retention-days: 7
+          python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --limit 3 --timeout 60
 
   portable:
     name: Use the Linux cache on ${{ matrix.os }}

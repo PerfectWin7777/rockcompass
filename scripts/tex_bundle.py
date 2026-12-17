@@ -4,6 +4,7 @@ Used by the "TeX bundle" workflow:
 
     python scripts/tex_bundle.py write-docs docs-out
     python scripts/tex_bundle.py compile-all docs-out --tectonic path/to/tectonic [--only-cached] --report r.json
+    python scripts/tex_bundle.py sizes tex-cache
 
 ``write-docs`` writes one complete LaTeX document per example of every tool,
 plus a few documents that exercise fonts and symbols the examples may miss.
@@ -115,6 +116,39 @@ def cmd_compile_all(args):
     return 0 if not failed else 1
 
 
+def cmd_sizes(args):
+    """Print where the space of a cache folder goes, without du or tar."""
+    root = Path(args.folder)
+    total = 0
+    by_part, by_ext, files = {}, {}, []
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        size = path.stat().st_size
+        total += size
+        rel = path.relative_to(root)
+        part = rel.parts[0] if len(rel.parts) > 1 else "."
+        by_part[part] = by_part.get(part, 0) + size
+        ext = path.suffix or "(none)"
+        by_ext[ext] = by_ext.get(ext, 0) + size
+        files.append((size, str(rel)))
+    mb = 1024 * 1024
+    lines = [f"### Cache {root}: {total / mb:.1f} MB in {len(files)} files", ""]
+    lines.append("By folder: " + ", ".join(f"{k} {v / mb:.1f} MB" for k, v in sorted(by_part.items(), key=lambda kv: -kv[1])))
+    lines.append("")
+    lines.append("By extension: " + ", ".join(f"{k} {v / mb:.1f} MB" for k, v in sorted(by_ext.items(), key=lambda kv: -kv[1])[:15]))
+    lines.append("")
+    lines.append("Largest files:")
+    for size, name in sorted(files, reverse=True)[: args.top]:
+        lines.append(f"- {size / mb:.2f} MB {name}")
+    report = "\n".join(lines) + "\n"
+    print(report)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+            handle.write(report)
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -129,6 +163,10 @@ def main():
     comp.add_argument("--limit", type=int, default=0)
     comp.add_argument("--report")
     comp.set_defaults(func=cmd_compile_all)
+    sizes = sub.add_parser("sizes")
+    sizes.add_argument("folder")
+    sizes.add_argument("--top", type=int, default=40)
+    sizes.set_defaults(func=cmd_sizes)
     args = parser.parse_args()
     return args.func(args) or 0
 
