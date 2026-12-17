@@ -95,8 +95,9 @@ jobs:
         if: inputs.tex_cache_run == ''
         timeout-minutes: 35
         run: |
-          TECTONIC_CACHE_DIR="$PWD/tex-cache" python scripts/tex_bundle.py compile-all docs-out \
-            --tectonic ./tectonic-bin/tectonic --timeout 300
+          # the shell's own time limit, so the log is kept even if a compilation hangs
+          TECTONIC_CACHE_DIR="$PWD/tex-cache" timeout 1800 python -u scripts/tex_bundle.py compile-all docs-out \
+            --tectonic ./tectonic-bin/tectonic --timeout 180
       - name: Get the cache filled by tex-bundle.yml
         if: inputs.tex_cache_run != ''
         uses: actions/download-artifact@v5
