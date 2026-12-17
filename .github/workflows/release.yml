@@ -115,11 +115,12 @@ jobs:
       - name: Check the cache alone is enough (network cut)
         timeout-minutes: 30
         run: |
-          for t in iptables ip6tables; do
-            sudo $t -A OUTPUT -p tcp --dport 443 -j REJECT
-            sudo $t -A OUTPUT -p tcp --dport 80 -j REJECT
-          done
-          TECTONIC_CACHE_DIR="$PWD/tex-cache" python scripts/tex_bundle.py compile-all docs-out \
+          # Cut the network for the test command only (an empty network namespace).
+          # Blocking ports on the whole machine also cuts the runner's own link to
+          # GitHub, and the job then looks frozen and loses its log.
+          offline="sudo -E unshare --net -- sudo -E -u $USER env PATH=$PATH"
+          if $offline curl -sS -m 10 https://relay.fullyjustified.net > /dev/null 2>&1; then echo "network still on"; exit 1; fi
+          $offline env TECTONIC_CACHE_DIR="$PWD/tex-cache" timeout 1500 python -u scripts/tex_bundle.py compile-all docs-out \
             --tectonic ./tectonic-bin/tectonic --only-cached --timeout 120
       - uses: actions/upload-artifact@v4
         with:
@@ -229,22 +230,25 @@ jobs:
       - name: Cut the network
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
-            for t in iptables ip6tables; do
-              sudo $t -A OUTPUT -p tcp --dport 443 -j REJECT
-              sudo $t -A OUTPUT -p tcp --dport 80 -j REJECT
-            done
+            # The later commands run in an empty network namespace; blocking ports on
+            # the whole machine would also cut the runner's own link to GitHub.
+            echo "OFFLINE=sudo -E unshare --net -- sudo -E -u $USER env PATH=$PATH HOME=$HOME" >> "$GITHUB_ENV"
           else
             for name in HTTPS_PROXY HTTP_PROXY ALL_PROXY https_proxy http_proxy; do
               echo "$name=http://127.0.0.1:9" >> "$GITHUB_ENV"
             done
           fi
+      - name: Check the network is off
+        run: |
+          if $OFFLINE "$PY" -c "import urllib.request; urllib.request.urlopen('https://pypi.org', timeout=10)" > /dev/null 2>&1; then echo "network still on"; exit 1; fi
+          echo "network off"
       - name: doctor
-        run: rockcompass doctor
+        run: $OFFLINE rockcompass doctor
       - name: Draw every tool offline
         timeout-minutes: 30
         run: |
           rm -rf src  # use the installed package, not the checkout
-          "$PY" scripts/measure_install.py render --out results-${{ matrix.os }}-${{ matrix.python }}.json
+          $OFFLINE "$PY" scripts/measure_install.py render --out results-${{ matrix.os }}-${{ matrix.python }}.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
