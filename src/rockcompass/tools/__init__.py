@@ -14,6 +14,7 @@ BUILTIN_TOOLS = (
     "chart",
     "chemistry",
     "circuit",
+    "cross_section",
     "foundation_section",
     "geometry2d",
     "geometry3d",

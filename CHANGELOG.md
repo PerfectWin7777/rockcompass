@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Thirty-six tools, each with a guide and runnable JSON examples:
+- Thirty-seven tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -80,6 +80,12 @@ in English.
     structures and fossils, gamma-ray and other curves, facies, environments and an
     automatic legend in English or French; lithology shares, sand-to-shale ratio,
     grain-size sequences, missing time and sedimentation rates computed; statement or
+    solution.
+  - `cross_section`: topographic profiles and geological cross-sections built as far as
+    the inputs allow, from profile points, a DEM (GeoTIFF, ASCII grid or inline grid) or
+    a vector geological map (GeoJSON, shapefile, GeoPackage, read without GDAL); apparent
+    dips, folds through the outcrops, thicknesses, faults with given or measured throws,
+    unconformities, dykes, intrusive bodies and well tops computed; statement or
     solution.
   - `rose_diagram`: rose diagrams of axes or oriented directions, with weights, linear
     or equal-area petals, the modal class, the mean direction and resultant; statement

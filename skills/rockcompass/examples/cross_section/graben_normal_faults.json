@@ -1,0 +1,119 @@
+{
+  "title": "A graben between two normal faults",
+  "distance_unit": "m",
+  "azimuth": 90,
+  "profile": [
+    [
+      0,
+      520
+    ],
+    [
+      400,
+      530
+    ],
+    [
+      800,
+      545
+    ],
+    [
+      1200,
+      520
+    ],
+    [
+      1600,
+      470
+    ],
+    [
+      2000,
+      450
+    ],
+    [
+      2400,
+      455
+    ],
+    [
+      2800,
+      490
+    ],
+    [
+      3200,
+      540
+    ],
+    [
+      3600,
+      560
+    ],
+    [
+      4000,
+      555
+    ]
+  ],
+  "units": [
+    {
+      "name": "B",
+      "lithology": "granite",
+      "label": "Granite basement"
+    },
+    {
+      "name": "S",
+      "lithology": "sandstone",
+      "label": "Sandstones",
+      "thickness": 120
+    },
+    {
+      "name": "C",
+      "lithology": "claystone",
+      "label": "Claystones",
+      "thickness": 90
+    },
+    {
+      "name": "L",
+      "lithology": "limestone",
+      "label": "Limestones",
+      "thickness": 100
+    },
+    {
+      "name": "Q",
+      "lithology": "sand",
+      "label": "Alluvium"
+    }
+  ],
+  "contacts": [
+    {
+      "x": 300,
+      "base_of": "L",
+      "dip": 6,
+      "dip_direction": 90
+    },
+    {
+      "x": 3500,
+      "base_of": "L",
+      "dip": 6,
+      "dip_direction": 90
+    }
+  ],
+  "faults": [
+    {
+      "x": 1150,
+      "dip": 65,
+      "dip_direction": 90,
+      "kind": "normal",
+      "throw": 150,
+      "label": "F1"
+    },
+    {
+      "x": 2900,
+      "dip": 65,
+      "dip_direction": 270,
+      "kind": "normal",
+      "throw": 150,
+      "label": "F2"
+    }
+  ],
+  "wells": [
+    {
+      "x": 2000,
+      "label": "Borehole S1"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+ "title": "Angular unconformity, pluton and dyke",
+ "distance_unit": "km",
+ "azimuth": "N60E",
+ "profile": [
+  [
+   0,
+   820
+  ],
+  [
+   0.5,
+   860
+  ],
+  [
+   1.0,
+   930
+  ],
+  [
+   1.5,
+   1010
+  ],
+  [
+   2.0,
+   1060
+  ],
+  [
+   2.5,
+   1040
+  ],
+  [
+   3.0,
+   980
+  ],
+  [
+   3.5,
+   960
+  ],
+  [
+   4.0,
+   990
+  ],
+  [
+   4.5,
+   1050
+  ],
+  [
+   5.0,
+   1080
+  ]
+ ],
+ "units": [
+  {
+   "name": "P1",
+   "lithology": "schist",
+   "label": "Micaschists",
+   "age": "Precambrian"
+  },
+  {
+   "name": "P2",
+   "lithology": "quartzite",
+   "label": "Quartzites",
+   "age": "Cambrian"
+  },
+  {
+   "name": "P3",
+   "lithology": "slate",
+   "label": "Slates",
+   "age": "Ordovician"
+  },
+  {
+   "name": "K1",
+   "lithology": "conglomerate",
+   "label": "Basal conglomerate",
+   "age": "Cretaceous",
+   "unconformity": true,
+   "thickness": 40
+  },
+  {
+   "name": "K2",
+   "lithology": "sandstone",
+   "label": "Sandstones",
+   "age": "Cretaceous"
+  },
+  {
+   "name": "G",
+   "lithology": "granite",
+   "label": "Granite pluton"
+  },
+  {
+   "name": "D",
+   "lithology": "basalt",
+   "label": "Dolerite dyke"
+  }
+ ],
+ "contacts": [
+  {
+   "x": 0.6,
+   "base_of": "P3",
+   "dip": 50,
+   "dip_direction": 240
+  },
+  {
+   "x": 1.2,
+   "base_of": "P2",
+   "dip": 50,
+   "dip_direction": 240
+  },
+  {
+   "x": 1.85,
+   "base_of": "K2",
+   "dip": 3,
+   "dip_direction": 60
+  },
+  {
+   "x": 4.3,
+   "base_of": "K2",
+   "dip": 3,
+   "dip_direction": 60
+  }
+ ],
+ "bodies": [
+  {
+   "unit": "G",
+   "points": [
+    [
+     2.8,
+     500
+    ],
+    [
+     3.1,
+     650
+    ],
+    [
+     3.5,
+     760
+    ],
+    [
+     3.9,
+     800
+    ],
+    [
+     4.3,
+     700
+    ],
+    [
+     4.6,
+     560
+    ],
+    [
+     4.8,
+     450
+    ],
+    [
+     2.7,
+     450
+    ]
+   ]
+  }
+ ],
+ "dykes": [
+  {
+   "x": 1.0,
+   "width": 0.04,
+   "unit": "D",
+   "dip": 80,
+   "dip_direction": 60
+  }
+ ],
+ "wells": [
+  {
+   "x": 3.2,
+   "label": "W1",
+   "depth": 600
+  }
+ ],
+ "bottom": 400
+}

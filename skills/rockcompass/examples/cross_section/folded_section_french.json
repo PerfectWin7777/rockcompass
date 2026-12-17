@@ -1,0 +1,142 @@
+{
+  "title": "Syncline (French symbols and legend)",
+  "location": "Exercise area, 1:25 000",
+  "distance_unit": "km",
+  "azimuth": 135,
+  "start_label": "A",
+  "end_label": "B",
+  "profile": [
+    [
+      0,
+      310
+    ],
+    [
+      0.5,
+      340
+    ],
+    [
+      1.0,
+      395
+    ],
+    [
+      1.5,
+      430
+    ],
+    [
+      2.0,
+      415
+    ],
+    [
+      2.5,
+      370
+    ],
+    [
+      3.0,
+      330
+    ],
+    [
+      3.5,
+      345
+    ],
+    [
+      4.0,
+      390
+    ],
+    [
+      4.5,
+      440
+    ],
+    [
+      5.0,
+      470
+    ],
+    [
+      5.5,
+      450
+    ],
+    [
+      6.0,
+      400
+    ]
+  ],
+  "units": [
+    {
+      "name": "t1",
+      "lithology": "shale",
+      "label": "Black shales",
+      "age": "Silurian",
+      "thickness": 180
+    },
+    {
+      "name": "t2",
+      "lithology": "sandstone",
+      "label": "Quartz sandstones",
+      "age": "Devonian"
+    },
+    {
+      "name": "t3",
+      "lithology": "limestone",
+      "label": "Reef limestones",
+      "age": "Carboniferous"
+    },
+    {
+      "name": "t4",
+      "lithology": "marl",
+      "label": "Marls",
+      "age": "Carboniferous"
+    }
+  ],
+  "contacts": [
+    {
+      "x": 0.35,
+      "base_of": "t2",
+      "dip": 35,
+      "dip_direction": 135
+    },
+    {
+      "x": 1.1,
+      "base_of": "t3",
+      "dip": 30,
+      "dip_direction": 135
+    },
+    {
+      "x": 1.9,
+      "base_of": "t4",
+      "dip": 25,
+      "dip_direction": 135
+    },
+    {
+      "x": 3.9,
+      "base_of": "t4",
+      "dip": 30,
+      "dip_direction": 315
+    },
+    {
+      "x": 4.6,
+      "base_of": "t3",
+      "dip": 40,
+      "dip_direction": 315
+    },
+    {
+      "x": 5.6,
+      "base_of": "t2",
+      "dip": 30,
+      "dip_direction": 315
+    }
+  ],
+  "places": [
+    {
+      "x": 3.0,
+      "label": "Stream",
+      "kind": "river"
+    },
+    {
+      "x": 5.0,
+      "label": "Ridge",
+      "kind": "summit"
+    }
+  ],
+  "language": "fr",
+  "symbols": "french",
+  "style": "kink"
+}

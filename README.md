@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams, ternary diagrams (QAPF, Folk, Shepard, soil texture) and stratigraphic logs, Punnett squares and pedigrees for genetics, climate diagrams and age pyramids, truth tables, Karnaugh maps, logic gates and timing diagrams for digital electronics, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams, ternary diagrams (QAPF, Folk, Shepard, soil texture), stratigraphic logs, topographic profiles and geological cross-sections, Punnett squares and pedigrees for genetics, climate diagrams and age pyramids, truth tables, Karnaugh maps, logic gates and timing diagrams for digital electronics, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 243 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 251 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -100,6 +100,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-faults-intersections"><img src="docs/gallery/stereonet/faults_intersections.png" alt="stereonet: faults_intersections" height="160"></a><br><sub><code>stereonet</code> · planes and their intersections</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-fold-pi-diagram"><img src="docs/gallery/stereonet/fold_pi_diagram.png" alt="stereonet: fold_pi_diagram" height="160"></a><br><sub><code>stereonet</code> · pi diagram with contours and fold axis</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#rose_diagram-quarry-joints"><img src="docs/gallery/rose_diagram/quarry_joints.png" alt="rose_diagram: quarry_joints" height="160"></a><br><sub><code>rose_diagram</code> · rose of joint strikes</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-qapf-granitoids"><img src="docs/gallery/ternary/qapf_granitoids.png" alt="ternary: qapf_granitoids" height="160"></a><br><sub><code>ternary</code> · QAPF diagram naming each rock</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-usda-soil-textures"><img src="docs/gallery/ternary/usda_soil_textures.png" alt="ternary: usda_soil_textures" height="160"></a><br><sub><code>ternary</code> · USDA soil texture triangle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-folk-sandstones"><img src="docs/gallery/ternary/folk_sandstones.png" alt="ternary: folk_sandstones" height="160"></a><br><sub><code>ternary</code> · Folk classification of sandstones</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-field-log-unconformities"><img src="docs/gallery/stratigraphic_log/field_log_unconformities.png" alt="stratigraphic_log: field_log_unconformities" height="160"></a><br><sub><code>stratigraphic_log</code> · field log with unconformities</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-carbonate-well-french"><img src="docs/gallery/stratigraphic_log/carbonate_well_french.png" alt="stratigraphic_log: carbonate_well_french" height="160"></a><br><sub><code>stratigraphic_log</code> · well log with curves, French symbols</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-deltaic-coarsening-upward"><img src="docs/gallery/stratigraphic_log/deltaic_coarsening_upward.png" alt="stratigraphic_log: deltaic_coarsening_upward" height="160"></a><br><sub><code>stratigraphic_log</code> · delta parasequences with gamma ray</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-section-from-map"><img src="docs/gallery/cross_section/section_from_map.png" alt="cross_section: section_from_map" height="160"></a><br><sub><code>cross_section</code> · section built from a DEM and a map</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-unconformity-pluton-dyke"><img src="docs/gallery/cross_section/unconformity_pluton_dyke.png" alt="cross_section: unconformity_pluton_dyke" height="160"></a><br><sub><code>cross_section</code> · unconformity, pluton, dyke and well</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-topographic-profile-map"><img src="docs/gallery/cross_section/topographic_profile_map.png" alt="cross_section: topographic_profile_map" height="160"></a><br><sub><code>cross_section</code> · topographic profile with slopes</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-dihybrid-peas"><img src="docs/gallery/punnett_square/dihybrid_peas.png" alt="punnett_square: dihybrid_peas" height="160"></a><br><sub><code>punnett_square</code> · Dihybrid cross, 9:3:3:1</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-drosophila-eye-colour"><img src="docs/gallery/punnett_square/drosophila_eye_colour.png" alt="punnett_square: drosophila_eye_colour" height="160"></a><br><sub><code>punnett_square</code> · X-linked eye colour</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-abo-blood-groups"><img src="docs/gallery/punnett_square/abo_blood_groups.png" alt="punnett_square: abo_blood_groups" height="160"></a><br><sub><code>punnett_square</code> · ABO blood groups</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-haemophilia-x-linked"><img src="docs/gallery/pedigree/haemophilia_x_linked.png" alt="pedigree: haemophilia_x_linked" height="160"></a><br><sub><code>pedigree</code> · X-linked genotypes deduced</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-cousin-marriage"><img src="docs/gallery/pedigree/cousin_marriage.png" alt="pedigree: cousin_marriage" height="160"></a><br><sub><code>pedigree</code> · Marriage between cousins</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-douala-monsoon"><img src="docs/gallery/climate_chart/douala_monsoon.png" alt="climate_chart: douala_monsoon" height="160"></a><br><sub><code>climate_chart</code> · Douala, tropical monsoon</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-maroua-gaussen"><img src="docs/gallery/climate_chart/maroua_gaussen.png" alt="climate_chart: maroua_gaussen" height="160"></a><br><sub><code>climate_chart</code> · Gaussen dry season</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#age_pyramid-cameroon-expansive"><img src="docs/gallery/age_pyramid/cameroon_expansive.png" alt="age_pyramid: cameroon_expansive" height="160"></a><br><sub><code>age_pyramid</code> · Expansive pyramid</sub></td></tr>
@@ -387,6 +388,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `rose_diagram` | `rose`, `fracture_rose`, `rose_of_directions`, `direction_rose`, `joint_rose`, `rosette` | geology | Rose diagrams of fractures, lineations or currents: classes, modal class, mean direction | [guide](src/rockcompass/tools/rose_diagram/guide.md) |
 | `ternary` | `ternary_diagram`, `triangular_diagram`, `qapf`, `qapf_diagram`, `streckeisen`, `soil_texture_triangle`, `diagramme_ternaire` | geology | Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments, USDA soil texture or any three components, each point named | [guide](src/rockcompass/tools/ternary/guide.md) |
 | `stratigraphic_log` | `strat_log`, `sedimentary_log`, `stratigraphic_column`, `lithostratigraphic_log`, `litholog`, `well_log`, `log_stratigraphique`, `colonne_stratigraphique`, `log_sedimentologique` | geology | Sedimentary logs and stratigraphic columns: grain-size widths, USGS or francophone patterns, contacts, hiatuses, chronostratigraphy, structures, fossils, curves, facies and legend | [guide](src/rockcompass/tools/stratigraphic_log/guide.md) |
+| `cross_section` | `topographic_profile`, `geological_cross_section`, `geological_section`, `geologic_cross_section`, `topo_profile`, `elevation_profile`, `coupe_geologique`, `profil_topographique` | geology | Topographic profiles and geological cross-sections built as far as the inputs allow: profile points or a DEM, contacts and dips, faults, unconformities, intrusions and wells, or a whole section read from a vector geological map | [guide](src/rockcompass/tools/cross_section/guide.md) |
 | `punnett_square` | `punnett`, `genetic_cross`, `monohybrid_cross`, `dihybrid_cross`, `echiquier_de_croisement` | biology | Punnett squares for one to three genes: gametes, offspring coloured by phenotype, genotypic and phenotypic ratios, with dominance, codominance, multiple alleles and X-linked genes | [guide](src/rockcompass/tools/punnett_square/guide.md) |
 | `pedigree` | `family_tree`, `pedigree_chart`, `pedigree_analysis`, `arbre_genealogique` | biology | Pedigrees: generations laid out and numbered, the modes of inheritance that can or cannot explain the tree, and the genotypes deduced for a chosen mode | [guide](src/rockcompass/tools/pedigree/guide.md) |
 | `climate_chart` | `climatogram`, `climate_diagram`, `ombrothermic_diagram`, `walter_lieth`, `climatogramme` | geography | Climate diagrams on axes scaled P = 2T: precipitation and temperature by month, dry months, annual totals and the Koppen-Geiger type | [guide](src/rockcompass/tools/climate_chart/guide.md) |
@@ -821,6 +823,53 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   carbonate share, exposed share, surfaces, hiatuses and missing time, graded beds and
   fining- or coarsening-upward sequences, extent of each stage, formation, facies and
   environment, and sedimentation rates when ages are given.
+
+### `cross_section`: topographic profiles and geological cross-sections
+
+<p align="center">
+  <img src="docs/gallery/cross_section/section_from_map.png" alt="Geological cross-section built by the tool from a DEM, a vector geological map, its dip measurements and a reverse fault: a syncline of sandstone, marl and limestone on a gneiss basement, with a borehole and the depths of its boundaries" height="400">
+  <img src="docs/gallery/cross_section/unconformity_pluton_dyke.png" alt="Cross-section with folded Paleozoic slates and quartzites under an angular unconformity, a granite pluton, a dolerite dyke and a well" height="400">
+</p>
+<p align="center">
+  <img src="docs/gallery/cross_section/topographic_profile_map.png" alt="Topographic profile drawn from points read on a 1:50 000 map, with the slope of each segment, a summit, a village and a river" height="280">
+  <img src="docs/gallery/cross_section/topographic_profile_statement.png" alt="The same profile as an exercise: blank graph paper with the points of the profile on a strip along the distance axis" height="280">
+  <img src="docs/gallery/cross_section/statement_draw_section.png" alt="Exercise: the topography, the outcrops and the dips are given, the section is left to the student" height="280">
+</p>
+
+```json
+{"title": "Folded sedimentary cover", "distance_unit": "km", "azimuth": 135,
+ "profile": [[0, 310], [1.0, 395], [2.0, 415], [3.0, 330], [4.0, 390], [5.0, 470], [6.0, 400]],
+ "units": [{"name": "t1", "lithology": "shale"}, {"name": "t2", "lithology": "sandstone"},
+           {"name": "t3", "lithology": "limestone"}, {"name": "t4", "lithology": "marl"}],
+ "contacts": [{"x": 0.35, "base_of": "t2", "dip": 35, "dip_direction": 135},
+              {"x": 1.9, "base_of": "t4", "dip": 25, "dip_direction": "SE"},
+              {"x": 3.9, "base_of": "t4", "dip": 30, "dip_direction": 315}],
+ "wells": [{"x": 3.0, "label": "BH1"}]}
+```
+
+- The tool goes as far as the inputs allow: a topographic profile from points read on
+  a map or from a DEM (GeoTIFF, ESRI ASCII grid or an inline grid) sampled along a
+  line; a geological cross-section when the units and their contacts are added; a
+  whole section read from a vector geological map (GeoJSON, shapefile or GeoPackage,
+  read in pure Python with no GDAL) with its faults and dip measurements.
+- Distances in m, km or cm on the map with its scale; elevations in m or ft; round
+  horizontal and vertical scales, vertical exaggeration chosen or given, scale bar,
+  places (summits, villages, rivers, roads), profile points and slopes in per cent.
+- Apparent dips computed from the true dips and the azimuth of the line; boundaries
+  bent through their outcrops (smooth or chevron folds), similar folds for boundaries
+  seen once, bases drawn from the thicknesses when they never crop out.
+- Normal, reverse, thrust, vertical and unknown faults with their throw given or
+  measured from the contacts; unconformities that cut the older boundaries; dykes and
+  intrusive bodies; boreholes with the depth of every boundary they cross.
+- USGS or francophone patterns from `stratigraphic_log`, axes, notes and legend in
+  English or French.
+- `"statement": true` leaves the section below the surface blank (outcrops and dips
+  stay), or, for a profile, gives blank graph paper with the profile points on a strip.
+- **Facts:** what each missing input would add; length, azimuth and direction; lowest
+  and highest points, relief, true length, mean and steepest slopes, climb and descent;
+  scales and exaggeration; outcrops; each contact with its true and apparent dip; each
+  fault with its hanging wall, throw and downthrown side; true thicknesses measured
+  between contacts; well tops; and warnings for data that contradict each other.
 
 ### `punnett_square`: Punnett squares and genetic crosses
 
@@ -1513,10 +1562,15 @@ mhchem, tikz-3dplot) is in
 
 Not built yet:
 
-- more tools: electromagnetism (charged plates, fields,
-  particle beams, rails);
+- more tools: electromagnetism (charged plates, fields, particle beams, magnets, coils,
+  induction, transformers), a circuit solver (Kirchhoff, phasors, resonance, transients),
+  pH and conductimetric titrations, molecular genetics (transcription, translation,
+  mutations, linkage maps, gels, restriction maps), probability trees, shortest paths,
+  and a second geology pack (Hjulstrom diagram, time scale, hypsometric curve, P-T paths);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
+- figure from a photo: a photographed diagram (a blackboard, an old exam) is recognised
+  and redrawn with the matching RockCompass tool, exact and editable;
 - integration in [RockTranslate](https://github.com/PerfectWin7777/rocktranslate).
 
 ## Development
