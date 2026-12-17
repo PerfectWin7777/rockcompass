@@ -249,14 +249,14 @@ jobs:
         run: |
           rm -rf src  # use the installed package, not the checkout
           $OFFLINE "$PY" scripts/measure_install.py render --out results-${{ matrix.os }}-${{ matrix.python }}.json
+      - name: Restore the network for the upload
+        if: always()
+        run: |
+          for name in HTTPS_PROXY HTTP_PROXY ALL_PROXY https_proxy http_proxy; do
+            echo "$name=" >> "$GITHUB_ENV"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
-        env:  # undo the dead proxy of "Cut the network", or the upload fails too
-          HTTPS_PROXY: ""
-          HTTP_PROXY: ""
-          ALL_PROXY: ""
-          https_proxy: ""
-          http_proxy: ""
         with:
           name: install-${{ matrix.os }}-${{ matrix.python }}
           path: results*.json
