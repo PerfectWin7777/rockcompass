@@ -20,6 +20,10 @@ class SpecError(RockCompassError, ValueError):
     """
 
 
+class OutputFormatError(RockCompassError, ValueError):
+    """The output file has an extension RockCompass cannot write."""
+
+
 class LatexNotFoundError(RockCompassError, FileNotFoundError):
     """No LaTeX engine (pdflatex or lualatex) was found on the PATH."""
 

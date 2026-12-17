@@ -1,15 +1,17 @@
 """The ``plot`` tool: graphs of functions with PGFPlots."""
 
+from __future__ import annotations
+
+import importlib
 import math
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
-import sympy
 
 from ...registry import register
 from ...render.escape import strip_dollars
 from .._base import BaseTool
-from . import expression as ex
+
 from .schema import (
     AreaElement,
     AsymptoteElement,
@@ -21,6 +23,23 @@ from .schema import (
     TangentElement,
     TextElement,
 )
+
+
+class _Lazy:
+    """A module imported on first use: sympy takes a quarter of a second to load."""
+
+    def __init__(self, name: str):
+        self._name = name
+        self._module = None
+
+    def __getattr__(self, attr: str):
+        if self._module is None:
+            self._module = importlib.import_module(self._name, __package__)
+        return getattr(self._module, attr)
+
+
+sympy = _Lazy("sympy")
+ex = _Lazy(".expression")
 
 
 def _num(value: float) -> str:

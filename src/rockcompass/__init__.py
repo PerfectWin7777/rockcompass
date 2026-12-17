@@ -5,7 +5,7 @@ Quick start::
     import rockcompass as rc
 
     fig = rc.draw("circuit", spec)   # spec: dict, JSON string or pydantic model
-    fig.save("circuit.png")          # .png, .pdf, .svg, .tex or .tikz
+    fig.save("circuit.png")          # .png, .pdf, .svg, .jpg, .webp, .tex or .tikz
     print(fig.tikz)                  # the LaTeX source
     print(fig.facts)                 # values computed from the specification
 """
@@ -16,6 +16,7 @@ from .api import describe_tools, draw, examples, guide, schema, validate
 from .errors import (
     CompileError,
     LatexNotFoundError,
+    OutputFormatError,
     RockCompassError,
     SpecError,
     ToolNotFoundError,
@@ -30,6 +31,7 @@ __all__ = [
     "CompileError",
     "Figure",
     "LatexNotFoundError",
+    "OutputFormatError",
     "RockCompassError",
     "Spec",
     "SpecError",

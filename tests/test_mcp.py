@@ -91,3 +91,27 @@ def test_draw_without_latex_returns_the_source(tmp_path):
     assert not is_error(result)
     assert "No LaTeX engine" in text[0] and "\\documentclass" in text[1]
     assert not list(tmp_path.iterdir())
+
+
+def test_typos_get_suggestions_and_listing_stays_lean(tmp_path):
+    _, (listing, typo_tool, typo_field) = run([
+        ("list_figure_tools", {}),
+        ("get_guide", {"tool": "grain_sise"}),
+        ("validate_figure", {"tool": "geometry3d", "spec": {"stepz": []}}),
+    ], tmp_path)
+    entries = json.loads(texts(listing)[0])["tools"]
+    assert entries and all("aliases" not in entry for entry in entries)
+    assert is_error(typo_tool) and "Did you mean 'grain_size'?" in texts(typo_tool)[0]
+    assert is_error(typo_field) and "did you mean 'steps'?" in texts(typo_field)[0]
+
+
+@pytest.mark.skipif(not shutil.which("pdflatex"), reason="needs LaTeX")
+def test_draw_bitmap_formats_and_compact_names(tmp_path):
+    _, (jpeg, webp, bad) = run([
+        ("draw_figure", {"tool": "geometry3d", "spec": CUBE, "file_format": "jpeg", "file_name": "c", "dpi": 100}),
+        ("draw_figure", {"tool": "geometry3d", "spec": CUBE, "file_format": "webp", "file_name": "c", "dpi": 100}),
+        ("draw_figure", {"tool": "geometry3d", "spec": CUBE, "file_format": "gif"}),
+    ], tmp_path)
+    assert jpeg.content[0].type == "image" and (tmp_path / "c.jpg").exists()
+    assert webp.content[0].type == "image" and (tmp_path / "c.webp").exists()
+    assert is_error(bad) and "webp" in texts(bad)[0]

@@ -1,0 +1,138 @@
+"""Measure what a user gets after `pip install rockcompass`.
+
+Used by the "Install check" workflow on Linux, macOS and Windows:
+
+    python scripts/measure_install.py packages            # size of the installed packages
+    python scripts/measure_install.py render --engine tectonic --out results.json
+
+`render` draws the first example of every tool to PDF, PNG and SVG and reports
+the time of each step and every failure. The first compilation is reported on
+its own: with Tectonic it includes downloading the LaTeX packages.
+"""
+
+import argparse
+import importlib.util
+import json
+import os
+import statistics
+import sys
+import time
+from pathlib import Path
+
+PACKAGES = ("rockcompass", "pydantic", "pydantic_core", "numpy", "PIL", "pypdfium2", "pypdfium2_raw", "sympy", "mpmath")
+
+
+def folder_size(path: Path) -> int:
+    if path.is_file():
+        return path.stat().st_size
+    return sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
+
+
+def megabytes(size: int) -> float:
+    return round(size / 1_000_000, 1)
+
+
+def tectonic_cache() -> Path:
+    home = Path.home()
+    if sys.platform == "win32":
+        return Path(os.environ.get("LOCALAPPDATA", home)) / "TectonicProject" / "Tectonic"
+    if sys.platform == "darwin":
+        return home / "Library" / "Caches" / "Tectonic"
+    return Path(os.environ.get("XDG_CACHE_HOME", home / ".cache")) / "Tectonic"
+
+
+def cmd_packages(args):
+    rows, total = [], 0
+    for name in PACKAGES:
+        spec = importlib.util.find_spec(name)
+        if spec is None or not spec.origin:
+            rows.append((name, None))
+            continue
+        origin = Path(spec.origin)
+        size = folder_size(origin.parent if origin.name == "__init__.py" else origin)
+        total += size
+        rows.append((name, size))
+    print("| Package | MB |\n|---|---|")
+    for name, size in rows:
+        print(f"| {name} | {'missing' if size is None else megabytes(size)} |")
+    print(f"| **total** | **{megabytes(total)}** |")
+
+
+def cmd_render(args):
+    import rockcompass as rc
+    from rockcompass.render.latex import find_engine
+
+    engine = find_engine(args.engine)
+    results = []
+    for tool in rc.list_tools():
+        examples = rc.examples(tool)
+        name = sorted(examples)[0]
+        row = {"tool": tool, "example": name}
+        figure = rc.draw(tool, examples[name], engine=args.engine)
+        for kind in ("pdf", "png", "svg"):
+            start = time.perf_counter()
+            try:
+                if kind == "pdf":
+                    figure.pdf()
+                elif kind == "png":
+                    figure.png(dpi=150)
+                else:
+                    figure.svg()
+                row[kind] = round(time.perf_counter() - start, 2)
+            except Exception as exc:  # report every failure, keep going
+                row[kind] = None
+                row[kind + "_error"] = (type(exc).__name__ + ": " + str(exc)).splitlines()[0][:200]
+                log = getattr(exc, "log", "")
+                if log:
+                    row[kind + "_log"] = log[-600:]
+        results.append(row)
+        print(json.dumps(row), flush=True)
+
+    compiled = [r["pdf"] for r in results if r["pdf"] is not None]
+    cache = tectonic_cache()
+    summary = {
+        "platform": sys.platform,
+        "python": sys.version.split()[0],
+        "engine": engine,
+        "engine_mb": megabytes(folder_size(Path(engine))),
+        "tectonic_cache_mb": megabytes(folder_size(cache)) if cache.exists() else None,
+        "tools": len(results),
+        "pdf_ok": len(compiled),
+        "png_ok": sum(r["png"] is not None for r in results),
+        "svg_ok": sum(r["svg"] is not None for r in results),
+        "first_compile_s": compiled[0] if compiled else None,
+        "median_compile_s": statistics.median(compiled[1:]) if len(compiled) > 1 else None,
+        "total_compile_s": round(sum(compiled), 1),
+    }
+    Path(args.out).write_text(json.dumps({"summary": summary, "results": results}, indent=1))
+
+    lines = [f"### {sys.platform}: {Path(engine).name}", "", "| Measure | Value |", "|---|---|"]
+    lines += [f"| {key} | {value} |" for key, value in summary.items()]
+    failures = [r for r in results if any(k.endswith("_error") for k in r)]
+    if failures:
+        lines += ["", "| Tool | Failure |", "|---|---|"]
+        for r in failures:
+            errors = "; ".join(f"{k[:-6]}: {v}" for k, v in r.items() if k.endswith("_error"))
+            lines.append(f"| {r['tool']} | {errors.replace('|', '/')} |")
+    report = "\n".join(lines) + "\n"
+    print(report)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+            handle.write(report)
+    return 0 if summary["pdf_ok"] == summary["tools"] else 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("packages").set_defaults(func=cmd_packages)
+    render = sub.add_parser("render")
+    render.add_argument("--engine", default=None)
+    render.add_argument("--out", default="results.json")
+    render.set_defaults(func=cmd_render)
+    args = parser.parse_args()
+    return args.func(args) or 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

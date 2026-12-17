@@ -6,7 +6,13 @@ from pydantic import Field, field_validator, model_validator
 
 
 from .._base import Spec
-from .expression import parse
+
+
+def parse(text: str):
+    """Parse an expression (the parser, and sympy, are loaded on first use)."""
+    from .expression import parse as _parse
+
+    return _parse(text)
 
 LineStyle = Literal["solid", "dashed", "dotted", "dashdotted"]
 Hatch = Literal["north east lines", "north west lines", "crosshatch", "grid", "dots"]

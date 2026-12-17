@@ -1,8 +1,9 @@
 """The base class every figure tool derives from."""
 
+import difflib
 import json
 from pathlib import Path
-from typing import Any, ClassVar, Dict, List, Mapping, Tuple, Type, Union
+from typing import Any, ClassVar, Dict, List, Mapping, Optional, Set, Tuple, Type, Union
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
@@ -19,15 +20,54 @@ class Spec(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-def format_validation_error(tool: str, error: ValidationError) -> str:
+def format_validation_error(tool: str, error: ValidationError, known_fields: Optional[Set[str]] = None) -> str:
     """Turn a pydantic error into a short list that names every problem."""
     lines = [f"Invalid specification for the '{tool}' tool ({error.error_count()} problem(s)):"]
     for item in error.errors():
         location = ".".join(str(part) for part in item.get("loc", ())) or "(root)"
         message = item.get("msg", "invalid value")
-        message = message.removeprefix("Value error, ")
+        if message.startswith("Value error, "):
+            message = message[len("Value error, "):]
+        if item.get("type") == "extra_forbidden" and known_fields:
+            loc = item.get("loc", ())
+            name = str(loc[-1]) if loc else ""
+            close = difflib.get_close_matches(name, sorted(known_fields), n=1, cutoff=0.6)
+            if close:
+                message = f"unknown field; did you mean '{close[0]}'?"
+            else:
+                message = "unknown field"
         lines.append(f"- {location}: {message}")
     return "\n".join(lines)
+
+
+def field_names(model: Type[BaseModel]) -> Set[str]:
+    """Every field name of a model and of the models nested in it."""
+    names: Set[str] = set()
+    seen: Set[Any] = set()
+
+    def walk(m: Any) -> None:
+        if m in seen:
+            return
+        seen.add(m)
+        for name, info in m.model_fields.items():
+            names.add(name)
+            for inner in _models_in(info.annotation):
+                walk(inner)
+
+    walk(model)
+    return names
+
+
+def _models_in(annotation: Any) -> List[Any]:
+    found = []
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        found.append(annotation)
+    for arg in getattr(annotation, "__args__", ()) or ():
+        found.extend(_models_in(arg))
+    origin = getattr(annotation, "__origin__", None)
+    if origin is not None and getattr(annotation, "__metadata__", None) is not None:
+        found.extend(_models_in(origin))
+    return found
 
 
 class BaseTool:
@@ -65,7 +105,7 @@ class BaseTool:
                 return self.spec_model.model_validate_json(spec)
             return self.spec_model.model_validate(spec)
         except ValidationError as exc:
-            raise SpecError(format_validation_error(self.name, exc)) from None
+            raise SpecError(format_validation_error(self.name, exc, field_names(self.spec_model))) from None
 
     def json_schema(self) -> Dict[str, Any]:
         """The JSON Schema of the specification."""

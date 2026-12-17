@@ -129,7 +129,7 @@ figure = rc.draw("variation", {
     ],
 })
 
-figure.save("variation.png")     # also .pdf, .svg, .tex, .tikz
+figure.save("variation.png")     # also .pdf, .svg, .jpg, .webp, .tex, .tikz
 print(figure.facts["extrema"])
 # [{'type': 'local maximum', 'x': '1', 'value': '1'}, {'type': 'local minimum', 'x': '3', 'value': '5'}]
 ```
@@ -173,8 +173,8 @@ Then check the installation:
 rockcompass doctor
 ```
 
-`doctor` lists the programs it found (`pdflatex`, `lualatex`, `dvisvgm`, `pdftocairo`,
-`kpsewhich`) and every LaTeX package of the preamble that is missing.
+`doctor` lists the programs it found (`pdflatex`, `lualatex`, `tectonic`, `dvisvgm`,
+`pdftocairo`, `kpsewhich`) and every LaTeX package of the preamble that is missing.
 
 ### SVG export
 
@@ -186,7 +186,10 @@ PDF files; when neither is present RockCompass falls back to `pdftocairo` automa
 ### Choosing the LaTeX engine
 
 The engine is picked in this order: the `engine=` argument (or `--engine` on the command
-line), the `ROCKCOMPASS_LATEX` environment variable, then `pdflatex`, then `lualatex`.
+line), the `ROCKCOMPASS_LATEX` environment variable, then `pdflatex`, then `lualatex`,
+then `tectonic`. [Tectonic](https://tectonic-typesetting.github.io/) is a single program
+that downloads the LaTeX packages it needs the first time it uses them, so its first
+figure takes longer.
 
 ```bash
 export ROCKCOMPASS_LATEX=lualatex
@@ -221,7 +224,7 @@ export ROCKCOMPASS_LATEX=lualatex
 | `figure.pdf()` | PDF bytes, cropped to the drawing. Compiled once, then cached. |
 | `figure.png(dpi=300, padding=0, transparent=False)` | PNG bytes. The longest side is capped at 4000 pixels. |
 | `figure.svg()` | SVG text. |
-| `figure.save(path, dpi=300, **png_options)` | Write a file. The extension picks the format: `.png`, `.pdf`, `.svg`, `.tex` (full document) or `.tikz` (body only). Returns the path. |
+| `figure.save(path, dpi=300, **png_options)` | Write a file. The extension picks the format: `.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex` (full document) or `.tikz` (body only); any other extension raises `OutputFormatError`. Returns the path. |
 
 In Jupyter a `Figure` displays itself as an image.
 
@@ -234,6 +237,7 @@ All errors derive from `rockcompass.RockCompassError`.
 | `ToolNotFoundError` (also a `KeyError`) | The tool name or alias is unknown. The message lists the available tools. |
 | `SpecError` (also a `ValueError`) | The specification is invalid. The message lists every problem with its location. |
 | `LatexNotFoundError` (also a `FileNotFoundError`) | No LaTeX engine was found. |
+| `OutputFormatError` (also a `ValueError`) | `save` was given an extension it cannot write. |
 | `CompileError` (also a `RuntimeError`) | LaTeX failed. `error.log` holds the relevant lines of the log and `error.source` the document. |
 
 ```python
@@ -256,7 +260,7 @@ such as `%`, `&`, `#`, `_` and Unicode symbols like `≥` or `α` cannot break t
 ## Command line
 
 ```text
-rockcompass list [--json]
+rockcompass list [-l] [--json]
 rockcompass draw TOOL SPEC [-o/--output OUTPUT] [--dpi DPI] [--engine ENGINE] [--transparent] [--facts]
 rockcompass validate TOOL SPEC
 rockcompass tikz TOOL SPEC [--full]
@@ -271,8 +275,8 @@ rockcompass --version
 
 | Command | What it does |
 | --- | --- |
-| `list` | List the tools with their aliases and summaries; `--json` for machine-readable output. |
-| `draw` | Render a specification. `-o`/`--output` picks the file and its format (default `TOOL.png`); `--dpi` sets the PNG resolution (default 300); `--transparent` removes the white background; `--engine` picks `pdflatex` or `lualatex`; `--facts` also prints the computed facts as JSON. |
+| `list` | List the tools with their domains and summaries; `-l` adds their other names, `--json` gives machine-readable output. |
+| `draw` | Render a specification. `-o`/`--output` picks the file and its format (`.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex`, `.tikz`; default `TOOL.png`); `--dpi` sets the PNG resolution (default 300); `--transparent` removes the white background; `--engine` picks `pdflatex` or `lualatex`; `--facts` also prints the computed facts as JSON on standard output (the `Saved` line then goes to standard error). |
 | `validate` | Check a specification without rendering it. Exits with status 1 and lists the problems if it is invalid. |
 | `tikz` | Print the LaTeX body of the figure; `--full` prints a complete standalone document. |
 | `guide` | Print the guide of a tool. |
@@ -282,11 +286,16 @@ rockcompass --version
 | `mcp` | Run the MCP server on standard input and output (see [Use it from an AI assistant](#use-it-from-an-ai-assistant)). |
 | `skill` | Write the agent skill to `FOLDER` (default `./rockcompass-skill`). |
 
-`SPEC` is a JSON file, or `-` to read standard input:
+`SPEC` is a JSON file, `-` to read standard input, or the JSON text itself:
 
 ```bash
 rockcompass example sign rational_function | rockcompass draw sign - -o sign.svg
+rockcompass draw truth_table '{"variables": ["A", "B"], "outputs": {"S": "A.B"}}' -o and.png
 ```
+
+A misspelt tool or field name is reported with the closest correct one
+(`Unknown tool 'grain_sise'. Did you mean 'grain_size'?`), and a tool name
+written without its underscores (`grainsize`) is accepted.
 
 `python -m rockcompass` works the same way. Any RockCompass error is printed as
 `error: ...` and the command exits with status 1.

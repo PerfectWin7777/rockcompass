@@ -35,9 +35,9 @@ so instead of drawing the figure another way.
    rockcompass draw <tool> spec.json -o figure.png --facts
    ```
 
-   `-o` picks the format by extension: `.png`, `.pdf`, `.svg`, `.tex` (a
-   complete document) or `.tikz` (the picture only, to paste into a
-   document). `--dpi 300` sets the PNG resolution.
+   `-o` picks the format by extension: `.png`, `.pdf`, `.svg`, `.jpg`,
+   `.webp`, `.tex` (a complete document) or `.tikz` (the picture only, to
+   paste into a document). `--dpi 300` sets the PNG resolution.
 4. If the specification is refused, the message lists every problem with
    where it is (`steps.3 (section): ...`). Fix those fields and run again.
 5. Read the facts printed by `--facts` and check them against the question

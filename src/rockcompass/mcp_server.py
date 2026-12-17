@@ -35,14 +35,21 @@ except ImportError:  # pragma: no cover - mcp 1.x
             "The RockCompass MCP server needs the 'mcp' package: pip install \"rockcompass[mcp]\""
         ) from exc
 
-FORMATS = ("png", "pdf", "svg", "tex", "tikz")
+FORMATS = ("png", "pdf", "svg", "jpg", "webp", "tex", "tikz")
 PREVIEW_DPI = 150
 
 INSTRUCTIONS = """\
-RockCompass draws exact scientific figures (sign and variation tables, function
-plots, charts, graphs, circuits, plane and space geometry, mechanics, optics,
-chemistry, beam diagrams, steel sections, trusses, reinforced concrete, building plans, foundations, floors and roofs, sheet metal developments, machined parts, project schedules, history timelines, school maps, stereonets, rose diagrams, ternary diagrams, stratigraphic logs, topographic profiles and geological cross-sections, grain-size curves with the Casagrande chart and soil classes (USCS, AASHTO, GTR), Punnett squares, pedigrees, climate diagrams, age pyramids, truth tables, Karnaugh maps, logic gates, timing diagrams...) from a JSON specification, and returns the values it computed (the
-facts).
+RockCompass draws exact scientific figures (sign and variation tables,
+function plots, charts, graphs, circuits, plane and space geometry, mechanics,
+optics, chemistry, beam diagrams, steel sections, trusses, reinforced
+concrete, building plans, foundations, floors and roofs, sheet metal
+developments, machined parts, project schedules, history timelines, school
+maps, stereonets, rose diagrams, ternary diagrams, stratigraphic logs,
+topographic profiles and geological cross-sections, grain-size curves with the
+Casagrande chart and soil classes (USCS, AASHTO, GTR), Punnett squares,
+pedigrees, climate diagrams, age pyramids, truth tables, Karnaugh maps, logic
+gates, timing diagrams...) from a JSON specification, and returns the values
+it computed (the facts).
 
 How to use it:
 1. Call list_figure_tools to see the tools and what each draws.
@@ -60,9 +67,11 @@ Check the facts against the question before you rely on the figure.
 """
 
 try:
-    server = _Server(name="rockcompass", instructions=INSTRUCTIONS, version=__version__)
+    server = _Server(
+        name="rockcompass", instructions=INSTRUCTIONS, version=__version__, log_level="WARNING"
+    )
 except TypeError:  # pragma: no cover - mcp 1.x takes no version
-    server = _Server(name="rockcompass", instructions=INSTRUCTIONS)
+    server = _Server(name="rockcompass", instructions=INSTRUCTIONS, log_level="WARNING")
 
 
 # ----------------------------------------------------------------------- helpers
@@ -104,8 +113,9 @@ def _facts_text(facts: Dict[str, Any]) -> str:
 # ----------------------------------------------------------------------- tools
 @server.tool()
 def list_figure_tools() -> Dict[str, Any]:
-    """List the RockCompass drawing tools: name, aliases, domain, a one-line summary and the examples of each."""
-    return {"tools": describe_tools()}
+    """List the RockCompass drawing tools: name, domain, a one-line summary and the examples of each."""
+    # Aliases (other names, often in French) are accepted everywhere but left out here: they only cost context.
+    return {"tools": [{k: v for k, v in t.items() if k != "aliases"} for t in describe_tools()]}
 
 
 @server.tool()
@@ -169,11 +179,12 @@ def draw_figure(
     """Render a figure from a tool name and its JSON specification.
 
     Returns a preview image, the facts computed from the specification, and the path of the saved file.
-    file_format: png, pdf, svg, tex (complete document) or tikz (picture only). file_name: optional name of
+    file_format: png, pdf, svg, jpg, webp, tex (complete document) or tikz (picture only). file_name: optional name of
     the file, without folder; files are saved in the RockCompass output folder. Rendering needs LaTeX on the
     machine; without it, the LaTeX source and the facts are still returned.
     """
     file_format = (file_format or "png").lower().lstrip(".")
+    file_format = {"jpeg": "jpg", "tex_document": "tex"}.get(file_format, file_format)
     if file_format not in FORMATS:
         raise ToolError(f"Unknown file_format '{file_format}'. Use one of: {', '.join(FORMATS)}.")
     try:

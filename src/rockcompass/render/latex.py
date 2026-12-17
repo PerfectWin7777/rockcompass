@@ -19,10 +19,14 @@ from ..errors import CompileError, LatexNotFoundError
 from .preamble import build_document
 
 #: Engines tried in this order when none is requested.
-DEFAULT_ENGINES = ("pdflatex", "lualatex")
+DEFAULT_ENGINES = ("pdflatex", "lualatex", "tectonic")
 
 #: Seconds before a compilation is stopped.
 DEFAULT_TIMEOUT = 60
+
+#: Tectonic downloads the LaTeX packages it needs the first time it uses them,
+#: so its first compilation can take minutes on a slow connection.
+TECTONIC_MIN_TIMEOUT = 600
 
 MAX_CONCURRENT_COMPILATIONS = max(2, multiprocessing.cpu_count())
 _SEMAPHORE = threading.Semaphore(MAX_CONCURRENT_COMPILATIONS)
@@ -32,7 +36,7 @@ def find_engine(engine: Optional[str] = None) -> str:
     """Return the path of a LaTeX engine.
 
     Args:
-        engine: ``"pdflatex"``, ``"lualatex"`` or a path. When omitted, the
+        engine: ``"pdflatex"``, ``"lualatex"``, ``"tectonic"`` or a path. When omitted, the
             ``ROCKCOMPASS_LATEX`` environment variable is used, then the first
             engine of :data:`DEFAULT_ENGINES` found on the PATH.
 
@@ -48,8 +52,15 @@ def find_engine(engine: Optional[str] = None) -> str:
     raise LatexNotFoundError(
         "No LaTeX engine found (looked for: " + ", ".join(candidates) + "). "
         "Install a TeX distribution such as TeX Live or MiKTeX and make sure "
-        "pdflatex is on the PATH, or set ROCKCOMPASS_LATEX."
+        "pdflatex is on the PATH, install Tectonic (a single program that "
+        "fetches what it needs), or set ROCKCOMPASS_LATEX."
     )
+
+
+def is_tectonic(executable: str) -> bool:
+    """True when the engine is Tectonic, which takes different options."""
+    name = re.split(r"[\\/]", executable)[-1].lower()
+    return name in ("tectonic", "tectonic.exe")
 
 
 _ERROR_LINE = re.compile(r"^(!|.*\.tex:\d+: )")
@@ -90,14 +101,18 @@ def compile_pdf(
         workdir = Path(tmp)
         source = workdir / "figure.tex"
         source.write_text(document, encoding="utf-8")
-        command = [
-            executable,
-            "-interaction=nonstopmode",
-            "-halt-on-error",
-            "-file-line-error",
-            "-no-shell-escape",
-            "figure.tex",
-        ]
+        if is_tectonic(executable):
+            command = [executable, "--keep-logs", "--chatter", "minimal", "--untrusted", "figure.tex"]
+            timeout = max(timeout, TECTONIC_MIN_TIMEOUT)
+        else:
+            command = [
+                executable,
+                "-interaction=nonstopmode",
+                "-halt-on-error",
+                "-file-line-error",
+                "-no-shell-escape",
+                "figure.tex",
+            ]
         try:
             result = subprocess.run(
                 command,
@@ -116,7 +131,7 @@ def compile_pdf(
         log_text = log_file.read_text(encoding="utf-8", errors="replace") if log_file.exists() else ""
         if not pdf.exists() or pdf.stat().st_size == 0:
             if not log_text:
-                log_text = result.stdout.decode("utf-8", errors="replace")
+                log_text = (result.stdout + result.stderr).decode("utf-8", errors="replace")
             raise CompileError(
                 f"LaTeX failed (exit code {result.returncode}) and produced no PDF.",
                 log=_log_tail(log_text),

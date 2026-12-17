@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -21,8 +22,11 @@ REQUIRED_PACKAGES = (
 
 
 def _read_spec(source: str) -> str:
+    """A specification from a file, standard input ('-') or inline JSON text."""
     if source == "-":
         return sys.stdin.read()
+    if source.lstrip().startswith(("{", "[")):
+        return source
     path = Path(source)
     if not path.exists():
         raise RockCompassError(f"Specification file not found: {source}")
@@ -34,11 +38,11 @@ def _cmd_list(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(tools, indent=2))
         return 0
-    aliases = {tool["name"]: ", ".join(tool["aliases"]) or "-" for tool in tools}
     width = max(len(tool["name"]) for tool in tools)
-    alias_width = max(len(text) for text in aliases.values())
     for tool in tools:
-        print(f"{tool['name']:<{width}}  {aliases[tool['name']]:<{alias_width}}  {tool['domain']:<12}  {tool['summary']}")
+        print(f"{tool['name']:<{width}}  {tool['domain']:<12}  {tool['summary']}")
+        if args.long and tool["aliases"]:
+            print(f"{'':<{width}}  {'':<12}  also: {', '.join(tool['aliases'])}")
     return 0
 
 
@@ -47,7 +51,8 @@ def _cmd_draw(args: argparse.Namespace) -> int:
     output = Path(args.output or f"{figure.tool}.png")
     options = {"transparent": True} if args.transparent and output.suffix.lower() == ".png" else {}
     figure.save(output, dpi=args.dpi, **options)
-    print(f"Saved {output}")
+    # the message goes to stderr so that --facts prints clean JSON on stdout
+    print(f"Saved {output}", file=sys.stderr if args.facts else sys.stdout)
     if args.facts:
         print(json.dumps(figure.facts, indent=2, ensure_ascii=False))
     return 0
@@ -91,13 +96,16 @@ def _cmd_example(args: argparse.Namespace) -> int:
 
 def _cmd_doctor(args: argparse.Namespace) -> int:
     problems = 0
-    for program in ("pdflatex", "lualatex", "dvisvgm", "pdftocairo", "kpsewhich"):
+    for program in ("pdflatex", "lualatex", "tectonic", "dvisvgm", "pdftocairo", "kpsewhich"):
         path = shutil.which(program)
         print(f"{program:<11} {path or 'not found'}")
-    if not (shutil.which("pdflatex") or shutil.which("lualatex")):
+    has_tex = bool(shutil.which("pdflatex") or shutil.which("lualatex"))
+    if not (has_tex or shutil.which("tectonic")):
         print("\nNo LaTeX engine: figures cannot be rendered (the LaTeX source still can).")
         problems += 1
-    if shutil.which("kpsewhich"):
+    elif not has_tex:
+        print("\nTectonic will download the LaTeX packages it needs the first time it uses them.")
+    if has_tex and shutil.which("kpsewhich"):
         missing = []
         for package in REQUIRED_PACKAGES:
             result = subprocess.run(["kpsewhich", package], capture_output=True, text=True, check=False)
@@ -140,26 +148,27 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("list", help="list the available tools")
     p.add_argument("--json", action="store_true", help="print as JSON")
+    p.add_argument("-l", "--long", action="store_true", help="also list the other names of each tool")
     p.set_defaults(func=_cmd_list)
 
     p = sub.add_parser("draw", help="render a specification to PNG, PDF, SVG, TEX or TIKZ")
     p.add_argument("tool")
-    p.add_argument("spec", help="JSON file, or '-' for standard input")
+    p.add_argument("spec", help="JSON file, '-' for standard input, or the JSON text itself")
     p.add_argument("-o", "--output", help="output file; the extension picks the format (default: TOOL.png)")
     p.add_argument("--dpi", type=int, default=300, help="PNG resolution (default: 300)")
-    p.add_argument("--engine", help="LaTeX engine: pdflatex (default) or lualatex")
+    p.add_argument("--engine", help="LaTeX engine: pdflatex (default), lualatex or tectonic")
     p.add_argument("--transparent", action="store_true", help="transparent PNG background")
     p.add_argument("--facts", action="store_true", help="also print the computed facts")
     p.set_defaults(func=_cmd_draw)
 
     p = sub.add_parser("validate", help="check a specification without rendering it")
     p.add_argument("tool")
-    p.add_argument("spec")
+    p.add_argument("spec", help="JSON file, '-' for standard input, or the JSON text itself")
     p.set_defaults(func=_cmd_validate)
 
     p = sub.add_parser("tikz", help="print the LaTeX source of a figure")
     p.add_argument("tool")
-    p.add_argument("spec")
+    p.add_argument("spec", help="JSON file, '-' for standard input, or the JSON text itself")
     p.add_argument("--full", action="store_true", help="print a complete standalone document")
     p.set_defaults(func=_cmd_tikz)
 
@@ -196,6 +205,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     except RockCompassError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+    except BrokenPipeError:
+        # the output was piped into a command that stopped reading (head, less...)
+        # Point stdout at devnull so the final flush at exit cannot fail again.
+        try:
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(devnull, sys.stdout.fileno())
+        except (OSError, ValueError):
+            pass
+        return 0
 
 
 if __name__ == "__main__":

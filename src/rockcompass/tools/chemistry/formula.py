@@ -10,8 +10,6 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Dict, List, Optional, Tuple
 
-import sympy
-
 from .elements import ELEMENTS, ISOTOPES, hill_order, weight
 
 STATES = ("aq", "s", "l", "g", "sol", "solv", "cr")
@@ -198,6 +196,8 @@ def balance(eq: Equation) -> List[int]:
     for el in elements:
         rows.append([t.species.counts.get(el, 0) for t in eq.left] + [-t.species.counts.get(el, 0) for t in eq.right])
     rows.append([t.species.charge for t in eq.left] + [-t.species.charge for t in eq.right])
+    import sympy  # imported here: sympy is slow to load
+
     space = sympy.Matrix(rows).nullspace()
     if len(space) == 0:
         raise FormulaError("this equation cannot be balanced: check the formulas")

@@ -3,6 +3,7 @@
 from pathlib import Path
 from typing import Any, Dict, Optional, Union
 
+from .errors import OutputFormatError
 from .render.latex import compile_pdf
 from .render.preamble import build_document
 from .render.raster import pdf_to_png
@@ -66,8 +67,9 @@ class Figure:
     def save(self, path: Union[str, Path], dpi: int = 300, **png_options: Any) -> Path:
         """Write the figure to a file whose extension picks the format.
 
-        Supported extensions: ``.pdf``, ``.png``, ``.svg``, ``.tex`` (full
-        document) and ``.tikz`` (figure body only).
+        Supported extensions: ``.pdf``, ``.png``, ``.svg``, ``.jpg`` (or
+        ``.jpeg``), ``.webp``, ``.tex`` (full document) and ``.tikz`` (figure
+        body only).
         """
         target = Path(path)
         suffix = target.suffix.lower()
@@ -76,6 +78,8 @@ class Figure:
             target.write_bytes(self.pdf())
         elif suffix == ".png":
             target.write_bytes(self.png(dpi=dpi, **png_options))
+        elif suffix in (".jpg", ".jpeg", ".webp"):
+            target.write_bytes(self._bitmap("JPEG" if suffix != ".webp" else "WEBP", dpi))
         elif suffix == ".svg":
             target.write_text(self.svg(), encoding="utf-8")
         elif suffix == ".tex":
@@ -83,10 +87,22 @@ class Figure:
         elif suffix == ".tikz":
             target.write_text(self.tikz + "\n", encoding="utf-8")
         else:
-            raise ValueError(
-                f"Unsupported extension '{target.suffix}'. Use .pdf, .png, .svg, .tex or .tikz."
+            raise OutputFormatError(
+                f"Unsupported extension '{target.suffix or '(none)'}'. "
+                "Use .pdf, .png, .svg, .jpg, .webp, .tex or .tikz."
             )
         return target
+
+    def _bitmap(self, kind: str, dpi: int) -> bytes:
+        """The PNG rendering converted to JPEG or WebP, on a white background."""
+        import io
+
+        from PIL import Image
+
+        image = Image.open(io.BytesIO(self.png(dpi=dpi))).convert("RGB")
+        out = io.BytesIO()
+        image.save(out, format=kind, quality=92)
+        return out.getvalue()
 
     # -- notebooks -------------------------------------------------------
     def _repr_png_(self) -> bytes:

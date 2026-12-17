@@ -1,0 +1,50 @@
+"""The README's code works as written: every JSON block is valid for its tool and the Python runs."""
+
+import contextlib
+import io
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+import rockcompass as rc
+
+README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+SECTIONS = [(m.start(), m.group(1)) for m in re.finditer(r"^### `(\w+)`", README, re.M)]
+
+
+def _json_blocks():
+    for m in re.finditer(r"```json\n(.*?)```", README, re.S):
+        data = json.loads(m.group(1))
+        if "mcpServers" in data:
+            continue
+        before = [name for start, name in SECTIONS if start < m.start()]
+        line = README[:m.start()].count("\n") + 1
+        yield pytest.param(before[-1] if before else None, data, id=f"line{line}")
+
+
+@pytest.mark.parametrize("tool, data", list(_json_blocks()))
+def test_json_blocks_are_valid(tool, data):
+    assert tool is not None, "a JSON block of the README sits before the first tool section"
+    figure = rc.draw(tool, data)
+    assert figure.tikz.strip()
+
+
+@pytest.mark.parametrize("code", re.findall(r"```python\n(.*?)```", README, re.S))
+def test_python_blocks_run(code, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    # no LaTeX needed: saving writes the LaTeX source instead of compiling it
+    monkeypatch.setattr(rc.Figure, "save", lambda self, path, **kw: Path(path).with_suffix(".tikz").write_text(self.tikz))
+    namespace = {"rc": rc}
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec(code, namespace)
+    from rockcompass.registry import _TOOLS
+
+    _TOOLS.pop("label", None)  # the README's custom-tool example registers a tool
+
+
+def test_readme_lists_every_tool():
+    for name in rc.list_tools():
+        assert f"| `{name}` |" in README, f"the tools table of the README has no row for {name}"
+        assert f"### `{name}`" in README, f"the README has no section for {name}"

@@ -1,5 +1,6 @@
 """The registry of figure tools."""
 
+import difflib
 from typing import Dict, List, Type
 
 from .errors import ToolNotFoundError
@@ -43,8 +44,18 @@ def get_tool(name: str) -> BaseTool:
     key = _key(name)
     key = _ALIASES.get(key, key)
     if key not in _TOOLS:
+        # 'grainsize' or 'GrainSize' for 'grain_size'
+        compact = key.replace("_", "")
+        found = {_ALIASES.get(k, k) for k in list(_TOOLS) + list(_ALIASES) if k.replace("_", "") == compact}
+        if len(found) == 1:
+            key = found.pop()
+    if key not in _TOOLS:
         known = ", ".join(sorted(_TOOLS))
-        raise ToolNotFoundError(f"Unknown tool '{name}'. Available tools: {known}.")
+        close = difflib.get_close_matches(key, list(_TOOLS) + list(_ALIASES), n=1, cutoff=0.6)
+        hint = ""
+        if close:
+            hint = f" Did you mean '{_ALIASES.get(close[0], close[0])}'?"
+        raise ToolNotFoundError(f"Unknown tool '{name}'.{hint} Available tools: {known}.")
     return _TOOLS[key]
 
 
