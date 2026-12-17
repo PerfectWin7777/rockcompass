@@ -21,6 +21,10 @@ on:
         description: "Publish the GitHub release and the PyPI packages (only from main)"
         type: boolean
         default: false
+      tex_cache_run:
+        description: "Reuse the tex-cache artifact of this tex-bundle.yml run instead of filling the cache again (it is still checked offline)"
+        type: string
+        default: ""
 
 concurrency:
   group: release-${{ github.ref }}
@@ -53,6 +57,9 @@ jobs:
     name: LaTeX files for rockcompass-tex
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -80,12 +87,28 @@ jobs:
           grep -q "Permission is hereby granted" TECTONIC-LICENSE.txt
           mkdir -p tectonic-bin
           tar -xzf tectonic-download/*x86_64-unknown-linux-musl.tar.gz -C tectonic-bin
+      - name: One document per example
+        run: python scripts/tex_bundle.py write-docs docs-out
       - name: Fill the cache by compiling every example
+        if: inputs.tex_cache_run == ''
         timeout-minutes: 35
         run: |
-          python scripts/tex_bundle.py write-docs docs-out
           TECTONIC_CACHE_DIR="$PWD/tex-cache" python scripts/tex_bundle.py compile-all docs-out \
             --tectonic ./tectonic-bin/tectonic --timeout 300
+      - name: Get the cache filled by tex-bundle.yml
+        if: inputs.tex_cache_run != ''
+        uses: actions/download-artifact@v5
+        with:
+          name: tex-cache
+          path: previous
+          run-id: ${{ inputs.tex_cache_run }}
+          github-token: ${{ github.token }}
+      - name: Unpack it
+        if: inputs.tex_cache_run != ''
+        run: |
+          tar -xzf previous/tex-cache.tar.gz
+          echo "Cache reused from run ${{ inputs.tex_cache_run }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          du -sh tex-cache | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Check the cache alone is enough (network cut)
         timeout-minutes: 30
         run: |
