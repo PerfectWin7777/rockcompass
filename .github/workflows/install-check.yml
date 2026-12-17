@@ -90,7 +90,7 @@ jobs:
           mkdir -p tectonic-bin
           for file in tectonic-download/*; do
             case "$file" in
-              *.zip) unzip -q "$file" -d tectonic-bin ;;
+              *.zip) python -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$file" tectonic-bin ;;
               *) tar -xzf "$file" -C tectonic-bin ;;
             esac
           done
@@ -109,6 +109,20 @@ jobs:
         if: always()
         run: |
           "$PY" scripts/measure_install.py render --engine tectonic --out results-warm-${{ matrix.os }}.json
+
+      - name: Size of the packages Tectonic downloaded
+        if: always()
+        run: |
+          {
+            echo ""
+            echo "Tectonic cache folders:"
+            for root in "$HOME" "${LOCALAPPDATA:-}"; do
+              [ -n "$root" ] && [ -d "$root" ] || continue
+              find "$root" -maxdepth 5 -iname '*tectonic*' -type d 2>/dev/null | grep -v tectonic-bin | while read -r dir; do
+                echo "- $(du -sh "$dir" | cut -f1) $dir"
+              done
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         if: always()
