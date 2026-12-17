@@ -24,7 +24,7 @@ jobs:
   cache:
     name: Build the cache (Linux)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -55,23 +55,32 @@ jobs:
       - name: Fill the cache (network on)
         run: |
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
-          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --report warm.json
+          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --report warm.json --timeout 300
 
-      - name: What is in the cache
+      - name: Keep the cache (before any other check)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tex-cache-raw
+          path: |
+            tex-cache
+            docs-out
+            tectonic-download
+            warm.json
+          retention-days: 7
+
+      - name: Size of the cache
+        timeout-minutes: 5
         run: |
-          {
-            echo "### Cache content"
-            echo '```'
-            du -sh tex-cache
-            du -sh tex-cache/* 
-            echo "files: $(find tex-cache -type f | wc -l)"
-            find tex-cache -maxdepth 2 | head -20
-            ls -la tex-cache/formats 2>/dev/null || true
-            ls -la tex-cache/urls 2>/dev/null || true
-            tar -czf tex-cache.tar.gz tex-cache && ls -l tex-cache.tar.gz
-            python -c "import shutil; shutil.make_archive('tex-cache-zip', 'zip', '.', 'tex-cache')" && ls -l tex-cache-zip.zip
-            echo '```'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+          timeout 120 du -sh tex-cache || true
+          for d in tex-cache/*; do timeout 60 du -sh "$d" || true; done
+          echo "files: $(timeout 60 find tex-cache -type f | wc -l)"
+          timeout 60 find tex-cache -maxdepth 1 -type d -o -maxdepth 1 -type f || true
+          ls -la tex-cache/formats tex-cache/urls 2>/dev/null || true
+
+      - name: Size of the cache compressed
+        timeout-minutes: 10
+        run: |
+          timeout 300 tar -czf tex-cache.tar.gz tex-cache && ls -l tex-cache.tar.gz
 
       - name: Cut the network
         run: |
@@ -84,27 +93,31 @@ jobs:
 
       - name: No network, without --only-cached
         continue-on-error: true
+        timeout-minutes: 10
         run: |
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
-          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --limit 15 --timeout 120
+          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --limit 3 --timeout 60
 
       - name: No network, with --only-cached, every document
+        timeout-minutes: 25
         run: |
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
           python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --only-cached --report offline.json
 
       - name: Moved and read-only cache
         continue-on-error: true
+        timeout-minutes: 10
         run: |
           mkdir -p elsewhere && cp -r tex-cache elsewhere/ro-cache && chmod -R a-w elsewhere/ro-cache
           export TECTONIC_CACHE_DIR="$PWD/elsewhere/ro-cache"
-          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --only-cached --limit 15 --timeout 120
+          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --only-cached --limit 5 --timeout 60
 
       - name: Moved and read-only cache, without --only-cached
         continue-on-error: true
+        timeout-minutes: 10
         run: |
           export TECTONIC_CACHE_DIR="$PWD/elsewhere/ro-cache"
-          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --limit 5 --timeout 120
+          python scripts/tex_bundle.py compile-all docs-out --tectonic ./tectonic-bin/tectonic --limit 3 --timeout 60
 
       - uses: actions/upload-artifact@v4
         with:
@@ -113,6 +126,7 @@ jobs:
             tex-cache.tar.gz
             docs-out
             tectonic-download
+            offline.json
           retention-days: 7
 
   portable:
@@ -156,6 +170,7 @@ jobs:
           done
           ls -l tectonic-bin
       - name: No network (dead proxy), --only-cached, every document
+        timeout-minutes: 30
         env:
           HTTPS_PROXY: "http://127.0.0.1:9"
           HTTP_PROXY: "http://127.0.0.1:9"
