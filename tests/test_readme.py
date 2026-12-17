@@ -11,7 +11,12 @@ import pytest
 import rockcompass as rc
 
 README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
-SECTIONS = [(m.start(), m.group(1)) for m in re.finditer(r"^### `(\w+)`", README, re.M)]
+# A JSON block belongs to the tool of the section it is in, or to the tool named by a
+# "<!-- tool: name -->" marker before it (used in the worked examples)
+SECTIONS = sorted(
+    [(m.start(), m.group(1)) for m in re.finditer(r"^### `(\w+)`", README, re.M)]
+    + [(m.start(), m.group(1)) for m in re.finditer(r"^<!-- tool: (\w+) -->$", README, re.M)]
+)
 
 
 def _json_blocks():
@@ -42,6 +47,20 @@ def test_python_blocks_run(code, tmp_path, monkeypatch):
     from rockcompass.registry import _TOOLS
 
     _TOOLS.pop("label", None)  # the README's custom-tool example registers a tool
+
+
+def test_readme_worked_examples_match_the_shipped_ones():
+    for tool in re.findall(r"^<!-- tool: (\w+) -->$", README, re.M):
+        block = re.search(r"<!-- tool: %s -->\n```json\n(.*?)```" % tool, README, re.S).group(1)
+        assert json.loads(block) in rc.examples(tool).values(), f"the worked example of {tool} is not one of its examples"
+
+
+def test_readme_anchors_exist():
+    headings = re.findall(r"^#{2,3} (.+)$", README, re.M)
+    anchors = {re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in headings}
+    for target in re.findall(r"\]\(#([\w\-]+)\)|href=\"#([\w\-]+)\"", README):
+        name = target[0] or target[1]
+        assert name in anchors, f"the README links to #{name}, which no heading makes"
 
 
 def test_readme_lists_every_tool():

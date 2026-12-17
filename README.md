@@ -6,7 +6,9 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams, ternary diagrams (QAPF, Folk, Shepard, soil texture), stratigraphic logs, topographic profiles and geological cross-sections, grain-size curves with the Casagrande chart and soil classes (USCS, AASHTO, GTR), Punnett squares and pedigrees for genetics, climate diagrams and age pyramids, truth tables, Karnaugh maps, logic gates and timing diagrams for digital electronics, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  38 drawing tools for mathematics, physics, chemistry, biology, geology, geography,
+  civil and mechanical engineering, electronics and history, compiled with LaTeX into
+  PNG, PDF and SVG, with the values behind every figure.
 </p>
 
 <p align="center">
@@ -17,55 +19,79 @@
 </p>
 
 <p align="center">
-  <a href="docs/gallery/README.md">Gallery</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#gallery">Gallery</a> ·
+  <a href="#contents">Contents</a> ·
   <a href="#installation">Installation</a> ·
-  <a href="#python-api">Python API</a> ·
-  <a href="#command-line">Command line</a> ·
-  <a href="#use-it-from-an-ai-assistant">AI assistants</a> ·
-  <a href="#the-tools">Tools</a> ·
-  <a href="#writing-your-own-tool">Your own tool</a> ·
-  <a href="#roadmap">Roadmap</a>
+  <a href="#from-a-sentence-to-a-figure">From a sentence to a figure</a> ·
+  <a href="#the-tools">Tools</a>
 </p>
 
 ---
 
-RockCompass turns a small JSON description of a figure into a publication-quality drawing.
-You describe *what* the figure says (the forces on a block, the function to plot, the
-construction of a circumcircle, the section of a cube, the lenses of a microscope, the
-SMILES of a molecule, the branches of a circuit); RockCompass checks that the description is coherent, computes the geometry and
-the physics, writes the TikZ, PGFPlots, tkz-tab, CircuiTikZ or mhchem code, compiles it, and crops
-the result.
+RockCompass turns a short JSON description of a figure into a publication-quality
+drawing. You say *what* the figure shows: the forces on a block, the function to plot,
+the loads on a beam, the SMILES of a molecule, the composition of a rock. RockCompass
+checks that the description is coherent, computes the geometry and the physics, writes
+the LaTeX, compiles it and crops the result.
 
-It is built for teachers who need figures for exercises and exams, for authors of
-scientific papers, and for language models that should describe a figure instead of
-drawing it pixel by pixel.
+It is made for teachers who prepare exercises and exams, for authors of scientific
+documents, and for AI assistants, which should describe a figure rather than draw it
+pixel by pixel.
 
-- **Validated, not guessed.** Every specification is checked with Pydantic before
-  anything is drawn: a variation table whose arrows contradict its derivative, a circuit
-  branch that points to a missing node or a graph edge to an unknown vertex is rejected
-  with a message that lists every problem at once.
-- **Facts, not only pictures.** Each tool also returns values computed from the
-  specification: support reactions, resultants and the range of a projectile; zeros,
-  extrema, tangent equations and areas of a function; lengths, angles and areas of a
-  construction; volumes, section shapes and exact distances in space; image positions
-  and magnifications of lenses and mirrors, refraction angles; formulas, molar masses,
-  functional groups and balanced coefficients of molecules and equations; means,
-  quartiles, regression lines and periods; sign intervals, circuit loops, graph degrees
-  and table statistics.
-- **Exact by construction.** Ropes leave pulleys along their true tangents, a
-  circumcentre really is on the perpendicular bisectors, a curve is cut at its
-  asymptotes, the hidden edges of a solid are found by projection, an image sits where
-  the conjugation formula puts it, a benzene ring is a regular hexagon: the coordinates are computed in Python, not guessed by the drawing.
-- **Real LaTeX output.** The figure body is plain TikZ you can paste into your own
-  document, or a standalone `.tex` file, or a cropped PDF, PNG or SVG.
-- **No model required.** The core has no dependency on any language model. It is a
-  library and a command-line tool.
+- **Validated, not guessed.** Every specification is checked before anything is drawn,
+  and every problem is listed at once, with the closest correct name for a typo.
+- **Exact by construction.** Coordinates are computed in Python: a rope leaves a pulley
+  along its true tangent, an image sits where the lens formula puts it, a curve stops at
+  its asymptote, the hidden edges of a solid are found by projection.
+- **Facts, not only pictures.** Each figure comes with the values computed from it:
+  support reactions and bending moments, zeros and extrema, molar masses and balanced
+  equations, rock names from a QAPF diagram, soil classes, critical paths, and more.
+- **Real LaTeX.** The body of every figure is plain TikZ that you can paste into your
+  own document.
+- **One command to install.** `pip install rockcompass` brings its own LaTeX engine with
+  every package already downloaded: no TeX distribution to install, no network needed
+  for the first figure.
+- **No language model inside.** RockCompass is a library and a command-line tool. AI
+  assistants use it through its MCP server or its agent skill.
+
+## How it works
+
+<p align="center">
+  <img src="docs/assets/pipeline.svg" alt="How RockCompass makes a figure: a request becomes a JSON specification, which is validated, computed, translated into TikZ, compiled by LaTeX into figure files, and returned with the facts" width="900">
+</p>
+
+1. **A request.** You, or an AI assistant, decide what the figure must show.
+2. **A JSON specification** describes it with the fields of one tool (`beam`, `plot`,
+   `ternary`, ...). An assistant writes it for you from a sentence.
+3. **Validation.** The specification is checked against the tool's model. A refused
+   specification comes back with every problem listed.
+4. **Computation.** Python works out the coordinates and the values: reactions, curves,
+   intersections, images, classifications.
+5. **Translation** into TikZ, PGFPlots, CircuiTikZ, tkz-tab or chemfig code.
+6. **The LaTeX engine** compiles it, with shell escape off and a time limit.
+7. **Figure files:** a PDF cropped to the drawing, then PNG, JPG, WebP or SVG.
+8. **Facts:** the computed values, returned as JSON with the figure.
+
+Steps 2 to 5 and 8 need no LaTeX, so validation, facts and the TikZ source work on
+any machine. See [From a sentence to a figure](#from-a-sentence-to-a-figure) for four
+requests followed through every step.
 
 ## Gallery
 
-Every image below was drawn by RockCompass from one of the JSON examples that ship with
-the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 258 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+Every image here was drawn by RockCompass from one of the 258 JSON examples that ship
+with it. Click an image to see its JSON and the facts computed from it.
+
+<table>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#optics-microscope"><img src="docs/gallery/optics/microscope.png" alt="optics: microscope" height="160"></a><br><sub><code>optics</code> · microscope</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cube-section"><img src="docs/gallery/geometry3d/cube_section.png" alt="geometry3d: cube_section" height="160"></a><br><sub><code>geometry3d</code> · cube section</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-rlc-oscilloscope"><img src="docs/gallery/circuit/rlc_oscilloscope.png" alt="circuit: rlc_oscilloscope" height="160"></a><br><sub><code>circuit</code> · rlc oscilloscope</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-drugs"><img src="docs/gallery/chemistry/drugs.png" alt="chemistry: drugs" height="160"></a><br><sub><code>chemistry</code> · drugs</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#plot-tangent-and-area"><img src="docs/gallery/plot/tangent_and_area.png" alt="plot: tangent_and_area" height="160"></a><br><sub><code>plot</code> · tangent and area</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-roof-truss-forces"><img src="docs/gallery/steel_frame/roof_truss_forces.png" alt="steel_frame: roof_truss_forces" height="160"></a><br><sub><code>steel_frame</code> · roof truss forces</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-two-bedroom-house"><img src="docs/gallery/building_plan/two_bedroom_house.png" alt="building_plan: two_bedroom_house" height="160"></a><br><sub><code>building_plan</code> · floor plan</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-support-with-boss"><img src="docs/gallery/mechanical_drawing/support_with_boss.png" alt="mechanical_drawing: support_with_boss" height="160"></a><br><sub><code>mechanical_drawing</code> · three views with hidden edges</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-section-from-map"><img src="docs/gallery/cross_section/section_from_map.png" alt="cross_section: section_from_map" height="160"></a><br><sub><code>cross_section</code> · section built from a DEM and a map</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-fold-pi-diagram"><img src="docs/gallery/stereonet/fold_pi_diagram.png" alt="stereonet: fold_pi_diagram" height="160"></a><br><sub><code>stereonet</code> · pi diagram with contours and fold axis</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-cameroon-regions-statement"><img src="docs/gallery/school_map/cameroon_regions_statement.png" alt="school_map: cameroon_regions_statement" height="160"></a><br><sub><code>school_map</code> · regions of Cameroon to name</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#grain_size-sandy-soil-sieve-masses"><img src="docs/gallery/grain_size/sandy_soil_sieve_masses.png" alt="grain_size: sandy_soil_sieve_masses" height="160"></a><br><sub><code>grain_size</code> · sieve analysis, Casagrande chart, USCS and GTR</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-gantt-solution"><img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="project_schedule: site_gantt_solution" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td></tr>
+</table>
+
+<details>
+<summary><b>Show 117 figures, from every tool</b></summary>
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -109,7 +135,43 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#logic_diagram-full-adder"><img src="docs/gallery/logic_diagram/full_adder.png" alt="logic_diagram: full_adder" height="160"></a><br><sub><code>logic_diagram</code> · Full adder, IEC symbols</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timing_diagram-counter-t-flip-flops"><img src="docs/gallery/timing_diagram/counter_t_flip_flops.png" alt="timing_diagram: counter_t_flip_flops" height="160"></a><br><sub><code>timing_diagram</code> · Counter with T flip-flops</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timing_diagram-jk-falling-edge"><img src="docs/gallery/timing_diagram/jk_falling_edge.png" alt="timing_diagram: jk_falling_edge" height="160"></a><br><sub><code>timing_diagram</code> · JK flip-flop chronogram</sub></td></tr>
 </table>
 
+</details>
+
+The [full gallery](docs/gallery/README.md) shows all 258 examples with their JSON and
+their facts; the PNG and SVG files are in [`docs/gallery/`](docs/gallery).
+
+
+## Contents
+
+- [How it works](#how-it-works) and the [Gallery](#gallery)
+- [Quick start](#quick-start)
+- [From a sentence to a figure](#from-a-sentence-to-a-figure): four requests followed
+  from the sentence to the JSON, the LaTeX and the figure
+- [Installation](#installation)
+  - [Which command to use](#which-command-to-use)
+  - [What `pip install rockcompass` brings](#what-pip-install-rockcompass-brings)
+  - [Checking the installation: `rockcompass doctor`](#checking-the-installation-rockcompass-doctor)
+  - [Adding or completing LaTeX: `rockcompass setup`](#adding-or-completing-latex-rockcompass-setup)
+  - [SVG export](#svg-export)
+  - [Choosing the LaTeX engine](#choosing-the-latex-engine)
+  - [Folders and uninstalling](#folders-and-uninstalling)
+- [Python API](#python-api): [the `Figure` object](#the-figure-object),
+  [errors](#errors), [safety limits](#safety-limits)
+- [Command line](#command-line)
+- [Use it from an AI assistant](#use-it-from-an-ai-assistant):
+  [MCP server](#mcp-server), [agent skill](#agent-skill)
+- [The tools](#the-tools): the 38 tools, each with its JSON
+- [Examples and tests](#examples-and-tests)
+- [Writing your own tool](#writing-your-own-tool)
+- [Roadmap](#roadmap)
+- [Development](#development)
+- [License](#license)
+
 ## Quick start
+
+```bash
+pip install rockcompass
+```
 
 ```python
 import rockcompass as rc
@@ -143,40 +205,260 @@ rockcompass example variation rational_asymptote > spec.json
 rockcompass draw variation spec.json -o variation.png --facts
 ```
 
-## Installation
+## From a sentence to a figure
 
-```bash
-pip install rockcompass
+RockCompass does not read sentences itself. The step from a sentence to the JSON
+specification is made by you, or by an AI assistant connected through the
+[MCP server](#mcp-server) or the [agent skill](#agent-skill): the assistant reads the
+tool's guide, writes the specification, and RockCompass validates it, draws the figure
+and returns the facts. The four requests below are followed through every step.
+
+### 1. A beam for a mechanics exercise
+
+**The request**
+
+> Draw a 6 m simply supported beam, pinned at A and on a roller at B, with a 20 kN load
+> 2 m from A and a uniform load of 10 kN/m along its whole length. Show the reactions,
+> the shear force and the bending moment.
+
+**The JSON specification** for the `beam` tool
+
+<!-- tool: beam -->
+```json
+{
+  "title": "Simply supported beam",
+  "length": 6,
+  "supports": [
+    {"name": "A", "x": 0, "type": "pin"},
+    {"name": "B", "x": 6, "type": "roller"}
+  ],
+  "point_loads": [{"name": "F", "x": 2, "value": 20}],
+  "distributed_loads": [{"name": "q", "x_start": 0, "x_end": 6, "q_start": 10}],
+  "show": {"reactions": "values"}
+}
 ```
 
-That one command is enough to draw figures. It installs the library and a LaTeX
-engine, [Tectonic](https://tectonic-typesetting.github.io/), with every LaTeX package
-RockCompass uses already downloaded: the first figure needs no other program and no
-network. This works on Windows (x64), macOS (Intel and Apple silicon) and Linux
-(x86-64 and ARM64).
+<details>
+<summary><b>The LaTeX</b> it becomes (first lines of the TikZ)</summary>
 
-> RockCompass is not on PyPI yet. Until the first release, install it from GitHub:
-> `pip install git+https://github.com/PerfectWin7777/rockcompass.git@dev`
-> (this installs the library only; add LaTeX with `rockcompass setup --install`).
+```latex
+\fill[black!8] (0,-0.09) rectangle (12,0.09);
+\draw[rc thick] (0,-0.09) -- (12,-0.09) -- (12,0.09) -- (0,0.09) -- cycle;
+\draw[rc medium] (0,-0.09) -- (-0.277,-0.51) -- (0.277,-0.51) -- cycle;
+\node[anchor=east, font=\small, inner sep=1pt] at (-0.45,-0.3) {\textbf{A}};
+\draw[rc medium] (11.849,-0.506) circle (0.08);
+\draw[rc medium] (12.151,-0.506) circle (0.08);
+\node[anchor=east, font=\small, inner sep=1pt] at (11.55,-0.3) {\textbf{B}};
+\draw[line width=1pt, -{Stealth[length=2.6mm,width=1.6mm]}] (4,2.34) -- (4,0.1);
+\node[anchor=south, font=\footnotesize, inner sep=1pt] at (4,2.39) {$F = 20$ kN};
+% ... the distributed load, the reactions and the dimension lines
+```
 
-Python 3.9 or newer is required. The Python dependencies are `pydantic`, `pypdfium2`,
-`numpy`, `pillow` and `sympy` (used by `plot` to read and study functions).
+</details>
 
-| Package | What it installs | For whom |
+**The figure**
+
+<p align="center"><img src="docs/gallery/beam/simply_supported.png" alt="Simply supported beam with a point load, a uniform load and its reactions" width="620"></p>
+
+**The facts**, computed from the specification: the reactions are 43.33 kN at A and
+36.67 kN at B for a total load of 80 kN, the shear force is zero at x = 2.33 m, where
+the bending moment reaches its maximum of 67.22 kN·m, and the beam is statically
+determinate. The shear force and bending moment diagrams are drawn under the beam; for
+an exercise, `"blank"` in `show` leaves their axes empty for the student, and
+`"unknown"` names the reactions without their values.
+
+### 2. A function to study
+
+**The request**
+
+> Plot f(x) = (x² + 1)/(x − 1) from −4 to 6 with its asymptotes.
+
+**The JSON specification** for the `plot` tool
+
+<!-- tool: plot -->
+```json
+{
+  "config": {"x_range": [-4, 6], "y_range": [-8, 12], "x_step": 1, "y_step": 2},
+  "elements": [
+    {"type": "function", "expression": "(x^2 + 1)/(x - 1)",
+     "label": {"text": "\\mathcal{C}_f", "pos": 0.9, "anchor": "above left"}},
+    {"type": "asymptote", "orientation": "vertical", "position": 1,
+     "label": {"text": "x = 1", "pos": 0.97, "anchor": "right"}},
+    {"type": "asymptote", "orientation": "oblique", "expression": "x + 1",
+     "label": {"text": "y = x + 1", "pos": 0.97, "anchor": "below right"}}
+  ]
+}
+```
+
+<details>
+<summary><b>The LaTeX</b> it becomes (PGFPlots, end of the axis)</summary>
+
+```latex
+  \addplot[blue, thick, domain=-4:0.99, samples=200, smooth, forget plot] {(((x)^(2)) + 1)/(x - 1)};
+  \addplot[blue, thick, domain=1.01:6, samples=200, smooth, forget plot] {(((x)^(2)) + 1)/(x - 1)};
+  \node[above left, blue] at (axis cs:5.0375,6.53286) {$\mathcal{C}_f$};
+  \draw[red, semithick, dashed] (axis cs:1,-8) -- (axis cs:1,12);
+  \node[right, red] at (axis cs:1,11.4) {$x = 1$};
+  \addplot[red, semithick, dashed, domain=-4:6, samples=2, forget plot] {x + 1};
+  \node[below right, red] at (axis cs:5.7,6.7) {$y = x + 1$};
+\end{axis}
+\end{tikzpicture}
+```
+
+</details>
+
+The curve is cut at x = 1 on its own: RockCompass found the pole and drew the two
+branches separately, so no vertical line joins them.
+
+**The figure**
+
+<p align="center"><img src="docs/gallery/plot/rational_asymptotes.png" alt="Graph of (x^2+1)/(x-1) with its vertical and oblique asymptotes" width="520"></p>
+
+**The facts**: the derivative, no zero, a local maximum at x = 1 − √2 (y ≈ −0.83), a
+local minimum at x = 1 + √2 (y ≈ 4.83), a singularity at x = 1, the y-intercept −1 and
+the asymptotes x = 1 and y = x + 1. Exact values come from SymPy, so they can be
+checked against the student's answer.
+
+### 3. A chemical equation
+
+**The request**
+
+> Write the esterification of ethanoic acid by ethanol, with sulfuric acid and heat,
+> as an equilibrium with the structures drawn.
+
+**The JSON specification** for the `chemistry` tool, with each molecule given by its
+SMILES
+
+<!-- tool: chemistry -->
+```json
+{
+  "scene": {
+    "type": "reaction",
+    "stages": [
+      [{"smiles": "CC(=O)O", "label": "ethanoic acid"}, {"smiles": "CCO", "label": "ethanol"}],
+      [{"smiles": "CC(=O)OCC", "label": "ethyl ethanoate"}, {"formula": "H2O", "label": "water"}]
+    ],
+    "arrows": [{"kind": "<=>", "above": "H2SO4", "below": "heat"}]
+  }
+}
+```
+
+<details>
+<summary><b>The LaTeX</b> it becomes (the equilibrium arrow and the labels)</summary>
+
+```latex
+  \draw[line width=0.6pt, -{Straight Barb[left, length=2.2mm]}] ($ (arw0s) + (0,0.07) $) -- ($ (arw0e) + (0,0.07) $);
+  \draw[line width=0.6pt, -{Straight Barb[left, length=2.2mm]}] ($ (arw0e) + (0,-0.07) $) -- ($ (arw0s) + (0,-0.07) $);
+  \node[above=5pt, inner sep=1pt, font=\small] at ($(arw0s)!0.5!(arw0e)$) {\ce{H2SO4}};
+  \node[below=5pt, inner sep=1pt, font=\small] at ($(arw0s)!0.5!(arw0e)$) {heat};
+  \node[anchor=north, font=\small, align=center] at (s0x0.south |- low) {\small ethanoic acid};
+  \node[anchor=north, font=\small, align=center] at (s0x1.south |- low) {\small ethanol};
+  \node[anchor=north, font=\small, align=center] at (s1x0.south |- low) {\small ethyl ethanoate};
+  \node[anchor=north, font=\small, align=center] at (s1x1.south |- low) {\small water};
+```
+
+</details>
+
+**The figure**
+
+<p align="center"><img src="docs/gallery/chemistry/esterification.png" alt="Esterification of ethanoic acid by ethanol" width="620"></p>
+
+**The facts**: the formula, molar mass and functional group of every species (C2H4O2,
+60.05 g/mol, carboxylic acid; C2H6O, 46.07 g/mol, alcohol; C4H8O2, 88.11 g/mol, ester),
+and the balance of the equation: 4 C, 10 H and 3 O on each side, so it is balanced.
+
+### 4. Naming rocks on a QAPF diagram
+
+**The request**
+
+> Plot these eight granitoid samples on the QAPF diagram for plutonic rocks and name
+> each one.
+
+**The JSON specification** for the `ternary` tool, with the modal proportions of each
+sample
+
+<!-- tool: ternary -->
+```json
+{
+  "title": "Modal compositions of a granitoid suite",
+  "template": "qapf_plutonic",
+  "points": [
+    {"label": "G1", "Q": 34, "A": 38, "P": 28},
+    {"label": "G2", "Q": 28, "A": 22, "P": 50},
+    {"label": "G3", "Q": 24, "A": 9, "P": 67, "position": "above left"},
+    {"label": "T1", "Q": 26, "A": 2, "P": 72, "position": "below right"},
+    {"label": "M1", "Q": 12, "A": 40, "P": 48},
+    {"label": "D1", "Q": 3, "A": 6, "P": 91, "position": "above left"},
+    {"label": "S1", "Q": 2, "A": 78, "P": 20},
+    {"label": "N1", "A": 55, "P": 10, "F": 35}
+  ],
+  "color": "red"
+}
+```
+
+The LaTeX is a TikZ drawing of the two triangles with each field filled, its boundaries
+taken from the IUGS classification (Le Maitre, 2002).
+
+**The figure**
+
+<p align="center"><img src="docs/gallery/ternary/qapf_granitoids.png" alt="QAPF diagram with eight samples named" width="560"></p>
+
+**The facts** name every sample from the field it falls in: G1 is a monzogranite, G2
+and G3 are granodiorites, T1 is a tonalite, M1 a quartz monzonite, D1 falls in the
+diorite, gabbro and anorthosite field, S1 is a syenite, and N1, which holds
+feldspathoids, falls in the lower triangle as a foid monzosyenite. Each point also comes with
+its normalised composition and its P / (A + P) ratio.
+
+## Installation
+
+RockCompass needs Python 3.9 or newer. Its Python dependencies are `pydantic`,
+`pypdfium2`, `numpy`, `pillow` and `sympy` (used by `plot` to study functions).
+
+### Which command to use
+
+| Your situation | Command | What you get |
 | --- | --- | --- |
-| `rockcompass` | the library and `rockcompass-tex` (Tectonic and the LaTeX packages) | everyone |
-| `rockcompass-core` | the library only, without LaTeX | you already have TeX Live, MacTeX, TinyTeX or MiKTeX, or you only need the TikZ source, the validation and the computed facts |
-| `rockcompass[mcp]`, `rockcompass-core[mcp]` | the same, plus the MCP server for AI assistants | see [Use it from an AI assistant](#use-it-from-an-ai-assistant) |
+| You want everything in one command (recommended) | `pip install rockcompass` | The library, a LaTeX engine ([Tectonic](https://tectonic-typesetting.github.io/)) and every LaTeX package RockCompass uses, already downloaded. The first figure needs no other program and no network. |
+| You already have TeX Live, MacTeX, TinyTeX or MiKTeX | `pip install rockcompass-core` | The library only. It uses your `pdflatex` or `lualatex`; `rockcompass setup --install` adds the LaTeX packages your distribution lacks. |
+| You have no LaTeX and want a smaller download | `pip install rockcompass-core`, then `rockcompass setup --install` | The library, then Tectonic downloaded from its official release (checked against its SHA-256) and the LaTeX packages (about 50 MB) fetched once. |
+| You only need the TikZ source, validation and facts | `pip install rockcompass-core` | Everything except compiling: no LaTeX is needed for these. |
+| You use an AI assistant through MCP | `pip install "rockcompass[mcp]"` (or `"rockcompass-core[mcp]"`) | The same, plus the MCP server. Python 3.10 or newer. See [Use it from an AI assistant](#use-it-from-an-ai-assistant). |
+| You want the development version | `pip install git+https://github.com/PerfectWin7777/rockcompass.git@dev` | The library from the `dev` branch, as `rockcompass-core`; add LaTeX with `rockcompass setup --install`. |
+| You want to work on RockCompass | `git clone` then `pip install -e ".[test,mcp]"` | An editable install with the test dependencies. See [Development](#development). |
 
-Then check what RockCompass found:
+The import name is always `rockcompass`, and both packages install the same
+`rockcompass` command. Never install `rockcompass-tex` by hand: `pip install rockcompass`
+pulls in the right one for your system.
+
+### What `pip install rockcompass` brings
+
+`rockcompass` itself holds no code. It installs two packages:
+
+- `rockcompass-core`, the library and the `rockcompass` command;
+- `rockcompass-tex`, one package for each system, with the Tectonic program (MIT
+  licence) and the LaTeX files RockCompass uses, taken from the TeX Live bundle that
+  Tectonic reads.
+
+`rockcompass-tex` exists for Windows (x64), macOS (Intel and Apple silicon) and Linux
+(x86-64 and ARM64). On any other system `pip install rockcompass` installs the library
+alone, and `rockcompass setup --install` adds LaTeX.
+
+All 258 examples of the gallery compile with these files and the network cut, on the
+five systems, and every release is installed and tested that way before it is
+published. If a figure ever needs a LaTeX file that
+is not in the package, Tectonic downloads it once and keeps it.
+
+### Checking the installation: `rockcompass doctor`
 
 ```bash
 rockcompass doctor
 ```
 
-`doctor` shows the LaTeX engines found (`pdflatex`, `lualatex`, `tectonic`) and which
-one RockCompass uses, the LaTeX packages missing from a TeX distribution, the output
-formats available and whether the MCP server is installed.
+`doctor` shows the LaTeX engines found (`pdflatex`, `lualatex`, the Tectonic of
+`rockcompass-tex`, a Tectonic installed by `setup` or on the PATH) and which one
+RockCompass uses, the LaTeX packages missing from a TeX distribution, the output
+formats available and whether the MCP server is installed. It exits with status 1 when
+figures cannot be rendered.
 
 ### Adding or completing LaTeX: `rockcompass setup`
 
@@ -197,10 +479,6 @@ What `--install` does depends on what is already there:
 | a TeX Live installed by the system (`apt`, `dnf`, `pacman`) | prints the command that installs the missing packages, or installs Tectonic if you prefer |
 | everything needed | nothing |
 
-The data folder is `%LOCALAPPDATA%\rockcompass` on Windows,
-`~/Library/Application Support/rockcompass` on macOS and `~/.local/share/rockcompass` on
-Linux (`ROCKCOMPASS_HOME` changes it). Deleting it removes what `setup` installed.
-
 To install a TeX distribution yourself instead:
 
 | System | Command |
@@ -209,9 +487,6 @@ To install a TeX distribution yourself instead:
 | Fedora | `sudo dnf install texlive-scheme-medium texlive-tkz-tab texlive-circuitikz texlive-chemfig` |
 | macOS | install [MacTeX](https://www.tug.org/mactex/) |
 | Windows | install [MiKTeX](https://miktex.org/) (missing packages are installed on first use) or TeX Live |
-
-Producing the TikZ source, validating a specification and computing facts never need
-LaTeX.
 
 ### SVG export
 
@@ -235,6 +510,22 @@ three seconds.
 ```bash
 export ROCKCOMPASS_LATEX=lualatex
 ```
+
+### Folders and uninstalling
+
+| Folder | What it holds | Changed by |
+| --- | --- | --- |
+| `%LOCALAPPDATA%\rockcompass` (Windows), `~/Library/Application Support/rockcompass` (macOS), `~/.local/share/rockcompass` (Linux) | what `rockcompass setup --install` installed | `ROCKCOMPASS_HOME` |
+| the same folder on Windows, `~/Library/Caches/rockcompass` (macOS), `~/.cache/rockcompass` (Linux) | a copy of the LaTeX files of `rockcompass-tex`, made only when Python was installed for all users and its folder cannot be written | `ROCKCOMPASS_TEX_CACHE` |
+| `~/rockcompass-figures` | the figures saved by the MCP server | `ROCKCOMPASS_OUTPUT_DIR` |
+
+To remove RockCompass:
+
+```bash
+pip uninstall rockcompass rockcompass-core rockcompass-tex
+```
+
+then delete the folders above if they exist.
 
 ## Python API
 
@@ -1611,6 +1902,56 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
   top, ring beam, reinforced concrete, backfill and surplus spoil, masonry area and
   number of units, cement in kg and in bags, slab and hardcore per metre.
 
+## Examples and tests
+
+### Examples
+
+Every tool ships with ready-made specifications, 258 in all, written to be used as they
+are or as a starting point. They live next to each tool, in
+`src/rockcompass/tools/<tool>/examples/`, and are reached from anywhere:
+
+```bash
+rockcompass example beam                       # the names of the beam examples
+rockcompass example beam simply_supported      # one of them, as JSON
+rockcompass example beam simply_supported | rockcompass draw beam - -o beam.png --facts
+```
+
+```python
+import rockcompass as rc
+
+specs = rc.examples("ternary")                 # {name: specification}
+figure = rc.draw("ternary", specs["qapf_granitoids"])
+```
+
+The [gallery](docs/gallery/README.md) shows every example with its JSON and its facts.
+It is rebuilt by `python scripts/build_gallery.py`, which draws each example to PNG and
+SVG.
+
+### Tests
+
+The test suite has about 1,700 tests:
+
+- every tool has its own file in [`tests/`](tests), which checks the validation, the
+  computed facts against values worked out by hand, and the TikZ produced;
+- every example and every JSON block of this README is validated and drawn
+  ([`tests/test_examples.py`](tests/test_examples.py),
+  [`tests/test_readme.py`](tests/test_readme.py));
+- the command line, the MCP server, the agent skill, the choice of the LaTeX engine and
+  `rockcompass setup` have their own tests.
+
+```bash
+pip install -e ".[test,mcp]"
+pytest                # tests that compile with LaTeX are skipped when no engine is found
+```
+
+Four workflows check RockCompass on GitHub:
+
+| Workflow | When | What it checks |
+| --- | --- | --- |
+| [`ci.yml`](.github/workflows/ci.yml) | every push and pull request | the whole suite on Python 3.9 to 3.13 |
+| [`release.yml`](.github/workflows/release.yml) | every push to `second` and `main`, and before publishing | builds the three packages, installs `rockcompass[mcp]` in a fresh Python on Windows, macOS (Intel and Apple silicon) and Linux (x86-64 and ARM64), cuts the network and draws every tool |
+| [`tex-bundle.yml`](.github/workflows/tex-bundle.yml) | when the LaTeX preamble changes | compiles all 258 examples with Tectonic, then again with the network cut on the five systems |
+| [`install-check.yml`](.github/workflows/install-check.yml) | when the rendering code changes | measures the time and size of an installation on each system |
 ## Writing your own tool
 
 A tool is a Pydantic model for its specification and a class that turns it into LaTeX.
@@ -1677,6 +2018,7 @@ cd rockcompass
 pip install -e ".[test,mcp]"
 pytest                                # compile tests are skipped when LaTeX is missing
 python scripts/build_gallery.py       # regenerate docs/gallery
+python scripts/build_pipeline_diagram.py   # regenerate docs/assets/pipeline.svg
 ```
 
 Branches follow the same flow as RockTranslate:
@@ -1684,12 +2026,16 @@ Branches follow the same flow as RockTranslate:
 | Branch | Role |
 | --- | --- |
 | `dev` | Day-to-day development. Every push runs the tests. |
-| `second` | Staging. Builds the package exactly as a release would. |
-| `main` | Releases. A new version on `main` creates the GitHub release and, once enabled, publishes to PyPI. |
+| `second` | Staging. Builds the three packages exactly as a release would and tests their installation. |
+| `main` | Releases. Pushing builds and tests the packages; publishing is started by hand. |
 
-PyPI publishing uses trusted publishing and only runs when the repository variable
-`PUBLISH_TO_PYPI` is `true`. Pre-release versions (`.dev`, `a`, `b`, `rc`) never create a
-GitHub release.
+The repository builds three distributions: `rockcompass-core` (the root
+`pyproject.toml`), `rockcompass-tex` (built by `scripts/build_packages.py` from
+[`packaging/rockcompass-tex/`](packaging/rockcompass-tex), one wheel for each system)
+and `rockcompass` (the package that depends on the other two). A release is published
+from `main` by running the Release workflow by hand with `publish` ticked: it publishes
+to PyPI through trusted publishing and creates the GitHub release. Pre-release versions
+(`.dev`, `a`, `b`, `rc`) never create a GitHub release.
 
 The logo, icon, favicons and social preview live in `docs/assets/`. They are plain SVG
 generated by `scripts/brand/make_brand.py` (Inter Display, SIL Open Font License), with
