@@ -55,7 +55,9 @@ jobs:
 
   tex-cache:
     name: LaTeX files for rockcompass-tex
-    runs-on: ubuntu-latest
+    # Linux ARM: the cache does not depend on the system, and the x86-64 runners
+    # froze several times on this job
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     permissions:
       contents: read
@@ -86,7 +88,7 @@ jobs:
           head -3 TECTONIC-LICENSE.txt
           grep -q "Permission is hereby granted" TECTONIC-LICENSE.txt
           mkdir -p tectonic-bin
-          tar -xzf tectonic-download/*x86_64-unknown-linux-musl.tar.gz -C tectonic-bin
+          tar -xzf tectonic-download/*aarch64-unknown-linux-musl.tar.gz -C tectonic-bin
       - name: One document per example
         run: python scripts/tex_bundle.py write-docs docs-out
       - name: Fill the cache by compiling every example
@@ -130,7 +132,7 @@ jobs:
   build:
     name: Build the packages
     needs: tex-cache
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
