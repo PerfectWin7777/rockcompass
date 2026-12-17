@@ -1,4 +1,4 @@
-"""The README published on PyPI has links that work away from the repository."""
+"""What goes to PyPI: README links that work away from the repository, summaries PyPI accepts."""
 
 import importlib.util
 import re
@@ -25,3 +25,12 @@ def test_pypi_readme_points_each_kind_of_link_to_the_right_place():
     assert "https://github.com/PerfectWin7777/rockcompass/blob/v1/README.md#the-tools" in out
     assert "https://github.com/PerfectWin7777/rockcompass/blob/v1/LICENSE" in out
     assert "(https://example.org)" in out
+
+
+def test_package_summaries_fit_pypi_limit():
+    # PyPI refuses an upload whose one-line summary is longer than 512 characters.
+    for path in (ROOT / "pyproject.toml", ROOT / "packaging" / "rockcompass" / "pyproject.toml.in"):
+        match = re.search(r'^description = "(.*)"$', path.read_text(encoding="utf-8"), re.M)
+        assert match, path
+        assert len(match.group(1)) <= 512, path
+    assert len(build_packages.TEX_SUMMARY) <= 512
