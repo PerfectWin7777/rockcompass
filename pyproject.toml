@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rockcompass"
 dynamic = ["version"]
-description = "Exact scientific figures from validated JSON: function plots, geometry in the plane and in space, mechanics, optics, chemistry, beam diagrams, steel sections, trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, PERT and Gantt schedules, history timelines, outline maps, stereonets, rose diagrams, ternary diagrams (QAPF, soil texture), stratigraphic logs, topographic profiles and geological cross-sections, Punnett squares and pedigrees, climate diagrams and age pyramids, truth tables, Karnaugh maps, logic gate and timing diagrams, sign and variation tables, circuits, graphs and more, rendered with TikZ to PDF, SVG and PNG."
+description = "Exact scientific figures from validated JSON: function plots, geometry in the plane and in space, mechanics, optics, chemistry, beam diagrams, steel sections, trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, PERT and Gantt schedules, history timelines, outline maps, stereonets, rose diagrams, ternary diagrams (QAPF, soil texture), stratigraphic logs, topographic profiles and geological cross-sections, grain-size curves with the Casagrande chart and soil classes (USCS, AASHTO, GTR), Punnett squares and pedigrees, climate diagrams and age pyramids, truth tables, Karnaugh maps, logic gate and timing diagrams, sign and variation tables, circuits, graphs and more, rendered with TikZ to PDF, SVG and PNG."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"

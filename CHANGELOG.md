@@ -10,7 +10,7 @@ in English.
 
 ### Added
 
-- Thirty-seven tools, each with a guide and runnable JSON examples:
+- Thirty-eight tools, each with a guide and runnable JSON examples:
   - `mechanics`: inclines, blocks, pulleys and ropes wound along true tangents, springs,
     rods, beams on fixed, pin and roller supports with point and distributed loads,
     couples, vectors and components, projectile and orbit scenes, floating bodies;
@@ -87,6 +87,11 @@ in English.
     dips, folds through the outcrops, thicknesses, faults with given or measured throws,
     unconformities, dykes, intrusive bodies and well tops computed; statement or
     solution.
+  - `grain_size`: particle-size curves from sieve masses or percentages and hydrometer
+    points, with D10, D30, D60, Cu, Cc, the grading, fractions in three standards,
+    Folk and Ward parameters, the Casagrande plasticity chart, and the USCS, AASHTO and
+    GTR soil classes (candidates and the missing test when the data do not settle
+    them); English or French; statement or solution.
   - `rose_diagram`: rose diagrams of axes or oriented directions, with weights, linear
     or equal-area petals, the modal class, the mean direction and resultant; statement
     or solution.

@@ -18,6 +18,7 @@ BUILTIN_TOOLS = (
     "foundation_section",
     "geometry2d",
     "geometry3d",
+    "grain_size",
     "graph",
     "mechanical_drawing",
     "mechanics",

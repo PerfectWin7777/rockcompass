@@ -1,0 +1,21 @@
+{
+ "title": "Fine soils on the Casagrande chart",
+ "language": "fr",
+ "samples": [
+  {
+   "name": "Clay A",
+   "liquid_limit": 62,
+   "plastic_limit": 27
+  },
+  {
+   "name": "Silt B",
+   "liquid_limit": 35,
+   "plastic_limit": 27
+  },
+  {
+   "name": "Clay C",
+   "liquid_limit": 30,
+   "plastic_limit": 14
+  }
+ ]
+}

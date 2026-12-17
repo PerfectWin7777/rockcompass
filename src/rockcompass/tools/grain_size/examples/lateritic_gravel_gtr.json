@@ -1,0 +1,59 @@
+{
+ "title": "Lateritic gravel, Douala (GTR)",
+ "language": "fr",
+ "classification": [
+  "gtr",
+  "uscs"
+ ],
+ "samples": [
+  {
+   "name": "Laterite",
+   "total_mass": 5000,
+   "sieves": [
+    [
+     31.5,
+     0
+    ],
+    [
+     20,
+     410
+    ],
+    [
+     10,
+     980
+    ],
+    [
+     5,
+     720
+    ],
+    [
+     2,
+     610
+    ],
+    [
+     1,
+     330
+    ],
+    [
+     0.4,
+     410
+    ],
+    [
+     0.2,
+     250
+    ],
+    [
+     0.08,
+     290
+    ]
+   ],
+   "pan": 995,
+   "liquid_limit": 41,
+   "plastic_limit": 24,
+   "vbs": 1.8
+  }
+ ],
+ "show": {
+  "table": true
+ }
+}

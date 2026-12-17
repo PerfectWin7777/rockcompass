@@ -1,0 +1,47 @@
+{
+ "title": "Exercise: sieve analysis",
+ "statement": true,
+ "samples": [
+  {
+   "name": "Sample 1",
+   "total_mass": 1500,
+   "sieves": [
+    [
+     10,
+     0
+    ],
+    [
+     5,
+     45
+    ],
+    [
+     2,
+     160
+    ],
+    [
+     1,
+     270
+    ],
+    [
+     0.5,
+     330
+    ],
+    [
+     0.25,
+     290
+    ],
+    [
+     0.125,
+     200
+    ],
+    [
+     0.08,
+     90
+    ]
+   ],
+   "pan": 110,
+   "liquid_limit": 28,
+   "plastic_limit": 19
+  }
+ ]
+}

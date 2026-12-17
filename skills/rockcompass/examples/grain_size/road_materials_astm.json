@@ -1,0 +1,102 @@
+{
+  "title": "Road materials (ASTM sieves)",
+  "standard": "astm",
+  "direction": "decreasing",
+  "classification": [
+    "uscs",
+    "aashto"
+  ],
+  "samples": [
+    {
+      "name": "Crushed stone",
+      "passing": [
+        [
+          "1.5in",
+          100
+        ],
+        [
+          "1in",
+          88
+        ],
+        [
+          "3/4in",
+          76
+        ],
+        [
+          "3/8in",
+          55
+        ],
+        [
+          "no4",
+          41
+        ],
+        [
+          "no10",
+          28
+        ],
+        [
+          "no40",
+          14
+        ],
+        [
+          "no200",
+          6
+        ]
+      ],
+      "liquid_limit": 22,
+      "plastic_limit": 19
+    },
+    {
+      "name": "River sand",
+      "passing": [
+        [
+          "3/8in",
+          100
+        ],
+        [
+          "no4",
+          97
+        ],
+        [
+          "no10",
+          88
+        ],
+        [
+          "no40",
+          62
+        ],
+        [
+          "no100",
+          14
+        ],
+        [
+          "no200",
+          4
+        ]
+      ],
+      "non_plastic": true
+    },
+    {
+      "name": "Silty clay",
+      "passing": [
+        [
+          "no10",
+          100
+        ],
+        [
+          "no40",
+          96
+        ],
+        [
+          "no200",
+          72
+        ]
+      ],
+      "liquid_limit": 36,
+      "plastic_limit": 21
+    }
+  ],
+  "show": {
+    "sieve_numbers": true
+  }
+}

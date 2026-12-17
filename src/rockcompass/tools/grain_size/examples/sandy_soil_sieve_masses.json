@@ -1,0 +1,54 @@
+{
+ "title": "Sandy soil: sieve analysis by masses",
+ "samples": [
+  {
+   "name": "S1",
+   "total_mass": 2000,
+   "sieves": [
+    [
+     20,
+     0
+    ],
+    [
+     10,
+     85
+    ],
+    [
+     5,
+     210
+    ],
+    [
+     2,
+     330
+    ],
+    [
+     1,
+     280
+    ],
+    [
+     0.5,
+     300
+    ],
+    [
+     0.25,
+     260
+    ],
+    [
+     0.125,
+     180
+    ],
+    [
+     0.08,
+     95
+    ]
+   ],
+   "pan": 255,
+   "liquid_limit": 32,
+   "plastic_limit": 21
+  }
+ ],
+ "show": {
+  "table": true,
+  "histogram": true
+ }
+}

@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams, ternary diagrams (QAPF, Folk, Shepard, soil texture), stratigraphic logs, topographic profiles and geological cross-sections, Punnett squares and pedigrees for genetics, climate diagrams and age pyramids, truth tables, Karnaugh maps, logic gates and timing diagrams for digital electronics, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
+  Mechanics diagrams, beam diagrams, steel sections and trusses, reinforced concrete, building plans, foundation and building sections, sheet metal developments, machined parts in orthographic views, project schedules (PERT, MPM, Gantt), history timelines, school maps of the world, Africa and Cameroon, stereonets, rose diagrams, ternary diagrams (QAPF, Folk, Shepard, soil texture), stratigraphic logs, topographic profiles and geological cross-sections, grain-size curves with the Casagrande chart and soil classes (USCS, AASHTO, GTR), Punnett squares and pedigrees for genetics, climate diagrams and age pyramids, truth tables, Karnaugh maps, logic gates and timing diagrams for digital electronics, function plots, plane and space geometry, optics, chemistry, statistical charts, variation and sign tables, circuits, graphs and tables, compiled with LaTeX into PNG, PDF and SVG.
 </p>
 
 <p align="center">
@@ -65,7 +65,7 @@ drawing it pixel by pixel.
 
 Every image below was drawn by RockCompass from one of the JSON examples that ship with
 the package. Click an image to see its JSON and the facts computed from it, or browse the
-[full gallery](docs/gallery/README.md) of all 251 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
+[full gallery](docs/gallery/README.md) of all 258 examples (PNG and SVG files are in [`docs/gallery/`](docs/gallery)).
 
 <table>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
@@ -101,6 +101,7 @@ the package. Click an image to see its JSON and the facts computed from it, or b
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-qapf-granitoids"><img src="docs/gallery/ternary/qapf_granitoids.png" alt="ternary: qapf_granitoids" height="160"></a><br><sub><code>ternary</code> · QAPF diagram naming each rock</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-usda-soil-textures"><img src="docs/gallery/ternary/usda_soil_textures.png" alt="ternary: usda_soil_textures" height="160"></a><br><sub><code>ternary</code> · USDA soil texture triangle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-folk-sandstones"><img src="docs/gallery/ternary/folk_sandstones.png" alt="ternary: folk_sandstones" height="160"></a><br><sub><code>ternary</code> · Folk classification of sandstones</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-field-log-unconformities"><img src="docs/gallery/stratigraphic_log/field_log_unconformities.png" alt="stratigraphic_log: field_log_unconformities" height="160"></a><br><sub><code>stratigraphic_log</code> · field log with unconformities</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-carbonate-well-french"><img src="docs/gallery/stratigraphic_log/carbonate_well_french.png" alt="stratigraphic_log: carbonate_well_french" height="160"></a><br><sub><code>stratigraphic_log</code> · well log with curves, French symbols</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-deltaic-coarsening-upward"><img src="docs/gallery/stratigraphic_log/deltaic_coarsening_upward.png" alt="stratigraphic_log: deltaic_coarsening_upward" height="160"></a><br><sub><code>stratigraphic_log</code> · delta parasequences with gamma ray</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-section-from-map"><img src="docs/gallery/cross_section/section_from_map.png" alt="cross_section: section_from_map" height="160"></a><br><sub><code>cross_section</code> · section built from a DEM and a map</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-unconformity-pluton-dyke"><img src="docs/gallery/cross_section/unconformity_pluton_dyke.png" alt="cross_section: unconformity_pluton_dyke" height="160"></a><br><sub><code>cross_section</code> · unconformity, pluton, dyke and well</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-topographic-profile-map"><img src="docs/gallery/cross_section/topographic_profile_map.png" alt="cross_section: topographic_profile_map" height="160"></a><br><sub><code>cross_section</code> · topographic profile with slopes</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#grain_size-sandy-soil-sieve-masses"><img src="docs/gallery/grain_size/sandy_soil_sieve_masses.png" alt="grain_size: sandy_soil_sieve_masses" height="160"></a><br><sub><code>grain_size</code> · sieve analysis, Casagrande chart, USCS and GTR</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#grain_size-clay-hydrometer-and-gravel"><img src="docs/gallery/grain_size/clay_hydrometer_and_gravel.png" alt="grain_size: clay_hydrometer_and_gravel" height="160"></a><br><sub><code>grain_size</code> · hydrometer, two soils, three classifications</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#grain_size-beach-sand-folk-ward"><img src="docs/gallery/grain_size/beach_sand_folk_ward.png" alt="grain_size: beach_sand_folk_ward" height="160"></a><br><sub><code>grain_size</code> · beach sand with Folk and Ward</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-dihybrid-peas"><img src="docs/gallery/punnett_square/dihybrid_peas.png" alt="punnett_square: dihybrid_peas" height="160"></a><br><sub><code>punnett_square</code> · Dihybrid cross, 9:3:3:1</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-drosophila-eye-colour"><img src="docs/gallery/punnett_square/drosophila_eye_colour.png" alt="punnett_square: drosophila_eye_colour" height="160"></a><br><sub><code>punnett_square</code> · X-linked eye colour</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-abo-blood-groups"><img src="docs/gallery/punnett_square/abo_blood_groups.png" alt="punnett_square: abo_blood_groups" height="160"></a><br><sub><code>punnett_square</code> · ABO blood groups</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-haemophilia-x-linked"><img src="docs/gallery/pedigree/haemophilia_x_linked.png" alt="pedigree: haemophilia_x_linked" height="160"></a><br><sub><code>pedigree</code> · X-linked genotypes deduced</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-cousin-marriage"><img src="docs/gallery/pedigree/cousin_marriage.png" alt="pedigree: cousin_marriage" height="160"></a><br><sub><code>pedigree</code> · Marriage between cousins</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-douala-monsoon"><img src="docs/gallery/climate_chart/douala_monsoon.png" alt="climate_chart: douala_monsoon" height="160"></a><br><sub><code>climate_chart</code> · Douala, tropical monsoon</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-maroua-gaussen"><img src="docs/gallery/climate_chart/maroua_gaussen.png" alt="climate_chart: maroua_gaussen" height="160"></a><br><sub><code>climate_chart</code> · Gaussen dry season</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#age_pyramid-cameroon-expansive"><img src="docs/gallery/age_pyramid/cameroon_expansive.png" alt="age_pyramid: cameroon_expansive" height="160"></a><br><sub><code>age_pyramid</code> · Expansive pyramid</sub></td></tr>
@@ -389,6 +390,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `ternary` | `ternary_diagram`, `triangular_diagram`, `qapf`, `qapf_diagram`, `streckeisen`, `soil_texture_triangle`, `diagramme_ternaire` | geology | Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments, USDA soil texture or any three components, each point named | [guide](src/rockcompass/tools/ternary/guide.md) |
 | `stratigraphic_log` | `strat_log`, `sedimentary_log`, `stratigraphic_column`, `lithostratigraphic_log`, `litholog`, `well_log`, `log_stratigraphique`, `colonne_stratigraphique`, `log_sedimentologique` | geology | Sedimentary logs and stratigraphic columns: grain-size widths, USGS or francophone patterns, contacts, hiatuses, chronostratigraphy, structures, fossils, curves, facies and legend | [guide](src/rockcompass/tools/stratigraphic_log/guide.md) |
 | `cross_section` | `topographic_profile`, `geological_cross_section`, `geological_section`, `geologic_cross_section`, `topo_profile`, `elevation_profile`, `coupe_geologique`, `profil_topographique` | geology | Topographic profiles and geological cross-sections built as far as the inputs allow: profile points or a DEM, contacts and dips, faults, unconformities, intrusions and wells, or a whole section read from a vector geological map | [guide](src/rockcompass/tools/cross_section/guide.md) |
+| `grain_size` | `particle_size`, `grain_size_distribution`, `sieve_analysis`, `granulometry`, `gradation_curve`, `casagrande`, `plasticity_chart`, `uscs`, `granulometrie`, `courbe_granulometrique`, `abaque_de_casagrande` | geology | Particle-size curves from sieves (masses or percentages) and hydrometer points: D10, D30, D60, Cu, Cc, fractions, Folk and Ward, the Casagrande chart and the USCS, AASHTO and GTR soil classes | [guide](src/rockcompass/tools/grain_size/guide.md) |
 | `punnett_square` | `punnett`, `genetic_cross`, `monohybrid_cross`, `dihybrid_cross`, `echiquier_de_croisement` | biology | Punnett squares for one to three genes: gametes, offspring coloured by phenotype, genotypic and phenotypic ratios, with dominance, codominance, multiple alleles and X-linked genes | [guide](src/rockcompass/tools/punnett_square/guide.md) |
 | `pedigree` | `family_tree`, `pedigree_chart`, `pedigree_analysis`, `arbre_genealogique` | biology | Pedigrees: generations laid out and numbered, the modes of inheritance that can or cannot explain the tree, and the genotypes deduced for a chosen mode | [guide](src/rockcompass/tools/pedigree/guide.md) |
 | `climate_chart` | `climatogram`, `climate_diagram`, `ombrothermic_diagram`, `walter_lieth`, `climatogramme` | geography | Climate diagrams on axes scaled P = 2T: precipitation and temperature by month, dry months, annual totals and the Koppen-Geiger type | [guide](src/rockcompass/tools/climate_chart/guide.md) |
@@ -870,6 +872,48 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   scales and exaggeration; outcrops; each contact with its true and apparent dip; each
   fault with its hanging wall, throw and downthrown side; true thicknesses measured
   between contacts; well tops; and warnings for data that contradict each other.
+
+### `grain_size`: particle-size curves, the plasticity chart and soil classes
+
+<p align="center">
+  <img src="docs/gallery/grain_size/sandy_soil_sieve_masses.png" alt="Particle-size curve of a sandy soil from the masses retained on nine sieves, with the size classes, D30 and D60 read on the curve, a histogram, the sieve table, the Casagrande chart and the USCS class SC and GTR class B5" height="400">
+</p>
+<p align="center">
+  <img src="docs/gallery/grain_size/clay_hydrometer_and_gravel.png" alt="A clay with hydrometer points and a well-graded gravel on one chart, with D10, D30 and D60, Cu and Cc, and their USCS, AASHTO and GTR classes" height="280">
+  <img src="docs/gallery/grain_size/statement_sieve_analysis.png" alt="Exercise: the masses retained on each sieve are given in the table, the curve and the percentages are left to the student" height="280">
+</p>
+<p align="center">
+  <img src="docs/gallery/grain_size/road_materials_astm.png" alt="Three road materials on ASTM sieves with sizes decreasing to the right, sieve numbers and AASHTO groups" height="260">
+  <img src="docs/gallery/grain_size/fine_soils_french_chart.png" alt="Three fine soils on the Casagrande chart with French labels and the LCPC zones" height="260">
+</p>
+
+```json
+{"title": "Sandy soil",
+ "samples": [{"name": "S1", "total_mass": 2000,
+   "sieves": [[20, 0], [10, 85], [5, 210], [2, 330], [1, 280], [0.5, 300],
+              [0.25, 260], [0.125, 180], [0.08, 95]],
+   "pan": 255, "liquid_limit": 32, "plastic_limit": 21}],
+ "show": {"table": true, "histogram": true}}
+```
+
+- One to six samples from the masses retained on each sieve (with the pan, the total
+  and the washed masses) or from the percentages passing, with ASTM sieve names
+  accepted, and hydrometer points below the finest sieve.
+- Semi-logarithmic chart with sizes increasing or decreasing, the size classes of
+  NF EN ISO 14688, ASTM or Wentworth along the top, ASTM sieve numbers, the percent
+  retained on the right axis, a histogram of each interval and the sieve table.
+- D10, D30 and D60 read on a monotone curve, and a box of results under the chart.
+- The Casagrande chart with the A-line, the U-line and the CL-ML zone beside the
+  curve as soon as limits are given, or alone when only the limits are known; labels
+  and zones in English or French (LCPC names).
+- `"statement": true` gives the sieve table with its masses and blank percentage
+  columns, a blank chart and a blank plasticity chart.
+- **Facts:** the sieve table and the mass loss; Dmax and D5 to D95; Cu, Cc and the
+  grading; Trask sorting and Hazen permeability; fractions in three standards;
+  Folk and Ward parameters and moments in phi; plasticity index, position on the
+  chart, activity, consistency and liquidity indices; USCS symbol and group name,
+  AASHTO group and group index, GTR class (A, B, C, D) with the candidate classes and
+  the missing test when the data do not settle it.
 
 ### `punnett_square`: Punnett squares and genetic crosses
 
