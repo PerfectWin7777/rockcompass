@@ -1,0 +1,27 @@
+"""The README published on PyPI has links that work away from the repository."""
+
+import importlib.util
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("build_packages", ROOT / "scripts" / "build_packages.py")
+build_packages = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(build_packages)
+
+
+def test_pypi_readme_has_only_absolute_links():
+    text = build_packages.pypi_readme((ROOT / "README.md").read_text(encoding="utf-8"), "abc123")
+    links = re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'(?:src|href)="([^"]+)"', text)
+    assert links
+    assert all(re.match(r"(https?|mailto):", link) for link in links), [l for l in links if not l.startswith("http")]
+
+
+def test_pypi_readme_points_each_kind_of_link_to_the_right_place():
+    text = "![logo](docs/assets/rockcompass_logo.svg) [gallery](docs/gallery) [tools](#the-tools) [MIT](LICENSE) [site](https://example.org)"
+    out = build_packages.pypi_readme(text, "v1")
+    assert "https://raw.githubusercontent.com/PerfectWin7777/rockcompass/v1/docs/assets/rockcompass_logo.svg" in out
+    assert "https://github.com/PerfectWin7777/rockcompass/tree/v1/docs/gallery" in out
+    assert "https://github.com/PerfectWin7777/rockcompass/blob/v1/README.md#the-tools" in out
+    assert "https://github.com/PerfectWin7777/rockcompass/blob/v1/LICENSE" in out
+    assert "(https://example.org)" in out

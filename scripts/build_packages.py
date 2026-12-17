@@ -13,6 +13,7 @@ Usage::
     python scripts/build_packages.py tex --binary tectonic --cache tex-cache \\
         --plat manylinux_2_17_x86_64.manylinux2014_x86_64.musllinux_1_1_x86_64 --out dist
     python scripts/build_packages.py meta --out dist
+    python scripts/build_packages.py pypi-readme --ref COMMIT   # before building
 """
 
 import argparse
@@ -188,6 +189,47 @@ def cmd_meta(args) -> int:
     return 0
 
 
+REPOSITORY = "https://github.com/PerfectWin7777/rockcompass"
+RAW = "https://raw.githubusercontent.com/PerfectWin7777/rockcompass"
+
+
+def pypi_readme(text: str, ref: str) -> str:
+    """The README with links that work on PyPI.
+
+    PyPI shows the README away from the repository: relative links and images
+    would point nowhere, and headings get no anchors. Images are pointed to the
+    raw files of ``ref``, other files and folders to their GitHub pages, and
+    ``#anchor`` links to the README on GitHub.
+    """
+
+    def target(path: str) -> str:
+        path, _, anchor = path.partition("#")
+        local = ROOT / path
+        if local.suffix.lower() in {".png", ".svg", ".jpg", ".jpeg", ".gif", ".webp"}:
+            url = f"{RAW}/{ref}/{path}"
+        else:
+            kind = "tree" if local.is_dir() else "blob"
+            url = f"{REPOSITORY}/{kind}/{ref}/{path.rstrip('/')}"
+        return url + (f"#{anchor}" if anchor else "")
+
+    def fix(link: str) -> str:
+        if re.match(r"[a-z][a-z0-9+.-]*:", link):
+            return link
+        if link.startswith("#"):
+            return f"{REPOSITORY}/blob/{ref}/README.md{link}"
+        return target(link)
+
+    text = re.sub(r"\]\(([^)\s]+)\)", lambda m: f"]({fix(m.group(1))})", text)
+    return re.sub(r'(src|href)="([^"]+)"', lambda m: f'{m.group(1)}="{fix(m.group(2))}"', text)
+
+
+def cmd_pypi_readme(args) -> int:
+    readme = ROOT / "README.md"
+    readme.write_text(pypi_readme(readme.read_text(encoding="utf-8"), args.ref), encoding="utf-8")
+    print(f"README.md links now point to {args.ref}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -203,6 +245,9 @@ def main() -> int:
     meta.add_argument("--tex-version", default=TEX_VERSION)
     meta.add_argument("--out", default="dist")
     meta.set_defaults(func=cmd_meta)
+    readme = sub.add_parser("pypi-readme", help="rewrite README.md in place with links that work on PyPI")
+    readme.add_argument("--ref", required=True, help="the commit or tag the links point to")
+    readme.set_defaults(func=cmd_pypi_readme)
     args = parser.parse_args()
     return args.func(args)
 
