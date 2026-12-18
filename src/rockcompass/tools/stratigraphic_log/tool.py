@@ -906,6 +906,7 @@ class _Log:
 @register
 class StratigraphicLogTool(BaseTool):
     name = "stratigraphic_log"
+    reads_tikz = True
     aliases = ("strat_log", "sedimentary_log", "stratigraphic_column", "lithostratigraphic_log", "litholog",
                "well_log", "log_stratigraphique", "colonne_stratigraphique", "log_sedimentologique")
     domain = "geology"

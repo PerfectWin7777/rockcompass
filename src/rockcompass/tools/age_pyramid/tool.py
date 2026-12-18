@@ -157,6 +157,7 @@ class _Pyramid:
 @register
 class AgePyramidTool(BaseTool):
     name = "age_pyramid"
+    reads_tikz = True
     aliases = ("population_pyramid", "age_sex_pyramid", "pyramid", "pyramide_des_ages", "demographic_pyramid")
     domain = "geography"
     summary = ("Population pyramids by age and sex, in counts or per cent, with the shares under 15 and over 65, "

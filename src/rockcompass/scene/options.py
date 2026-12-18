@@ -45,8 +45,38 @@ CM = _UNITS["cm"]
 
 # -- colours -----------------------------------------------------------------------
 
+class CMYKColor(tuple):
+    """An RGB triple for a colour that xcolor keeps in the CMYK model (``cyan!10``): the PDF
+    then holds the CMYK values, and viewers show them differently from the RGB ones."""
+
+    cmyk: Tuple[float, float, float, float]
+
+    def __new__(cls, cmyk: Tuple[float, float, float, float]) -> "CMYKColor":
+        c, m, y, k = cmyk
+        color = super().__new__(cls, (1 - min(1.0, c + k), 1 - min(1.0, m + k), 1 - min(1.0, y + k)))
+        color.cmyk = tuple(cmyk)  # type: ignore[assignment]
+        return color
+
+
+# xcolor's base colours defined in the CMYK model.
+_CMYK_BASE = {"cyan": (1.0, 0.0, 0.0, 0.0), "magenta": (0.0, 1.0, 0.0, 0.0), "yellow": (0.0, 0.0, 1.0, 0.0)}
+
+
+def _as_cmyk(color: Sequence[float]) -> Tuple[float, ...]:
+    """xcolor's conversion into CMYK, with its default undercolour removal."""
+    if isinstance(color, CMYKColor):
+        return color.cmyk
+    c, m, y = (1 - v for v in color)
+    k = min(c, m, y)
+    return (c - k, m - k, y - k, k)
+
+
 def mix(expression: str, defined: Optional[Dict[str, RGB]] = None) -> RGB:
-    """RGB of an xcolor expression: ``blue``, ``red!60!black``, ``gray!30``, ``-green``."""
+    """RGB of an xcolor expression: ``blue``, ``red!60!black``, ``gray!30``, ``-green``.
+
+    An expression that starts with a CMYK colour is mixed in CMYK, as xcolor does,
+    and comes back as a :class:`CMYKColor`.
+    """
     text = expression.strip()
     complement = text.startswith("-")
     text = text.lstrip("-")
@@ -54,6 +84,8 @@ def mix(expression: str, defined: Optional[Dict[str, RGB]] = None) -> RGB:
 
     def base(name: str) -> RGB:
         name = name.strip()
+        if ":" in name and ";" in name or re.match(r"^rgb\s*(,\s*[\d.]+)?\s*:", name):
+            return _extended(name)
         if defined and name in defined:
             return defined[name]
         if name in BASE_COLORS:
@@ -62,6 +94,17 @@ def mix(expression: str, defined: Optional[Dict[str, RGB]] = None) -> RGB:
             return (0.0, 0.0, 0.0)
         raise ValueError(f"unknown colour {name!r}")
 
+    first = parts[0].strip()
+    if not complement and ((defined and isinstance(defined.get(first), CMYKColor))
+                           or (first in _CMYK_BASE and not (defined and first in defined))):
+        cmyk = defined[first].cmyk if defined and first in defined else _CMYK_BASE[first]
+        i = 1
+        while i < len(parts):
+            p = float(parts[i]) / 100
+            other = _as_cmyk(base(parts[i + 1])) if i + 1 < len(parts) else (0.0, 0.0, 0.0, 0.0)
+            cmyk = tuple(p * a + (1 - p) * b for a, b in zip(cmyk, other))
+            i += 2
+        return CMYKColor(cmyk)  # type: ignore[arg-type]
     rgb = base(parts[0])
     i = 1
     while i < len(parts):
@@ -72,6 +115,24 @@ def mix(expression: str, defined: Optional[Dict[str, RGB]] = None) -> RGB:
     if complement:
         rgb = tuple(1 - c for c in rgb)  # type: ignore[assignment]
     return rgb
+
+
+def _extended(expression: str) -> RGB:
+    """xcolor's extended syntax: ``rgb,255:red,247;green,67;blue,112`` (a weighted sum of colours)."""
+    model, _, body = expression.partition(":")
+    head = [p.strip() for p in model.split(",")]
+    if head[0] != "rgb":
+        raise ValueError(f"unknown colour {expression!r}")
+    total = 0.0
+    acc = [0.0, 0.0, 0.0]
+    for part in body.split(";"):
+        name, _, weight = part.partition(",")
+        w = float(weight)
+        c = mix(name)
+        acc = [a + w * x for a, x in zip(acc, c)]
+        total += w
+    divisor = float(head[1]) if len(head) > 1 else (total or 1.0)
+    return tuple(min(1.0, a / divisor) for a in acc)  # type: ignore[return-value]
 
 
 def is_color(text: str, defined: Optional[Dict[str, RGB]] = None) -> bool:
@@ -186,8 +247,21 @@ def _parse_tip(text: str) -> List[Tip]:
     return [Tip(kind, values["length"], values["width"], values["inset"], opened, reverse)]
 
 
-def parse_arrows(spec: str) -> Tuple[List[Tip], List[Tip]]:
-    """``->`` / ``-{Stealth[length=2mm]}`` / ``<->`` / ``|-|`` into start and end tips."""
+def _default_tips(marks: str, default: str, at_start: bool) -> List[Tip]:
+    """``>`` and ``<`` tips drawn as the ``>=`` default tip, pointing the way each mark does."""
+    tips = []
+    for mark in marks:
+        outward = mark == ("<" if at_start else ">")
+        for tip in _parse_tip(default):
+            tips.append(tip if outward else replace(tip, reversed=not tip.reversed))
+    return tips
+
+
+def parse_arrows(spec: str, default: Optional[str] = None) -> Tuple[List[Tip], List[Tip]]:
+    """``->`` / ``-{Stealth[length=2mm]}`` / ``<->`` / ``|-|`` into start and end tips.
+
+    ``default`` is the tip that ``>=`` set, used for ``>`` and ``<`` marks.
+    """
     text = spec.strip()
     depth = 0
     cut = -1
@@ -212,6 +286,13 @@ def parse_arrows(spec: str) -> Tuple[List[Tip], List[Tip]]:
             cut = i
             break
     start, end = text[:cut].strip(), text[cut + 1:]
+    if default is not None:
+        tips_start = _default_tips(start, default, True) if start and set(start) <= {"<", ">"} else None
+        tips_end = _default_tips(end.strip(), default, False) if end.strip() and set(end.strip()) <= {"<", ">"} \
+            else None
+        if tips_start is not None or tips_end is not None:
+            return (tips_start if tips_start is not None else parse_arrows(f"{start}-", None)[0],
+                    tips_end if tips_end is not None else parse_arrows(f"-{end}", None)[1])
     # A tip at the start is written as seen from the path: "<" points outward.
     if start and set(start) <= {"<"}:
         start_tips = [Tip("to") for _ in start]
@@ -297,6 +378,8 @@ class State:
     text_opacity: Optional[float] = None
     even_odd: bool = False
     rounded: float = 0.0
+    arrow_default: Optional[str] = None
+    arrow_spec: Optional[str] = None
     start_tips: Tuple[Tip, ...] = ()
     end_tips: Tuple[Tip, ...] = ()
     shorten_start: float = 0.0
@@ -314,6 +397,8 @@ class State:
     minimum_width: float = 0.0
     minimum_height: float = 0.0
     text_width: Optional[float] = None
+    text_height: Optional[float] = None    # pt: TikZ's text height / text depth
+    text_depth: Optional[float] = None
     align: Optional[str] = None
     node_draw: bool = False
     node_fill: bool = False
@@ -418,8 +503,9 @@ class State:
         self.dash, self.dash_rel = _DASHES[name]
 
     def _arrows(self, spec: str) -> None:
-        start, end = parse_arrows(spec)
+        start, end = parse_arrows(spec, self.arrow_default)
         self.start_tips, self.end_tips = tuple(start), tuple(end)
+        self.arrow_spec = spec
 
     def _place(self, where: str, value: Optional[str]) -> None:
         anchors = {"above": "south", "below": "north", "left": "east", "right": "west",
@@ -640,6 +726,13 @@ def _rounded(state: State, value: Optional[str]) -> None:
     state.rounded = length(value, state.em()) if value else 4.0
 
 
+def _arrow_default_key(state: State, value: Optional[str]) -> None:
+    _parse_tip(value or "")  # an unknown tip is reported now, not when a path uses it
+    state.arrow_default = (value or "").strip() or None
+    if state.arrow_spec is not None:  # TikZ draws ">" with the tip in force when the path is drawn
+        state._arrows(state.arrow_spec)
+
+
 def _arrows_key(state: State, value: Optional[str]) -> None:
     state._arrows(value or "-")
 
@@ -728,11 +821,12 @@ _HANDLERS = {
     "fill opacity": _opacity("fill_opacity"), "text opacity": _opacity("text_opacity"),
     "even odd rule": _even_odd, "nonzero rule": _nonzero,
     "rounded corners": _rounded, "sharp corners": lambda s, v: setattr(s, "rounded", 0.0),
-    "arrows": _arrows_key, "shorten <": _set_shorten("shorten_start"), "shorten >": _set_shorten("shorten_end"),
+    "arrows": _arrows_key, ">": _arrow_default_key, "shorten <": _set_shorten("shorten_start"), "shorten >": _set_shorten("shorten_end"),
     "double": _double, "double distance": _length("double_distance"),
     "font": _font, "anchor": _anchor, "inner sep": _inner_sep, "inner xsep": _length("inner_xsep"),
     "inner ysep": _length("inner_ysep"), "outer sep": _length("outer_sep"),
     "minimum width": _length("minimum_width"), "minimum height": _length("minimum_height"),
+    "text height": _length("text_height"), "text depth": _length("text_depth"),
     "minimum size": _minimum_size, "text width": _text_width, "align": _align,
     "rectangle": _shape("rectangle"), "circle": _shape("circle"), "ellipse": _shape("ellipse"),
     "star": _shape("star"), "regular polygon": _shape("regular polygon"), "diamond": _shape("diamond"),
@@ -745,6 +839,6 @@ _HANDLERS = {
 
 #: Options with no visible effect for the Typst translator.
 _IGNORED = {"baseline", "local bounding box", "every picture/.style", "trim left", "trim right", "outer xsep", "outer ysep",
-            "text height", "text depth", "execute at begin node", "execute at end node", "node distance",
+            "execute at begin node", "execute at end node", "node distance",
             "on grid", "remember picture", "overlay", "line join=round", "every path/.style", "name",
             "use as bounding box", "label", "pin", "solid"}

@@ -489,6 +489,7 @@ class _Drawing:
 @register
 class MechanicsTool(BaseTool):
     name = "mechanics"
+    reads_tikz = True
     aliases = ("physics_mechanics", "mechanics_diagram", "free_body_diagram")
     domain = "physics"
     summary = ("Mechanics diagrams: inclines, blocks, pulleys and ropes, springs, beams and supports, forces, "

@@ -97,6 +97,7 @@ class _Table:
 @register
 class TruthTableTool(BaseTool):
     name = "truth_table"
+    reads_tikz = True
     aliases = ("boolean_table", "logic_table", "table_de_verite", "truthtable")
     domain = "computing"
     summary = ("Truth tables of Boolean expressions or minterms, with intermediate columns, don't cares, the "

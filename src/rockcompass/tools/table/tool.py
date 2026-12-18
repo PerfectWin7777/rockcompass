@@ -27,6 +27,7 @@ def _number(text: str) -> Optional[float]:
 @register
 class TableTool(BaseTool):
     name = "table"
+    reads_tikz = True
     aliases = ("generic_table",)
     domain = "general"
     summary = "Tables of values and data tables, with rules or a full grid."

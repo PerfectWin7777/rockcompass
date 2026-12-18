@@ -2,13 +2,15 @@
 
 import os
 import warnings
-from typing import Any, Dict, List, Mapping, Optional, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Union
 
 from pydantic import BaseModel
 
 from .errors import RockCompassWarning, TypstNotFoundError
 from .figure import Figure
 from .registry import all_tools, get_tool
+from .scene import Scene
+from .scene.reader import TikzReadError, from_tikz
 
 SpecInput = Union[Mapping[str, Any], str, BaseModel]
 
@@ -58,7 +60,24 @@ def draw(tool: str, spec: SpecInput, engine: Optional[str] = None) -> Figure:
     figure_tool = get_tool(tool)
     validated = figure_tool.validate(spec)
     chosen = resolve_engine(engine)
-    scene = figure_tool.to_scene(validated) if figure_tool.has_scene() else None
+    own_tikz = figure_tool.own_tikz()
+    tikz = figure_tool.to_tikz(validated) if own_tikz or not figure_tool.has_scene() else None
+    scene: Any = None
+    if figure_tool.reads_tikz:
+        scene = _tikz_scene(tikz)
+        if chosen == "typst":
+            try:
+                scene = scene(strict=True)
+            except TikzReadError as exc:
+                warnings.warn(
+                    f"The tool '{figure_tool.name}' drew TikZ that the Typst engine cannot read yet "
+                    f"({exc}): it is drawn with LaTeX.",
+                    RockCompassWarning,
+                    stacklevel=2,
+                )
+                chosen, scene = None, _tikz_scene(tikz)
+    elif figure_tool.has_scene():
+        scene = figure_tool.to_scene(validated)
     if chosen == "typst" and scene is None:
         warnings.warn(
             f"The tool '{figure_tool.name}' has no Typst version yet: it is drawn with LaTeX.",
@@ -74,11 +93,25 @@ def draw(tool: str, spec: SpecInput, engine: Optional[str] = None) -> Figure:
     return Figure(
         tool=figure_tool.name,
         spec=validated,
-        tikz=scene.tikz() if scene is not None and not figure_tool.own_tikz() else figure_tool.to_tikz(validated),
+        tikz=tikz if tikz is not None else scene.tikz(),
         facts=figure_tool.facts(validated),
         engine=chosen,
         scene=scene,
     )
+
+
+def _tikz_scene(tikz: str) -> Callable[..., Any]:
+    """The scene read from a tool's TikZ, built when first needed (``None`` if it cannot be read)."""
+
+    def build(strict: bool = False) -> Optional[Scene]:
+        try:
+            return from_tikz(tikz)
+        except TikzReadError:
+            if strict:
+                raise
+            return None
+
+    return build
 
 
 def validate(tool: str, spec: SpecInput) -> BaseModel:

@@ -1,7 +1,7 @@
 """The Figure object returned by :func:`rockcompass.draw`."""
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, Optional, Union
+from typing import TYPE_CHECKING, Any, Callable, Dict, Optional, Union
 
 from .errors import OutputFormatError
 from .render.latex import compile_pdf
@@ -37,18 +37,29 @@ class Figure:
         tikz: str,
         facts: Optional[Dict[str, Any]] = None,
         engine: Optional[str] = None,
-        scene: Optional["Scene"] = None,
+        scene: Union["Scene", Callable[[], Optional["Scene"]], None] = None,
     ) -> None:
         self.tool = tool
         self.spec = spec
         self.tikz = tikz
         self.facts = dict(facts or {})
         self.engine = engine
-        self.scene = scene
+        self._scene = scene
         self._pdf: Optional[bytes] = None
         self._typ: Optional[str] = None
-        if self.uses_typst and scene is None:
+        if self.uses_typst and (scene is None or callable(scene)):
             raise ValueError("A figure drawn by the Typst engine needs its scene.")
+
+    @property
+    def scene(self) -> Optional["Scene"]:
+        """The engine-neutral scene (built on first use when the tool reads it from its TikZ)."""
+        if callable(self._scene):
+            self._scene = self._scene()
+        return self._scene
+
+    @scene.setter
+    def scene(self, value: Optional["Scene"]) -> None:
+        self._scene = value
 
     @property
     def uses_typst(self) -> bool:

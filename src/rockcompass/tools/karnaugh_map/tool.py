@@ -103,6 +103,7 @@ class _Drawing:
 @register
 class KarnaughMapTool(BaseTool):
     name = "karnaugh_map"
+    reads_tikz = True
     aliases = ("karnaugh", "kmap", "k_map", "veitch_diagram", "tableau_de_karnaugh", "table_de_karnaugh")
     domain = "computing"
     summary = ("Karnaugh maps of 2 to 4 variables in Gray code: the ones, zeros and don't cares, the groups of a "

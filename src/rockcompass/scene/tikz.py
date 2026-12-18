@@ -82,7 +82,7 @@ def table_text(table: Table) -> str:
     lines.append(rf"\begin{{tabular}}{valign}{{{table.columns}}}")
     for row in table.rows:
         if isinstance(row, str):
-            lines.append("\\" + row)
+            lines.append("\\noalign{\\" + row + "}" if row.startswith("vspace") else "\\" + row)
             continue
         cells = []
         for cell in row:

@@ -222,6 +222,7 @@ class _Tree:
 @register
 class PedigreeTool(BaseTool):
     name = "pedigree"
+    reads_tikz = True
     aliases = ("pedigree_chart", "family_tree", "genetic_pedigree", "pedigree_analysis", "arbre_genealogique",
                "pedigree_genetique")
     domain = "biology"

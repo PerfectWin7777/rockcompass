@@ -370,6 +370,7 @@ DRAW = {"rib_and_block_floor": _rib_and_block, "solid_slab_floor": _solid_slab, 
 @register
 class BuildingSectionTool(BaseTool):
     name = "building_section"
+    reads_tikz = True
     aliases = ("construction_section", "floor_section", "roof_section", "construction_detail")
     domain = "engineering"
     summary = ("Schematic sections of floors (rib and block, solid slab, timber), flat roofs and timber trusses, "

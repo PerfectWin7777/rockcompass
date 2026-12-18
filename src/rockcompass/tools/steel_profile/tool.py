@@ -144,6 +144,7 @@ class _Sheet:
 @register
 class SteelProfileTool(BaseTool):
     name = "steel_profile"
+    reads_tikz = True
     aliases = ("steel_section", "rolled_section", "ipe", "hea", "heb", "upn")
     domain = "engineering"
     summary = "Dimensioned cross-sections of IPE, HEA, HEB, UPN and angle sections, with their computed properties."

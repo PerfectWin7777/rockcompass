@@ -432,6 +432,7 @@ def _referenced_points(st) -> List[str]:
 @register
 class Geometry2DTool(BaseTool):
     name = "geometry2d"
+    reads_tikz = True
     aliases = ("geometry", "geometry_2d", "plane_geometry")
     domain = "mathematics"
     summary = "Plane geometry constructions (points, lines, circles, triangles, transformations) with measures."

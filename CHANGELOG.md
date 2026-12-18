@@ -25,9 +25,38 @@ All notable changes to RockCompass are listed here. Versions follow
   unchanged, byte for byte in the rendered image. `plot` gets a pgfplots-like axis drawn by
   RockCompass itself (automatic ticks, number format, grid, legend, smooth curves), and `sign`
   rebuilds the tkz-tab layout, so neither needs pgfplots or tkz-tab under Typst.
+- A TikZ reader (`rockcompass.scene.reader`) that turns a tool's own TikZ back into a scene, so
+  a tool drawn in TikZ gets a Typst version without being rewritten. 26 more tools draw with
+  Typst this way (age_pyramid, beam, building_plan, building_section, climate_chart,
+  cross_section, foundation_section, geometry2d, geometry3d, grain_size, karnaugh_map,
+  mechanical_drawing, mechanics, optics, pedigree, project_schedule, punnett_square,
+  reinforced_concrete, rose_diagram, school_map, sheet_metal, steel_frame, steel_profile,
+  stratigraphic_log, timeline, timing_diagram). The reader follows TikZ closely: relative
+  points, grids, arcs, plots, nodes along paths (they take the path's colour and font), lines
+  that stop at node borders, `current bounding box`, units that `x=` does not scale, colorlet
+  and tikzset, the `>=` default tip, zigzag, snake and arrow markings, and tables (p{} columns,
+  `\hline\hline`, nested tabulars, rules that take their width). TikZ it cannot read yet makes
+  that figure fall back to LaTeX with a `RockCompassWarning`. `truth_table` and `table` follow
+  (shifted anchors such as `([yshift=-8pt]T.south)`, `||` double rules, `\rowcolor`,
+  `\\[2pt]` line breaks, a `table` float with its `\caption*`): 28 tools in all.
+- Clips inside a clip that is not a rectangle, and pattern fills inside one, are cut to the
+  clips in force (pyclipper, MIT, now part of the `typst` extra) and drawn outside them. Typst
+  draws such a clip as a tiling, and the PDF viewers built on pdfium (Chrome's, Edge's) place a
+  tiling inside another tiling wrongly: geological cross-sections lost their patterns there.
+- The Typst text translation reproduces more of TeX: italic correction after `\textit`,
+  `\textsuperscript` set as a math script, `\scalebox`, `\shortstack`, `text depth` and
+  `text height`, the first and last line of a `text width` paragraph, and CMYK colours as
+  xcolor mixes them (`cyan!10` is the same colour in both engines).
 - `scripts/scene_bench.py` renders every example of the ported tools with both engines, checks
-  the LaTeX image is unchanged against a git reference and scores how far Typst is from LaTeX.
+  the LaTeX image is unchanged against a git reference and scores how far Typst is from LaTeX
+  (a blurred difference, and the share of ink only one engine draws, which catches a missing
+  hairline or hatching).
 - `rockcompass doctor` reports the Typst engine and how many tools it draws.
+
+### Fixed
+
+- `geometry3d`: the default unit-vector labels `\vec{\imath}` and `\vec{\jmath}` were printed
+  as literal text; `\imath` and `\jmath` are now accepted in math labels.
 
 ## 0.1.1
 

@@ -131,6 +131,7 @@ class _Rose:
 @register
 class RoseDiagramTool(BaseTool):
     name = "rose_diagram"
+    reads_tikz = True
     aliases = ("rose", "fracture_rose", "rose_of_directions", "direction_rose", "joint_rose", "rosette",
                "rose_des_directions", "rosace")
     domain = "geology"

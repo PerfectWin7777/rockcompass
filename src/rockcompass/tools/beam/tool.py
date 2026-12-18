@@ -346,6 +346,7 @@ class _BeamFigure:
 @register
 class BeamTool(BaseTool):
     name = "beam"
+    reads_tikz = True
     aliases = ("beam_diagram", "shear_moment", "bending_moment")
     domain = "engineering"
     summary = "Beams on supports: reactions, shear force, bending moment and deflection diagrams."

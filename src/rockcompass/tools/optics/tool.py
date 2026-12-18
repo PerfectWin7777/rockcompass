@@ -387,6 +387,7 @@ def _meet(p, d, q, f) -> Optional[Tuple[float, float]]:
 @register
 class OpticsTool(BaseTool):
     name = "optics"
+    reads_tikz = True
     aliases = ("geometrical_optics", "optics_bench", "lens_diagram")
     domain = "physics"
     summary = ("Geometrical optics: thin lenses and lens systems with their characteristic rays and images, plane and "

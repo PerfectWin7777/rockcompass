@@ -295,6 +295,7 @@ class _Figure:
 @register
 class FoundationSectionTool(BaseTool):
     name = "foundation_section"
+    reads_tikz = True
     aliases = ("wall_foundation", "strip_footing", "footing_section", "quantity_surveying")
     domain = "engineering"
     summary = ("Cross-section of a wall on a strip footing (blinding, footing, wall, ring beam, trench, backfill, "

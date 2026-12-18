@@ -672,6 +672,7 @@ class _Draw:
 @register
 class CrossSectionTool(BaseTool):
     name = "cross_section"
+    reads_tikz = True
     aliases = ("topographic_profile", "geological_cross_section", "geological_section", "geologic_cross_section",
                "topo_profile", "elevation_profile", "coupe_geologique", "profil_topographique")
     domain = "geology"

@@ -13,9 +13,9 @@ import math
 import re
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from .latex import TEX_PT, baseline_skip, family_name, font_args, pt, rgb, split_lines, string, to_markup
+from .latex import TEX_PT, baseline_skip, family_name, font_args, line_skips, pt, rgb, split_lines, string, to_markup
 from .model import Cell, Node, P, Path, Ref, Scene, Scope, Table
-from .options import CM, Font, State, Tip, length, mix, split
+from .options import CM, CMYKColor, Font, State, Tip, length, mix, split
 
 Point = Tuple[float, float]
 Rect = Tuple[float, float, float, float]
@@ -212,6 +212,25 @@ def bounds(points: Sequence[Point]) -> Optional[Rect]:
     return (min(xs), min(ys), max(xs), max(ys))
 
 
+def _is_rectangle(subs: List["SubPath"], rect: Rect, eps: float = 1e-6) -> bool:
+    """Whether the path is one axis-aligned rectangle (straight sides) filling ``rect``."""
+    if len(subs) != 1 or any(seg[0] != "l" for seg in subs[0].segs):
+        return False
+    points = subs[0].points()
+    on_x = all(min(abs(x - rect[0]), abs(x - rect[2])) < eps for x, _ in points)
+    on_y = all(min(abs(y - rect[1]), abs(y - rect[3])) < eps for _, y in points)
+    if not (on_x and on_y):
+        return False
+    # Consecutive corners differ in one coordinate only (no diagonal).
+    ring = points + [points[0]]
+    return all(abs(a[0] - b[0]) < eps or abs(a[1] - b[1]) < eps for a, b in zip(ring, ring[1:]))
+
+
+def _contains(outer: Rect, inner: Rect, eps: float = 1e-6) -> bool:
+    return (outer[0] <= inner[0] + eps and outer[1] <= inner[1] + eps
+            and outer[2] >= inner[2] - eps and outer[3] >= inner[3] - eps)
+
+
 def intersect(a: Optional[Rect], b: Optional[Rect]) -> Optional[Rect]:
     if a is None:
         return b
@@ -370,8 +389,8 @@ def _shorten_start(sub: SubPath, d: float) -> None:
 
 # -- tables -----------------------------------------------------------------------------
 
-def parse_columns(spec: str, tabcolsep: float) -> Tuple[List[Tuple[str, Optional[float], float, float]], List[bool], Set[str]]:
-    """Columns ``(align, width, left space, right space)`` and the vertical rules at the n+1 boundaries."""
+def parse_columns(spec: str, tabcolsep: float) -> Tuple[List[Tuple[str, Optional[float], float, float]], List[int], Set[str]]:
+    """Columns ``(align, width, left space, right space)`` and the number of vertical rules at the n+1 boundaries."""
     unknown: Set[str] = set()
     tokens: List[Tuple[str, Optional[str]]] = []
     i, s = 0, spec
@@ -402,14 +421,14 @@ def parse_columns(spec: str, tabcolsep: float) -> Tuple[List[Tuple[str, Optional
         unknown.add(f"column {ch}")
         i += 1
     cols: List[List] = []
-    rules: List[bool] = [False]
+    rules: List[int] = [0]
     pending: Optional[float] = None   # space from an @{} before the next column
     for index, (kind, arg) in enumerate(tokens):
         if kind in "lcrpmb":
             width = length(arg or "0", 10.0, "pt") if kind in "pmb" else None
             cols.append(["l" if kind in "pmb" else kind, width, tabcolsep if pending is None else pending, tabcolsep])
             pending = None
-            rules.append(False)
+            rules.append(0)
         elif kind in "@!":
             space = _space_of(arg or "", unknown)
             if cols and pending is None and index > 0 and tokens[index - 1][0] in "lcrpmb|":
@@ -418,7 +437,7 @@ def parse_columns(spec: str, tabcolsep: float) -> Tuple[List[Tuple[str, Optional
             else:
                 pending = space
         elif kind == "|":
-            rules[-1] = True
+            rules[-1] += 1
     if pending is not None and cols:
         cols[-1][3] = min(cols[-1][3], pending) if pending == 0.0 else pending
     return [tuple(c) for c in cols], rules, unknown
@@ -459,6 +478,62 @@ _RULES = {"hline": (0.4, 0.0, 0.0), "toprule": (0.8, 0.0, 2.8), "midrule": (0.5,
           "bottomrule": (0.8, 1.72, 0.0), "cline": (0.4, 0.0, 0.0)}
 
 
+# -- pattern fills inside clips ---------------------------------------------------------
+
+try:  # the typst extra: polygon clipping
+    import pyclipper as _pyclipper
+except ImportError:  # pragma: no cover - drawn with a nested tiling instead
+    _pyclipper = None
+
+_HOIST = "\x00hoist:"
+_SCALE = 1000.0   # pyclipper works on integers: 1/1000 pt
+_FLAT = 0.05      # Bézier flattening tolerance (pt)
+
+
+def _is_hoisted(entry: str) -> bool:
+    return entry.startswith(_HOIST)
+
+
+def _unhoist(entry: str) -> str:
+    return entry[len(_HOIST):] if entry.startswith(_HOIST) else entry
+
+
+def _subpaths(rings) -> List[SubPath]:
+    """pyclipper's polygons as closed sub-paths in TeX points."""
+    subs = []
+    for ring in rings:
+        sub = SubPath((ring[0][0] / _SCALE, ring[0][1] / _SCALE))
+        sub.segs = [("l", (x / _SCALE, y / _SCALE)) for x, y in ring[1:]]
+        sub.closed = True
+        subs.append(sub)
+    return subs
+
+
+def _polygons(subs: List[SubPath]) -> List[List[Tuple[int, int]]]:
+    """Each sub-path as a closed polygon (curves flattened), in pyclipper's integer units."""
+    rings = []
+    for sub in subs:
+        pts = [sub.start]
+        cur = sub.start
+        for seg in sub.segs:
+            if seg[0] == "l":
+                pts.append(seg[1])
+            else:
+                _, a, b, p = seg
+                length = (math.dist(cur, a) + math.dist(a, b) + math.dist(b, p))
+                n = max(2, min(64, int(math.ceil(math.sqrt(length / _FLAT) / 2))))
+                for k in range(1, n + 1):
+                    t = k / n
+                    u = 1 - t
+                    pts.append((u * u * u * cur[0] + 3 * u * u * t * a[0] + 3 * u * t * t * b[0] + t * t * t * p[0],
+                                u * u * u * cur[1] + 3 * u * u * t * a[1] + 3 * u * t * t * b[1] + t * t * t * p[1]))
+            cur = seg[-1]
+        ring = [(int(round(x * _SCALE)), int(round(y * _SCALE))) for x, y in pts]
+        if len(ring) >= 3:
+            rings.append(ring)
+    return rings
+
+
 # -- the writer -------------------------------------------------------------------------
 
 class Writer:
@@ -474,7 +549,8 @@ class Writer:
             state.styles[name] = options
         state = state.apply(scene.options)
         self.bbox: Optional[Rect] = None
-        items = self._items(scene.items, state, None)
+        self._clips: List[Tuple[List[SubPath], bool, bool]] = []   # (outline, even-odd, rectangle)
+        items = [_unhoist(item) for item in self._items(scene.items, state, None)]
         bbox = self.bbox
         args = [f"({', '.join(items)}{',' if len(items) == 1 else ''})"]
         if bbox is not None:
@@ -511,12 +587,34 @@ class Writer:
                 self._grow(rect, clip)
                 inner_clip = intersect(clip, rect)
                 rest = items[i + 1:]
-                saved = self.bbox
-                inner = self._items(rest, state, inner_clip)
-                nodes = sum(s.count('(k: "n"') for s in inner)
-                shape = self._curve(subs, None, "f", st.even_odd)
-                out.append(f'(k: "clip", nodes: {nodes}, shape: f => {shape}, items: ({", ".join(inner)}{"," if len(inner) == 1 else ""}))')
-                del saved
+                square = rect is not None and _is_rectangle(subs, rect)
+                if square and clip is not None and _contains(rect, clip):
+                    # A rectangle around the clip already in force changes nothing.
+                    out.extend(self._items(rest, state, clip))
+                    return out
+                # Inside a clip that is a tiling, a clip would be a tiling inside a tiling
+                # (see _hoisted_fill): it is cut to the clips in force, drawn outside them.
+                hoist = any(not sq for _, _, sq in self._clips) and _pyclipper is not None
+                cut = self._cut(_polygons(subs), st.even_odd) if hoist else None
+                if hoist and cut is None:
+                    hoist = False
+                self._clips.append((subs, st.even_odd, square))
+                try:
+                    inner = self._items(rest, state, inner_clip)
+                finally:
+                    self._clips.pop()
+                if hoist:
+                    if cut:
+                        shape = self._curve(_subpaths(cut), None, "f", False)
+                        for entry in self._split_clip(inner, None, shape):
+                            out.append(entry if _is_hoisted(entry) else _HOIST + entry)
+                    elif inner:
+                        # Nothing shows, but the nodes are still laid out (their names).
+                        out.append(_HOIST + self._clip_item([_unhoist(e) for e in inner], (0.0, 0.0, 0.0, 0.0), None))
+                    return out
+                shape = None if square else self._curve(subs, None, "f", st.even_odd)
+                for entry in self._split_clip(inner, rect if square else None, shape):
+                    out.append(entry if self._clips else _unhoist(entry))
                 return out
             if isinstance(item, Scope):
                 flush()
@@ -530,7 +628,12 @@ class Writer:
                 else:
                     out.extend(inner)
             elif isinstance(item, Path):
-                geometry.extend(self._path(item, state, clip))
+                for entry in self._path(item, state, clip):
+                    if _is_hoisted(entry):
+                        flush()
+                        out.append(entry)
+                    else:
+                        geometry.append(entry)
             elif isinstance(item, Node):
                 flush()
                 out.append(self._node(item, state, clip))
@@ -539,6 +642,66 @@ class Writer:
             i += 1
         flush()
         return out
+
+    def _split_clip(self, inner: List[str], rect: Optional[Rect], shape: Optional[str]) -> List[str]:
+        """The items in clip groups, split around the hoisted ones (already cut), in painting order."""
+        out: List[str] = []
+        run: List[str] = []
+        for entry in inner + [None]:
+            if entry is not None and not _is_hoisted(entry):
+                run.append(entry)
+                continue
+            if run:
+                out.append(self._clip_item(run, rect, shape))
+                run = []
+            if entry is not None:
+                out.append(entry)
+        return out
+
+    def _cut(self, region, even_odd: bool):
+        """Polygons ``region`` cut to every clip in force; None when the cut cannot be made."""
+        rule = _pyclipper.PFT_EVENODD if even_odd else _pyclipper.PFT_NONZERO
+        for clip_subs, clip_even_odd, _ in self._clips:
+            if not region:
+                break
+            clipper = _pyclipper.Pyclipper()
+            try:
+                clipper.AddPaths(region, _pyclipper.PT_SUBJECT, True)
+                clipper.AddPaths(_polygons(clip_subs), _pyclipper.PT_CLIP, True)
+                region = clipper.Execute(_pyclipper.CT_INTERSECTION, rule,
+                                         _pyclipper.PFT_EVENODD if clip_even_odd else _pyclipper.PFT_NONZERO)
+            except _pyclipper.ClipperException:
+                return None
+            rule = _pyclipper.PFT_NONZERO
+        return region
+
+    @staticmethod
+    def _clip_item(inner: List[str], rect: Optional[Rect], shape: Optional[str]) -> str:
+        nodes = sum(s.count('(k: "n"') for s in inner)
+        body = f'items: ({", ".join(inner)}{"," if len(inner) == 1 else ""})'
+        if rect is not None:
+            # A rectangle clips as a clipping box: no tiling (PDF viewers built on
+            # pdfium misplace a tiling used inside another one).
+            box_text = ", ".join(num(v) for v in rect)
+            return f'(k: "clip", nodes: {nodes}, rect: ({box_text}), {body})'
+        return f'(k: "clip", nodes: {nodes}, shape: f => {shape}, {body})'
+
+    def _hoisted_fill(self, subs: List[SubPath], even_odd: bool, paint: str) -> Optional[str]:
+        """A pattern fill inside clips, as its outline cut to the clips, drawn outside them.
+
+        A clip that is not a rectangle is a tiling, and a pattern is one too: PDF
+        viewers built on pdfium (Chrome's, Edge's) misplace a tiling inside another
+        one. Cut here, the pattern is a tiling of its own again. None when the cut
+        cannot be made (it is then drawn inside the clip).
+        """
+        if _pyclipper is None or all(square for _, _, square in self._clips):
+            return None
+        cut = self._cut(_polygons(subs), even_odd)
+        if cut is None:
+            return None
+        if not cut:
+            return _HOIST
+        return _HOIST + self._place(self._curve(_subpaths(cut), None, paint, False))
 
     def _grow(self, rect: Optional[Rect], clip: Optional[Rect]) -> None:
         if rect is None:
@@ -606,8 +769,14 @@ class Writer:
             else:
                 fill_paint = self._color(st.fill_rgb(), st.fill_opacity if st.fill_opacity is not None else st.opacity)
         stroke_text = self._stroke(st) if stroke else None
-        if fill and st.pattern and item.command in ("fill", "filldraw", "path", "draw"):
-            pass
+        if fill and st.pattern and self._clips:
+            hoisted = self._hoisted_fill(subs, st.even_odd, fill_paint)
+            if hoisted is not None:
+                if hoisted != _HOIST:
+                    out.append(hoisted)
+                fill_paint = None
+                if not stroke:
+                    return out
         if stroke and st.double is not None:
             # TikZ's double line: a wide stroke, then the gap painted in the double colour
             outer = self._stroke(st, thickness=2 * st.line_width + st.double_distance)
@@ -631,6 +800,8 @@ class Writer:
         return f"place(top + left, {curve})"
 
     def _color(self, color, alpha: float = 1.0) -> str:
+        if isinstance(color, CMYKColor) and alpha >= 1.0:
+            return "cmyk(" + ", ".join(f"{round(c * 100, 3):g}%" for c in color.cmyk) + ")"
         r, g, b = color
         parts = [f"{round(c * 100, 3):g}%" for c in (r, g, b)]
         if alpha < 1.0:
@@ -734,6 +905,10 @@ class Writer:
             fields.append("lines: ()")
         else:
             fields.append("lines: (" + ", ".join(lines) + ("," if len(lines) == 1 else "") + ")")
+            skips = line_skips(node.content) if isinstance(node.content, str) else []
+            if any(skips):
+                gaps = [pt(length(v, em, "pt")) if v else "0pt" for v in skips]
+                fields.append("gaps: (" + ", ".join(gaps) + ("," if len(gaps) == 1 else "") + ")")
         fields.append(f"skip: {pt(baseline_skip(em))}")
         if st.align in ("center", "right", "flush center", "flush right"):
             fields.append(f'align: "{st.align.replace("flush ", "")}"')
@@ -748,6 +923,10 @@ class Writer:
             fields.append(f"minw: {pt(st.minimum_width)}")
         if st.minimum_height:
             fields.append(f"minh: {pt(st.minimum_height)}")
+        if st.text_height is not None:
+            fields.append(f"theight: {pt(st.text_height)}")
+        if st.text_depth is not None:
+            fields.append(f"tdepth: {pt(st.text_depth)}")
         if st.shape != "rectangle":
             fields.append(f'shape: "{st.shape}"')
             if st.shape == "star":
@@ -787,7 +966,9 @@ class Writer:
 
     def _node_text(self, content, st: State) -> Tuple[List[str], Optional[str]]:
         if st.text_width is not None and isinstance(content, str) and content.strip():
-            markup = self.markup(content, st.font)
+            # Every line carries a strut, as TeX spaces baselines by \baselineskip even for a
+            # line that holds only a \rule (Typst would give it the rule's height alone).
+            markup = "#rc-strut()" + self.markup(content, st.font).replace("#linebreak()", "#linebreak()#rc-strut()")
             skip = baseline_skip(st.font.size)
             align = {"center": "center", "right": "right", "flush right": "right", "flush center": "center",
                      "left": "left", "flush left": "left"}.get(st.align or "", "left")
@@ -796,6 +977,13 @@ class Writer:
             par = (f"block(width: {pt(st.text_width)}, {{ set text(top-edge: {pt(0.7 * skip)}, "
                    f"bottom-edge: {pt(-0.3 * skip)}); set par(leading: 0pt, justify: {justify}, first-line-indent: 0pt); "
                    f"align({align}, {inner}) }})")
+            # TeX sets the first and last lines at their natural height and depth
+            # (no strut): rc.typ trims the paragraph's strut edges to those of the
+            # first and last lines, each set on one line.
+            parts = split_lines(content)
+            first = self._wrap_font(self.markup(parts[0], st.font), st)
+            last = self._wrap_font(self.markup(parts[-1], st.font), st)
+            par += f", par-first: {first}, par-last: {last}, par-edges: ({pt(0.7 * skip)}, {pt(0.3 * skip)})"
             return [], par
         if isinstance(content, str):
             parts = split_lines(content)
@@ -832,16 +1020,22 @@ class Writer:
         skip = baseline_skip(st.font.size)
         strut = (0.7 * skip * table.arraystretch, 0.3 * skip * table.arraystretch)
         rows = []
-        for row in table.rows:
+        for index, row in enumerate(table.rows):
             if isinstance(row, str):
                 name = row.split("{")[0].strip()
+                if name == "vspace":
+                    rows.append(f"(rule: 0pt, above: {pt(length(row[7:-1], st.font.size))}, below: 0pt)")
+                    continue
                 t, above, below = _RULES.get(name, (0.4, 0.0, 0.0))
+                if name == "hline" and index > 0 and table.rows[index - 1] == "hline":
+                    above = 2.0   # \hline\hline: \doublerulesep between the rules
                 if name not in _RULES:
                     self.unknown.add("\\" + name)
                 rows.append(f"(rule: {pt(t)}, above: {pt(above)}, below: {pt(below)})")
                 continue
             cells = []
             col = 0
+            row, fill = _row_color(row, st)
             for cell in row:
                 span, body = 1, cell
                 spec = None
@@ -859,16 +1053,41 @@ class Writer:
                 markup = self.content(body, st)
                 cells.append(f'([{markup}], {span}, "{align}", {pt(lpad)}, {pt(rpad)})')
                 col += span
-            rows.append("(cells: (" + ", ".join(cells) + ("," if len(cells) == 1 else "") + "))")
+            fill_text = f", fill: {self._color(fill)}" if fill is not None else ""
+            rows.append("(cells: (" + ", ".join(cells) + ("," if len(cells) == 1 else "") + ")" + fill_text + ")")
         col_text = ", ".join(f'(align: "{a}", width: {pt(w) if w is not None else "none"}, lpad: {pt(lp)}, rpad: {pt(rp)})'
                              for a, w, lp, rp in cols)
         if len(cols) == 1:
             col_text += ","
-        rules_text = ", ".join("true" if r else "false" for r in rules)
+        rules_text = ", ".join(str(r) for r in rules)
         valign = table.valign or "c"
         axis = 0.25 * st.font.size
         return (f"rc-tabular(({col_text}), ({rules_text},), ({', '.join(rows)}{',' if len(rows) == 1 else ''}), "
-                f"strut: ({pt(strut[0])}, {pt(strut[1])}), valign: \"{valign}\", axis: {pt(axis)})")
+                f"strut: ({pt(strut[0])}, {pt(strut[1])}), valign: \"{valign}\", axis: {pt(axis)}, skip: {pt(skip)})")
+
+
+_ROWCOLOR = re.compile(r"^\s*\\rowcolor\s*\{([^}]*)\}")
+
+
+def _row_color(row: list, st: State):
+    """A row whose first cell opens with colortbl's ``\\rowcolor{c}``: the row without it, and c."""
+    if not row:
+        return row, None
+    first = row[0]
+    content = first.content if isinstance(first, Cell) else first
+    head = content[0] if isinstance(content, list) and content and isinstance(content[0], str) else content
+    if not isinstance(head, str):
+        return row, None
+    m = _ROWCOLOR.match(head)
+    if not m:
+        return row, None
+    rest = head[m.end():]
+    if isinstance(content, list):
+        content = [rest] + list(content[1:])
+    else:
+        content = rest
+    first = Cell(content, first.span, first.spec) if isinstance(first, Cell) else content
+    return [first] + list(row[1:]), mix(m.group(1), st.colors)
 
 
 def _inline_base(st: State) -> State:
@@ -877,6 +1096,7 @@ def _inline_base(st: State) -> State:
     base.font = st.font
     base.colors = dict(st.colors)
     base.styles = dict(st.styles)
+    base.arrow_default = st.arrow_default   # \tikz inside a node keeps the picture's ">" tip
     base.unknown = st.unknown
     return base
 

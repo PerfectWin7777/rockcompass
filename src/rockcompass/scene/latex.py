@@ -15,9 +15,9 @@ argument as text and is recorded in ``unknown``.
 import re
 import unicodedata
 from dataclasses import replace
-from typing import List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
-from .options import FONT_SIZES, Font, length, mix
+from .options import FONT_SIZES, CMYKColor, Font, length, mix
 
 # TeX points to Typst points (Typst's pt is the PostScript point).
 TEX_PT = 72.0 / 72.27
@@ -39,6 +39,296 @@ def _design(size: float, table) -> int:
         if size < bound:
             return design
     return table[-1][1]
+
+
+# Italic corrections (thousandths of an em) of Latin Modern's italic and slanted
+# text fonts, read from their T1 TFM files: \textit, \textsl and \emph end with
+# \/, which adds the last letter's correction unless a comma or full stop follows.
+_ITALIC_CORRECTION: Dict[Tuple[str, bool], Dict[str, int]] = {
+    ('serif', False): {'a': 42,
+     'b': 26,
+     'c': 38,
+     'd': 77,
+     'e': 36,
+     'f': 173,
+     'g': 56,
+     'h': 52,
+     'i': 79,
+     'j': 79,
+     'k': 70,
+     'l': 79,
+     'm': 52,
+     'n': 52,
+     'o': 26,
+     'p': 26,
+     'q': 65,
+     'r': 96,
+     's': 38,
+     't': 69,
+     'u': 52,
+     'v': 60,
+     'w': 60,
+     'x': 82,
+     'y': 58,
+     'z': 82,
+     'B': 58,
+     'C': 124,
+     'D': 48,
+     'E': 92,
+     'F': 106,
+     'G': 65,
+     'H': 137,
+     'I': 143,
+     'J': 124,
+     'K': 118,
+     'L': 25,
+     'M': 133,
+     'N': 137,
+     'O': 50,
+     'P': 79,
+     'Q': 50,
+     'R': 21,
+     'S': 98,
+     'T': 118,
+     'U': 137,
+     'V': 153,
+     'W': 153,
+     'X': 109,
+     'Y': 158,
+     'Z': 118,
+     '0': 135,
+     '1': 135,
+     '2': 135,
+     '3': 135,
+     '4': 135,
+     '5': 135,
+     '6': 135,
+     '7': 135,
+     '8': 135,
+     '9': 135,
+     '(': 135,
+     ')': 1,
+     '[': 167,
+     ']': 81,
+     '?': 67,
+     '!': 96,
+     "'": 94},
+    ('serif', True): {'a': 52,
+     'b': 32,
+     'c': 32,
+     'd': 72,
+     'e': 32,
+     'f': 166,
+     'g': 59,
+     'h': 62,
+     'i': 77,
+     'j': 77,
+     'k': 62,
+     'l': 72,
+     'm': 62,
+     'n': 62,
+     'o': 32,
+     'p': 32,
+     'q': 69,
+     'r': 88,
+     's': 27,
+     't': 62,
+     'u': 62,
+     'v': 50,
+     'w': 50,
+     'x': 72,
+     'y': 62,
+     'z': 77,
+     'B': 42,
+     'C': 110,
+     'D': 37,
+     'E': 77,
+     'F': 91,
+     'G': 40,
+     'H': 135,
+     'I': 141,
+     'J': 108,
+     'K': 105,
+     'L': 17,
+     'M': 135,
+     'N': 135,
+     'O': 37,
+     'P': 65,
+     'Q': 37,
+     'R': 18,
+     'S': 81,
+     'T': 103,
+     'U': 135,
+     'V': 141,
+     'W': 141,
+     'X': 89,
+     'Y': 147,
+     'Z': 105,
+     '0': 132,
+     '1': 132,
+     '2': 132,
+     '3': 132,
+     '4': 132,
+     '5': 132,
+     '6': 132,
+     '7': 132,
+     '8': 132,
+     '9': 132,
+     '(': 121,
+     '[': 157,
+     ']': 63,
+     '?': 50,
+     '!': 72,
+     "'": 88},
+    ('sans', False): {'a': 22,
+     'b': 45,
+     'c': 83,
+     'd': 93,
+     'e': 54,
+     'f': 217,
+     'g': 99,
+     'h': 16,
+     'i': 91,
+     'j': 84,
+     'k': 81,
+     'l': 93,
+     'm': 16,
+     'n': 16,
+     'o': 50,
+     'p': 45,
+     'q': 43,
+     'r': 111,
+     's': 79,
+     't': 77,
+     'u': 40,
+     'v': 107,
+     'w': 107,
+     'x': 104,
+     'y': 107,
+     'z': 87,
+     'B': 58,
+     'C': 107,
+     'D': 53,
+     'E': 118,
+     'F': 131,
+     'G': 90,
+     'H': 81,
+     'I': 81,
+     'J': 91,
+     'K': 118,
+     'M': 75,
+     'N': 79,
+     'O': 54,
+     'P': 79,
+     'Q': 54,
+     'R': 81,
+     'S': 79,
+     'T': 137,
+     'U': 81,
+     'V': 161,
+     'W': 160,
+     'X': 118,
+     'Y': 172,
+     'Z': 118,
+     '0': 111,
+     '1': 111,
+     '2': 111,
+     '3': 111,
+     '4': 111,
+     '5': 111,
+     '6': 111,
+     '7': 111,
+     '8': 111,
+     '9': 111,
+     '(': 131,
+     ')': 22,
+     '[': 164,
+     ']': 83,
+     '?': 91,
+     '!': 58,
+     "'": 77},
+    ('sans', True): {'a': 49,
+     'b': 49,
+     'c': 80,
+     'd': 106,
+     'e': 58,
+     'f': 217,
+     'g': 99,
+     'h': 42,
+     'i': 109,
+     'j': 102,
+     'k': 73,
+     'l': 106,
+     'm': 42,
+     'n': 42,
+     'o': 54,
+     'p': 51,
+     'q': 58,
+     'r': 108,
+     's': 75,
+     't': 70,
+     'u': 56,
+     'v': 93,
+     'w': 93,
+     'x': 78,
+     'y': 93,
+     'z': 80,
+     'B': 49,
+     'C': 99,
+     'D': 51,
+     'E': 106,
+     'F': 120,
+     'G': 80,
+     'H': 75,
+     'I': 75,
+     'J': 75,
+     'K': 104,
+     'M': 75,
+     'N': 75,
+     'O': 54,
+     'P': 75,
+     'Q': 54,
+     'R': 78,
+     'S': 68,
+     'T': 125,
+     'U': 75,
+     'V': 142,
+     'W': 146,
+     'X': 88,
+     'Y': 146,
+     'Z': 106,
+     '0': 116,
+     '1': 116,
+     '2': 116,
+     '3': 116,
+     '4': 116,
+     '5': 116,
+     '6': 116,
+     '7': 116,
+     '8': 116,
+     '9': 116,
+     '(': 123,
+     ')': 13,
+     '[': 156,
+     ']': 91,
+     '?': 88,
+     '!': 56,
+     "'": 85},
+}
+
+
+# \sf@size of LaTeX's size10.clo: the size of a script set in text of a given size.
+_SCRIPT_SIZES = ((5.0, 5.0), (7.0, 5.0), (8.0, 6.0), (9.0, 6.0), (10.0, 7.0), (12.0, 8.0),
+                 (14.4, 10.0), (17.28, 12.0), (20.74, 14.4), (24.88, 20.74))
+# Superscript and subscript shifts of the math symbol font (cmsy10: sup1 and sub1), in em.
+_SUP_SHIFT = 0.412892
+_SUB_SHIFT = 0.15
+
+
+def _script_size(size: float) -> float:
+    """The script size LaTeX uses for text of ``size`` points."""
+    best = min(_SCRIPT_SIZES, key=lambda pair: abs(pair[0] - size))
+    return best[1] * size / best[0]
 
 
 def family_name(font: Font) -> str:
@@ -80,6 +370,8 @@ def string(text: str) -> str:
 
 
 def rgb(color: Tuple[float, float, float]) -> str:
+    if isinstance(color, CMYKColor):   # xcolor keeps it in CMYK: so does the PDF
+        return "cmyk({}, {}, {}, {})".format(*(f"{round(c * 100, 3):g}%" for c in color.cmyk))
     return "rgb({}, {}, {})".format(*(f"{round(c * 100, 3):g}%" for c in color))
 
 
@@ -180,6 +472,17 @@ class Reader:
         self.unknown: Set[str] = set()
 
     # -- tokens ---------------------------------------------------------------------
+    def _italic_correction(self, body: str, font: Font) -> str:
+        """The kern LaTeX's ``\\/`` adds after an italic group (none before ``,`` or ``.``)."""
+        if self._peek() in (",", "."):
+            return ""
+        last = body.rstrip()[-1:] if body.rstrip() else ""
+        family = font.family if font.family in ("serif", "sans") else None
+        if family is None or not last:
+            return ""
+        value = _ITALIC_CORRECTION[(family, font.bold)].get(last, 0)
+        return f"#h({value / 1000:.3f}em)" if value else ""
+
     def _peek(self) -> str:
         return self.text[self.i] if self.i < len(self.text) else ""
 
@@ -447,6 +750,16 @@ class Reader:
         if name in ("ensuremath", "(", "["):
             body = self._group() if name == "ensuremath" else self._math("\\)" if name == "(" else "\\]")
             return self._math_markup(body)
+        if name == "scalebox":
+            sx = float(self._group())
+            sy_text = self._optional()
+            sy = float(sy_text) if sy_text else sx
+            body = self._sub(self._group(), font)
+            return f"#rc-scalebox({sx:g}, {sy:g})[{body}]"
+        if name == "shortstack":
+            where = {"l": "left", "r": "right"}.get((self._optional() or "c").strip(), "center")
+            lines = ", ".join(f"[{self._sub(line, font)}]" for line in split_lines(self._group()))
+            return f"#rc-shortstack(({lines},), align: {string(where)})"
         if name == "textcolor":
             color, body = self._group(), self._group()
             return f"#text(fill: {rgb(mix(color))})[{self._sub(body, font)}]"
@@ -479,18 +792,23 @@ class Reader:
                 new.family, new.bold, new.italic = "serif", False, False
             elif name == "textsc":
                 new.smallcaps = True
+            elif name in ("textsuperscript", "textsubscript"):
+                new.size = _script_size(font.size)
             inner = self._sub(body, new)
             args = font_args(new, font)
             if args:
                 inner = f"#text({', '.join(args)})[{inner}]"
+            if name in ("textit", "textsl", "emph") and new.italic:
+                inner += self._italic_correction(body, new)
             if name == "textsc":
                 inner = f"#smallcaps[{inner}]"
             elif name in ("underline", "uline"):
                 inner = f"#underline[{inner}]"
-            elif name == "textsuperscript":
-                inner = f"#super[{inner}]"
-            elif name == "textsubscript":
-                inner = f"#sub[{inner}]"
+            elif name in ("textsuperscript", "textsubscript"):
+                # LaTeX sets the text as a math script: raised by the superscript
+                # shift (lowered by the subscript one), \scriptspace after it.
+                shift = font.size * (_SUP_SHIFT if name == "textsuperscript" else -_SUB_SHIFT)
+                inner = f"#box(baseline: {pt(-shift)})[{inner}]#h({pt(0.5)})"
             elif name in ("mbox", "hbox", "makebox"):
                 inner = f"#box[{inner}]"
             elif name == "fbox":
@@ -519,6 +837,31 @@ def to_markup(text: str, font: Optional[Font] = None) -> Tuple[str, Set[str]]:
     reader = Reader(text, font)
     markup = reader.read()
     return markup, reader.unknown
+
+
+def line_skips(text: str) -> List[str]:
+    """The extra space of each ``\\\\[len]`` line break outside groups (``""`` where none is given)."""
+    skips, depth, i = [], 0, 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "\\":
+            if depth == 0 and text.startswith("\\\\", i):
+                i += 2
+                extra = ""
+                if i < len(text) and text[i] == "[":
+                    close = text.find("]", i)
+                    if close > 0:
+                        extra, i = text[i + 1:close].strip(), close + 1
+                skips.append(extra)
+                continue
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+        i += 1
+    return skips
 
 
 def split_lines(text: str) -> List[str]:

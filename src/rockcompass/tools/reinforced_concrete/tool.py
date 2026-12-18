@@ -331,6 +331,7 @@ class _Sheet:
 @register
 class ReinforcedConcreteTool(BaseTool):
     name = "reinforced_concrete"
+    reads_tikz = True
     aliases = ("concrete", "rc_detailing", "rebar", "reinforcement")
     domain = "engineering"
     summary = "Reinforcement drawings of beams, columns and pad footings, with bars placed and checked."

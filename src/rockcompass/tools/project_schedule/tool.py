@@ -357,6 +357,7 @@ class _Figure:
 @register
 class ProjectScheduleTool(BaseTool):
     name = "project_schedule"
+    reads_tikz = True
     aliases = ("schedule", "pert", "gantt", "mpm", "critical_path", "project_planning", "planning")
     domain = "engineering"
     summary = ("Project planning: precedence and ranks tables, PERT and MPM networks, Gantt charts and workload "

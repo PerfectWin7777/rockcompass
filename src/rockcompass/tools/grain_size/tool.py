@@ -593,6 +593,7 @@ class _Draw:
 @register
 class GrainSizeTool(BaseTool):
     name = "grain_size"
+    reads_tikz = True
     aliases = ("particle_size", "grain_size_distribution", "sieve_analysis", "granulometry", "gradation_curve",
                "casagrande", "plasticity_chart", "uscs", "granulometrie", "courbe_granulometrique",
                "abaque_de_casagrande")

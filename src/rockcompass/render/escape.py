@@ -236,7 +236,7 @@ _MATH_COMMANDS = {
     "to", "mapsto", "rightarrow", "leftarrow", "leftrightarrow", "Rightarrow", "Leftarrow",
     "Leftrightarrow", "longrightarrow", "longleftarrow", "uparrow", "downarrow", "nearrow",
     "searrow", "rightleftharpoons", "iff", "implies", "mid", "nmid", "vert", "Vert",
-    "ldots", "cdots", "vdots", "ddots", "dots", "colon", "degree", "hbar", "ell", "Re", "Im",
+    "ldots", "cdots", "vdots", "ddots", "dots", "colon", "degree", "hbar", "ell", "imath", "jmath", "Re", "Im",
     "aleph", "dagger", "N", "Z", "Q", "R", "C",
     # functions
     "log", "ln", "lg", "exp", "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos",

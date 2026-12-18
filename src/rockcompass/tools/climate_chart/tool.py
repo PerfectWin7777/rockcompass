@@ -257,6 +257,7 @@ class _Chart:
 @register
 class ClimateChartTool(BaseTool):
     name = "climate_chart"
+    reads_tikz = True
     aliases = ("climatogram", "climate_diagram", "ombrothermic_diagram", "gaussen_diagram", "walter_lieth",
                "climograph", "climatogramme", "diagramme_ombrothermique")
     domain = "geography"

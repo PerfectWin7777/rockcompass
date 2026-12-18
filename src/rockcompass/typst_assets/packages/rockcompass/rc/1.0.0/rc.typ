@@ -23,19 +23,23 @@
   (w: m.width, h: m.height - d, d: d)
 }
 
+// A zero-width box as tall and deep as the text edges in force: TeX's strut.
+#let rc-strut() = box(width: 0pt, hide[x])
+
 // The current text colour, for a \rule.
 #let rc-current-color() = black
 
 // Lines stacked as TeX does: baselines `skip` apart unless the lines would
 // touch, then 1pt (TeX) between them. The box's baseline is the last line's.
-#let rc-lines(lines, skip: 12pt, align: "left", width: none) = {
+#let rc-lines(lines, skip: 12pt, align: "left", width: none, lineskip: 1.00375pt, gaps: ()) = {
   let ms = lines.map(rc-metrics)
   let w = if width != none { width } else { calc.max(0pt, ..ms.map(m => m.w)) }
   let ys = (0pt,)
   for i in range(1, ms.len()) {
     let need = ms.at(i - 1).d + ms.at(i).h
-    let gap = if need <= skip { skip } else { need + 1.00375pt }
-    ys.push(ys.at(i - 1) + gap)
+    let gap = if need <= skip { skip } else { need + lineskip }
+    // \\[len]: extra space below the line
+    ys.push(ys.at(i - 1) + gap + gaps.at(i - 1, default: 0pt))
   }
   let t0 = ms.at(0).h
   let last = ys.at(ys.len() - 1)
@@ -51,12 +55,30 @@
   (body: body, w: w, h: h, d: d)
 }
 
+// LaTeX's \scalebox: the text scaled from its baseline, its box scaled too.
+#let rc-scalebox(sx, sy, body) = context {
+  let m = rc-metrics(body)
+  box(width: m.w * calc.abs(sx), height: (m.h + m.d) * calc.abs(sy), baseline: m.d * calc.abs(sy),
+    scale(x: sx * 100%, y: sy * 100%, origin: top + left, box(width: m.w, height: m.h + m.d, body)))
+}
+
+// LaTeX's \shortstack: lines 3pt apart (TeX's \lineskip), on the last line's baseline.
+#let rc-shortstack(lines, align: "center") = context {
+  let r = rc-lines(lines, skip: -1pt, align: align, lineskip: 2.9888pt)
+  box(baseline: r.d, r.body)
+}
+
 // ------------------------------------------------------------------- tables
 // A LaTeX tabular. cols: ((align: "l"|"c"|"r", width: length | none,
 // lpad: length, rpad: length), ...); rules: a vertical rule at each of the
 // n + 1 boundaries; rows: ((cells: ((body, span, align, lpad, rpad), ...)) |
 // (rule: thickness, above: length, below: length)); strut: (h, d).
-#let rc-tabular(cols, rules, rows, strut: (8.4pt, 3.6pt), valign: "c", axis: 2.5pt, rule: 0.4pt) = context {
+// Vertical rules at a column boundary: a count (or true/false), drawn
+// \doublerulesep (2pt) apart.
+#let _rule-n(r) = if type(r) == bool { if r { 1 } else { 0 } } else { r }
+#let _rule-w(r, rule) = { let n = _rule-n(r); if n == 0 { 0pt } else { n * rule + (n - 1) * 2pt } }
+
+#let rc-tabular(cols, rules, rows, strut: (8.4pt, 3.6pt), valign: "c", axis: 2.5pt, rule: 0.4pt, skip: 12pt) = context {
   let n = cols.len()
   let widths = cols.map(c => if c.width != none { c.width } else { 0pt })
   let laid = ()
@@ -66,13 +88,24 @@
       let col = 0
       for (body, span, al, lp, rp) in r.cells {
         let c = if col < n and cols.at(col).width != none and span == 1 {
-          rc-lines((block(width: cols.at(col).width, body),))
+          // A p{} cell: a justified paragraph whose first baseline sits on the
+          // row's baseline, lines `skip` apart, as LaTeX sets a \parbox[t].
+          let w = cols.at(col).width
+          let m = rc-metrics(body)
+          let par-body = block(width: w, {
+            set text(top-edge: "baseline", bottom-edge: "baseline")
+            set par(leading: skip, justify: true)
+            body
+          })
+          let extra = measure(par-body).height
+          (body: box(width: w, height: m.h + extra + m.d, place(top + left, dy: m.h, par-body)),
+           w: w, h: m.h, d: extra + m.d)
         } else { rc-lines((body,)) }
         cells.push((col: col, span: span, align: al, lp: lp, rp: rp, m: c))
         if span == 1 and col < n { widths.at(col) = calc.max(widths.at(col), c.w) }
         col += span
       }
-      laid.push((cells: cells))
+      laid.push((cells: cells, fill: r.at("fill", default: none)))
     } else { laid.push(r) }
   }
   // (a closure would capture `widths` as it is now: pass it explicitly)
@@ -83,16 +116,27 @@
       for c in r.cells {
         if c.span > 1 or c.lp != cols.at(c.col).lpad or c.rp != cols.at(calc.min(c.col + c.span, n) - 1).rpad {
           let last = calc.min(c.col + c.span, n) - 1
-          let room = range(c.col, last + 1).map(i => box-w(widths, i)).sum()
+          let room = range(c.col, last + 1).map(i => box-w(widths, i)).sum() + range(c.col + 1, last + 1).map(i => _rule-w(rules.at(i), rule)).sum(default: 0pt)
           let need = c.lp + c.m.w + c.rp
           if need > room { widths.at(last) += need - room }
         }
       }
     }
   }
-  let xs = (0pt,)
-  for i in range(n) { xs.push(xs.at(i) + box-w(widths, i)) }
-  let W = xs.at(n)
+  // A vertical rule takes its width, as LaTeX's | does (|| is two rules
+  // \doublerulesep apart): column i runs from xs.at(i) to ends.at(i), the
+  // rules at boundary i are drawn just before column i.
+  let rw(i) = _rule-w(rules.at(i), rule)
+  let xs = ()
+  let ends = ()
+  let x = 0pt
+  for i in range(n) {
+    x += rw(i)
+    xs.push(x)
+    x += box-w(widths, i)
+    ends.push(x)
+  }
+  let W = x + rw(n)
   let heights = ()
   for r in laid {
     if "cells" in r {
@@ -107,10 +151,12 @@
     for (i, r) in laid.enumerate() {
       if "cells" in r {
         let h = calc.max(strut.at(0), ..r.cells.map(c => c.m.h))
+        // colortbl's \rowcolor: the whole row, rules drawn over it
+        if r.fill != none { place(top + left, dy: y, rect(width: W, height: heights.at(i), fill: r.fill, stroke: none)) }
         for c in r.cells {
           let last = calc.min(c.col + c.span, n) - 1
           let x0 = xs.at(c.col) + c.lp
-          let x1 = xs.at(last + 1) - c.rp
+          let x1 = ends.at(last) - c.rp
           let free = x1 - x0 - c.m.w
           let dx = if c.align == "c" { free / 2 } else if c.align == "r" { free } else { 0pt }
           place(top + left, dx: x0 + dx, dy: y + h - c.m.h, c.m.body)
@@ -121,7 +167,11 @@
       y += heights.at(i)
     }
     for (i, on) in rules.enumerate() {
-      if on { place(top + left, line(start: (xs.at(i), 0pt), end: (xs.at(i), H), stroke: rule)) }
+      let start = if i == 0 { 0pt } else { ends.at(i - 1) }
+      for k in range(_rule-n(on)) {
+        let rx = start + rule / 2 + k * (rule + 2pt)
+        place(top + left, line(start: (rx, 0pt), end: (rx, H), stroke: rule))
+      }
     }
   })
   let first = if laid.len() > 0 and "cells" in laid.at(0) { heights.at(0) - strut.at(1) } else { 0pt }
@@ -175,13 +225,33 @@
   let t = if n.at("par", default: none) != none {
     let b = box(n.par)
     let m = rc-metrics(b)
-    (body: b, w: m.w, h: m.h, d: m.d)
+    let edges = n.at("par-edges", default: none)
+    if edges == none {
+      (body: b, w: m.w, h: m.h, d: m.d)
+    } else {
+      // The paragraph's lines carry strut edges; TeX's first line starts at
+      // its natural height and the last ends at its natural depth.
+      let first-h = rc-metrics(n.par-first).h
+      let last-d = rc-metrics(n.par-last).d
+      let full = m.h + m.d
+      let d = full - edges.at(0) - edges.at(1) + last-d
+      (body: box(width: m.w, height: first-h + d, place(top + left, dy: first-h - edges.at(0), b)),
+       w: m.w, h: first-h, d: d)
+    }
   } else if n.lines.len() == 1 and n.at("width", default: none) == none {
     let m = rc-metrics(n.lines.at(0))
     (body: box(n.lines.at(0)), w: m.w, h: m.h, d: m.d)
   } else {
     rc-lines(n.lines, skip: n.at("skip", default: 12pt), align: n.at("align", default: "left"),
-      width: n.at("width", default: none))
+      width: n.at("width", default: none), gaps: n.at("gaps", default: ()))
+  }
+  // TikZ's text height and text depth replace the text's own (it may overflow).
+  let th-set = n.at("theight", default: none)
+  let td-set = n.at("tdepth", default: none)
+  if th-set != none or td-set != none {
+    let h2 = if th-set != none { th-set } else { t.h }
+    let d2 = if td-set != none { td-set } else { t.d }
+    t = (body: box(width: t.w, height: h2 + d2, place(top + left, dy: h2 - t.h, t.body)), w: t.w, h: h2, d: d2)
   }
   let xs = n.at("xsep", default: 3.32pt)
   let ys = n.at("ysep", default: 3.32pt)
@@ -304,6 +374,10 @@
   let (x0, y0, x1, y1) = acc.box
   for it in items {
     if type(it) == dictionary and it.at("k", default: none) == "n" {
+      if type(it.at) == dictionary and it.at.ref == "current bounding box" {
+        // TikZ's box around everything drawn so far.
+        acc.names.insert("current bounding box", (x0: x0, y0: y0, x1: x1, y1: y1))
+      }
       let p = rc-node(it, names: acc.names)
       let (a, b, c, d) = (p.x0, p.y0, p.x1, p.y1)
       let cl = it.at("clamp", default: none)
@@ -349,8 +423,15 @@
       let count = it.at("nodes", default: 0)
       let inner = _draw-items(it.items, (list: nodes.list, i: start), ox, oy, W, H)
       i += count
-      let pattern = tiling(size: (W, H), relative: "parent", box(width: W, height: H, inner))
-      place(top + left, dx: -ox, dy: oy, (it.shape)(pattern))
+      if it.at("rect", default: none) != none {
+        // A rectangle: a clipping box, the items drawn in canvas space inside it.
+        let (a, b, c, d) = it.rect.map(v => v * 1pt)
+        place(top + left, dx: a - ox, dy: oy - d, box(width: c - a, height: d - b, clip: true,
+          place(top + left, dx: ox - a, dy: d - oy, box(width: W, height: H, inner))))
+      } else {
+        let pattern = tiling(size: (W, H), relative: "parent", box(width: W, height: H, inner))
+        place(top + left, dx: -ox, dy: oy, (it.shape)(pattern))
+      }
     } else if type(it) == dictionary and it.at("k", default: none) == "group" {
       _draw-items(it.items, (list: nodes.list, i: i), ox, oy, W, H)
       i += it.at("nodes", default: 0)

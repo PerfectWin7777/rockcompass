@@ -142,6 +142,7 @@ class _Square:
 @register
 class PunnettSquareTool(BaseTool):
     name = "punnett_square"
+    reads_tikz = True
     aliases = ("punnett", "genetic_cross", "cross", "monohybrid_cross", "dihybrid_cross", "echiquier_de_croisement",
                "echiquier_de_punnett", "tableau_de_croisement")
     domain = "biology"

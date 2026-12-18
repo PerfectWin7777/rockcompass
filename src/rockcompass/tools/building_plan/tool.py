@@ -249,6 +249,7 @@ class _Plan:
 @register
 class BuildingPlanTool(BaseTool):
     name = "building_plan"
+    reads_tikz = True
     aliases = ("floor_plan", "house_plan", "foundation_plan", "plan_view")
     domain = "engineering"
     summary = ("Floor plan or foundation plan of a building from its rooms and openings: walls, doors with their "

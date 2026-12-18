@@ -225,11 +225,22 @@ class BaseTool:
             return self.to_scene(spec).tikz()
         raise NotImplementedError
 
+    #: The tool writes its LaTeX itself and Typst reads that TikZ back
+    #: (:func:`rockcompass.scene.reader.from_tikz`) instead of a scene of its own.
+    reads_tikz: ClassVar[bool] = False
+
     def to_scene(self, spec: Any) -> "Scene":
         """Return the figure as a :class:`~rockcompass.scene.Scene`.
 
         Tools that implement it can be drawn by both engines, LaTeX and Typst.
+        A tool with ``reads_tikz`` gets the scene read from its own TikZ; the
+        reader raises :class:`~rockcompass.scene.reader.TikzReadError` on
+        TikZ it does not know.
         """
+        if self.reads_tikz:
+            from ..scene.reader import from_tikz
+
+            return from_tikz(self.to_tikz(spec))
         raise NotImplementedError
 
     @classmethod
@@ -240,7 +251,7 @@ class BaseTool:
     @classmethod
     def has_scene(cls) -> bool:
         """Whether the tool describes its figures as scenes (and so supports Typst)."""
-        return cls.to_scene is not BaseTool.to_scene
+        return cls.reads_tikz or cls.to_scene is not BaseTool.to_scene
 
     def facts(self, spec: Any) -> Dict[str, Any]:
         """Values computed from the specification (none by default)."""

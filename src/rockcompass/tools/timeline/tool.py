@@ -128,6 +128,7 @@ class _Timeline:
 @register
 class TimelineTool(BaseTool):
     name = "timeline"
+    reads_tikz = True
     aliases = ("historical_timeline", "chronology", "time_line", "frise", "frise_chronologique")
     domain = "humanities"
     summary = ("History timelines: periods as coloured bands and dated events placed to scale, labels kept "

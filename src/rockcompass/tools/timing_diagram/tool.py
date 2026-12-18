@@ -129,6 +129,7 @@ class _Chrono:
 @register
 class TimingDiagramTool(BaseTool):
     name = "timing_diagram"
+    reads_tikz = True
     aliases = ("chronogram", "chronogramme", "timing_chart", "waveform", "waveforms", "timing")
     domain = "computing"
     summary = ("Timing diagrams of logic signals: inputs and clocks as waves, outputs computed from gates or "
