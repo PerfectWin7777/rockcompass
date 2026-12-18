@@ -490,12 +490,39 @@ To install a TeX distribution yourself instead:
 
 ### SVG export
 
-SVG files are made from the compiled PDF by `dvisvgm` (shipped with TeX Live and MiKTeX)
-or, if that fails, by `pdftocairo` (Poppler: `apt install poppler-utils`, `brew install poppler`).
-Recent `dvisvgm` versions need `mutool` (MuPDF) or a Ghostscript older than 10.01 to read
-PDF files; when neither is present RockCompass falls back to `pdftocairo` automatically.
-`pip install rockcompass` alone does not install either program, so with it PNG, PDF,
-JPG and WebP work out of the box and SVG needs one of the two.
+SVG files are made from the compiled PDF by a converter built into RockCompass, in pure
+Python (pypdf reads the PDF, fontTools reads the embedded fonts). It needs no external
+program, so `pip install rockcompass` gives SVG on every system. Letters become outlines,
+so the SVG looks the same everywhere without the fonts; hatching is written as real
+lines clipped by the hatched shape, so it stays editable in Illustrator or Inkscape;
+gradients, clipping and transparency are kept.
+
+On the 258 tool examples, the SVG and the PDF drawn side by side differ by less than 1 %
+of the inked pixels for every example, with pdfLaTeX, LuaLaTeX, dvipdfmx and Tectonic.
+`scripts/svg_bench.py` runs this check, and the `svg` job of the CI runs it with pdfLaTeX
+and with Tectonic.
+
+If the built-in converter ever fails on a PDF, RockCompass warns and falls back to
+`dvisvgm` (TeX Live, MiKTeX) or `pdftocairo` (Poppler) when one is installed;
+`rockcompass doctor` shows which ones it found. Either can also be picked directly:
+
+```python
+figure = rc.draw("sign", rc.examples("sign")["hatched_domain"])
+svg_text = figure.svg(converter="dvisvgm")   # "auto" (default), "builtin", "pdftocairo", "external"
+figure.save("sign.svg", svg_converter="builtin")
+```
+
+```bash
+rockcompass draw sign spec.json -o sign.svg --svg-converter dvisvgm
+```
+
+### Same figure on every engine
+
+pdfLaTeX, LuaLaTeX and Tectonic draw every one of the 258 tool examples the same way:
+`scripts/engine_bench.py` compiles each example with two engines and compares the pages,
+and the CI runs it for Tectonic and LuaLaTeX against pdfLaTeX. Non-ASCII characters of
+a figure (the multiplication sign of a steel angle, the degree sign of a roof slope) are
+written as LaTeX commands, so the Unicode engines print them correctly.
 
 ### Choosing the LaTeX engine
 
@@ -555,7 +582,7 @@ then delete the folders above if they exist.
 | `figure.latex()` | A complete standalone LaTeX document. |
 | `figure.pdf()` | PDF bytes, cropped to the drawing. Compiled once, then cached. |
 | `figure.png(dpi=300, padding=0, transparent=False)` | PNG bytes. The longest side is capped at 4000 pixels. |
-| `figure.svg()` | SVG text. |
+| `figure.svg(converter="builtin")` | SVG text, from the built-in converter or from `"dvisvgm"`, `"pdftocairo"` or `"external"` (either). |
 | `figure.save(path, dpi=300, **png_options)` | Write a file. The extension picks the format: `.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex` (full document) or `.tikz` (body only); any other extension raises `OutputFormatError`. Returns the path. |
 
 In Jupyter a `Figure` displays itself as an image.
