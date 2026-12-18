@@ -7,6 +7,8 @@ from rockcompass.errors import SpecError
 from rockcompass.tools.truth_table.boolean import (LogicError, evaluate, minimal_cover, parse, prime_implicants,
                                                    sop_text, to_text, variables_of)
 
+from .conftest import needs_latex
+
 
 def facts(tool, **data):
     return rc.draw(tool, data).facts
@@ -178,6 +180,30 @@ def test_logic_diagram_nor_only():
 def test_logic_diagram_styles(style, mark):
     tikz = rc.draw("logic_diagram", {"expression": "A.B + C", "style": style}).tikz
     assert mark in tikz
+
+
+WIDE = "ABCD + A'B'C'D' + AB'CD' + BCD + A'C"
+
+
+@pytest.mark.parametrize("style", ["american", "european", "ieee"])
+def test_logic_diagram_wide_gates_use_known_keys(style):
+    tikz = rc.draw("logic_diagram", {"expression": WIDE, "style": style}).tikz
+    assert "height=" not in tikz.replace("port/height=", "")
+    if style != "ieee":
+        assert "port/height=1.68" in tikz     # the four-input gates are drawn taller
+
+
+@needs_latex
+def test_logic_diagram_wide_gates_compile():
+    assert rc.draw("logic_diagram", {"expression": WIDE, "style": "european"}).pdf()[:4] == b"%PDF"
+
+
+def test_logic_diagram_gate_fed_wires_turn_apart():
+    from rockcompass.tools.logic_diagram.tool import _Diagram
+
+    assert _Diagram.turns([1, 2]) == {1: 0.5, 2: 0.5}
+    turns = _Diagram.turns([1, 2, 3, 4, 5])
+    assert len(set(turns.values())) == 3 and turns[3] == 0.25 and turns[1] == turns[5] == 0.75
 
 
 def test_logic_diagram_statement_hides_the_result():

@@ -240,3 +240,53 @@ def test_unreadable_tikz_falls_back_to_latex_with_a_warning(monkeypatch):
         figure = rc.draw("timeline", next(iter(rc.examples("timeline").values())), engine="typst")
     assert not figure.uses_typst
     assert any(issubclass(w.category, rc.RockCompassWarning) for w in caught)
+
+
+# -- logic gates (circuitikz ports) -------------------------------------------------------
+
+def test_logic_gate_anchors_match_circuitikz():
+    from rockcompass.scene.ports import Port
+
+    gate = Port("american", "and", 2)
+    assert gate.anchors["in 1"] == pytest.approx((-39.288, 7.937), abs=0.01)
+    assert gate.anchors["out"] == pytest.approx((4.365, 0.0), abs=0.01)
+    assert gate.anchors["north"] == pytest.approx((-17.461, 15.874), abs=0.01)
+    box = Port("european", "nor", 2, scale=0.6)
+    assert box.anchors["west"] == pytest.approx((-30.002, 0.0), abs=0.01)
+    assert box.label[1] == r"$\geq 1$"
+    ieee = Port("ieeestd", "or", 5)
+    assert ieee.anchors["in 5"] == pytest.approx((-30.648, -12.699), abs=0.01)
+    assert Port("american", "not", 1).anchors["in"] == pytest.approx((-19.842, 0.0), abs=0.01)
+
+
+def test_logic_gate_becomes_paths_and_named_anchors():
+    scene = picture(r"\node[ieeestd nand port, number inputs=2] (g) at (1,0) {};"
+                    "\n" r"\draw (0,0.28) -- ([xshift=-0.2cm]g.in 1 |- 0,0.28) |- (g.in 1);"
+                    "\n" r"\draw (g.out) -| ($(g.out)!0.5!(3,1)$) |- (3,1);", "x=1cm, y=1cm")
+    drawn = paths(scene)
+    assert any(path.command == "filldraw" and "fill=white" in path.options for path in drawn)
+    wire = drawn[-2].path.ops
+    pin = (1 - 30.648 / 72 * 2.54, 7.937 / 72 * 2.54)
+    assert wire[-1][1] == pytest.approx(pin, abs=1e-3)
+    assert wire[1][1][0] == pytest.approx(pin[0] - 0.2, abs=1e-3)
+    turn = drawn[-1].path.ops
+    assert turn[1][1][0] == pytest.approx((1 + 30.648 / 72 * 2.54 + 3) / 2, abs=1e-3)
+
+
+def test_european_gate_has_its_label():
+    scene = picture(r"\node[european xor port, number inputs=3] (g) at (0,0) {};")
+    labels = [item for item in scene.items if isinstance(item, Node)]
+    assert len(labels) == 1 and "normalsize" in labels[0].options
+
+
+def test_logic_gate_with_text_is_not_read():
+    with pytest.raises(TikzReadError):
+        picture(r"\node[american and port] (g) at (0,0) {x};")
+
+
+def test_all_logic_diagram_examples_read():
+    from rockcompass.registry import get_tool
+
+    tool = get_tool("logic_diagram")
+    for spec in rc.examples("logic_diagram").values():
+        from_tikz(tool.to_tikz(tool.validate(spec)))

@@ -155,6 +155,10 @@ class _Diagram:
         self.counter += 1
         gid = f"n{self.counter}"
         xm = x0 + (0.72 if kind == "not" else 1.2)
+        if kind == "not" and self.port == "european":
+            # the european NOT box sits left of its centre (in -1.058 cm, out +0.118 cm at this
+            # scale): centre it between the rails, or its input would start left of x0
+            xm = x0 + (x1 - x0 - 1.176) / 2 + 1.058
         lines = [rf"\fill ({x0:.3f},{y:.3f}) circle (1.4pt);"]
         if kind == "not":
             lines.append(rf"\node[{self.port} not port, scale=0.6] ({gid}) at ({xm:.3f},{y:.3f}) {{}};")
@@ -180,15 +184,38 @@ class _Diagram:
             return rf"\node[{self.port} not port] ({g.id}) at ({g.x:.3f},{g.y:.3f}) {{}};"
         if n == 1:
             return rf"\node[{self.port} {g.kind} port, number inputs=2] ({g.id}) at ({g.x:.3f},{g.y:.3f}) {{}};"
-        h = max(n, 2) * 0.42
-        scale = "" if n <= 3 else f", height={h:.2f}"
-        return rf"\node[{self.port} {g.kind} port, number inputs={n}{scale}] ({g.id}) at ({g.x:.3f},{g.y:.3f}) {{}};"
+        return (rf"\node[{self.port} {g.kind} port, number inputs={n}{self.taller(g.kind, n)}] ({g.id}) "
+                rf"at ({g.x:.3f},{g.y:.3f}) {{}};")
+
+    def taller(self, kind: str, n: int) -> str:
+        """Options that stretch a gate with four inputs or more, so its pins keep some room.
+        IEEE gates keep their size: circuitikz scales them as a whole, width included."""
+        if n <= 3 or self.port == "ieeestd":
+            return ""
+        h = n * 0.42
+        key = f"circuitikz/tripoles/{self.port} {kind} port"
+        out = f", {key}/height={h:.2f}"
+        if self.port == "american":   # a wider body keeps the curve from bulging
+            out += f", {key}/width={1.1 * (h / 0.8) ** 0.25:.2f}"
+        return out
+
+    @staticmethod
+    def turns(pins: List[int]) -> Dict[int, float]:
+        """Where, between the source gate and the pin, each gate-fed wire turns. With three such
+        wires or more their vertical runs would lie on one line and read as joined, so each wire
+        turns later the farther its pin is from the middle ones: the wires never cross."""
+        if len(pins) <= 2:
+            return {p: 0.5 for p in pins}
+        mid = (len(pins) - 1) / 2
+        far = max(abs(i - mid) for i in range(len(pins)))
+        return {p: round(0.25 + 0.5 * abs(i - mid) / far, 3) for i, p in enumerate(pins)}
 
     def wires(self, g: Gate, rail_x) -> List[str]:
         out: List[str] = []
         srcs = list(zip(g.inputs, g.src))  # type: ignore[attr-defined]
         order = sorted(range(len(srcs)), key=lambda k: -srcs[k][1])
         tied = len(g.inputs) == 1 and g.kind != "not"
+        turn = self.turns([pin for pin, k in enumerate(order, start=1) if isinstance(srcs[k][0], Gate)])
         for pin, k in enumerate(order, start=1):
             item, ys = srcs[k]
             if g.kind == "not":
@@ -200,7 +227,7 @@ class _Diagram:
                 if tied:
                     out.append(self.tie(g.id, f"({item.id}.out)", 0.12))
                 else:
-                    out.append(rf"\draw ({item.id}.out) -| ($({item.id}.out)!0.5!{target}$) |- {target};")
+                    out.append(rf"\draw ({item.id}.out) -| ($({item.id}.out)!{turn[pin]:g}!{target}$) |- {target};")
                 continue
             if self.spec.show.rails and item[1] != -1:
                 source = f"({rail_x[item]:.3f},{ys:.3f})"
@@ -222,6 +249,7 @@ class _Diagram:
 @register
 class LogicDiagramTool(BaseTool):
     name = "logic_diagram"
+    reads_tikz = True
     aliases = ("logic_gates", "logic_circuit", "gate_diagram", "logigramme", "schema_logique")
     domain = "computing"
     summary = ("Logic gate diagrams of Boolean expressions with input rails and their complements, in ANSI, IEC "

@@ -39,6 +39,11 @@ All notable changes to RockCompass are listed here. Versions follow
   that figure fall back to LaTeX with a `RockCompassWarning`. `truth_table` and `table` follow
   (shifted anchors such as `([yshift=-8pt]T.south)`, `||` double rules, `\rowcolor`,
   `\\[2pt]` line breaks, a `table` float with its `\caption*`): 28 tools in all.
+- `logic_diagram` draws with Typst: the reader knows circuitikz's `american`, `european` and
+  `ieeestd` logic gates (and, nand, or, nor, xor, xnor, not, any number of inputs, scaled or
+  stretched) with their anchors, perpendicular coordinates such as
+  `([xshift=-2mm]g.in 1 |- 0,-1)` and `$(a)!0.5!(b)$`. The gates are RockCompass's own drawing,
+  matched to circuitikz's outlines to within 0.1 pt. 29 tools in all.
 - Clips inside a clip that is not a rectangle, and pattern fills inside one, are cut to the
   clips in force (pyclipper, MIT, now part of the `typst` extra) and drawn outside them. Typst
   draws such a clip as a tiling, and the PDF viewers built on pdfium (Chrome's, Edge's) place a
@@ -55,6 +60,13 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Fixed
 
+- `logic_diagram`: a gate with four inputs or more stopped LaTeX with an unknown `height` key;
+  such gates are now drawn taller so their pins keep some room (IEEE gates keep their size).
+- `logic_diagram`: wires from three or more gates into one gate all turned at the same place, so
+  their vertical runs lay on top of each other and read as joined; each now turns at its own
+  place. Gates fed by one or two gates are drawn as before.
+- `logic_diagram`: in the `european` style the NOT box overlapped the input rail to its left; it
+  now sits centred between the rails.
 - `geometry3d`: the default unit-vector labels `\vec{\imath}` and `\vec{\jmath}` were printed
   as literal text; `\imath` and `\jmath` are now accepted in math labels.
 

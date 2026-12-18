@@ -9,16 +9,18 @@ Only the TikZ that RockCompass itself writes is read: ``\\draw``, ``\\fill``,
 ``\\filldraw``, ``\\path``, ``\\clip``, ``\\node``, ``\\coordinate`` and
 scopes, with paths made of points, ``--``, ``-|``, ``|-``, ``rectangle``,
 ``circle``, ``ellipse``, ``arc``, ``.. controls ..``, ``cycle``,
-``plot[smooth] coordinates`` and nodes along a path. Anything else raises
+``plot[smooth] coordinates`` and nodes along a path, perpendicular and
+``$(a)!f!(b)$`` coordinates, and circuitikz's logic gates. Anything else raises
 :class:`TikzReadError`, and the tool is drawn with LaTeX.
 """
 
 import math
 import re
-from typing import Dict, List, Optional, Sequence, Set, Tuple, Union
+from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 from .model import Cell, Node, P, Path, Ref, Scene, Scope, Table
 from .options import State, length, looks_like_arrows, mix, parse_arrows, split
+from .ports import Port, port_of
 
 Point = Tuple[float, float]
 
@@ -169,21 +171,72 @@ class _PathReader:
 
     def _absolute(self) -> Point:
         body = self.s.group("(", ")")
-        if body in self.shapes:
+        if body in self.shapes and not isinstance(self.shapes[body], _PortShape):
             # TikZ stops a line at the node's border: see _borders
             self._pending = body
+            return self.names[body]
+        return self._resolve(body)
+
+    def _resolve(self, body: str) -> Point:
+        """The point a coordinate's text names: ``x,y``, ``name``, ``name.anchor``,
+        ``[xshift=..]a``, ``a |- b``, ``a -| b`` or ``$(a)!f!(b)$``."""
+        body = body.strip()
+        if body.startswith("$") and body.endswith("$") and len(body) > 1:
+            return self._calc(body[1:-1])
+        cross = _split_perpendicular(body)
+        if cross is not None:
+            a, kind, b = cross
+            p, q = self._resolve(a), self._resolve(b)
+            return (p[0], q[1]) if kind == "|-" else (q[0], p[1])
+        if body.startswith("["):
+            close = _balanced(body, 0, "[", "]")
+            p = self._resolve(body[close:])
+            dx = dy = 0.0
+            for key, value in split(body[1:close - 1]):
+                if key not in ("xshift", "yshift") or value is None:
+                    raise TikzReadError(f"coordinate option [{key}]")
+                try:
+                    shift = length(value)
+                except (ValueError, KeyError) as exc:
+                    raise TikzReadError(f"length {value!r}") from exc
+                if key == "xshift":
+                    dx += shift
+                else:
+                    dy += shift
+            if self.state is None:
+                return (p[0] + dx / self.unit, p[1] + dy / self.unit)
+            q = self._to_pt(p)
+            return self._from_pt((q[0] + dx, q[1] + dy))
+        if body in self.names:
             return self.names[body]
         if "." in body and body.rsplit(".", 1)[0] in self.shapes:
             name, anchor = body.rsplit(".", 1)
             return self._anchor(name, anchor)
-        if body in self.names:
-            return self.names[body]
         try:
             return _point(body, self.unit)
         except TikzReadError:
-            if re.fullmatch(r"[A-Za-z][\w ]*", body.strip()):
+            if re.fullmatch(r"[A-Za-z][\w ]*", body):
                 raise TikzReadError(f"unknown coordinate ({body})")
             raise
+
+    def _calc(self, text: str) -> Point:
+        """``(a)!f!(b)``: the point a fraction ``f`` of the way from a to b (TikZ's calc)."""
+        s = _Scanner(text)
+        a = self._resolve(s.group("(", ")"))
+        if not s.eat("!"):
+            raise TikzReadError(f"calc coordinate ${text}$")
+        end = s.text.find("!", s.i)
+        if end < 0:
+            raise TikzReadError(f"calc coordinate ${text}$")
+        try:
+            f = float(s.text[s.i:end])
+        except ValueError:
+            raise TikzReadError(f"calc coordinate ${text}$") from None
+        s.i = end + 1
+        b = self._resolve(s.group("(", ")"))
+        if not s.done():
+            raise TikzReadError(f"calc coordinate ${text}$")
+        return (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)
 
     def _num(self, text: str) -> float:
         return _number(text, self.unit)
@@ -495,6 +548,49 @@ def _node_inherited(options: str) -> str:
 
 _PATH_ONLY = {"draw", "fill", "filldraw", "pattern", "pattern color", "double", "double distance", "shade",
               "clip", "use as bounding box", "arrows", "rounded corners", "sharp corners"}
+
+
+def _split_perpendicular(body: str) -> Optional[Tuple[str, str, str]]:
+    """``a |- b`` or ``a -| b`` split at its operator (outside brackets and braces)."""
+    depth = 0
+    for i, ch in enumerate(body):
+        if ch in "[{(":
+            depth += 1
+        elif ch in "]})":
+            depth -= 1
+        elif depth == 0 and body.startswith(("|-", "-|"), i):
+            return body[:i], body[i:i + 2], body[i + 2:]
+    return None
+
+
+class _PortShape:
+    """A logic gate placed in the picture: its anchors, in points."""
+
+    def __init__(self, port: Port, center: Point) -> None:
+        self.port, self.center = port, center
+
+    def anchor(self, name: str) -> Point:
+        try:
+            return self.port.anchor(name, self.center)
+        except KeyError:
+            raise TikzReadError(f"anchor {name!r} of a {self.port.style} {self.port.kind} port") from None
+
+    def border(self, toward: Point) -> Point:
+        return self.center
+
+
+def _picture_point(state: State) -> "Callable[[Point], Point]":
+    """The map from points back to the picture coordinates of ``state``."""
+    origin = state.point(0.0, 0.0)
+    ex, ey = state.point(1.0, 0.0), state.point(0.0, 1.0)
+    a, b = ex[0] - origin[0], ex[1] - origin[1]
+    c, d = ey[0] - origin[0], ey[1] - origin[1]
+    det = a * d - b * c
+
+    def back(q: Point) -> Point:
+        x, y = q[0] - origin[0], q[1] - origin[1]
+        return ((d * x - c * y) / det, (a * y - b * x) / det)
+    return back
 
 
 class _Shape:
@@ -882,6 +978,19 @@ def from_tikz(text: str) -> Scene:
             content = s.group("{", "}")
             if not s.eat(";"):
                 raise TikzReadError("\\node without ';'")
+            port = port_of(split(options))
+            if port is not None:
+                if isinstance(at, Ref) or content.strip():
+                    raise TikzReadError("logic gate placed on a text node, or with text")
+                center = states[-1].point(at[0], at[1])
+                if name:
+                    names[name] = at
+                    shapes[name] = _PortShape(port, center)
+                for item in port.items(center, _picture_point(states[-1])):
+                    if isinstance(item, Node):
+                        item.content = read_content(item.content)
+                    stack[-1].append(item)
+                continue
             if name and isinstance(at, Ref):
                 text_nodes.add(name)
             elif name:
