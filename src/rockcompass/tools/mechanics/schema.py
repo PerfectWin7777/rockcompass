@@ -11,7 +11,7 @@ from typing import Annotated, Any, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, PrivateAttr, model_validator
 
-from .._base import Spec
+from .._base import Anchor, Color, Spec
 
 Id = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z][A-Za-z0-9_']*$")]
 Pair = Tuple[float, float]
@@ -71,7 +71,7 @@ class InclineStep(Spec):
     rises: Literal["right", "left"] = Field("right", description="Direction in which the slope goes up.")
     show_angle: bool = True
     angle_label: str = Field("\\alpha", description="Label of the angle; the empty string writes its value.")
-    fill: str = "gray!12"
+    fill: Color = "gray!12"
 
 
 class PointStep(Spec):
@@ -101,7 +101,7 @@ class BlockStep(Spec):
     height: float = Field(0.9, gt=0, le=20)
     label: Optional[str] = None
     mass: Optional[float] = Field(None, gt=0, description="Mass in kg; adds its weight m g to the facts.")
-    fill: str = "gray!15"
+    fill: Color = "gray!15"
 
     @model_validator(mode="after")
     def _placement(self) -> "BlockStep":
@@ -131,7 +131,7 @@ class BallStep(Spec):
     label: Optional[str] = None
     label_position: LabelPosition = "right"
     mass: Optional[float] = Field(None, gt=0)
-    fill: str = "gray!45"
+    fill: Color = "gray!45"
 
     @model_validator(mode="after")
     def _placement(self) -> "BallStep":
@@ -178,7 +178,7 @@ class RopeStep(Spec):
     id: Id
     path: List[Id] = Field(..., min_length=2)
     label: Optional[str] = None
-    color: str = "black"
+    color: Color = "black"
 
 
 class SpringStep(Spec):
@@ -277,7 +277,7 @@ class VectorStep(Spec):
     label: Optional[str] = None
     label_position: Optional[LabelPosition] = None
     kind: Literal["force", "velocity", "acceleration", "other"] = "force"
-    color: Optional[str] = None
+    color: Optional[Color] = None
 
     @model_validator(mode="after")
     def _toward(self) -> "VectorStep":
@@ -329,7 +329,7 @@ class TrajectoryStep(Spec):
     points: List[Pair] = Field(..., min_length=2)
     smooth: bool = True
     arrow: bool = True
-    color: str = "blue!70!black"
+    color: Color = "blue!70!black"
     dashed: bool = True
 
 
@@ -337,7 +337,7 @@ class TextStep(Spec):
     type: Literal["text"] = "text"
     text: str = Field(..., description="Text; math goes between dollars.")
     at: Pair
-    anchor: str = "center"
+    anchor: Anchor = "center"
 
 
 # ------------------------------------------------------------------ scenes
@@ -369,7 +369,7 @@ class OrbitStep(Spec):
     body_radius: float = Field(1.1, gt=0.2, le=10)
     orbit_radius: float = Field(2.4, gt=0.3, le=15)
     body_label: Optional[str] = "Earth"
-    body_fill: str = "blue!25"
+    body_fill: Color = "blue!25"
     satellite_angle: float = 40.0
     satellite_label: Optional[str] = "S"
     center_label: Optional[str] = "O"
@@ -399,7 +399,7 @@ class FluidStep(Spec):
     size: Pair = Field((4.0, 3.0), description="Width and height of the container.")
     level: float = Field(2.0, gt=0, description="Height of the liquid above the bottom.")
     label: Optional[str] = None
-    fill: str = "blue!20"
+    fill: Color = "blue!20"
     wavy: bool = True
 
     @model_validator(mode="after")

@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Tuple
 import numpy as np
 
 from ...registry import register
-from ...render.escape import safe_mixed, strip_dollars
+from ...render.escape import math_label, safe_mixed
 from .._base import BaseTool
 from . import engine as g
 from . import schema as s
@@ -31,7 +31,7 @@ def _math(text) -> str:
         return ""
     if "$" in text:
         return safe_mixed(text)
-    return f"${strip_dollars(text)}$"
+    return math_label(text)
 
 
 class _Figure:

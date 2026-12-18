@@ -4,7 +4,7 @@ from typing import Annotated, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
+from .._base import Color, Spec
 
 Mark = Literal["*", "o", "x", "+", "square*", "diamond*", "triangle*", "none"]
 LineStyle = Literal["solid", "dashed", "dotted", "dashdotted"]
@@ -31,7 +31,7 @@ class ChartConfig(Spec):
     grid: bool = Field(True, description="Light grid behind the data.")
     legend: bool = Field(True, description="Show the legend when series have names.")
     legend_position: Literal["north east", "north west", "south east", "south west", "outer north east", "below"] = "north east"
-    palette: Optional[List[str]] = Field(None, min_length=1, description="Colours used in turn by series without a colour.")
+    palette: Optional[List[Color]] = Field(None, min_length=1, description="Colours used in turn by series without a colour.")
     decimals: int = Field(2, ge=0, le=6, description="Decimals of the numbers written on the chart.")
 
     @model_validator(mode="after")
@@ -47,7 +47,7 @@ class ChartConfig(Spec):
 class BarSeries(Spec):
     name: Optional[str] = Field(None, description="Legend entry.")
     values: List[float] = Field(..., min_length=1, description="One value per category.")
-    color: Optional[str] = None
+    color: Optional[Color] = None
 
 
 class BarChart(Spec):
@@ -78,7 +78,7 @@ class BarChart(Spec):
 class StemSeries(Spec):
     name: Optional[str] = None
     values: List[float] = Field(..., min_length=1, description="One value (count, frequency) per x value.")
-    color: Optional[str] = None
+    color: Optional[Color] = None
     mark: Mark = "*"
 
 
@@ -126,7 +126,7 @@ class Histogram(Spec):
         description="'count': height = count (classes of equal width only). 'density': height = count / width, "
         "so areas are proportional to counts. 'auto': density when the widths differ.",
     )
-    color: str = "blue!45"
+    color: Color = "blue!45"
     value_labels: bool = Field(True, description="Write the count of each class above its bar.")
     polygon: bool = Field(False, description="Also draw the frequency polygon through the tops of the bars.")
 
@@ -150,7 +150,7 @@ class Histogram(Spec):
 class LineSeries(Spec):
     name: Optional[str] = None
     points: List[Tuple[float, float]] = Field(..., min_length=1)
-    color: Optional[str] = None
+    color: Optional[Color] = None
     mark: Mark = "*"
     line: LineStyle = "solid"
     smooth: bool = False
@@ -168,7 +168,7 @@ class Regression(Spec):
     """The least-squares line y = a x + b, computed from every point of every series."""
 
     show: bool = True
-    color: str = "red!80!black"
+    color: Color = "red!80!black"
     mean_point: bool = Field(True, description="Mark the mean point G(x̄, ȳ).")
     mean_point_label: str = "G"
     equation_in_legend: bool = True
@@ -177,7 +177,7 @@ class Regression(Spec):
 class ScatterSeries(Spec):
     name: Optional[str] = None
     points: List[Tuple[float, float]] = Field(..., min_length=1)
-    color: Optional[str] = None
+    color: Optional[Color] = None
     mark: Mark = "*"
 
 
@@ -219,7 +219,7 @@ class BoxSeries(Spec):
     name: Optional[str] = None
     values: Optional[List[float]] = Field(None, min_length=1, description="Raw data; the quartiles are computed.")
     summary: Optional[FiveNumbers] = Field(None, description="The five-number summary, when it is given instead of the data.")
-    color: Optional[str] = None
+    color: Optional[Color] = None
 
     @model_validator(mode="after")
     def _one_source(self) -> "BoxSeries":
@@ -248,7 +248,7 @@ class BoxPlot(Spec):
 class PieSlice(Spec):
     label: str
     value: float = Field(..., gt=0)
-    color: Optional[str] = None
+    color: Optional[Color] = None
 
 
 class PieChart(Spec):
@@ -275,7 +275,7 @@ class Signal(Spec):
     offset: float = Field(0, description="Constant added to the signal (DC component).")
     damping: Optional[float] = Field(None, gt=0, description="Time constant tau of a decay exp(-t/tau), for sine and cosine.")
     envelope: bool = Field(False, description="Draw the envelopes ±A exp(-t/tau) of a damped signal.")
-    color: Optional[str] = None
+    color: Optional[Color] = None
     line: LineStyle = "solid"
 
     @model_validator(mode="after")

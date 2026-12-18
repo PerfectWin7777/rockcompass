@@ -613,8 +613,34 @@ except rc.SpecError as error:
 Compilation runs in a temporary folder with `-no-shell-escape`, `-halt-on-error` and a
 60 second timeout, and at most a few compilations run at the same time. A page larger
 than 1134 pt (40 cm) is refused before rasterisation, and PNG output is capped at
-4000 pixels on its longest side. Free text in tables and labels is escaped, so characters
-such as `%`, `&`, `#`, `_` and Unicode symbols like `≥` or `α` cannot break the document.
+4000 pixels on its longest side.
+
+### Any text is safe
+
+No text given to a tool can break the compilation. Plain text is escaped, so `%`, `&`,
+`#`, `_`, braces, a lone `$` or backslash and Unicode symbols like `≥` or `α` print as
+they are. Text meant as math (`x^2`, `\\frac{1}{2}`) is kept as math when it is balanced
+and safe, and printed as plain text otherwise. Colours, TikZ options and anchors are
+read against a list of what they may be, and everything else is a specification error,
+never raw LaTeX. Identifiers such as point or node names may hold any character: the
+LaTeX names are made internally. [`scripts/text_fuzz.py`](scripts/text_fuzz.py) puts
+hostile text (LaTeX specials, unclosed braces, stray commands, accents, emoji,
+ideograms, very long strings) in every text field of every example of every tool and
+compiles the result; the CI runs it with pdfLaTeX, LuaLaTeX and Tectonic.
+
+### Field names
+
+Each field has one name, the one in the schema and in the output (`x_values`,
+`is_conclusion`). The same name in another usual spelling is accepted: `xValues`,
+`x-values`, `X Values`, the plural or singular (`label` for `labels`), British
+spellings (`colour`, `centre`, `grey`) and a few plain synonyms (`text` and `label`,
+`position` and `pos`, `coordinates` and `coords`, `caption` and `title`). A name is only
+renamed when it fits exactly one field that was not given, so nothing is merged or
+guessed; anything else is reported as unknown, with the closest correct name.
+
+Colours are the xcolor base names and their mixes (`red`, `blue!30`, `red!50!black`).
+Case, spaces and common names are forgiven (`Dark Gray`, `grey`, `navy`), and a hex code
+(`#1f77b4`) becomes the closest mix, so the figure compiles on every engine.
 
 ## Command line
 
@@ -2015,7 +2041,11 @@ class LabelTool(BaseTool):
 rc.draw("label", {"text": "Hello, RockCompass!"}).save("label.png")
 ```
 
-`Spec` forbids unknown fields, so a misspelled key is reported instead of being ignored.
+`Spec` forbids unknown fields, so a misspelled key is reported instead of being ignored,
+and it accepts the other spellings of each field name described in
+[Field names](#field-names). Type colour fields as `Color` and anchors as `Anchor`
+(from `rockcompass.tools._base`), and put free text through `safe_text`, `safe_math` or
+`safe_mixed` from `rockcompass.render.escape`.
 A tool may also set `aliases` and `domain`, and ship a `guide.md` and an `examples/`
 folder of JSON files next to its module; `guide()` and `examples()` read them from there.
 The LaTeX preamble (TikZ, PGFPlots, tkz-tab, tkz-euclide, tkz-graph, CircuiTikZ, chemfig,

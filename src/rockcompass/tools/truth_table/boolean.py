@@ -179,6 +179,10 @@ def evaluate(node: Node, env: Dict[str, int]) -> int:
 
 
 def var_tex(name: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9_]+", name or ""):  # anything else is shown as text
+        from ...render.escape import safe_text
+
+        return r"\text{" + safe_text(name, max_length=20) + "}"
     m = re.match(r"^([A-Za-z]+)_?([0-9]+)$", name)
     if m:
         base = m.group(1) if len(m.group(1)) == 1 else r"\mathit{" + m.group(1) + "}"

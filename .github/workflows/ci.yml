@@ -45,7 +45,7 @@ jobs:
   latex:
     name: Tests with LaTeX (every example compiles)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -113,6 +113,44 @@ jobs:
         with:
           name: svg-bench
           path: svg-bench
+
+  text-fuzz:
+    name: Hostile text in every field (${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [pdflatex, lualatex, tectonic]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install TeX Live
+        if: matrix.engine != 'tectonic'
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-pictures texlive-science texlive-plain-generic \
+            texlive-fonts-recommended texlive-luatex lmodern
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Install Tectonic
+        if: matrix.engine == 'tectonic'
+        run: rockcompass setup --install --with tectonic
+      - name: Every text field of every example, with hostile text
+        run: python scripts/text_fuzz.py --engine ${{ matrix.engine }} --jobs 4 --out text-fuzz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: text-fuzz-${{ matrix.engine }}
+          path: text-fuzz
 
   package:
     name: Build & check the Python package

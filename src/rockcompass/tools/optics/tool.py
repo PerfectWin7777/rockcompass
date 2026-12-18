@@ -7,7 +7,7 @@ import math
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
-from ...render.escape import safe_mixed, strip_dollars
+from ...render.escape import math_label, safe_math, safe_mixed, strip_dollars
 from .._base import BaseTool
 from . import engine as e
 from . import schema as s
@@ -32,7 +32,7 @@ def _math(text: Optional[str]) -> str:
         return ""
     if "$" in text:
         return safe_mixed(text)
-    return f"${strip_dollars(text)}$"
+    return math_label(text)
 
 
 def _text(text: Optional[str]) -> str:
@@ -125,7 +125,8 @@ class _Figure:
         last_x, staggered = None, False
         for x, labels, color in groups:
             names = list(dict.fromkeys(labels))
-            text = "$" + " = ".join(strip_dollars(n) for n in names) + "$"
+            shown = [m for m in (safe_math(n) for n in names) if m]
+            text = "$" + " = ".join(shown) + "$" if shown else ""
             close = last_x is not None and (x - last_x) * k < 0.6
             staggered = close and not staggered
             shift = ", yshift=-10pt" if staggered else ""

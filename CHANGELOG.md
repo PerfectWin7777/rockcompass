@@ -3,7 +3,7 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
-## Unreleased
+## 0.1.1
 
 ### Added
 
@@ -16,9 +16,24 @@ All notable changes to RockCompass are listed here. Versions follow
 - `scripts/svg_bench.py` compares the SVG with the PDF on every tool example.
 - `scripts/engine_bench.py` compares every tool example between two LaTeX engines; the
   CI runs it for Tectonic and LuaLaTeX against pdfLaTeX.
+- Field names are read in their usual other spellings: camelCase, kebab-case, spaces,
+  capitals, plural or singular, British spellings and a few plain synonyms (`text` and
+  `label`, `position` and `pos`). A name is renamed only when it fits exactly one field;
+  the schema and the output keep the one canonical name.
+- Colours accept any case, spaces, common names (`grey`, `navy`, `gold`) and hex codes,
+  which become the closest xcolor mix.
+- `scripts/text_fuzz.py` puts hostile text in every text field of every tool example and
+  compiles the result; the CI runs it with pdfLaTeX, LuaLaTeX and Tectonic.
 
 ### Fixed
 
+- No text can break the compilation any more. Before, 1533 hostile texts broke a figure
+  across the 258 examples: math labels with unbalanced braces, commas and slashes in
+  sign and variation tables, `...` read as a range in axis ticks, node and point names
+  with special characters, raw colours and TikZ options, emoji and ideograms. Free text
+  is now escaped, math is checked and printed as text when it is not safe, colours,
+  options and anchors are checked against what they may be, and LaTeX names are made
+  internally.
 - Tectonic left the balls of the `Shade` graph style white: the shading was drawn
   outside its form. Shadings are now drawn from the start of their form with XeTeX.
 - LuaLaTeX and Tectonic printed the multiplication sign as OE and the degree sign as an

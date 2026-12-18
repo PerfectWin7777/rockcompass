@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional
 from ...registry import register
 from ...render.escape import strip_dollars
 from .._base import BaseTool
-from ..sign.tool import default_label_width
+from ..sign.tool import cell, default_label_width
 from .schema import VariationLine, VariationPoint, VariationSpec
 
 
@@ -56,7 +56,7 @@ def _variation(spec: VariationSpec) -> VariationLine:
 
 
 def _math(value: Optional[str]) -> str:
-    return f"${strip_dollars(value)}$"
+    return cell(value)
 
 
 @register
@@ -68,7 +68,7 @@ class VariationTool(BaseTool):
     spec_model = VariationSpec
 
     def to_tikz(self, spec: VariationSpec) -> str:
-        labels = [f"${strip_dollars(label)}$/{height:g}" for label, height in spec.labels.items()]
+        labels = [f"{cell(label)}/{height:g}" for label, height in spec.labels.items()]
         values = [_math(value) for value in spec.x_values]
         options = list(spec.options or [])
         if not any(option.strip().startswith("lgt") for option in options):

@@ -115,7 +115,7 @@ def test_variation_facts():
 
 def test_variation_without_derivative_infers_arrows():
     tikz = rc.draw("variation", rc.examples("variation")["square_without_derivative"]).tikz
-    assert "\\tkzTabVar{+/$9$,-/$0$,+/$9$}" in tikz
+    assert "\\tkzTabVar{+/{$9$},-/{$0$},+/{$9$}}" in tikz
 
 
 def test_table_escapes_text_and_guards_brackets():
@@ -127,7 +127,7 @@ def test_table_escapes_text_and_guards_brackets():
 
 def test_safe_text():
     assert safe_text("x ≥ 2 & 50% α") == "x \\ensuremath{\\geq} 2 \\& 50\\% \\ensuremath{\\alpha}"
-    assert safe_text("a" * 200, max_length=10) == "aaaaaaa..."
+    assert safe_text("a" * 200, max_length=10) == "aaaaaaa\\ldots{}"
     assert strip_dollars("$x$") == "x"
 
 

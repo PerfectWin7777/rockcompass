@@ -17,7 +17,7 @@ The result is meant for text mode (a table cell, a TikZ node...).
 
 import re
 import unicodedata
-from typing import Optional
+from typing import List, Optional
 
 DEFAULT_MAX_LENGTH = 120
 
@@ -67,7 +67,7 @@ _SYMBOLS = {
     "‘": "'", "’": "'", "“": "``", "”": "''",
     "«": r"\guillemotleft{}", "»": r"\guillemotright{}",
     "–": "--", "—": "---", "‐": "-", "‑": "-", "−": "-",
-    "…": "...",
+    "…": r"\ldots{}",
     "œ": r"\oe{}", "Œ": r"\OE{}",
 }
 
@@ -111,6 +111,8 @@ def safe_text(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH, fall
     if max_length and len(raw) > max_length:
         raw = raw[: max(0, max_length - 3)].rstrip() + "..."
     out = "".join(_convert_char(ch) for ch in raw)
+    # Three dots in a row would read as a range inside a PGF list (tick labels).
+    out = re.sub(r"\.{3,}", r"\\ldots{}", out)
     out = _SPACES.sub(" ", out).strip()
     return out or fallback
 
@@ -194,7 +196,8 @@ def safe_mixed(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH) -> 
     """Text that may hold math between dollars, such as ``"Mass $m$ (kg)"``.
 
     The parts outside dollars go through :func:`safe_text`; the parts between
-    dollars are kept as LaTeX math. When the dollars are not balanced, the
+    dollars go through :func:`safe_math`, so valid math is kept and broken
+    math is shown as text. When the dollars are not balanced, the
     whole string is treated as plain text, so it still compiles.
     """
     if text is None:
@@ -206,9 +209,190 @@ def safe_mixed(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH) -> 
     out = []
     for index, part in enumerate(parts):
         if index % 2:
-            out.append(f"${part}$" if part.strip() else "")
+            math = safe_math(part, max_length=max_length)
+            out.append(f"${math}$" if math else "")
         else:
             lead = " " if part[:1].isspace() else ""
             trail = " " if part[-1:].isspace() else ""
             out.append(lead + safe_text(part, max_length=0) + trail if part.strip() else (" " if part else ""))
     return "".join(out).strip()
+
+
+# -- math labels -------------------------------------------------------------
+
+_MATH_COMMANDS = {
+    # Greek
+    "alpha", "beta", "gamma", "delta", "epsilon", "varepsilon", "zeta", "eta", "theta",
+    "vartheta", "iota", "kappa", "lambda", "mu", "nu", "xi", "pi", "varpi", "rho", "varrho",
+    "sigma", "varsigma", "tau", "upsilon", "phi", "varphi", "chi", "psi", "omega",
+    "Gamma", "Delta", "Theta", "Lambda", "Xi", "Pi", "Sigma", "Upsilon", "Phi", "Psi", "Omega",
+    # operators and relations
+    "cdot", "times", "div", "pm", "mp", "ast", "star", "circ", "bullet", "oplus", "otimes",
+    "leq", "le", "geq", "ge", "neq", "ne", "approx", "equiv", "sim", "simeq", "cong", "propto",
+    "ll", "gg", "in", "notin", "ni", "subset", "subseteq", "supset", "supseteq", "cup", "cap",
+    "setminus", "emptyset", "varnothing", "forall", "exists", "neg", "wedge", "vee", "land",
+    "lor", "perp", "parallel", "angle", "measuredangle", "triangle", "prime", "infty",
+    "partial", "nabla", "sum", "prod", "int", "iint", "oint", "lim", "limsup", "liminf",
+    "to", "mapsto", "rightarrow", "leftarrow", "leftrightarrow", "Rightarrow", "Leftarrow",
+    "Leftrightarrow", "longrightarrow", "longleftarrow", "uparrow", "downarrow", "nearrow",
+    "searrow", "rightleftharpoons", "iff", "implies", "mid", "nmid", "vert", "Vert",
+    "ldots", "cdots", "vdots", "ddots", "dots", "colon", "degree", "hbar", "ell", "Re", "Im",
+    "aleph", "dagger", "N", "Z", "Q", "R", "C",
+    # functions
+    "log", "ln", "lg", "exp", "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos",
+    "arctan", "sinh", "cosh", "tanh", "coth", "min", "max", "sup", "inf", "det", "dim", "ker",
+    "gcd", "deg", "arg", "Pr", "mod", "bmod", "pmod",
+    # delimiters and spacing
+    "left", "right", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr",
+    "langle", "rangle", "lfloor", "rfloor", "lceil", "rceil", "lbrace", "rbrace",
+    "quad", "qquad", "displaystyle", "textstyle", "scriptstyle", "limits", "nolimits",
+}
+
+# Commands followed by arguments: number of brace groups (or single tokens).
+_MATH_ARGUMENTS = {
+    "frac": 2, "dfrac": 2, "tfrac": 2, "binom": 2, "sqrt": 1,
+    "vec": 1, "hat": 1, "bar": 1, "tilde": 1, "dot": 1, "ddot": 1, "check": 1, "breve": 1,
+    "widehat": 1, "widetilde": 1, "overline": 1, "underline": 1, "overrightarrow": 1,
+    "overleftarrow": 1, "underbrace": 1, "overbrace": 1, "boxed": 1, "cancel": 1,
+    "mathrm": 1, "mathbf": 1, "mathit": 1, "mathcal": 1, "mathbb": 1, "mathsf": 1, "mathtt": 1,
+    "boldsymbol": 1, "operatorname": 1, "text": 1, "textrm": 1, "textbf": 1, "textit": 1,
+    "mbox": 1, "ensuremath": 1,
+}
+_TEXT_ARGUMENT = {"text", "textrm", "textbf", "textit", "mbox", "operatorname"}
+_NOT_IN_AMSMATH = {"degree", "N", "Z", "Q", "R", "C", "cancel", "measuredangle"}
+_DELIMITERS = set("()[]|./<>") | {"\\{", "\\}", "\\|", "\\langle", "\\rangle", "\\lfloor",
+                                   "\\rfloor", "\\lceil", "\\rceil", "\\vert", "\\Vert",
+                                   "\\uparrow", "\\downarrow", "\\lbrace", "\\rbrace"}
+_MATH_ESCAPES = set(",;:!{}|%$#&_ ")
+_TOKEN = re.compile(r"\\[A-Za-z]+|\\.|[{}^_]|\s+|.", re.S)
+
+
+class _Invalid(Exception):
+    pass
+
+
+def _tokens(text: str) -> List[str]:
+    return _TOKEN.findall(text)
+
+
+def _check_text(tokens: List[str]) -> None:
+    for token in tokens:
+        if token in ("^", "_", "$", "#", "%", "&", "~") or (token.startswith("\\") and token[1:] not in _MATH_ESCAPES):
+            raise _Invalid(token)
+
+
+def _group(tokens: List[str], i: int) -> int:
+    """Index after the argument that starts at ``i`` (a brace group or one token)."""
+    while i < len(tokens) and tokens[i].isspace():
+        i += 1
+    if i >= len(tokens) or tokens[i] in ("}", "^", "_", "&", "#", "%", "$"):
+        raise _Invalid("missing argument")
+    if tokens[i] != "{":
+        if tokens[i].startswith("\\") and tokens[i][1:] in _MATH_ARGUMENTS:
+            raise _Invalid("command as argument")
+        return i + 1
+    depth = 0
+    for j in range(i, len(tokens)):
+        depth += {"{": 1, "}": -1}.get(tokens[j], 0)
+        if depth == 0:
+            return j + 1
+    raise _Invalid("unbalanced braces")
+
+
+def _check_math(tokens: List[str]) -> None:
+    i, depth, opened, last_script = 0, 0, 0, None
+    while i < len(tokens):
+        token = tokens[i]
+        if token.isspace():
+            i += 1
+            continue
+        if token == "{":
+            depth += 1
+        elif token == "}":
+            depth -= 1
+            if depth < 0:
+                raise _Invalid("unbalanced braces")
+        elif token in ("^", "_"):
+            if last_script == token:
+                raise _Invalid("double script")
+            start = i + 1
+            while start < len(tokens) and tokens[start].isspace():
+                start += 1
+            end = _group(tokens, i + 1)
+            _check_math(tokens[start + 1:end - 1] if tokens[start] == "{" else [tokens[start]])
+            last_script = token
+            i = end
+            continue
+        elif token in ("$", "#", "%", "&") or (len(token) == 1 and ord(token) < 32):
+            raise _Invalid(token)
+        elif token.startswith("\\"):
+            name = token[1:]
+            if name in _NOT_IN_AMSMATH:
+                raise _Invalid(token)
+            if name in ("left", "right"):
+                opened += 1 if name == "left" else -1
+                j = i + 1
+                while j < len(tokens) and tokens[j].isspace():
+                    j += 1
+                if j >= len(tokens) or tokens[j] not in _DELIMITERS:
+                    raise _Invalid("delimiter")
+                i = j + 1
+                last_script = None
+                continue
+            if name in _MATH_ARGUMENTS:
+                j = i + 1
+                if name == "sqrt" and j < len(tokens) and tokens[j] == "[":
+                    while j < len(tokens) and tokens[j] != "]":
+                        if tokens[j] in ("{", "}", "$"):
+                            raise _Invalid("sqrt option")
+                        j += 1
+                    j += 1
+                for _ in range(_MATH_ARGUMENTS[name]):
+                    start = j
+                    while start < len(tokens) and tokens[start].isspace():
+                        start += 1
+                    j = _group(tokens, j)
+                    inner = tokens[start + 1:j - 1] if tokens[start] == "{" else [tokens[start]]
+                    (_check_text if name in _TEXT_ARGUMENT else _check_math)(inner)
+                i = j
+                last_script = None
+                continue
+            if name not in _MATH_COMMANDS and name not in _MATH_ESCAPES:
+                raise _Invalid(token)
+        last_script = None
+        i += 1
+    if depth != 0 or opened != 0:
+        raise _Invalid("unbalanced")
+
+
+def safe_math(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH, fallback: str = "") -> str:
+    """Make a label meant for math mode safe, without its ``$`` delimiters.
+
+    A label such as ``\\frac{x-1}{x+2}`` or ``v_0`` is kept as it is when it
+    can only compile: braces and ``\\left``/``\\right`` balanced, every command
+    known to LaTeX and amsmath, every command given its arguments, no stray
+    ``$ # % &`` and no double superscript. Anything else (a typo, an unknown
+    or dangerous command, a long or broken string) is printed as plain text
+    with :func:`safe_text` inside ``\\text{...}``, so it is still shown and
+    the figure always compiles.
+    """
+    if text is None:
+        return fallback
+    raw = strip_dollars(str(text))
+    if not raw.strip():
+        return fallback
+    candidate = re.sub(r"\.{3,}", r"\\ldots ", engine_safe(unicodedata.normalize("NFC", raw)))
+    try:
+        if (max_length and len(raw) > max_length) or not all(c.isascii() for c in candidate):
+            raise _Invalid("length or character")
+        _check_math(_tokens(candidate))
+        return candidate
+    except _Invalid:
+        cleaned = safe_text(raw, max_length=max_length)
+        return rf"\text{{{cleaned}}}" if cleaned else fallback
+
+
+def math_label(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH) -> str:
+    """:func:`safe_math` between dollars, or an empty string when nothing is left to show."""
+    math = safe_math(text, max_length=max_length)
+    return f"${math}$" if math else ""

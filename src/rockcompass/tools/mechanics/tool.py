@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 
 from ...registry import register
-from ...render.escape import safe_mixed, strip_dollars
+from ...render.escape import math_label, safe_math, safe_mixed
 from .._base import BaseTool
 from . import schema as s
 from .construct import Block, Round, VectorObj
@@ -33,7 +33,7 @@ def _math(text: Optional[str]) -> str:
         return ""
     if "$" in text:
         return safe_mixed(text)
-    return f"${strip_dollars(text)}$"
+    return math_label(text)
 
 
 def _text(text: Optional[str]) -> str:
@@ -478,8 +478,8 @@ class _Drawing:
         at = self.obj(sid).step.at
         point = self.scene.objects.get(at)
         if point is not None and getattr(point.step, "label", None):
-            return strip_dollars(point.step.label)
-        return at
+            return safe_math(point.step.label)
+        return safe_math(at)
 
     # ---------------------------------------------------------------- facts
     def facts(self) -> Dict[str, Any]:

@@ -4,14 +4,14 @@ import re
 from typing import Any, Dict, List, Optional
 
 from ...registry import register
-from ...render.escape import safe_text, strip_dollars
+from ...render.escape import safe_mixed, safe_text, strip_dollars
 from .._base import BaseTool
 from .schema import TableSpec
 
 
 def _cell(text: str) -> str:
     stripped = text.strip()
-    cell = stripped if stripped.startswith("$") else safe_text(stripped, max_length=0)
+    cell = safe_mixed(stripped, max_length=0) if "$" in stripped else safe_text(stripped, max_length=0)
     # After "\\", LaTeX reads a leading "[" as an optional spacing argument: guard it.
     return "{}" + cell if cell.startswith("[") else cell
 

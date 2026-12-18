@@ -2,9 +2,37 @@
 
 from typing import List, Literal, Optional
 
-from pydantic import Field, model_validator
+import re
+
+from pydantic import Field, field_validator, model_validator
 
 from .._base import Spec
+from ...render.colors import clean_color
+
+_LENGTH_OPTIONS = ("lgt", "espcl", "deltacl", "lw")
+_COLOR_OPTIONS = ("color", "colorC", "colorL", "colorV", "colorT", "backgroundcolor")
+_SWITCHES = ("nocadre", "help")
+
+
+def clean_tkz_options(options):
+    """Keep only tkz-tab options that \\tkzTabInit understands, with safe values."""
+    if options is None:
+        return None
+    cleaned = []
+    for option in options:
+        text = str(option).strip()
+        key, _, value = (part.strip() for part in text.partition("="))
+        if key in _SWITCHES and not value:
+            cleaned.append(key)
+        elif key in _LENGTH_OPTIONS and re.fullmatch(r"\d+(\.\d+)?\s*(cm|mm|pt)?", value):
+            cleaned.append(f"{key}={value.replace(' ', '')}")
+        elif key in _COLOR_OPTIONS and value:
+            cleaned.append(f"{key}={clean_color(value)}")
+        else:
+            raise ValueError(
+                f"'{text[:40]}' is not a tkz-tab option: use lgt=, espcl=, deltacl=, lw= with a number, "
+                "color=, colorC=, colorL=, colorV=, colorT=, backgroundcolor= with a colour, or nocadre")
+    return cleaned
 
 Sign = Literal["+", "-", "h"]
 Separator = Literal["0", "z", "d", "t", ""]
@@ -41,6 +69,11 @@ class SignSpec(Spec):
     )
     x_values: List[str] = Field(..., min_length=2, description="Column values, left to right, in LaTeX.")
     lines: List[SignLine] = Field(..., min_length=1)
+
+    @field_validator("options")
+    @classmethod
+    def _check_options(cls, value: Optional[List[str]]) -> Optional[List[str]]:
+        return clean_tkz_options(value)
 
     @model_validator(mode="after")
     def _check_dimensions(self) -> "SignSpec":

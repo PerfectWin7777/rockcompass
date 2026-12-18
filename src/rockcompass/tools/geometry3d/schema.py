@@ -9,7 +9,7 @@ from typing import Annotated, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, PrivateAttr, model_validator
 
-from .._base import Spec
+from .._base import Color, Spec
 
 Id = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z][A-Za-z0-9_']*$")]
 Vec = Tuple[float, float, float]
@@ -56,7 +56,7 @@ class Config(Spec):
 
 
 class Style(Spec):
-    color: str = Field("black", max_length=40)
+    color: Color = Field("black", max_length=40)
     thickness: Thickness = "semithick"
     line: LineStyle = "solid"
     visibility: Visibility = Field("auto", description="'auto': hidden parts are found by the engine and dashed.")
@@ -149,9 +149,9 @@ class IntersectionStep(Spec):
 
 # ----------------------------------------------------------------- solids
 class SolidStyle(Spec):
-    color: str = Field("black", max_length=40)
+    color: Color = Field("black", max_length=40)
     thickness: Thickness = "semithick"
-    fill: Optional[str] = Field(None, max_length=40, description="Colour of the visible faces.")
+    fill: Optional[Color] = Field(None, max_length=40, description="Colour of the visible faces.")
     opacity: float = Field(0.15, ge=0, le=1)
 
 
@@ -304,7 +304,7 @@ class VectorStep(Spec):
     end: Optional[Id] = None
     components: Optional[Vec] = None
     label: Optional[str] = None
-    color: str = Field("blue!70!black", max_length=40)
+    color: Color = Field("blue!70!black", max_length=40)
 
     @model_validator(mode="after")
     def _one(self):
@@ -322,7 +322,7 @@ class PlaneStep(Spec):
     label: Optional[str] = Field("\\mathcal{P}", max_length=40)
     margin: float = Field(0.4, ge=0, le=3, description="How far the drawn patch extends beyond the points, as a "
                                                        "fraction of their size.")
-    fill: str = Field("blue", max_length=40)
+    fill: Color = Field("blue", max_length=40)
     opacity: float = Field(0.12, ge=0, le=1)
     normal: bool = Field(False, description="Draw a normal vector at the centre of the patch.")
     normal_label: str = "\\vec{n}"
@@ -337,10 +337,10 @@ class SectionStep(Spec):
     plane: Triple
     names: Optional[List[Id]] = Field(None, description="Names of the vertices of the section that are not "
                                                         "points already, in the order the facts list them.")
-    fill: str = Field("red", max_length=40)
+    fill: Color = Field("red", max_length=40)
     opacity: float = Field(0.25, ge=0, le=1)
     hatch: Optional[Hatch] = None
-    color: str = Field("red!80!black", max_length=40)
+    color: Color = Field("red!80!black", max_length=40)
 
 
 class FaceStep(Spec):
@@ -348,7 +348,7 @@ class FaceStep(Spec):
 
     type: Literal["face"] = "face"
     points: List[Id] = Field(..., min_length=3, max_length=24)
-    fill: str = Field("blue", max_length=40)
+    fill: Color = Field("blue", max_length=40)
     opacity: float = Field(0.2, ge=0, le=1)
     hatch: Optional[Hatch] = None
     outline: bool = False
@@ -378,7 +378,7 @@ class TextStep(Spec):
     at: Optional[Vec] = None
     near: Optional[Id] = None
     position: Anchor = "right"
-    color: str = "black"
+    color: Color = "black"
 
     @model_validator(mode="after")
     def _one(self):

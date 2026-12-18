@@ -8,7 +8,7 @@ from typing import Annotated, Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, PrivateAttr, model_validator
 
-from .._base import Spec
+from .._base import Anchor, Color, Spec
 
 Id = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z][A-Za-z0-9_']*$")]
 Pair = Tuple[Id, Id]
@@ -22,13 +22,13 @@ Hatch = Literal["north east lines", "north west lines", "crosshatch", "grid", "d
 class Style(Spec):
     """How a line, circle or polygon looks."""
 
-    color: str = Field("black", description="Any xcolor name or mix, e.g. 'blue', 'red!70!black'.")
+    color: Color = Field("black", description="Any xcolor name or mix, e.g. 'blue', 'red!70!black'.")
     thickness: Thickness = "semithick"
     line: LineStyle = "solid"
 
 
 class FillStyle(Style):
-    fill: Optional[str] = Field(None, description="Fill colour.")
+    fill: Optional[Color] = Field(None, description="Fill colour.")
     opacity: float = Field(0.25, ge=0, le=1, description="Fill opacity.")
     hatch: Optional[Hatch] = Field(None, description="Hatching pattern.")
 
@@ -305,7 +305,7 @@ class DrawPointsStep(Spec):
         default_factory=dict,
         description="Force a label side: 'above', 'below', 'left', 'right', 'above left'...",
     )
-    color: str = "black"
+    color: Color = "black"
 
 
 class DrawSegmentsStep(Spec):
@@ -379,15 +379,15 @@ class MarkAngleStep(Spec):
     label: Optional[str] = Field(None, description="Text of the label; 'measure' writes the angle in degrees.")
     arcs: int = Field(1, ge=1, le=3, description="Number of arcs, to show equal angles.")
     radius: float = Field(0.6, gt=0)
-    fill: Optional[str] = None
-    color: str = "black"
+    fill: Optional[Color] = None
+    color: Color = "black"
 
 
 class MarkRightAngleStep(Spec):
     type: Literal["mark_right_angle"] = "mark_right_angle"
     angle: Triple
     size: float = Field(0.25, gt=0)
-    color: str = "black"
+    color: Color = "black"
 
 
 class MarkEqualStep(Spec):
@@ -396,7 +396,7 @@ class MarkEqualStep(Spec):
     type: Literal["mark_equal"] = "mark_equal"
     segments: List[Pair] = Field(..., min_length=1)
     ticks: int = Field(1, ge=1, le=3)
-    color: str = "black"
+    color: Color = "black"
 
 
 class LabelSegmentStep(Spec):
@@ -406,15 +406,15 @@ class LabelSegmentStep(Spec):
     segment: Pair
     text: str = "length"
     side: Side = Field("left", description="Side of the segment, walking from its first point to its second.")
-    color: str = "black"
+    color: Color = "black"
 
 
 class TextStep(Spec):
     type: Literal["text"] = "text"
     text: str = Field(..., description="Text; math goes between dollars.")
     at: Union[Id, Tuple[float, float]]
-    anchor: str = "center"
-    color: str = "black"
+    anchor: Anchor = "center"
+    color: Color = "black"
 
 
 GeometryStep = Annotated[

@@ -3,9 +3,10 @@
 from collections import Counter
 from typing import List, Literal, Optional
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from .._base import Spec
+from ...render.options import clean_style
 
 
 class Node(Spec):
@@ -25,8 +26,13 @@ class Edge(Spec):
     weight: Optional[str] = Field(None, description="Weight or label shown on the edge, e.g. '8'.")
     directed: bool = Field(True, description="Draw an arrow from source to target.")
     style_options: Optional[str] = Field(
-        None, description="Extra TikZ options for this edge, e.g. 'bend left=15'."
+        None, description="Extra TikZ options for this edge, e.g. 'bend left=15', 'dashed', 'red'."
     )
+
+    @field_validator("style_options")
+    @classmethod
+    def _check_style(cls, value: Optional[str]) -> Optional[str]:
+        return clean_style(value)
 
 
 class GraphSpec(Spec):

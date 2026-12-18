@@ -86,7 +86,7 @@ class _Drawing:
                                rf"fill opacity=0.08] ({x0:.3f},{y0:.3f}) rectangle ({x1:.3f},{y1:.3f});")
             out.append(r"\end{scope}")
         # result
-        name = var_tex(spec.name) if spec.name.replace("_", "").isalnum() else safe_text(spec.name)
+        name = var_tex(spec.name) if spec.name.replace("_", "").isascii() and spec.name.replace("_", "").isalnum() else safe_text(spec.name)
         if filled and show.result:
             if cover:
                 sep = " + " if spec.form == "sop" else r" \cdot "

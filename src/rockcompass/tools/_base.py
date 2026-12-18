@@ -2,22 +2,121 @@
 
 import difflib
 import json
+import re
 from pathlib import Path
 from typing import Any, ClassVar, Dict, List, Mapping, Optional, Set, Tuple, Type, Union
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import AfterValidator, BaseModel, ConfigDict, ValidationError, model_validator
 
 from ..errors import SpecError
+from ..render.colors import clean_color
+from ..render.options import clean_anchor
+
+try:  # Python 3.9+
+    from typing import Annotated
+except ImportError:  # pragma: no cover
+    from typing_extensions import Annotated
+
+# A colour field: any xcolor expression, a common colour name or a hex code,
+# turned into an expression that LaTeX accepts (see ``render.colors``).
+Color = Annotated[str, AfterValidator(clean_color)]
+
+# A side or anchor (``above``, ``north east``...), checked before it reaches a TikZ option.
+Anchor = Annotated[str, AfterValidator(clean_anchor)]
+
+
+# British spellings, read as the field names use them.
+_SPELLINGS = (("colour", "color"), ("centre", "center"), ("grey", "gray"))
+# Words that mean the same thing in a field name. A key is read as its
+# synonym only when the model has the synonym and not the key itself.
+_SYNONYMS = (
+    {"label", "text"},
+    {"coords", "coordinates", "coord", "coordinate"},
+    {"pos", "position"},
+    {"title", "caption"},
+)
+
+
+def _squash(name: str) -> str:
+    """``xLabel``, ``x-label``, ``X Label`` and ``x_label`` all give ``xlabel``."""
+    text = name.lower()
+    for british, american in _SPELLINGS:
+        text = text.replace(british, american)
+    return re.sub(r"[^a-z0-9]", "", text)
+
+
+def _forms(squashed: str) -> Set[str]:
+    """A name, its plural and its singular."""
+    forms = {squashed, squashed + "s", squashed + "es"}
+    if squashed.endswith("ies"):
+        forms.add(squashed[:-3] + "y")
+    elif squashed.endswith("es"):
+        forms.update({squashed[:-2], squashed[:-1]})
+    elif squashed.endswith("s"):
+        forms.add(squashed[:-1])
+    if squashed.endswith("y"):
+        forms.add(squashed[:-1] + "ies")
+    for group in _SYNONYMS:
+        if squashed in group:
+            forms |= group
+    return forms
 
 
 class Spec(BaseModel):
     """Base class of tool specifications.
 
-    Unknown fields are rejected: a typo in a field name is reported instead of
-    being silently ignored.
+    Field names are read with some tolerance, since specifications are often
+    written by hand or by a language model: ``xValues``, ``x-values`` and
+    ``X Values`` are read as ``x_values``, ``label`` as ``labels`` (or the
+    other way round), ``colour`` as ``color`` and a few synonyms such as
+    ``text``/``label`` are understood. A key is renamed only when exactly one
+    field of the model matches it and that field is not given too, so nothing
+    is ever guessed between two fields. Any other unknown field is rejected: a
+    typo is reported, with the closest field name, instead of being ignored.
+    The specification, its schema and its output always use the canonical
+    names.
     """
 
     model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _tolerant_names(cls, data: Any, handler: Any) -> Any:
+        if isinstance(data, Mapping):
+            data = _rename_keys(cls, data)
+        return handler(data)
+
+
+def _accepted_names(model: Type[BaseModel]) -> Dict[str, str]:
+    """The squashed form of every key the model accepts, and that key."""
+    names: Dict[str, str] = {}
+    for name, info in model.model_fields.items():
+        key = info.alias or name
+        names.setdefault(_squash(key.rstrip("_")), key)
+    return names
+
+
+def _rename_keys(model: Type[BaseModel], data: Mapping) -> Dict[str, Any]:
+    accepted = _accepted_names(model)
+    keys = set(accepted.values())
+    out: Dict[str, Any] = {}
+    unknown = []
+    for key, value in data.items():
+        if not isinstance(key, str) or key in keys:
+            out[key] = value
+        else:
+            unknown.append((key, value))
+    for key, value in unknown:
+        squashed = _squash(key)
+        exact = accepted.get(squashed)
+        matches = {exact} if exact else {accepted[f] for f in _forms(squashed) if f in accepted}
+        if len(matches) == 1:
+            target = matches.pop()
+            if target not in out and target not in data:
+                out[target] = value
+                continue
+        out[key] = value  # left as it is: reported as an unknown field
+    return out
 
 
 def format_validation_error(tool: str, error: ValidationError, known_fields: Optional[Set[str]] = None) -> str:

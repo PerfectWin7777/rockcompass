@@ -18,7 +18,7 @@ from typing import Annotated, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
+from .._base import Anchor, Color, Spec
 
 Id = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z][A-Za-z0-9_']*$")]
 Pair = Tuple[float, float]
@@ -38,8 +38,8 @@ class OpticsConfig(Spec):
 class Text(Spec):
     text: str = Field(..., max_length=200, description="Free text; math goes between dollars.")
     at: Pair
-    anchor: str = Field("center", max_length=20)
-    color: str = Field("black", max_length=40)
+    anchor: Anchor = Field("center", max_length=20)
+    color: Color = Field("black", max_length=40)
 
 
 class Dimension(Spec):
@@ -80,7 +80,7 @@ class Rays(Spec):
     focus: bool = Field(False, description="The ray from B through the object focal point.")
     arrows: bool = Field(True, description="Arrows showing the direction of the light.")
     construction_points: bool = Field(False, description="Mark where the rays meet the first lens.")
-    colors: Tuple[str, str, str] = Field(("red", "orange!90!black", "teal"),
+    colors: Tuple[Color, Color, Color] = Field(("red", "orange!90!black", "teal"),
                                          description="Colours of the parallel, centre and focal rays.")
 
 
@@ -91,7 +91,7 @@ class Images(Spec):
         "for several, the last one A' B'.")
     projection_lines: bool = Field(False, description="Dotted lines from the top of each image to the axis and to the "
                                    "lens.")
-    color: str = Field("green!50!black", max_length=40)
+    color: Color = Field("green!50!black", max_length=40)
 
 
 class LensesScene(Spec):
@@ -99,7 +99,7 @@ class LensesScene(Spec):
     lenses: List[Lens] = Field(..., min_length=1, max_length=6)
     object: Optional[LensObject] = None
     source_at_infinity: Optional[SourceAtInfinity] = None
-    object_color: str = Field("blue", max_length=40)
+    object_color: Color = Field("blue", max_length=40)
     rays: Rays = Field(default_factory=Rays)
     images: Images = Field(default_factory=Images)
     exercise_mode: bool = Field(False, description="Draw only the axis, the lenses, their foci and the object.")
@@ -138,11 +138,11 @@ class MirrorScene(Spec):
     at: float = Field(0.0, description="Abscissa of the vertex S of the mirror.")
     height: Optional[float] = Field(None, gt=0, description="Height of the mirror symbol. Fits the rays when omitted.")
     object: LensObject
-    object_color: str = Field("blue", max_length=40)
+    object_color: Color = Field("blue", max_length=40)
     labels: Tuple[str, str, str] = Field(("S", "F", "C"), description="Names of the vertex, the focal point and the "
                                          "centre.")
     image_labels: Tuple[str, str] = ("A'", "B'")
-    image_color: str = Field("green!50!black", max_length=40)
+    image_color: Color = Field("green!50!black", max_length=40)
     rays: List[Literal["parallel", "center", "focus", "vertex"]] = Field(
         ["parallel", "center"], description="Characteristic rays from B. A plane mirror uses two rays from B in any case."
     )
@@ -168,7 +168,7 @@ class MirrorScene(Spec):
 class Medium(Spec):
     index: float = Field(..., ge=1.0, le=5.0, description="Refractive index n.")
     label: Optional[str] = Field(None, max_length=60, description="Name of the medium, e.g. 'air' or 'water'.")
-    fill: Optional[str] = Field(None, max_length=40, description="Background colour of the medium.")
+    fill: Optional[Color] = Field(None, max_length=40, description="Background colour of the medium.")
 
 
 class RefractionScene(Spec):
@@ -192,7 +192,7 @@ class RefractionScene(Spec):
 # ---------------------------------------------------------------- prism
 class PrismRay(Spec):
     index: float = Field(..., ge=1.0, le=5.0, description="Index of the prism for this ray (its colour).")
-    color: str = Field("red", max_length=40)
+    color: Color = Field("red", max_length=40)
     label: Optional[str] = Field(None, max_length=40)
 
 
@@ -213,7 +213,7 @@ class PrismScene(Spec):
     angle_labels: Tuple[str, str, str] = Field(("i", "i'", "D"), description="Names of the angles of incidence, of "
                                                "emergence and of deviation; an empty name writes the value.")
     apex_label: Optional[str] = Field("A", max_length=20)
-    fill: str = Field("cyan!8", max_length=40)
+    fill: Color = Field("cyan!8", max_length=40)
     texts: List[Text] = Field(default_factory=list, max_length=20)
 
 

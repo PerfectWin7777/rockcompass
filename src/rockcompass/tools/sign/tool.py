@@ -4,7 +4,7 @@ import re
 from typing import Any, Dict, List
 
 from ...registry import register
-from ...render.escape import strip_dollars
+from ...render.escape import safe_math, strip_dollars
 from .._base import BaseTool
 from .schema import SignLine, SignSpec
 
@@ -20,6 +20,15 @@ def default_label_width(labels: List[str]) -> float:
     """Width (cm) of the first column, wide enough for the longest row title."""
     longest = max((_visible_length(label) for label in labels), default=1)
     return round(min(5.0, max(1.5, 0.6 + 0.25 * longest)), 1)
+
+
+def cell(value) -> str:
+    """A math value for a tkz-tab list: cleaned, and braced so a comma stays inside it.
+
+    tkz-tab cuts some items at every slash, braces or not, so a slash is written as
+    its character code, which TeX reads as the slash in text and in math."""
+    math = safe_math(value).replace("/", "\\char47 ")
+    return f"{{${math}$}}" if math else "{}"
 
 
 def _separator(mark: str) -> str:
@@ -40,8 +49,8 @@ class SignTool(BaseTool):
     spec_model = SignSpec
 
     def to_tikz(self, spec: SignSpec) -> str:
-        labels = ["$x$/1"] + [f"${strip_dollars(line.label)}$/{line.height:g}" for line in spec.lines]
-        values = [f"${strip_dollars(value)}$" for value in spec.x_values]
+        labels = ["{$x$}/1"] + [f"{cell(line.label)}/{line.height:g}" for line in spec.lines]
+        values = [cell(value) for value in spec.x_values]
         options_list = list(spec.options or [])
         if not any(option.strip().startswith("lgt") for option in options_list):
             options_list.insert(0, f"lgt={default_label_width([line.label for line in spec.lines]):g}")

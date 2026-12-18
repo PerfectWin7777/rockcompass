@@ -3,7 +3,7 @@
 from typing import Any, Dict, List
 
 from ...registry import register
-from ...render.escape import strip_dollars
+from ...render.escape import math_label
 from .._base import BaseTool
 from .schema import GraphSpec
 
@@ -29,13 +29,15 @@ class GraphTool(BaseTool):
             f"  \\GraphInit[vstyle={spec.style}]",
             r"  \SetGraphUnit{1}",
         ]
+        # Vertices get internal names: an id may hold characters TikZ reads as syntax.
+        names = {node.id: f"v{index}" for index, node in enumerate(spec.nodes)}
         for node in spec.nodes:
-            label = strip_dollars(node.label)
-            lines.append(f"  \\Vertex[x={node.x:g}, y={node.y:g}, L={{${label}$}}]{{{node.id}}}")
+            label = math_label(node.label)
+            lines.append(f"  \\Vertex[x={node.x:g}, y={node.y:g}, L={{{label}}}]{{{names[node.id]}}}")
         for edge in spec.edges:
             options = []
-            if edge.weight:
-                options.append(f"label={{${strip_dollars(edge.weight)}$}}")
+            if math_label(edge.weight):
+                options.append(f"label={{{math_label(edge.weight)}}}")
             style = []
             if edge.directed:
                 style.append("->")
@@ -44,7 +46,7 @@ class GraphTool(BaseTool):
             if style:
                 options.append(f"style={{{','.join(style)}}}")
             option_text = f"[{','.join(options)}]" if options else ""
-            lines.append(f"  \\Edge{option_text}({edge.source})({edge.target})")
+            lines.append(f"  \\Edge{option_text}({names[edge.source]})({names[edge.target]})")
         lines.append(r"\end{tikzpicture}")
         return "\n".join(lines)
 

@@ -115,5 +115,5 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
 | `truth_table` | computing | Truth tables of Boolean expressions or minterms, with intermediate columns, don't cares, the canonical forms and the simplified sum of products and product of sums | [references/truth_table.md](references/truth_table.md) |
 | `variation` | mathematics | Variation tables: derivative sign, arrows, extrema, asymptotes, forbidden values. | [references/variation.md](references/variation.md) |
 
-Written by rockcompass 0.1.0. Regenerate this folder with
+Written by rockcompass 0.1.1. Regenerate this folder with
 `rockcompass skill <folder>` after upgrading the package.

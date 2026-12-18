@@ -14,7 +14,7 @@ from typing import List, Literal, Optional, Tuple
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import Color, Spec
 
 STANDARDS = ("astm", "afnor", "wentworth")
 CLASSIFICATIONS = ("uscs", "aashto", "gtr")
@@ -135,7 +135,7 @@ class Sample(Limits):
     hydrometer: List[Tuple[float, float]] = Field(default_factory=list, max_length=40,
                                                   description="Hydrometer (sedimentation) points [diameter mm, "
                                                               "% passing of the whole sample].")
-    color: Optional[str] = Field(None, max_length=30)
+    color: Optional[Color] = Field(None, max_length=30)
 
     @model_validator(mode="before")
     @classmethod

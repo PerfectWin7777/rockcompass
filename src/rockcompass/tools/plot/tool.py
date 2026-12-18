@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from ...registry import register
-from ...render.escape import strip_dollars
+from ...render.escape import math_label, safe_mixed
 from .._base import BaseTool
 
 from .schema import (
@@ -57,7 +57,7 @@ def _place(label: InlineLabel, x: float, y: float, default_color: str) -> str:
     options = [label.anchor, label.color or default_color]
     if label.rotate is not None:
         options.append(f"rotate={label.rotate:g}")
-    return f"  \\node[{', '.join(options)}] at (axis cs:{_num(x)},{_num(y)}) {{${strip_dollars(label.text)}$}};"
+    return f"  \\node[{', '.join(options)}] at (axis cs:{_num(x)},{_num(y)}) {{{math_label(label.text)}}};"
 
 
 class _Plot:
@@ -145,8 +145,8 @@ class _Plot:
             f"height={height:g}cm",
             f"xmin={_num(self.x_min)}, xmax={_num(self.x_max)}",
             f"ymin={_num(self.y_min)}, ymax={_num(self.y_max)}",
-            f"xlabel={{{c.x_label}}}",
-            f"ylabel={{{c.y_label}}}",
+            f"xlabel={{{safe_mixed(c.x_label)}}}",
+            f"ylabel={{{safe_mixed(c.y_label)}}}",
             "trig format plots=rad",
             "unbounded coords=jump",
             f"restrict y to domain*={_num(self.y_min - (self.y_max - self.y_min))}:"
@@ -170,7 +170,7 @@ class _Plot:
         for axis, ticks, step in (("x", c.x_ticks, c.x_step), ("y", c.y_ticks, c.y_step)):
             if ticks:
                 values = ",".join(_num(value) for value, _ in ticks)
-                labels = ",".join(f"{{${strip_dollars(text)}$}}" for _, text in ticks)
+                labels = ",".join(f"{{{math_label(text)}}}" for _, text in ticks)
                 options.append(f"{axis}tick={{{values}}}")
                 options.append(f"{axis}ticklabels={{{labels}}}")
             elif step:
@@ -178,7 +178,7 @@ class _Plot:
         if c.equal_axes:
             options.append("axis equal image")
         if c.title:
-            options.append(f"title={{{c.title}}}")
+            options.append(f"title={{{safe_mixed(c.title)}}}")
             if c.axes == "middle":
                 options.append("title style={yshift=1.5ex}")
         if c.legend:
@@ -192,7 +192,7 @@ class _Plot:
     def legend(self, options: List[str], entry: Optional[str]) -> Tuple[List[str], str]:
         """Plot options and the legend command for one plotted item."""
         if self.config.legend and entry:
-            return options, f"\n  \\addlegendentry{{{entry}}}"
+            return options, f"\n  \\addlegendentry{{{safe_mixed(entry)}}}"
         return options + ["forget plot"], ""
 
     def function(self, el: FunctionElement) -> List[str]:
@@ -230,7 +230,7 @@ class _Plot:
                 f" -- (axis cs:{_num(el.position)},{_num(self.y_max)});"
             )
             if self.config.legend and el.legend:
-                line += f"\n  \\addlegendimage{{{', '.join(options)}}}\n  \\addlegendentry{{{el.legend}}}"
+                line += f"\n  \\addlegendimage{{{', '.join(options)}}}\n  \\addlegendentry{{{safe_mixed(el.legend)}}}"
             lines = [line]
             if el.label:
                 y = self.y_min + el.label.pos * (self.y_max - self.y_min)
@@ -289,7 +289,7 @@ class _Plot:
             if math.isfinite(y_top) and math.isfinite(y_low):
                 lines.append(
                     f"  \\node[{style.color}!70!black] at (axis cs:{_num(mid)},{_num((y_top + y_low) / 2)}) "
-                    f"{{${strip_dollars(el.label)}$}};"
+                    f"{{{math_label(el.label)}}};"
                 )
         return lines
 
@@ -309,7 +309,7 @@ class _Plot:
             if label:
                 lines.append(
                     f"  \\node[anchor={_opposite(el.label_anchor)}, {style.color}] at (axis cs:{_num(x)},{_num(y)}) "
-                    f"{{${strip_dollars(label)}$}};"
+                    f"{{{math_label(label)}}};"
                 )
         return lines
 
@@ -317,7 +317,7 @@ class _Plot:
         options = [f"anchor={el.anchor}", el.color]
         if el.rotate is not None:
             options.append(f"rotate={el.rotate:g}")
-        return [f"  \\node[{', '.join(options)}] at (axis cs:{_num(el.at[0])},{_num(el.at[1])}) {{{el.text}}};"]
+        return [f"  \\node[{', '.join(options)}] at (axis cs:{_num(el.at[0])},{_num(el.at[1])}) {{{safe_mixed(el.text)}}};"]
 
 
 _OPPOSITE = {

@@ -21,7 +21,7 @@ def _cell(v, values: str) -> str:
 
 
 def _name_tex(name: str) -> str:
-    return var_tex(name) if name.replace("_", "").isalnum() else safe_text(name)
+    return var_tex(name) if name.replace("_", "").isascii() and name.replace("_", "").isalnum() else safe_text(name)
 
 
 class _Table:

@@ -4,7 +4,7 @@ from collections import Counter
 from typing import Any, Dict, List
 
 from ...registry import register
-from ...render.escape import strip_dollars
+from ...render.escape import math_label, safe_math
 from .._base import BaseTool
 from .schema import Branch, CircuitSpec
 
@@ -38,7 +38,7 @@ GENERATORS = {"battery", "ac_generator"}
 
 
 def _math(text: str) -> str:
-    return f"${strip_dollars(text)}$"
+    return math_label(text)
 
 
 @register
@@ -54,41 +54,43 @@ class CircuitTool(BaseTool):
             "\\begin{circuitikz}[european resistors, cute inductors, straight voltages, "
             f"scale={spec.config.scale:g}, transform shape]"
         ]
+        # Nodes get internal names: an id may hold characters TikZ reads as syntax.
+        n = {node.id: f"n{index}" for index, node in enumerate(spec.nodes)}
         for node in spec.nodes:
-            lines.append(f"  \\coordinate ({node.id}) at ({node.coords[0]:g}, {node.coords[1]:g});")
+            lines.append(f"  \\coordinate ({n[node.id]}) at ({node.coords[0]:g}, {node.coords[1]:g});")
         for branch in spec.branches:
-            lines.append(f"  \\draw ({branch.from_node}) to[{self._options(branch)}] ({branch.to_node});")
+            lines.append(f"  \\draw ({n[branch.from_node]}) to[{self._options(branch)}] ({n[branch.to_node]});")
         for node_id in spec.junction_dots:
-            lines.append(f"  \\node[circ] at ({node_id}) {{}};")
+            lines.append(f"  \\node[circ] at ({n[node_id]}) {{}};")
         for marker in spec.special_markers:
             if marker.marker_type == "ground":
-                lines.append(f"  \\node[ground] at ({marker.at_node}) {{}};")
+                lines.append(f"  \\node[ground] at ({n[marker.at_node]}) {{}};")
             else:
                 colour, channel = ("red", "1") if marker.marker_type == "oscilloscope_ch1" else ("blue", "2")
                 lines.append(
-                    f"  \\node[above=6pt, color={colour}] at ({marker.at_node}) {{\\textbf{{Y$_{channel}$}}}};"
+                    f"  \\node[above=6pt, color={colour}] at ({n[marker.at_node]}) {{\\textbf{{Y$_{channel}$}}}};"
                 )
-                lines.append(f"  \\draw[{colour}, ->, thick] ({marker.at_node}) -- ++(0, 0.4);")
+                lines.append(f"  \\draw[{colour}, ->, thick] ({n[marker.at_node]}) -- ++(0, 0.4);")
         for label in spec.node_labels:
-            text = strip_dollars(label.label)
+            text = safe_math(label.label)
             if text:
-                lines.append(f"  \\node[{label.position}] at ({label.node_id}) {{${text}$}};")
+                lines.append(f"  \\node[{label.position}] at ({n[label.node_id]}) {{${text}$}};")
         lines.append("\\end{circuitikz}")
         return "\n".join(lines)
 
     @staticmethod
     def _options(branch: Branch) -> str:
         options = [COMPONENTS[branch.component]]
-        name = strip_dollars(branch.label)
-        value = strip_dollars(branch.value)
+        name = safe_math(branch.label)
+        value = safe_math(branch.value)
         if name and value:
             options.append(f"l={{${name} = {value}$}}")
         elif name or value:
             options.append(f"l={{${name or value}$}}")
-        if branch.current and strip_dollars(branch.current.label):
+        if branch.current and safe_math(branch.current.label):
             arrow = "i=" if branch.current.direction == "forward" else "i<="
             options.append(f"{arrow}{{{_math(branch.current.label)}}}")
-        if branch.voltage and strip_dollars(branch.voltage.label):
+        if branch.voltage and safe_math(branch.voltage.label):
             forward = branch.voltage.direction == "forward"
             if branch.component in RECEIVERS:
                 arrow = "v<=" if forward else "v="

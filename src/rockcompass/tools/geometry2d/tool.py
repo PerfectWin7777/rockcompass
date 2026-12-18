@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from ...registry import register
-from ...render.escape import strip_dollars
+from ...render.escape import math_label, safe_mixed
 from .._base import BaseTool
 from . import engine as g
 from . import schema as s
@@ -28,7 +28,7 @@ def _xy(p: np.ndarray) -> str:
 
 
 def _math(text: str) -> str:
-    return f"${strip_dollars(text)}$"
+    return math_label(text)
 
 
 def _point_name(name: str) -> str:
@@ -346,7 +346,7 @@ class _Drawing:
 
     def _text(self, st: s.TextStep) -> List[str]:
         at = self.P(st.at) if isinstance(st.at, str) else g.point(st.at)
-        return [f"  \\node[{st.color}, anchor={st.anchor}] at {_xy(at)} {{{st.text}}};"]
+        return [f"  \\node[{st.color}, anchor={st.anchor}] at {_xy(at)} {{{safe_mixed(st.text)}}};"]
 
     # -- facts ----------------------------------------------------------------
     def facts(self) -> Dict[str, Any]:

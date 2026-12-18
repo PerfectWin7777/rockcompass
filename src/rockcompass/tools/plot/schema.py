@@ -5,7 +5,7 @@ from typing import Annotated, List, Literal, Optional, Tuple, Union
 from pydantic import Field, field_validator, model_validator
 
 
-from .._base import Spec
+from .._base import Anchor, Color, Spec
 
 
 def parse(text: str):
@@ -23,10 +23,10 @@ Mark = Literal["*", "o", "x", "+", "square*", "diamond*", "triangle*"]
 class Style(Spec):
     """How a curve, line, area or point looks."""
 
-    color: str = Field("blue", description="Any xcolor name or mix, e.g. 'red', 'blue!60!black'.")
+    color: Color = Field("blue", description="Any xcolor name or mix, e.g. 'red', 'blue!60!black'.")
     thickness: Thickness = "thick"
     line: LineStyle = Field("solid", description="Line pattern.")
-    fill: Optional[str] = Field(None, description="Fill colour of an area.")
+    fill: Optional[Color] = Field(None, description="Fill colour of an area.")
     opacity: Optional[float] = Field(None, ge=0, le=1, description="Fill opacity, 0 to 1.")
     hatch: Optional[Hatch] = Field(None, description="Hatching pattern of an area.")
     mark: Optional[Mark] = Field(None, description="Marker of a point.")
@@ -41,8 +41,8 @@ class InlineLabel(Spec):
 
     text: str = Field(..., description="LaTeX math without dollars, e.g. '\\mathcal{C}_f' or 'y = 3'.")
     pos: float = Field(0.85, ge=0, le=1, description="Where along the visible part of the line: 0 is the start, 1 the end.")
-    anchor: str = Field("above", description="Side of the line: 'above', 'below', 'above left', 'right'...")
-    color: Optional[str] = Field(None, description="Text colour; defaults to the line colour.")
+    anchor: Anchor = Field("above", description="Side of the line: 'above', 'below', 'above left', 'right'...")
+    color: Optional[Color] = Field(None, description="Text colour; defaults to the line colour.")
     rotate: Optional[float] = Field(None, description="Rotation of the text in degrees.")
 
 
@@ -169,7 +169,7 @@ class PointsElement(Spec):
     type: Literal["points"] = "points"
     coordinates: List[Tuple[float, float]] = Field(..., min_length=1)
     labels: Optional[List[str]] = Field(None, description="One label per point, LaTeX math without dollars.")
-    label_anchor: str = Field("north east", description="Where labels sit relative to their point.")
+    label_anchor: Anchor = Field("north east", description="Where labels sit relative to their point.")
     projections: bool = Field(False, description="Draw dotted lines from each point to both axes.")
     style: Style = Field(default_factory=lambda: _style(color="black", mark="*"))
 
@@ -188,8 +188,8 @@ class TextElement(Spec):
     type: Literal["text"] = "text"
     text: str = Field(..., description="Text; math goes between dollars, e.g. '$D_f = \\mathbb{R}^*$'.")
     at: Tuple[float, float]
-    anchor: str = Field("center")
-    color: str = "black"
+    anchor: Anchor = Field("center")
+    color: Color = "black"
     rotate: Optional[float] = None
 
 

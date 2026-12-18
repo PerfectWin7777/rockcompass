@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import Color, Spec
 from ..stratigraphic_log.schema import lithology_name, norm
 from ..stereonet.schema import parse_azimuth
 
@@ -97,7 +97,7 @@ class Unit(Spec):
                                                                "where no contact gives it.")
     unconformity: bool = Field(False, description="The base of the unit is an unconformity: it cuts the older "
                                                   "units.")
-    color: Optional[str] = Field(None, max_length=30, description="Fill, as a TikZ colour such as 'orange!30'; "
+    color: Optional[Color] = Field(None, max_length=30, description="Fill, as a TikZ colour such as 'orange!30'; "
                                                                   "by default the lithology's tint.")
 
     @field_validator("lithology", mode="before")

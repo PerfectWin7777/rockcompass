@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Literal, Optional, Tuple
 from pydantic import Field, field_validator, model_validator
 
 from .._base import Spec
+from ..sign.schema import clean_tkz_options
 
 PointType = Literal["start", "end", "min", "max", "discontinuity", "forbidden_start", "forbidden_end"]
 
@@ -79,6 +80,11 @@ class VariationSpec(Spec):
     )
     x_values: List[str] = Field(..., min_length=2)
     lines: List[VariationLine] = Field(..., min_length=1)
+
+    @field_validator("options")
+    @classmethod
+    def _check_options(cls, value: Optional[List[str]]) -> Optional[List[str]]:
+        return clean_tkz_options(value)
 
     @model_validator(mode="before")
     @classmethod
