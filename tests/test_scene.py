@@ -264,3 +264,12 @@ def test_ported_tool_examples_compile_with_typst(tool):
         figure = rc.draw(tool, data, engine="typst")
         assert figure.uses_typst, name
         assert figure.svg().startswith("<svg") or "<svg" in figure.svg(), name
+
+
+@needs_typst
+def test_double_lines_in_typst():
+    scene = Scene()
+    scene.draw(P().move((0, 0)).line((0, 1)), "draw=black, double=white")
+    source = scene.typst()
+    assert source.count("curve(") >= 2
+    assert typst_engine.warnings(source) == []

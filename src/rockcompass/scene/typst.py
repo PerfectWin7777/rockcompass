@@ -608,7 +608,14 @@ class Writer:
         stroke_text = self._stroke(st) if stroke else None
         if fill and st.pattern and item.command in ("fill", "filldraw", "path", "draw"):
             pass
-        out.append(self._place(self._curve(subs, stroke_text, fill_paint, st.even_odd)))
+        if stroke and st.double is not None:
+            # TikZ's double line: a wide stroke, then the gap painted in the double colour
+            outer = self._stroke(st, thickness=2 * st.line_width + st.double_distance)
+            inner = self._stroke(st, thickness=st.double_distance, color=self._color(st.double))
+            out.append(self._place(self._curve(subs, outer, fill_paint, st.even_odd)))
+            out.append(self._place(self._curve(subs, inner, None, st.even_odd)))
+        else:
+            out.append(self._place(self._curve(subs, stroke_text, fill_paint, st.even_odd)))
         color = self._color(st.stroke_rgb(), st.draw_opacity if st.draw_opacity is not None else st.opacity)
         for shapes, paint in tips:
             if paint == "fill":
@@ -630,9 +637,11 @@ class Writer:
             parts.append(f"{round(alpha * 100, 3):g}%")
         return f"rgb({', '.join(parts)})"
 
-    def _stroke(self, st: State) -> str:
-        color = self._color(st.stroke_rgb(), st.draw_opacity if st.draw_opacity is not None else st.opacity)
-        parts = [f"paint: {color}", f"thickness: {num(st.line_width)}pt", f'cap: "{st.cap}"',
+    def _stroke(self, st: State, thickness: Optional[float] = None, color: Optional[str] = None) -> str:
+        if color is None:
+            color = self._color(st.stroke_rgb(), st.draw_opacity if st.draw_opacity is not None else st.opacity)
+        width = st.line_width if thickness is None else thickness
+        parts = [f"paint: {color}", f"thickness: {num(width)}pt", f'cap: "{st.cap}"',
                  f'join: "{st.join}"', "miter-limit: 10"]
         dash = st.dash_lengths()
         if dash:
