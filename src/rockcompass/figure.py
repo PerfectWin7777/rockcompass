@@ -1,7 +1,7 @@
 """The Figure object returned by :func:`rockcompass.draw`."""
 
 from pathlib import Path
-from typing import Any, Dict, Optional, Union
+from typing import TYPE_CHECKING, Any, Dict, Optional, Union
 
 from .errors import OutputFormatError
 from .render.latex import compile_pdf
@@ -9,9 +9,12 @@ from .render.preamble import build_document
 from .render.raster import pdf_to_png
 from .render.vector import pdf_to_svg
 
+if TYPE_CHECKING:  # pragma: no cover
+    from .scene import Scene
+
 
 class Figure:
-    """A figure: its LaTeX source, the specification it came from, and its renderings.
+    """A figure: its source, the specification it came from, and its renderings.
 
     Nothing is compiled until an output is asked for. The PDF is compiled once
     and reused for every later export.
@@ -21,6 +24,10 @@ class Figure:
         spec: the validated specification.
         tikz: the LaTeX body of the figure (without preamble).
         facts: values computed from the specification by the tool.
+        engine: ``"typst"`` for the Typst engine; otherwise the LaTeX engine
+            (``None`` for the default one).
+        scene: the engine-neutral scene, for tools that describe their
+            figures as scenes (``None`` otherwise).
     """
 
     def __init__(
@@ -30,24 +37,53 @@ class Figure:
         tikz: str,
         facts: Optional[Dict[str, Any]] = None,
         engine: Optional[str] = None,
+        scene: Optional["Scene"] = None,
     ) -> None:
         self.tool = tool
         self.spec = spec
         self.tikz = tikz
         self.facts = dict(facts or {})
         self.engine = engine
+        self.scene = scene
         self._pdf: Optional[bytes] = None
+        self._typ: Optional[str] = None
+        if self.uses_typst and scene is None:
+            raise ValueError("A figure drawn by the Typst engine needs its scene.")
+
+    @property
+    def uses_typst(self) -> bool:
+        """Whether the figure is rendered by the Typst engine."""
+        return (self.engine or "").lower() == "typst"
 
     # -- sources ---------------------------------------------------------
     def latex(self) -> str:
         """A complete, standalone LaTeX document for the figure."""
         return build_document(self.tikz)
 
+    def typ(self) -> str:
+        """A complete, standalone Typst document for the figure.
+
+        Available for tools that describe their figures as scenes, whatever
+        engine the figure was drawn with.
+        """
+        if self.scene is None:
+            raise OutputFormatError(
+                f"The tool '{self.tool}' has no Typst version yet: draw it with the LaTeX engine."
+            )
+        if self._typ is None:
+            self._typ = self.scene.typst()
+        return self._typ
+
     # -- renderings ------------------------------------------------------
     def pdf(self) -> bytes:
         """The figure as a one-page PDF, cropped to the drawing."""
         if self._pdf is None:
-            self._pdf = compile_pdf(self.tikz, engine=self.engine)
+            if self.uses_typst:
+                from .render.typst import compile_typst
+
+                self._pdf = compile_typst(self.typ(), "pdf")
+            else:
+                self._pdf = compile_pdf(self.tikz, engine=self.engine)
         return self._pdf
 
     def png(self, dpi: int = 300, padding: int = 0, transparent: bool = False) -> bytes:
@@ -64,11 +100,16 @@ class Figure:
         """The figure as SVG text.
 
         Args:
-            converter: ``"auto"`` (default: the built-in pure Python converter,
-                with dvisvgm or pdftocairo as a fallback if it fails and one is
+            converter: ``"auto"`` (default: Typst's own SVG for a Typst figure;
+                for a LaTeX figure, the built-in pure Python converter, with
+                dvisvgm or pdftocairo as a fallback if it fails and one is
                 installed), ``"builtin"``, ``"dvisvgm"``, ``"pdftocairo"`` or
-                ``"external"`` (either external one).
+                ``"external"`` (either external one), which convert the PDF.
         """
+        if self.uses_typst and converter in ("auto", "typst"):
+            from .render.typst import compile_typst
+
+            return compile_typst(self.typ(), "svg").decode("utf-8")
         return pdf_to_svg(self.pdf(), converter=converter)
 
     def save(
@@ -95,10 +136,12 @@ class Figure:
             target.write_text(self.latex(), encoding="utf-8")
         elif suffix == ".tikz":
             target.write_text(self.tikz + "\n", encoding="utf-8")
+        elif suffix == ".typ":
+            target.write_text(self.typ(), encoding="utf-8")
         else:
             raise OutputFormatError(
                 f"Unsupported extension '{target.suffix or '(none)'}'. "
-                "Use .pdf, .png, .svg, .jpg, .webp, .tex or .tikz."
+                "Use .pdf, .png, .svg, .jpg, .webp, .tex, .tikz or .typ."
             )
         return target
 
@@ -118,4 +161,5 @@ class Figure:
         return self.png(dpi=150)
 
     def __repr__(self) -> str:
-        return f"<Figure tool={self.tool!r} facts={self.facts!r}>"
+        engine = ", engine='typst'" if self.uses_typst else ""
+        return f"<Figure tool={self.tool!r}{engine} facts={self.facts!r}>"

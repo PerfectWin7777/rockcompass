@@ -3,6 +3,24 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
+## Unreleased
+
+### Added
+
+- A second rendering engine, Typst, beside LaTeX (still the default). `draw(..., engine="typst")`,
+  `rockcompass draw --engine typst` or the `ROCKCOMPASS_ENGINE=typst` environment variable pick
+  it; it needs `pip install "rockcompass[typst]"` (typst-py, no LaTeX). A tool that has no Typst
+  version yet is drawn with LaTeX, with a `RockCompassWarning`.
+- `rockcompass.scene`: an engine-neutral description of a figure (paths, nodes, scopes, clips,
+  tables, with TikZ-style options). A tool that implements `to_scene` is written as TikZ for
+  LaTeX and as Typst for Typst, from the same code.
+- `Figure.typ()` and `.typ` in `Figure.save` give the Typst source; `Figure.scene` holds the
+  scene. With Typst, SVG comes straight from Typst.
+- The Typst drawing layer (`rc.typ`, MIT), the Typst packages it uses (all MIT or Apache-2.0)
+  and the Latin Modern Sans and Mono fonts (GUST Font License) ship inside the package: nothing
+  is downloaded at render time and system fonts are not used.
+- `rockcompass doctor` reports the Typst engine and how many tools it draws.
+
 ## 0.1.1
 
 ### Added

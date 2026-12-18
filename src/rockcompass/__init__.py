@@ -7,6 +7,7 @@ Quick start::
     fig = rc.draw("circuit", spec)   # spec: dict, JSON string or pydantic model
     fig.save("circuit.png")          # .png, .pdf, .svg, .jpg, .webp, .tex or .tikz
     print(fig.tikz)                  # the LaTeX source
+    rc.draw("stereonet", spec, engine="typst")  # Typst engine, for ported tools
     print(fig.facts)                 # values computed from the specification
 """
 
@@ -18,8 +19,11 @@ from .errors import (
     LatexNotFoundError,
     OutputFormatError,
     RockCompassError,
+    RockCompassWarning,
     SpecError,
     ToolNotFoundError,
+    TypstCompileError,
+    TypstNotFoundError,
 )
 from .figure import Figure
 from .registry import get_tool, list_tools, register
@@ -33,9 +37,12 @@ __all__ = [
     "LatexNotFoundError",
     "OutputFormatError",
     "RockCompassError",
+    "RockCompassWarning",
     "Spec",
     "SpecError",
     "ToolNotFoundError",
+    "TypstCompileError",
+    "TypstNotFoundError",
     "describe_tools",
     "draw",
     "examples",

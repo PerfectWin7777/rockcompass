@@ -1,0 +1,322 @@
+// rc.typ: the RockCompass drawing layer for Typst.
+// MIT License, Copyright (c) 2026 Tony Winter (PerfectWin).
+//
+// Built only on Typst's own elements (curve, box, place, tiling, measure):
+// RockCompass computes every coordinate in Python; this file measures the
+// text, places the nodes and the paths, and clips.
+//
+// Coordinates are numbers in Typst points, y pointing up, as in TikZ.
+// A canvas takes a list of items:
+//   - content: paths already drawn in a frame whose origin is the picture
+//     origin, y pointing down (the writer flips y);
+//   - a node: (k: "n", at: (x, y), lines: (content, ...), ...), see rc-node;
+//   - a clip: (k: "clip", shape: fill => curve(...), rect: (x0, y0, x1, y1),
+//     items: (...)): the items, drawn inside the shape only.
+
+#let _big = 1000pt
+
+// Width, height above the baseline and depth below it of inline content.
+#let rc-metrics(c) = {
+  let m = measure(box(c))
+  let tall = measure(box[#c#box(width: 0pt, height: _big)]).height
+  let d = calc.max(tall - _big, 0pt)
+  (w: m.width, h: m.height - d, d: d)
+}
+
+// The current text colour, for a \rule.
+#let rc-current-color() = black
+
+// Lines stacked as TeX does: baselines `skip` apart unless the lines would
+// touch, then 1pt (TeX) between them. The box's baseline is the last line's.
+#let rc-lines(lines, skip: 12pt, align: "left", width: none) = {
+  let ms = lines.map(rc-metrics)
+  let w = if width != none { width } else { calc.max(0pt, ..ms.map(m => m.w)) }
+  let ys = (0pt,)
+  for i in range(1, ms.len()) {
+    let need = ms.at(i - 1).d + ms.at(i).h
+    let gap = if need <= skip { skip } else { need + 1.00375pt }
+    ys.push(ys.at(i - 1) + gap)
+  }
+  let t0 = ms.at(0).h
+  let last = ys.at(ys.len() - 1)
+  let h = t0 + last
+  let d = ms.at(ms.len() - 1).d
+  let body = box(width: w, height: h + d, {
+    for (i, l) in lines.enumerate() {
+      let m = ms.at(i)
+      let dx = if align == "center" { (w - m.w) / 2 } else if align == "right" { w - m.w } else { 0pt }
+      place(top + left, dx: dx, dy: t0 + ys.at(i) - m.h, box(l))
+    }
+  })
+  (body: body, w: w, h: h, d: d)
+}
+
+// ------------------------------------------------------------------- tables
+// A LaTeX tabular. cols: ((align: "l"|"c"|"r", width: length | none,
+// lpad: length, rpad: length), ...); rules: a vertical rule at each of the
+// n + 1 boundaries; rows: ((cells: ((body, span, align, lpad, rpad), ...)) |
+// (rule: thickness, above: length, below: length)); strut: (h, d).
+#let rc-tabular(cols, rules, rows, strut: (8.4pt, 3.6pt), valign: "c", axis: 2.5pt, rule: 0.4pt) = context {
+  let n = cols.len()
+  let widths = cols.map(c => if c.width != none { c.width } else { 0pt })
+  let laid = ()
+  for r in rows {
+    if "cells" in r {
+      let cells = ()
+      let col = 0
+      for (body, span, al, lp, rp) in r.cells {
+        let c = if col < n and cols.at(col).width != none and span == 1 {
+          rc-lines((block(width: cols.at(col).width, body),))
+        } else { rc-lines((body,)) }
+        cells.push((col: col, span: span, align: al, lp: lp, rp: rp, m: c))
+        if span == 1 and col < n { widths.at(col) = calc.max(widths.at(col), c.w) }
+        col += span
+      }
+      laid.push((cells: cells))
+    } else { laid.push(r) }
+  }
+  let box-w(i) = cols.at(i).lpad + widths.at(i) + cols.at(i).rpad
+  // A wide \multicolumn cell widens the last column it covers.
+  for r in laid {
+    if "cells" in r {
+      for c in r.cells {
+        if c.span > 1 or c.lp != cols.at(c.col).lpad or c.rp != cols.at(calc.min(c.col + c.span, n) - 1).rpad {
+          let last = calc.min(c.col + c.span, n) - 1
+          let room = range(c.col, last + 1).map(box-w).sum()
+          let need = c.lp + c.m.w + c.rp
+          if need > room { widths.at(last) += need - room }
+        }
+      }
+    }
+  }
+  let xs = (0pt,)
+  for i in range(n) { xs.push(xs.at(i) + box-w(i)) }
+  let W = xs.at(n)
+  let heights = ()
+  for r in laid {
+    if "cells" in r {
+      let h = calc.max(strut.at(0), ..r.cells.map(c => c.m.h))
+      let d = calc.max(strut.at(1), ..r.cells.map(c => c.m.d))
+      heights.push(h + d)
+    } else { heights.push(r.above + r.rule + r.below) }
+  }
+  let H = heights.sum(default: 0pt)
+  let body = box(width: W, height: H, {
+    let y = 0pt
+    for (i, r) in laid.enumerate() {
+      if "cells" in r {
+        let h = calc.max(strut.at(0), ..r.cells.map(c => c.m.h))
+        for c in r.cells {
+          let last = calc.min(c.col + c.span, n) - 1
+          let x0 = xs.at(c.col) + c.lp
+          let x1 = xs.at(last + 1) - c.rp
+          let free = x1 - x0 - c.m.w
+          let dx = if c.align == "c" { free / 2 } else if c.align == "r" { free } else { 0pt }
+          place(top + left, dx: x0 + dx, dy: y + h - c.m.h, c.m.body)
+        }
+      } else {
+        place(top + left, dy: y + r.above + r.rule / 2, line(start: (0pt, 0pt), end: (W, 0pt), stroke: r.rule))
+      }
+      y += heights.at(i)
+    }
+    for (i, on) in rules.enumerate() {
+      if on { place(top + left, line(start: (xs.at(i), 0pt), end: (xs.at(i), H), stroke: rule)) }
+    }
+  })
+  let first = if laid.len() > 0 and "cells" in laid.at(0) { heights.at(0) - strut.at(1) } else { 0pt }
+  let base = if valign == "t" { first } else if valign == "b" { H } else { H / 2 + axis }
+  box(baseline: H - base, body)
+}
+
+// -------------------------------------------------------------------- nodes
+// The outline of a node shape around its centre, as curve segments (y down).
+#let _shape-curve(n, w, h, stroke, fill) = {
+  let s = n.at("shape", default: "rectangle")
+  if s == "circle" {
+    let r = calc.max(w, h) / 2
+    return place(top + left, dx: w / 2 - r, dy: h / 2 - r, circle(radius: r, stroke: stroke, fill: fill))
+  }
+  if s == "ellipse" {
+    return place(top + left, ellipse(width: w, height: h, stroke: stroke, fill: fill))
+  }
+  if s == "star" or s == "regular polygon" or s == "diamond" {
+    let pts = ()
+    let (cx, cy) = (w / 2, h / 2)
+    if s == "diamond" {
+      pts = ((cx, 0pt), (w, cy), (cx, h), (0pt, cy))
+    } else {
+      let k = n.at("points", default: 5)
+      let ro = w / 2
+      let rot = n.at("border-rotate", default: 0)
+      if s == "star" {
+        let ri = ro / n.at("ratio", default: 1.5)
+        for i in range(2 * k) {
+          let a = (90 + rot + i * 180 / k) * 1deg
+          let r = if calc.rem(i, 2) == 0 { ro } else { ri }
+          pts.push((cx + r * calc.cos(a), cy - r * calc.sin(a)))
+        }
+      } else {
+        for i in range(k) {
+          let a = (90 + rot + 180 / k + i * 360 / k) * 1deg
+          pts.push((cx + ro * calc.cos(a), cy - ro * calc.sin(a)))
+        }
+      }
+    }
+    let segs = (curve.move(pts.at(0)),) + pts.slice(1).map(p => curve.line(p)) + (curve.close(),)
+    return place(top + left, curve(stroke: stroke, fill: fill, ..segs))
+  }
+  let radius = n.at("rounded", default: 0pt)
+  place(top + left, rect(width: w, height: h, stroke: stroke, fill: fill, radius: radius))
+}
+
+// Size of the shape and position of the text inside it.
+#let _node-layout(n) = {
+  let t = if n.at("par", default: none) != none {
+    let b = box(n.par)
+    let m = rc-metrics(b)
+    (body: b, w: m.w, h: m.h, d: m.d)
+  } else if n.lines.len() == 1 and n.at("width", default: none) == none {
+    let m = rc-metrics(n.lines.at(0))
+    (body: box(n.lines.at(0)), w: m.w, h: m.h, d: m.d)
+  } else {
+    rc-lines(n.lines, skip: n.at("skip", default: 12pt), align: n.at("align", default: "left"),
+      width: n.at("width", default: none))
+  }
+  let xs = n.at("xsep", default: 3.32pt)
+  let ys = n.at("ysep", default: 3.32pt)
+  let s = n.at("shape", default: "rectangle")
+  let (tw, th) = (t.w, t.h + t.d)
+  let (w, h) = (tw + 2 * xs, th + 2 * ys)
+  if s == "circle" {
+    let dia = calc.max(calc.sqrt(calc.pow(w.pt(), 2) + calc.pow(h.pt(), 2)) * 1pt, n.at("minw", default: 0pt), n.at("minh", default: 0pt))
+    (w, h) = (dia, dia)
+  } else if s == "ellipse" {
+    (w, h) = (calc.max(w * calc.sqrt(2), n.at("minw", default: 0pt)), calc.max(h * calc.sqrt(2), n.at("minh", default: 0pt)))
+  } else if s == "star" or s == "regular polygon" or s == "diamond" {
+    let dia = calc.max(calc.sqrt(calc.pow(w.pt(), 2) + calc.pow(h.pt(), 2)) * 1pt * (if s == "star" { 1.5 } else { 1 }),
+      n.at("minw", default: 0pt), n.at("minh", default: 0pt))
+    (w, h) = if s == "diamond" { (w * 2, h * 2) } else { (dia, dia) }
+    (w, h) = (calc.max(w, n.at("minw", default: 0pt)), calc.max(h, n.at("minh", default: 0pt)))
+  } else {
+    (w, h) = (calc.max(w, n.at("minw", default: 0pt)), calc.max(h, n.at("minh", default: 0pt)))
+  }
+  // Baseline of the text, from the centre of the shape (y up).
+  let base = -(t.h - t.d) / 2
+  (t: t, w: w, h: h, base: base)
+}
+
+// Offset from the shape centre to an anchor (y up), outer sep included.
+#let _anchor(n, lay) = {
+  let a = n.at("anchor", default: "center")
+  let o = n.at("outer", default: 0.2pt)
+  let (hw, hh) = (lay.w / 2 + o, lay.h / 2 + o)
+  let s = n.at("shape", default: "rectangle")
+  let round = s == "circle" or s == "star" or s == "regular polygon"
+  if type(a) == int or type(a) == float {
+    let r = a * 1deg
+    let (c, si) = (calc.cos(r), calc.sin(r))
+    if round { return (c * hw, si * hh) }
+    if s == "ellipse" { return (c * hw, si * hh) }
+    let t = calc.min(
+      if calc.abs(c) > 1e-9 { hw / calc.abs(c) } else { 1e9pt },
+      if calc.abs(si) > 1e-9 { hh / calc.abs(si) } else { 1e9pt })
+    return (c * t, si * t)
+  }
+  if a == "center" or a == "mid" or a == "text" { return (0pt, if a == "mid" { lay.base + 2.15pt } else { 0pt }) }
+  if a.starts-with("base") or a.starts-with("mid") {
+    let y = if a.starts-with("mid") { lay.base + 2.15pt } else { lay.base }
+    let x = if a.ends-with("west") { -hw } else if a.ends-with("east") { hw } else { 0pt }
+    return (x, y)
+  }
+  let diag = a.contains(" ")
+  let k = if round and diag { calc.sqrt(0.5) } else { 1 }
+  let x = if a.contains("east") { hw * k } else if a.contains("west") { -hw * k } else { 0pt }
+  let y = if a.contains("north") { hh * k } else if a.contains("south") { -hh * k } else { 0pt }
+  (x, y)
+}
+
+// Place one node: returns (left, top, width, height, content) in points, y up.
+#let rc-node(n) = {
+  let lay = _node-layout(n)
+  let (ax, ay) = _anchor(n, lay)
+  let rot = n.at("rot", default: 0)
+  let r = rot * 1deg
+  let (c, s) = (calc.cos(r), calc.sin(r))
+  // The anchor turns with the node; the node turns about its anchor.
+  let (rx, ry) = (ax * c - ay * s, ax * s + ay * c)
+  let (x, y) = (n.at.at(0) * 1pt, n.at.at(1) * 1pt)
+  let (cx, cy) = (x - rx, y - ry)
+  let shape = box(width: lay.w, height: lay.h, {
+    let stroke = n.at("stroke", default: none)
+    let fill = n.at("fill", default: none)
+    if stroke != none or fill != none { _shape-curve(n, lay.w, lay.h, stroke, fill) }
+    let t = lay.t
+    place(top + left, dx: (lay.w - t.w) / 2, dy: lay.h / 2 - lay.base - t.h, t.body)
+  })
+  // The bounding box of the outer border (outer sep included).
+  let o = n.at("outer", default: 0.2pt)
+  let (bw, bh) = (lay.w + 2 * o, lay.h + 2 * o)
+  let (ew, eh) = (calc.abs(c) * bw + calc.abs(s) * bh, calc.abs(s) * bw + calc.abs(c) * bh)
+  let body = if rot != 0 { rotate(-rot * 1deg, reflow: true, shape) } else { shape }
+  let m = measure(body)
+  (x0: cx - ew / 2, y0: cy - eh / 2, x1: cx + ew / 2, y1: cy + eh / 2,
+   left: cx - m.width / 2, top: cy + m.height / 2, body: body)
+}
+
+// ------------------------------------------------------------------- canvas
+#let _lay-items(items, acc) = {
+  let (x0, y0, x1, y1) = acc.box
+  for it in items {
+    if type(it) == dictionary and it.at("k", default: none) == "n" {
+      let p = rc-node(it)
+      let (a, b, c, d) = (p.x0, p.y0, p.x1, p.y1)
+      let cl = it.at("clamp", default: none)
+      if cl != none {
+        a = calc.max(a, cl.at(0) * 1pt); b = calc.max(b, cl.at(1) * 1pt)
+        c = calc.min(c, cl.at(2) * 1pt); d = calc.min(d, cl.at(3) * 1pt)
+      }
+      if a <= c and b <= d {
+        x0 = calc.min(x0, a); y0 = calc.min(y0, b); x1 = calc.max(x1, c); y1 = calc.max(y1, d)
+      }
+      acc.nodes.push(p)
+    } else if type(it) == dictionary and it.at("k", default: none) == "clip" {
+      acc.box = (x0, y0, x1, y1)
+      acc = _lay-items(it.items, acc)
+      (x0, y0, x1, y1) = acc.box
+    }
+  }
+  acc.box = (x0, y0, x1, y1)
+  acc
+}
+
+#let _draw-items(items, nodes, ox, oy, W, H) = {
+  let i = nodes.i
+  for it in items {
+    if type(it) == dictionary and it.at("k", default: none) == "n" {
+      let p = nodes.list.at(i)
+      i += 1
+      place(top + left, dx: p.left - ox, dy: oy - p.top, p.body)
+    } else if type(it) == dictionary and it.at("k", default: none) == "clip" {
+      let start = i
+      let count = it.at("nodes", default: 0)
+      let inner = _draw-items(it.items, (list: nodes.list, i: start), ox, oy, W, H)
+      i += count
+      let pattern = tiling(size: (W, H), relative: "parent", box(width: W, height: H, inner))
+      place(top + left, dx: -ox, dy: oy, (it.shape)(pattern))
+    } else {
+      place(top + left, dx: -ox, dy: oy, it)
+    }
+  }
+}
+
+// bbox: the geometry's extent in points (x0, y0, x1, y1), from the writer.
+// baseline: for a picture inside text, the height (pt) put on the baseline.
+#let rc-canvas(items, bbox: none, baseline: none) = context {
+  let start = if bbox == none { (1e6pt, 1e6pt, -1e6pt, -1e6pt) } else { bbox.map(v => v * 1pt) }
+  let acc = _lay-items(items, (box: start, nodes: ()))
+  let (x0, y0, x1, y1) = acc.box
+  if x0 > x1 { (x0, y0, x1, y1) = (0pt, 0pt, 0pt, 0pt) }
+  let (W, H) = (x1 - x0, y1 - y0)
+  let b = if baseline == none { 0pt } else { baseline * 1pt - y0 }
+  box(width: W, height: H, baseline: b, _draw-items(items, (list: acc.nodes, i: 0), x0, y1, W, H))
+}

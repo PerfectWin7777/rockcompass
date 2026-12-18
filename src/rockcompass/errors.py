@@ -44,3 +44,18 @@ class CompileError(RockCompassError, RuntimeError):
     def __str__(self) -> str:
         base = super().__str__()
         return f"{base}\n--- LaTeX log (end) ---\n{self.log}" if self.log else base
+
+
+class TypstNotFoundError(RockCompassError, ImportError):
+    """The Typst engine was asked for but the ``typst`` package is not installed."""
+
+
+class TypstCompileError(CompileError):
+    """Typst ran but refused the figure's document."""
+
+    def __str__(self) -> str:
+        return RockCompassError.__str__(self)
+
+
+class RockCompassWarning(UserWarning):
+    """A figure was drawn, but not quite as asked (for example, by another engine)."""

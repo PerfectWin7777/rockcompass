@@ -126,11 +126,33 @@ def _print_report(report: "texsetup.Report") -> None:
     svg_text = f"yes (built in{fallback})" if report.can_render else "no (needs LaTeX)"
     print(f"  SVG               {svg_text}")
     print("  TEX TikZ          yes")
+    _print_typst()
     print("\nAgents")
     mcp_text = "available" if report.mcp else 'not installed: pip install "rockcompass[mcp]"'
     print(f"  MCP server   {mcp_text}")
     for note in report.notes:
         print(f"\nNote: {note}")
+
+
+def _print_typst() -> None:
+    import os
+
+    from .registry import all_tools
+    from .render import typst as typst_engine
+
+    tools = all_tools()
+    ported = sorted(t.name for t in tools if t.has_scene())
+    print("\nTypst engine (engine=\"typst\")")
+    if typst_engine.available():
+        print(f"  typst        {typst_engine.version() or 'installed'} (packages and fonts built in)")
+    else:
+        print('  typst        not installed: pip install "rockcompass[typst]"')
+    print(f"  tools        {len(ported)} of {len(tools)} drawn with Typst; the others fall back to LaTeX")
+    chosen = os.environ.get("ROCKCOMPASS_ENGINE", "").strip()
+    if chosen:
+        print(f"  default      {chosen} (from ROCKCOMPASS_ENGINE)")
+    else:
+        print("  default      latex; set ROCKCOMPASS_ENGINE=typst to make Typst the default")
 
 
 def _cmd_doctor(args: argparse.Namespace) -> int:
@@ -199,7 +221,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("spec", help="JSON file, '-' for standard input, or the JSON text itself")
     p.add_argument("-o", "--output", help="output file; the extension picks the format (default: TOOL.png)")
     p.add_argument("--dpi", type=int, default=300, help="PNG resolution (default: 300)")
-    p.add_argument("--engine", help="LaTeX engine: pdflatex (default), lualatex or tectonic")
+    p.add_argument("--engine", help="typst, latex (default), or a LaTeX engine by name: "
+                   "pdflatex, lualatex or tectonic (default: $ROCKCOMPASS_ENGINE, else latex)")
     p.add_argument("--transparent", action="store_true", help="transparent PNG background")
     p.add_argument("--svg-converter", default="auto", choices=CONVERTERS,
                    help="SVG converter: auto (default: built in, then dvisvgm or pdftocairo if it fails), "

@@ -1,0 +1,866 @@
+"""Write a :class:`~rockcompass.scene.model.Scene` as a Typst document.
+
+The geometry is computed here, in Python, the way TikZ computes it: units and
+transformations, arcs and circles as Bézier curves, arrow tips, the bounding
+box (control points included, line widths excluded, clipped to the clip
+paths). Typst only measures the text and places the nodes, through the
+``rc.typ`` drawing layer.
+
+Lengths are computed in TeX points and written in Typst points.
+"""
+
+import math
+import re
+from typing import Dict, List, Optional, Sequence, Set, Tuple
+
+from .latex import FAMILIES, TEX_PT, baseline_skip, font_args, pt, rgb, split_lines, string, to_markup
+from .model import Cell, Node, P, Path, Scene, Scope, Table
+from .options import CM, Font, State, Tip, length, mix
+
+Point = Tuple[float, float]
+Rect = Tuple[float, float, float, float]
+
+KAPPA = 0.5522847498  # Bézier quarter circle
+
+
+def num(value: float) -> str:
+    """A coordinate in TeX points written as a number of Typst points."""
+    v = value * TEX_PT
+    text = f"{v:.3f}".rstrip("0").rstrip(".")
+    return text if text not in ("", "-0") else "0"
+
+
+# -- geometry ----------------------------------------------------------------------
+
+class SubPath:
+    __slots__ = ("start", "segs", "closed")
+
+    def __init__(self, start: Point):
+        self.start = start
+        self.segs: List[tuple] = []   # ("l", p) | ("c", c1, c2, p)
+        self.closed = False
+
+    def end(self) -> Point:
+        return self.segs[-1][-1] if self.segs else self.start
+
+    def points(self) -> List[Point]:
+        out = [self.start]
+        for seg in self.segs:
+            out.extend(seg[1:])
+        return out
+
+
+def _arc_curves(cx: float, cy: float, rx: float, ry: float, a0: float, a1: float) -> List[tuple]:
+    """Bézier segments of an elliptic arc from angle a0 to a1 (degrees), in picture units."""
+    sweep = a1 - a0
+    if abs(sweep) < 1e-12:
+        return []
+    n = max(1, int(math.ceil(abs(sweep) / 90.0 - 1e-9)))
+    step = math.radians(sweep / n)
+    k = 4 / 3 * math.tan(step / 4)
+    out = []
+    t = math.radians(a0)
+    for _ in range(n):
+        t2 = t + step
+        p1 = (cx + rx * math.cos(t), cy + ry * math.sin(t))
+        p2 = (cx + rx * math.cos(t2), cy + ry * math.sin(t2))
+        c1 = (p1[0] - k * rx * math.sin(t), p1[1] + k * ry * math.cos(t))
+        c2 = (p2[0] + k * rx * math.sin(t2), p2[1] - k * ry * math.cos(t2))
+        out.append(("c", c1, c2, p2))
+        t = t2
+    return out
+
+
+def _ellipse(cx: float, cy: float, rx: float, ry: float) -> SubPath:
+    # TikZ starts a circle at angle 0 and goes counter-clockwise.
+    sub = SubPath((cx + rx, cy))
+    sub.segs = _arc_curves(cx, cy, rx, ry, 0, 360)
+    sub.closed = True
+    return sub
+
+
+def _radius(value: float) -> float:
+    return value
+
+
+def flatten(path: P, state: State) -> List[SubPath]:
+    """The sub-paths of ``path`` in TeX points, y up, after units and transformations."""
+    subs: List[SubPath] = []
+    cur: Optional[SubPath] = None
+    last: Optional[Point] = None  # in picture units
+
+    def T(p: Point) -> Point:
+        return state.point(p[0], p[1])
+
+    for op in path.ops:
+        kind = op[0]
+        if kind == "move":
+            cur = SubPath(T(op[1]))
+            subs.append(cur)
+            last = op[1]
+        elif kind == "line":
+            if cur is None:
+                cur = SubPath(T(op[1]))
+                subs.append(cur)
+            else:
+                cur.segs.append(("l", T(op[1])))
+            last = op[1]
+        elif kind == "curve":
+            if cur is None:
+                cur = SubPath(T(last or (0, 0)))
+                subs.append(cur)
+            cur.segs.append(("c", T(op[1]), T(op[2]), T(op[3])))
+            last = op[3]
+        elif kind == "arc":
+            _, a0, a1, r, ry = op
+            ry = r if ry is None else ry
+            lx, ly = last or (0.0, 0.0)
+            cx, cy = lx - r * math.cos(math.radians(a0)), ly - ry * math.sin(math.radians(a0))
+            if cur is None:
+                cur = SubPath(T((lx, ly)))
+                subs.append(cur)
+            for seg in _arc_curves(cx, cy, r, ry, a0, a1):
+                cur.segs.append(("c", T(seg[1]), T(seg[2]), T(seg[3])))
+            last = (cx + r * math.cos(math.radians(a1)), cy + ry * math.sin(math.radians(a1)))
+        elif kind == "close":
+            if cur is not None:
+                cur.closed = True
+                start = cur.start
+                cur = SubPath(start)  # TikZ goes on from the start of the closed sub-path
+                cur_pending = cur
+                subs.append(cur_pending)
+        elif kind in ("circle", "ellipse"):
+            c = op[1]
+            rx = op[2]
+            ry = op[3] if kind == "ellipse" else op[2]
+            sub = _ellipse(c[0], c[1], rx, ry)
+            sub.start = T(sub.start)
+            sub.segs = [("c", T(s[1]), T(s[2]), T(s[3])) for s in sub.segs]
+            subs.append(sub)
+            cur = SubPath(T(c))
+            subs.append(cur)
+            last = c
+        elif kind == "rect":
+            (ax, ay), (bx, by) = op[1], op[2]
+            sub = SubPath(T((ax, ay)))
+            sub.segs = [("l", T((ax, by))), ("l", T((bx, by))), ("l", T((bx, ay)))]
+            sub.closed = True
+            subs.append(sub)
+            cur = SubPath(T((bx, by)))
+            subs.append(cur)
+            last = (bx, by)
+        else:
+            raise ValueError(f"unknown path operation {kind!r}")
+    return [s for s in subs if s.segs or s.closed]
+
+
+def round_corners(subs: List[SubPath], radius: float) -> List[SubPath]:
+    """TikZ ``rounded corners``: each corner between two straight segments becomes a curve."""
+    out = []
+    for sub in subs:
+        pts = [sub.start]
+        if not all(s[0] == "l" for s in sub.segs) or len(sub.segs) < 2:
+            out.append(sub)
+            continue
+        pts += [s[1] for s in sub.segs]
+        if sub.closed and _dist(pts[0], pts[-1]) > 1e-9:
+            pts.append(pts[0])
+        closed = sub.closed
+        n = len(pts)
+        corners = range(1, n - 1) if not closed else range(0, n - 1)
+
+        def cut(a: Point, b: Point, d: float) -> Point:
+            L = _dist(a, b)
+            t = min(d, L / 2) / L if L > 0 else 0
+            return (b[0] + (a[0] - b[0]) * t, b[1] + (a[1] - b[1]) * t)
+
+        new = None
+        for i in corners:
+            prev = pts[i - 1] if i > 0 else pts[-2]
+            v = pts[i]
+            nxt = pts[i + 1]
+            p_in, p_out = cut(prev, v, radius), cut(nxt, v, radius)
+            c1 = (p_in[0] + (v[0] - p_in[0]) * KAPPA, p_in[1] + (v[1] - p_in[1]) * KAPPA)
+            c2 = (p_out[0] + (v[0] - p_out[0]) * KAPPA, p_out[1] + (v[1] - p_out[1]) * KAPPA)
+            if new is None:
+                new = SubPath(p_in if closed else pts[0])
+                if not closed:
+                    new.segs.append(("l", p_in))
+            else:
+                new.segs.append(("l", p_in))
+            new.segs.append(("c", c1, c2, p_out))
+        if new is None:
+            out.append(sub)
+            continue
+        if closed:
+            new.closed = True
+        else:
+            new.segs.append(("l", pts[-1]))
+        out.append(new)
+    return out
+
+
+def _dist(a: Point, b: Point) -> float:
+    return math.hypot(b[0] - a[0], b[1] - a[1])
+
+
+def bounds(points: Sequence[Point]) -> Optional[Rect]:
+    if not points:
+        return None
+    xs = [p[0] for p in points]
+    ys = [p[1] for p in points]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def intersect(a: Optional[Rect], b: Optional[Rect]) -> Optional[Rect]:
+    if a is None:
+        return b
+    if b is None:
+        return a
+    r = (max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3]))
+    return r
+
+
+def union(a: Optional[Rect], b: Optional[Rect]) -> Optional[Rect]:
+    if a is None:
+        return b
+    if b is None or b[0] > b[2] or b[1] > b[3]:
+        return a
+    return (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+
+
+# -- arrow tips -----------------------------------------------------------------------
+
+def _tip_size(tip: Tip, lw: float) -> Tuple[float, float, float]:
+    """(length, width, inset) of a tip in TeX points, as arrows.meta sets them."""
+    kind = tip.kind
+    if kind == "stealth":
+        L = tip.length if tip.length is not None else 3.0 + 4.5 * lw
+        W = tip.width if tip.width is not None else 0.75 * L
+        inset = tip.inset if tip.inset is not None else 0.325 * L
+    elif kind in ("latex",):
+        L = tip.length if tip.length is not None else 3.0 + 4.5 * lw
+        W = tip.width if tip.width is not None else 0.75 * L
+        inset = 0.0
+    elif kind == "triangle":
+        L = tip.length if tip.length is not None else 3.0 + 4.5 * lw
+        W = tip.width if tip.width is not None else L
+        inset = 0.0
+    elif kind == "kite":
+        L = tip.length if tip.length is not None else 3.0 + 4.5 * lw
+        W = tip.width if tip.width is not None else 0.6 * L
+        inset = tip.inset if tip.inset is not None else 0.25 * L
+    elif kind == "circle":
+        L = tip.length if tip.length is not None else 2.39365 + 3.191538 * lw
+        W = tip.width if tip.width is not None else L
+        inset = 0.0
+    elif kind == "bar":
+        L = lw
+        W = tip.width if tip.width is not None else 2.0 + 2.0 * lw * 2
+        inset = 0.0
+    else:  # to: the Computer Modern arrow
+        L = tip.length if tip.length is not None else 0.84 + 1.3 * lw * 2.2
+        W = tip.width if tip.width is not None else 2.4 * L
+        inset = 0.0
+    return L, W, inset
+
+
+def tip_shapes(tip: Tip, at: Point, direction: Point, lw: float) -> Tuple[List[SubPath], str, float]:
+    """The outline of one tip pointing along ``direction`` with its point at ``at``.
+
+    Returns the sub-paths, how to paint them ("fill" or "stroke") and how far
+    the line must stop before ``at``.
+    """
+    L, W, inset = _tip_size(tip, lw)
+    dx, dy = direction
+    if tip.reversed:
+        at = (at[0] - dx * L, at[1] - dy * L)
+        dx, dy = -dx, -dy
+    nx, ny = -dy, dx
+
+    def P_(along: float, across: float) -> Point:
+        return (at[0] + dx * along + nx * across, at[1] + dy * along + ny * across)
+
+    kind = tip.kind
+    if kind in ("stealth", "kite", "triangle"):
+        sub = SubPath(P_(0, 0))
+        sub.segs = [("l", P_(-L, W / 2)), ("l", P_(-L + inset, 0)), ("l", P_(-L, -W / 2))]
+        sub.closed = True
+        return [sub], "stroke" if tip.open else "fill", max(L - inset, 0.0) if not tip.reversed else 0.0
+    if kind == "latex":
+        sub = SubPath(P_(0, 0))
+        sub.segs = [("c", P_(-L * 0.25, W * 0.1), P_(-L * 0.75, W * 0.35), P_(-L, W / 2)),
+                    ("l", P_(-L, -W / 2)),
+                    ("c", P_(-L * 0.75, -W * 0.35), P_(-L * 0.25, -W * 0.1), P_(0, 0))]
+        sub.closed = True
+        return [sub], "stroke" if tip.open else "fill", L * 0.9 if not tip.reversed else 0.0
+    if kind == "circle":
+        r = L / 2
+        c = P_(-r, 0)
+        sub = _ellipse(c[0], c[1], r, r)
+        return [sub], "stroke" if tip.open else "fill", L if not tip.reversed else 0.0
+    if kind == "bar":
+        sub = SubPath(P_(0, W / 2))
+        sub.segs = [("l", P_(0, -W / 2))]
+        return [sub], "stroke", 0.0
+    # "to": two curved barbs, stroked
+    sub = SubPath(P_(-L, W / 2))
+    sub.segs = [("c", P_(-L * 0.55, W * 0.18), P_(-L * 0.1, W * 0.05), P_(0, 0)),
+                ("c", P_(-L * 0.1, -W * 0.05), P_(-L * 0.55, -W * 0.18), P_(-L, -W / 2))]
+    return [sub], "stroke-round", lw * 0.5 if not tip.reversed else 0.0
+
+
+def _direction(a: Point, b: Point) -> Point:
+    L = _dist(a, b)
+    if L < 1e-12:
+        return (1.0, 0.0)
+    return ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+
+
+def _end_direction(sub: SubPath) -> Point:
+    seg = sub.segs[-1]
+    end = seg[-1]
+    if seg[0] == "c":
+        for ref in (seg[2], seg[1]):
+            if _dist(ref, end) > 1e-9:
+                return _direction(ref, end)
+    prev = sub.segs[-2][-1] if len(sub.segs) > 1 else sub.start
+    return _direction(prev, end)
+
+
+def _start_direction(sub: SubPath) -> Point:
+    seg = sub.segs[0]
+    if seg[0] == "c":
+        for ref in (seg[1], seg[2], seg[3]):
+            if _dist(ref, sub.start) > 1e-9:
+                return _direction(ref, sub.start)
+    return _direction(seg[-1], sub.start)
+
+
+def _shorten_end(sub: SubPath, d: float) -> None:
+    if d <= 0 or not sub.segs:
+        return
+    seg = sub.segs[-1]
+    dx, dy = _end_direction(sub)
+    end = seg[-1]
+    new_end = (end[0] - dx * d, end[1] - dy * d)
+    if seg[0] == "l":
+        sub.segs[-1] = ("l", new_end)
+    else:
+        c2 = (seg[2][0] - dx * d, seg[2][1] - dy * d)
+        sub.segs[-1] = ("c", seg[1], c2, new_end)
+
+
+def _shorten_start(sub: SubPath, d: float) -> None:
+    if d <= 0 or not sub.segs:
+        return
+    dx, dy = _start_direction(sub)
+    sub.start = (sub.start[0] - dx * d, sub.start[1] - dy * d)
+    seg = sub.segs[0]
+    if seg[0] == "c":
+        c1 = (seg[1][0] - dx * d, seg[1][1] - dy * d)
+        sub.segs[0] = ("c", c1, seg[2], seg[3])
+
+
+# -- tables -----------------------------------------------------------------------------
+
+def parse_columns(spec: str, tabcolsep: float) -> Tuple[List[Tuple[str, Optional[float], float, float]], List[bool], Set[str]]:
+    """Columns ``(align, width, left space, right space)`` and the vertical rules at the n+1 boundaries."""
+    unknown: Set[str] = set()
+    tokens: List[Tuple[str, Optional[str]]] = []
+    i, s = 0, spec
+    while i < len(s):
+        ch = s[i]
+        if ch in " \t\n":
+            i += 1
+            continue
+        if ch in "lcr|":
+            tokens.append((ch, None))
+            i += 1
+            continue
+        if ch in "pmb@!><*" and i + 1 < len(s):
+            j = i + 1
+            while j < len(s) and s[j] == " ":
+                j += 1
+            if j < len(s) and s[j] == "{":
+                k = _close_brace(s, j)
+                arg = s[j + 1:k]
+                if ch == "*":
+                    m = _close_brace(s, k + 1)
+                    s = s[:i] + s[k + 2:m] * int(arg) + s[m + 1:]
+                    continue
+                if ch not in "><":
+                    tokens.append((ch, arg))
+                i = k + 1
+                continue
+        unknown.add(f"column {ch}")
+        i += 1
+    cols: List[List] = []
+    rules: List[bool] = [False]
+    pending: Optional[float] = None   # space from an @{} before the next column
+    for index, (kind, arg) in enumerate(tokens):
+        if kind in "lcrpmb":
+            width = length(arg or "0", 10.0, "pt") if kind in "pmb" else None
+            cols.append(["l" if kind in "pmb" else kind, width, tabcolsep if pending is None else pending, tabcolsep])
+            pending = None
+            rules.append(False)
+        elif kind in "@!":
+            space = _space_of(arg or "", unknown)
+            if cols and pending is None and index > 0 and tokens[index - 1][0] in "lcrpmb|":
+                cols[-1][3] = space
+                pending = 0.0
+            else:
+                pending = space
+        elif kind == "|":
+            rules[-1] = True
+    if pending is not None and cols:
+        cols[-1][3] = min(cols[-1][3], pending) if pending == 0.0 else pending
+    return [tuple(c) for c in cols], rules, unknown
+
+
+def _close_brace(s: str, j: int) -> int:
+    depth, k = 0, j
+    while k < len(s):
+        depth += {"{": 1, "}": -1}.get(s[k], 0)
+        if depth == 0:
+            return k
+        k += 1
+    return len(s) - 1
+
+
+def _space_of(expr: str, unknown: Set[str]) -> float:
+    expr = expr.strip()
+    if not expr:
+        return 0.0
+    total = 0.0
+    for name, arg in re.findall(r"\\(hspace\*?|kern|quad|qquad|,|enspace)\s*(\{[^}]*\}|[-+.\d]+\s*[a-z]{2})?", expr):
+        if name.startswith("hspace") or name == "kern":
+            total += length((arg or "0pt").strip("{}"))
+        elif name == "quad":
+            total += 10.0
+        elif name == "qquad":
+            total += 20.0
+        elif name == ",":
+            total += 10.0 / 6
+        elif name == "enspace":
+            total += 5.0
+    if not re.fullmatch(r"(\\(hspace\*?|kern|quad|qquad|,|enspace)\s*(\{[^}]*\}|[-+.\d]+\s*[a-z]{2})?\s*)*", expr):
+        unknown.add(f"@{{{expr}}}")
+    return total
+
+
+_RULES = {"hline": (0.4, 0.0, 0.0), "toprule": (0.8, 0.0, 2.8), "midrule": (0.5, 1.72, 2.8),
+          "bottomrule": (0.8, 1.72, 0.0), "cline": (0.4, 0.0, 0.0)}
+
+
+# -- the writer -------------------------------------------------------------------------
+
+class Writer:
+    def __init__(self) -> None:
+        self.unknown: Set[str] = set()
+
+    # pictures ---------------------------------------------------------------------------
+    def canvas(self, scene: Scene, base: State, inline: bool = False) -> str:
+        state = base.copy()
+        for name, expression in scene.colors:
+            state.colors[name] = mix(expression, state.colors)
+        for name, options in scene.styles:
+            state.styles[name] = options
+        state = state.apply(scene.options)
+        self.bbox: Optional[Rect] = None
+        items = self._items(scene.items, state, None)
+        bbox = self.bbox
+        args = [f"({', '.join(items)}{',' if len(items) == 1 else ''})"]
+        if bbox is not None:
+            args.append("bbox: (" + ", ".join(num(v) for v in bbox) + ")")
+        if scene.baseline is not None:
+            args.append(f"baseline: {num(self._baseline(scene.baseline, state))}")
+        return f"rc-canvas({', '.join(args)})"
+
+    def _baseline(self, value: str, state: State) -> float:
+        text = str(value).strip()
+        if re.search(r"[a-z]", text):
+            return length(text, state.font.size)
+        return state.point(0.0, float(text))[1]
+
+    def _items(self, items, state: State, clip: Optional[Rect]) -> List[str]:
+        out: List[str] = []
+        geometry: List[str] = []
+
+        def flush() -> None:
+            if geometry:
+                out.append("{\n" + "\n".join(geometry) + "\n}")
+                geometry.clear()
+
+        i = 0
+        items = list(items)
+        while i < len(items):
+            item = items[i]
+            if isinstance(item, Path) and item.command == "clip":
+                # The clip applies to the rest of this scope.
+                flush()
+                st = state.apply(item.options)
+                subs = flatten(item.path, st)
+                rect = bounds([p for s in subs for p in s.points()])
+                self._grow(rect, clip)
+                inner_clip = intersect(clip, rect)
+                rest = items[i + 1:]
+                saved = self.bbox
+                inner = self._items(rest, state, inner_clip)
+                nodes = sum(s.count('(k: "n"') for s in inner)
+                shape = self._curve(subs, None, "f", st.even_odd)
+                out.append(f'(k: "clip", nodes: {nodes}, shape: f => {shape}, items: ({", ".join(inner)}{"," if len(inner) == 1 else ""}))')
+                del saved
+                return out
+            if isinstance(item, Scope):
+                flush()
+                sub_state = state.apply(item.options)
+                out.extend(self._items(item.items, sub_state, clip))
+            elif isinstance(item, Path):
+                geometry.extend(self._path(item, state, clip))
+            elif isinstance(item, Node):
+                flush()
+                out.append(self._node(item, state, clip))
+            else:
+                raise TypeError(f"unknown scene item {type(item).__name__}")
+            i += 1
+        flush()
+        return out
+
+    def _grow(self, rect: Optional[Rect], clip: Optional[Rect]) -> None:
+        if rect is None:
+            return
+        if clip is not None:
+            rect = intersect(rect, clip)
+            if rect[0] > rect[2] or rect[1] > rect[3]:
+                return
+        self.bbox = union(self.bbox, rect)
+
+    # paths -------------------------------------------------------------------------------
+    def _path(self, item: Path, state: State, clip: Optional[Rect]) -> List[str]:
+        st = state.apply(item.options)
+        self.unknown.update(st.unknown)
+        st.unknown.clear()
+        subs = flatten(item.path, st)
+        if st.rounded > 0:
+            subs = round_corners(subs, st.rounded)
+        if not subs:
+            return []
+        stroke = item.command in ("draw", "filldraw") or st.node_draw
+        if st.draw_none:
+            stroke = False
+        fill = item.command in ("fill", "filldraw") or st.fill_set
+        if item.command in ("fill",) and not st.node_draw:
+            stroke = False
+        out: List[str] = []
+        tips: List[Tuple[List[SubPath], str]] = []
+        lw = st.line_width
+        open_subs = [s for s in subs if not s.closed and s.segs]
+        if stroke and (st.start_tips or st.end_tips) and open_subs:
+            first, last = open_subs[0], open_subs[-1]
+            if st.shorten_start:
+                _shorten_start(first, st.shorten_start)
+            if st.shorten_end:
+                _shorten_end(last, st.shorten_end)
+            at, d = last.end(), _end_direction(last)
+            cut = 0.0
+            for k, tip in enumerate(reversed(st.end_tips)):
+                shapes, paint, back = tip_shapes(tip, (at[0] - d[0] * cut, at[1] - d[1] * cut), d, lw)
+                tips.append((shapes, paint))
+                cut += _tip_size(tip, lw)[0] if k < len(st.end_tips) - 1 else back
+            _shorten_end(last, cut)
+            at, d = first.start, _start_direction(first)
+            cut = 0.0
+            for k, tip in enumerate(reversed(st.start_tips)):
+                shapes, paint, back = tip_shapes(tip, (at[0] - d[0] * cut, at[1] - d[1] * cut), d, lw)
+                tips.append((shapes, paint))
+                cut += _tip_size(tip, lw)[0] if k < len(st.start_tips) - 1 else back
+            _shorten_start(first, cut)
+        elif st.shorten_start or st.shorten_end:
+            if open_subs:
+                _shorten_start(open_subs[0], st.shorten_start)
+                _shorten_end(open_subs[-1], st.shorten_end)
+        points = [p for s in subs for p in s.points()]
+        for shapes, _ in tips:
+            points += [p for s in shapes for p in s.points()]
+        self._grow(bounds(points), clip)
+        if not stroke and not fill:
+            return []
+        fill_paint = None
+        if fill:
+            if st.pattern:
+                fill_paint = self._pattern(st)
+            else:
+                fill_paint = self._color(st.fill_rgb(), st.fill_opacity if st.fill_opacity is not None else st.opacity)
+        stroke_text = self._stroke(st) if stroke else None
+        if fill and st.pattern and item.command in ("fill", "filldraw", "path", "draw"):
+            pass
+        out.append(self._place(self._curve(subs, stroke_text, fill_paint, st.even_odd)))
+        color = self._color(st.stroke_rgb(), st.draw_opacity if st.draw_opacity is not None else st.opacity)
+        for shapes, paint in tips:
+            if paint == "fill":
+                out.append(self._place(self._curve(shapes, None, color, False)))
+            else:
+                cap = "round" if paint == "stroke-round" else "butt"
+                s = f"(paint: {color}, thickness: {num(lw)}pt, cap: \"{cap}\", join: \"round\")"
+                out.append(self._place(self._curve(shapes, s, None, False)))
+        return out
+
+    @staticmethod
+    def _place(curve: str) -> str:
+        return f"place(top + left, {curve})"
+
+    def _color(self, color, alpha: float = 1.0) -> str:
+        r, g, b = color
+        parts = [f"{round(c * 100, 3):g}%" for c in (r, g, b)]
+        if alpha < 1.0:
+            parts.append(f"{round(alpha * 100, 3):g}%")
+        return f"rgb({', '.join(parts)})"
+
+    def _stroke(self, st: State) -> str:
+        color = self._color(st.stroke_rgb(), st.draw_opacity if st.draw_opacity is not None else st.opacity)
+        parts = [f"paint: {color}", f"thickness: {num(st.line_width)}pt", f'cap: "{st.cap}"',
+                 f'join: "{st.join}"', "miter-limit: 10"]
+        dash = st.dash_lengths()
+        if dash:
+            on_off, phase = dash
+            parts.append(f"dash: (array: ({', '.join(num(max(v, 0.0)) + 'pt' for v in on_off)},), "
+                         f"phase: {num(phase)}pt)")
+        return "(" + ", ".join(parts) + ")"
+
+    def _pattern(self, st: State) -> str:
+        name = st.pattern or ""
+        color = self._color(st.pattern_color or (0, 0, 0))
+        line = f"stroke: (paint: {color}, thickness: {num(0.4)}pt)"
+        size = 3.0
+        s = num(size)
+        if name == "north east lines":
+            body = f"curve({line}, curve.move((0pt, {s}pt)), curve.line(({s}pt, 0pt)))"
+        elif name == "north west lines":
+            body = f"curve({line}, curve.move((0pt, 0pt)), curve.line(({s}pt, {s}pt)))"
+        elif name == "horizontal lines":
+            body = f"curve({line}, curve.move((0pt, {num(size / 2)}pt)), curve.line(({s}pt, {num(size / 2)}pt)))"
+        elif name == "vertical lines":
+            body = f"curve({line}, curve.move(({num(size / 2)}pt, 0pt)), curve.line(({num(size / 2)}pt, {s}pt)))"
+        elif name in ("crosshatch", "grid"):
+            body = (f"curve({line}, curve.move((0pt, {s}pt)), curve.line(({s}pt, 0pt)), "
+                    f"curve.move((0pt, 0pt)), curve.line(({s}pt, {s}pt)))")
+        elif name in ("dots", "crosshatch dots"):
+            body = f"place(dx: {num(size / 2 - 0.5)}pt, dy: {num(size / 2 - 0.5)}pt, circle(radius: {num(0.5)}pt, fill: {color}))"
+        else:
+            self.unknown.add(f"pattern={name}")
+            return self._color(st.pattern_color or (0, 0, 0), 0.2)
+        return f"tiling(size: ({s}pt, {s}pt), {{ {body} }})"
+
+    def _curve(self, subs: List[SubPath], stroke: Optional[str], fill: Optional[str], even_odd: bool) -> str:
+        parts = []
+        for sub in subs:
+            parts.append(f"curve.move(({num(sub.start[0])}pt, {num(-sub.start[1])}pt))")
+            for seg in sub.segs:
+                if seg[0] == "l":
+                    p = seg[1]
+                    parts.append(f"curve.line(({num(p[0])}pt, {num(-p[1])}pt))")
+                else:
+                    _, a, b, p = seg
+                    parts.append(f"curve.cubic(({num(a[0])}pt, {num(-a[1])}pt), ({num(b[0])}pt, {num(-b[1])}pt), "
+                                 f"({num(p[0])}pt, {num(-p[1])}pt))")
+            if sub.closed:
+                parts.append("curve.close(mode: \"straight\")")
+        args = [f"stroke: {stroke if stroke else 'none'}"]
+        args.append(f"fill: {fill if fill else 'none'}")
+        if even_odd:
+            args.append('fill-rule: "even-odd"')
+        return f"curve({', '.join(args)}, {', '.join(parts)})"
+
+    # nodes --------------------------------------------------------------------------------
+    def _node(self, node: Node, state: State, clip: Optional[Rect]) -> str:
+        st = state.apply(node.options, node=True)
+        self.unknown.update(st.unknown)
+        st.unknown.clear()
+        # The node's own transformations move and turn the node, not its coordinate.
+        local = state.copy()
+        local.matrix = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+        local = local.apply(node.options, node=True)
+        A, B, C, D, E, F = local.matrix
+        x, y = state.point(node.at[0], node.at[1])
+        x += E + st.node_shift[0]
+        y += F + st.node_shift[1]
+        rot = math.degrees(math.atan2(B, A))
+        if st.transform_shape:
+            oa, ob = state.matrix[0], state.matrix[1]
+            rot += math.degrees(math.atan2(ob, oa))
+        em = st.font.size
+        fields = [f"at: ({num(x)}, {num(y)})"]
+        lines, par = self._node_text(node.content, st)
+        if par is not None:
+            fields.append(f"par: {par}")
+            fields.append("lines: ()")
+        else:
+            fields.append("lines: (" + ", ".join(lines) + ("," if len(lines) == 1 else "") + ")")
+        fields.append(f"skip: {pt(baseline_skip(em))}")
+        if st.align in ("center", "right", "flush center", "flush right"):
+            fields.append(f'align: "{st.align.replace("flush ", "")}"')
+        if st.text_width is not None and par is None:
+            fields.append(f"width: {pt(st.text_width)}")
+        xsep = st.inner_xsep if st.inner_xsep is not None else 0.3333 * em
+        ysep = st.inner_ysep if st.inner_ysep is not None else 0.3333 * em
+        fields.append(f"xsep: {pt(xsep)}, ysep: {pt(ysep)}")
+        outer = st.outer_sep if st.outer_sep is not None else 0.5 * st.line_width
+        fields.append(f"outer: {pt(outer)}")
+        if st.minimum_width:
+            fields.append(f"minw: {pt(st.minimum_width)}")
+        if st.minimum_height:
+            fields.append(f"minh: {pt(st.minimum_height)}")
+        if st.shape != "rectangle":
+            fields.append(f'shape: "{st.shape}"')
+            if st.shape == "star":
+                fields.append(f"points: {st.star_points}, ratio: {st.star_ratio:g}")
+            if st.shape == "regular polygon":
+                fields.append(f"points: {st.regular_sides}")
+            if st.shape_border_rotate:
+                fields.append(f"border-rotate: {st.shape_border_rotate:g}")
+        if st.node_draw and not st.draw_none:
+            fields.append(f"stroke: {self._stroke(st)}")
+        if st.node_fill:
+            fields.append(f"fill: {self._color(st.fill_rgb(), st.fill_opacity if st.fill_opacity is not None else st.opacity)}")
+        if st.rounded:
+            fields.append(f"rounded: {pt(st.rounded)}")
+        anchor = st.anchor
+        if isinstance(anchor, (int, float)):
+            fields.append(f"anchor: {float(anchor):g}")
+        elif anchor != "center":
+            fields.append(f'anchor: "{anchor}"')
+        if abs(rot) > 1e-9:
+            fields.append(f"rot: {rot:.4f}")
+        if clip is not None:
+            fields.append("clamp: (" + ", ".join(num(v) for v in clip) + ")")
+        return '(k: "n", ' + ", ".join(fields) + ")"
+
+    def _wrap_font(self, markup: str, st: State, color: bool = True) -> str:
+        args = font_args(st.font)
+        if color:
+            text_rgb = st.text_rgb()
+            alpha = st.text_opacity if st.text_opacity is not None else st.opacity
+            if text_rgb != (0.0, 0.0, 0.0) or alpha < 1:
+                args.append(f"fill: {self._color(text_rgb, alpha)}")
+        body = f"text({', '.join(args)})[{markup}]" if args else f"[{markup}]"
+        if st.font.smallcaps:
+            body = f"smallcaps({body})"
+        return body
+
+    def _node_text(self, content, st: State) -> Tuple[List[str], Optional[str]]:
+        if st.text_width is not None and isinstance(content, str) and content.strip():
+            markup = self.markup(content, st.font)
+            skip = baseline_skip(st.font.size)
+            align = {"center": "center", "right": "right", "flush right": "right", "flush center": "center",
+                     "left": "left", "flush left": "left"}.get(st.align or "", "left")
+            justify = "true" if st.align in (None, "justify") else "false"
+            inner = self._wrap_font(markup, st)
+            par = (f"block(width: {pt(st.text_width)}, {{ set text(top-edge: {pt(0.7 * skip)}, "
+                   f"bottom-edge: {pt(-0.3 * skip)}); set par(leading: 0pt, justify: {justify}, first-line-indent: 0pt); "
+                   f"align({align}, {inner}) }})")
+            return [], par
+        if isinstance(content, str):
+            parts = split_lines(content)
+            return [self._wrap_font(self.markup(p, st.font), st) for p in parts], None
+        return [self._wrap_font(self.content(content, st), st)], None
+
+    def markup(self, text: str, font: Font) -> str:
+        markup, unknown = to_markup(text, font)
+        self.unknown.update(unknown)
+        return markup
+
+    def content(self, content, st: State) -> str:
+        """Markup for any node or cell content."""
+        if content is None:
+            return ""
+        if isinstance(content, str):
+            return self.markup(content, st.font)
+        if isinstance(content, Table):
+            return "#" + self.table(content, st)
+        if isinstance(content, Scene):
+            sub = Writer()
+            text = sub.canvas(content, _inline_base(st), inline=True)
+            self.unknown.update(sub.unknown)
+            return "#" + text
+        if isinstance(content, (list, tuple)):
+            return "".join(self.content(part, st) for part in content)
+        raise TypeError(f"cannot write {type(content).__name__} as node content")
+
+    # tables ---------------------------------------------------------------------------------
+    def table(self, table: Table, st: State) -> str:
+        sep = length(table.tabcolsep, st.font.size) if table.tabcolsep else 6.0
+        cols, rules, unknown = parse_columns(table.columns, sep)
+        self.unknown.update(unknown)
+        skip = baseline_skip(st.font.size)
+        strut = (0.7 * skip * table.arraystretch, 0.3 * skip * table.arraystretch)
+        rows = []
+        for row in table.rows:
+            if isinstance(row, str):
+                name = row.split("{")[0].strip()
+                t, above, below = _RULES.get(name, (0.4, 0.0, 0.0))
+                if name not in _RULES:
+                    self.unknown.add("\\" + name)
+                rows.append(f"(rule: {pt(t)}, above: {pt(above)}, below: {pt(below)})")
+                continue
+            cells = []
+            col = 0
+            for cell in row:
+                span, body = 1, cell
+                spec = None
+                if isinstance(cell, Cell):
+                    span, body, spec = cell.span, cell.content, cell.spec
+                last = min(col + span, len(cols)) - 1
+                if spec:
+                    own, _, more = parse_columns(spec, sep)
+                    self.unknown.update(more)
+                    align, _, lpad, rpad = own[0] if own else ("l", None, sep, sep)
+                elif col < len(cols):
+                    align, lpad, rpad = cols[col][0], cols[col][2], cols[last][3]
+                else:
+                    align, lpad, rpad = "l", sep, sep
+                markup = self.content(body, st)
+                cells.append(f'([{markup}], {span}, "{align}", {pt(lpad)}, {pt(rpad)})')
+                col += span
+            rows.append("(cells: (" + ", ".join(cells) + ("," if len(cells) == 1 else "") + "))")
+        col_text = ", ".join(f'(align: "{a}", width: {pt(w) if w is not None else "none"}, lpad: {pt(lp)}, rpad: {pt(rp)})'
+                             for a, w, lp, rp in cols)
+        if len(cols) == 1:
+            col_text += ","
+        rules_text = ", ".join("true" if r else "false" for r in rules)
+        valign = table.valign or "c"
+        axis = 0.25 * st.font.size
+        return (f"rc-tabular(({col_text}), ({rules_text},), ({', '.join(rows)}{',' if len(rows) == 1 else ''}), "
+                f"strut: ({pt(strut[0])}, {pt(strut[1])}), valign: \"{valign}\", axis: {pt(axis)})")
+
+
+def _inline_base(st: State) -> State:
+    """The state an inline picture starts from: the surrounding font, default geometry."""
+    base = State()
+    base.font = st.font
+    base.colors = dict(st.colors)
+    base.styles = dict(st.styles)
+    base.unknown = st.unknown
+    return base
+
+
+PREAMBLE = """#import "@rockcompass/rc:1.0.0": *
+#import "@preview/mitex:0.2.8": mi
+#set page(width: auto, height: auto, margin: {margin}, fill: none)
+#set text(font: {font}, size: {size}, top-edge: "bounds", bottom-edge: "bounds", lang: "en")
+#set par(leading: 0pt, spacing: 0pt)
+"""
+
+
+def write_typst_document(scene: Scene, margin: str = "1mm", unknown: Optional[Set[str]] = None) -> str:
+    """A complete Typst document holding the scene, framed like LaTeX's ``standalone``."""
+    writer = Writer()
+    base = State()
+    body = ["#" + writer.canvas(scene, base)]
+    before = [writer.content(part, base) for part in scene.before]
+    after = [writer.content(part, base) for part in scene.after]
+    if unknown is not None:
+        unknown.update(writer.unknown)
+    head = PREAMBLE.format(margin=margin, font=string(FAMILIES["serif"]), size=pt(10.0))
+    parts = before + body + after
+    return head + "\n" + "\n".join(p for p in parts if p) + "\n"

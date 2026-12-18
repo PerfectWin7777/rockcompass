@@ -4,13 +4,16 @@ import difflib
 import json
 import re
 from pathlib import Path
-from typing import Any, ClassVar, Dict, List, Mapping, Optional, Set, Tuple, Type, Union
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, List, Mapping, Optional, Set, Tuple, Type, Union
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, ValidationError, model_validator
 
 from ..errors import SpecError
 from ..render.colors import clean_color
 from ..render.options import clean_anchor
+
+if TYPE_CHECKING:  # pragma: no cover
+    from ..scene import Scene
 
 try:  # Python 3.9+
     from typing import Annotated
@@ -212,8 +215,26 @@ class BaseTool:
 
     # -- output ----------------------------------------------------------
     def to_tikz(self, spec: Any) -> str:
-        """Return the LaTeX body of the figure for a validated specification."""
+        """Return the LaTeX body of the figure for a validated specification.
+
+        A tool that implements :meth:`to_scene` gets this for free: the scene
+        is written as TikZ.
+        """
+        if self.has_scene():
+            return self.to_scene(spec).tikz()
         raise NotImplementedError
+
+    def to_scene(self, spec: Any) -> "Scene":
+        """Return the figure as a :class:`~rockcompass.scene.Scene`.
+
+        Tools that implement it can be drawn by both engines, LaTeX and Typst.
+        """
+        raise NotImplementedError
+
+    @classmethod
+    def has_scene(cls) -> bool:
+        """Whether the tool describes its figures as scenes (and so supports Typst)."""
+        return cls.to_scene is not BaseTool.to_scene
 
     def facts(self, spec: Any) -> Dict[str, Any]:
         """Values computed from the specification (none by default)."""
