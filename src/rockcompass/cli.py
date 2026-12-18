@@ -120,11 +120,7 @@ def _print_report(report: "texsetup.Report") -> None:
     print("\nOutput formats")
     raster = "yes" if report.can_render else "no (needs LaTeX)"
     print(f"  PDF PNG JPG WebP  {raster}")
-    svg = report.dvisvgm or report.pdftocairo
-    if svg and report.can_render:
-        svg_text = "yes, with " + svg
-    else:
-        svg_text = "no (needs dvisvgm or pdftocairo)"
+    svg_text = "yes (built in)" if report.can_render else "no (needs LaTeX)"
     print(f"  SVG               {svg_text}")
     print("  TEX TikZ          yes")
     print("\nAgents")

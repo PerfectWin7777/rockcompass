@@ -1,8 +1,9 @@
 """Convert a PDF figure to SVG.
 
-Two converters are supported, tried in this order: ``dvisvgm`` (ships with TeX
-Live and MiKTeX; turns glyphs into paths, so the SVG looks the same everywhere)
-and ``pdftocairo`` (from Poppler).
+The default converter is built in (``rockcompass.render.pdf_svg``, pure
+Python): it needs no external program and turns glyphs into paths, so the SVG
+looks the same everywhere. ``dvisvgm`` (ships with TeX Live and MiKTeX) and
+``pdftocairo`` (from Poppler) can be picked instead.
 """
 
 import shutil
@@ -12,27 +13,44 @@ from pathlib import Path
 
 from ..errors import RockCompassError
 
+CONVERTERS = ("builtin", "dvisvgm", "pdftocairo")
 
-def pdf_to_svg(pdf: bytes, timeout: float = 60) -> str:
+
+def pdf_to_svg(pdf: bytes, timeout: float = 60, converter: str = "builtin") -> str:
     """Return the SVG text of the first page of a PDF.
 
+    Args:
+        pdf: the PDF bytes.
+        timeout: seconds allowed to an external converter.
+        converter: ``"builtin"`` (default, no external program), ``"dvisvgm"``,
+            ``"pdftocairo"`` or ``"external"`` (dvisvgm, then pdftocairo).
+
     Raises:
-        RockCompassError: neither dvisvgm nor pdftocairo is installed, or the
-            conversion failed.
+        RockCompassError: the converter is unknown, not installed, or failed.
     """
+    if converter == "builtin":
+        from . import pdf_svg
+
+        try:
+            return pdf_svg.convert(pdf)
+        except Exception as exc:  # pragma: no cover - reported to the caller
+            raise RockCompassError(f"SVG conversion failed: {exc}") from exc
+    if converter not in ("dvisvgm", "pdftocairo", "external"):
+        raise RockCompassError(
+            f"Unknown SVG converter {converter!r}: use one of {', '.join(CONVERTERS)} or 'external'."
+        )
     with tempfile.TemporaryDirectory(prefix="rockcompass-svg-") as tmp:
         workdir = Path(tmp)
         (workdir / "figure.pdf").write_bytes(pdf)
         attempts = []
-        if shutil.which("dvisvgm"):
+        if converter in ("dvisvgm", "external") and shutil.which("dvisvgm"):
             attempts.append(["dvisvgm", "--pdf", "--no-fonts", "--exact-bbox",
                              "--output=figure.svg", "figure.pdf"])
-        if shutil.which("pdftocairo"):
+        if converter in ("pdftocairo", "external") and shutil.which("pdftocairo"):
             attempts.append(["pdftocairo", "-svg", "-f", "1", "-l", "1", "figure.pdf", "figure.svg"])
         if not attempts:
-            raise RockCompassError(
-                "SVG export needs dvisvgm (part of TeX Live and MiKTeX) or pdftocairo (Poppler)."
-            )
+            wanted = "dvisvgm or pdftocairo" if converter == "external" else converter
+            raise RockCompassError(f"SVG converter {wanted} is not installed.")
         errors = []
         for command in attempts:
             target = workdir / "figure.svg"

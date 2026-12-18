@@ -60,9 +60,14 @@ class Figure:
         """
         return pdf_to_png(self.pdf(), dpi=dpi, padding=padding, transparent=transparent)
 
-    def svg(self) -> str:
-        """The figure as SVG text (needs dvisvgm or pdftocairo)."""
-        return pdf_to_svg(self.pdf())
+    def svg(self, converter: str = "builtin") -> str:
+        """The figure as SVG text.
+
+        Args:
+            converter: ``"builtin"`` (default, pure Python, no external program),
+                ``"dvisvgm"``, ``"pdftocairo"`` or ``"external"`` (either one).
+        """
+        return pdf_to_svg(self.pdf(), converter=converter)
 
     def save(self, path: Union[str, Path], dpi: int = 300, **png_options: Any) -> Path:
         """Write the figure to a file whose extension picks the format.

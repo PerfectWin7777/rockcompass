@@ -6,7 +6,7 @@ import rockcompass as rc
 from rockcompass.cli import main
 from rockcompass.render.escape import safe_text, strip_dollars
 
-from .conftest import needs_latex, needs_svg
+from .conftest import needs_external_svg, needs_latex
 
 SIGN = {
     "x_values": ["-\\infty", "2", "+\\infty"],
@@ -149,9 +149,21 @@ def test_save_png_and_pdf(tmp_path):
     assert figure.save(tmp_path / "f.png", dpi=120).read_bytes().startswith(b"\x89PNG")
 
 
-@needs_svg
+@needs_latex
 def test_save_svg(tmp_path):
-    assert "<svg" in rc.draw("sign", SIGN).save(tmp_path / "f.svg").read_text()
+    text = rc.draw("sign", SIGN).save(tmp_path / "f.svg").read_text()
+    assert "<svg" in text and "<path" in text
+
+
+@needs_external_svg
+def test_svg_with_an_external_converter():
+    assert "<svg" in rc.draw("sign", SIGN).svg(converter="external")
+
+
+@needs_latex
+def test_svg_unknown_converter():
+    with pytest.raises(rc.RockCompassError):
+        rc.draw("sign", SIGN).svg(converter="inkscape")
 
 
 @needs_latex

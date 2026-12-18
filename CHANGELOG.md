@@ -3,6 +3,20 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
+## Unreleased
+
+### Added
+
+- SVG export built in, in pure Python: no dvisvgm or pdftocairo needed. Glyphs become
+  outlines, hatching becomes real clipped lines, gradients, clipping and transparency
+  are kept. `figure.svg(converter=...)` still offers dvisvgm and pdftocairo.
+- `scripts/svg_bench.py` compares the SVG with the PDF on every tool example.
+
+### Changed
+
+- New dependencies: pypdf and fontTools.
+- `rockcompass doctor` reports SVG as built in.
+
 ## 0.1.0
 
 First release, extracted from the figure engine of Hevra and rewritten in English.
