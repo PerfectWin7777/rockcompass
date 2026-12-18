@@ -498,16 +498,31 @@ lines clipped by the hatched shape, so it stays editable in Illustrator or Inksc
 gradients, clipping and transparency are kept.
 
 On the 258 tool examples, the SVG and the PDF drawn side by side differ by less than 1 %
-of the inked pixels for every example, with pdfLaTeX, LuaLaTeX and dvipdfmx (whose
-xdvipdfmx variant writes the PDFs of Tectonic). `scripts/svg_bench.py` runs this check,
-and the `svg` job of the CI runs it with pdfLaTeX and with Tectonic.
+of the inked pixels for every example, with pdfLaTeX, LuaLaTeX, dvipdfmx and Tectonic.
+`scripts/svg_bench.py` runs this check, and the `svg` job of the CI runs it with pdfLaTeX
+and with Tectonic.
 
-`dvisvgm` (TeX Live, MiKTeX) or `pdftocairo` (Poppler) can be used instead:
+If the built-in converter ever fails on a PDF, RockCompass warns and falls back to
+`dvisvgm` (TeX Live, MiKTeX) or `pdftocairo` (Poppler) when one is installed;
+`rockcompass doctor` shows which ones it found. Either can also be picked directly:
 
 ```python
 figure = rc.draw("sign", rc.examples("sign")["hatched_domain"])
-svg_text = figure.svg(converter="dvisvgm")   # or "pdftocairo", or "external" for either
+svg_text = figure.svg(converter="dvisvgm")   # "auto" (default), "builtin", "pdftocairo", "external"
+figure.save("sign.svg", svg_converter="builtin")
 ```
+
+```bash
+rockcompass draw sign spec.json -o sign.svg --svg-converter dvisvgm
+```
+
+### Same figure on every engine
+
+pdfLaTeX, LuaLaTeX and Tectonic draw every one of the 258 tool examples the same way:
+`scripts/engine_bench.py` compiles each example with two engines and compares the pages,
+and the CI runs it for Tectonic and LuaLaTeX against pdfLaTeX. Non-ASCII characters of
+a figure (the multiplication sign of a steel angle, the degree sign of a roof slope) are
+written as LaTeX commands, so the Unicode engines print them correctly.
 
 ### Choosing the LaTeX engine
 

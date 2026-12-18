@@ -9,13 +9,26 @@ All notable changes to RockCompass are listed here. Versions follow
 
 - SVG export built in, in pure Python: no dvisvgm or pdftocairo needed. Glyphs become
   outlines, hatching becomes real clipped lines, gradients, clipping and transparency
-  are kept. `figure.svg(converter=...)` still offers dvisvgm and pdftocairo.
+  are kept. If it fails on a PDF, RockCompass warns and falls back to dvisvgm or
+  pdftocairo when one is installed. `figure.svg(converter=...)`,
+  `figure.save(..., svg_converter=...)` and `rockcompass draw --svg-converter` pick
+  the converter.
 - `scripts/svg_bench.py` compares the SVG with the PDF on every tool example.
+- `scripts/engine_bench.py` compares every tool example between two LaTeX engines; the
+  CI runs it for Tectonic and LuaLaTeX against pdfLaTeX.
+
+### Fixed
+
+- Tectonic left the balls of the `Shade` graph style white: the shading was drawn
+  outside its form. Shadings are now drawn from the start of their form with XeTeX.
+- LuaLaTeX and Tectonic printed the multiplication sign as OE and the degree sign as an
+  accented capital (steel angle designations, roof slopes). Non-ASCII characters of the
+  figure source are now written as LaTeX commands for every engine.
 
 ### Changed
 
 - New dependencies: pypdf and fontTools.
-- `rockcompass doctor` reports SVG as built in.
+- `rockcompass doctor` reports SVG as built in and lists the external converters found.
 
 ## 0.1.0
 

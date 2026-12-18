@@ -10,6 +10,7 @@ from typing import List, Optional
 from . import __version__, texsetup
 from .api import describe_tools, draw, examples, guide, schema, validate
 from .errors import RockCompassError
+from .render.vector import CONVERTERS, external_converters
 
 #: LaTeX files the built-in tools need (kept for compatibility).
 REQUIRED_PACKAGES = texsetup.REQUIRED_FILES
@@ -44,7 +45,7 @@ def _cmd_draw(args: argparse.Namespace) -> int:
     figure = draw(args.tool, _read_spec(args.spec), engine=args.engine)
     output = Path(args.output or f"{figure.tool}.png")
     options = {"transparent": True} if args.transparent and output.suffix.lower() == ".png" else {}
-    figure.save(output, dpi=args.dpi, **options)
+    figure.save(output, dpi=args.dpi, svg_converter=args.svg_converter, **options)
     # the message goes to stderr so that --facts prints clean JSON on stdout
     print(f"Saved {output}", file=sys.stderr if args.facts else sys.stdout)
     if args.facts:
@@ -120,7 +121,9 @@ def _print_report(report: "texsetup.Report") -> None:
     print("\nOutput formats")
     raster = "yes" if report.can_render else "no (needs LaTeX)"
     print(f"  PDF PNG JPG WebP  {raster}")
-    svg_text = "yes (built in)" if report.can_render else "no (needs LaTeX)"
+    found = external_converters()
+    fallback = f", fallback {' then '.join(found)}" if found else ""
+    svg_text = f"yes (built in{fallback})" if report.can_render else "no (needs LaTeX)"
     print(f"  SVG               {svg_text}")
     print("  TEX TikZ          yes")
     print("\nAgents")
@@ -198,6 +201,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dpi", type=int, default=300, help="PNG resolution (default: 300)")
     p.add_argument("--engine", help="LaTeX engine: pdflatex (default), lualatex or tectonic")
     p.add_argument("--transparent", action="store_true", help="transparent PNG background")
+    p.add_argument("--svg-converter", default="auto", choices=CONVERTERS,
+                   help="SVG converter: auto (default: built in, then dvisvgm or pdftocairo if it fails), "
+                        "builtin, dvisvgm, pdftocairo or external")
     p.add_argument("--facts", action="store_true", help="also print the computed facts")
     p.set_defaults(func=_cmd_draw)
 

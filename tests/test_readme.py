@@ -41,7 +41,7 @@ def test_python_blocks_run(code, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     # no LaTeX needed: saving writes the LaTeX source instead of compiling it
     monkeypatch.setattr(rc.Figure, "save", lambda self, path, **kw: Path(path).with_suffix(".tikz").write_text(self.tikz))
-    monkeypatch.setattr(rc.Figure, "svg", lambda self, converter="builtin": "<svg/>")
+    monkeypatch.setattr(rc.Figure, "svg", lambda self, converter="auto": "<svg/>")
     namespace = {"rc": rc}
     with contextlib.redirect_stdout(io.StringIO()):
         exec(code, namespace)

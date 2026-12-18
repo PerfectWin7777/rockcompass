@@ -60,21 +60,25 @@ class Figure:
         """
         return pdf_to_png(self.pdf(), dpi=dpi, padding=padding, transparent=transparent)
 
-    def svg(self, converter: str = "builtin") -> str:
+    def svg(self, converter: str = "auto") -> str:
         """The figure as SVG text.
 
         Args:
-            converter: ``"builtin"`` (default, pure Python, no external program),
-                ``"dvisvgm"``, ``"pdftocairo"`` or ``"external"`` (either one).
+            converter: ``"auto"`` (default: the built-in pure Python converter,
+                with dvisvgm or pdftocairo as a fallback if it fails and one is
+                installed), ``"builtin"``, ``"dvisvgm"``, ``"pdftocairo"`` or
+                ``"external"`` (either external one).
         """
         return pdf_to_svg(self.pdf(), converter=converter)
 
-    def save(self, path: Union[str, Path], dpi: int = 300, **png_options: Any) -> Path:
+    def save(
+        self, path: Union[str, Path], dpi: int = 300, svg_converter: str = "auto", **png_options: Any
+    ) -> Path:
         """Write the figure to a file whose extension picks the format.
 
         Supported extensions: ``.pdf``, ``.png``, ``.svg``, ``.jpg`` (or
         ``.jpeg``), ``.webp``, ``.tex`` (full document) and ``.tikz`` (figure
-        body only).
+        body only). ``svg_converter`` is passed to :meth:`svg`.
         """
         target = Path(path)
         suffix = target.suffix.lower()
@@ -86,7 +90,7 @@ class Figure:
         elif suffix in (".jpg", ".jpeg", ".webp"):
             target.write_bytes(self._bitmap("JPEG" if suffix != ".webp" else "WEBP", dpi))
         elif suffix == ".svg":
-            target.write_text(self.svg(), encoding="utf-8")
+            target.write_text(self.svg(converter=svg_converter), encoding="utf-8")
         elif suffix == ".tex":
             target.write_text(self.latex(), encoding="utf-8")
         elif suffix == ".tikz":

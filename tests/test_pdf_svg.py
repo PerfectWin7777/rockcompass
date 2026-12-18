@@ -146,3 +146,57 @@ def test_svg_matches_the_pdf():
     bad = ImageChops.difference(reference.filter(blur), drawn.filter(blur)).point(lambda v: 255 if v > 70 else 0)
     ink = reference.point(lambda v: 255 if v < 200 else 0).histogram()[255]
     assert bad.histogram()[255] <= 0.01 * ink
+
+
+def _broken(pdf):
+    raise ValueError("unreadable")
+
+
+def test_auto_falls_back_to_an_external_converter(monkeypatch):
+    from rockcompass.render import vector
+
+    calls = []
+
+    def fake_external(pdf, timeout=60, converter="auto"):
+        if converter == "external":
+            calls.append(converter)
+            return "<svg>external</svg>"
+        return real(pdf, timeout=timeout, converter=converter)
+
+    real = vector.pdf_to_svg
+    monkeypatch.setattr(pdf_svg, "convert", _broken)
+    monkeypatch.setattr(vector, "external_converters", lambda: ["dvisvgm"])
+    monkeypatch.setattr(vector, "pdf_to_svg", fake_external)
+    with pytest.warns(RuntimeWarning, match="Falling back to dvisvgm"):
+        assert real(make_pdf("0 0 m 10 10 l S")) == "<svg>external</svg>"
+    assert calls == ["external"]
+
+
+def test_auto_without_external_converter_reports_the_builtin_error(monkeypatch):
+    from rockcompass.render import vector
+
+    monkeypatch.setattr(pdf_svg, "convert", _broken)
+    monkeypatch.setattr(vector, "external_converters", lambda: [])
+    with pytest.raises(rc.RockCompassError, match="unreadable"):
+        vector.pdf_to_svg(make_pdf("0 0 m 10 10 l S"))
+    with pytest.raises(rc.RockCompassError, match="unreadable"):
+        vector.pdf_to_svg(make_pdf("0 0 m 10 10 l S"), converter="builtin")
+
+
+def test_unknown_converter_is_refused():
+    from rockcompass.render import vector
+
+    with pytest.raises(rc.RockCompassError, match="Unknown SVG converter"):
+        vector.pdf_to_svg(make_pdf("0 0 m 10 10 l S"), converter="inkscape")
+
+
+def test_engine_safe_writes_symbols_as_commands():
+    from rockcompass.render.escape import engine_safe
+    from rockcompass.render.preamble import build_document
+
+    assert engine_safe("L 50×50×5, 12°") == r"L 50\ensuremath{\times}50\ensuremath{\times}5, 12\ensuremath{^{\circ}}"
+    assert engine_safe("Yaoundé, Ø 12") == "Yaoundé, Ø 12"
+    assert engine_safe("Straße, Łódź") == r"Stra\ss{}e, \L{}ód\'{z}"
+    assert engine_safe(r"\draw (0,0) -- (1,1);") == r"\draw (0,0) -- (1,1);"
+    document = build_document("a × b")
+    assert "×" not in document.split(r"\begin{document}")[1]

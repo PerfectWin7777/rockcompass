@@ -179,7 +179,8 @@ def draw_figure(
     """Render a figure from a tool name and its JSON specification.
 
     Returns a preview image, the facts computed from the specification, and the path of the saved file.
-    file_format: png, pdf, svg, jpg, webp, tex (complete document) or tikz (picture only). file_name: optional name of
+    file_format: png, pdf, svg (vector, editable in Inkscape or Illustrator, converted without any external program),
+    jpg, webp, tex (complete document) or tikz (picture only). file_name: optional name of
     the file, without folder; files are saved in the RockCompass output folder. Rendering needs LaTeX on the
     machine; without it, the LaTeX source and the facts are still returned.
     """
