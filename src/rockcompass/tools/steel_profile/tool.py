@@ -59,7 +59,7 @@ class _Sheet:
                         rf"${name} = {self.val(props['xg_mm'])}$")
         width = max(W, 2.6 if show.properties else 2.2)
         y = name_y
-        d.put_text((ox + W / 2, y), rf"\textbf{{{p.designation}}}", "north", r"\small")
+        d.put_text((ox + W / 2, y), rf"\textbf{{{safe_text(p.designation, 40)}}}", "north", r"\small")
         y -= 0.5
         if own_scale:
             d.put_text((ox + W / 2, y), f"(scale {scale_fraction(own_scale)})", "north", r"\footnotesize")

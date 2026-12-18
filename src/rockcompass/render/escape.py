@@ -115,6 +115,60 @@ def safe_text(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH, fall
     return out or fallback
 
 
+# Letters that every engine prints the same way: under pdfLaTeX through
+# ``inputenc``, and under LuaLaTeX, XeLaTeX and Tectonic because their Unicode
+# code point is also their slot in the T1 font (Latin-1 matches T1 there).
+_RAW_SAFE = set(chr(code) for code in range(0xC0, 0x100)) - set("\u00d7\u00df\u00f7\u00ff")
+
+_ACCENTS = {
+    "\u0300": "`", "\u0301": "'", "\u0302": "^", "\u0303": "~", "\u0304": "=",
+    "\u0306": "u", "\u0307": ".", "\u0308": '"', "\u030a": "r", "\u030b": "H",
+    "\u030c": "v", "\u0327": "c", "\u0328": "k",
+}
+
+_LETTERS = {
+    "\u00df": r"\ss{}", "\u0141": r"\L{}", "\u0142": r"\l{}", "\u0131": r"\i{}",
+    "\u0110": r"\DJ{}", "\u0111": r"\dj{}", "\u014a": r"\NG{}", "\u014b": r"\ng{}",
+}
+
+
+def _engine_safe_char(ch: str) -> str:
+    if ch in _RAW_SAFE:
+        return ch
+    if ch in _LETTERS:
+        return _LETTERS[ch]
+    if ch in _SYMBOLS:
+        return _SYMBOLS[ch]
+    if ch in _GREEK:
+        return rf"\ensuremath{{\{_GREEK[ch]}}}"
+    if ch == "\u00a0":
+        return "~"
+    decomposed = unicodedata.normalize("NFD", ch)
+    base, marks = decomposed[:1], decomposed[1:]
+    if base.isascii() and base.isalpha() and marks and all(m in _ACCENTS for m in marks):
+        out = base if base not in "ij" or marks[0] in "\u0327\u0328" else "\\" + base
+        for mark in marks:
+            out = "\\" + _ACCENTS[mark] + "{" + out + "}"
+        return out
+    return ch  # left to the engine
+
+
+def engine_safe(source: str) -> str:
+    """Write the non-ASCII characters of LaTeX source as LaTeX commands.
+
+    pdfLaTeX reads UTF-8 through ``inputenc``, but LuaLaTeX, XeLaTeX and
+    Tectonic ignore it: with the T1 font encoding they print a character from
+    the font slot that has its code point, so ``\u00d7`` comes out as ``\u0152`` and
+    ``\u00b0`` as an accented capital. Writing these characters as commands makes
+    every engine draw the same figure. Accented Latin-1 letters are kept, since
+    they print correctly everywhere.
+    """
+    if source.isascii():
+        return source
+    text = unicodedata.normalize("NFC", source)
+    return "".join(ch if ch.isascii() else _engine_safe_char(ch) for ch in text)
+
+
 def safe_identifier(text: Optional[object], max_length: int = 6) -> str:
     """A short identifier made only of ASCII letters and digits."""
     if text is None:

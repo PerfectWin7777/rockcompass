@@ -75,7 +75,7 @@ jobs:
           if-no-files-found: error
 
   svg:
-    name: Built-in SVG against the PDF (every example, pdfLaTeX and Tectonic)
+    name: Built-in SVG and engine agreement (every example)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -91,7 +91,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-pictures texlive-science texlive-plain-generic \
-            texlive-fonts-recommended lmodern
+            texlive-fonts-recommended texlive-luatex lmodern
       - name: Install
         run: |
           python -m pip install --upgrade pip
@@ -102,6 +102,12 @@ jobs:
         run: rockcompass setup --install --with tectonic
       - name: SVG from Tectonic
         run: python scripts/svg_bench.py --engine tectonic --jobs 4 --out svg-bench/tectonic --keep
+      - name: Tectonic draws every example like pdfLaTeX
+        if: always()
+        run: python scripts/engine_bench.py --engine tectonic --reference pdflatex --jobs 4 --out svg-bench/engine-tectonic
+      - name: LuaLaTeX draws every example like pdfLaTeX
+        if: always()
+        run: python scripts/engine_bench.py --engine lualatex --reference pdflatex --jobs 4 --out svg-bench/engine-lualatex
       - uses: actions/upload-artifact@v4
         if: always()
         with:
