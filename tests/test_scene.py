@@ -176,3 +176,91 @@ def test_missing_typst_is_reported(demo_tool, monkeypatch):
 @needs_latex
 def test_scene_renders_with_latex(demo_tool):
     assert rc.draw(demo_tool, {}).pdf().startswith(b"%PDF")
+
+
+# -- fonts, references and groups ---------------------------------------------------
+def test_font_family_follows_latex_design_sizes():
+    from rockcompass.scene.latex import family_name
+
+    assert family_name(Font(size=10.0)) == "RC Roman 10"
+    assert family_name(Font(size=8.0)) == "RC Roman 8"
+    assert family_name(Font(size=8.0, family="sans")) == "RC Sans 8"
+    assert family_name(Font(size=10.0, bold=True, italic=True)) == "RC Roman 10"
+    assert family_name(Font(size=10.0, smallcaps=True)) == "RC Roman Caps 10"
+
+
+def ref_scene() -> Scene:
+    from rockcompass.scene import Ref
+
+    scene = Scene()
+    with scene.scope("local bounding box=grp"):
+        scene.node((0, 0), "a", "anchor=north")
+        scene.node((2, 0), "b", "anchor=north")
+    scene.node(Ref("grp", "south", x=1.0), "below", "anchor=north")
+    scene.node(Ref("grp", "west", y=0.5), "left", "anchor=east")
+    scene.node(Ref("grp", "east", x=3.0, y=-1.0), "fixed")
+    return scene
+
+
+def test_references_with_coordinate_overrides_in_tikz():
+    tikz = ref_scene().tikz()
+    assert "local bounding box=grp" in tikz
+    assert "(1,0 |- grp.south)" in tikz
+    assert "(grp.west |- 0,0.5)" in tikz
+    assert "(3,-1)" in tikz
+
+
+@needs_typst
+def test_references_with_coordinate_overrides_in_typst():
+    source = ref_scene().typst()
+    assert 'k: "group"' in source and 'name: "grp"' in source
+    assert typst_engine.warnings(source) == []
+    assert typst_engine.compile_typst(source, "svg")
+
+
+# -- the pgfplots-like axis --------------------------------------------------------
+def test_axis_tick_steps_follow_pgfplots():
+    from rockcompass.tools._axis import auto_tick_step, step_ticks
+
+    assert auto_tick_step(-4, 6, 400) == pytest.approx(1.0)
+    assert auto_tick_step(0, 1.3, 150) == pytest.approx(0.2)
+    assert step_ticks(-1, 1, 0.5) == pytest.approx([-1, -0.5, 0, 0.5, 1])
+
+
+def test_axis_numbers_print_like_pgfmathprintnumber():
+    from rockcompass.tools._axis import print_number
+
+    assert print_number(0) == "0"
+    assert print_number(1.5) == "1.5"
+    assert print_number(-2) == "-2"
+    assert print_number(0.333) == "0.33"
+    assert print_number(12000) == "12{,}000"
+    assert print_number(250000) == "2.5\\cdot 10^{5}"
+
+
+def test_smooth_path_passes_through_its_points():
+    from rockcompass.tools._axis import smooth_path
+
+    tikz = Scene()
+    tikz.draw(smooth_path([(0, 0), (1, 1), (2, 0)]))
+    text = tikz.tikz()
+    assert "(0,0)" in text and "(1,1)" in text and "(2,0)" in text and ".. controls" in text
+
+
+# -- ported tools ------------------------------------------------------------------
+PORTED = ["stereonet", "ternary", "sign", "plot"]
+
+
+@pytest.mark.parametrize("tool", PORTED)
+def test_ported_tool_has_a_scene(tool):
+    cls = _TOOLS[_key(tool)]
+    assert cls.has_scene()
+
+
+@needs_typst
+@pytest.mark.parametrize("tool", PORTED)
+def test_ported_tool_examples_compile_with_typst(tool):
+    for name, data in rc.examples(tool).items():
+        figure = rc.draw(tool, data, engine="typst")
+        assert figure.uses_typst, name
+        assert figure.svg().startswith("<svg") or "<svg" in figure.svg(), name

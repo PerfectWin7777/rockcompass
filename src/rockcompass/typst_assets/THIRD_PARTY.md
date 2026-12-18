@@ -13,6 +13,13 @@ its own licence file.
 | `packages/preview/tiptoe` | 0.4.0 | MIT |
 | `packages/preview/zero` | 0.6.1 | MIT |
 | `packages/preview/mitex` | 0.2.8 | Apache-2.0 |
-| `fonts/lmsans10-*.otf`, `fonts/lmmono10-regular.otf` (Latin Modern) | 2.004 | GUST Font License (`fonts/GUST-FONT-LICENSE.txt`) |
+| `fonts/rc*.otf` (Latin Modern, renamed) | 2.004 | GUST Font License (`fonts/GUST-FONT-LICENSE.txt`) |
+
+The fonts are Latin Modern Roman, Sans and Mono at each design size LaTeX's
+`lmodern` uses (5 to 17 pt). Typst picks a font by family name only, and all
+Latin Modern design sizes share one name, so each size is renamed to its own
+family (`RC Roman 8`, `RC Sans 10`...) by `scripts/build_fonts.py`. Only the
+names change, never the glyphs; the GUST Font License asks for a new name on
+any modified font, which this is.
 
 `packages/rockcompass/rc` is RockCompass's own drawing layer (MIT, like the rest of RockCompass).

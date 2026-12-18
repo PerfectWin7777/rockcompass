@@ -26,7 +26,41 @@ TEX_PT = 72.0 / 72.27
 BASELINE_SKIPS = {5.0: 6.0, 7.0: 8.0, 8.0: 9.5, 9.0: 11.0, 10.0: 12.0, 12.0: 14.0, 14.4: 18.0,
                   17.28: 22.0, 20.74: 25.0, 24.88: 30.0}
 
-FAMILIES = {"serif": "New Computer Modern", "sans": "Latin Modern Sans", "mono": "Latin Modern Mono"}
+#: Latin Modern design sizes, as lmodern's T1 font definitions pick them: (upper bound, design).
+_SANS = ((8.5, 8), (9.5, 9), (11, 10), (15.5, 12), (1e9, 17))
+_MONO = ((8.5, 8), (9.5, 9), (11, 10), (1e9, 12))
+_ROMAN = ((5.5, 5), (6.5, 6), (7.5, 7), (8.5, 8), (9.5, 9), (11, 10), (15.5, 12), (1e9, 17))
+_ROMAN_BOLD = ((5.5, 5), (6.5, 6), (7.5, 7), (8.5, 8), (9.5, 9), (11, 10), (1e9, 12))
+_ROMAN_ITALIC = ((7.5, 7), (8.5, 8), (9.5, 9), (11, 10), (1e9, 12))
+
+
+def _design(size: float, table) -> int:
+    for bound, design in table:
+        if size < bound:
+            return design
+    return table[-1][1]
+
+
+def family_name(font: Font) -> str:
+    """The bundled font family LaTeX's ``lmodern`` would use for ``font``.
+
+    Each Latin Modern design size is its own family (see scripts/build_fonts.py):
+    8 pt sans text is set in the 8 pt design, as LaTeX does, not in a scaled 10 pt.
+    """
+    size = font.size
+    if font.family == "sans":
+        return "RC Sans 10" if font.bold else f"RC Sans {_design(size, _SANS)}"
+    if font.family == "mono":
+        return "RC Mono 10" if font.bold or font.italic else f"RC Mono {_design(size, _MONO)}"
+    if font.smallcaps and not font.bold and not font.italic:
+        return "RC Roman Caps 10"
+    if font.bold and font.italic:
+        return "RC Roman 10"
+    if font.italic:
+        return f"RC Roman {_design(size, _ROMAN_ITALIC)}"
+    if font.bold:
+        return f"RC Roman {_design(size, _ROMAN_BOLD)}"
+    return f"RC Roman {_design(size, _ROMAN)}"
 
 
 def baseline_skip(size: float) -> float:
@@ -125,8 +159,8 @@ def font_args(font: Font, base: Optional[Font] = None) -> List[str]:
     """The ``text()`` arguments that turn ``base`` into ``font``."""
     base = base or Font()
     args = []
-    if font.family != base.family:
-        args.append(f"font: {string(FAMILIES[font.family])}")
+    if family_name(font) != family_name(base):
+        args.append(f"font: {string(family_name(font))}")
     if font.size != base.size:
         args.append(f"size: {pt(font.size)}")
     if font.bold != base.bold:
@@ -355,6 +389,8 @@ class Reader:
         body = body.strip()
         if not body:
             return ""
+        # In TeX math a bare * is the centred asterisk \ast; mitex would set a text one.
+        body = re.sub(r"(?<!\\)\*", r"\\ast ", body)
         return f"#mi({string(body)})"
 
     def _command(self, name: str, font: Font, spaced: bool) -> Optional[str]:  # noqa: C901
@@ -390,8 +426,12 @@ class Reader:
             return "#h(1fr)"
         if name in ("vspace", "vskip", "smallskip", "medskip", "bigskip"):
             if name == "vspace":
-                self._group()
-            return ""
+                amount = length(self._group(), font.size)
+            elif name == "vskip":
+                amount = length(self._read_length(), font.size)
+            else:
+                amount = {"smallskip": 3.0, "medskip": 6.0, "bigskip": 12.0}[name]
+            return f"#v({pt(amount)})"
         if name in ("newline", "linebreak", "par", "cr"):
             return "#linebreak()"
         if name == "strut":

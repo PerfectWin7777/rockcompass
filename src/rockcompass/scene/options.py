@@ -144,7 +144,7 @@ class Tip:
 
 
 _TIP_NAMES = {
-    ">": "to", "to": "to", "To": "to", "stealth": "stealth", "Stealth": "stealth",
+    ">": "to", "to": "to", "To": "to", "stealth": "stealth-legacy", "Stealth": "stealth",
     "latex": "latex", "Latex": "latex", "triangle 45": "triangle", "triangle 60": "triangle",
     "triangle 90": "triangle", "Triangle": "triangle", "|": "bar", "Bar": "bar", "Circle": "circle",
     "o": "circle", "*": "circle", "Kite": "kite", "Straight Barb": "to", "Classical TikZ Rightarrow": "to",
@@ -493,6 +493,9 @@ _DASHES = {
     "densely dotted": (((-1.0, 1.0), 0.0), "lw"),
     "loosely dotted": (((-1.0, 4.0), 0.0), "lw"),
     "dash dot": (((3.0, 2.0, -1.0, 2.0), 0.0), "lw"),
+    "dashdotted": (((3.0, 2.0, -1.0, 2.0), 0.0), "lw"),
+    "densely dashdotted": (((3.0, 1.0, -1.0, 1.0), 0.0), "lw"),
+    "loosely dashdotted": (((3.0, 4.0, -1.0, 4.0), 0.0), "lw"),
     "densely dash dot": (((3.0, 1.0, -1.0, 1.0), 0.0), "lw"),
     "loosely dash dot": (((3.0, 4.0, -1.0, 4.0), 0.0), "lw"),
     "dash dot dot": (((3.0, 2.0, -1.0, 2.0, -1.0, 2.0), 0.0), "lw"),
@@ -741,7 +744,7 @@ _HANDLERS = {
 }
 
 #: Options with no visible effect for the Typst translator.
-_IGNORED = {"baseline", "every picture/.style", "trim left", "trim right", "outer xsep", "outer ysep",
+_IGNORED = {"baseline", "local bounding box", "every picture/.style", "trim left", "trim right", "outer xsep", "outer ysep",
             "text height", "text depth", "execute at begin node", "execute at end node", "node distance",
             "on grid", "remember picture", "overlay", "line join=round", "every path/.style", "name",
             "use as bounding box", "label", "pin", "solid"}

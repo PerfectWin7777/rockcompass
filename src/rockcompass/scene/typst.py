@@ -13,9 +13,9 @@ import math
 import re
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from .latex import FAMILIES, TEX_PT, baseline_skip, font_args, pt, rgb, split_lines, string, to_markup
-from .model import Cell, Node, P, Path, Scene, Scope, Table
-from .options import CM, Font, State, Tip, length, mix
+from .latex import TEX_PT, baseline_skip, family_name, font_args, pt, rgb, split_lines, string, to_markup
+from .model import Cell, Node, P, Path, Ref, Scene, Scope, Table
+from .options import CM, Font, State, Tip, length, mix, split
 
 Point = Tuple[float, float]
 Rect = Tuple[float, float, float, float]
@@ -234,7 +234,13 @@ def union(a: Optional[Rect], b: Optional[Rect]) -> Optional[Rect]:
 def _tip_size(tip: Tip, lw: float) -> Tuple[float, float, float]:
     """(length, width, inset) of a tip in TeX points, as arrows.meta sets them."""
     kind = tip.kind
-    if kind == "stealth":
+    if kind == "stealth-legacy":
+        # pgf's built-in ``stealth``: a = 0.28pt + 0.3 lw, tip at 5a, wings at (-3a, +-4a)
+        a = 0.28 + 0.3 * lw
+        L = tip.length if tip.length is not None else 8 * a
+        W = tip.width if tip.width is not None else 8 * a
+        inset = tip.inset if tip.inset is not None else 3 * a
+    elif kind == "stealth":
         L = tip.length if tip.length is not None else 3.0 + 4.5 * lw
         W = tip.width if tip.width is not None else 0.75 * L
         inset = tip.inset if tip.inset is not None else 0.325 * L
@@ -282,7 +288,7 @@ def tip_shapes(tip: Tip, at: Point, direction: Point, lw: float) -> Tuple[List[S
         return (at[0] + dx * along + nx * across, at[1] + dy * along + ny * across)
 
     kind = tip.kind
-    if kind in ("stealth", "kite", "triangle"):
+    if kind in ("stealth", "stealth-legacy", "kite", "triangle"):
         sub = SubPath(P_(0, 0))
         sub.segs = [("l", P_(-L, W / 2)), ("l", P_(-L + inset, 0)), ("l", P_(-L, -W / 2))]
         sub.closed = True
@@ -515,7 +521,14 @@ class Writer:
             if isinstance(item, Scope):
                 flush()
                 sub_state = state.apply(item.options)
-                out.extend(self._items(item.items, sub_state, clip))
+                group = dict(split(item.options)).get("local bounding box")
+                inner = self._items(item.items, sub_state, clip)
+                if group:
+                    nodes = sum(s.count('(k: "n"') for s in inner)
+                    out.append(f'(k: "group", name: {string(group)}, nodes: {nodes}, '
+                               f'items: ({", ".join(inner)}{"," if len(inner) == 1 else ""}))')
+                else:
+                    out.extend(inner)
             elif isinstance(item, Path):
                 geometry.extend(self._path(item, state, clip))
             elif isinstance(item, Node):
@@ -630,7 +643,8 @@ class Writer:
 
     def _pattern(self, st: State) -> str:
         name = st.pattern or ""
-        color = self._color(st.pattern_color or (0, 0, 0))
+        alpha = st.fill_opacity if st.fill_opacity is not None else st.opacity
+        color = self._color(st.pattern_color or (0, 0, 0), alpha)
         line = f"stroke: (paint: {color}, thickness: {num(0.4)}pt)"
         size = 3.0
         s = num(size)
@@ -682,15 +696,29 @@ class Writer:
         local.matrix = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
         local = local.apply(node.options, node=True)
         A, B, C, D, E, F = local.matrix
-        x, y = state.point(node.at[0], node.at[1])
-        x += E + st.node_shift[0]
-        y += F + st.node_shift[1]
         rot = math.degrees(math.atan2(B, A))
         if st.transform_shape:
             oa, ob = state.matrix[0], state.matrix[1]
             rot += math.degrees(math.atan2(ob, oa))
         em = st.font.size
-        fields = [f"at: ({num(x)}, {num(y)})"]
+        if isinstance(node.at, Ref):
+            ref = node.at
+            dx = (length(ref.xshift, em) if ref.xshift else 0.0) + E + st.node_shift[0]
+            dy = (length(ref.yshift, em) if ref.yshift else 0.0) + F + st.node_shift[1]
+            target = _anchor_value(ref.anchor)
+            at = f"ref: {string(ref.node)}, anchor: {target}, dx: {num(dx)}, dy: {num(dy)}"
+            if ref.x is not None:
+                at += f", x: {num(state.point(ref.x, 0.0)[0] + E + st.node_shift[0])}"
+            if ref.y is not None:
+                at += f", y: {num(state.point(0.0, ref.y)[1] + F + st.node_shift[1])}"
+            fields = [f"at: ({at})"]
+        else:
+            x, y = state.point(node.at[0], node.at[1])
+            x += E + st.node_shift[0]
+            y += F + st.node_shift[1]
+            fields = [f"at: ({num(x)}, {num(y)})"]
+        if node.name:
+            fields.append(f"name: {string(node.name)}")
         lines, par = self._node_text(node.content, st)
         if par is not None:
             fields.append(f"par: {par}")
@@ -849,7 +877,16 @@ PREAMBLE = """#import "@rockcompass/rc:1.0.0": *
 #set page(width: auto, height: auto, margin: {margin}, fill: none)
 #set text(font: {font}, size: {size}, top-edge: "bounds", bottom-edge: "bounds", lang: "en")
 #set par(leading: 0pt, spacing: 0pt)
+#set sub(typographic: false, size: 0.7em, baseline: 0.15em)
+#set super(typographic: false, size: 0.7em, baseline: -0.413em)
 """
+
+
+def _anchor_value(anchor: str) -> str:
+    try:
+        return f"{float(anchor):g}"
+    except ValueError:
+        return string(anchor.strip())
 
 
 def write_typst_document(scene: Scene, margin: str = "1mm", unknown: Optional[Set[str]] = None) -> str:
@@ -861,6 +898,6 @@ def write_typst_document(scene: Scene, margin: str = "1mm", unknown: Optional[Se
     after = [writer.content(part, base) for part in scene.after]
     if unknown is not None:
         unknown.update(writer.unknown)
-    head = PREAMBLE.format(margin=margin, font=string(FAMILIES["serif"]), size=pt(10.0))
+    head = PREAMBLE.format(margin=margin, font=string(family_name(Font())), size=pt(10.0))
     parts = before + body + after
     return head + "\n" + "\n".join(p for p in parts if p) + "\n"

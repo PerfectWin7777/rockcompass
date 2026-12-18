@@ -129,12 +129,33 @@ class Path:
 
 
 @dataclass
-class Node:
-    """Text (or a table, or a small picture) placed at a point."""
+class Ref:
+    """A point on a named node: its ``anchor``, moved by ``xshift`` and ``yshift`` (TikZ lengths).
 
-    at: Point
+    ``x`` or ``y`` (picture units) then replaces that coordinate of the point,
+    as TikZ's ``(x,0 |- name.anchor)`` does. The name may also be that of a
+    scope with ``local bounding box=<name>``: the box around its nodes.
+    """
+
+    node: str
+    anchor: str = "center"
+    xshift: str = ""
+    yshift: str = ""
+    x: Optional[float] = None
+    y: Optional[float] = None
+
+
+@dataclass
+class Node:
+    """Text (or a table, or a small picture) placed at a point or on another node.
+
+    ``name`` lets a later node be placed relative to this one (see :class:`Ref`).
+    """
+
+    at: Union[Point, Ref]
     content: "Content"
     options: str = ""
+    name: Optional[str] = None
 
 
 @dataclass
@@ -241,8 +262,9 @@ class Scene:
         """Clip the rest of the current scope to this path."""
         self.add(Path(as_path(path, True), options, "clip"))
 
-    def node(self, at: Sequence[float], content: "Content", options: str = "") -> None:
-        self.add(Node(_pt(at), content, options))
+    def node(self, at: Union[Sequence[float], Ref], content: "Content", options: str = "",
+             name: Optional[str] = None) -> None:
+        self.add(Node(at if isinstance(at, Ref) else _pt(at), content, options, name))
 
     def line(self, points: Sequence[Sequence[float]], options: str = "", closed: bool = False) -> None:
         if len(points) >= 2:

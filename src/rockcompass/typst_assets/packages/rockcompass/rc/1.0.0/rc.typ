@@ -75,14 +75,15 @@
       laid.push((cells: cells))
     } else { laid.push(r) }
   }
-  let box-w(i) = cols.at(i).lpad + widths.at(i) + cols.at(i).rpad
+  // (a closure would capture `widths` as it is now: pass it explicitly)
+  let box-w(w, i) = cols.at(i).lpad + w.at(i) + cols.at(i).rpad
   // A wide \multicolumn cell widens the last column it covers.
   for r in laid {
     if "cells" in r {
       for c in r.cells {
         if c.span > 1 or c.lp != cols.at(c.col).lpad or c.rp != cols.at(calc.min(c.col + c.span, n) - 1).rpad {
           let last = calc.min(c.col + c.span, n) - 1
-          let room = range(c.col, last + 1).map(box-w).sum()
+          let room = range(c.col, last + 1).map(i => box-w(widths, i)).sum()
           let need = c.lp + c.m.w + c.rp
           if need > room { widths.at(last) += need - room }
         }
@@ -90,7 +91,7 @@
     }
   }
   let xs = (0pt,)
-  for i in range(n) { xs.push(xs.at(i) + box-w(i)) }
+  for i in range(n) { xs.push(xs.at(i) + box-w(widths, i)) }
   let W = xs.at(n)
   let heights = ()
   for r in laid {
@@ -235,8 +236,34 @@
   (x, y)
 }
 
-// Place one node: returns (left, top, width, height, content) in points, y up.
-#let rc-node(n) = {
+// A point of a placed node: its anchor `a`, in canvas points.
+#let _point-on(p, a) = {
+  if p.at("node", default: none) == none {
+    // A box around several nodes (a scope's local bounding box): no outer sep.
+    let (cx, cy) = ((p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2)
+    let (hw, hh) = ((p.x1 - p.x0) / 2, (p.y1 - p.y0) / 2)
+    if type(a) == int or type(a) == float {
+      let r = a * 1deg
+      let (c, si) = (calc.cos(r), calc.sin(r))
+      let t = calc.min(
+        if calc.abs(c) > 1e-9 { hw / calc.abs(c) } else { 1e9pt },
+        if calc.abs(si) > 1e-9 { hh / calc.abs(si) } else { 1e9pt })
+      return (cx + c * t, cy + si * t)
+    }
+    let x = if a.contains("east") { p.x1 } else if a.contains("west") { p.x0 } else { cx }
+    let y = if a.contains("north") { p.y1 } else if a.contains("south") { p.y0 } else { cy }
+    return (x, y)
+  }
+  let (ax, ay) = _anchor(p.node + (anchor: a), p.lay)
+  let r = p.rot * 1deg
+  let (c, s) = (calc.cos(r), calc.sin(r))
+  (p.cx + ax * c - ay * s, p.cy + ax * s + ay * c)
+}
+
+// Place one node: returns its extent (x0, y0, x1, y1), where to put its
+// content (left, top) and the content, in points, y up. `names` holds the
+// nodes placed before it, by name, for a node placed on another one.
+#let rc-node(n, names: (:)) = {
   let lay = _node-layout(n)
   let (ax, ay) = _anchor(n, lay)
   let rot = n.at("rot", default: 0)
@@ -244,7 +271,15 @@
   let (c, s) = (calc.cos(r), calc.sin(r))
   // The anchor turns with the node; the node turns about its anchor.
   let (rx, ry) = (ax * c - ay * s, ax * s + ay * c)
-  let (x, y) = (n.at.at(0) * 1pt, n.at.at(1) * 1pt)
+  let (x, y) = if type(n.at) == dictionary {
+    let target = names.at(n.at.ref, default: none)
+    assert(target != none, message: "rc: no node named " + n.at.ref)
+    let (px, py) = _point-on(target, n.at.anchor)
+    let (qx, qy) = (px + n.at.dx * 1pt, py + n.at.dy * 1pt)
+    if n.at.at("x", default: none) != none { qx = n.at.x * 1pt }
+    if n.at.at("y", default: none) != none { qy = n.at.y * 1pt }
+    (qx, qy)
+  } else { (n.at.at(0) * 1pt, n.at.at(1) * 1pt) }
   let (cx, cy) = (x - rx, y - ry)
   let shape = box(width: lay.w, height: lay.h, {
     let stroke = n.at("stroke", default: none)
@@ -260,7 +295,8 @@
   let body = if rot != 0 { rotate(-rot * 1deg, reflow: true, shape) } else { shape }
   let m = measure(body)
   (x0: cx - ew / 2, y0: cy - eh / 2, x1: cx + ew / 2, y1: cy + eh / 2,
-   left: cx - m.width / 2, top: cy + m.height / 2, body: body)
+   left: cx - m.width / 2, top: cy + m.height / 2, body: body,
+   node: n, lay: lay, cx: cx, cy: cy, rot: rot)
 }
 
 // ------------------------------------------------------------------- canvas
@@ -268,7 +304,7 @@
   let (x0, y0, x1, y1) = acc.box
   for it in items {
     if type(it) == dictionary and it.at("k", default: none) == "n" {
-      let p = rc-node(it)
+      let p = rc-node(it, names: acc.names)
       let (a, b, c, d) = (p.x0, p.y0, p.x1, p.y1)
       let cl = it.at("clamp", default: none)
       if cl != none {
@@ -279,10 +315,22 @@
         x0 = calc.min(x0, a); y0 = calc.min(y0, b); x1 = calc.max(x1, c); y1 = calc.max(y1, d)
       }
       acc.nodes.push(p)
+      let name = it.at("name", default: none)
+      if name != none { acc.names.insert(name, p) }
     } else if type(it) == dictionary and it.at("k", default: none) == "clip" {
       acc.box = (x0, y0, x1, y1)
       acc = _lay-items(it.items, acc)
       (x0, y0, x1, y1) = acc.box
+    } else if type(it) == dictionary and it.at("k", default: none) == "group" {
+      // A scope with a local bounding box: lay its nodes, then name their box.
+      let inner = _lay-items(it.items, (box: (1e6pt, 1e6pt, -1e6pt, -1e6pt), nodes: acc.nodes, names: acc.names))
+      let (a, b, c, d) = inner.box
+      acc.nodes = inner.nodes
+      acc.names = inner.names
+      if a <= c and b <= d {
+        acc.names.insert(it.name, (x0: a, y0: b, x1: c, y1: d))
+        x0 = calc.min(x0, a); y0 = calc.min(y0, b); x1 = calc.max(x1, c); y1 = calc.max(y1, d)
+      }
     }
   }
   acc.box = (x0, y0, x1, y1)
@@ -303,6 +351,9 @@
       i += count
       let pattern = tiling(size: (W, H), relative: "parent", box(width: W, height: H, inner))
       place(top + left, dx: -ox, dy: oy, (it.shape)(pattern))
+    } else if type(it) == dictionary and it.at("k", default: none) == "group" {
+      _draw-items(it.items, (list: nodes.list, i: i), ox, oy, W, H)
+      i += it.at("nodes", default: 0)
     } else {
       place(top + left, dx: -ox, dy: oy, it)
     }
@@ -313,7 +364,7 @@
 // baseline: for a picture inside text, the height (pt) put on the baseline.
 #let rc-canvas(items, bbox: none, baseline: none) = context {
   let start = if bbox == none { (1e6pt, 1e6pt, -1e6pt, -1e6pt) } else { bbox.map(v => v * 1pt) }
-  let acc = _lay-items(items, (box: start, nodes: ()))
+  let acc = _lay-items(items, (box: start, nodes: (), names: (:)))
   let (x0, y0, x1, y1) = acc.box
   if x0 > x1 { (x0, y0, x1, y1) = (0pt, 0pt, 0pt, 0pt) }
   let (W, H) = (x1 - x0, y1 - y0)

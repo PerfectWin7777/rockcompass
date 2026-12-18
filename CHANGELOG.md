@@ -17,8 +17,16 @@ All notable changes to RockCompass are listed here. Versions follow
 - `Figure.typ()` and `.typ` in `Figure.save` give the Typst source; `Figure.scene` holds the
   scene. With Typst, SVG comes straight from Typst.
 - The Typst drawing layer (`rc.typ`, MIT), the Typst packages it uses (all MIT or Apache-2.0)
-  and the Latin Modern Sans and Mono fonts (GUST Font License) ship inside the package: nothing
-  is downloaded at render time and system fonts are not used.
+  and the Latin Modern fonts (GUST Font License) ship inside the package: nothing is downloaded
+  at render time and system fonts are not used. Each Latin Modern design size is shipped as its
+  own family (renamed, as the licence asks), so Typst picks the same 8, 9 or 12 pt design LaTeX
+  does and text widths match LaTeX to within about half a percent.
+- Typst versions of `stereonet`, `ternary`, `sign` and `plot`. With LaTeX their output is
+  unchanged, byte for byte in the rendered image. `plot` gets a pgfplots-like axis drawn by
+  RockCompass itself (automatic ticks, number format, grid, legend, smooth curves), and `sign`
+  rebuilds the tkz-tab layout, so neither needs pgfplots or tkz-tab under Typst.
+- `scripts/scene_bench.py` renders every example of the ported tools with both engines, checks
+  the LaTeX image is unchanged against a git reference and scores how far Typst is from LaTeX.
 - `rockcompass doctor` reports the Typst engine and how many tools it draws.
 
 ## 0.1.1

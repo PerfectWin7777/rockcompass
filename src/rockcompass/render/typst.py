@@ -3,7 +3,8 @@
 Everything the document needs ships with RockCompass: the ``rc.typ``
 drawing layer and the Typst packages it uses (under ``typst_assets/packages``,
 read through Typst's package path, never downloaded) and the fonts
-(Typst's own New Computer Modern, plus Latin Modern Sans and Mono). System
+(Latin Modern at every design size LaTeX uses, plus Typst's own New Computer
+Modern Math). System
 fonts are left out, so a figure looks the same on every machine.
 """
 

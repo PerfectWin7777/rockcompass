@@ -74,7 +74,7 @@ def draw(tool: str, spec: SpecInput, engine: Optional[str] = None) -> Figure:
     return Figure(
         tool=figure_tool.name,
         spec=validated,
-        tikz=scene.tikz() if scene is not None else figure_tool.to_tikz(validated),
+        tikz=scene.tikz() if scene is not None and not figure_tool.own_tikz() else figure_tool.to_tikz(validated),
         facts=figure_tool.facts(validated),
         engine=chosen,
         scene=scene,

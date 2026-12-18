@@ -5,6 +5,6 @@ options) once; the scene is then written as TikZ for the LaTeX engine or as
 Typst for the Typst engine.
 """
 
-from .model import Cell, Node, P, Path, Scene, Scope, Table, as_path
+from .model import Cell, Node, P, Path, Ref, Scene, Scope, Table, as_path
 
-__all__ = ["Cell", "Node", "P", "Path", "Scene", "Scope", "Table", "as_path"]
+__all__ = ["Cell", "Node", "P", "Path", "Ref", "Scene", "Scope", "Table", "as_path"]

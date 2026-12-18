@@ -2,7 +2,7 @@
 
 from typing import List
 
-from .model import Cell, Node, P, Path, Scene, Scope, Table
+from .model import Cell, Node, P, Path, Ref, Scene, Scope, Table
 
 
 def num(value: float) -> str:
@@ -41,6 +41,20 @@ def path_text(path: P) -> str:
         else:  # pragma: no cover - P only builds the kinds above
             raise ValueError(kind)
     return " ".join(out)
+
+
+def _at(at) -> str:
+    if isinstance(at, Ref):
+        shifts = ", ".join(f"{k}={v}" for k, v in (("xshift", at.xshift), ("yshift", at.yshift)) if v)
+        target = f"{'[' + shifts + ']' if shifts else ''}{at.node}.{at.anchor}"
+        if at.x is not None and at.y is not None:
+            return point((at.x, at.y))
+        if at.x is not None:
+            return f"({num(at.x)},0 |- {target})"
+        if at.y is not None:
+            return f"({target} |- 0,{num(at.y)})"
+        return f"({target})"
+    return point(at)
 
 
 def _opts(options: str) -> str:
@@ -106,7 +120,8 @@ def _items(items) -> List[str]:
                        "path": r"\path", "clip": r"\clip"}[item.command]
             out.append(f"{command}{_opts(item.options)} {path_text(item.path)};")
         elif isinstance(item, Node):
-            out.append(rf"\node{_opts(item.options)} at {point(item.at)} {{{content_text(item.content)}}};")
+            name = f" ({item.name})" if item.name else ""
+            out.append(rf"\node{_opts(item.options)}{name} at {_at(item.at)} {{{content_text(item.content)}}};")
         elif isinstance(item, Scope):
             out.append(rf"\begin{{scope}}{_opts(item.options)}")
             out.extend(_items(item.items))

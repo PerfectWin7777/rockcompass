@@ -218,7 +218,8 @@ class BaseTool:
         """Return the LaTeX body of the figure for a validated specification.
 
         A tool that implements :meth:`to_scene` gets this for free: the scene
-        is written as TikZ.
+        is written as TikZ. A tool may still write its own LaTeX (a sign table
+        keeps tkz-tab, for instance); its scene then only serves Typst.
         """
         if self.has_scene():
             return self.to_scene(spec).tikz()
@@ -230,6 +231,11 @@ class BaseTool:
         Tools that implement it can be drawn by both engines, LaTeX and Typst.
         """
         raise NotImplementedError
+
+    @classmethod
+    def own_tikz(cls) -> bool:
+        """Whether the tool writes its LaTeX itself instead of from its scene."""
+        return cls.to_tikz is not BaseTool.to_tikz
 
     @classmethod
     def has_scene(cls) -> bool:
