@@ -44,6 +44,14 @@ All notable changes to RockCompass are listed here. Versions follow
   stretched) with their anchors, perpendicular coordinates such as
   `([xshift=-2mm]g.in 1 |- 0,-1)` and `$(a)!0.5!(b)$`. The gates are RockCompass's own drawing,
   matched to circuitikz's outlines to within 0.1 pt. 29 tools in all.
+- `variation` draws with Typst: like `sign`, it rebuilds the tkz-tab layout (value boxes at the
+  top or bottom of the row, double bars, forbidden intervals, arrows between the boxes,
+  intermediate values with their dotted arrow) instead of reading tkz-tab. 34 of the 38 tools
+  now draw with Typst.
+- Scenes can join nodes whose size only the engine knows: `Scene.link` draws a straight line
+  that stops at a node's border (TikZ's `(a) -- (b)`), and a node can sit on the line between
+  two others (`Between`: a fraction of the way, or where it crosses a vertical). Typst finds
+  these points once the nodes are laid out. The `latex'` arrow tip is drawn too.
 - Clips inside a clip that is not a rectangle, and pattern fills inside one, are cut to the
   clips in force (pyclipper, MIT, now part of the `typst` extra) and drawn outside them. Typst
   draws such a clip as a tiling, and the PDF viewers built on pdfium (Chrome's, Edge's) place a

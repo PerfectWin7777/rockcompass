@@ -2,7 +2,7 @@
 
 from typing import List
 
-from .model import Cell, Node, P, Path, Ref, Scene, Scope, Table
+from .model import Between, Cell, Link, Node, P, Path, Ref, Scene, Scope, Table
 
 
 def num(value: float) -> str:
@@ -44,9 +44,16 @@ def path_text(path: P) -> str:
 
 
 def _at(at) -> str:
+    if isinstance(at, Between):
+        a, b = _at(at.a)[1:-1], _at(at.b)[1:-1]
+        if at.t is not None:
+            return f"($({a})!{num(at.t)}!({b})$)"
+        x = num(at.x)
+        return f"(intersection cs: first line={{({a})--({b})}}, second line={{({x},0)--({x},1)}})"
     if isinstance(at, Ref):
         shifts = ", ".join(f"{k}={v}" for k, v in (("xshift", at.xshift), ("yshift", at.yshift)) if v)
-        target = f"{'[' + shifts + ']' if shifts else ''}{at.node}.{at.anchor}"
+        anchor = f".{at.anchor}" if at.anchor else ""
+        target = f"{'[' + shifts + ']' if shifts else ''}{at.node}{anchor}"
         if at.x is not None and at.y is not None:
             return point((at.x, at.y))
         if at.x is not None:
@@ -119,6 +126,9 @@ def _items(items) -> List[str]:
             command = {"draw": r"\draw", "fill": r"\fill", "filldraw": r"\filldraw",
                        "path": r"\path", "clip": r"\clip"}[item.command]
             out.append(f"{command}{_opts(item.options)} {path_text(item.path)};")
+        elif isinstance(item, Link):
+            points = " -- ".join(_at(p) for p in item.points)
+            out.append(rf"\draw{_opts(item.options)} {points};")
         elif isinstance(item, Node):
             name = f" ({item.name})" if item.name else ""
             out.append(rf"\node{_opts(item.options)}{name} at {_at(item.at)} {{{content_text(item.content)}}};")

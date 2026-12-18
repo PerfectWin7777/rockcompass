@@ -248,13 +248,12 @@ def test_smooth_path_passes_through_its_points():
 
 
 # -- ported tools ------------------------------------------------------------------
-PORTED = ["stereonet", "ternary", "sign", "plot"]
+PORTED = ["stereonet", "ternary", "sign", "plot", "variation"]
 
 
 @pytest.mark.parametrize("tool", PORTED)
 def test_ported_tool_has_a_scene(tool):
-    cls = _TOOLS[_key(tool)]
-    assert cls.has_scene()
+    assert rc.registry.get_tool(tool).has_scene()
 
 
 @needs_typst
@@ -273,3 +272,67 @@ def test_double_lines_in_typst():
     source = scene.typst()
     assert source.count("curve(") >= 2
     assert typst_engine.warnings(source) == []
+
+
+# -- lines that stop at the border of nodes sized by their text ------------------------
+def link_scene() -> Scene:
+    from rockcompass.scene import Between, Ref
+
+    scene = Scene()
+    scene.node((0, 0), r"$-\infty$", "inner sep=2pt, outer sep=2pt, fill=white", "A")
+    scene.node((3, 1.5), r"$\frac{1}{2}$", "inner sep=2pt, outer sep=2pt, fill=white", "B")
+    scene.link([Ref("A", ""), Ref("B", "")], "->, >=latex', shorten >=2pt, shorten <=2pt")
+    scene.node(Between(Ref("A"), Ref("B"), x=1.0), "$m$", "", "M")
+    scene.link([(1.0, 3.0), Ref("M", "")], "->, dotted")
+    scene.link([Ref("A", "north"), (2, 0), Ref("B", "")], "<->, double")
+    return scene
+
+
+def test_links_in_tikz():
+    tikz = link_scene().tikz()
+    assert r"\draw[->, >=latex', shorten >=2pt, shorten <=2pt] (A) -- (B);" in tikz
+    assert "(intersection cs: first line={(A.center)--(B.center)}, second line={(1,0)--(1,1)})" in tikz
+    assert "(A.north) -- (2,0) -- (B)" in tikz
+
+
+@needs_latex
+def test_links_compile_with_latex():
+    from rockcompass.figure import Figure
+
+    assert Figure("x", {}, tikz=link_scene().tikz()).pdf().startswith(b"%PDF")
+
+
+@needs_typst
+def test_links_in_typst():
+    source = link_scene().typst()
+    assert source.count('k: "e"') == 3
+    assert "between:" in source
+    assert typst_engine.warnings(source) == []
+    assert typst_engine.compile_typst(source, "svg")
+
+
+def test_latex_prime_arrow_tip():
+    from rockcompass.scene.typst import _tip_size
+
+    start, end = parse_arrows("-latex'")
+    assert end[0].kind == "latex-legacy"
+    assert _tip_size(end[0], 0.4)[0] == pytest.approx(4.0)
+
+
+def test_link_border_only_at_its_ends():
+    from rockcompass.scene import Ref
+
+    scene = Scene()
+    scene.node((0, 0), "a", "", "A")
+    scene.link([(0, 1), Ref("A", ""), (1, 1)])
+    with pytest.raises(ValueError):
+        scene.typst()
+
+
+@needs_typst
+def test_variation_arrows_join_the_value_boxes():
+    scene = rc.registry.get_tool("variation").to_scene(
+        rc.registry.get_tool("variation").validate(rc.examples("variation")["intermediate_value_theorem"]))
+    source = scene.typst()
+    assert source.count('k: "e"') == 3      # two arrows and the dotted one from the x row
+    assert "between:" in source

@@ -146,13 +146,39 @@ class Ref:
 
 
 @dataclass
+class Between:
+    """A point on the line through two node points ``a`` and ``b`` (:class:`Ref`):
+    the fraction ``t`` of the way from a to b, or where that line crosses the
+    vertical at ``x`` (picture units), as TikZ's ``intersection cs`` finds it."""
+
+    a: Ref
+    b: Ref
+    x: Optional[float] = None
+    t: Optional[float] = None
+
+
+@dataclass
+class Link:
+    """A straight line through ``points``, each a point or a :class:`Ref`.
+
+    A Ref whose anchor is ``""`` stands for the node itself: the line stops at
+    its border, as TikZ's ``(a) -- (b)`` does. Its point is found once the
+    engine knows the node's size, so a link may join nodes sized by their text.
+    """
+
+    points: List[Union[Point, Ref]]
+    options: str = ""
+    command: str = "draw"
+
+
+@dataclass
 class Node:
     """Text (or a table, or a small picture) placed at a point or on another node.
 
     ``name`` lets a later node be placed relative to this one (see :class:`Ref`).
     """
 
-    at: Union[Point, Ref]
+    at: Union[Point, Ref, Between]
     content: "Content"
     options: str = ""
     name: Optional[str] = None
@@ -262,9 +288,14 @@ class Scene:
         """Clip the rest of the current scope to this path."""
         self.add(Path(as_path(path, True), options, "clip"))
 
-    def node(self, at: Union[Sequence[float], Ref], content: "Content", options: str = "",
+    def node(self, at: Union[Sequence[float], Ref, Between], content: "Content", options: str = "",
              name: Optional[str] = None) -> None:
-        self.add(Node(at if isinstance(at, Ref) else _pt(at), content, options, name))
+        self.add(Node(at if isinstance(at, (Ref, Between)) else _pt(at), content, options, name))
+
+    def link(self, points: Sequence[Union[Sequence[float], Ref]], options: str = "") -> None:
+        """A line through points and nodes (see :class:`Link`)."""
+        if len(points) >= 2:
+            self.add(Link([p if isinstance(p, Ref) else _pt(p) for p in points], options))
 
     def line(self, points: Sequence[Sequence[float]], options: str = "", closed: bool = False) -> None:
         if len(points) >= 2:

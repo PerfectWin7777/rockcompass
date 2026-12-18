@@ -210,6 +210,7 @@ _TIP_NAMES = {
     "triangle 90": "triangle", "Triangle": "triangle", "|": "bar", "Bar": "bar", "Circle": "circle",
     "o": "circle", "*": "circle", "Kite": "kite", "Straight Barb": "to", "Classical TikZ Rightarrow": "to",
     "Computer Modern Rightarrow": "to", "Rays": "to", ">>": "to2", "Implies": "to",
+    "latex'": "latex-legacy",
 }
 
 
@@ -221,7 +222,7 @@ def _parse_tip(text: str) -> List[Tip]:
         text = text[1:-1].strip()
     if text == ">>":
         return [Tip("to"), Tip("to")]
-    match = re.match(r"^([A-Za-z|>*o ]+?|[|>*o<])\s*(\[(.*)\])?$", text)
+    match = re.match(r"^([A-Za-z|>*o ]+?'?|[|>*o<])\s*(\[(.*)\])?$", text)
     if not match:
         raise ValueError(text)
     name, params = match.group(1).strip(), match.group(3) or ""
@@ -366,6 +367,7 @@ class State:
     draw_none: bool = False
     fill: Optional[RGB] = None            # fill=
     fill_set: bool = False
+    ball: Optional[RGB] = None            # ball color= (a shaded sphere, filling the item)
     text: Optional[RGB] = None            # text=
     line_width: float = 0.4
     dash: Optional[Tuple[Tuple[float, ...], float]] = None   # (on/off lengths in pt, phase)
@@ -635,6 +637,11 @@ def _set_color(attr: str):
     return handler
 
 
+def _ball_color(state: State, value: Optional[str]) -> None:
+    state.ball = mix(value or "white", state.colors)
+    state.fill_set = state.node_fill = True
+
+
 def _float(attr: str):
     def handler(state: State, value: Optional[str]) -> None:
         setattr(state, attr, float(value or 0))
@@ -813,7 +820,7 @@ def _set_shorten(attr: str):
 
 _HANDLERS = {
     "color": _set_color("color"), "draw": _set_color("draw"), "fill": _set_color("fill"),
-    "text": _set_color("text"),
+    "text": _set_color("text"), "ball color": _ball_color,
     "line width": _length("line_width"), "dash pattern": _dash_pattern,
     "dash phase": lambda s, v: setattr(s, "dash", (s.dash[0], length(v or "0")) if s.dash else None),
     "line cap": _line_cap, "line join": _line_join,

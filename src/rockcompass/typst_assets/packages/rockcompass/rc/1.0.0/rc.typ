@@ -341,7 +341,20 @@
   let (c, s) = (calc.cos(r), calc.sin(r))
   // The anchor turns with the node; the node turns about its anchor.
   let (rx, ry) = (ax * c - ay * s, ax * s + ay * c)
-  let (x, y) = if type(n.at) == dictionary {
+  let (x, y) = if type(n.at) == dictionary and "between" in n.at {
+    // On the line through two node points: a fraction t along it, or at abscissa x.
+    let (pa, pb) = n.at.between.map(q => {
+      let t = names.at(q.ref, default: none)
+      assert(t != none, message: "rc: no node named " + q.ref)
+      let (px, py) = _point-on(t, q.anchor)
+      (px + q.dx * 1pt, py + q.dy * 1pt)
+    })
+    let (ux, uy) = (pb.at(0) - pa.at(0), pb.at(1) - pa.at(1))
+    let t = if "t" in n.at { n.at.t } else if calc.abs(ux.pt()) < 1e-9 { 0 } else {
+      (n.at.x * 1pt - pa.at(0)) / ux
+    }
+    (pa.at(0) + ux * t + n.at.dx * 1pt, pa.at(1) + uy * t + n.at.dy * 1pt)
+  } else if type(n.at) == dictionary {
     let target = names.at(n.at.ref, default: none)
     assert(target != none, message: "rc: no node named " + n.at.ref)
     let (px, py) = _point-on(target, n.at.anchor)
@@ -369,12 +382,106 @@
    node: n, lay: lay, cx: cx, cy: cy, rot: rot)
 }
 
+// -------------------------------------------------------------------- links
+// The centre of a placed node, or of a box around several nodes.
+#let _centre-of(p) = if p.at("node", default: none) == none {
+  ((p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2)
+} else { (p.cx, p.cy) }
+
+// A line through points and nodes (the writer's Link): its points in canvas
+// points, y up, once the nodes it names are placed. A point on a node with no
+// anchor is on the node's border, toward its neighbour (TikZ's (a) -- (b)).
+#let _link-points(it, names) = {
+  let target(q) = {
+    let t = names.at(q.ref, default: none)
+    assert(t != none, message: "rc: no node named " + q.ref)
+    t
+  }
+  // Where each point aims: the point itself, an anchor, or a node's centre.
+  let aims = it.pts.map(q => {
+    if type(q) == dictionary {
+      let t = target(q)
+      let (x, y) = if q.anchor == none { _centre-of(t) } else { _point-on(t, q.anchor) }
+      (x + q.dx * 1pt, y + q.dy * 1pt)
+    } else { (q.at(0) * 1pt, q.at(1) * 1pt) }
+  })
+  let n = aims.len()
+  range(n).map(k => {
+    let q = it.pts.at(k)
+    if type(q) == dictionary and q.anchor == none {
+      let t = target(q)
+      let (cx, cy) = _centre-of(t)
+      let (ox, oy) = aims.at(if k == 0 { 1 } else { k - 1 })
+      let (dx, dy) = (ox - cx, oy - cy)
+      if calc.abs(dx.pt()) < 1e-9 and calc.abs(dy.pt()) < 1e-9 { (cx, cy) } else {
+        let angle = calc.atan2(dx.pt(), dy.pt()).deg() - t.at("rot", default: 0)
+        let (x, y) = _point-on(t, angle)
+        (x + q.dx * 1pt, y + q.dy * 1pt)
+      }
+    } else { aims.at(k) }
+  })
+}
+
+// Move the end point `a` of a line toward `b` by `d`.
+#let _pull(a, b, d) = {
+  let (dx, dy) = (b.at(0) - a.at(0), b.at(1) - a.at(1))
+  let l = calc.sqrt(calc.pow(dx.pt(), 2) + calc.pow(dy.pt(), 2)) * 1pt
+  if l == 0pt { a } else { (a.at(0) + dx * (d / l), a.at(1) + dy * (d / l)) }
+}
+
+// A link's line and tips, in canvas points, ready to draw.
+#let _link-shape(it, names) = {
+  let pts = _link-points(it, names)
+  let n = pts.len()
+  let tips = ()
+  let ends = ((0, 1, it.shorten.at(0) * 1pt, it.start), (n - 1, n - 2, it.shorten.at(1) * 1pt, it.end))
+  for (k, j, short, chain) in ends {
+    let p = _pull(pts.at(k), pts.at(j), short)
+    if chain != none {
+      // The tip frame: x outward along the line, y across it.
+      let (dx, dy) = (p.at(0) - pts.at(j).at(0), p.at(1) - pts.at(j).at(1))
+      let l = calc.sqrt(calc.pow(dx.pt(), 2) + calc.pow(dy.pt(), 2))
+      let (ux, uy) = if l == 0 { (1, 0) } else { (dx.pt() / l, dy.pt() / l) }
+      let map(u, v) = (p.at(0) + (u * ux - v * uy) * 1pt, p.at(1) + (u * uy + v * ux) * 1pt)
+      for shape in chain.shapes {
+        tips.push((style: shape.style, segs: shape.segs.map(s => {
+          if s.at(0) == "z" { s } else {
+            let out = (s.at(0),)
+            for m in range(1, s.len(), step: 2) { out.push(map(s.at(m), s.at(m + 1))) }
+            out
+          }
+        })))
+      }
+      p = _pull(p, pts.at(j), chain.cut * 1pt)
+    }
+    pts.at(k) = p
+  }
+  (pts: pts, tips: tips)
+}
+
+#let _link-draw(it, shape, ox, oy) = {
+  let at(q) = (q.at(0) - ox, oy - q.at(1))
+  for s in it.strokes {
+    let parts = (curve.move(at(shape.pts.at(0))),) + shape.pts.slice(1).map(q => curve.line(at(q)))
+    place(top + left, curve(stroke: s, ..parts))
+  }
+  for t in shape.tips {
+    let parts = t.segs.map(s => {
+      if s.at(0) == "m" { curve.move(at(s.at(1))) }
+      else if s.at(0) == "l" { curve.line(at(s.at(1))) }
+      else if s.at(0) == "c" { curve.cubic(at(s.at(1)), at(s.at(2)), at(s.at(3))) }
+      else { curve.close(mode: "straight") }
+    })
+    place(top + left, curve(..t.style, ..parts))
+  }
+}
+
 // ------------------------------------------------------------------- canvas
 #let _lay-items(items, acc) = {
   let (x0, y0, x1, y1) = acc.box
   for it in items {
     if type(it) == dictionary and it.at("k", default: none) == "n" {
-      if type(it.at) == dictionary and it.at.ref == "current bounding box" {
+      if type(it.at) == dictionary and it.at.at("ref", default: none) == "current bounding box" {
         // TikZ's box around everything drawn so far.
         acc.names.insert("current bounding box", (x0: x0, y0: y0, x1: x1, y1: y1))
       }
@@ -391,16 +498,24 @@
       acc.nodes.push(p)
       let name = it.at("name", default: none)
       if name != none { acc.names.insert(name, p) }
+    } else if type(it) == dictionary and it.at("k", default: none) == "e" {
+      let shape = _link-shape(it, acc.names)
+      for q in shape.pts {
+        x0 = calc.min(x0, q.at(0)); y0 = calc.min(y0, q.at(1))
+        x1 = calc.max(x1, q.at(0)); y1 = calc.max(y1, q.at(1))
+      }
+      acc.links.insert(it.id, shape)
     } else if type(it) == dictionary and it.at("k", default: none) == "clip" {
       acc.box = (x0, y0, x1, y1)
       acc = _lay-items(it.items, acc)
       (x0, y0, x1, y1) = acc.box
     } else if type(it) == dictionary and it.at("k", default: none) == "group" {
       // A scope with a local bounding box: lay its nodes, then name their box.
-      let inner = _lay-items(it.items, (box: (1e6pt, 1e6pt, -1e6pt, -1e6pt), nodes: acc.nodes, names: acc.names))
+      let inner = _lay-items(it.items, (box: (1e6pt, 1e6pt, -1e6pt, -1e6pt), nodes: acc.nodes, names: acc.names, links: acc.links))
       let (a, b, c, d) = inner.box
       acc.nodes = inner.nodes
       acc.names = inner.names
+      acc.links = inner.links
       if a <= c and b <= d {
         acc.names.insert(it.name, (x0: a, y0: b, x1: c, y1: d))
         x0 = calc.min(x0, a); y0 = calc.min(y0, b); x1 = calc.max(x1, c); y1 = calc.max(y1, d)
@@ -418,10 +533,12 @@
       let p = nodes.list.at(i)
       i += 1
       place(top + left, dx: p.left - ox, dy: oy - p.top, p.body)
+    } else if type(it) == dictionary and it.at("k", default: none) == "e" {
+      _link-draw(it, nodes.links.at(it.id), ox, oy)
     } else if type(it) == dictionary and it.at("k", default: none) == "clip" {
       let start = i
       let count = it.at("nodes", default: 0)
-      let inner = _draw-items(it.items, (list: nodes.list, i: start), ox, oy, W, H)
+      let inner = _draw-items(it.items, (list: nodes.list, i: start, links: nodes.links), ox, oy, W, H)
       i += count
       if it.at("rect", default: none) != none {
         // A rectangle: a clipping box, the items drawn in canvas space inside it.
@@ -433,7 +550,7 @@
         place(top + left, dx: -ox, dy: oy, (it.shape)(pattern))
       }
     } else if type(it) == dictionary and it.at("k", default: none) == "group" {
-      _draw-items(it.items, (list: nodes.list, i: i), ox, oy, W, H)
+      _draw-items(it.items, (list: nodes.list, i: i, links: nodes.links), ox, oy, W, H)
       i += it.at("nodes", default: 0)
     } else {
       place(top + left, dx: -ox, dy: oy, it)
@@ -445,10 +562,10 @@
 // baseline: for a picture inside text, the height (pt) put on the baseline.
 #let rc-canvas(items, bbox: none, baseline: none) = context {
   let start = if bbox == none { (1e6pt, 1e6pt, -1e6pt, -1e6pt) } else { bbox.map(v => v * 1pt) }
-  let acc = _lay-items(items, (box: start, nodes: (), names: (:)))
+  let acc = _lay-items(items, (box: start, nodes: (), names: (:), links: (:)))
   let (x0, y0, x1, y1) = acc.box
   if x0 > x1 { (x0, y0, x1, y1) = (0pt, 0pt, 0pt, 0pt) }
   let (W, H) = (x1 - x0, y1 - y0)
   let b = if baseline == none { 0pt } else { baseline * 1pt - y0 }
-  box(width: W, height: H, baseline: b, _draw-items(items, (list: acc.nodes, i: 0), x0, y1, W, H))
+  box(width: W, height: H, baseline: b, _draw-items(items, (list: acc.nodes, i: 0, links: acc.links), x0, y1, W, H))
 }

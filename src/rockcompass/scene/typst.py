@@ -14,7 +14,7 @@ import re
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from .latex import TEX_PT, baseline_skip, family_name, font_args, line_skips, pt, rgb, split_lines, string, to_markup
-from .model import Cell, Node, P, Path, Ref, Scene, Scope, Table
+from .model import Between, Cell, Link, Node, P, Path, Ref, Scene, Scope, Table
 from .options import CM, CMYKColor, Font, State, Tip, length, mix, split
 
 Point = Tuple[float, float]
@@ -259,6 +259,10 @@ def _tip_size(tip: Tip, lw: float) -> Tuple[float, float, float]:
         L = tip.length if tip.length is not None else 8 * a
         W = tip.width if tip.width is not None else 8 * a
         inset = tip.inset if tip.inset is not None else 3 * a
+    elif kind == "latex-legacy":
+        # pgf's arrows library ``latex'``: a = 0.28pt + 0.3 lw, point at 6a, back at -4a
+        a = 0.28 + 0.3 * lw
+        L, W, inset = 10 * a, 7.5 * a, 0.0
     elif kind == "stealth":
         L = tip.length if tip.length is not None else 3.0 + 4.5 * lw
         W = tip.width if tip.width is not None else 0.75 * L
@@ -319,6 +323,14 @@ def tip_shapes(tip: Tip, at: Point, direction: Point, lw: float) -> Tuple[List[S
                     ("c", P_(-L * 0.75, -W * 0.35), P_(-L * 0.25, -W * 0.1), P_(0, 0))]
         sub.closed = True
         return [sub], "stroke" if tip.open else "fill", L * 0.9 if not tip.reversed else 0.0
+    if kind == "latex-legacy":
+        a = L / 10
+        sub = SubPath(P_(0, 0))
+        sub.segs = [("c", P_(-2.5 * a, 0.5 * a), P_(-7 * a, 1.5 * a), P_(-10 * a, 3.75 * a)),
+                    ("c", P_(-7.5 * a, a), P_(-7.5 * a, -a), P_(-10 * a, -3.75 * a)),
+                    ("c", P_(-7 * a, -1.5 * a), P_(-2.5 * a, -0.5 * a), P_(0, 0))]
+        sub.closed = True
+        return [sub], "stroke" if tip.open else "fill", 6 * a if not tip.reversed else 0.0
     if kind == "circle":
         r = L / 2
         c = P_(-r, 0)
@@ -637,6 +649,9 @@ class Writer:
             elif isinstance(item, Node):
                 flush()
                 out.append(self._node(item, state, clip))
+            elif isinstance(item, Link):
+                flush()
+                out.append(self._link(item, state, clip))
             else:
                 raise TypeError(f"unknown scene item {type(item).__name__}")
             i += 1
@@ -767,7 +782,7 @@ class Writer:
             if st.pattern:
                 fill_paint = self._pattern(st)
             else:
-                fill_paint = self._color(st.fill_rgb(), st.fill_opacity if st.fill_opacity is not None else st.opacity)
+                fill_paint = self._fill(st)
         stroke_text = self._stroke(st) if stroke else None
         if fill and st.pattern and self._clips:
             hoisted = self._hoisted_fill(subs, st.even_odd, fill_paint)
@@ -795,6 +810,60 @@ class Writer:
                 out.append(self._place(self._curve(shapes, s, None, False)))
         return out
 
+    def _link(self, item: Link, state: State, clip: Optional[Rect]) -> str:
+        """A line through nodes, laid out by rc.typ once the nodes are placed."""
+        st = state.apply(item.options)
+        self.unknown.update(st.unknown)
+        st.unknown.clear()
+        em = st.font.size
+        points = []
+        fixed = []
+        for k, p in enumerate(item.points):
+            if isinstance(p, Ref):
+                if not p.anchor and 0 < k < len(item.points) - 1:
+                    raise ValueError("a link stops at a node's border only at its ends")
+                if p.x is not None or p.y is not None:
+                    raise ValueError("a link point on a node takes no x or y")
+                dx = length(p.xshift, em) if p.xshift else 0.0
+                dy = length(p.yshift, em) if p.yshift else 0.0
+                anchor = _anchor_value(p.anchor) if p.anchor else "none"
+                points.append(f"(ref: {string(p.node)}, anchor: {anchor}, dx: {num(dx)}, dy: {num(dy)})")
+            else:
+                q = state.point(p[0], p[1])
+                fixed.append(q)
+                points.append(f"({num(q[0])}, {num(q[1])})")
+        self._grow(bounds(fixed) if fixed else None, clip)
+        lw = st.line_width
+        if st.double is not None:
+            strokes = [self._stroke(st, thickness=2 * lw + st.double_distance),
+                       self._stroke(st, thickness=st.double_distance, color=self._color(st.double))]
+        else:
+            strokes = [self._stroke(st)]
+        color = self._color(st.stroke_rgb(), st.draw_opacity if st.draw_opacity is not None else st.opacity)
+
+        def tips(chain) -> str:
+            # Each tip in the frame of the line's end: x along the line (outward), y across.
+            out, cut = [], 0.0
+            for k, tip in enumerate(reversed(chain)):
+                shapes, paint, back = tip_shapes(tip, (-cut, 0.0), (1.0, 0.0), lw)
+                if paint == "fill":
+                    style = f"fill: {color}, stroke: none"
+                else:
+                    cap = "round" if paint == "stroke-round" else "butt"
+                    style = (f"fill: none, stroke: (paint: {color}, thickness: {num(lw)}pt, "
+                             f"cap: \"{cap}\", join: \"round\")")
+                out.append(f"(style: ({style}), segs: {_local_segs(shapes)})")
+                cut += _tip_size(tip, lw)[0] if k < len(chain) - 1 else back
+            return f"(cut: {num(cut)}, shapes: ({', '.join(out)}{',' if len(out) == 1 else ''}))"
+
+        self._links = getattr(self, "_links", 0) + 1
+        fields = [f'k: "e"', f'id: "l{self._links}"', f"pts: ({', '.join(points)})",
+                  f"strokes: ({', '.join(strokes)},)",
+                  f"shorten: ({num(st.shorten_start)}, {num(st.shorten_end)})",
+                  f"start: {tips(st.start_tips) if st.start_tips else 'none'}",
+                  f"end: {tips(st.end_tips) if st.end_tips else 'none'}"]
+        return "(" + ", ".join(fields) + ")"
+
     @staticmethod
     def _place(curve: str) -> str:
         return f"place(top + left, {curve})"
@@ -807,6 +876,21 @@ class Writer:
         if alpha < 1.0:
             parts.append(f"{round(alpha * 100, 3):g}%")
         return f"rgb({', '.join(parts)})"
+
+    def _fill(self, st: State) -> str:
+        """The fill paint: a colour, or PGF's ``ball`` shading for ``ball color``."""
+        alpha = st.fill_opacity if st.fill_opacity is not None else st.opacity
+        if st.ball is None:
+            return self._color(st.fill_rgb(), alpha)
+        # PGF's ball: circles from a highlight up and left of the centre out to a circle twice
+        # the item's size; the item's own outline falls halfway, at the colour mixed with black.
+        ball = st.ball
+        stops = [(mix_rgb(ball, (1.0, 1.0, 1.0), 0.15), 0), (mix_rgb(ball, (1.0, 1.0, 1.0), 0.75), 18),
+                 (mix_rgb(ball, (0.0, 0.0, 0.0), 0.70), 36), (mix_rgb(ball, (0.0, 0.0, 0.0), 0.50), 50),
+                 ((0.0, 0.0, 0.0), 100)]
+        parts = ", ".join(f"({self._color(c, alpha)}, {k}%)" for c, k in stops)
+        return (f"gradient.radial({parts}, center: (50%, 50%), radius: 100%, "
+                f"focal-center: (30%, 30%), focal-radius: 0%, relative: \"self\")")
 
     def _stroke(self, st: State, thickness: Optional[float] = None, color: Optional[str] = None) -> str:
         if color is None:
@@ -881,7 +965,22 @@ class Writer:
             oa, ob = state.matrix[0], state.matrix[1]
             rot += math.degrees(math.atan2(ob, oa))
         em = st.font.size
-        if isinstance(node.at, Ref):
+        if isinstance(node.at, Between):
+            between = node.at
+            ends = []
+            for ref in (between.a, between.b):
+                ox = length(ref.xshift, em) if ref.xshift else 0.0
+                oy = length(ref.yshift, em) if ref.yshift else 0.0
+                ends.append(f"(ref: {string(ref.node)}, anchor: {_anchor_value(ref.anchor)}, "
+                            f"dx: {num(ox)}, dy: {num(oy)})")
+            at = (f"between: ({', '.join(ends)}), dx: {num(E + st.node_shift[0])}, "
+                  f"dy: {num(F + st.node_shift[1])}")
+            if between.t is not None:
+                at += f", t: {num(between.t)}"
+            else:
+                at += f", x: {num(state.point(between.x, 0.0)[0])}"
+            fields = [f"at: ({at})"]
+        elif isinstance(node.at, Ref):
             ref = node.at
             dx = (length(ref.xshift, em) if ref.xshift else 0.0) + E + st.node_shift[0]
             dy = (length(ref.yshift, em) if ref.yshift else 0.0) + F + st.node_shift[1]
@@ -938,7 +1037,7 @@ class Writer:
         if st.node_draw and not st.draw_none:
             fields.append(f"stroke: {self._stroke(st)}")
         if st.node_fill:
-            fields.append(f"fill: {self._color(st.fill_rgb(), st.fill_opacity if st.fill_opacity is not None else st.opacity)}")
+            fields.append(f"fill: {self._fill(st)}")
         if st.rounded:
             fields.append(f"rounded: {pt(st.rounded)}")
         anchor = st.anchor
@@ -1109,6 +1208,27 @@ PREAMBLE = """#import "@rockcompass/rc:1.0.0": *
 #set sub(typographic: false, size: 0.7em, baseline: 0.15em)
 #set super(typographic: false, size: 0.7em, baseline: -0.413em)
 """
+
+
+def mix_rgb(a, b, t: float):
+    """``t`` of colour ``a`` and the rest of ``b`` (xcolor's a!t!b, t from 0 to 1)."""
+    return tuple(t * x + (1 - t) * y for x, y in zip(a, b))
+
+
+def _local_segs(shapes: List[SubPath]) -> str:
+    """Sub-paths as rc.typ's link tips take them: ("m", x, y), ("l", x, y),
+    ("c", x1, y1, x2, y2, x, y) and ("z",), in points."""
+    parts = []
+    for sub in shapes:
+        parts.append(f'("m", {num(sub.start[0])}, {num(sub.start[1])})')
+        for seg in sub.segs:
+            if seg[0] == "l":
+                parts.append(f'("l", {num(seg[1][0])}, {num(seg[1][1])})')
+            else:
+                parts.append('("c", ' + ", ".join(f"{num(c)}" for q in seg[1:] for c in q) + ")")
+        if sub.closed:
+            parts.append('("z",)')
+    return "(" + ", ".join(parts) + ("," if len(parts) == 1 else "") + ")"
 
 
 def _anchor_value(anchor: str) -> str:
