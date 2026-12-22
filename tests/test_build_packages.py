@@ -34,3 +34,13 @@ def test_package_summaries_fit_pypi_limit():
         assert match, path
         assert len(match.group(1)) <= 512, path
     assert len(build_packages.TEX_SUMMARY) <= 512
+
+
+def test_rockcompass_brings_typst_where_its_wheels_exist():
+    wanted = build_packages.typst_requirements()
+    assert set(wanted) == {"typst", "pyclipper"}
+    assert build_packages.TYPST_MARKER == build_packages.TEX_MARKER
+    # pyclipper has no musllinux wheel: a plain install must never build it on Linux
+    assert "linux" not in build_packages.CLIPPER_MARKER
+    template = (ROOT / "packaging" / "rockcompass" / "pyproject.toml.in").read_text(encoding="utf-8")
+    assert '"@TYPST@; @TYPST_MARKER@"' in template and '"@PYCLIPPER@; @CLIPPER_MARKER@"' in template

@@ -216,9 +216,14 @@ def readme_block(result: dict, downloads) -> str:
                      f"| {m['typst_' + kind + '_median_kb']} kB |")
     if downloads:
         d = downloads["installs"]
-        lines.append(
-            f"| Download of the install | {d['latex']['total_mb']} MB, `{d['latex']['command']}` "
-            f"| the same | {d['typst']['total_mb']} MB, `{d['typst']['command']}` |")
+        lines += [
+            "",
+            "| Install | Engines | Download |",
+            "| --- | --- | --- |",
+            f"| `{d['all']['command']}` | LaTeX (Tectonic and its packages) and Typst | {d['all']['total_mb']} MB |",
+            f"| `{d['typst']['command']}` | Typst | {d['typst']['total_mb']} MB |",
+            f"| `{d['core']['command']}` | LaTeX from your own TeX distribution | {d['core']['total_mb']} MB |",
+        ]
     lines += [
         "",
         f"Measured by `python scripts/build_engine_comparison.py` on {c['system']} ({c['cpu']}, {c['cores']} cores, "
@@ -230,10 +235,8 @@ def readme_block(result: dict, downloads) -> str:
     ]
     if downloads:
         dc = downloads["conditions"]
-        both = downloads["installs"]["both"]
         lines[-1] += (f" Downloads are every wheel pip fetches on {dc['system']} with Python {dc['python']}, "
-                      f"measured by `python scripts/measure_install.py downloads`; both engines, "
-                      f"`{both['command']}`, download {both['total_mb']} MB.")
+                      f"measured by `python scripts/measure_install.py downloads`.")
     return "\n".join(lines)
 
 

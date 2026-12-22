@@ -53,9 +53,10 @@ pixel by pixel.
   same figure from the same JSON: [see them side by side](#latex-or-typst).
 - **Real LaTeX.** The body of every figure is plain TikZ that you can paste into your
   own document.
-- **One command to install.** `pip install rockcompass` brings its own LaTeX engine with
-  every package already downloaded, and `pip install "rockcompass-core[typst]"` brings
-  Typst alone: no TeX distribution to install, no network needed for the first figure.
+- **One command to install.** `pip install rockcompass` brings both engines: its own LaTeX
+  engine with every package already downloaded, and Typst. `pip install
+  "rockcompass-core[typst]"` brings Typst alone. No TeX distribution to install, no network
+  needed for the first figure.
 - **No language model inside.** RockCompass is a library and a command-line tool. AI
   assistants use it through its MCP server or its agent skill.
 
@@ -125,18 +126,23 @@ engines differ the most, so the largest gaps are shown, not hidden.
 <tr><td><code>grain_size</code><br>clay hydrometer and gravel<br><sub>difference 5.93 %, ink 12.09 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/grain_size--clay_hydrometer_and_gravel-latex.png" width="380" alt="grain_size clay_hydrometer_and_gravel drawn with LaTeX"></td><td><img src="docs/assets/engines/grain_size--clay_hydrometer_and_gravel-typst.png" width="380" alt="grain_size clay_hydrometer_and_gravel drawn with Typst"></td></tr>
 </table>
 
-Over the 257 examples both engines draw, the Typst figure differs from the pdfLaTeX one by a median of 0.04 % (147 examples under 0.1 %, 205 under 1 %), and by 10.45 % at worst (`truth_table/from_minterms`). The ink only one engine draws is 0.08 % at the median and 12.09 % at worst (`grain_size/clay_hydrometer_and_gravel`).
+Over the 257 examples both engines draw, the Typst figure differs from the pdfLaTeX one by a median of 0.04 % (148 examples under 0.1 %, 206 under 1 %), and by 10.45 % at worst (`truth_table/from_minterms`). The ink only one engine draws is 0.08 % at the median and 12.09 % at worst (`grain_size/clay_hydrometer_and_gravel`).
 
 | Measure | LaTeX: pdfLaTeX | LaTeX: Tectonic | Typst |
 | --- | --- | --- | --- |
-| Time to make one PDF (median) | 1.36 s | 3.07 s | 0.06 s |
-| Time for every example (258 with LaTeX, 257 with Typst) | 392 s | 872 s | 22 s |
+| Time to make one PDF (median) | 1.43 s | 3.29 s | 0.06 s |
+| Time for every example (258 with LaTeX, 257 with Typst) | 412 s | 916 s | 22 s |
 | PDF file (median) | 76.8 kB | not measured | 17.2 kB |
 | SVG file (median) | 41.4 kB | not measured | 73.6 kB |
 | PNG at 200 dpi file (median) | 53.4 kB | not measured | 54.4 kB |
-| Download of the install | 73.6 MB, `pip install rockcompass` | the same | 83.1 MB, `pip install "rockcompass-core[typst]"` |
 
-Measured by `python scripts/build_engine_comparison.py` on Linux x86_64 (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, 4 figures drawn at once), RockCompass 0.1.1, Python 3.13.18, pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian), Tectonic 0.17.0, typst-py 0.15.2. The difference is the share of the LaTeX figure's ink where the two pictures, rendered at 150 dpi, blurred and aligned, clearly differ; the ink score counts lines that only one engine draws. Tectonic reads the LaTeX files that ship with `pip install rockcompass`, so it downloads nothing. Downloads are every wheel pip fetches on Linux x86_64 with Python 3.13.18, measured by `python scripts/measure_install.py downloads`; both engines, `pip install "rockcompass[typst]"`, download 108.6 MB.
+| Install | Engines | Download |
+| --- | --- | --- |
+| `pip install rockcompass` | LaTeX (Tectonic and its packages) and Typst | 107.7 MB |
+| `pip install "rockcompass-core[typst]"` | Typst | 83.1 MB |
+| `pip install rockcompass-core` | LaTeX from your own TeX distribution | 48.0 MB |
+
+Measured by `python scripts/build_engine_comparison.py` on Linux x86_64 (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, 4 figures drawn at once), RockCompass 0.1.1, Python 3.13.18, pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian), Tectonic 0.17.0, typst-py 0.15.2. The difference is the share of the LaTeX figure's ink where the two pictures, rendered at 150 dpi, blurred and aligned, clearly differ; the ink score counts lines that only one engine draws. Tectonic reads the LaTeX files that ship with `pip install rockcompass`, so it downloads nothing. Downloads are every wheel pip fetches on Linux x86_64 with Python 3.13.18, measured by `python scripts/measure_install.py downloads`.
 <!-- engines:end -->
 
 Where the two engines differ:
@@ -144,7 +150,7 @@ Where the two engines differ:
 - **Speed.** Typst makes a figure more than ten times faster than pdfLaTeX, which matters
   for a server, an AI assistant or a whole book of figures.
 - **Download.** The `typst` package is larger than the LaTeX files of `rockcompass-tex`, so
-  a Typst-only install downloads a little more than a LaTeX one.
+  a Typst-only install still downloads most of what the full install does.
 - **Small text in formulas.** Under about 7 pt, LaTeX sets math with fonts drawn for that
   size and keeps subscripts at 5 pt, while Typst scales its 10 pt math font down: a
   `\tiny` label such as `D_{60}` comes out narrower in Typst, with a smaller subscript.
@@ -194,7 +200,7 @@ speed, or on a machine without TeX. To install either or both, see
 ## Quick start
 
 ```bash
-pip install rockcompass                  # LaTeX; or "rockcompass-core[typst]" for Typst alone
+pip install rockcompass                  # both engines; "rockcompass-core[typst]" for Typst alone
 ```
 
 ```python
@@ -443,11 +449,10 @@ functions).
 
 | You want | Command | What you get |
 | --- | --- | --- |
-| LaTeX, in one command (recommended) | `pip install rockcompass` | The library, a LaTeX engine ([Tectonic](https://tectonic-typesetting.github.io/)) and every LaTeX package RockCompass uses, already downloaded. The first figure needs no other program and no network. |
-| Typst only, no TeX at all | `pip install "rockcompass-core[typst]"` | The library and the Typst engine, with its fonts and packages inside. Typst is then the default engine. Only a molecule given as chemfig code cannot be drawn. |
-| Both engines | `pip install "rockcompass[typst]"` | Both of the above. LaTeX stays the default; Typst is one option away (see [Choosing the engine](#choosing-the-engine)). |
-| To use your TeX Live, MacTeX, TinyTeX or MiKTeX | `pip install rockcompass-core` | The library only. It uses your `pdflatex` or `lualatex`; `rockcompass setup --install` adds the LaTeX packages your distribution lacks. Add `[typst]` for Typst too. |
-| LaTeX with a smaller download | `pip install rockcompass-core`, then `rockcompass setup --install` | The library, then Tectonic downloaded from its official release (checked against its SHA-256) and the LaTeX packages (about 50 MB) fetched once. |
+| Both engines, in one command (recommended) | `pip install rockcompass` | The library, a LaTeX engine ([Tectonic](https://tectonic-typesetting.github.io/)) with every LaTeX package RockCompass uses, already downloaded, and the Typst engine. LaTeX is the default engine; Typst is one option away (see [Choosing the engine](#choosing-the-engine)). The first figure needs no other program and no network. |
+| Typst only, no LaTeX at all | `pip install "rockcompass-core[typst]"` | The library and the Typst engine, with its fonts and packages inside. Typst is then the default engine. Only a molecule given as chemfig code cannot be drawn. |
+| LaTeX only, with your TeX Live, MacTeX, TinyTeX or MiKTeX | `pip install rockcompass-core` | The library only. It uses your `pdflatex` or `lualatex`; `rockcompass setup --install` adds the LaTeX packages your distribution lacks. |
+| LaTeX only, with no TeX distribution | `pip install rockcompass-core`, then `rockcompass setup --install` | The library, then Tectonic downloaded from its official release (checked against its SHA-256) and the LaTeX packages (about 50 MB) fetched once. |
 | Only the TikZ source, validation and facts | `pip install rockcompass-core` | Everything except compiling: no engine is needed for these. |
 | An AI assistant through MCP | add `mcp` to the extras: `pip install "rockcompass[mcp]"`, `"rockcompass-core[mcp,typst]"`... | The same, plus the MCP server. Python 3.10 or newer. See [Use it from an AI assistant](#use-it-from-an-ai-assistant). |
 | The development version | `pip install "rockcompass-core[typst] @ git+https://github.com/PerfectWin7777/rockcompass.git@dev"` | The library from the `dev` branch with Typst; add LaTeX with `rockcompass setup --install`. |
@@ -456,28 +461,35 @@ functions).
 The import name is always `rockcompass`, and every package installs the same
 `rockcompass` command. Never install `rockcompass-tex` by hand: `pip install rockcompass`
 pulls in the right one for your system. What each install downloads is measured in
-[LaTeX or Typst](#latex-or-typst).
+[LaTeX or Typst](#latex-or-typst). Upgrading keeps what you have: `pip install -U rockcompass`
+or `pip install -U rockcompass-core` goes on drawing with the LaTeX or Typst you already use.
 
 An engine can be added later to any install:
 
 ```bash
 pip install "rockcompass-core[typst]"   # add Typst
-pip install rockcompass                 # add LaTeX: Tectonic and its packages
+pip install rockcompass                 # add both: Tectonic with its packages, and Typst
 rockcompass setup --install             # or add LaTeX by downloading Tectonic
 ```
 
 ### What `pip install rockcompass` brings
 
-`rockcompass` itself holds no code. It installs two packages:
+`rockcompass` itself holds no code. It installs:
 
 - `rockcompass-core`, the library and the `rockcompass` command;
 - `rockcompass-tex`, one package for each system, with the Tectonic program (MIT
   licence) and the LaTeX files RockCompass uses, taken from the TeX Live bundle that
-  Tectonic reads.
+  Tectonic reads;
+- `typst` (Apache-2.0), the Typst compiler as a Python package: nothing else to install;
+- on Windows and macOS, `pyclipper` (MIT), which cuts pattern fills to curved clips under
+  Typst. On Linux it comes with `pip install "rockcompass[typst]"`: it has no package for
+  every Linux, and pip would have to build it there. Without it, those patterns (in
+  geological cross-sections) are drawn as nested tilings, which Chrome's PDF viewer and
+  the PNG export place wrongly; `rockcompass doctor` says so.
 
-`rockcompass-tex` exists for Windows (x64), macOS (Intel and Apple silicon) and Linux
-(x86-64 and ARM64). On any other system `pip install rockcompass` installs the library
-alone, and `rockcompass setup --install` adds LaTeX.
+`rockcompass-tex` and `typst` exist for Windows (x64), macOS (Intel and Apple silicon) and
+Linux (x86-64 and ARM64). On any other system `pip install rockcompass` installs the
+library alone, and `rockcompass setup --install` adds LaTeX.
 
 All 258 examples of the gallery compile with these files and the network cut, on the
 five systems, and every release is installed and tested that way before it is
@@ -591,8 +603,9 @@ with two engines and compares the pages, and the CI runs it for Tectonic and Lua
 against pdfLaTeX. Non-ASCII characters (the multiplication sign of a steel angle, the
 degree sign of a roof slope) are written as LaTeX commands, so every engine prints them.
 
-**The Typst engine** comes with `pip install "rockcompass-core[typst]"`: the `typst` Python
-package (Apache-2.0) and `pyclipper` (MIT). The drawing layer `rc.typ` (MIT, RockCompass's
+**The Typst engine** comes with `pip install rockcompass` and with
+`pip install "rockcompass-core[typst]"`: the `typst` Python package (Apache-2.0), which
+holds the compiler, and `pyclipper` (MIT). The drawing layer `rc.typ` (MIT, RockCompass's
 own), the Typst packages it uses (MIT or Apache-2.0), the Latin Modern fonts (GUST Font
 License) and Amiri (SIL Open Font License) ship inside RockCompass: nothing is downloaded
 when a figure is drawn and the fonts of the machine are not used, so a figure looks the same

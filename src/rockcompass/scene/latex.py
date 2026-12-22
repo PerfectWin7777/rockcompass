@@ -710,6 +710,9 @@ class Reader:
         body = re.sub(r"\\ensuremath(?![a-zA-Z])", "", body)
         # \char47 (a slash kept from a separator) is the character itself
         body = re.sub(r"\\char\s*(\"[0-9A-Fa-f]+|'[0-7]+|`\\?.|\d+) ?", _char_math, body)
+        # A prime next to a subscript (F_1', F'_1) is TeX's superscript \prime, stacked above the
+        # subscript; mitex would set it beside the subscript.
+        body = _PRIMES_BY_SUB.sub(_stacked_primes, body)
         if texts:
             return f"#rc-mi({string(body)}, ({', '.join(texts)},))"
         sub = re.fullmatch(r"_(?:\{\s*(\d+)\s*\}|(\d))", body)
@@ -912,6 +915,17 @@ def _group_end(text: str, j: int) -> int:
         level += {"{": 1, "}": -1}.get(text[k], 0)
         k += 1
     return k
+
+
+_SUB = r"_(?:\{[^{}]*\}|\\[A-Za-z]+|[^\s{}\\'^_])"
+#: Primes after a subscript (``_1'``, ``_{12}''``) or before one (``'_1``), with no superscript.
+_PRIMES_BY_SUB = re.compile(rf"(?P<sub>{_SUB})(?P<after>'+)(?!\s*\^)|(?P<before>'+)(?P<sub2>{_SUB})(?!\s*\^)")
+
+
+def _stacked_primes(match: "re.Match[str]") -> str:
+    sub = match.group("sub") or match.group("sub2")
+    primes = match.group("after") or match.group("before")
+    return sub + "^{" + "\\prime" * len(primes) + "}"
 
 
 def _char_math(match) -> str:
