@@ -23,6 +23,11 @@ Rect = Tuple[float, float, float, float]
 KAPPA = 0.5522847498  # Bézier quarter circle
 
 
+def _plain(value: float) -> str:
+    """A number that is not a length (an angle, a ratio), as it is."""
+    return f"{value:.6g}"
+
+
 def num(value: float) -> str:
     """A coordinate in TeX points written as a number of Typst points."""
     v = value * TEX_PT
@@ -250,8 +255,12 @@ def union(a: Optional[Rect], b: Optional[Rect]) -> Optional[Rect]:
 
 # -- arrow tips -----------------------------------------------------------------------
 
-def _tip_size(tip: Tip, lw: float) -> Tuple[float, float, float]:
-    """(length, width, inset) of a tip in TeX points, as arrows.meta sets them."""
+def _tip_size(tip: Tip, lw: float, total: Optional[float] = None) -> Tuple[float, float, float]:
+    """(length, width, inset) of a tip in TeX points, as arrows.meta sets them.
+
+    ``total`` is the whole width of a double line (both strokes and the gap), which
+    sizes the tip as arrows.meta sizes it; ``lw`` is one stroke's width.
+    """
     kind = tip.kind
     if kind == "stealth-legacy":
         # pgf's built-in ``stealth``: a = 0.28pt + 0.3 lw, tip at 5a, wings at (-3a, +-4a)
@@ -287,20 +296,22 @@ def _tip_size(tip: Tip, lw: float) -> Tuple[float, float, float]:
         L = lw
         W = tip.width if tip.width is not None else 2.0 + 2.0 * lw * 2
         inset = 0.0
-    else:  # to: the Computer Modern arrow
-        L = tip.length if tip.length is not None else 0.84 + 1.3 * lw * 2.2
-        W = tip.width if tip.width is not None else 2.4 * L
+    else:  # to: arrows.meta's Computer Modern Rightarrow, length 1.6pt + 2.2 lw, width 2.096774 length
+        T = lw if total is None else total
+        L = tip.length if tip.length is not None else 1.6 + 2.2 * T
+        W = tip.width if tip.width is not None else 2.096774 * L
         inset = 0.0
     return L, W, inset
 
 
-def tip_shapes(tip: Tip, at: Point, direction: Point, lw: float) -> Tuple[List[SubPath], str, float]:
+def tip_shapes(tip: Tip, at: Point, direction: Point, lw: float,
+               total: Optional[float] = None) -> Tuple[List[SubPath], str, float]:
     """The outline of one tip pointing along ``direction`` with its point at ``at``.
 
     Returns the sub-paths, how to paint them ("fill" or "stroke") and how far
     the line must stop before ``at``.
     """
-    L, W, inset = _tip_size(tip, lw)
+    L, W, inset = _tip_size(tip, lw, total)
     dx, dy = direction
     if tip.reversed:
         at = (at[0] - dx * L, at[1] - dy * L)
@@ -340,11 +351,15 @@ def tip_shapes(tip: Tip, at: Point, direction: Point, lw: float) -> Tuple[List[S
         sub = SubPath(P_(0, W / 2))
         sub.segs = [("l", P_(0, -W / 2))]
         return [sub], "stroke", 0.0
-    # "to": two curved barbs, stroked
-    sub = SubPath(P_(-L, W / 2))
-    sub.segs = [("c", P_(-L * 0.55, W * 0.18), P_(-L * 0.1, W * 0.05), P_(0, 0)),
-                ("c", P_(-L * 0.1, -W * 0.05), P_(-L * 0.55, -W * 0.18), P_(-L, -W / 2))]
-    return [sub], "stroke-round", lw * 0.5 if not tip.reversed else 0.0
+    # "to": two curved barbs, stroked with round joins; the point sits half a line width
+    # back from the end, and the line stops a line width back (measured from pgf's output).
+    if not tip.reversed:
+        at = (at[0] - dx * lw / 2, at[1] - dy * lw / 2)
+    bx, by = -(L - lw), (W - lw) / 2
+    sub = SubPath(P_(bx, by))
+    sub.segs = [("c", P_(0.8173 * bx, 0.4 * by), P_(0.4102 * bx, 0.1167 * by), P_(0, 0)),
+                ("c", P_(0.4102 * bx, -0.1167 * by), P_(0.8173 * bx, -0.4 * by), P_(bx, -by))]
+    return [sub], "stroke-round", lw if not tip.reversed else 0.0
 
 
 def _direction(a: Point, b: Point) -> Point:
@@ -435,23 +450,24 @@ def parse_columns(spec: str, tabcolsep: float) -> Tuple[List[Tuple[str, Optional
     cols: List[List] = []
     rules: List[int] = [0]
     pending: Optional[float] = None   # space from an @{} before the next column
+    placed = False                     # the pending @{} already replaced the last column's right space
     for index, (kind, arg) in enumerate(tokens):
         if kind in "lcrpmb":
             width = length(arg or "0", base_size(), "pt") if kind in "pmb" else None
             cols.append(["l" if kind in "pmb" else kind, width, tabcolsep if pending is None else pending, tabcolsep])
-            pending = None
+            pending, placed = None, False
             rules.append(0)
         elif kind in "@!":
             space = _space_of(arg or "", unknown)
             if cols and pending is None and index > 0 and tokens[index - 1][0] in "lcrpmb|":
                 cols[-1][3] = space
-                pending = 0.0
+                pending, placed = 0.0, True
             else:
-                pending = space
+                pending, placed = space, False
         elif kind == "|":
             rules[-1] += 1
-    if pending is not None and cols:
-        cols[-1][3] = min(cols[-1][3], pending) if pending == 0.0 else pending
+    if pending is not None and cols and not placed:
+        cols[-1][3] = pending
     return [tuple(c) for c in cols], rules, unknown
 
 
@@ -746,6 +762,7 @@ class Writer:
         out: List[str] = []
         tips: List[Tuple[List[SubPath], str]] = []
         lw = st.line_width
+        total = 2 * lw + st.double_distance if st.double is not None else None
         open_subs = [s for s in subs if not s.closed and s.segs]
         if stroke and (st.start_tips or st.end_tips) and open_subs:
             first, last = open_subs[0], open_subs[-1]
@@ -756,16 +773,16 @@ class Writer:
             at, d = last.end(), _end_direction(last)
             cut = 0.0
             for k, tip in enumerate(reversed(st.end_tips)):
-                shapes, paint, back = tip_shapes(tip, (at[0] - d[0] * cut, at[1] - d[1] * cut), d, lw)
+                shapes, paint, back = tip_shapes(tip, (at[0] - d[0] * cut, at[1] - d[1] * cut), d, lw, total)
                 tips.append((shapes, paint))
-                cut += _tip_size(tip, lw)[0] if k < len(st.end_tips) - 1 else back
+                cut += _tip_size(tip, lw, total)[0] if k < len(st.end_tips) - 1 else back
             _shorten_end(last, cut)
             at, d = first.start, _start_direction(first)
             cut = 0.0
             for k, tip in enumerate(reversed(st.start_tips)):
-                shapes, paint, back = tip_shapes(tip, (at[0] - d[0] * cut, at[1] - d[1] * cut), d, lw)
+                shapes, paint, back = tip_shapes(tip, (at[0] - d[0] * cut, at[1] - d[1] * cut), d, lw, total)
                 tips.append((shapes, paint))
-                cut += _tip_size(tip, lw)[0] if k < len(st.start_tips) - 1 else back
+                cut += _tip_size(tip, lw, total)[0] if k < len(st.start_tips) - 1 else back
             _shorten_start(first, cut)
         elif st.shorten_start or st.shorten_end:
             if open_subs:
@@ -834,6 +851,7 @@ class Writer:
                 points.append(f"({num(q[0])}, {num(q[1])})")
         self._grow(bounds(fixed) if fixed else None, clip)
         lw = st.line_width
+        total = 2 * lw + st.double_distance if st.double is not None else None
         if st.double is not None:
             strokes = [self._stroke(st, thickness=2 * lw + st.double_distance),
                        self._stroke(st, thickness=st.double_distance, color=self._color(st.double))]
@@ -845,7 +863,7 @@ class Writer:
             # Each tip in the frame of the line's end: x along the line (outward), y across.
             out, cut = [], 0.0
             for k, tip in enumerate(reversed(chain)):
-                shapes, paint, back = tip_shapes(tip, (-cut, 0.0), (1.0, 0.0), lw)
+                shapes, paint, back = tip_shapes(tip, (-cut, 0.0), (1.0, 0.0), lw, total)
                 if paint == "fill":
                     style = f"fill: {color}, stroke: none"
                 else:
@@ -853,11 +871,26 @@ class Writer:
                     style = (f"fill: none, stroke: (paint: {color}, thickness: {num(lw)}pt, "
                              f"cap: \"{cap}\", join: \"round\")")
                 out.append(f"(style: ({style}), segs: {_local_segs(shapes)})")
-                cut += _tip_size(tip, lw)[0] if k < len(chain) - 1 else back
+                cut += _tip_size(tip, lw, total)[0] if k < len(chain) - 1 else back
             return f"(cut: {num(cut)}, shapes: ({', '.join(out)}{',' if len(out) == 1 else ''}))"
 
         self._links = getattr(self, "_links", 0) + 1
-        fields = [f'k: "e"', f'id: "l{self._links}"', f"pts: ({', '.join(points)})",
+        if (item.curved or item.labels) and len(item.points) != 2:
+            raise ValueError("a curved or labelled link has two ends")
+        labels = []
+        origin = state.point(0.0, 0.0)
+        for pos, text, options in item.labels:
+            node = self._node(Node((0.0, 0.0), text, options), state, None)
+            node = node.replace('(k: "n"', '(k: "ln"', 1)
+            labels.append(f"(pos: {_plain(pos)}, origin: ({num(origin[0])}, {num(origin[1])}), node: {node})")
+        curve = "none"
+        if item.curved:
+            def angle(value):
+                return "none" if value is None else _plain(value)
+            curve = (f"(bend: {angle(item.bend)}, out: {angle(item.out)}, into: {angle(item.into)}, "
+                     f"loose: {_plain(item.looseness)}, min: {num(item.min_distance)})")
+        fields = [f'k: "e"', f'id: "l{self._links}"', f"curve: {curve}",
+                  f"labels: ({', '.join(labels)}{',' if len(labels) == 1 else ''})", f"pts: ({', '.join(points)})",
                   f"strokes: ({', '.join(strokes)},)",
                   f"shorten: ({num(st.shorten_start)}, {num(st.shorten_end)})",
                   f"start: {tips(st.start_tips) if st.start_tips else 'none'}",
@@ -961,9 +994,11 @@ class Writer:
         local = local.apply(node.options, node=True)
         A, B, C, D, E, F = local.matrix
         rot = math.degrees(math.atan2(B, A))
+        size = math.sqrt(abs(A * D - B * C))
         if st.transform_shape:
-            oa, ob = state.matrix[0], state.matrix[1]
+            oa, ob, oc, od = state.matrix[:4]
             rot += math.degrees(math.atan2(ob, oa))
+            size *= math.sqrt(abs(oa * od - ob * oc))
         em = st.font.size
         if isinstance(node.at, Between):
             between = node.at
@@ -976,7 +1011,7 @@ class Writer:
             at = (f"between: ({', '.join(ends)}), dx: {num(E + st.node_shift[0])}, "
                   f"dy: {num(F + st.node_shift[1])}")
             if between.t is not None:
-                at += f", t: {num(between.t)}"
+                at += f", t: {_plain(between.t)}"
             else:
                 at += f", x: {num(state.point(between.x, 0.0)[0])}"
             fields = [f"at: ({at})"]
@@ -998,6 +1033,8 @@ class Writer:
             fields = [f"at: ({num(x)}, {num(y)})"]
         if node.name:
             fields.append(f"name: {string(node.name)}")
+        if abs(size - 1.0) > 1e-9:
+            fields.append(f"scale: {_plain(size)}")
         lines, par = self._node_text(node.content, st)
         if par is not None:
             fields.append(f"par: {par}")

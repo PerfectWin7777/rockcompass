@@ -50,6 +50,12 @@ class CircuitTool(BaseTool):
     summary = "Electrical circuits: resistors, capacitors, coils, sources, meters, switches, oscilloscope."
     spec_model = CircuitSpec
 
+    def to_scene(self, spec: CircuitSpec):
+        """The diagram for Typst, drawn from measured circuitikz outlines."""
+        from .scene import CircuitScene
+
+        return CircuitScene(spec).build()
+
     def to_tikz(self, spec: CircuitSpec) -> str:
         lines: List[str] = [
             "\\begin{circuitikz}[european resistors, cute inductors, straight voltages, "

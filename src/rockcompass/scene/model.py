@@ -169,6 +169,20 @@ class Link:
     points: List[Union[Point, Ref]]
     options: str = ""
     command: str = "draw"
+    #: A curve between the two ends instead of a line, as TikZ's ``to`` draws it:
+    #: ``bend`` turns it left (degrees, negative: right) of the straight line;
+    #: ``out`` and ``into`` give the angles it leaves and arrives at instead.
+    bend: Optional[float] = None
+    out: Optional[float] = None
+    into: Optional[float] = None
+    looseness: float = 1.0
+    min_distance: float = 0.0   # the least distance (pt) of a control point from its end
+    #: Text along the link: (position from 0 to 1, content, node options).
+    labels: List[tuple] = field(default_factory=list)
+
+    @property
+    def curved(self) -> bool:
+        return self.bend is not None or self.out is not None or self.into is not None
 
 
 @dataclass
@@ -292,10 +306,11 @@ class Scene:
              name: Optional[str] = None) -> None:
         self.add(Node(at if isinstance(at, (Ref, Between)) else _pt(at), content, options, name))
 
-    def link(self, points: Sequence[Union[Sequence[float], Ref]], options: str = "") -> None:
-        """A line through points and nodes (see :class:`Link`)."""
+    def link(self, points: Sequence[Union[Sequence[float], Ref]], options: str = "", **curve) -> None:
+        """A line through points and nodes (see :class:`Link`); ``curve`` takes Link's
+        ``bend``, ``out``, ``into``, ``looseness`` and ``labels``."""
         if len(points) >= 2:
-            self.add(Link([p if isinstance(p, Ref) else _pt(p) for p in points], options))
+            self.add(Link([p if isinstance(p, Ref) else _pt(p) for p in points], options, **curve))
 
     def line(self, points: Sequence[Sequence[float]], options: str = "", closed: bool = False) -> None:
         if len(points) >= 2:

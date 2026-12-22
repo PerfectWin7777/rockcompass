@@ -64,6 +64,30 @@ def _at(at) -> str:
     return point(at)
 
 
+def _link_text(link: Link) -> str:
+    labels = " ".join(rf"node{_opts(f'pos={num(pos)}' + (', ' + options if options else ''))} {{{content_text(text)}}}"
+                      for pos, text, options in link.labels)
+    if link.curved or link.labels:
+        if len(link.points) != 2:
+            raise ValueError("a curved or labelled link has two ends")
+        keys = []
+        if link.bend is not None:
+            keys.append(f"bend {'left' if link.bend >= 0 else 'right'}={num(abs(link.bend))}")
+        if link.out is not None:
+            keys.append(f"out={num(link.out)}")
+        if link.into is not None:
+            keys.append(f"in={num(link.into)}")
+        if link.curved and link.looseness != 1.0:
+            keys.append(f"looseness={num(link.looseness)}")
+        if link.curved and link.min_distance:
+            keys.append(f"min distance={num(link.min_distance)}pt")
+        to = f"to{_opts(', '.join(keys))}"
+        middle = f" {labels}" if labels else ""
+        return rf"\draw{_opts(link.options)} {_at(link.points[0])} {to}{middle} {_at(link.points[1])};"
+    points = " -- ".join(_at(p) for p in link.points)
+    return rf"\draw{_opts(link.options)} {points};"
+
+
 def _opts(options: str) -> str:
     return f"[{options}]" if options else ""
 
@@ -127,8 +151,7 @@ def _items(items) -> List[str]:
                        "path": r"\path", "clip": r"\clip"}[item.command]
             out.append(f"{command}{_opts(item.options)} {path_text(item.path)};")
         elif isinstance(item, Link):
-            points = " -- ".join(_at(p) for p in item.points)
-            out.append(rf"\draw{_opts(item.options)} {points};")
+            out.append(_link_text(item))
         elif isinstance(item, Node):
             name = f" ({item.name})" if item.name else ""
             out.append(rf"\node{_opts(item.options)}{name} at {_at(item.at)} {{{content_text(item.content)}}};")

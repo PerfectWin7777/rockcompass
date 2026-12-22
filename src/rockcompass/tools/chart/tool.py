@@ -713,6 +713,12 @@ class ChartTool(BaseTool):
     def to_tikz(self, spec: ChartSpec) -> str:
         return "\n".join(_render(spec)[0])
 
+    def to_scene(self, spec: ChartSpec):
+        """The chart for Typst: the same numbers, drawn on a PGFPlots-like axis."""
+        from .scene import ChartScene
+
+        return ChartScene(spec).build()
+
     def facts(self, spec: ChartSpec) -> Dict[str, Any]:
         facts = _render(spec)[1]
         return {"type": spec.chart.type, **facts}

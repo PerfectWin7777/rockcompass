@@ -135,6 +135,11 @@ class Axis:
     grid: str = "none"                  # "major", "minor", "both", "none"
     grid_options: str = "thin, black!25"
     tick_label_font: str = ""           # e.g. "\\small"
+    grid_axes: str = "both"             # which axes have grid lines: "x", "y" or "both"
+    arrows: bool = True                 # arrow tips on "left" and "middle" axis lines
+    x_tick_marks: bool = True           # False: PGFPlots' major x tick style={draw=none}
+    y_tick_marks: bool = True
+    x_tick_label_options: str = ""      # extra options of the x tick labels
 
     def __post_init__(self) -> None:
         self.x_min, self.x_max = self.x_range
@@ -187,12 +192,14 @@ class Axis:
         """The axis box in the bounding box, the grid, ticks, axis lines and tick labels."""
         scene.path(P().rect((0, 0), (self.w, self.h)))
         if self.grid in ("major", "both"):
-            for x, _ in self.xticks:
-                px = self.p(x, 0)[0]
-                scene.line([(px, 0), (px, self.h)], self.grid_options)
-            for y, _ in self.yticks:
-                py = self.p(0, y)[1]
-                scene.line([(0, py), (self.w, py)], self.grid_options)
+            if self.grid_axes in ("x", "both"):
+                for x, _ in self.xticks:
+                    px = self.p(x, 0)[0]
+                    scene.line([(px, 0), (px, self.h)], self.grid_options)
+            if self.grid_axes in ("y", "both"):
+                for y, _ in self.yticks:
+                    py = self.p(0, y)[1]
+                    scene.line([(0, py), (self.w, py)], self.grid_options)
         if self.lines == "none":
             return
         self._draw_ticks(scene)
@@ -217,10 +224,10 @@ class Axis:
                 scene.line([(self.w, py), (self.w - t, py)], style)
             return
         ax, ay = self._axis_position()
-        for x, _ in self.xticks:
+        for x, _ in self.xticks if self.x_tick_marks else ():
             px = self.p(x, 0)[0]
             scene.line([(px, ay - t / 2), (px, ay + t / 2)], style)
-        for y, _ in self.yticks:
+        for y, _ in self.yticks if self.y_tick_marks else ():
             py = self.p(0, y)[1]
             scene.line([(ax - t / 2, py), (ax + t / 2, py)], style)
 
@@ -235,8 +242,9 @@ class Axis:
             scene.draw(P().rect((0, 0), (self.w, self.h)))
             return
         ax, ay = self._axis_position()
-        scene.line([(0, ay), (self.w, ay)], "-stealth")
-        scene.line([(ax, 0), (ax, self.h)], "-stealth")
+        tip = "-stealth" if self.arrows else ""
+        scene.line([(0, ay), (self.w, ay)], tip)
+        scene.line([(ax, 0), (ax, self.h)], tip)
 
     def _label_text(self, value: float, label: Optional[str]) -> str:
         if label is not None:
@@ -253,7 +261,8 @@ class Axis:
                 if middle and abs(x - self.x0) < 1e-9 * (self.x_max - self.x_min) and label is None:
                     continue
                 px = self.p(x, 0)[0]
-                scene.node((px, ay - off), self._label_text(x, label), f"{font}anchor=north")
+                extra = f", {self.x_tick_label_options}" if self.x_tick_label_options else ""
+                scene.node((px, ay - off), self._label_text(x, label), f"{font}anchor=north{extra}")
         with scene.scope(f"local bounding box={GROUP_Y}"):
             for y, label in self.yticks:
                 if middle and abs(y - self.y0) < 1e-9 * (self.y_max - self.y_min) and label is None:
@@ -304,11 +313,29 @@ class Axis:
     def add_legend(self, entry: LegendEntry) -> None:
         self.legend.append(entry)
 
-    def draw_legend(self, scene: Scene, position: str = "north east", align: str = "left") -> None:
-        """The legend box: PGFPlots' matrix of small images and texts."""
+    def draw_legend(self, scene: Scene, position: str = "north east", align: str = "left",
+                    font: str = "") -> None:
+        """The legend box: PGFPlots' matrix of small images and texts.
+
+        The spaces are PGFPlots' own, measured from its output: 3pt from the frame to an
+        image, 2pt from the image to its text, 5pt from the text to the frame (a line's
+        image is half its line width longer at each end).
+        """
         if not self.legend:
             return
-        table = Table("@{}c@{\\hspace{2pt}}" + {"left": "l", "right": "r"}.get(align, "c") + "@{\\hspace{2pt}}")
+        cell = {"left": "l", "right": "r"}.get(align, "c")
+        box = "draw=black, fill=white, inner xsep=0pt, inner ysep=2pt" + (f", font={font}" if font else "")
+        if position == "below":
+            # One row: image and text pairs, 0.4cm apart (legend columns=-1, column sep=0.4cm).
+            columns = "@{\\hspace{0.4cm}}".join(f"c@{{\\hspace{{2pt}}}}{cell}" for _ in self.legend)
+            table = Table("@{\\hspace{3pt}}" + columns + "@{\\hspace{5pt}}")
+            row = []
+            for entry in self.legend:
+                row += [legend_image(entry), entry.text]
+            table.add(*row)
+            scene.node(self.rel(0.5, -0.2), table, f"anchor=north, {box}")
+            return
+        table = Table("@{\\hspace{3pt}}c@{\\hspace{2pt}}" + cell + "@{\\hspace{5pt}}")
         for entry in self.legend:
             table.add(legend_image(entry), entry.text)
         places = {
@@ -319,8 +346,7 @@ class Axis:
             "outer north east": ((1.03, 1.0), "north west"),
         }
         (u, v), anchor = places.get(position, places["north east"])
-        scene.node(self.rel(u, v), table,
-                   f"anchor={anchor}, draw=black, fill=white, inner xsep=3pt, inner ysep=2pt")
+        scene.node(self.rel(u, v), table, f"anchor={anchor}, {box}")
 
     def clip(self, scene: Scene) -> None:
         scene.clip(P().rect((0, 0), (self.w, self.h)))
@@ -329,7 +355,15 @@ class Axis:
 def legend_image(entry: LegendEntry) -> Scene:
     """The small picture of a legend row: a 0.6cm line, a mark in its middle."""
     image = Scene(baseline="-0.25em")
+    if entry.image == "area":
+        # PGFPlots' area legend: a 0.6cm by 0.2cm box.
+        image.rect((0, -0.1), (0.6, 0.1), entry.options, "filldraw")
+        return image
     if entry.image == "line":
+        from ..scene.options import State
+
+        half = State().apply(entry.options).line_width / 2 * PT
+        image.path(P().move((-half, 0)).line((0.6 + half, 0)))
         image.line([(0, 0), (0.3, 0), (0.6, 0)], entry.options)
     if entry.mark:
         draw_mark(image, entry.mark, (0.3, 0), entry.mark_size, entry.mark_options)

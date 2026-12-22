@@ -324,7 +324,7 @@
     let y = if a.contains("north") { p.y1 } else if a.contains("south") { p.y0 } else { cy }
     return (x, y)
   }
-  let (ax, ay) = _anchor(p.node + (anchor: a), p.lay)
+  let (ax, ay) = _anchor(p.node + (anchor: a), p.lay).map(v => v * p.node.at("scale", default: 1))
   let r = p.rot * 1deg
   let (c, s) = (calc.cos(r), calc.sin(r))
   (p.cx + ax * c - ay * s, p.cy + ax * s + ay * c)
@@ -335,7 +335,9 @@
 // nodes placed before it, by name, for a node placed on another one.
 #let rc-node(n, names: (:)) = {
   let lay = _node-layout(n)
-  let (ax, ay) = _anchor(n, lay)
+  // A node under transform shape (or with a scale of its own) is drawn scaled by k.
+  let k = n.at("scale", default: 1)
+  let (ax, ay) = _anchor(n, lay).map(v => v * k)
   let rot = n.at("rot", default: 0)
   let r = rot * 1deg
   let (c, s) = (calc.cos(r), calc.sin(r))
@@ -373,8 +375,9 @@
   })
   // The bounding box of the outer border (outer sep included).
   let o = n.at("outer", default: 0.2pt)
-  let (bw, bh) = (lay.w + 2 * o, lay.h + 2 * o)
+  let (bw, bh) = ((lay.w + 2 * o) * k, (lay.h + 2 * o) * k)
   let (ew, eh) = (calc.abs(c) * bw + calc.abs(s) * bh, calc.abs(s) * bw + calc.abs(c) * bh)
+  let shape = if k != 1 { scale(k * 100%, reflow: true, shape) } else { shape }
   let body = if rot != 0 { rotate(-rot * 1deg, reflow: true, shape) } else { shape }
   let m = measure(body)
   (x0: cx - ew / 2, y0: cy - eh / 2, x1: cx + ew / 2, y1: cy + eh / 2,
@@ -391,11 +394,20 @@
 // A line through points and nodes (the writer's Link): its points in canvas
 // points, y up, once the nodes it names are placed. A point on a node with no
 // anchor is on the node's border, toward its neighbour (TikZ's (a) -- (b)).
+// A curved link (TikZ's to[bend left], to[out=.., in=..]) gives its two ends
+// and two control points, and leaves each node at its out or in angle.
+#let _len(dx, dy) = calc.sqrt(calc.pow(dx.pt(), 2) + calc.pow(dy.pt(), 2)) * 1pt
+
 #let _link-points(it, names) = {
   let target(q) = {
     let t = names.at(q.ref, default: none)
     assert(t != none, message: "rc: no node named " + q.ref)
     t
+  }
+  let on-border(q, angle) = {
+    let t = target(q)
+    let (x, y) = _point-on(t, angle - t.at("rot", default: 0))
+    (x + q.dx * 1pt, y + q.dy * 1pt)
   }
   // Where each point aims: the point itself, an anchor, or a node's centre.
   let aims = it.pts.map(q => {
@@ -405,43 +417,77 @@
       (x + q.dx * 1pt, y + q.dy * 1pt)
     } else { (q.at(0) * 1pt, q.at(1) * 1pt) }
   })
+  let border(k, angle) = {
+    let q = it.pts.at(k)
+    if type(q) == dictionary and q.anchor == none { on-border(q, angle) } else { aims.at(k) }
+  }
+  let c = it.at("curve", default: none)
+  if c != none {
+    let (a, b) = (aims.at(0), aims.at(1))
+    let dir = calc.atan2((b.at(0) - a.at(0)).pt(), (b.at(1) - a.at(1)).pt()).deg()
+    let out = if c.bend != none { dir + c.bend } else if c.out != none { c.out } else { 45 }
+    let inn = if c.bend != none { dir + 180 - c.bend } else if c.into != none { c.into } else { 135 }
+    let (s, e) = (border(0, out), border(1, inn))
+    let d = calc.max(_len(e.at(0) - s.at(0), e.at(1) - s.at(1)) * 0.3915 * c.loose, c.at("min", default: 0) * 1pt)
+    let c1 = (s.at(0) + d * calc.cos(out * 1deg), s.at(1) + d * calc.sin(out * 1deg))
+    let c2 = (e.at(0) + d * calc.cos(inn * 1deg), e.at(1) + d * calc.sin(inn * 1deg))
+    return (pts: (s, c1, c2, e), curved: true)
+  }
   let n = aims.len()
-  range(n).map(k => {
+  (pts: range(n).map(k => {
     let q = it.pts.at(k)
     if type(q) == dictionary and q.anchor == none {
-      let t = target(q)
-      let (cx, cy) = _centre-of(t)
+      let (cx, cy) = _centre-of(target(q))
       let (ox, oy) = aims.at(if k == 0 { 1 } else { k - 1 })
       let (dx, dy) = (ox - cx, oy - cy)
       if calc.abs(dx.pt()) < 1e-9 and calc.abs(dy.pt()) < 1e-9 { (cx, cy) } else {
-        let angle = calc.atan2(dx.pt(), dy.pt()).deg() - t.at("rot", default: 0)
-        let (x, y) = _point-on(t, angle)
-        (x + q.dx * 1pt, y + q.dy * 1pt)
+        border(k, calc.atan2(dx.pt(), dy.pt()).deg())
       }
     } else { aims.at(k) }
-  })
+  }), curved: false)
 }
 
-// Move the end point `a` of a line toward `b` by `d`.
-#let _pull(a, b, d) = {
-  let (dx, dy) = (b.at(0) - a.at(0), b.at(1) - a.at(1))
-  let l = calc.sqrt(calc.pow(dx.pt(), 2) + calc.pow(dy.pt(), 2)) * 1pt
-  if l == 0pt { a } else { (a.at(0) + dx * (d / l), a.at(1) + dy * (d / l)) }
+// The point a fraction t along a link's geometry (a line or one cubic).
+#let _link-at(g, t) = {
+  let p = g.pts
+  if g.curved {
+    let u = 1 - t
+    let (a, b, c, d) = (u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t)
+    (a * p.at(0).at(0) + b * p.at(1).at(0) + c * p.at(2).at(0) + d * p.at(3).at(0),
+     a * p.at(0).at(1) + b * p.at(1).at(1) + c * p.at(2).at(1) + d * p.at(3).at(1))
+  } else {
+    let (q, r) = (p.at(p.len() - 2), p.at(p.len() - 1))
+    (q.at(0) + (r.at(0) - q.at(0)) * t, q.at(1) + (r.at(1) - q.at(1)) * t)
+  }
 }
 
-// A link's line and tips, in canvas points, ready to draw.
+// A link's line, tips and text, in canvas points, ready to draw.
 #let _link-shape(it, names) = {
-  let pts = _link-points(it, names)
+  let g = _link-points(it, names)
+  let pts = g.pts
   let n = pts.len()
+  // The text along it sits on the link as drawn before shortening (as in TikZ).
+  let labels = it.at("labels", default: ()).map(l => {
+    let (px, py) = _link-at(g, l.pos)
+    let at = (px.pt() + l.node.at.at(0) - l.origin.at(0), py.pt() + l.node.at.at(1) - l.origin.at(1))
+    rc-node(l.node + (at: at), names: names)
+  })
   let tips = ()
+  // Each end, the point beside it that gives its direction, and what to cut.
   let ends = ((0, 1, it.shorten.at(0) * 1pt, it.start), (n - 1, n - 2, it.shorten.at(1) * 1pt, it.end))
   for (k, j, short, chain) in ends {
-    let p = _pull(pts.at(k), pts.at(j), short)
+    let (dx, dy) = (pts.at(k).at(0) - pts.at(j).at(0), pts.at(k).at(1) - pts.at(j).at(1))
+    let l = _len(dx, dy)
+    let (ux, uy) = if l == 0pt { (1, 0) } else { (dx / l, dy / l) }
+    let back(pts, d) = {
+      // Move the end inward by d; a curve moves its control point with it.
+      pts.at(k) = (pts.at(k).at(0) - ux * d, pts.at(k).at(1) - uy * d)
+      if g.curved { pts.at(j) = (pts.at(j).at(0) - ux * d, pts.at(j).at(1) - uy * d) }
+      pts
+    }
+    pts = back(pts, short)
     if chain != none {
-      // The tip frame: x outward along the line, y across it.
-      let (dx, dy) = (p.at(0) - pts.at(j).at(0), p.at(1) - pts.at(j).at(1))
-      let l = calc.sqrt(calc.pow(dx.pt(), 2) + calc.pow(dy.pt(), 2))
-      let (ux, uy) = if l == 0 { (1, 0) } else { (dx.pt() / l, dy.pt() / l) }
+      let p = pts.at(k)
       let map(u, v) = (p.at(0) + (u * ux - v * uy) * 1pt, p.at(1) + (u * uy + v * ux) * 1pt)
       for shape in chain.shapes {
         tips.push((style: shape.style, segs: shape.segs.map(s => {
@@ -452,17 +498,19 @@
           }
         })))
       }
-      p = _pull(p, pts.at(j), chain.cut * 1pt)
+      pts = back(pts, chain.cut * 1pt)
     }
-    pts.at(k) = p
   }
-  (pts: pts, tips: tips)
+  (pts: pts, curved: g.curved, tips: tips, labels: labels)
 }
 
 #let _link-draw(it, shape, ox, oy) = {
   let at(q) = (q.at(0) - ox, oy - q.at(1))
+  let p = shape.pts
   for s in it.strokes {
-    let parts = (curve.move(at(shape.pts.at(0))),) + shape.pts.slice(1).map(q => curve.line(at(q)))
+    let parts = if shape.curved {
+      (curve.move(at(p.at(0))), curve.cubic(at(p.at(1)), at(p.at(2)), at(p.at(3))))
+    } else { (curve.move(at(p.at(0))),) + p.slice(1).map(q => curve.line(at(q))) }
     place(top + left, curve(stroke: s, ..parts))
   }
   for t in shape.tips {
@@ -474,6 +522,7 @@
     })
     place(top + left, curve(..t.style, ..parts))
   }
+  for l in shape.labels { place(top + left, dx: l.left - ox, dy: oy - l.top, l.body) }
 }
 
 // ------------------------------------------------------------------- canvas
@@ -503,6 +552,9 @@
       for q in shape.pts {
         x0 = calc.min(x0, q.at(0)); y0 = calc.min(y0, q.at(1))
         x1 = calc.max(x1, q.at(0)); y1 = calc.max(y1, q.at(1))
+      }
+      for l in shape.labels {
+        x0 = calc.min(x0, l.x0); y0 = calc.min(y0, l.y0); x1 = calc.max(x1, l.x1); y1 = calc.max(y1, l.y1)
       }
       acc.links.insert(it.id, shape)
     } else if type(it) == dictionary and it.at("k", default: none) == "clip" {

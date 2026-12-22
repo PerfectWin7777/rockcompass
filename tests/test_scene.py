@@ -79,6 +79,9 @@ def test_column_specification():
     assert columns[0][2] == 0 and columns[-1][3] == 0
     assert rules[1] == 1 and rules[2] == 1
     assert not unknown
+    # A space after the last column is its right padding, as in LaTeX.
+    columns, _, _ = parse_columns("@{\\hspace{3pt}}c@{\\hspace{2pt}}l@{\\hspace{5pt}}", 6.0)
+    assert [c[2:] for c in columns] == [(3.0, 2.0), (0.0, 5.0)]
 
 
 # -- writers ---------------------------------------------------------------
@@ -248,7 +251,7 @@ def test_smooth_path_passes_through_its_points():
 
 
 # -- ported tools ------------------------------------------------------------------
-PORTED = ["stereonet", "ternary", "sign", "plot", "variation"]
+PORTED = ["stereonet", "ternary", "sign", "plot", "variation", "graph", "chart", "circuit"]
 
 
 @pytest.mark.parametrize("tool", PORTED)
@@ -336,3 +339,111 @@ def test_variation_arrows_join_the_value_boxes():
     source = scene.typst()
     assert source.count('k: "e"') == 3      # two arrows and the dotted one from the x row
     assert "between:" in source
+
+
+def curve_scene() -> Scene:
+    from rockcompass.scene import Ref
+
+    scene = Scene()
+    scene.node((0, 0), "$a$", "circle, draw", "A")
+    scene.node((3, 1), "$b$", "circle, draw", "B")
+    scene.link([Ref("A", ""), Ref("B", "")], "->", bend=30, labels=[(0.5, "$8$", "fill=white")])
+    scene.link([Ref("A", ""), Ref("A", "")], "->, shorten >=1pt", out=105, into=75, looseness=8, min_distance=14.2)
+    return scene
+
+
+def test_curved_links_in_tikz():
+    tikz = curve_scene().tikz()
+    assert "(A) to[bend left=30] node[pos=0.5, fill=white] {$8$} (B);" in tikz
+    assert "(A) to[out=105, in=75, looseness=8, min distance=14.2pt] (A);" in tikz
+
+
+@needs_typst
+def test_curved_links_in_typst():
+    source = curve_scene().typst()
+    assert "curve: (bend: 30, out: none, into: none, loose: 1" in source
+    assert "out: 105, into: 75, loose: 8" in source
+    assert '(k: "ln"' in source and source.count('(k: "n"') == 2
+    assert typst_engine.warnings(source) == []
+
+
+def test_to_tip_follows_arrows_meta():
+    from rockcompass.scene.options import Tip
+    from rockcompass.scene.typst import _tip_size, tip_shapes
+
+    assert _tip_size(Tip("to"), 0.4)[0] == pytest.approx(1.6 + 2.2 * 0.4)
+    # A double line sizes its tip by its whole width.
+    assert _tip_size(Tip("to"), 0.8, 2.6)[0] == pytest.approx(1.6 + 2.2 * 2.6)
+    (sub,), paint, back = tip_shapes(Tip("to"), (0.0, 0.0), (1.0, 0.0), 0.4)
+    assert paint == "stroke-round" and back == pytest.approx(0.4)
+    assert sub.segs[0][-1] == pytest.approx((-0.2, 0.0))
+
+
+def test_graph_loops_and_label_options():
+    tool = rc.registry.get_tool("graph")
+    spec = tool.validate({"nodes": [{"id": "a", "label": "q_0", "x": 0, "y": 0},
+                                    {"id": "b", "label": "q_1", "x": 3, "y": 0}],
+                          "edges": [{"source": "a", "target": "a", "weight": "x", "style_options": "loop above"},
+                                    {"source": "a", "target": "b", "weight": "y",
+                                     "style_options": "bend left=20, below, near end, red"}]})
+    links = [item for item in tool.to_scene(spec).items if type(item).__name__ == "Link"]
+    loop, bent = links
+    assert (loop.out, loop.into, loop.looseness) == (105, 75, 8.0)
+    assert "above" in loop.labels[0][2] and "shorten >=1pt" in loop.options
+    assert bent.bend == 20 and bent.labels[0][0] == 0.75 and "below" in bent.labels[0][2]
+    assert "red" in bent.options and "bend" not in bent.options
+
+
+def test_chart_legend_follows_pgfplots():
+    from rockcompass.tools._axis import Axis, LegendEntry, legend_image
+
+    image = legend_image(LegendEntry("a", options="draw=red, thick"))
+    # PGFPlots' line image reaches half its line width past each end of the 0.6cm line.
+    assert image.items[0].path.ops[0][1][0] == pytest.approx(-0.4 * 2.54 / 72.27)
+    scene = Scene()
+    axis = Axis(width=8, height=6, x_range=(0, 1), y_range=(0, 1), lines="left", arrows=False)
+    axis.add_legend(LegendEntry("a"))
+    axis.draw_legend(scene, "below", font="\\small")
+    node = scene.items[-1]
+    assert "font=\\small" in node.options and "anchor=north" in node.options
+
+
+def test_chart_scene_uses_the_same_numbers():
+    tool = rc.registry.get_tool("chart")
+    spec = tool.validate(rc.examples("chart")["grouped_bars"])
+    scene = tool.to_scene(spec)
+    rects = [item for item in scene.items if type(item).__name__ == "Path" and item.command == "filldraw"]
+    assert len(rects) == 10
+
+
+def test_nodes_scale_with_transform_shape():
+    import re
+
+    scaled = Scene()
+    with scaled.scope("scale=2, transform shape"):
+        scaled.node((0, 0), "A", "draw")
+    assert re.findall(r"scale: [0-9.]+", scaled.typst()) == ["scale: 2"]
+    plain = Scene()
+    with plain.scope("scale=2"):
+        plain.node((0, 0), "A", "draw")
+    assert "scale:" not in plain.typst()
+
+
+def test_circuit_labels_hang_like_circuitikz():
+    from rockcompass.tools.circuit.scene import _anchor_for_current, _anchor_for_voltage
+
+    assert _anchor_for_current(0) == "south"
+    assert _anchor_for_current(90) == "east"
+    assert _anchor_for_current(270) == "west"
+    assert _anchor_for_voltage(0, below=False) == "south"
+    assert _anchor_for_voltage(90, below=True) == "west"
+    assert _anchor_for_voltage(180, below=False) == "north"
+
+
+def test_circuit_scene_draws_every_component():
+    tool = rc.registry.get_tool("circuit")
+    for name, data in rc.examples("circuit").items():
+        spec = tool.validate(data)
+        scene = tool.to_scene(spec)
+        assert scene.items, name
+        assert "\\begin{tikzpicture}" in scene.tikz(), name

@@ -68,6 +68,21 @@ All notable changes to RockCompass are listed here. Versions follow
   that stops at a node's border (TikZ's `(a) -- (b)`), and a node can sit on the line between
   two others (`Between`: a fraction of the way, or where it crosses a vertical). Typst finds
   these points once the nodes are laid out. The `latex'` arrow tip is drawn too.
+- `graph` draws with Typst, as tkz-graph draws it: the `Normal`, `Shade` and `Art` vertex styles
+  (with PGF's `ball color` shading), straight and bent edges, loops (`loop above`...), and weights
+  placed along the edge with `pos`, `near start`, `above`... 35 of the 38 tools now draw with
+  Typst. Links can be curves (`bend`, `out`/`in`, `looseness`, `min distance`) and carry text.
+- `chart` draws with Typst on the plot axis: bars (grouped, stacked), stems, histograms, lines,
+  scatter plots with regression lines, box plots, periodic signals, shaded spans and pies, with
+  the PGFPlots legend (its spacing, line and area images, `below` as one row). 36 of the 38
+  tools now draw with Typst.
+- `circuit` draws with Typst: the 16 components (resistor, capacitor, inductor, battery,
+  generator, switches, motor, lamp, diode, LED, meters, fuse) are RockCompass's own drawing,
+  matched to circuitikz's outlines, with circuitikz's placement of names, voltage arrows and
+  current arrows on every side of a branch. 37 of the 38 tools now draw with Typst.
+- Under Typst, a node inside a `transform shape` scope is scaled with it, text included.
+- Under Typst, the default `->` tip now has arrows.meta's exact Computer Modern shape and size
+  (measured from pgf's output), and a double line sizes its tip by its whole width.
 - Clips inside a clip that is not a rectangle, and pattern fills inside one, are cut to the
   clips in force (pyclipper, MIT, now part of the `typst` extra) and drawn outside them. Typst
   draws such a clip as a tiling, and the PDF viewers built on pdfium (Chrome's, Edge's) place a
@@ -84,6 +99,7 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Fixed
 
+- Typst: a table column followed by `@{...}` lost that right-hand spacing.
 - `logic_diagram`: a gate with four inputs or more stopped LaTeX with an unknown `height` key;
   such gates are now drawn taller so their pins keep some room (IEEE gates keep their size).
 - `logic_diagram`: wires from three or more gates into one gate all turned at the same place, so
