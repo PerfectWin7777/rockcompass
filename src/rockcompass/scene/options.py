@@ -204,14 +204,15 @@ class Tip:
     inset: Optional[float] = None
     open: bool = False
     reversed: bool = False
+    side: str = ""             # "left" or "right" for half a tip (a harpoon)
 
 
 _TIP_NAMES = {
     ">": "to", "to": "to", "To": "to", "stealth": "stealth-legacy", "Stealth": "stealth",
     "latex": "latex", "Latex": "latex", "triangle 45": "triangle", "triangle 60": "triangle",
     "triangle 90": "triangle", "Triangle": "triangle", "|": "bar", "Bar": "bar", "Circle": "circle",
-    "o": "circle", "*": "circle", "Kite": "kite", "Straight Barb": "to", "Classical TikZ Rightarrow": "to",
-    "Computer Modern Rightarrow": "to", "Rays": "to", ">>": "to2", "Implies": "to",
+    "o": "circle", "*": "circle", "Kite": "kite", "Straight Barb": "barb", "Classical TikZ Rightarrow": "to",
+    "Computer Modern Rightarrow": "to", "Rays": "to", ">>": "to2", "Implies": "implies",
     "latex'": "latex-legacy",
 }
 
@@ -236,18 +237,21 @@ def _parse_tip(text: str) -> List[Tip]:
         raise ValueError(f"arrow tip {name!r}")
     values: Dict[str, Optional[float]] = {"length": None, "width": None, "inset": None}
     opened = name == "o"
+    side = ""
     for key, value in split(params):
         if key in ("length", "width", "inset") and value:
             values[key] = length(value.split()[0])
         elif key == "open":
             opened = True
+        elif key in ("left", "right"):
+            side = key
         elif key in ("scale", "sep", "round", "fill", "color", "line width", "angle", "bend", "flex",
                      "harpoon", "reversed"):
             if key == "reversed":
                 reverse = not reverse
         else:
             raise ValueError(f"arrow option {key!r}")
-    return [Tip(kind, values["length"], values["width"], values["inset"], opened, reverse)]
+    return [Tip(kind, values["length"], values["width"], values["inset"], opened, reverse, side)]
 
 
 def _default_tips(marks: str, default: str, at_start: bool) -> List[Tip]:

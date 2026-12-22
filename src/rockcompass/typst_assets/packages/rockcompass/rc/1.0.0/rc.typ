@@ -68,6 +68,150 @@
   box(baseline: r.d, r.body)
 }
 
+// ------------------------------------------------------------------- mhchem
+// mhchem's formulas and arrows (RockCompass's own drawing of what mhchem sets):
+// an arrow is an extensible arrow (a bar and a Computer Modern arrow head or
+// harpoon) with its labels set as TeX sets the limits of a big operator.
+#let _ce-glyph(c, size) = text(font: "New Computer Modern Math", size: size, c)
+#let _ce-heads = (
+  "->": (none, "→"), "<-": ("←", none), "<->": ("←", "→"), "rh": (none, "⇀"), "lh": ("↽", none))
+
+// One extensible arrow: k1, k2 (mu) around the label above, k4, k5 around the one below.
+#let _ce-ext(k1, k2, up, k4, k5, down, minlen, fill, mu) = {
+  let wu = if up == none { 0pt } else { k1 * mu + up.m.w + k2 * mu }
+  let wd = if down == none { 0pt } else { k4 * mu + down.m.w + k5 * mu }
+  (w: calc.max(minlen, wu, wd), up: up, down: down, k1: k1, k4: k4, fill: fill, wu: wu, wd: wd)
+}
+
+#let _ce-draw(e, r, dx, size, ex) = {
+  let k = size / 10pt
+  let a = 0.25 * size
+  let hn = if e.fill in ("rh", "lh") { 0.360901 * size } else { 0.366875 * size }
+  let yb = r
+  let top = yb + hn
+  let w = e.w
+  let items = ()
+  let (left, right) = _ce-heads.at(e.fill)
+  let side = 0.083334 * size
+  let x0 = side
+  let x1 = w - side
+  if left != none {
+    let g = rc-metrics(_ce-glyph(left, size))
+    items.push((x: dx, y: yb + g.h, body: _ce-glyph(left, size)))
+    x0 = g.w / 2
+  }
+  if right != none {
+    let g = rc-metrics(_ce-glyph(right, size))
+    items.push((x: dx + w - g.w, y: yb + g.h, body: _ce-glyph(right, size)))
+    x1 = w - g.w / 2
+  }
+  let t = 0.4pt * k
+  items.push((x: dx + x0, y: yb + a + t / 2, body: rect(width: x1 - x0, height: t, fill: black, stroke: none)))
+  let hi = top
+  let lo = yb
+  if e.up != none {
+    let m = e.up.m
+    let y = top + calc.max(1.11111pt, 2pt - m.d) + m.d
+    if e.up.body != none {
+      items.push((x: dx + (w - e.wu) / 2 + e.k1 * e.mu, y: y + m.h, body: box(e.up.body)))
+    }
+    hi = y + m.h + 1pt
+  }
+  if e.down != none {
+    let m = e.down.m
+    let y = yb - 6pt + 1.25 * ex - m.h
+    if e.down.body != none {
+      items.push((x: dx + (w - e.wd) / 2 + e.k4 * e.mu, y: y + m.h, body: box(e.down.body)))
+    }
+    lo = yb - 6pt - calc.max(0pt, m.d - (1.25 * ex - m.h)) - 1pt
+  }
+  (items: items, hi: hi, lo: lo)
+}
+
+#let rc-ce-arrow(name, above, below, size: 10pt, em: 10pt, ex: 4.30555pt, mu: 0.45525pt, thick: 2.77778pt) = context {
+  let label(body) = if body == none { none } else {
+    let tight = text(top-edge: "bounds", bottom-edge: "bounds", body)
+    (m: rc-metrics(tight), body: tight)
+  }
+  let A = label(above)
+  let B = label(below)
+  let ph(l, extra) = if l == none { none } else { (m: (w: l.m.w + extra, h: 0pt, d: 0pt), body: none) }
+  let minlen = 2 * em
+  let ext(k1, k2, up, k4, k5, down, len, fill) = {
+    let e = _ce-ext(k1, k2, up, k4, k5, down, len, fill, mu)
+    e.insert("mu", mu)
+    e
+  }
+  let r = 0.22 * ex
+  // (ext, raise, shift, takes width)
+  let parts = if name == "yields" {
+    ((ext(5, 9, A, 5, 9, B, minlen, "->"), 0pt, 0pt, true),)
+  } else if name == "yieldsLeft" {
+    ((ext(9, 5, A, 9, 5, B, minlen, "<-"), 0pt, 0pt, true),)
+  } else if name == "mesomerism" {
+    ((ext(9, 9, A, 9, 9, B, minlen, "<->"), 0pt, 0pt, true),)
+  } else if name == "yieldsLeftRight" {
+    ((ext(9, 9, A, 9, 9, ph(B, 0pt), minlen, "->"), 0.44 * ex, 0pt, false),
+     (ext(9, 9, ph(A, 0pt), 9, 9, B, minlen, "<-"), -0.44 * ex, 0pt, true))
+  } else if name == "equilibrium" {
+    let up = if B == none { ext(5, 9, A, 9, 9, none, minlen, "rh") } else { ext(9, 9, A, 9, 5, ph(B, 0pt), minlen, "rh") }
+    let low = if A == none { ext(9, 9, none, 9, 5, B, minlen, "lh") } else { ext(5, 9, ph(A, 0pt), 9, 9, B, minlen, "lh") }
+    ((up, r, 0pt, false), (low, -r, 0pt, true))
+  } else if name == "equilibriumRight" {
+    if A == none {
+      let up = if B == none { ext(0, 0, none, 0, 0, none, minlen, "rh") } else { ext(0, 0, none, 9, 5, ph(B, em), minlen, "rh") }
+      ((ext(0, 0, none, 9, 5, B, minlen - em, "lh"), -r, 0.5 * em, false), (up, r, 0pt, true))
+    } else {
+      let up = if B == none { ext(5, 9, A, 0, 0, none, minlen, "rh") } else { ext(9, 9, A, 9, 9, ph(B, em), minlen, "rh") }
+      ((ext(5, 9, ph(A, -em), 9, 9, B, minlen - em, "lh"), -r, 0.5 * em, false), (up, r, 0pt, true))
+    }
+  } else if name == "equilibriumLeft" {
+    if B == none {
+      let low = if A == none { ext(0, 0, none, 0, 0, none, minlen, "lh") } else { ext(5, 9, ph(A, em), 0, 0, none, minlen, "lh") }
+      ((ext(5, 9, A, 0, 0, none, minlen - em, "rh"), r, 0.5 * em, false), (low, -r, 0pt, true))
+    } else {
+      let low = if A == none { ext(0, 0, none, 9, 5, B, minlen, "lh") } else { ext(9, 9, ph(A, em), 9, 9, B, minlen, "lh") }
+      ((ext(9, 9, A, 5, 9, ph(B, -em), minlen - em, "rh"), r, 0.5 * em, false), (low, -r, 0pt, true))
+    }
+  } else {
+    ((ext(5, 9, A, 5, 9, B, minlen, "->"), 0pt, 0pt, true),)
+  }
+  let width = 0pt
+  let hi = 0pt
+  let lo = 0pt
+  let items = ()
+  for (e, raise, shift, takes) in parts {
+    let d = _ce-draw(e, raise, shift, size, ex)
+    items += d.items
+    hi = calc.max(hi, d.hi)
+    lo = calc.min(lo, d.lo)
+    if takes { width = e.w }
+  }
+  h(thick)
+  box(width: width, height: hi - lo, baseline: -lo, {
+    for it in items { place(top + left, dx: it.x, dy: hi - it.y, it.body) }
+  })
+  h(thick)
+}
+
+// A text-style fraction (TeX's num2, denom2 and \nulldelimiterspace).
+#let rc-ce-frac(num, den, size: 10pt) = context {
+  let k = size / 10pt
+  let a = 0.25 * size
+  let mn = rc-metrics(num)
+  let md = rc-metrics(den)
+  let w = calc.max(mn.w, md.w)
+  let yn = 3.93732pt * k
+  let yd = -3.44841pt * k
+  let hi = yn + mn.h
+  let lo = yd - md.d
+  box(width: w + 2.4pt, height: hi - lo, baseline: -lo, {
+    place(top + left, dx: 1.2pt + (w - mn.w) / 2, dy: hi - yn - mn.h, box(num))
+    place(top + left, dx: 1.2pt + (w - md.w) / 2, dy: hi - yd - md.h, box(den))
+    place(top + left, dx: 1.2pt, dy: hi - a - 0.2pt * k, rect(width: w, height: 0.4pt * k, fill: black, stroke: none))
+  })
+}
+
 // ------------------------------------------------------------------- tables
 // A LaTeX tabular. cols: ((align: "l"|"c"|"r", width: length | none,
 // lpad: length, rpad: length), ...); rules: a vertical rule at each of the
@@ -363,6 +507,12 @@
     let (qx, qy) = (px + n.at.dx * 1pt, py + n.at.dy * 1pt)
     if n.at.at("x", default: none) != none { qx = n.at.x * 1pt }
     if n.at.at("y", default: none) != none { qy = n.at.y * 1pt }
+    let yref = n.at.at("yref", default: none)
+    if yref != none {
+      let other = names.at(yref.ref, default: none)
+      assert(other != none, message: "rc: no node named " + yref.ref)
+      qy = _point-on(other, yref.anchor).at(1) + yref.dy * 1pt
+    }
     (qx, qy)
   } else { (n.at.at(0) * 1pt, n.at.at(1) * 1pt) }
   let (cx, cy) = (x - rx, y - ry)
@@ -561,6 +711,44 @@
       acc.box = (x0, y0, x1, y1)
       acc = _lay-items(it.items, acc)
       (x0, y0, x1, y1) = acc.box
+    } else if type(it) == dictionary and it.at("k", default: none) == "mx" {
+      // TikZ's \matrix: each column as wide as its widest cell, each row as tall as its tallest.
+      let ext = it.rows.map(r => r.map(c => if c == none { none } else {
+        let p = rc-node(c, names: acc.names)
+        (w: p.cx - p.x0, e: p.x1 - p.cx, n: p.y1 - p.cy, s: p.cy - p.y0)
+      }))
+      let ncol = calc.max(..it.rows.map(r => r.len()))
+      let col(j, key) = calc.max(0pt, ..ext.map(r => if j < r.len() and r.at(j) != none { r.at(j).at(key) } else { 0pt }))
+      let row(i, key) = calc.max(0pt, ..ext.at(i).map(c => if c == none { 0pt } else { c.at(key) }))
+      let xs = ()
+      for j in range(ncol) {
+        xs.push(if j == 0 { col(0, "w") } else { xs.at(j - 1) + col(j - 1, "e") + it.csep * 1pt + col(j, "w") })
+      }
+      let ys = ()
+      for i in range(it.rows.len()) {
+        ys.push(if i == 0 { -row(0, "n") } else { ys.at(i - 1) - row(i - 1, "s") - it.rsep * 1pt - row(i, "n") })
+      }
+      let right = xs.at(ncol - 1) + col(ncol - 1, "e")
+      let bottom = ys.at(it.rows.len() - 1) - row(it.rows.len() - 1, "s")
+      let (dx, dy) = (it.at.at(0) * 1pt - right / 2, it.at.at(1) * 1pt - bottom / 2)
+      let (px, py) = (it.pad.at(0) * 1pt, it.pad.at(1) * 1pt)
+      x0 = calc.min(x0, dx - px); y0 = calc.min(y0, dy + bottom - py)
+      x1 = calc.max(x1, dx + right + px); y1 = calc.max(y1, dy + py)
+      for (i, r) in it.rows.enumerate() {
+        for (j, c) in r.enumerate() {
+          if c == none { continue }
+          let placed = c
+          placed.at = ((xs.at(j) + dx).pt(), (ys.at(i) + dy).pt())
+          let p = rc-node(placed, names: acc.names)
+          x0 = calc.min(x0, p.x0); y0 = calc.min(y0, p.y0); x1 = calc.max(x1, p.x1); y1 = calc.max(y1, p.y1)
+          acc.nodes.push(p)
+          let name = c.at("name", default: none)
+          if name != none { acc.names.insert(name, p) }
+        }
+      }
+      if it.at("name", default: none) != none {
+        acc.names.insert(it.name, (x0: dx - px, y0: dy + bottom - py, x1: dx + right + px, y1: dy + py))
+      }
     } else if type(it) == dictionary and it.at("k", default: none) == "group" {
       // A scope with a local bounding box: lay its nodes, then name their box.
       let inner = _lay-items(it.items, (box: (1e6pt, 1e6pt, -1e6pt, -1e6pt), nodes: acc.nodes, names: acc.names, links: acc.links))
@@ -604,6 +792,10 @@
     } else if type(it) == dictionary and it.at("k", default: none) == "group" {
       _draw-items(it.items, (list: nodes.list, i: i, links: nodes.links), ox, oy, W, H)
       i += it.at("nodes", default: 0)
+    } else if type(it) == dictionary and it.at("k", default: none) == "mx" {
+      let cells = it.rows.flatten().filter(c => c != none)
+      _draw-items(cells, (list: nodes.list, i: i, links: nodes.links), ox, oy, W, H)
+      i += it.nodes
     } else {
       place(top + left, dx: -ox, dy: oy, it)
     }
@@ -618,6 +810,6 @@
   let (x0, y0, x1, y1) = acc.box
   if x0 > x1 { (x0, y0, x1, y1) = (0pt, 0pt, 0pt, 0pt) }
   let (W, H) = (x1 - x0, y1 - y0)
-  let b = if baseline == none { 0pt } else { baseline * 1pt - y0 }
+  let b = if baseline == none { 0pt } else if baseline == "center" { H / 2 } else { baseline * 1pt - y0 }
   box(width: W, height: H, baseline: b, _draw-items(items, (list: acc.nodes, i: 0, links: acc.links), x0, y1, W, H))
 }

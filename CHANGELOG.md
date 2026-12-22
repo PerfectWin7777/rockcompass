@@ -86,6 +86,18 @@ All notable changes to RockCompass are listed here. Versions follow
   matched to circuitikz's outlines, with circuitikz's placement of names, voltage arrows and
   current arrows on every side of a branch. 37 of the 38 tools now draw with Typst.
 - Under Typst, a node inside a `transform shape` scope is scaled with it, text included.
+- `chemistry` draws with Typst: molecules in their grid, equations and reaction schemes. mhchem's
+  formulas, charges, fractions and reaction arrows (`->`, `<-`, `<->`, `<=>`, `<=>>`, `<<=>`, with
+  text above and below) are set as mhchem sets them, by RockCompass's own code. A molecule given
+  as chemfig code is still drawn by chemfig, so that figure is drawn with LaTeX, with a
+  `RockCompassWarning`. All 38 tools now draw with Typst.
+- Scenes: `Matrix` (TikZ's `\matrix`, its columns and rows sized by the engine), a point that
+  takes its height from another (`Ref(..., y_of=...)`, TikZ's `(a |- b)`), node text that mixes
+  pictures and lines (`[picture, r"\\[1.5mm] caption"]`), a picture set on its centre, and the
+  `Straight Barb` (whole or half) and `Implies` arrow tips.
+- Typst text follows TeX more closely: a number as a lone subscript (`H$_{2}$`) is set in roman
+  at the script size and lowered as TeX lowers it, scripts with no nucleus are stacked, a lone
+  `$+$` or `$-$` has the height TeX gives it, and text of 6 pt has 5 pt scripts.
 - Under Typst, the default `->` tip now has arrows.meta's exact Computer Modern shape and size
   (measured from pgf's output), and a double line sizes its tip by its whole width.
 - Clips inside a clip that is not a rectangle, and pattern fills inside one, are cut to the
@@ -104,6 +116,9 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Fixed
 
+- `chemistry`: in a reaction scheme, the letters of the atoms (O, OH, N...) were moved off their
+  atoms, half their width to the right, so a bond could run through them. The molecule took the
+  `anchor=west` of the node that holds it.
 - Typst: a table column followed by `@{...}` lost that right-hand spacing.
 - `logic_diagram`: a gate with four inputs or more stopped LaTeX with an unknown `height` key;
   such gates are now drawn taller so their pins keep some room (IEEE gates keep their size).

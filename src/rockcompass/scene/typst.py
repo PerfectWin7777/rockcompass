@@ -14,7 +14,7 @@ import re
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from .latex import TEX_PT, baseline_skip, family_name, font_args, line_skips, pt, rgb, split_lines, string, to_markup
-from .model import Between, Cell, Link, Node, P, Path, Ref, Scene, Scope, Table
+from .model import Between, Cell, Link, Matrix, Node, P, Path, Ref, Scene, Scope, Table
 from ..render.escape import has_arabic
 from .options import CM, CMYKColor, Font, State, Tip, base_size, body_size, length, mix, split
 
@@ -285,6 +285,10 @@ def _tip_size(tip: Tip, lw: float, total: Optional[float] = None) -> Tuple[float
         L = tip.length if tip.length is not None else 3.0 + 4.5 * lw
         W = tip.width if tip.width is not None else L
         inset = 0.0
+    elif kind == "barb":
+        L = tip.length if tip.length is not None else 1.5 + 2.0 * lw
+        W = tip.width if tip.width is not None else 2.0 * L
+        inset = 0.0
     elif kind == "kite":
         L = tip.length if tip.length is not None else 3.0 + 4.5 * lw
         W = tip.width if tip.width is not None else 0.6 * L
@@ -352,6 +356,27 @@ def tip_shapes(tip: Tip, at: Point, direction: Point, lw: float,
         sub = SubPath(P_(0, W / 2))
         sub.segs = [("l", P_(0, -W / 2))]
         return [sub], "stroke", 0.0
+    if kind == "barb":
+        # arrows.meta's Straight Barb: two straight barbs (or one, for a harpoon), mitred, the
+        # mitre's point on the end; a half tip runs back along the line by a line width.
+        alpha = math.atan2(W / 2, L)
+        m = lw / (2 * math.tan(alpha / 2)) if tip.side else lw / (2 * math.sin(alpha))
+        v = -m if not tip.reversed else 0.0
+        if tip.side:
+            s_ = 1.0 if tip.side == "left" else -1.0
+            sub = SubPath(P_(v - L, s_ * W / 2))
+            sub.segs = [("l", P_(v, 0)), ("l", P_(v - lw, 0))]
+        else:
+            sub = SubPath(P_(v - L, W / 2))
+            sub.segs = [("l", P_(v, 0)), ("l", P_(v - L, -W / 2))]
+        return [sub], "stroke-miter", (m + lw / 2) if not tip.reversed else 0.0
+    if kind == "implies":
+        # arrows.meta's Implies, measured on a double line 3.19pt wide (0.5pt strokes, 2.2pt apart).
+        k = (total if total is not None else 3 * lw) / 3.18808 * 72.27 / 72.0
+        sub = SubPath(P_(-4.821 * k, 3.564 * k))
+        sub.segs = [("c", P_(-3.947 * k, 1.681 * k), P_(-1.593 * k, 0.067 * k), P_(-0.248 * k, 0)),
+                    ("c", P_(-1.593 * k, -0.067 * k), P_(-3.947 * k, -1.681 * k), P_(-4.821 * k, -3.564 * k))]
+        return [sub], "stroke-round", 3.019 * k if not tip.reversed else 0.0
     # "to": two curved barbs, stroked with round joins; the point sits half a line width
     # back from the end, and the line stops a line width back (measured from pgf's output).
     if not tip.reversed:
@@ -585,11 +610,14 @@ class Writer:
         if bbox is not None:
             args.append("bbox: (" + ", ".join(num(v) for v in bbox) + ")")
         if scene.baseline is not None:
-            args.append(f"baseline: {num(self._baseline(scene.baseline, state))}")
+            value = self._baseline(scene.baseline, state)
+            args.append('baseline: "center"' if value is None else f"baseline: {num(value)}")
         return f"rc-canvas({', '.join(args)})"
 
-    def _baseline(self, value: str, state: State) -> float:
+    def _baseline(self, value: str, state: State):
         text = str(value).strip()
+        if text.replace(" ", "") == "(currentboundingbox.center)":
+            return None
         if re.search(r"[a-z]", text):
             return length(text, state.font.size)
         return state.point(0.0, float(text))[1]
@@ -669,6 +697,9 @@ class Writer:
             elif isinstance(item, Link):
                 flush()
                 out.append(self._link(item, state, clip))
+            elif isinstance(item, Matrix):
+                flush()
+                out.append(self._matrix(item, state, clip))
             else:
                 raise TypeError(f"unknown scene item {type(item).__name__}")
             i += 1
@@ -824,7 +855,8 @@ class Writer:
                 out.append(self._place(self._curve(shapes, None, color, False)))
             else:
                 cap = "round" if paint == "stroke-round" else "butt"
-                s = f"(paint: {color}, thickness: {num(lw)}pt, cap: \"{cap}\", join: \"round\")"
+                join = "miter" if paint == "stroke-miter" else "round"
+                s = f"(paint: {color}, thickness: {num(lw)}pt, cap: \"{cap}\", join: \"{join}\")"
                 out.append(self._place(self._curve(shapes, s, None, False)))
         return out
 
@@ -869,8 +901,9 @@ class Writer:
                     style = f"fill: {color}, stroke: none"
                 else:
                     cap = "round" if paint == "stroke-round" else "butt"
+                    join = "miter" if paint == "stroke-miter" else "round"
                     style = (f"fill: none, stroke: (paint: {color}, thickness: {num(lw)}pt, "
-                             f"cap: \"{cap}\", join: \"round\")")
+                             f"cap: \"{cap}\", join: \"{join}\")")
                 out.append(f"(style: ({style}), segs: {_local_segs(shapes)})")
                 cut += _tip_size(tip, lw, total)[0] if k < len(chain) - 1 else back
             return f"(cut: {num(cut)}, shapes: ({', '.join(out)}{',' if len(out) == 1 else ''}))"
@@ -985,6 +1018,35 @@ class Writer:
         return f"curve({', '.join(args)}, {', '.join(parts)})"
 
     # nodes --------------------------------------------------------------------------------
+    def _matrix(self, matrix: Matrix, state: State, clip: Optional[Rect]) -> str:
+        """A ``\\matrix``: rc.typ sizes its columns and rows once the cells are laid out."""
+        st = state.apply(matrix.options, node=True)
+        em = st.font.size
+        cells_state = state.apply(matrix.options)
+        rows = []
+        count = 0
+        for row in matrix.rows:
+            cells = []
+            for cell in row:
+                if cell is None:
+                    cells.append("none")
+                    continue
+                options = ", ".join(o for o in (matrix.cell_options, cell.options) if o)
+                placed = Node(at=(0.0, 0.0), content=cell.content, options=options, name=cell.name)
+                cells.append(self._node(placed, cells_state, clip))
+                count += 1
+            rows.append("(" + ", ".join(cells) + ("," if len(cells) == 1 else "") + ")")
+        x, y = state.point(matrix.at[0], matrix.at[1])
+        xsep = st.inner_xsep if st.inner_xsep is not None else 0.3333 * em
+        ysep = st.inner_ysep if st.inner_ysep is not None else 0.3333 * em
+        outer = st.outer_sep if st.outer_sep is not None else 0.5 * st.line_width
+        fields = [f"at: ({num(x)}, {num(y)})", f"csep: {num(length(matrix.column_sep, em))}",
+                  f"rsep: {num(length(matrix.row_sep, em))}", f"pad: ({num(xsep + outer)}, {num(ysep + outer)})",
+                  f"nodes: {count}", "rows: (" + ", ".join(rows) + ("," if len(rows) == 1 else "") + ")"]
+        if matrix.name:
+            fields.append(f"name: {string(matrix.name)}")
+        return '(k: "mx", ' + ", ".join(fields) + ")"
+
     def _node(self, node: Node, state: State, clip: Optional[Rect]) -> str:
         st = state.apply(node.options, node=True)
         self.unknown.update(st.unknown)
@@ -1026,6 +1088,11 @@ class Writer:
                 at += f", x: {num(state.point(ref.x, 0.0)[0] + E + st.node_shift[0])}"
             if ref.y is not None:
                 at += f", y: {num(state.point(0.0, ref.y)[1] + F + st.node_shift[1])}"
+            elif ref.y_of is not None:
+                other = ref.y_of
+                ody = (length(other.yshift, em) if other.yshift else 0.0) + F + st.node_shift[1]
+                at += (f", yref: (ref: {string(other.node)}, anchor: {_anchor_value(other.anchor)}, "
+                       f"dy: {num(ody)})")
             fields = [f"at: ({at})"]
         else:
             x, y = state.point(node.at[0], node.at[1])
@@ -1042,7 +1109,12 @@ class Writer:
             fields.append("lines: ()")
         else:
             fields.append("lines: (" + ", ".join(lines) + ("," if len(lines) == 1 else "") + ")")
-            skips = line_skips(node.content) if isinstance(node.content, str) else []
+            if isinstance(node.content, str):
+                skips = line_skips(node.content)
+            elif isinstance(node.content, (list, tuple)):
+                skips = _content_lines(node.content)[1]
+            else:
+                skips = []
             if any(skips):
                 gaps = [pt(length(v, em, "pt")) if v else "0pt" for v in skips]
                 fields.append("gaps: (" + ", ".join(gaps) + ("," if len(gaps) == 1 else "") + ")")
@@ -1125,6 +1197,8 @@ class Writer:
         if isinstance(content, str):
             parts = split_lines(content)
             return [self._wrap_font(self.markup(p, st.font), st) for p in parts], None
+        if isinstance(content, (list, tuple)):
+            return [self._wrap_font(self.content(line, st), st) for line in _content_lines(content)[0]], None
         return [self._wrap_font(self.content(content, st), st)], None
 
     def markup(self, text: str, font: Font) -> str:
@@ -1307,3 +1381,20 @@ def write_typst_document(scene: Scene, margin: str = "1mm", unknown: Optional[Se
         head += ARABIC_RULE
     parts = before + body + after
     return head + "\n" + "\n".join(p for p in parts if p) + "\n"
+
+
+def _content_lines(content) -> Tuple[List[list], List[str]]:
+    """A list content split at the ``\\\\`` of its text parts: the lines, and each break's extra space."""
+    lines: List[list] = [[]]
+    skips: List[str] = []
+    for part in content:
+        if isinstance(part, str):
+            pieces = split_lines(part)
+            extra = line_skips(part)
+            lines[-1].append(pieces[0])
+            for piece, skip in zip(pieces[1:], extra):
+                lines.append([piece])
+                skips.append(skip)
+        else:
+            lines[-1].append(part)
+    return lines, skips

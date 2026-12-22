@@ -318,7 +318,7 @@ _ITALIC_CORRECTION: Dict[Tuple[str, bool], Dict[str, int]] = {
 
 
 # \sf@size of LaTeX's size10.clo: the size of a script set in text of a given size.
-_SCRIPT_SIZES = ((5.0, 5.0), (7.0, 5.0), (8.0, 6.0), (9.0, 6.0), (10.0, 7.0), (12.0, 8.0),
+_SCRIPT_SIZES = ((5.0, 5.0), (6.0, 5.0), (7.0, 5.0), (8.0, 6.0), (9.0, 6.0), (10.0, 7.0), (12.0, 8.0),
                  (14.4, 10.0), (17.28, 12.0), (20.74, 14.4), (24.88, 20.74))
 # Superscript and subscript shifts of the math symbol font (cmsy10: sup1 and sub1), in em.
 _SUP_SHIFT = 0.412892
@@ -653,7 +653,7 @@ class Reader:
                 self.i += 2 if display else 1
                 body = self._math("$$" if display else "$")
                 flush()
-                out.append(self._math_markup(body))
+                out.append(self._math_markup(body, font))
                 continue
             if ch == "~":
                 self.i += 1
@@ -696,7 +696,7 @@ class Reader:
         flush()
         return "".join(out)
 
-    def _math_markup(self, body: str) -> str:
+    def _math_markup(self, body: str, font: Optional[Font] = None) -> str:
         body = body.strip()
         if not body:
             return ""
@@ -704,6 +704,22 @@ class Reader:
         body = re.sub(r"(?<!\\)\*", r"\\ast ", body)
         # an Arabic label in math is text (mitex does not know RockCompass's \rcarabic)
         body = body.replace("\\rcarabic{", "\\text{")
+        sub = re.fullmatch(r"_(?:\{\s*(\d+)\s*\}|(\d))", body)
+        if sub and font is not None:
+            # A number as a subscript alone (H$_{2}$): TeX sets it in roman at the script size,
+            # lowered by its sub1 and followed by \scriptspace; Typst's math would lower it more.
+            digits = sub.group(1) or sub.group(2)
+            small = replace(font, size=_script_size(font.size), bold=False, italic=False)
+            args = font_args(small, font)
+            shift = 0.15 * font.size if font.size >= 9.99 else 1.0
+            return (f"#box(baseline: {pt(shift)})[#text({', '.join(args)})[#{string(digits)}]]"
+                    f"#h({pt(0.5)})")
+        if body[0] in "_^" and "_" in body and "^" in body:
+            # Scripts with no nucleus: TeX attaches both to an empty one, stacked.
+            body = "{}" + body
+        if body in ("+", "-", "\\pm", "\\mp"):
+            # TeX gives the sign its font height and depth; Typst would give it its ink only.
+            return f"#mi({string(body)})#box(width: 0pt, height: 0.666667em, baseline: 0.083333em)"
         return f"#mi({string(body)})"
 
     def _command(self, name: str, font: Font, spaced: bool) -> Optional[str]:  # noqa: C901
@@ -757,9 +773,13 @@ class Reader:
             h = length(height, font.size)
             return (f"#box(width: {pt(length(width, font.size))}, height: {pt(h)}, "
                     f"baseline: {pt(-lift)}, fill: rc-current-color())")
+        if name == "ce":
+            from .mhchem import ce_markup
+
+            return ce_markup(self._group(), font, self)
         if name in ("ensuremath", "(", "["):
             body = self._group() if name == "ensuremath" else self._math("\\)" if name == "(" else "\\]")
-            return self._math_markup(body)
+            return self._math_markup(body, font)
         if name == "scalebox":
             sx = float(self._group())
             sy_text = self._optional()

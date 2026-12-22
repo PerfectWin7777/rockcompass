@@ -143,6 +143,8 @@ class Ref:
     yshift: str = ""
     x: Optional[float] = None
     y: Optional[float] = None
+    #: Another point whose height replaces this point's: TikZ's ``(name.anchor |- other)``.
+    y_of: Optional["Ref"] = None
 
 
 @dataclass
@@ -195,6 +197,24 @@ class Node:
     at: Union[Point, Ref, Between]
     content: "Content"
     options: str = ""
+    name: Optional[str] = None
+
+
+@dataclass
+class Matrix:
+    """TikZ's ``\\matrix``: nodes in rows and columns, placed by their size.
+
+    A column is as wide as its widest cell and the next one starts
+    ``column_sep`` after it; rows likewise with ``row_sep``. ``None`` leaves a
+    cell empty. ``cell_options`` apply to every cell (TikZ's ``nodes={...}``).
+    """
+
+    rows: List[List[Optional["Node"]]]
+    column_sep: str = "0pt"
+    row_sep: str = "0pt"
+    cell_options: str = ""
+    options: str = ""
+    at: Point = (0.0, 0.0)
     name: Optional[str] = None
 
 

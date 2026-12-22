@@ -41,6 +41,10 @@ open(out, "wb").write(rc.draw(tool, rc.examples(tool)[name], engine="pdflatex").
 """
 
 
+
+#: Examples that a tool draws with LaTeX on purpose (a molecule given as chemfig code).
+LATEX_ONLY = {("chemistry", "chemfig_passthrough")}
+
 def render(pdf, size=None):
     import pypdfium2
     from PIL import Image
@@ -154,7 +158,11 @@ def run(job):
             start = time.perf_counter()
             figure = rc.draw(tool, spec, engine="typst")
             if not figure.uses_typst:
-                raise RuntimeError("drawn with LaTeX: the Typst engine could not read this figure")
+                if (tool, name) not in LATEX_ONLY:
+                    raise RuntimeError("drawn with LaTeX: the Typst engine could not read this figure")
+                result["latex_only"] = True
+                side_by_side(images, out / f"{tool}--{name}.png")
+                return result
             typst_pdf = figure.pdf()
             result["typst_s"] = round(time.perf_counter() - start, 2)
             drawn = render(typst_pdf)
@@ -215,6 +223,9 @@ def main(argv=None):
     typst = [r for r in results if "typst_diff" in r]
     far = [r for r in typst if r["typst_diff"] > args.limit or r.get("typst_ink", 0) > args.ink_limit]
     print(f"{len(results)} examples, {len(errors)} errors")
+    only = [r for r in results if r.get("latex_only")]
+    if only:
+        print(f"Drawn with LaTeX by design (chemfig code): {', '.join(r['example'] for r in only)}")
     if args.reference:
         print(f"LaTeX identical to {args.reference}: {len(results) - len(changed) - len(errors)}/{len(results)}")
     if typst:

@@ -131,7 +131,17 @@ def _build(
                     )
                     chosen, scene = None, _tikz_scene(tikz)
         elif figure_tool.has_scene():
-            scene = figure_tool.to_scene(validated)
+            try:
+                scene = figure_tool.to_scene(validated)
+            except TikzReadError as exc:
+                if chosen == "typst":
+                    warnings.warn(
+                        f"The tool '{figure_tool.name}' cannot draw this figure with Typst ({exc}): "
+                        "it is drawn with LaTeX.",
+                        RockCompassWarning,
+                        stacklevel=3,
+                    )
+                chosen, scene = None, None
     if chosen == "typst" and scene is None:
         warnings.warn(
             f"The tool '{figure_tool.name}' has no Typst version yet: it is drawn with LaTeX.",

@@ -157,17 +157,21 @@ def test_engine_from_environment(demo_tool, monkeypatch):
     assert not rc.draw(demo_tool, {}, engine="latex").uses_typst
 
 
-def test_tool_without_scene_falls_back_to_latex(monkeypatch):
+def test_figure_typst_cannot_draw_falls_back_to_latex(monkeypatch):
+    # chemfig code is drawn by chemfig: that figure stays with LaTeX.
     monkeypatch.setenv("ROCKCOMPASS_ENGINE", "")
-    tool = next(t for t in rc.registry.all_tools() if not t.has_scene())
-    spec = next(iter(tool.examples().values()))
+    spec = rc.examples("chemistry")["chemfig_passthrough"]
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        figure = rc.draw(tool.name, spec, engine="typst")
+        figure = rc.draw("chemistry", spec, engine="typst")
     assert figure.engine is None
-    assert any(issubclass(w.category, rc.RockCompassWarning) for w in caught)
+    assert any(issubclass(w.category, rc.RockCompassWarning) and "chemfig" in str(w.message) for w in caught)
     with pytest.raises(rc.OutputFormatError):
         figure.typ()
+
+
+def test_every_tool_has_a_scene():
+    assert [t.name for t in rc.registry.all_tools() if not t.has_scene()] == []
 
 
 def test_missing_typst_is_reported(demo_tool, monkeypatch):
@@ -251,7 +255,9 @@ def test_smooth_path_passes_through_its_points():
 
 
 # -- ported tools ------------------------------------------------------------------
-PORTED = ["stereonet", "ternary", "sign", "plot", "variation", "graph", "chart", "circuit"]
+PORTED = ["stereonet", "ternary", "sign", "plot", "variation", "graph", "chart", "circuit", "chemistry"]
+#: Examples that stay with LaTeX under Typst (chemfig code).
+LATEX_ONLY = {("chemistry", "chemfig_passthrough")}
 
 
 @pytest.mark.parametrize("tool", PORTED)
@@ -263,6 +269,8 @@ def test_ported_tool_has_a_scene(tool):
 @pytest.mark.parametrize("tool", PORTED)
 def test_ported_tool_examples_compile_with_typst(tool):
     for name, data in rc.examples(tool).items():
+        if (tool, name) in LATEX_ONLY:
+            continue
         figure = rc.draw(tool, data, engine="typst")
         assert figure.uses_typst, name
         assert figure.svg().startswith("<svg") or "<svg" in figure.svg(), name
@@ -447,3 +455,56 @@ def test_circuit_scene_draws_every_component():
         scene = tool.to_scene(spec)
         assert scene.items, name
         assert "\\begin{tikzpicture}" in scene.tikz(), name
+
+
+def test_mhchem_formulas_and_arrows():
+    from rockcompass.scene.latex import to_markup
+    from rockcompass.scene.mhchem import _tokens
+
+    kinds = [k for k, _ in _tokens("2 H2 + O2 <=>[{heat}][x] 2H2O")]
+    assert kinds == ["coef", "space", "species", "space", "plus", "space", "species", "space", "arrow",
+                     "space", "coef", "species"]
+    markup, unknown = to_markup(r"\ce{SO4^2- + Fe^3+ -> NH4+}")
+    assert not unknown
+    assert markup.count("#box(baseline: -") == 3      # three charges, raised
+    assert "rc-ce-arrow(\"yields\"" in markup
+    markup, _ = to_markup(r"\Large\ce{A <=>[{\ce{Fe}}][{450 bar}] B}")
+    assert "rc-ce-arrow(\"equilibrium\"" in markup and "size: 14.4" in markup
+
+
+def test_matrix_and_perpendicular_refs_in_tikz():
+    from rockcompass.scene import Matrix, Node, Ref
+
+    scene = Scene()
+    scene.add(Matrix([[Node((0, 0), "a", name="m0"), None]], "9mm", "7mm", "anchor=center"))
+    scene.node(Ref("m0", "south", y_of=Ref("low")), "c", "anchor=north")
+    text = scene.tikz()
+    assert r"\matrix[column sep=9mm, row sep=7mm, nodes={anchor=center}]" in text
+    assert r"\node (m0) {a}; &" in text
+    assert "(m0.south |- low.center)" in text
+
+
+def test_straight_barb_and_implies_tips():
+    st = State().apply("-{Straight Barb[left, length=2.2mm]}")
+    tip = st.end_tips[0]
+    assert tip.kind == "barb" and tip.side == "left"
+    assert State().apply("-{Implies}").end_tips[0].kind == "implies"
+
+
+def test_lone_subscripts_follow_tex():
+    from rockcompass.scene.latex import to_markup
+
+    markup, _ = to_markup("H$_{2}$O")
+    assert '#box(baseline: 1.4944pt)[#text(font: "RC Roman 7", size: 6.9738pt)[#"2"]]' in markup
+    markup, _ = to_markup("H$_{4}^{+}$")
+    assert 'mi("{}_{4}^{+}")' in markup
+
+
+@needs_typst
+def test_chemistry_draws_with_typst():
+    source = rc.draw("chemistry", rc.examples("chemistry")["functional_groups"], engine="typst").typ()
+    assert '(k: "mx"' in source
+    source = rc.draw("chemistry", rc.examples("chemistry")["esterification"], engine="typst").typ()
+    assert "yref:" in source            # captions under the lowest point
+    source = rc.draw("chemistry", rc.examples("chemistry")["equilibrium"], engine="typst").typ()
+    assert 'rc-ce-arrow("equilibrium"' in source

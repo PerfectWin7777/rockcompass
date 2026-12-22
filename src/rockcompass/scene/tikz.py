@@ -2,7 +2,7 @@
 
 from typing import List
 
-from .model import Between, Cell, Link, Node, P, Path, Ref, Scene, Scope, Table
+from .model import Between, Cell, Link, Matrix, Node, P, Path, Ref, Scene, Scope, Table
 
 
 def num(value: float) -> str:
@@ -60,6 +60,8 @@ def _at(at) -> str:
             return f"({num(at.x)},0 |- {target})"
         if at.y is not None:
             return f"({target} |- 0,{num(at.y)})"
+        if at.y_of is not None:
+            return f"({target} |- {_at(at.y_of)[1:-1]})"
         return f"({target})"
     return point(at)
 
@@ -155,6 +157,8 @@ def _items(items) -> List[str]:
         elif isinstance(item, Node):
             name = f" ({item.name})" if item.name else ""
             out.append(rf"\node{_opts(item.options)}{name} at {_at(item.at)} {{{content_text(item.content)}}};")
+        elif isinstance(item, Matrix):
+            out.append(_matrix_text(item))
         elif isinstance(item, Scope):
             out.append(rf"\begin{{scope}}{_opts(item.options)}")
             out.extend(_items(item.items))
@@ -162,6 +166,27 @@ def _items(items) -> List[str]:
         else:
             raise TypeError(f"unknown scene item {type(item).__name__}")
     return out
+
+
+def _matrix_text(matrix: Matrix) -> str:
+    options = f"column sep={matrix.column_sep}, row sep={matrix.row_sep}"
+    if matrix.cell_options:
+        options += f", nodes={{{matrix.cell_options}}}"
+    if matrix.options:
+        options += ", " + matrix.options
+    name = f" ({matrix.name})" if matrix.name else ""
+    lines = [rf"\matrix[{options}]{name} at {_at(matrix.at)} {{"]
+    for row in matrix.rows:
+        cells = []
+        for cell in row:
+            if cell is None:
+                cells.append("")
+                continue
+            cell_name = f" ({cell.name})" if cell.name else ""
+            cells.append(rf"\node{_opts(cell.options)}{cell_name} {{{content_text(cell.content)}}};")
+        lines.append(" &\n".join(cells) + r" \\")
+    lines.append("};")
+    return "\n".join(lines)
 
 
 def write_tikz(scene: Scene) -> str:
