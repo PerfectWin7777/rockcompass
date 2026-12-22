@@ -21,6 +21,11 @@ DIAGRAM_HEIGHT = 1.7
 DEFLECTION_HEIGHT = 1.0
 
 
+
+def _arrow_length() -> float:
+    """Length of a force arrow: 0.9 cm, and at least 7.5 mm on paper when a print layout shrinks the beam."""
+    return max(0.9, physical(0.75))
+
 class _BeamFigure:
     def __init__(self, spec: BeamSpec, res: BeamResult):
         self.spec, self.res = spec, res
@@ -122,14 +127,14 @@ class _BeamFigure:
             name = p.name or (f"F_{i}" if many else "F")
             label = rf"${name} = {self.n(abs(p.value))}$ {self.fu}" if spec.show.load_values else f"${name}$"
             if p.value > 0:      # downward, above the beam
-                tail = (x, top + 0.9)
+                tail = (x, top + _arrow_length())
                 d.arrow(tail, (x, BEAM_HALF + 0.01), "line width=1pt", "Stealth[length=2.6mm,width=1.6mm]")
                 g = physical(0.12)
                 d.place_text([((x, tail[1] + physical(0.05)), "south"), ((x + g, tail[1] - 0.2), "west"),
                               ((x - g, tail[1] - 0.2), "east")], label)
                 self.top = max(self.top, tail[1] + 0.35)
             else:                # upward, below the beam
-                tail = (x, self.bottom - 0.9)
+                tail = (x, self.bottom - _arrow_length())
                 d.arrow(tail, (x, -BEAM_HALF - 0.01), "line width=1pt", "Stealth[length=2.6mm,width=1.6mm]")
                 g = physical(0.12)
                 d.place_text([((x + g, tail[1] + 0.2), "west"), ((x - g, tail[1] + 0.2), "east"),
@@ -154,14 +159,14 @@ class _BeamFigure:
     def _reactions(self) -> None:
         d, spec, res = self.d, self.spec, self.res
         y_top = self.bottom - 0.12
-        y_tail = y_top - 0.9
+        y_tail = y_top - _arrow_length()
         lowest = y_tail
         for s in spec.supports:
             r = res.reactions[s.name]
             x = self.X(s.x)
             top, tail = y_top, y_tail
             if s.type == "fixed":   # arrow beside the wall, away from the moment arc
-                top, tail = -BEAM_HALF - 0.05, -BEAM_HALF - 1.0
+                top, tail = -BEAM_HALF - 0.05, -BEAM_HALF - 0.05 - max(0.95, physical(0.75))
                 x += 0.9 if s.x < spec.length / 2 else -0.9
             up = r["V"] >= 0
             a, b = ((x, tail), (x, top)) if up else ((x, top), (x, tail))
