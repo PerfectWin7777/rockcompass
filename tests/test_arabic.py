@@ -1,6 +1,7 @@
 """Arabic labels: kept, laid out right to left, drawn by LuaLaTeX or Typst."""
 
 import shutil
+import subprocess
 
 import pytest
 
@@ -15,7 +16,13 @@ except ImportError:  # pragma: no cover
     HAS_TYPST = False
 
 needs_typst = pytest.mark.skipif(not HAS_TYPST, reason="typst is not installed")
-needs_lualatex = pytest.mark.skipif(not shutil.which("lualatex"), reason="LuaLaTeX is not installed")
+# LuaLaTeX draws Arabic with fontspec (through luaotfload) and babel's bidi: an installation
+# that has the program but not these packages cannot, and says so in its log
+HAS_LUALATEX = bool(shutil.which("lualatex")) and all(
+    subprocess.run(["kpsewhich", name], capture_output=True, text=True).stdout.strip()
+    for name in ("fontspec.sty", "luaotfload.sty", "babel.sty")
+) if shutil.which("kpsewhich") else False
+needs_lualatex = pytest.mark.skipif(not HAS_LUALATEX, reason="LuaLaTeX with fontspec and babel is not installed")
 
 TITLE = "مساحة بين منحنيين"
 FUNCTION = "الدالة"
