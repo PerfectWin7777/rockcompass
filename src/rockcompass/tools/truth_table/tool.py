@@ -100,6 +100,7 @@ class TruthTableTool(BaseTool):
     reads_tikz = True
     aliases = ("boolean_table", "logic_table", "table_de_verite", "truthtable")
     domain = "computing"
+    layout_strategy = "text"
     summary = ("Truth tables of Boolean expressions or minterms, with intermediate columns, don't cares, the "
                "canonical forms and the simplified sum of products and product of sums")
     spec_model = TruthTableSpec

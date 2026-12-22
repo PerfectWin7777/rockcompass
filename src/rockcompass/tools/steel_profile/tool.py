@@ -147,6 +147,7 @@ class SteelProfileTool(BaseTool):
     reads_tikz = True
     aliases = ("steel_section", "rolled_section", "ipe", "hea", "heb", "upn")
     domain = "engineering"
+    layout_strategy = "drafting"
     summary = "Dimensioned cross-sections of IPE, HEA, HEB, UPN and angle sections, with their computed properties."
     spec_model = SteelProfileSpec
 

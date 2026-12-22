@@ -1,15 +1,16 @@
 """The Figure object returned by :func:`rockcompass.draw`."""
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Dict, Optional, Union
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Union
 
 from .errors import OutputFormatError
 from .render.latex import compile_pdf
-from .render.preamble import build_document
+from .render.preamble import PREAMBLE, build_document
 from .render.raster import pdf_to_png
 from .render.vector import pdf_to_svg
 
 if TYPE_CHECKING:  # pragma: no cover
+    from .layout import Layout
     from .scene import Scene
 
 
@@ -38,6 +39,8 @@ class Figure:
         facts: Optional[Dict[str, Any]] = None,
         engine: Optional[str] = None,
         scene: Union["Scene", Callable[[], Optional["Scene"]], None] = None,
+        font_size: Optional[float] = None,
+        layout_scale: float = 1.0,
     ) -> None:
         self.tool = tool
         self.spec = spec
@@ -45,6 +48,13 @@ class Figure:
         self.facts = dict(facts or {})
         self.engine = engine
         self._scene = scene
+        #: Size of the normal text in pt (``None``: 10 pt, the default).
+        self.font_size = font_size
+        #: Scale applied to the picture's coordinates (not to its text or lines) to meet a print width.
+        self.layout_scale = layout_scale
+        #: The :class:`~rockcompass.Layout` the figure was drawn with, if any.
+        self.layout: Optional["Layout"] = None
+        self._drawing_scales: List[float] = []
         self._pdf: Optional[bytes] = None
         self._typ: Optional[str] = None
         if self.uses_typst and (scene is None or callable(scene)):
@@ -67,9 +77,17 @@ class Figure:
         return (self.engine or "").lower() == "typst"
 
     # -- sources ---------------------------------------------------------
+    def _preamble(self) -> Optional[str]:
+        """The LaTeX preamble with the layout's font size and scale, or ``None`` for the default one."""
+        from .layout import latex_preamble
+
+        preamble = latex_preamble(PREAMBLE, self.font_size, self.layout_scale)
+        return None if preamble is PREAMBLE else preamble
+
     def latex(self) -> str:
         """A complete, standalone LaTeX document for the figure."""
-        return build_document(self.tikz)
+        preamble = self._preamble()
+        return build_document(self.tikz) if preamble is None else build_document(self.tikz, preamble)
 
     def typ(self) -> str:
         """A complete, standalone Typst document for the figure.
@@ -82,7 +100,12 @@ class Figure:
                 f"The tool '{self.tool}' has no Typst version yet: draw it with the LaTeX engine."
             )
         if self._typ is None:
-            self._typ = self.scene.typst()
+            if self.font_size is None and self.layout_scale == 1.0:
+                self._typ = self.scene.typst()
+            else:
+                from .scene.typst import write_typst_document
+
+                self._typ = write_typst_document(self.scene, scale=self.layout_scale, font_size=self.font_size)
         return self._typ
 
     # -- renderings ------------------------------------------------------
@@ -94,7 +117,7 @@ class Figure:
 
                 self._pdf = compile_typst(self.typ(), "pdf")
             else:
-                self._pdf = compile_pdf(self.tikz, engine=self.engine)
+                self._pdf = compile_pdf(self.tikz, engine=self.engine, preamble=self._preamble())
         return self._pdf
 
     def png(self, dpi: int = 300, padding: int = 0, transparent: bool = False) -> bytes:
@@ -123,15 +146,45 @@ class Figure:
             return compile_typst(self.typ(), "svg").decode("utf-8")
         return pdf_to_svg(self.pdf(), converter=converter)
 
+    def with_layout(
+        self,
+        layout: Any = None,
+        *,
+        print_width: Union[str, float, None] = None,
+        font_size: Union[str, float, None] = None,
+    ) -> "Figure":
+        """The same figure drawn again with a print layout (see :class:`~rockcompass.Layout`).
+
+        Settings not given keep the values of this figure's own layout.
+        """
+        from .api import draw
+
+        engine = self.engine
+        return draw(self.tool, self.spec, engine=engine if engine is not None else "latex", layout=layout,
+                    print_width=print_width, font_size=font_size, profile=self.layout)
+
     def save(
-        self, path: Union[str, Path], dpi: int = 300, svg_converter: str = "auto", **png_options: Any
+        self,
+        path: Union[str, Path],
+        dpi: int = 300,
+        svg_converter: str = "auto",
+        *,
+        layout: Any = None,
+        print_width: Union[str, float, None] = None,
+        font_size: Union[str, float, None] = None,
+        **png_options: Any,
     ) -> Path:
         """Write the figure to a file whose extension picks the format.
 
         Supported extensions: ``.pdf``, ``.png``, ``.svg``, ``.jpg`` (or
         ``.jpeg``), ``.webp``, ``.tex`` (full document) and ``.tikz`` (figure
-        body only). ``svg_converter`` is passed to :meth:`svg`.
+        body only). ``svg_converter`` is passed to :meth:`svg`. ``layout``,
+        ``print_width`` and ``font_size`` draw the figure again for print
+        first (see :meth:`with_layout`).
         """
+        if layout is not None or print_width is not None or font_size is not None:
+            figure = self.with_layout(layout, print_width=print_width, font_size=font_size)
+            return figure.save(path, dpi=dpi, svg_converter=svg_converter, **png_options)
         target = Path(path)
         suffix = target.suffix.lower()
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -146,7 +199,13 @@ class Figure:
         elif suffix == ".tex":
             target.write_text(self.latex(), encoding="utf-8")
         elif suffix == ".tikz":
-            target.write_text(self.tikz + "\n", encoding="utf-8")
+            preamble = self._preamble()
+            head = ""
+            if preamble is not None:
+                extra = preamble[len(PREAMBLE):].rstrip("\n").splitlines()
+                head = ("% RockCompass print layout: add these lines to your preamble\n"
+                        + "\n".join("% " + line for line in extra) + "\n")
+            target.write_text(head + self.tikz + "\n", encoding="utf-8")
         elif suffix == ".typ":
             target.write_text(self.typ(), encoding="utf-8")
         else:

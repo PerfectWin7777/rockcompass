@@ -390,6 +390,9 @@ class OpticsTool(BaseTool):
     reads_tikz = True
     aliases = ("geometrical_optics", "optics_bench", "lens_diagram")
     domain = "physics"
+    layout_strategy = "width"
+    layout_width_field = "config.width"
+    layout_resets = {'config.scale': None}
     summary = ("Geometrical optics: thin lenses and lens systems with their characteristic rays and images, plane and "
                "spherical mirrors, refraction at a boundary and prisms, with images, magnifications and angles "
                "computed.")

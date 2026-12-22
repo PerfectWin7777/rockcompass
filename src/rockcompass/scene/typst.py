@@ -15,7 +15,7 @@ from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from .latex import TEX_PT, baseline_skip, family_name, font_args, line_skips, pt, rgb, split_lines, string, to_markup
 from .model import Between, Cell, Link, Node, P, Path, Ref, Scene, Scope, Table
-from .options import CM, CMYKColor, Font, State, Tip, length, mix, split
+from .options import CM, CMYKColor, Font, State, Tip, base_size, body_size, length, mix, split
 
 Point = Tuple[float, float]
 Rect = Tuple[float, float, float, float]
@@ -437,7 +437,7 @@ def parse_columns(spec: str, tabcolsep: float) -> Tuple[List[Tuple[str, Optional
     pending: Optional[float] = None   # space from an @{} before the next column
     for index, (kind, arg) in enumerate(tokens):
         if kind in "lcrpmb":
-            width = length(arg or "0", 10.0, "pt") if kind in "pmb" else None
+            width = length(arg or "0", base_size(), "pt") if kind in "pmb" else None
             cols.append(["l" if kind in "pmb" else kind, width, tabcolsep if pending is None else pending, tabcolsep])
             pending = None
             rules.append(0)
@@ -474,13 +474,13 @@ def _space_of(expr: str, unknown: Set[str]) -> float:
         if name.startswith("hspace") or name == "kern":
             total += length((arg or "0pt").strip("{}"))
         elif name == "quad":
-            total += 10.0
+            total += base_size()
         elif name == "qquad":
-            total += 20.0
+            total += 2 * base_size()
         elif name == ",":
-            total += 10.0 / 6
+            total += base_size() / 6
         elif name == "enspace":
-            total += 5.0
+            total += base_size() / 2
     if not re.fullmatch(r"(\\(hspace\*?|kern|quad|qquad|,|enspace)\s*(\{[^}]*\}|[-+.\d]+\s*[a-z]{2})?\s*)*", expr):
         unknown.add(f"@{{{expr}}}")
     return total
@@ -1238,15 +1238,25 @@ def _anchor_value(anchor: str) -> str:
         return string(anchor.strip())
 
 
-def write_typst_document(scene: Scene, margin: str = "1mm", unknown: Optional[Set[str]] = None) -> str:
-    """A complete Typst document holding the scene, framed like LaTeX's ``standalone``."""
-    writer = Writer()
-    base = State()
-    body = ["#" + writer.canvas(scene, base)]
-    before = [writer.content(part, base) for part in scene.before]
-    after = [writer.content(part, base) for part in scene.after]
-    if unknown is not None:
-        unknown.update(writer.unknown)
-    head = PREAMBLE.format(margin=margin, font=string(family_name(Font())), size=pt(10.0))
+def write_typst_document(scene: Scene, margin: str = "1mm", unknown: Optional[Set[str]] = None,
+                         scale: float = 1.0, font_size: Optional[float] = None) -> str:
+    """A complete Typst document holding the scene, framed like LaTeX's ``standalone``.
+
+    ``scale`` multiplies the picture's coordinates (not its text or lines) and
+    ``font_size`` sets its normal text size, as a print layout asks
+    (see :mod:`rockcompass.layout`).
+    """
+    with body_size(font_size):
+        writer = Writer()
+        base = State()
+        if scale != 1.0:
+            base.matrix = (scale, 0.0, 0.0, scale, 0.0, 0.0)
+        body = ["#" + writer.canvas(scene, base)]
+        text_base = State()
+        before = [writer.content(part, text_base) for part in scene.before]
+        after = [writer.content(part, text_base) for part in scene.after]
+        if unknown is not None:
+            unknown.update(writer.unknown)
+        head = PREAMBLE.format(margin=margin, font=string(family_name(Font())), size=pt(base_size()))
     parts = before + body + after
     return head + "\n" + "\n".join(p for p in parts if p) + "\n"

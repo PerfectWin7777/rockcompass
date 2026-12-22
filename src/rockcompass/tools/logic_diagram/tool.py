@@ -252,6 +252,7 @@ class LogicDiagramTool(BaseTool):
     reads_tikz = True
     aliases = ("logic_gates", "logic_circuit", "gate_diagram", "logigramme", "schema_logique")
     domain = "computing"
+    layout_min_scale = 0.7
     summary = ("Logic gate diagrams of Boolean expressions with input rails and their complements, in ANSI, IEC "
                "or IEEE symbols, as written, simplified, or with NAND or NOR gates only")
     spec_model = LogicDiagramSpec

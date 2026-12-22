@@ -298,6 +298,7 @@ class FoundationSectionTool(BaseTool):
     reads_tikz = True
     aliases = ("wall_foundation", "strip_footing", "footing_section", "quantity_surveying")
     domain = "engineering"
+    layout_strategy = "drafting"
     summary = ("Cross-section of a wall on a strip footing (blinding, footing, wall, ring beam, trench, backfill, "
                "slab), with the quantities of a bill of quantities.")
     spec_model = FoundationSectionSpec

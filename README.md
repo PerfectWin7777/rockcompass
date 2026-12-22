@@ -558,7 +558,8 @@ then delete the folders above if they exist.
 
 | Function | What it does |
 | --- | --- |
-| `rc.draw(tool, spec, engine=None)` | Validate `spec` and return a `Figure`. Nothing is compiled yet. |
+| `rc.draw(tool, spec, engine=None, layout=None, print_width=None, font_size=None, profile=None)` | Validate `spec` and return a `Figure`. Nothing is compiled yet, unless a `print_width` asks for one (see [Print layout](#print-layout-width-and-font-size)). |
+| `rc.Layout(print_width=..., font_size=...)`, `rc.Layout.load(path)` | A print layout, or one read from a JSON profile. |
 | `rc.validate(tool, spec)` | Validate `spec` and return the Pydantic model, or raise `SpecError`. |
 | `rc.guide(tool)` | The tool's guide in Markdown: fields, rules, facts and examples. |
 | `rc.schema(tool)` | The JSON Schema of the tool's specification. |
@@ -583,9 +584,62 @@ then delete the folders above if they exist.
 | `figure.pdf()` | PDF bytes, cropped to the drawing. Compiled once, then cached. |
 | `figure.png(dpi=300, padding=0, transparent=False)` | PNG bytes. The longest side is capped at 4000 pixels. |
 | `figure.svg(converter="builtin")` | SVG text, from the built-in converter or from `"dvisvgm"`, `"pdftocairo"` or `"external"` (either). |
-| `figure.save(path, dpi=300, **png_options)` | Write a file. The extension picks the format: `.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex` (full document) or `.tikz` (body only); any other extension raises `OutputFormatError`. Returns the path. |
+| `figure.with_layout(layout=None, print_width=None, font_size=None)` | The same figure drawn again for print (see [Print layout](#print-layout-width-and-font-size)). |
+| `figure.save(path, dpi=300, layout=None, print_width=None, font_size=None, **png_options)` | Write a file; a layout given here draws the figure again for print first. The extension picks the format: `.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex` (full document) or `.tikz` (body only); any other extension raises `OutputFormatError`. Returns the path. |
 
 In Jupyter a `Figure` displays itself as an image.
+
+### Print layout: width and font size
+
+A figure is drawn at its natural size: real centimetres, 10 pt text. To drop it
+into a book column at 100 %, give the space it goes into:
+
+```python
+import rockcompass as rc
+
+spec = rc.examples("sign")["rational_function"]
+fig = rc.draw("sign", spec, print_width="80mm", font_size=9)
+fig.save("sign-column.pdf")
+print(fig.facts["layout"])   # {'print_width_mm': 80.0, 'width_mm': 80.04, 'scale': 0.81, ...}
+```
+
+| Setting | Meaning |
+| --- | --- |
+| `print_width` | Width of the exported file, its 1 mm margin included: `"80mm"`, `"8cm"`, `"3.15in"`, `"226pt"` (TeX points), `"226bp"` (PostScript points) or a number of mm. |
+| `font_size` | Size of the figure's normal text in pt (5 to 20), to match the document's body or caption type. `\small`, `\footnotesize`... keep their ratio to it. |
+| `fit` | `"shrink"` (default) only reduces a figure wider than `print_width`; `"exact"` also enlarges a narrower one. |
+| `allow_overlap` | Reach `print_width` even when labels start to overlap (default: no). |
+
+Only the geometry follows the width: text, line widths, arrow tips and markers
+keep their physical size, so a figure reduced for a two-column page stays as
+legible as the full-width one. RockCompass finds the width by measuring the PDF
+(a few compilations, with LaTeX or Typst), the way each tool allows:
+
+- most tools scale their coordinates;
+- `plot`, `chart`, `grain_size`, `climate_chart`, `age_pyramid` and `optics` are laid out again at the
+  new width, so axes and ticks are placed for it;
+- technical drawings (`building_plan`, `foundation_section`, `mechanical_drawing`,
+  `reinforced_concrete`, `sheet_metal`, `steel_frame`, `steel_profile`) take the largest standard
+  scale (1:1, 1:2, 1:5...) that fits, so the "Scale 1/x" they print stays true;
+- `table`, `truth_table` and `karnaugh_map` are as wide as their text: only `font_size` applies.
+
+RockCompass never makes a figure illegible to meet a width. When labels that were
+apart would start to overlap, or symbols (resistors, gates, bonds) would get too small,
+it stops at the narrowest readable width, warns (`RockCompassWarning`) and reports it in
+`fig.facts["layout"]["min_width_mm"]`. A smaller `font_size` usually gets it narrower.
+
+The layout can come from three places; for each setting the first one given wins:
+
+1. the call (`print_width=`, `font_size=`, `layout=`; `--print-width`, `--font-size` on the
+   command line; the `draw_figure` arguments of the MCP server);
+2. the specification, under the reserved key `"layout"`, the same for every tool:
+   `{"layout": {"print_width": "80mm", "font_size": 9}, ...}`;
+3. a profile: `profile=rc.Layout.load("book.json")`, or `--layout book.json`, so that every
+   figure of a book shares one setting.
+
+With no layout the output is exactly the same as before. The `.tex` file of a fitted figure
+holds the font sizes and the scale in its preamble; a `.tikz` file (the picture only) lists the
+lines to add to your own preamble.
 
 ### Errors
 
@@ -647,6 +701,7 @@ Case, spaces and common names are forgiven (`Dark Gray`, `grey`, `navy`), and a 
 ```text
 rockcompass list [-l] [--json]
 rockcompass draw TOOL SPEC [-o/--output OUTPUT] [--dpi DPI] [--engine ENGINE] [--transparent] [--facts]
+                 [--print-width LENGTH] [--font-size SIZE] [--fit {shrink,exact}] [--allow-overlap] [--layout FILE]
 rockcompass validate TOOL SPEC
 rockcompass tikz TOOL SPEC [--full]
 rockcompass guide TOOL
@@ -662,7 +717,7 @@ rockcompass --version
 | Command | What it does |
 | --- | --- |
 | `list` | List the tools with their domains and summaries; `-l` adds their other names, `--json` gives machine-readable output. |
-| `draw` | Render a specification. `-o`/`--output` picks the file and its format (`.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex`, `.tikz`; default `TOOL.png`); `--dpi` sets the PNG resolution (default 300); `--transparent` removes the white background; `--engine` picks `pdflatex`, `lualatex` or `tectonic`; `--facts` also prints the computed facts as JSON on standard output (the `Saved` line then goes to standard error). |
+| `draw` | Render a specification. `-o`/`--output` picks the file and its format (`.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex`, `.tikz`; default `TOOL.png`); `--dpi` sets the PNG resolution (default 300); `--transparent` removes the white background; `--engine` picks `pdflatex`, `lualatex` or `tectonic`; `--facts` also prints the computed facts as JSON on standard output (the `Saved` line then goes to standard error); `--print-width`, `--font-size`, `--fit`, `--allow-overlap` and `--layout` lay the figure out for print (see [Print layout](#print-layout-width-and-font-size)). |
 | `validate` | Check a specification without rendering it. Exits with status 1 and lists the problems if it is invalid. |
 | `tikz` | Print the LaTeX body of the figure; `--full` prints a complete standalone document. |
 | `guide` | Print the guide of a tool. |

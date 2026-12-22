@@ -334,6 +334,7 @@ class ReinforcedConcreteTool(BaseTool):
     reads_tikz = True
     aliases = ("concrete", "rc_detailing", "rebar", "reinforcement")
     domain = "engineering"
+    layout_strategy = "drafting"
     summary = "Reinforcement drawings of beams, columns and pad footings, with bars placed and checked."
     spec_model = ReinforcedConcreteSpec
 

@@ -704,6 +704,9 @@ class ChartTool(BaseTool):
     name = "chart"
     aliases = ("statistics", "statistic_chart", "stat_chart")
     domain = "statistics"
+    layout_strategy = "width"
+    layout_width_field = "config.width"
+    layout_height_field = "config.height"
     summary = "Statistical charts (bars, stems, histograms, lines, scatter with regression, box plots, pies) and periodic signals."
     spec_model = ChartSpec
 

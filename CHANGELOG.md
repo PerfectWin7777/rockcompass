@@ -7,6 +7,22 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Added
 
+- Print layout ([#2](https://github.com/PerfectWin7777/rockcompass/issues/2)): `print_width`
+  (width of the exported file, margin included) and `font_size` (size of the normal text, the
+  other sizes keep their ratio), with `fit` and `allow_overlap`. Only the geometry follows the
+  width: text, line widths, arrow tips and markers keep their physical size. The width is found
+  by measuring the PDF, with LaTeX and with Typst; each tool says how: its coordinates are scaled,
+  pgfplots-like charts and optics are laid out again at the width, technical drawings take the
+  largest standard scale that fits (their printed scale stays true), and tables only take the
+  font size. Labels that were apart are not pushed onto each other, and symbols do not shrink
+  below a readable size: the figure stops at the narrowest readable width, with a warning and
+  `facts["layout"]["min_width_mm"]`. Given in the call (`draw(..., print_width=, font_size=,
+  layout=)`, `Figure.save(..., print_width=)`, `Figure.with_layout`), in the specification under
+  the reserved key `"layout"` (in every tool's schema), or in a profile (`rc.Layout.load`,
+  `profile=`); the call wins over the specification, which wins over the profile. CLI:
+  `--print-width`, `--font-size`, `--fit`, `--allow-overlap`, `--layout FILE`. MCP:
+  `draw_figure(print_width=, font_size=)`. Without a layout every figure is unchanged.
+
 - A second rendering engine, Typst, beside LaTeX (still the default). `draw(..., engine="typst")`,
   `rockcompass draw --engine typst` or the `ROCKCOMPASS_ENGINE=typst` environment variable pick
   it; it needs `pip install "rockcompass[typst]"` (typst-py, no LaTeX). A tool that has no Typst

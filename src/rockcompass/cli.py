@@ -41,8 +41,20 @@ def _cmd_list(args: argparse.Namespace) -> int:
     return 0
 
 
+def _layout_args(args: argparse.Namespace) -> dict:
+    """The print layout options of ``draw``: the flags, then the profile file (``--layout``)."""
+    call = {}
+    for name in ("print_width", "font_size", "fit"):
+        value = getattr(args, name, None)
+        if value is not None:
+            call[name] = value
+    if getattr(args, "allow_overlap", False):
+        call["allow_overlap"] = True
+    return {"layout": call or None, "profile": getattr(args, "layout", None)}
+
+
 def _cmd_draw(args: argparse.Namespace) -> int:
-    figure = draw(args.tool, _read_spec(args.spec), engine=args.engine)
+    figure = draw(args.tool, _read_spec(args.spec), engine=args.engine, **_layout_args(args))
     output = Path(args.output or f"{figure.tool}.png")
     options = {"transparent": True} if args.transparent and output.suffix.lower() == ".png" else {}
     figure.save(output, dpi=args.dpi, svg_converter=args.svg_converter, **options)
@@ -228,6 +240,20 @@ def build_parser() -> argparse.ArgumentParser:
                    help="SVG converter: auto (default: built in, then dvisvgm or pdftocairo if it fails), "
                         "builtin, dvisvgm, pdftocairo or external")
     p.add_argument("--facts", action="store_true", help="also print the computed facts")
+    layout = p.add_argument_group(
+        "print layout",
+        "Fit the figure to a column and to the document's type. Only the geometry follows the width: "
+        "text, lines and arrow tips keep their size. These flags win over the specification's \"layout\", "
+        "which wins over --layout.")
+    layout.add_argument("--print-width", metavar="LENGTH",
+                        help="width of the exported file, margin included: 80mm, 8cm, 3.15in, 226pt, or mm")
+    layout.add_argument("--font-size", metavar="SIZE", help="size of the normal text in pt, for example 9")
+    layout.add_argument("--fit", choices=("shrink", "exact"),
+                        help="shrink (default): only reduce a wider figure; exact: also enlarge a narrower one")
+    layout.add_argument("--allow-overlap", action="store_true",
+                        help="reach the width even if labels start to overlap")
+    layout.add_argument("--layout", metavar="FILE",
+                        help="layout profile: a JSON file with print_width, font_size... (a book's settings)")
     p.set_defaults(func=_cmd_draw)
 
     p = sub.add_parser("validate", help="check a specification without rendering it")

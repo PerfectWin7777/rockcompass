@@ -46,6 +46,7 @@ class CircuitTool(BaseTool):
     name = "circuit"
     aliases = ("electrical_circuit",)
     domain = "physics"
+    layout_min_scale = 0.7
     summary = "Electrical circuits: resistors, capacitors, coils, sources, meters, switches, oscilloscope."
     spec_model = CircuitSpec
 

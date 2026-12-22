@@ -598,6 +598,9 @@ class GrainSizeTool(BaseTool):
                "casagrande", "plasticity_chart", "uscs", "granulometrie", "courbe_granulometrique",
                "abaque_de_casagrande")
     domain = "geology"
+    layout_strategy = "width"
+    layout_width_field = "width"
+    layout_height_field = "height"
     summary = ("Particle-size distribution curves from a sieve analysis (masses or percentages) and hydrometer "
                "points: D10, D30, D60, Cu, Cc, fractions, Folk and Ward parameters, the Casagrande plasticity "
                "chart, and the USCS, AASHTO and GTR classes; statement or solution.")

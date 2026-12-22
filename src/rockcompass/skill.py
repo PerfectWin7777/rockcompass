@@ -73,6 +73,13 @@ so instead of drawing the figure another way.
    lines, gradients as SVG gradients), so it opens and edits the same in
    Inkscape, Illustrator or a browser; `--svg-converter dvisvgm` picks an
    external converter instead.
+   For a book, a paper or a slide, give the space the figure goes into:
+   `--print-width 80mm --font-size 9` (or `"layout": {{"print_width":
+   "80mm", "font_size": 9}}` in the specification). The file is then that
+   wide, margin included, with its normal text in 9 pt: only the geometry
+   follows the width, so labels stay readable. If the figure cannot get that
+   narrow without labels overlapping, it stops at the narrowest readable width
+   and the facts say so (`layout.min_width_mm`).
 4. If the specification is refused, the message lists every problem with
    where it is (`steps.3 (section): ...`). Fix those fields and run again.
 5. Read the facts printed by `--facts` and check them against the question

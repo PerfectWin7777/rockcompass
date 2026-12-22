@@ -17,7 +17,7 @@ import unicodedata
 from dataclasses import replace
 from typing import Dict, List, Optional, Set, Tuple
 
-from .options import FONT_SIZES, CMYKColor, Font, length, mix
+from .options import FONT_SIZES, CMYKColor, Font, length, mix, size_ratio
 
 # TeX points to Typst points (Typst's pt is the PostScript point).
 TEX_PT = 72.0 / 72.27
@@ -327,6 +327,13 @@ _SUB_SHIFT = 0.15
 
 def _script_size(size: float) -> float:
     """The script size LaTeX uses for text of ``size`` points."""
+    k = size_ratio()
+    if k != 1.0:
+        # sizes of a layout's font: LaTeX's math sizes where fontmath.ltx declares them, else 0.7
+        for text, script in _SCRIPT_SIZES:
+            if abs(text - size) < 0.01:
+                return script
+        return 0.7 * size
     best = min(_SCRIPT_SIZES, key=lambda pair: abs(pair[0] - size))
     return best[1] * size / best[0]
 
@@ -354,7 +361,8 @@ def family_name(font: Font) -> str:
 
 
 def baseline_skip(size: float) -> float:
-    return BASELINE_SKIPS.get(round(size, 2), 1.2 * size)
+    k = size_ratio()
+    return BASELINE_SKIPS.get(round(size / k, 2), 1.2 * size / k) * k
 
 
 def pt(value: float) -> str:
@@ -421,7 +429,7 @@ def font_switches(text: str, font: Font) -> Font:
 
 def _switch(font: Font, name: str) -> bool:
     if name in FONT_SIZES:
-        font.size = FONT_SIZES[name]
+        font.size = FONT_SIZES[name] * size_ratio()
     elif name in ("bfseries", "bf"):
         font.bold = True
     elif name == "mdseries":

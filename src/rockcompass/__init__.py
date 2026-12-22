@@ -9,6 +9,7 @@ Quick start::
     print(fig.tikz)                  # the LaTeX source
     rc.draw("stereonet", spec, engine="typst")  # Typst engine, for ported tools
     print(fig.facts)                 # values computed from the specification
+    rc.draw("sign", spec, print_width="80mm", font_size=9)  # for a book column
 """
 
 __version__ = "0.1.1"
@@ -26,6 +27,7 @@ from .errors import (
     TypstNotFoundError,
 )
 from .figure import Figure
+from .layout import Layout
 from .registry import get_tool, list_tools, register
 from .tools._base import BaseTool, Spec
 
@@ -35,6 +37,7 @@ __all__ = [
     "CompileError",
     "Figure",
     "LatexNotFoundError",
+    "Layout",
     "OutputFormatError",
     "RockCompassError",
     "RockCompassWarning",

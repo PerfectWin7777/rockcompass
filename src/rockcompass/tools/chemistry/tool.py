@@ -314,6 +314,7 @@ class ChemistryTool(BaseTool):
     name = "chemistry"
     aliases = ("chem", "molecule", "molecules", "chemical_equation", "reaction_scheme")
     domain = "chemistry"
+    layout_min_scale = 0.8
     summary = ("Chemistry: molecules drawn from SMILES (skeletal, condensed or developed formulas, laid out by "
                "RockCompass), chemical equations checked and balanced, and reaction schemes with conditions, "
                "with formulas, molar masses and functional groups computed.")

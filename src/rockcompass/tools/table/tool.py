@@ -30,6 +30,7 @@ class TableTool(BaseTool):
     reads_tikz = True
     aliases = ("generic_table",)
     domain = "general"
+    layout_strategy = "text"
     summary = "Tables of values and data tables, with rules or a full grid."
     spec_model = TableSpec
 

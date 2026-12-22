@@ -8,8 +8,10 @@ not know is collected in :attr:`State.unknown`, so a test can list them.
 
 import math
 import re
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 
 from ..render.colors import BASE_COLORS
 
@@ -348,9 +350,33 @@ _ANCHOR_WORDS = {"center", "north", "south", "east", "west", "north east", "nort
                  "south west", "base", "base west", "base east", "mid", "mid west", "mid east", "text"}
 
 
+#: Size of the normal text (``\\normalsize``) of the figure being written, in pt.
+_BASE_SIZE: ContextVar[float] = ContextVar("rockcompass_base_size", default=10.0)
+
+
+def base_size() -> float:
+    """The normal text size of the figure being written (10 pt unless a layout sets it)."""
+    return _BASE_SIZE.get()
+
+
+def size_ratio() -> float:
+    """The normal text size over LaTeX's default of 10 pt."""
+    return _BASE_SIZE.get() / 10.0
+
+
+@contextmanager
+def body_size(size: Optional[float]) -> Iterator[None]:
+    """Write the figure with ``size`` pt as its normal text size (other sizes keep their ratio)."""
+    token = _BASE_SIZE.set(10.0 if size is None else float(size))
+    try:
+        yield
+    finally:
+        _BASE_SIZE.reset(token)
+
+
 @dataclass
 class Font:
-    size: float = 10.0
+    size: float = field(default_factory=base_size)
     family: str = "serif"      # serif, sans, mono
     bold: bool = False
     italic: bool = False

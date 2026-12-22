@@ -7,12 +7,15 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Union
 from pydantic import BaseModel
 
 from .errors import RockCompassWarning, TypstNotFoundError
+from .drafting.scales import capped_scales
 from .figure import Figure
+from .layout import Layout, fit, resolve, split_spec
 from .registry import all_tools, get_tool
 from .scene import Scene
 from .scene.reader import TikzReadError, from_tikz
 
 SpecInput = Union[Mapping[str, Any], str, BaseModel]
+LayoutInput = Union[Layout, Mapping[str, Any], str, None]
 
 
 ENGINE_VARIABLE = "ROCKCOMPASS_ENGINE"
@@ -34,55 +37,105 @@ def resolve_engine(engine: Optional[str] = None) -> Optional[str]:
     return wanted
 
 
-def draw(tool: str, spec: SpecInput, engine: Optional[str] = None) -> Figure:
+def draw(
+    tool: str,
+    spec: SpecInput,
+    engine: Optional[str] = None,
+    layout: LayoutInput = None,
+    *,
+    print_width: Union[str, float, None] = None,
+    font_size: Union[str, float, None] = None,
+    profile: LayoutInput = None,
+) -> Figure:
     """Validate a specification and return the figure it describes.
 
     Args:
         tool: tool name or alias, for example ``"circuit"`` or ``"variation"``.
         spec: the specification, as a dict, a JSON string or a pydantic model.
+            It may hold a ``"layout"`` object (see :class:`~rockcompass.Layout`).
         engine: ``"typst"`` for the Typst engine (needs
             ``pip install "rockcompass[typst]"``), ``"latex"`` for the default
             LaTeX engine, or a LaTeX engine by name (``"pdflatex"``,
             ``"lualatex"``...). When omitted, the ``ROCKCOMPASS_ENGINE``
             environment variable decides, and LaTeX is the default. A tool that
             has no Typst version yet is drawn with LaTeX, with a warning.
+        layout: print layout, as a :class:`~rockcompass.Layout`, a dict, a
+            JSON text or the path of a JSON file: ``print_width`` (width of
+            the exported file) and ``font_size`` (size of the normal text).
+            Only the geometry follows the width; text, lines and arrow tips
+            keep their size.
+        print_width, font_size: the same two settings, given directly. They
+            win over ``layout``.
+        profile: a layout used for the settings that neither the call nor the
+            specification give (a book's profile, for instance).
 
     Raises:
         ToolNotFoundError: the tool does not exist.
-        SpecError: the specification is invalid; the message lists every problem.
+        SpecError: the specification (or the layout) is invalid; the message
+            lists every problem.
 
     Example:
         >>> import rockcompass as rc
         >>> fig = rc.draw("sign", {"x_values": ["-\\\\infty", "2", "+\\\\infty"],
         ...     "lines": [{"label": "x-2", "contents": ["-", "+"], "separators": ["", "z", ""]}]})
         >>> fig.save("sign.png")  # doctest: +SKIP
+        >>> rc.draw("sign", spec, print_width="80mm", font_size=9)  # doctest: +SKIP
     """
     figure_tool = get_tool(tool)
+    spec, spec_layout = split_spec(spec)
+    direct = {name: value for name, value in (("print_width", print_width), ("font_size", font_size))
+              if value is not None}
+    call = Layout.from_any(layout)
+    if direct:
+        call = Layout.from_any(direct).over(call)
+    chosen_layout = resolve(call, spec_layout, Layout.from_any(profile))
     validated = figure_tool.validate(spec)
     chosen = resolve_engine(engine)
-    own_tikz = figure_tool.own_tikz()
-    tikz = figure_tool.to_tikz(validated) if own_tikz or not figure_tool.has_scene() else None
-    scene: Any = None
-    if figure_tool.reads_tikz:
-        scene = _tikz_scene(tikz)
-        if chosen == "typst":
-            try:
-                scene = scene(strict=True)
-            except TikzReadError as exc:
-                warnings.warn(
-                    f"The tool '{figure_tool.name}' drew TikZ that the Typst engine cannot read yet "
-                    f"({exc}): it is drawn with LaTeX.",
-                    RockCompassWarning,
-                    stacklevel=2,
-                )
-                chosen, scene = None, _tikz_scene(tikz)
-    elif figure_tool.has_scene():
-        scene = figure_tool.to_scene(validated)
+    if chosen_layout is None:
+        return _build(figure_tool, validated, chosen)
+
+    def build(model: Any, scale: float = 1.0, scale_cap: Optional[float] = None) -> Figure:
+        return _build(figure_tool, model, chosen, font_size=chosen_layout.font_size, scale=scale,
+                      scale_cap=scale_cap)
+
+    figure = fit(figure_tool, validated, chosen_layout, build)
+    figure.layout = chosen_layout
+    return figure
+
+
+def _build(
+    figure_tool: Any,
+    validated: Any,
+    chosen: Optional[str],
+    font_size: Optional[float] = None,
+    scale: float = 1.0,
+    scale_cap: Optional[float] = None,
+) -> Figure:
+    """Draw a validated specification with one engine, font size, picture scale and drawing scale cap."""
+    with capped_scales(scale_cap) as drawing_scales:
+        own_tikz = figure_tool.own_tikz()
+        tikz = figure_tool.to_tikz(validated) if own_tikz or not figure_tool.has_scene() else None
+        scene: Any = None
+        if figure_tool.reads_tikz:
+            scene = _tikz_scene(tikz)
+            if chosen == "typst":
+                try:
+                    scene = scene(strict=True)
+                except TikzReadError as exc:
+                    warnings.warn(
+                        f"The tool '{figure_tool.name}' drew TikZ that the Typst engine cannot read yet "
+                        f"({exc}): it is drawn with LaTeX.",
+                        RockCompassWarning,
+                        stacklevel=3,
+                    )
+                    chosen, scene = None, _tikz_scene(tikz)
+        elif figure_tool.has_scene():
+            scene = figure_tool.to_scene(validated)
     if chosen == "typst" and scene is None:
         warnings.warn(
             f"The tool '{figure_tool.name}' has no Typst version yet: it is drawn with LaTeX.",
             RockCompassWarning,
-            stacklevel=2,
+            stacklevel=3,
         )
         chosen = None
     if chosen == "typst":
@@ -90,14 +143,18 @@ def draw(tool: str, spec: SpecInput, engine: Optional[str] = None) -> Figure:
 
         if not available():
             raise TypstNotFoundError('The Typst engine needs the typst package: pip install "rockcompass[typst]"')
-    return Figure(
+    figure = Figure(
         tool=figure_tool.name,
         spec=validated,
         tikz=tikz if tikz is not None else scene.tikz(),
         facts=figure_tool.facts(validated),
         engine=chosen,
         scene=scene,
+        font_size=font_size,
+        layout_scale=scale,
     )
+    figure._drawing_scales = list(drawing_scales)
+    return figure
 
 
 def _tikz_scene(tikz: str) -> Callable[..., Any]:
@@ -115,7 +172,11 @@ def _tikz_scene(tikz: str) -> Callable[..., Any]:
 
 
 def validate(tool: str, spec: SpecInput) -> BaseModel:
-    """Check a specification without drawing it. Returns the validated model."""
+    """Check a specification without drawing it. Returns the validated model.
+
+    A ``"layout"`` object in the specification is checked too.
+    """
+    spec, _ = split_spec(spec)
     return get_tool(tool).validate(spec)
 
 

@@ -191,6 +191,25 @@ class BaseTool:
     #: Subject area, used to group tools in listings.
     domain: ClassVar[str] = "general"
 
+    # -- print layout (see rockcompass.layout) ---------------------------
+    #: How a print width is met: ``"scale"`` (the picture's coordinates are
+    #: scaled, text and lines keep their size), ``"width"`` (the tool lays
+    #: itself out at the width held by :attr:`layout_width_field`),
+    #: ``"drafting"`` (the largest standard drawing scale that fits) or
+    #: ``"text"`` (the width is that of the text: only the font size applies).
+    layout_strategy: ClassVar[str] = "scale"
+    #: For ``"width"``: the specification field holding the width in cm.
+    layout_width_field: ClassVar[Optional[str]] = None
+    #: For ``"width"``: a height field scaled with the width (keeps the proportions).
+    layout_height_field: ClassVar[Optional[str]] = None
+    #: For ``"width"``: fields set while fitting (a scale that would override the width).
+    layout_resets: ClassVar[Dict[str, Any]] = {}
+    #: Smallest picture scale: symbols drawn in picture units (resistors,
+    #: gates, bonds) never get smaller than this share of their size.
+    layout_min_scale: ClassVar[float] = 0.25
+
+    # -- specification -------------------------------------------------
+
     # -- specification -------------------------------------------------
     def validate(self, spec: Union[Mapping[str, Any], str, BaseModel]) -> Spec:
         """Validate a specification given as a dict, a JSON string or a model.
@@ -210,8 +229,22 @@ class BaseTool:
             raise SpecError(format_validation_error(self.name, exc, field_names(self.spec_model))) from None
 
     def json_schema(self) -> Dict[str, Any]:
-        """The JSON Schema of the specification."""
-        return self.spec_model.model_json_schema()
+        """The JSON Schema of the specification, with the optional ``"layout"`` object every tool accepts."""
+        from ..layout import LAYOUT_KEY, Layout
+
+        schema = self.spec_model.model_json_schema()
+        layout = Layout.model_json_schema()
+        layout["description"] = ("Optional print layout, shared by every tool: width of the exported file and "
+                                 "size of the normal text. Only the geometry follows the width.")
+        for name in ("print_width", "font_size"):
+            layout["properties"][name] = {
+                "anyOf": [{"type": "number"}, {"type": "string"}, {"type": "null"}],
+                "default": None,
+                "description": layout["properties"][name]["description"],
+                "title": layout["properties"][name].get("title", name),
+            }
+        schema.setdefault("properties", {})[LAYOUT_KEY] = layout
+        return schema
 
     # -- output ----------------------------------------------------------
     def to_tikz(self, spec: Any) -> str:

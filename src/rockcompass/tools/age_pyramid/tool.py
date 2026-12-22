@@ -160,6 +160,9 @@ class AgePyramidTool(BaseTool):
     reads_tikz = True
     aliases = ("population_pyramid", "age_sex_pyramid", "pyramid", "pyramide_des_ages", "demographic_pyramid")
     domain = "geography"
+    layout_strategy = "width"
+    layout_width_field = "width"
+    layout_height_field = "height"
     summary = ("Population pyramids by age and sex, in counts or per cent, with the shares under 15 and over 65, "
                "dependency ratio, median age and sex ratio, and the outline of another year to compare")
     spec_model = PyramidSpec

@@ -275,6 +275,7 @@ class SteelFrameTool(BaseTool):
     reads_tikz = True
     aliases = ("truss", "roof_truss", "portal_frame", "steel_truss", "lattice_girder")
     domain = "engineering"
+    layout_strategy = "drafting"
     summary = "Roof trusses and portal frames: geometry, lengths, masses and member forces by the method of joints."
     spec_model = SteelFrameSpec
 
