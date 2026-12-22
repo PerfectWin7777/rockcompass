@@ -676,6 +676,9 @@ class CrossSectionTool(BaseTool):
     aliases = ("topographic_profile", "geological_cross_section", "geological_section", "geologic_cross_section",
                "topo_profile", "elevation_profile", "coupe_geologique", "profil_topographique")
     domain = "geology"
+    layout_strategy = "width"
+    layout_width_field = "width"
+    layout_height_field = "height"
     summary = ("Topographic profiles and geological cross-sections, built from what is given: points or a DEM for "
                "the profile; contacts with dips, faults, unconformities, dykes and wells for the section; or a "
                "vector geological map that the tool reads along the line")

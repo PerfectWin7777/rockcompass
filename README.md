@@ -616,7 +616,8 @@ legible as the full-width one. RockCompass finds the width by measuring the PDF
 (a few compilations, with LaTeX or Typst), the way each tool allows:
 
 - most tools scale their coordinates;
-- `plot`, `chart`, `grain_size`, `climate_chart`, `age_pyramid` and `optics` are laid out again at the
+- `plot`, `chart`, `grain_size`, `climate_chart`, `age_pyramid`, `optics`, `timeline`, `timing_diagram`,
+  `cross_section`, `stereonet` and `rose_diagram` are laid out again at the
   new width, so axes and ticks are placed for it;
 - technical drawings (`building_plan`, `foundation_section`, `mechanical_drawing`,
   `reinforced_concrete`, `sheet_metal`, `steel_frame`, `steel_profile`) take the largest standard

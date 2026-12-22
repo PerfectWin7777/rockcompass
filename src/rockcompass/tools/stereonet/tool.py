@@ -347,6 +347,8 @@ class StereonetTool(BaseTool):
     aliases = ("stereogram", "stereographic_projection", "schmidt_net", "wulff_net", "equal_area_net",
                "pole_figure", "stereogramme", "canevas_de_schmidt", "canevas_de_wulff")
     domain = "geology"
+    layout_strategy = "width"
+    layout_width_field = "radius"
     summary = ("Schmidt and Wulff nets: planes as great circles and poles, lines, intersections and angles, "
                "mean orientation with Fisher statistics, girdle and fold axis, density contours.")
     spec_model = StereonetSpec

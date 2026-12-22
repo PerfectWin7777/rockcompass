@@ -132,6 +132,8 @@ class TimingDiagramTool(BaseTool):
     reads_tikz = True
     aliases = ("chronogram", "chronogramme", "timing_chart", "waveform", "waveforms", "timing")
     domain = "computing"
+    layout_strategy = "width"
+    layout_width_field = "width"
     summary = ("Timing diagrams of logic signals: inputs and clocks as waves, outputs computed from gates or "
                "D, T, JK and SR flip-flops on rising or falling edges, blank outputs for exercises")
     spec_model = TimingDiagramSpec

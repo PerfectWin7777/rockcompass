@@ -12,7 +12,7 @@ All notable changes to RockCompass are listed here. Versions follow
   other sizes keep their ratio), with `fit` and `allow_overlap`. Only the geometry follows the
   width: text, line widths, arrow tips and markers keep their physical size. The width is found
   by measuring the PDF, with LaTeX and with Typst; each tool says how: its coordinates are scaled,
-  pgfplots-like charts and optics are laid out again at the width, technical drawings take the
+  charts, optics, timelines, timing diagrams, cross-sections, stereonets and roses are laid out again at the width, technical drawings take the
   largest standard scale that fits (their printed scale stays true), and tables only take the
   font size. Labels that were apart are not pushed onto each other, and symbols do not shrink
   below a readable size: the figure stops at the narrowest readable width, with a warning and
