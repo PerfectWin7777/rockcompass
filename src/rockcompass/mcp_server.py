@@ -216,18 +216,17 @@ def draw_figure(
     try:
         figure.save(path, dpi=max(50, min(int(dpi), 1200)))
         preview = figure.png(dpi=PREVIEW_DPI) if file_format != "png" or dpi > PREVIEW_DPI * 2 else path.read_bytes()
-    except LatexNotFoundError:
+    except LatexNotFoundError as exc:
         if path.exists():
             path.unlink()
         return [
-            "No LaTeX engine was found on this machine, so the figure could not be rendered. Install a LaTeX "
-            "distribution (TeX Live, MiKTeX or MacTeX), then run 'rockcompass doctor' to check it. "
+            f"The figure could not be rendered: {exc} Then run 'rockcompass doctor' to check it. "
             "The LaTeX source follows; it compiles in any LaTeX document or on Overleaf.",
             figure.latex(),
             facts,
         ]
     except CompileError as exc:
-        raise ToolError(f"LaTeX could not compile the figure.\n{exc}") from exc
+        raise ToolError(f"The figure could not be compiled.\n{exc}") from exc
     if file_format in ("tex", "tikz"):
         return [f"Saved {path}", path.read_text(encoding="utf-8"), facts]
     return [Image(data=preview, format="png"), f"Saved {path}", facts]

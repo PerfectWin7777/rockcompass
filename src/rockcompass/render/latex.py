@@ -64,8 +64,9 @@ def find_engine(engine: Optional[str] = None) -> str:
 
 
 _HOW_TO_INSTALL = (
-    "Run `rockcompass setup --install`, install the full package with "
-    "`pip install rockcompass`, or install TeX Live or MiKTeX."
+    "Install LaTeX with `pip install rockcompass` (Tectonic included), `rockcompass setup --install`, "
+    "TeX Live or MiKTeX; or install the Typst engine with `pip install \"rockcompass[typst]\"`, which "
+    "then draws the figures."
 )
 
 

@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from .errors import LatexNotFoundError, RockCompassWarning, TypstNotFoundError
 from .render.escape import has_arabic
+from .render.latex import find_engine
 from .drafting.scales import capped_scales, layout_context
 from .figure import Figure
 from .layout import Layout, fit, resolve, split_spec
@@ -22,8 +23,26 @@ LayoutInput = Union[Layout, Mapping[str, Any], str, None]
 ENGINE_VARIABLE = "ROCKCOMPASS_ENGINE"
 
 
+def latex_available() -> bool:
+    """Whether a LaTeX engine can be found (``ROCKCOMPASS_LATEX`` set counts as asking for LaTeX)."""
+    if os.environ.get("ROCKCOMPASS_LATEX"):
+        return True
+    try:
+        find_engine()
+        return True
+    except LatexNotFoundError:
+        return False
+
+
+def typst_available() -> bool:
+    from .render.typst import available
+
+    return available()
+
+
 def resolve_engine(engine: Optional[str] = None) -> Optional[str]:
-    """The engine to use: the argument, else ``ROCKCOMPASS_ENGINE``, else LaTeX.
+    """The engine to use: the argument, else ``ROCKCOMPASS_ENGINE``, else LaTeX (or Typst
+    when it is installed and no LaTeX engine is).
 
     Returns ``"typst"`` for the Typst engine, or the LaTeX engine's name
     (``None`` meaning the default LaTeX engine). ``"latex"`` asks for the
@@ -31,7 +50,10 @@ def resolve_engine(engine: Optional[str] = None) -> Optional[str]:
     """
     wanted = engine if engine is not None else os.environ.get(ENGINE_VARIABLE, "")
     wanted = (wanted or "").strip()
-    if not wanted or wanted.lower() == "latex":
+    if not wanted:
+        # LaTeX by default; Typst when it is installed and no LaTeX engine is
+        return "typst" if not latex_available() and typst_available() else None
+    if wanted.lower() == "latex":
         return None
     if wanted.lower() == "typst":
         return "typst"
@@ -58,7 +80,8 @@ def draw(
             ``pip install "rockcompass[typst]"``), ``"latex"`` for the default
             LaTeX engine, or a LaTeX engine by name (``"pdflatex"``,
             ``"lualatex"``...). When omitted, the ``ROCKCOMPASS_ENGINE``
-            environment variable decides, and LaTeX is the default. A tool that
+            environment variable decides; else LaTeX is the default, or Typst
+            when it is installed and no LaTeX engine is. A tool that
             has no Typst version yet is drawn with LaTeX, with a warning.
         layout: print layout, as a :class:`~rockcompass.Layout`, a dict, a
             JSON text or the path of a JSON file: ``print_width`` (width of
@@ -118,6 +141,8 @@ def _build(
         own_tikz = figure_tool.own_tikz()
         tikz = figure_tool.to_tikz(validated) if own_tikz or not figure_tool.has_scene() else None
         scene: Any = None
+        wanted_typst = chosen == "typst"
+        reason = "the tool has no Typst version"
         if figure_tool.reads_tikz:
             scene = _tikz_scene(tikz)
             if chosen == "typst":
@@ -130,7 +155,7 @@ def _build(
                         RockCompassWarning,
                         stacklevel=3,
                     )
-                    chosen, scene = None, _tikz_scene(tikz)
+                    chosen, scene, reason = None, _tikz_scene(tikz), str(exc)
         elif figure_tool.has_scene():
             try:
                 scene = figure_tool.to_scene(validated)
@@ -142,7 +167,7 @@ def _build(
                         RockCompassWarning,
                         stacklevel=3,
                     )
-                chosen, scene = None, None
+                chosen, scene, reason = None, None, str(exc)
     if chosen == "typst" and scene is None:
         warnings.warn(
             f"The tool '{figure_tool.name}' has no Typst version yet: it is drawn with LaTeX.",
@@ -169,6 +194,11 @@ def _build(
         layout_scale=scale,
     )
     figure._drawing_scales = list(drawing_scales)
+    if wanted_typst and chosen is None:
+        figure._latex_reason = (
+            f"This '{figure_tool.name}' figure can only be drawn with LaTeX ({reason}), and no LaTeX "
+            "engine is installed. Install one with `pip install rockcompass` (Tectonic included) or "
+            "`rockcompass setup --install`.")
     return figure
 
 

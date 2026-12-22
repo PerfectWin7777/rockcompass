@@ -131,11 +131,17 @@ def _print_report(report: "texsetup.Report") -> None:
         print(f"  packages     {files}")
     print(f"  engine used  {report.engine or 'none'}")
     print("\nOutput formats")
-    raster = "yes" if report.can_render else "no (needs LaTeX)"
+    from .render import typst as typst_engine
+
+    typst_only = not report.can_render and typst_engine.available()
+    if report.can_render:
+        raster = "yes"
+    else:
+        raster = "yes, with Typst" if typst_only else "no (needs LaTeX or Typst)"
     print(f"  PDF PNG JPG WebP  {raster}")
     found = external_converters()
     fallback = f", fallback {' then '.join(found)}" if found else ""
-    svg_text = f"yes (built in{fallback})" if report.can_render else "no (needs LaTeX)"
+    svg_text = f"yes (built in{fallback})" if report.can_render else raster
     print(f"  SVG               {svg_text}")
     print("  TEX TikZ          yes")
     _print_typst()
@@ -159,10 +165,15 @@ def _print_typst() -> None:
         print(f"  typst        {typst_engine.version() or 'installed'} (packages and fonts built in)")
     else:
         print('  typst        not installed: pip install "rockcompass[typst]"')
-    print(f"  tools        {len(ported)} of {len(tools)} drawn with Typst; the others fall back to LaTeX")
+    others = "" if len(ported) == len(tools) else "; the others fall back to LaTeX"
+    print(f"  tools        {len(ported)} of {len(tools)} drawn with Typst{others}")
     chosen = os.environ.get("ROCKCOMPASS_ENGINE", "").strip()
+    from .api import latex_available
+
     if chosen:
         print(f"  default      {chosen} (from ROCKCOMPASS_ENGINE)")
+    elif typst_engine.available() and not latex_available():
+        print("  default      typst, as no LaTeX engine is installed")
     else:
         print("  default      latex; set ROCKCOMPASS_ENGINE=typst to make Typst the default")
 
@@ -171,14 +182,22 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     report = texsetup.inspect()
     _print_report(report)
     step = texsetup.plan(report)
-    if not report.can_render:
-        print("\nNo LaTeX engine: figures cannot be rendered (the LaTeX source still can).")
+    from .render import typst as typst_engine
+
+    typst_only = not report.can_render and typst_engine.available()
+    if typst_only:
+        print("\nNo LaTeX engine: figures are drawn with Typst (a molecule given as chemfig code needs LaTeX).")
+    elif not report.can_render:
+        print("\nNo LaTeX engine and no Typst: figures cannot be rendered (the LaTeX source still can).")
+        print('Install either: LaTeX with `pip install rockcompass` or `rockcompass setup --install`, '
+              'or Typst with `pip install "rockcompass[typst]"`.')
     if step.kind == "nothing":
         print("\n" + step.text)
     else:
-        print("\nTo fix it, run: rockcompass setup --install")
+        print("\nTo add LaTeX, run: rockcompass setup --install" if typst_only
+              else "\nTo fix it, run: rockcompass setup --install")
         print("  " + step.text.replace("\n", "\n  "))
-    return 0 if report.can_render else 1
+    return 0 if report.can_render or typst_only else 1
 
 
 def _cmd_setup(args: argparse.Namespace) -> int:
@@ -234,7 +253,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-o", "--output", help="output file; the extension picks the format (default: TOOL.png)")
     p.add_argument("--dpi", type=int, default=300, help="PNG resolution (default: 300)")
     p.add_argument("--engine", help="typst, latex (default), or a LaTeX engine by name: "
-                   "pdflatex, lualatex or tectonic (default: $ROCKCOMPASS_ENGINE, else latex)")
+                   "pdflatex, lualatex or tectonic (default: $ROCKCOMPASS_ENGINE, else latex, or typst "
+                   "when no LaTeX engine is installed)")
     p.add_argument("--transparent", action="store_true", help="transparent PNG background")
     p.add_argument("--svg-converter", default="auto", choices=CONVERTERS,
                    help="SVG converter: auto (default: built in, then dvisvgm or pdftocairo if it fails), "

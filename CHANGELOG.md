@@ -123,6 +123,11 @@ All notable changes to RockCompass are listed here. Versions follow
   (a blurred difference, and the share of ink only one engine draws, which catches a missing
   hairline or hatching).
 - `rockcompass doctor` reports the Typst engine and how many tools it draws.
+- With Typst installed and no LaTeX engine, Typst is the default engine, for the Python API, the
+  CLI and the MCP server; `engine=`, `ROCKCOMPASS_ENGINE` and `ROCKCOMPASS_LATEX` still choose.
+  `rockcompass doctor` counts Typst as a rendering engine then (exit code 0). A molecule given as
+  chemfig code still needs LaTeX: in this mode it raises a `LatexNotFoundError` saying so. With
+  neither engine, the error and `doctor` give both ways to install one.
 
 ### Fixed
 

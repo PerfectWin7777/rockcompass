@@ -89,7 +89,7 @@ def test_draw_without_latex_returns_the_source(tmp_path):
                        ROCKCOMPASS_LATEX="no-such-latex-engine")
     text = texts(result)
     assert not is_error(result)
-    assert "No LaTeX engine" in text[0] and "\\documentclass" in text[1]
+    assert "could not be rendered" in text[0] and "rockcompass[typst]" in text[0] and "\\documentclass" in text[1]
     assert not list(tmp_path.iterdir())
 
 

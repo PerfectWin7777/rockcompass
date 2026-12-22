@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Union
 
-from .errors import OutputFormatError
+from .errors import LatexNotFoundError, OutputFormatError
 from .render.latex import compile_pdf
 from .render.escape import has_arabic
 from .render.preamble import PREAMBLE, build_document
@@ -59,6 +59,8 @@ class Figure:
         #: The figure has Arabic labels: its LaTeX needs LuaLaTeX (babel, Amiri); Typst writes them as they are.
         self.arabic = has_arabic(tikz)
         self._pdf: Optional[bytes] = None
+        #: Why this figure, asked of Typst, needs LaTeX (for the error when no LaTeX is installed).
+        self._latex_reason: Optional[str] = None
         self._typ: Optional[str] = None
         if self.uses_typst and (scene is None or callable(scene)):
             raise ValueError("A figure drawn by the Typst engine needs its scene.")
@@ -120,7 +122,12 @@ class Figure:
 
                 self._pdf = compile_typst(self.typ(), "pdf")
             else:
-                self._pdf = compile_pdf(self.tikz, engine=self.engine, preamble=self._preamble())
+                try:
+                    self._pdf = compile_pdf(self.tikz, engine=self.engine, preamble=self._preamble())
+                except LatexNotFoundError as exc:
+                    if self._latex_reason:
+                        raise LatexNotFoundError(self._latex_reason) from exc
+                    raise
         return self._pdf
 
     def png(self, dpi: int = 300, padding: int = 0, transparent: bool = False) -> bytes:
