@@ -7,8 +7,8 @@
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
   38 drawing tools for mathematics, physics, chemistry, biology, geology, geography,
-  civil and mechanical engineering, electronics and history, compiled with LaTeX into
-  PNG, PDF and SVG, with the values behind every figure.
+  civil and mechanical engineering, electronics and history, compiled with LaTeX (or
+  Typst) into PNG, PDF and SVG, with the values behind every figure.
 </p>
 
 <p align="center">
@@ -154,6 +154,7 @@ their facts; the PNG and SVG files are in [`docs/gallery/`](docs/gallery).
   - [Adding or completing LaTeX: `rockcompass setup`](#adding-or-completing-latex-rockcompass-setup)
   - [SVG export](#svg-export)
   - [Choosing the LaTeX engine](#choosing-the-latex-engine)
+  - [The Typst engine](#the-typst-engine)
   - [Folders and uninstalling](#folders-and-uninstalling)
 - [Python API](#python-api): [the `Figure` object](#the-figure-object),
   [errors](#errors), [safety limits](#safety-limits)
@@ -538,6 +539,41 @@ three seconds.
 export ROCKCOMPASS_LATEX=lualatex
 ```
 
+### The Typst engine
+
+RockCompass can also draw every figure with [Typst](https://typst.app) instead of LaTeX.
+LaTeX stays the default; Typst is a second engine that needs no TeX distribution at all
+and draws a figure in a fraction of a second.
+
+```bash
+pip install "rockcompass[typst]"        # or "rockcompass-core[typst]"
+```
+
+```python
+figure = rc.draw("plot", rc.examples("plot")["tangent_and_area"], engine="typst")
+figure.save("plot.pdf")
+source = figure.typ()                   # the Typst source of the figure
+```
+
+On the command line, `rockcompass draw ... --engine typst`; to make Typst the default
+everywhere, `export ROCKCOMPASS_ENGINE=typst`. `rockcompass doctor` reports both engines.
+
+- **What it brings.** The `typst` Python package (Apache-2.0) and `pyclipper` (MIT). The
+  drawing layer `rc.typ` (MIT, RockCompass's own), the Typst packages it uses (MIT or
+  Apache-2.0) and the Latin Modern fonts (GUST Font License) ship inside RockCompass:
+  nothing is downloaded when a figure is drawn, and the fonts of the machine are not used,
+  so a figure looks the same everywhere.
+- **The same figure.** Each tool describes its figure once, as a scene that is written as
+  TikZ for LaTeX and as Typst for Typst. The packages LaTeX relies on (PGFPlots, tkz-tab,
+  tkz-graph, circuitikz, mhchem) are not translated: RockCompass draws what they draw with
+  its own code, measured against them. `scripts/scene_bench.py` draws every example with
+  both engines and scores the difference. Over the 258 examples, half differ by under
+  0.05 % of the figure and the worst by about 10 % (a truth table). Drawing them all takes
+  about 30 s with Typst and 6 min with pdfLaTeX.
+- **What stays with LaTeX.** A molecule given as chemfig code is drawn by chemfig, so that
+  figure is drawn with LaTeX, with a `RockCompassWarning`. `figure.tikz` and `.tex` files are
+  LaTeX whichever engine drew the figure.
+
 ### Folders and uninstalling
 
 | Folder | What it holds | Changed by |
@@ -581,11 +617,12 @@ then delete the folders above if they exist.
 | `figure.tikz` | The LaTeX body of the figure, ready to paste into your document. |
 | `figure.facts` | Values computed from the specification (see each tool below). |
 | `figure.latex()` | A complete standalone LaTeX document. |
+| `figure.typ()` | The Typst source of the figure (when Typst drew it). |
 | `figure.pdf()` | PDF bytes, cropped to the drawing. Compiled once, then cached. |
 | `figure.png(dpi=300, padding=0, transparent=False)` | PNG bytes. The longest side is capped at 4000 pixels. |
 | `figure.svg(converter="builtin")` | SVG text, from the built-in converter or from `"dvisvgm"`, `"pdftocairo"` or `"external"` (either). |
 | `figure.with_layout(layout=None, print_width=None, font_size=None)` | The same figure drawn again for print (see [Print layout](#print-layout-width-and-font-size)). |
-| `figure.save(path, dpi=300, layout=None, print_width=None, font_size=None, **png_options)` | Write a file; a layout given here draws the figure again for print first. The extension picks the format: `.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex` (full document) or `.tikz` (body only); any other extension raises `OutputFormatError`. Returns the path. |
+| `figure.save(path, dpi=300, layout=None, print_width=None, font_size=None, **png_options)` | Write a file; a layout given here draws the figure again for print first. The extension picks the format: `.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex` (full document), `.tikz` (body only) or `.typ` (Typst source, when Typst drew it); any other extension raises `OutputFormatError`. Returns the path. |
 
 In Jupyter a `Figure` displays itself as an image.
 
