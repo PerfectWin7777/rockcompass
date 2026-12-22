@@ -363,6 +363,8 @@ class ProjectScheduleTool(BaseTool):
     summary = ("Project planning: precedence and ranks tables, PERT and MPM networks, Gantt charts and workload "
                "histograms, with dates, floats and the critical path computed.")
     spec_model = ProjectScheduleSpec
+    #: task boxes keep their size (text) while the network shrinks: below this they collide
+    layout_min_scale = 0.8
 
     def to_tikz(self, spec: ProjectScheduleSpec) -> str:
         return _Figure(spec).draw()

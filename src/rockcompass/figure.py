@@ -137,8 +137,12 @@ class Figure:
             dpi: resolution (the longest side is capped at 4000 pixels).
             padding: pixels of white margin kept around the drawing.
             transparent: make the white background transparent.
+
+        A figure laid out to a print width keeps its whole page, margin
+        included, so that the image is exactly that wide at ``dpi``.
         """
-        return pdf_to_png(self.pdf(), dpi=dpi, padding=padding, transparent=transparent)
+        printed = self.layout is not None and getattr(self.layout, "print_width", None) is not None
+        return pdf_to_png(self.pdf(), dpi=dpi, padding=padding, transparent=transparent, crop=not printed)
 
     def svg(self, converter: str = "auto") -> str:
         """The figure as SVG text.

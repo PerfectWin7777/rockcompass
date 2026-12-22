@@ -318,8 +318,22 @@ def _chars(pdf: bytes) -> Tuple[str, List[Tuple[float, float, float, float]]]:
         page = document[0]
         text = page.get_textpage()
         chars, boxes = [], []
-        for index in range(text.count_chars()):
+        count, index = text.count_chars(), -1
+        while index + 1 < count:
+            index += 1
             char = text.get_text_range(index, 1)
+            if not char and index + 1 < count:
+                # a character outside the basic plane (Typst's math letters, U+1D400...)
+                # takes two places, as UTF-16 does
+                pair = text.get_text_range(index, 2)
+                if len(pair) == 1:
+                    char = pair
+                    left, bottom, right, top = text.get_charbox(index)
+                    index += 1
+                    if right - left > 0.05 and top - bottom > 0.05:
+                        chars.append(char)
+                        boxes.append((left, bottom, right, top))
+                    continue
             if not char.strip():
                 continue
             left, bottom, right, top = text.get_charbox(index)
@@ -402,7 +416,7 @@ def new_overlaps(reference: bytes, candidate: bytes) -> int:
                 if abs(math.hypot(*offset(boxes, i, j)) - math.hypot(*offset(ref_boxes, match[i], match[j]))) < 1.0:
                     continue
             new += 1
-        elif j != i + 1:  # a character the reference does not have, touching another label
+        elif j - i > 3:  # a character the reference does not have, touching another label
             new += 1
     return new
 

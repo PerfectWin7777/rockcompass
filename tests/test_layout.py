@@ -246,3 +246,24 @@ def test_a_log_fits_its_curves_too():
         narrow = rc.draw("stratigraphic_log", spec, print_width="80mm", font_size=9)
     assert narrow.facts["layout"]["width_mm"] < 0.65 * pdf_width_mm(natural.pdf())
     assert new_overlaps(natural.pdf(), narrow.pdf()) == 0
+
+
+@needs_latex
+def test_a_png_laid_out_to_a_width_is_that_wide():
+    import io
+
+    from PIL import Image
+
+    spec = rc.examples("beam")[rc.get_tool("beam").example_names()[0]]
+    figure = rc.draw("beam", spec, print_width="80mm", font_size=9)
+    width_px = Image.open(io.BytesIO(figure.png(dpi=300))).size[0]
+    assert abs(width_px / 300 * 25.4 - 80) < 0.3
+
+
+@needs_typst
+def test_typst_math_letters_are_seen_by_the_overlap_check():
+    from rockcompass.layout import _chars
+
+    spec = rc.examples("optics")[rc.get_tool("optics").example_names()[0]]
+    text, boxes = _chars(rc.draw("optics", spec, engine="typst").pdf())
+    assert "\U0001d43f" in text and len(text) == len(boxes)   # the math italic L of the lens names

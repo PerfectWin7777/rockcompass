@@ -65,6 +65,7 @@ def pdf_to_png(
     padding: int = 0,
     threshold: int = 10,
     transparent: bool = False,
+    crop: bool = True,
 ) -> bytes:
     """Render the first page of a PDF to PNG bytes.
 
@@ -74,6 +75,8 @@ def pdf_to_png(
         padding: pixels of white margin kept around the figure.
         threshold: tolerance used to find the margins.
         transparent: make the white background transparent.
+        crop: cut the white margins off (``False`` keeps the whole page, as for
+            a figure laid out to a print width: the image is that wide).
     """
     document = pdfium.PdfDocument(pdf)
     try:
@@ -85,7 +88,8 @@ def pdf_to_png(
     finally:
         document.close()
 
-    image = crop_to_content(image, threshold=threshold, padding=padding)
+    if crop:
+        image = crop_to_content(image, threshold=threshold, padding=padding)
     if transparent:
         rgba = image.convert("RGBA")
         data = np.asarray(rgba).copy()
