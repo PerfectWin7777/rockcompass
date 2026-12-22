@@ -3,7 +3,7 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
-## Unreleased
+## 0.2.0
 
 ### Added
 
@@ -37,7 +37,8 @@ All notable changes to RockCompass are listed here. Versions follow
 
 - A second rendering engine, Typst, beside LaTeX (still the default). `draw(..., engine="typst")`,
   `rockcompass draw --engine typst` or the `ROCKCOMPASS_ENGINE=typst` environment variable pick
-  it; it needs `pip install "rockcompass[typst]"` (typst-py, no LaTeX). A tool that has no Typst
+  it. `pip install rockcompass` brings it (see below); `pip install "rockcompass-core[typst]"`
+  gives Typst alone, with no LaTeX. A tool that has no Typst
   version yet is drawn with LaTeX, with a `RockCompassWarning`.
 - `rockcompass.scene`: an engine-neutral description of a figure (paths, nodes, scopes, clips,
   tables, with TikZ-style options). A tool that implements `to_scene` is written as TikZ for

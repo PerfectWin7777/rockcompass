@@ -130,8 +130,8 @@ Over the 257 examples both engines draw, the Typst figure differs from the pdfLa
 
 | Measure | LaTeX: pdfLaTeX | LaTeX: Tectonic | Typst |
 | --- | --- | --- | --- |
-| Time to make one PDF (median) | 1.43 s | 3.29 s | 0.06 s |
-| Time for every example (258 with LaTeX, 257 with Typst) | 412 s | 916 s | 22 s |
+| Time to make one PDF (median) | 1.23 s | 2.79 s | 0.06 s |
+| Time for every example (258 with LaTeX, 257 with Typst) | 353 s | 792 s | 20 s |
 | PDF file (median) | 76.8 kB | not measured | 17.2 kB |
 | SVG file (median) | 41.4 kB | not measured | 73.6 kB |
 | PNG at 200 dpi file (median) | 53.4 kB | not measured | 54.4 kB |
@@ -142,7 +142,7 @@ Over the 257 examples both engines draw, the Typst figure differs from the pdfLa
 | `pip install "rockcompass-core[typst]"` | Typst | 83.1 MB |
 | `pip install rockcompass-core` | LaTeX from your own TeX distribution | 48.0 MB |
 
-Measured by `python scripts/build_engine_comparison.py` on Linux x86_64 (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, 4 figures drawn at once), RockCompass 0.1.1, Python 3.13.18, pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian), Tectonic 0.17.0, typst-py 0.15.2. The difference is the share of the LaTeX figure's ink where the two pictures, rendered at 150 dpi, blurred and aligned, clearly differ; the ink score counts lines that only one engine draws. Tectonic reads the LaTeX files that ship with `pip install rockcompass`, so it downloads nothing. Downloads are every wheel pip fetches on Linux x86_64 with Python 3.13.18, measured by `python scripts/measure_install.py downloads`.
+Measured by `python scripts/build_engine_comparison.py` on Linux x86_64 (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, 4 figures drawn at once), RockCompass 0.2.0, Python 3.13.18, pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian), Tectonic 0.17.0, typst-py 0.15.2. The difference is the share of the LaTeX figure's ink where the two pictures, rendered at 150 dpi, blurred and aligned, clearly differ; the ink score counts lines that only one engine draws. Tectonic reads the LaTeX files that ship with `pip install rockcompass`, so it downloads nothing. Downloads are every wheel pip fetches on Linux x86_64 with Python 3.13.18, measured by `python scripts/measure_install.py downloads`.
 <!-- engines:end -->
 
 Where the two engines differ:
