@@ -9,7 +9,7 @@ mhchem does; molecules are the tool's own TikZ drawings, read back.
 import math
 from typing import List, Optional, Tuple
 
-from ...scene import Link, Matrix, Node, Ref, Scene
+from ...scene import Matrix, Node, Ref, Scene
 from ...scene.reader import TikzReadError, from_tikz
 from . import schema as s
 from .tool import Built, build_structures, condition, equation_text

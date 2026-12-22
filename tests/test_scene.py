@@ -508,3 +508,21 @@ def test_chemistry_draws_with_typst():
     assert "yref:" in source            # captions under the lowest point
     source = rc.draw("chemistry", rc.examples("chemistry")["equilibrium"], engine="typst").typ()
     assert 'rc-ce-arrow("equilibrium"' in source
+
+
+def test_escaped_text_inside_math():
+    from rockcompass.scene.latex import to_markup
+
+    # safe labels in math: \text{...} holding escaped specials and \ensuremath
+    markup, unknown = to_markup(r"$\text{a \textbackslash{} \~{} \^{} \# \ensuremath{\alpha}}B$")
+    assert "\\~" not in markup and "ensuremath" not in markup
+    assert "˜" in markup and "ˆ" in markup
+    markup, _ = to_markup(r"$x \ensuremath{\alpha}$")
+    assert "ensuremath" not in markup
+
+
+@needs_typst
+def test_hostile_math_label_compiles_with_typst():
+    spec = rc.examples("graph")["directed_cycle"]
+    spec = {**spec, "nodes": [dict(spec["nodes"][0], label="Été {x} $ \\ # % & _ ^ ~ \\textbf{")] + spec["nodes"][1:]}
+    assert rc.draw("graph", spec, engine="typst").pdf().startswith(b"%PDF")

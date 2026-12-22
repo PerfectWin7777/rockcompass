@@ -923,7 +923,7 @@ class Writer:
                 return "none" if value is None else _plain(value)
             curve = (f"(bend: {angle(item.bend)}, out: {angle(item.out)}, into: {angle(item.into)}, "
                      f"loose: {_plain(item.looseness)}, min: {num(item.min_distance)})")
-        fields = [f'k: "e"', f'id: "l{self._links}"', f"curve: {curve}",
+        fields = ['k: "e"', f'id: "l{self._links}"', f"curve: {curve}",
                   f"labels: ({', '.join(labels)}{',' if len(labels) == 1 else ''})", f"pts: ({', '.join(points)})",
                   f"strokes: ({', '.join(strokes)},)",
                   f"shorten: ({num(st.shorten_start)}, {num(st.shorten_end)})",
@@ -1313,7 +1313,13 @@ def _inline_base(st: State) -> State:
 
 
 PREAMBLE = """#import "@rockcompass/rc:1.0.0": *
-#import "@preview/mitex:0.2.8": mi
+#import "@preview/mitex:0.2.8": mi, mitex-convert, mitex-scope
+#let rc-mi(body, texts) = {{
+  // mitex with the \\text{{RCPHn}} groups replaced by text RockCompass set itself
+  let res = mitex-convert(mode: "math", body)
+  for i in range(texts.len()) {{ res = res.replace("#textmath[RCPH" + str(i) + "];", "#rctexts.at(" + str(i) + ");") }}
+  math.equation(block: false, eval("$" + res + "$", scope: mitex-scope + (rctexts: texts)))
+}}
 #set page(width: auto, height: auto, margin: {margin}, fill: none)
 #set text(font: {font}, size: {size}, top-edge: "bounds", bottom-edge: "bounds", lang: "en")
 #set par(leading: 0pt, spacing: 0pt)

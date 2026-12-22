@@ -7,7 +7,7 @@ voltage arrow go (measured from circuitikz's output, written here anew).
 """
 
 import math
-from typing import List, Sequence, Tuple
+from typing import Sequence, Tuple
 
 from ...render.escape import math_label, safe_math
 from ...scene import P, Scene

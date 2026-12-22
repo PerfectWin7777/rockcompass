@@ -102,6 +102,9 @@ All notable changes to RockCompass are listed here. Versions follow
   takes its height from another (`Ref(..., y_of=...)`, TikZ's `(a |- b)`), node text that mixes
   pictures and lines (`[picture, r"\\[1.5mm] caption"]`), a picture set on its centre, and the
   `Straight Barb` (whole or half) and `Implies` arrow tips.
+- Under Typst, text inside a formula (a label set as `$\text{...}$`, a value of a variation
+  table) is set by RockCompass and not by mitex when it holds escaped specials, accents, math
+  or `\char`: hostile text in every field now compiles with Typst too (776 failures before).
 - Typst text follows TeX more closely: a number as a lone subscript (`H$_{2}$`) is set in roman
   at the script size and lowered as TeX lowers it, scripts with no nucleus are stacked, a lone
   `$+$` or `$-$` has the height TeX gives it, and text of 6 pt has 5 pt scripts.

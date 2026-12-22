@@ -704,6 +704,14 @@ class Reader:
         body = re.sub(r"(?<!\\)\*", r"\\ast ", body)
         # an Arabic label in math is text (mitex does not know RockCompass's \rcarabic)
         body = body.replace("\\rcarabic{", "\\text{")
+        # Text inside math (\text{...}) with escapes of its own is set by this reader, not mitex.
+        body, texts = self._hoist_texts(body, font or self.font)
+        # \ensuremath inside math is the math itself
+        body = re.sub(r"\\ensuremath(?![a-zA-Z])", "", body)
+        # \char47 (a slash kept from a separator) is the character itself
+        body = re.sub(r"\\char\s*(\"[0-9A-Fa-f]+|'[0-7]+|`\\?.|\d+) ?", _char_math, body)
+        if texts:
+            return f"#rc-mi({string(body)}, ({', '.join(texts)},))"
         sub = re.fullmatch(r"_(?:\{\s*(\d+)\s*\}|(\d))", body)
         if sub and font is not None:
             # A number as a subscript alone (H$_{2}$): TeX sets it in roman at the script size,
@@ -722,10 +730,36 @@ class Reader:
             return f"#mi({string(body)})#box(width: 0pt, height: 0.666667em, baseline: 0.083333em)"
         return f"#mi({string(body)})"
 
+    def _hoist_texts(self, body: str, font: Font) -> Tuple[str, List[str]]:
+        """``\\text{...}`` groups whose text mitex would misread (escaped specials, math, accents)
+        replaced by ``\\text{RCPHn}``, with the markup of each, set by this reader."""
+        out: List[str] = []
+        texts: List[str] = []
+        i = 0
+        pattern = re.compile(r"\\(text|textrm|mbox)\s*\{")
+        while True:
+            match = pattern.search(body, i)
+            if not match:
+                out.append(body[i:])
+                return "".join(out), texts
+            j = match.end()
+            k = _group_end(body, j)
+            inner = body[j:k - 1] if body[k - 1:k] == "}" and k > j else body[j:k]
+            out.append(body[i:match.start()])
+            if re.search(r"[\\$`%~^{}#&]", inner):
+                out.append(f"\\text{{RCPH{len(texts)}}}")
+                texts.append(f"[{self._sub(inner, font)}]")
+            else:
+                out.append(body[match.start():k])
+            i = k
+
     def _command(self, name: str, font: Font, spaced: bool) -> Optional[str]:  # noqa: C901
         """Markup for one command; a leading NUL marks plain text to add to the buffer."""
         if name in _ACCENTS:
             arg = self._group()
+            if not arg.strip():
+                # \^{} \~{}: the accent alone, as a spacing character
+                return "\x00" + _SPACING_ACCENTS.get(name, "")
             base = self._sub(arg, font)
             literal = re.fullmatch(r'#"(.*)"', base)
             letter = literal.group(1) if literal else arg.replace("\\i", "i").replace("\\j", "j")
@@ -862,6 +896,36 @@ class Reader:
             return "0pt"
         self.i += match.end()
         return match.group(0)
+
+
+_SPACING_ACCENTS = {"^": "\u02c6", "~": "\u02dc", "'": "\u00b4", "`": "`", '"': "\u00a8", "=": "\u00af",
+                    ".": "\u02d9", "u": "\u02d8", "v": "\u02c7", "H": "\u02dd", "c": "\u00b8"}
+
+
+def _group_end(text: str, j: int) -> int:
+    """The index just after the ``}`` that closes a group whose content starts at ``j``."""
+    level, k = 1, j
+    while k < len(text) and level:
+        if text[k] == "\\":
+            k += 2
+            continue
+        level += {"{": 1, "}": -1}.get(text[k], 0)
+        k += 1
+    return k
+
+
+def _char_math(match) -> str:
+    code = match.group(1)
+    if code.startswith('"'):
+        ch = chr(int(code[1:], 16))
+    elif code.startswith("'"):
+        ch = chr(int(code[1:], 8))
+    elif code.startswith("`"):
+        ch = code[-1]
+    else:
+        ch = chr(int(code))
+    return {"\\": "\\backslash ", "{": "\\{", "}": "\\}", "$": "\\$", "#": "\\#", "%": "\\%", "&": "\\&",
+            "_": "\\_", "^": "\\hat{}", "~": "\\sim "}.get(ch, ch)
 
 
 def to_markup(text: str, font: Optional[Font] = None) -> Tuple[str, Set[str]]:
