@@ -59,15 +59,17 @@ def find_engine(engine: Optional[str] = None) -> str:
             path = shutil.which(wanted)
             if path:
                 return path
-        raise LatexNotFoundError(f"LaTeX engine {wanted!r} not found. {_HOW_TO_INSTALL}")
+        raise LatexNotFoundError(f"LaTeX engine {wanted!r} not found. {_how_to_install()}")
     return _default_engine(os.environ.get("PATH", ""))
 
 
-_HOW_TO_INSTALL = (
-    "Install LaTeX with `pip install rockcompass` (Tectonic included), `rockcompass setup --install`, "
-    "TeX Live or MiKTeX; or install the Typst engine with `pip install \"rockcompass[typst]\"`, which "
-    "then draws the figures."
-)
+def _how_to_install() -> str:
+    text = "Install LaTeX with `pip install rockcompass` (Tectonic included), `rockcompass setup --install`, TeX Live or MiKTeX"
+    from . import typst as typst_engine
+
+    if not typst_engine.available():
+        return text + "; or install the Typst engine with `pip install \"rockcompass-core[typst]\"`, which then draws the figures."
+    return text + '; or draw with Typst, which is installed: engine="typst" (`--engine typst`).'
 
 
 @lru_cache(maxsize=4)
@@ -82,7 +84,7 @@ def _default_engine(path_variable: str) -> str:
     if on_path:
         return on_path
     raise LatexNotFoundError(
-        "No LaTeX engine found (looked for pdflatex, lualatex and tectonic). " + _HOW_TO_INSTALL
+        "No LaTeX engine found (looked for pdflatex, lualatex and tectonic). " + _how_to_install()
     )
 
 

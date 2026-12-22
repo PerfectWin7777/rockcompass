@@ -77,7 +77,7 @@ def draw(
         spec: the specification, as a dict, a JSON string or a pydantic model.
             It may hold a ``"layout"`` object (see :class:`~rockcompass.Layout`).
         engine: ``"typst"`` for the Typst engine (needs
-            ``pip install "rockcompass[typst]"``), ``"latex"`` for the default
+            ``pip install "rockcompass-core[typst]"``), ``"latex"`` for the default
             LaTeX engine, or a LaTeX engine by name (``"pdflatex"``,
             ``"lualatex"``...). When omitted, the ``ROCKCOMPASS_ENGINE``
             environment variable decides; else LaTeX is the default, or Typst
@@ -182,7 +182,7 @@ def _build(
         from .render.typst import available
 
         if not available():
-            raise TypstNotFoundError('The Typst engine needs the typst package: pip install "rockcompass[typst]"')
+            raise TypstNotFoundError('The Typst engine needs the typst package: pip install "rockcompass-core[typst]"')
     figure = Figure(
         tool=figure_tool.name,
         spec=validated,
@@ -216,7 +216,7 @@ def _arabic_engine(figure_tool: Any, chosen: Optional[str], tikz: Optional[str],
     if chosen is not None:
         raise LatexNotFoundError(
             f"The figure has Arabic labels, which {chosen} cannot write. Draw it with engine='typst' "
-            '(pip install "rockcompass[typst]") or engine=\'lualatex\'.')
+            '(pip install "rockcompass-core[typst]") or engine=\'lualatex\'.')
     if available():
         built = scene
         if callable(built):
@@ -234,7 +234,7 @@ def _arabic_engine(figure_tool: Any, chosen: Optional[str], tikz: Optional[str],
         return "lualatex", scene
     raise LatexNotFoundError(
         "The figure has Arabic labels, which pdfLaTeX and Tectonic cannot write. Install the Typst engine "
-        '(pip install "rockcompass[typst]") or LuaLaTeX (part of TeX Live and MiKTeX).')
+        '(pip install "rockcompass-core[typst]") or LuaLaTeX (part of TeX Live and MiKTeX).')
 
 
 def _tikz_scene(tikz: str) -> Callable[..., Any]:

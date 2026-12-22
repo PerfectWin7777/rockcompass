@@ -127,7 +127,17 @@ All notable changes to RockCompass are listed here. Versions follow
   CLI and the MCP server; `engine=`, `ROCKCOMPASS_ENGINE` and `ROCKCOMPASS_LATEX` still choose.
   `rockcompass doctor` counts Typst as a rendering engine then (exit code 0). A molecule given as
   chemfig code still needs LaTeX: in this mode it raises a `LatexNotFoundError` saying so. With
-  neither engine, the error and `doctor` give both ways to install one.
+  neither engine, the error and `doctor` give both ways to install one. When Typst is
+  installed and LaTeX is asked for but missing, the error says how to draw with Typst instead.
+  Every message that says how to install Typst gives `pip install "rockcompass-core[typst]"`,
+  which adds Typst to any install without pulling in LaTeX.
+- `scripts/build_engine_comparison.py` draws every example with pdfLaTeX, Tectonic and Typst,
+  writes the README's LaTeX/Typst pictures (fixed examples and the largest gaps) and
+  measurements (difference, time, file sizes), and rewrites that part of the README.
+  `scripts/measure_install.py downloads` measures what each install downloads.
+- README: a "LaTeX or Typst" section with ten figures drawn by both engines and the
+  measurements, installation by case (LaTeX only, Typst only, both, your own TeX) and how to
+  choose or switch the engine; the pipeline diagram shows both engines.
 
 ### Fixed
 

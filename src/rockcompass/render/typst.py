@@ -19,7 +19,7 @@ ASSETS = Path(__file__).resolve().parent.parent / "typst_assets"
 PACKAGES = ASSETS / "packages"
 FONTS = ASSETS / "fonts"
 
-_HOW_TO_INSTALL = 'Install it with: pip install "rockcompass[typst]"'
+_HOW_TO_INSTALL = 'Install it with: pip install "rockcompass-core[typst]"'
 
 
 def available() -> bool:

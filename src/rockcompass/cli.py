@@ -164,7 +164,7 @@ def _print_typst() -> None:
     if typst_engine.available():
         print(f"  typst        {typst_engine.version() or 'installed'} (packages and fonts built in)")
     else:
-        print('  typst        not installed: pip install "rockcompass[typst]"')
+        print('  typst        not installed: pip install "rockcompass-core[typst]"')
     others = "" if len(ported) == len(tools) else "; the others fall back to LaTeX"
     print(f"  tools        {len(ported)} of {len(tools)} drawn with Typst{others}")
     chosen = os.environ.get("ROCKCOMPASS_ENGINE", "").strip()
@@ -190,7 +190,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     elif not report.can_render:
         print("\nNo LaTeX engine and no Typst: figures cannot be rendered (the LaTeX source still can).")
         print('Install either: LaTeX with `pip install rockcompass` or `rockcompass setup --install`, '
-              'or Typst with `pip install "rockcompass[typst]"`.')
+              'or Typst with `pip install "rockcompass-core[typst]"`.')
     if step.kind == "nothing":
         print("\n" + step.text)
     else:

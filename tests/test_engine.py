@@ -96,14 +96,14 @@ def test_doctor_without_any_engine(tmp_path, monkeypatch, capsys):
     assert main(["doctor"]) == 1
     out = capsys.readouterr().out
     assert "No LaTeX engine and no Typst" in out
-    assert "pip install rockcompass" in out and 'pip install "rockcompass[typst]"' in out
+    assert "pip install rockcompass" in out and 'pip install "rockcompass-core[typst]"' in out
 
 
 def test_error_without_any_engine_names_both_installs(tmp_path, monkeypatch):
     _no_latex(tmp_path, monkeypatch, typst=False)
     with pytest.raises(rc.LatexNotFoundError) as error:
         rc.draw("sign", rc.examples("sign")["quadratic_product"]).pdf()
-    assert "pip install rockcompass" in str(error.value) and "rockcompass[typst]" in str(error.value)
+    assert "pip install rockcompass" in str(error.value) and "rockcompass-core[typst]" in str(error.value)
 
 
 typst_needed = pytest.mark.skipif(not __import__("rockcompass.render.typst", fromlist=["x"]).available(),
