@@ -75,7 +75,8 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
   lens and an object. Do not compute coordinates, images, roots or hidden
   edges yourself when the tool does it.
 - Follow the reference exactly: unknown fields are refused, not ignored.
-- Write labels in the language of the user; formulas in LaTeX math
+- Write labels in the language of the user, Arabic included (RockCompass
+  then draws with Typst or LuaLaTeX by itself); formulas in LaTeX math
   (`"f'(x)"`, `"\\vec{u}"`).
 - One figure per specification. For several figures, run several specs.
 

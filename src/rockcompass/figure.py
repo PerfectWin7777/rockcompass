@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Union
 
 from .errors import OutputFormatError
 from .render.latex import compile_pdf
+from .render.escape import has_arabic
 from .render.preamble import PREAMBLE, build_document
 from .render.raster import pdf_to_png
 from .render.vector import pdf_to_svg
@@ -55,6 +56,8 @@ class Figure:
         #: The :class:`~rockcompass.Layout` the figure was drawn with, if any.
         self.layout: Optional["Layout"] = None
         self._drawing_scales: List[float] = []
+        #: The figure has Arabic labels: its LaTeX needs LuaLaTeX (babel, Amiri); Typst writes them as they are.
+        self.arabic = has_arabic(tikz)
         self._pdf: Optional[bytes] = None
         self._typ: Optional[str] = None
         if self.uses_typst and (scene is None or callable(scene)):
@@ -81,7 +84,7 @@ class Figure:
         """The LaTeX preamble with the layout's font size and scale, or ``None`` for the default one."""
         from .layout import latex_preamble
 
-        preamble = latex_preamble(PREAMBLE, self.font_size, self.layout_scale)
+        preamble = latex_preamble(PREAMBLE, self.font_size, self.layout_scale, arabic=self.arabic)
         return None if preamble is PREAMBLE else preamble
 
     def latex(self) -> str:

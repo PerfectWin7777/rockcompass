@@ -22,6 +22,11 @@ All notable changes to RockCompass are listed here. Versions follow
   `profile=`); the call wins over the specification, which wins over the profile. CLI:
   `--print-width`, `--font-size`, `--fit`, `--allow-overlap`, `--layout FILE`. MCP:
   `draw_figure(print_width=, font_size=)`. Without a layout every figure is unchanged.
+- Arabic labels, alone or next to English and math. A label that starts with an Arabic word is
+  laid out right to left (math labels keep their math, in right-to-left order). A figure with
+  Arabic is drawn with Typst when it can, else with LuaLaTeX (babel, `bidi=basic`), with a
+  warning; pdfLaTeX and Tectonic give a clear error. The Amiri font (SIL OFL 1.1) ships with the
+  package. The text fuzz gives Arabic to every field when it runs with LuaLaTeX or Typst.
 
 - A second rendering engine, Typst, beside LaTeX (still the default). `draw(..., engine="typst")`,
   `rockcompass draw --engine typst` or the `ROCKCOMPASS_ENGINE=typst` environment variable pick

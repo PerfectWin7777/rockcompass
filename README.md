@@ -682,6 +682,21 @@ hostile text (LaTeX specials, unclosed braces, stray commands, accents, emoji,
 ideograms, very long strings) in every text field of every example of every tool and
 compiles the result; the CI runs it with pdfLaTeX, LuaLaTeX and Tectonic.
 
+### Arabic labels
+
+Labels may be written in Arabic, alone or next to English and math:
+`"title": "مساحة بين منحنيين"`, `"label": "الدالة y = \\sqrt{x}"`. Nothing else to set:
+
+- a label that starts with an Arabic word is laid out right to left, with its math in place;
+- the figure is drawn by an engine that writes Arabic: Typst when it is installed and the tool
+  has a Typst version, else LuaLaTeX, with a `RockCompassWarning` saying which. pdfLaTeX and
+  Tectonic cannot write Arabic: asking for them gives a clear error;
+- the letters come from [Amiri](https://www.amirifont.org) (SIL Open Font License), shipped
+  with RockCompass, slightly enlarged to match Latin Modern; `font_size` applies to them too.
+
+Digits stay 0 to 9 and the axes keep their direction: a figure entirely in the Arabic
+convention (axes to the left, Eastern Arabic digits) is not drawn yet.
+
 ### Field names
 
 Each field has one name, the one in the schema and in the output (`x_values`,

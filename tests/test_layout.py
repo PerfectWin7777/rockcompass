@@ -193,7 +193,8 @@ def test_a_table_only_takes_the_font_size():
 
 
 def test_overlap_pairs():
-    assert overlap_pairs([(0, 0, 1, 1), (2, 0, 3, 1)]) == 0
+    assert overlap_pairs([(0, 0, 1, 1), (3.5, 0, 4.5, 1)]) == 0
+    assert overlap_pairs([(0, 0, 1, 1), (2.5, 0, 3.5, 1)]) == 1   # 1.5 bp apart: touching
     assert overlap_pairs([(0, 0, 1, 1), (0.5, 0, 1.5, 1), (0.6, 0, 1.6, 1)]) == 3
 
 

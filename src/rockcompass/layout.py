@@ -262,9 +262,27 @@ def latex_scale(scale: float) -> str:
     )
 
 
-def latex_preamble(base: str, font_size: Optional[float], scale: float) -> str:
+ARABIC_FONT = Path(__file__).resolve().parent / "typst_assets" / "fonts" / "Amiri-Regular.ttf"
+#: Arabic glyphs look smaller than Latin Modern at the same size: this brings their x-heights together.
+ARABIC_SCALE = 1.15
+
+
+def latex_arabic() -> str:
+    """Preamble lines for Arabic labels (LuaLaTeX): babel finds Arabic letters and sets them right to left in Amiri."""
+    folder = ARABIC_FONT.parent.as_posix() + "/"
+    return (
+        "\\usepackage[bidi=basic]{babel}\n"
+        "\\babelprovide[import, main]{english}\n"
+        "\\babelprovide[import, onchar=ids fonts]{arabic}\n"
+        f"\\babelfont[arabic]{{rm}}[Path={folder}, Scale={ARABIC_SCALE}]{{{ARABIC_FONT.name}}}\n"
+        "\\newcommand\\rcarabic[1]{\\ifmmode\\text{\\foreignlanguage{arabic}{#1}}"
+        "\\else\\foreignlanguage{arabic}{#1}\\fi}\n"
+    )
+
+
+def latex_preamble(base: str, font_size: Optional[float], scale: float, arabic: bool = False) -> str:
     """The default preamble with the layout's additions (the base itself when there are none)."""
-    extra = ""
+    extra = latex_arabic() if arabic else ""
     if font_size is not None and abs(font_size - 10.0) > 1e-9:
         extra += latex_font(font_size)
     if abs(scale - 1.0) > 1e-9:
@@ -305,13 +323,23 @@ def char_boxes(pdf: bytes) -> List[Tuple[float, float, float, float]]:
         document.close()
 
 
-def overlap_pairs(boxes: List[Tuple[float, float, float, float]], threshold: float = 0.15) -> int:
-    """How many pairs of character boxes overlap by more than ``threshold`` of the smaller one."""
+#: Space kept around each character when looking for labels that touch, in bp.
+CLEARANCE_BP = 1.0
+
+
+def overlap_pairs(boxes: List[Tuple[float, float, float, float]], threshold: float = 0.0,
+                  clearance: float = CLEARANCE_BP) -> int:
+    """How many pairs of character boxes overlap by more than ``threshold`` of the smaller one.
+
+    Each box is grown by ``clearance`` first, so labels that touch count too
+    (the letters of one word touch the same way at every width, so they cancel
+    out in :func:`new_overlaps`).
+    """
     import numpy as np
 
     if len(boxes) < 2:
         return 0
-    a = np.array(boxes)
+    a = np.array(boxes) + np.array([-clearance, -clearance, clearance, clearance])
     area = np.maximum((a[:, 2] - a[:, 0]) * (a[:, 3] - a[:, 1]), 1e-9)
     n, count = len(a), 0
     order = np.arange(n)

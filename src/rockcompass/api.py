@@ -6,7 +6,8 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Union
 
 from pydantic import BaseModel
 
-from .errors import RockCompassWarning, TypstNotFoundError
+from .errors import LatexNotFoundError, RockCompassWarning, TypstNotFoundError
+from .render.escape import has_arabic
 from .drafting.scales import capped_scales
 from .figure import Figure
 from .layout import Layout, fit, resolve, split_spec
@@ -138,6 +139,9 @@ def _build(
             stacklevel=3,
         )
         chosen = None
+    source = tikz if tikz is not None else (scene.tikz() if scene is not None and not callable(scene) else "")
+    if chosen != "typst" and has_arabic(source):
+        chosen, scene = _arabic_engine(figure_tool, chosen, tikz, scene)
     if chosen == "typst":
         from .render.typst import available
 
@@ -155,6 +159,41 @@ def _build(
     )
     figure._drawing_scales = list(drawing_scales)
     return figure
+
+
+def _arabic_engine(figure_tool: Any, chosen: Optional[str], tikz: Optional[str], scene: Any) -> Any:
+    """The engine for a figure with Arabic labels, which pdfLaTeX and Tectonic cannot write.
+
+    Typst when it is installed and the tool has a Typst version, else LuaLaTeX.
+    """
+    import shutil
+
+    from .render.typst import available
+
+    if chosen is not None and "lualatex" in chosen.lower():
+        return chosen, scene
+    if chosen is not None:
+        raise LatexNotFoundError(
+            f"The figure has Arabic labels, which {chosen} cannot write. Draw it with engine='typst' "
+            '(pip install "rockcompass[typst]") or engine=\'lualatex\'.')
+    if available():
+        built = scene
+        if callable(built):
+            try:
+                built = built(strict=True)
+            except TikzReadError:
+                built = None
+        if built is not None:
+            warnings.warn(f"The '{figure_tool.name}' figure has Arabic labels: it is drawn with Typst.",
+                          RockCompassWarning, stacklevel=4)
+            return "typst", built
+    if shutil.which("lualatex"):
+        warnings.warn(f"The '{figure_tool.name}' figure has Arabic labels: it is drawn with LuaLaTeX.",
+                      RockCompassWarning, stacklevel=4)
+        return "lualatex", scene
+    raise LatexNotFoundError(
+        "The figure has Arabic labels, which pdfLaTeX cannot write. Install the Typst engine "
+        '(pip install "rockcompass[typst]") or LuaLaTeX (part of TeX Live and MiKTeX).')
 
 
 def _tikz_scene(tikz: str) -> Callable[..., Any]:

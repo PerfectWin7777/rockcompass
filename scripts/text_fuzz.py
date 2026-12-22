@@ -33,6 +33,14 @@ TRAPS = {
     "separators": "a, b / c [d] (e) = f; g: h... i",
     "short": "{x$\\%#",
 }
+#: Arabic, alone and around math. Only engines that write Arabic (LuaLaTeX,
+#: Typst) are given it: pdfLaTeX and Tectonic refuse it with a clear error.
+ARABIC_TRAPS = {
+    "arabic": "الدالة $f(x)=x^2$ متزايدة على [0 ; 1]",
+    "arabic words": "مساحة بين منحنيين AB",
+}
+ARABIC_ENGINES = ("lualatex", "typst")
+
 # Used to find the fields that take free text, so a field with a short length
 # limit is tested too.
 PROBES = ("specials", "short")
@@ -144,7 +152,8 @@ def run(job):
                 results.append({"path": list(path), "trap": probe,
                                 "error": f"validate {type(exc).__name__}: {exc}"[:400]})
                 break
-    for trap, text in TRAPS.items():
+    traps = dict(TRAPS, **(ARABIC_TRAPS if engine in ARABIC_ENGINES else {}))
+    for trap, text in traps.items():
         edits = [((path,), f"{text} {index}") for index, path in enumerate(free)]
         results += _check(rc, tool, spec, engine, edits, lambda e: list(e[0][0]), trap)
         # a field with a length limit refuses the whole text: its start must work

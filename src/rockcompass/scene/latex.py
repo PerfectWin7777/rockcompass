@@ -702,6 +702,8 @@ class Reader:
             return ""
         # In TeX math a bare * is the centred asterisk \ast; mitex would set a text one.
         body = re.sub(r"(?<!\\)\*", r"\\ast ", body)
+        # an Arabic label in math is text (mitex does not know RockCompass's \rcarabic)
+        body = body.replace("\\rcarabic{", "\\text{")
         return f"#mi({string(body)})"
 
     def _command(self, name: str, font: Font, spaced: bool) -> Optional[str]:  # noqa: C901
@@ -828,6 +830,8 @@ class Reader:
             if name == "smash":
                 return f"#box(height: 0pt)[{self._sub(self._group(), font)}]"
             return None
+        if name == "rcarabic":   # a label that starts with Arabic: laid out right to left
+            return f"#text(dir: rtl)[{self._sub(self._group(), font)}]"
         self.unknown.add("\\" + name)
         return None
 

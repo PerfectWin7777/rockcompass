@@ -15,6 +15,7 @@ from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from .latex import TEX_PT, baseline_skip, family_name, font_args, line_skips, pt, rgb, split_lines, string, to_markup
 from .model import Between, Cell, Link, Node, P, Path, Ref, Scene, Scope, Table
+from ..render.escape import has_arabic
 from .options import CM, CMYKColor, Font, State, Tip, base_size, body_size, length, mix, split
 
 Point = Tuple[float, float]
@@ -1247,6 +1248,10 @@ PREAMBLE = """#import "@rockcompass/rc:1.0.0": *
 """
 
 
+ARABIC_RULE = ('#show regex("[\\u{0600}-\\u{06FF}\\u{0750}-\\u{077F}\\u{0870}-\\u{08FF}'
+               '\\u{FB50}-\\u{FDFF}\\u{FE70}-\\u{FEFF}]+"): set text(size: 1.15em)\n')
+
+
 def mix_rgb(a, b, t: float):
     """``t`` of colour ``a`` and the rest of ``b`` (xcolor's a!t!b, t from 0 to 1)."""
     return tuple(t * x + (1 - t) * y for x, y in zip(a, b))
@@ -1295,5 +1300,10 @@ def write_typst_document(scene: Scene, margin: str = "1mm", unknown: Optional[Se
         if unknown is not None:
             unknown.update(writer.unknown)
         head = PREAMBLE.format(margin=margin, font=string(family_name(Font())), size=pt(base_size()))
+    parts_text = "".join(before + body + after)
+    if has_arabic(parts_text):
+        # Arabic letters come from Amiri (the fallback font); its letters look smaller than
+        # Latin Modern's at one size, so they are enlarged as the LaTeX version does.
+        head += ARABIC_RULE
     parts = before + body + after
     return head + "\n" + "\n".join(p for p in parts if p) + "\n"
