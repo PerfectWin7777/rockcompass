@@ -63,7 +63,12 @@ def test_the_latex_document_sets_arabic_with_babel():
 
 @needs_typst
 def test_default_engine_moves_to_typst():
-    with pytest.warns(rc.RockCompassWarning, match="Arabic labels: it is drawn with Typst"):
+    from .conftest import HAS_LATEX
+
+    if HAS_LATEX:   # LaTeX is the default engine: the figure moves to Typst, with a warning
+        with pytest.warns(rc.RockCompassWarning, match="Arabic labels: it is drawn with Typst"):
+            figure = rc.draw("plot", plot_spec())
+    else:           # without LaTeX, Typst is the default engine already
         figure = rc.draw("plot", plot_spec())
     assert figure.uses_typst
     source = figure.typ()

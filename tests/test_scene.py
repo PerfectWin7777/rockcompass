@@ -135,7 +135,8 @@ def demo_tool():
 
 def test_scene_tool_gets_tikz_for_free(demo_tool):
     figure = rc.draw(demo_tool, {"r": 2})
-    assert figure.engine is None and figure.scene is not None
+    # the default engine: LaTeX, or Typst on a machine without LaTeX
+    assert figure.engine in (None, "typst") and figure.scene is not None
     assert "circle (2)" in figure.tikz
     assert "rc-canvas" in figure.typ()
 
