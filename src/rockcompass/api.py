@@ -233,7 +233,7 @@ def _arabic_engine(figure_tool: Any, chosen: Optional[str], tikz: Optional[str],
                       RockCompassWarning, stacklevel=4)
         return "lualatex", scene
     raise LatexNotFoundError(
-        "The figure has Arabic labels, which pdfLaTeX cannot write. Install the Typst engine "
+        "The figure has Arabic labels, which pdfLaTeX and Tectonic cannot write. Install the Typst engine "
         '(pip install "rockcompass[typst]") or LuaLaTeX (part of TeX Live and MiKTeX).')
 
 
