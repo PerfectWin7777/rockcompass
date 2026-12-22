@@ -22,6 +22,13 @@ All notable changes to RockCompass are listed here. Versions follow
   `profile=`); the call wins over the specification, which wins over the profile. CLI:
   `--print-width`, `--font-size`, `--fit`, `--allow-overlap`, `--layout FILE`. MCP:
   `draw_figure(print_width=, font_size=)`. Without a layout every figure is unchanged.
+  Technical drawings step every view down the standard scales together, keep their arrow tips
+  shorter than the arrows and their labels clear of the lines; a reinforced concrete sheet puts
+  its section under its elevation when they do not fit side by side. A stratigraphic log fits
+  its column, description and curves (new `curve_width` field), stands its grain-size names
+  upright and writes every other code when the column gets narrow. Characters are matched by
+  their text when looking for labels pushed onto each other, so a label whose text changes with
+  the width (a drawing scale) is not taken for a collision.
 - Arabic labels, alone or next to English and math. A label that starts with an Arabic word is
   laid out right to left (math labels keep their math, in right-to-left order). A figure with
   Arabic is drawn with Typst when it can, else with LuaLaTeX (babel, `bidi=basic`), with a

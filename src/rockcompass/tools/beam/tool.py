@@ -6,7 +6,7 @@ drafting kernel, which places the texts without overlaps.
 
 from typing import Any, Dict, List, Tuple
 
-from ...drafting import Drawing, NumberFormat
+from ...drafting import Drawing, NumberFormat, physical
 from ...errors import SpecError
 from ...registry import register
 from ...render.escape import safe_text
@@ -124,14 +124,16 @@ class _BeamFigure:
             if p.value > 0:      # downward, above the beam
                 tail = (x, top + 0.9)
                 d.arrow(tail, (x, BEAM_HALF + 0.01), "line width=1pt", "Stealth[length=2.6mm,width=1.6mm]")
-                d.place_text([((x, tail[1] + 0.05), "south"), ((x + 0.12, tail[1] - 0.2), "west"),
-                              ((x - 0.12, tail[1] - 0.2), "east")], label)
+                g = physical(0.12)
+                d.place_text([((x, tail[1] + physical(0.05)), "south"), ((x + g, tail[1] - 0.2), "west"),
+                              ((x - g, tail[1] - 0.2), "east")], label)
                 self.top = max(self.top, tail[1] + 0.35)
             else:                # upward, below the beam
                 tail = (x, self.bottom - 0.9)
                 d.arrow(tail, (x, -BEAM_HALF - 0.01), "line width=1pt", "Stealth[length=2.6mm,width=1.6mm]")
-                d.place_text([((x + 0.12, tail[1] + 0.2), "west"), ((x - 0.12, tail[1] + 0.2), "east"),
-                              ((x, tail[1] - 0.05), "north")], label)
+                g = physical(0.12)
+                d.place_text([((x + g, tail[1] + 0.2), "west"), ((x - g, tail[1] + 0.2), "east"),
+                              ((x, tail[1] - physical(0.05)), "north")], label)
                 self.bottom = min(self.bottom, tail[1] - 0.35)
 
     def _couples(self) -> None:
@@ -168,7 +170,8 @@ class _BeamFigure:
                 name = rf"\vec{{R}}_{{{s.name}}}"
                 text = (rf"${name}$" if spec.show.reactions == "unknown"
                         else rf"$R_{{{s.name}}} = {self.n(abs(r['V']))}$ {self.fu}")
-                d.place_text([((x + 0.12, (top + tail) / 2), "west"), ((x - 0.12, (top + tail) / 2), "east")],
+                g = physical(0.12)
+                d.place_text([((x + g, (top + tail) / 2), "west"), ((x - g, (top + tail) / 2), "east")],
                              text)
             if s.type == "fixed" and (abs(r["M"]) > 1e-9 or spec.show.reactions == "unknown"):
                 xw = self.X(s.x)

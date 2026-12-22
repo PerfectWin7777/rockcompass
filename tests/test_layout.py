@@ -193,8 +193,8 @@ def test_a_table_only_takes_the_font_size():
 
 
 def test_overlap_pairs():
-    assert overlap_pairs([(0, 0, 1, 1), (3.5, 0, 4.5, 1)]) == 0
-    assert overlap_pairs([(0, 0, 1, 1), (2.5, 0, 3.5, 1)]) == 1   # 1.5 bp apart: touching
+    assert overlap_pairs([(0, 0, 1, 1), (2.5, 0, 3.5, 1)]) == 0
+    assert overlap_pairs([(0, 0, 1, 1), (2.0, 0, 3.0, 1)]) == 1   # 1 bp apart: touching
     assert overlap_pairs([(0, 0, 1, 1), (0.5, 0, 1.5, 1), (0.6, 0, 1.6, 1)]) == 3
 
 
@@ -227,3 +227,22 @@ def test_typst_default_document_is_unchanged():
     figure = rc.draw("stereonet", rc.examples("stereonet")[rc.get_tool("stereonet").example_names()[0]],
                      engine="typst")
     assert figure.typ() == figure.scene.typst()
+
+
+@needs_latex
+def test_a_drawing_puts_its_views_under_each_other_when_narrow():
+    spec = rc.examples("reinforced_concrete")[rc.get_tool("reinforced_concrete").example_names()[0]]
+    figure = rc.draw("reinforced_concrete", spec, print_width="80mm", font_size=9)
+    facts = figure.facts["layout"]
+    assert facts.get("stacked_views") is True
+    assert facts["width_mm"] <= 80.5
+
+
+@needs_latex
+def test_a_log_fits_its_curves_too():
+    spec = rc.examples("stratigraphic_log")[rc.get_tool("stratigraphic_log").example_names()[0]]
+    natural = rc.draw("stratigraphic_log", spec, font_size=9)
+    with pytest.warns(rc.RockCompassWarning, match="overlap|narrower"):
+        narrow = rc.draw("stratigraphic_log", spec, print_width="80mm", font_size=9)
+    assert narrow.facts["layout"]["width_mm"] < 0.65 * pdf_width_mm(natural.pdf())
+    assert new_overlaps(natural.pdf(), narrow.pdf()) == 0

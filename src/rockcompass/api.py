@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from .errors import LatexNotFoundError, RockCompassWarning, TypstNotFoundError
 from .render.escape import has_arabic
-from .drafting.scales import capped_scales
+from .drafting.scales import capped_scales, layout_context
 from .figure import Figure
 from .layout import Layout, fit, resolve, split_spec
 from .registry import all_tools, get_tool
@@ -95,9 +95,9 @@ def draw(
     if chosen_layout is None:
         return _build(figure_tool, validated, chosen)
 
-    def build(model: Any, scale: float = 1.0, scale_cap: Optional[float] = None) -> Figure:
+    def build(model: Any, scale: float = 1.0, scale_cap: Optional[int] = None, stacked: bool = False) -> Figure:
         return _build(figure_tool, model, chosen, font_size=chosen_layout.font_size, scale=scale,
-                      scale_cap=scale_cap)
+                      scale_cap=scale_cap, stacked=stacked)
 
     figure = fit(figure_tool, validated, chosen_layout, build)
     figure.layout = chosen_layout
@@ -110,10 +110,11 @@ def _build(
     chosen: Optional[str],
     font_size: Optional[float] = None,
     scale: float = 1.0,
-    scale_cap: Optional[float] = None,
+    scale_cap: Optional[int] = None,
+    stacked: bool = False,
 ) -> Figure:
     """Draw a validated specification with one engine, font size, picture scale and drawing scale cap."""
-    with capped_scales(scale_cap) as drawing_scales:
+    with capped_scales(scale_cap) as drawing_scales, layout_context(scale, font_size, stacked):
         own_tikz = figure_tool.own_tikz()
         tikz = figure_tool.to_tikz(validated) if own_tikz or not figure_tool.has_scene() else None
         scene: Any = None

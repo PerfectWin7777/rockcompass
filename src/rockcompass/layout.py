@@ -32,6 +32,7 @@ key ``"layout"``, or in a profile file: the call wins over the specification,
 which wins over the profile.
 """
 
+import math
 import json
 import re
 import warnings
@@ -305,60 +306,105 @@ def pdf_width_mm(pdf: bytes) -> float:
 
 def char_boxes(pdf: bytes) -> List[Tuple[float, float, float, float]]:
     """The boxes (left, bottom, right, top, in bp) of the visible characters of a PDF's first page."""
+    return _chars(pdf)[1]
+
+
+def _chars(pdf: bytes) -> Tuple[str, List[Tuple[float, float, float, float]]]:
+    """The visible characters of a PDF's first page, in the order they are drawn, and their boxes."""
     import pypdfium2 as pdfium
 
     document = pdfium.PdfDocument(pdf)
     try:
         page = document[0]
         text = page.get_textpage()
-        boxes = []
+        chars, boxes = [], []
         for index in range(text.count_chars()):
-            if not text.get_text_range(index, 1).strip():
+            char = text.get_text_range(index, 1)
+            if not char.strip():
                 continue
             left, bottom, right, top = text.get_charbox(index)
             if right - left > 0.05 and top - bottom > 0.05:
+                chars.append(char[0])
                 boxes.append((left, bottom, right, top))
-        return boxes
+        return "".join(chars), boxes
     finally:
         document.close()
 
 
 #: Space kept around each character when looking for labels that touch, in bp.
-CLEARANCE_BP = 1.0
+CLEARANCE_BP = 0.6
 
 
 def overlap_pairs(boxes: List[Tuple[float, float, float, float]], threshold: float = 0.0,
                   clearance: float = CLEARANCE_BP) -> int:
     """How many pairs of character boxes overlap by more than ``threshold`` of the smaller one.
 
-    Each box is grown by ``clearance`` first, so labels that touch count too
+    Each box is grown by ``clearance`` sideways first, so labels that touch count too
     (the letters of one word touch the same way at every width, so they cancel
     out in :func:`new_overlaps`).
     """
     import numpy as np
 
+    return len(_touching(boxes, threshold, clearance))
+
+
+def _touching(boxes: List[Tuple[float, float, float, float]], threshold: float = 0.0,
+              clearance: float = CLEARANCE_BP) -> List[Tuple[int, int]]:
+    """The pairs (i < j) of character boxes that overlap or touch, as in :func:`overlap_pairs`."""
+    import numpy as np
+
     if len(boxes) < 2:
-        return 0
-    a = np.array(boxes) + np.array([-clearance, -clearance, clearance, clearance])
+        return []
+    # Wrapped lines of one text sit closer than that above each other: the
+    # clearance applies across (labels side by side), barely up and down.
+    a = np.array(boxes) + np.array([-clearance, -0.2 * clearance, clearance, 0.2 * clearance])
     area = np.maximum((a[:, 2] - a[:, 0]) * (a[:, 3] - a[:, 1]), 1e-9)
-    n, count = len(a), 0
+    n, found = len(a), []
     order = np.arange(n)
     for start in range(0, n, 256):
         rows = order[start:start + 256]
         w = np.minimum(a[rows, None, 2], a[None, :, 2]) - np.maximum(a[rows, None, 0], a[None, :, 0])
         h = np.minimum(a[rows, None, 3], a[None, :, 3]) - np.maximum(a[rows, None, 1], a[None, :, 1])
         share = np.clip(w, 0, None) * np.clip(h, 0, None) / np.minimum(area[rows, None], area[None, :])
-        count += int(((share > threshold) & (rows[:, None] < order[None, :])).sum())
-    return count
+        hit_rows, hit_cols = np.nonzero((share > threshold) & (rows[:, None] < order[None, :]))
+        found.extend(zip((rows[hit_rows]).tolist(), hit_cols.tolist()))
+    return found
 
 
 def new_overlaps(reference: bytes, candidate: bytes) -> int:
-    """How many more pairs of characters overlap in ``candidate`` than in ``reference``.
+    """How many pairs of characters touch in ``candidate`` that did not in ``reference``.
 
-    Characters of one label (a subscript under its letter, an accent) overlap
-    the same way in both, so only labels pushed onto each other count.
+    The characters of the two figures are matched by their text, in drawing
+    order, so a subscript under its letter or the letters of one word, which
+    touch the same way at every width, never count, even when a label's text
+    changes with the width (a drawing scale "1/100" that becomes "1/200").
     """
-    return max(0, overlap_pairs(char_boxes(candidate)) - overlap_pairs(char_boxes(reference)))
+    import difflib
+
+    ref_text, ref_boxes = _chars(reference)
+    text, boxes = _chars(candidate)
+    before = set(_touching(ref_boxes))
+    match: Dict[int, int] = {}
+    for block in difflib.SequenceMatcher(None, ref_text, text, autojunk=False).get_matching_blocks():
+        for k in range(block.size):
+            match[block.b + k] = block.a + k
+    def offset(boxes_, a, b):
+        return (boxes_[b][0] - boxes_[a][0], boxes_[b][1] - boxes_[a][1])
+
+    new = 0
+    for i, j in _touching(boxes):
+        if i in match and j in match:
+            if (match[i], match[j]) in before:
+                continue
+            if j == i + 1 and match[j] == match[i] + 1:
+                # two letters of one word, as far apart in both (the word may turn: a
+                # dimension written along its line): only rounding differs
+                if abs(math.hypot(*offset(boxes, i, j)) - math.hypot(*offset(ref_boxes, match[i], match[j]))) < 1.0:
+                    continue
+            new += 1
+        elif j != i + 1:  # a character the reference does not have, touching another label
+            new += 1
+    return new
 
 
 # -- fitting -------------------------------------------------------------------------
@@ -429,7 +475,8 @@ def _warn(message: str) -> None:
 def fit(tool: Any, spec: Any, layout: Layout, build: Callable[..., "Figure"]) -> "Figure":
     """Draw ``spec`` with ``tool`` laid out by ``layout``.
 
-    ``build(spec, scale=..., scale_cap=...)`` draws one candidate figure with
+    ``build(spec, scale=..., scale_cap=...)`` (``scale_cap``: standard scale
+    steps below each view's own) draws one candidate figure with
     the layout's font size.
     """
     target = layout.print_width
@@ -536,24 +583,29 @@ def _with(model: Any, updates: Dict[str, Any]) -> Any:
 
 
 def _fit_width(tool, spec, layout, target, natural, natural_width, build, facts):
-    field = tool.layout_width_field
+    """Draw the tool again at another size of its own (one field, or several moved together)."""
+    names = tool.layout_width_field
+    names = (names,) if isinstance(names, str) else tuple(names)
+    starts = {name: float(_get(spec, name)) for name in names}
+    bounds = {name: _bounds(_field_info(spec, name), starts[name]) for name in names}
     height_field = getattr(tool, "layout_height_field", None)
-    start = float(_get(spec, field))
-    low, high = _bounds(_field_info(spec, field), start)
     start_height = _get(spec, height_field) if height_field else None
+    # the parameter is a ratio to the natural size; each field stops at its own bounds
+    low = min(bounds[n][0] / starts[n] for n in names)
+    high = max(bounds[n][1] / starts[n] for n in names)
 
-    def make(value: float):
-        update = {field: value}
+    def make(ratio: float):
+        update = {n: min(bounds[n][1], max(bounds[n][0], starts[n] * ratio)) for n in names}
         if height_field and start_height is not None:
-            update[height_field] = start_height * value / start
+            update[height_field] = start_height * update[names[0]] / starts[names[0]]
         update.update(getattr(tool, "layout_resets", {}))
         return build(_with(spec, update))
 
-    fitter = Fitter(lambda v: natural if v == start else make(v), start, low, high)
-    fitter.cache[round(start, 6)] = (natural, natural_width)
-    value = _avoid_overlaps(tool, layout, fitter, natural, fitter.solve(target), target, facts)
-    facts["tool_width_cm"] = round(value, 3)
-    return fitter.at(value)[0]
+    fitter = Fitter(lambda v: natural if v == 1.0 else make(v), 1.0, low, high)
+    fitter.cache[1.0] = (natural, natural_width)
+    ratio = _avoid_overlaps(tool, layout, fitter, natural, fitter.solve(target), target, facts)
+    facts["tool_width_cm"] = round(min(bounds[names[0]][1], max(bounds[names[0]][0], starts[names[0]] * ratio)), 3)
+    return fitter.at(ratio)[0]
 
 
 def _bounds(info: Any, start: float) -> Tuple[float, float]:
@@ -572,36 +624,59 @@ def _bounds(info: Any, start: float) -> Tuple[float, float]:
 
 
 def _fit_drafting(tool, spec, layout, target, natural, natural_width, build, facts):
-    """Step down the standard drawing scales until the drawing fits, without new overlapping labels."""
+    """Step every view down the standard drawing scales until the drawing fits, without new overlapping labels.
+
+    A tool that can (``layout_stacks``) puts its views under each other when
+    they do not fit side by side, and steps down from there.
+    """
+    best, best_width, best_facts = _step_drafting(tool, spec, layout, target, natural, natural_width, build, False)
+    if best_width > target + TOLERANCE_MM and getattr(tool, "layout_stacks", False):
+        stacked = build(spec, stacked=True)
+        candidate = _step_drafting(tool, spec, layout, target, stacked, pdf_width_mm(stacked.pdf()), build, True)
+        if candidate[1] < best_width - TOLERANCE_MM:
+            best, best_width, best_facts = candidate
+            best_facts["stacked_views"] = True
+    facts.update(best_facts)
+    if best_width > target + TOLERANCE_MM:
+        facts["min_width_mm"] = round(best_width, 1)
+        reason = best_facts.pop("_reason", "scale")
+        if reason == "overlap":
+            _warn(f"At {target:.1f} mm some labels of the '{tool.name}' drawing would overlap: it stops at "
+                  f"{best_width:.1f} mm. Use a smaller font_size, or allow_overlap to force the width.")
+        else:
+            _warn(f"The '{tool.name}' drawing cannot be made narrower than {best_width:.1f} mm at a readable "
+                  f"standard scale (print_width {target:.1f} mm). Use a wider print_width, or draw fewer views.")
+    facts.pop("_reason", None)
+    return best
+
+
+def _step_drafting(tool, spec, layout, target, natural, natural_width, build, stacked):
+    """Go down the standard scales from ``natural``: the narrowest drawing found, its width and facts."""
     from .drafting.scales import STANDARD_SCALES, scale_label
 
+    facts: Dict[str, Any] = {}
     chosen = getattr(natural, "_drawing_scales", None) or []
-    current = max(chosen) if chosen else None
-    smallest = min(chosen) if chosen else None
-    best, best_width, best_scale = natural, natural_width, None
-    for num, den in STANDARD_SCALES:
-        ratio = num / den
-        if current is not None and ratio >= current - 1e-12:
-            continue
-        if smallest is not None and ratio < smallest * float(getattr(tool, "layout_min_scale", 0.25)) - 1e-12:
-            # the drawing would shrink too much for its labels and symbols
-            if best_width > target + TOLERANCE_MM:
-                facts["min_width_mm"] = round(best_width, 1)
-                _warn(f"The '{tool.name}' drawing cannot be made narrower than {best_width:.1f} mm at a readable "
-                      f"standard scale (print_width {target:.1f} mm). Use a smaller font_size.")
+    if not chosen:
+        return natural, natural_width, facts
+    floor = min(chosen) * float(getattr(tool, "layout_min_scale", 0.25))
+    best, best_width = natural, natural_width
+    for steps in range(1, len(STANDARD_SCALES)):
+        figure = build(spec, scale_cap=steps, stacked=stacked)
+        used = getattr(figure, "_drawing_scales", None) or []
+        if not used or min(used) < floor - 1e-12:
+            facts["_reason"] = "scale"  # the drawing would shrink too much for its labels and symbols
             break
-        figure = build(spec, scale_cap=ratio)
         width = pdf_width_mm(figure.pdf())
         if width >= best_width - TOLERANCE_MM:
-            continue  # this scale does not make the drawing narrower (its text sets the width)
+            continue  # this step does not make the drawing narrower (its text sets the width)
         if not layout.allow_overlap and new_overlaps(natural.pdf(), figure.pdf()):
-            _warn(f"At {target:.1f} mm some labels of the '{tool.name}' drawing would overlap: it stops at "
-                  f"{best_width:.1f} mm (scale {facts.get('drawing_scale') or 'as drawn'}). Use a smaller "
-                  f"font_size, or allow_overlap to force the width.")
-            facts["min_width_mm"] = round(best_width, 1)
+            facts["_reason"] = "overlap"
             break
-        best, best_width, best_scale = figure, width, scale_label((num, den))
-        facts["drawing_scale"] = best_scale
+        best, best_width = figure, width
+        largest = max(used)
+        facts["drawing_scale"] = scale_label(next(s for s in STANDARD_SCALES if abs(s[0] / s[1] - largest) < 1e-12))
+        facts["drawing_scales"] = sorted({scale_label(s) for s in STANDARD_SCALES
+                                          for r in used if abs(s[0] / s[1] - r) < 1e-12})
         if width <= target + TOLERANCE_MM:
             break
-    return best
+    return best, best_width, facts

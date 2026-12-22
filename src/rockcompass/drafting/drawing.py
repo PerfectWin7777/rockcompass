@@ -15,6 +15,7 @@ from typing import Iterable, List, Optional, Sequence, Tuple
 
 from ..render.escape import safe_text
 from .numbers import pt, tikz
+from .scales import physical, picture_scale, text_factor
 
 Point = Tuple[float, float]
 
@@ -70,7 +71,45 @@ def text_size(label: str, font: str = r"\footnotesize") -> Tuple[float, float]:
                              .replace("{,}", ","))
     lines = visible.split(r"\\") if r"\\" in label else [visible]
     width = max(len(line.strip()) for line in lines) * w_char + 0.08
-    return width, h_line * len(lines)
+    k = text_factor()   # a print layout: the text keeps its size while the picture is scaled
+    return width * k, h_line * len(lines) * k
+
+
+_TIP_LENGTH = re.compile(r"length=([\d.]+)mm")
+
+
+def _text_gap() -> float:
+    """Room kept between two texts, in picture units.
+
+    0.3 mm as drawn; under a print layout 0.5 mm on paper, the gap the layout's
+    overlap check asks for (see :func:`rockcompass.layout.overlap_pairs`).
+    """
+    if picture_scale() == 1.0 and text_factor() == 1.0:
+        return 0.03
+    return physical(0.05)
+
+
+def _fitted_head(head: str, length: float) -> str:
+    """An arrow tip no longer than its arrow allows.
+
+    A print layout scales an arrow (picture units) but not its tip (mm): a
+    short arrow would end in a tip longer than itself. The tip is made smaller
+    to fit, and left out when the arrow is too short for any.
+    """
+    s = picture_scale()
+    if s >= 1.0:
+        return head
+    match = _TIP_LENGTH.search(head)
+    if not match:
+        return head
+    tip_mm = float(match.group(1))
+    room_mm = length * s * 10.0
+    if room_mm >= 1.6 * tip_mm:
+        return head
+    if room_mm < 0.8:
+        return ""
+    k = max(0.35, room_mm / (1.6 * tip_mm))
+    return head[:-1] + f",scale={k:.3f}]" if head.endswith("]") else f"{head}[scale={k:.3f}]"
 
 
 def _segment_hits_box(a: Point, b: Point, box: Box) -> bool:
@@ -152,12 +191,15 @@ class Drawing:
 
     def arrow(self, a: Point, b: Point, style: str = "rc medium",
               head: str = "Stealth[length=2.2mm,width=1.2mm]") -> None:
-        self.commands.append(rf"\draw[{style}, -{{{head}}}] {pt(a)} -- {pt(b)};")
+        head = _fitted_head(head, math.hypot(b[0] - a[0], b[1] - a[1]))
+        tip = f", -{{{head}}}" if head else ""
+        self.commands.append(rf"\draw[{style}{tip}] {pt(a)} -- {pt(b)};")
         self._register([a, b])
 
     def arc(self, c: Point, r: float, a0: float, a1: float, style: str = "rc medium", arrow: bool = False) -> None:
         """Circular arc (angles in degrees), with an arrow head at its end for a couple or a moment."""
-        head = ", -{Stealth[length=2mm,width=1.1mm]}" if arrow else ""
+        tip = _fitted_head("Stealth[length=2mm,width=1.1mm]", r * math.radians(abs(a1 - a0))) if arrow else ""
+        head = f", -{{{tip}}}" if tip else ""
         start = (c[0] + r * math.cos(math.radians(a0)), c[1] + r * math.sin(math.radians(a0)))
         self.commands.append(
             rf"\draw[{style}{head}] {pt(start)} arc[start angle={tikz(a0)}, end angle={tikz(a1)}, radius={tikz(r)}];")
@@ -257,10 +299,10 @@ class Drawing:
         """How bad a text box is: touching a text is forbidden, crossing lines is penalised."""
         cost = 0.0
         for other in self.texts:
-            ov = box.grow(0.03).overlap(other)
+            ov = box.grow(_text_gap()).overlap(other)
             if ov > 0:
                 cost += 1000 + ov * 1000
-        inner = box.grow(-0.02)
+        inner = box.grow(-physical(0.02))
         cost += 10 * sum(1 for a, b in self.segments if _segment_hits_box(a, b, inner))
         cost += 3 * sum(1 for s in self.soft if inner.overlap(s) > 0)
         return cost
@@ -289,7 +331,7 @@ class Drawing:
             origin = candidates[0][0]
             _, h = text_size(text, font)
             for ring in range(1, 15):
-                r = ring * (h + 0.05)
+                r = ring * (h + physical(0.05))
                 ring_best = None
                 for i in range(16):
                     ang = 2 * math.pi * i / 16 + math.pi / 2
@@ -317,7 +359,7 @@ class Drawing:
     def label(self, p: Point, text: str, prefer: str = "above", distance: float = 0.12,
               font: str = r"\footnotesize", raw: bool = True) -> Tuple[Point, str]:
         """Label of a point (a value, a name): eight places around it, starting with ``prefer``."""
-        d = distance
+        d = physical(distance)
         around = {
             "above": ((p[0], p[1] + d), "south"), "below": ((p[0], p[1] - d), "north"),
             "right": ((p[0] + d, p[1]), "west"), "left": ((p[0] - d, p[1]), "east"),

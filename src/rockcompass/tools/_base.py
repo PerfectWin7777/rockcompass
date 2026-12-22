@@ -198,8 +198,9 @@ class BaseTool:
     #: ``"drafting"`` (the largest standard drawing scale that fits) or
     #: ``"text"`` (the width is that of the text: only the font size applies).
     layout_strategy: ClassVar[str] = "scale"
-    #: For ``"width"``: the specification field holding the width in cm.
-    layout_width_field: ClassVar[Optional[str]] = None
+    #: For ``"width"``: the specification field holding the width in cm (or
+    #: several, made smaller or larger together; dotted for a nested field).
+    layout_width_field: ClassVar[Union[str, Tuple[str, ...], None]] = None
     #: For ``"width"``: a height field scaled with the width (keeps the proportions).
     layout_height_field: ClassVar[Optional[str]] = None
     #: For ``"width"``: fields set while fitting (a scale that would override the width).
@@ -207,6 +208,9 @@ class BaseTool:
     #: Smallest picture scale: symbols drawn in picture units (resistors,
     #: gates, bonds) never get smaller than this share of their size.
     layout_min_scale: ClassVar[float] = 0.25
+    #: A drawing tool that can put its views under each other when a print
+    #: width is too narrow for them side by side (see ``stacked_views``).
+    layout_stacks: ClassVar[bool] = False
 
     # -- specification -------------------------------------------------
 

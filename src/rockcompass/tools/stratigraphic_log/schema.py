@@ -459,6 +459,7 @@ class StratigraphicLogSpec(Spec):
                                                           "(e.g. 0.5 cm per m); overrides 'height'.")
     column_width: float = Field(4.5, ge=2, le=10, description="Width of the column at the coarsest grain, in cm.")
     description_width: float = Field(5.5, ge=2, le=12, description="Width of the description column in cm.")
+    curve_width: float = Field(2.6, ge=1.2, le=6, description="Width of each curve column (GR, isotopes...) in cm.")
     min_thickness: float = Field(0.12, ge=0, le=1, description="Thinnest drawn layer in cm: thinner layers are "
                                                                "drawn at this size, and the scale stays honest "
                                                                "elsewhere.")
