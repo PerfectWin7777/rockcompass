@@ -353,6 +353,7 @@ def raise_city(name) -> None:
 @register
 class SchoolMapTool(BaseTool):
     name = "school_map"
+    reads_tikz = True
     aliases = ("map", "outline_map", "blank_map", "geography_map", "carte", "carte_scolaire", "carte_muette")
     domain = "humanities"
     summary = ("Outline maps of the world, Africa and Cameroon (regions) from Natural Earth: places to locate, "

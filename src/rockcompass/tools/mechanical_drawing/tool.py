@@ -391,8 +391,10 @@ class _Sheet:
 @register
 class MechanicalDrawingTool(BaseTool):
     name = "mechanical_drawing"
+    reads_tikz = True
     aliases = ("machine_part", "part_drawing", "technical_drawing", "orthographic_views", "engineering_drawing")
     domain = "engineering"
+    layout_strategy = "drafting"
     summary = ("Machined parts described by their features (block, disc or stepped shaft; holes, counterbores, "
                "bores, pockets, slots, bosses, grooves, keyways), drawn in first-angle views with hidden edges, "
                "a section and dimensions, with the mass computed.")

@@ -3,6 +3,158 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
+## Unreleased
+
+### Added
+
+- Print layout ([#2](https://github.com/PerfectWin7777/rockcompass/issues/2)): `print_width`
+  (width of the exported file, margin included) and `font_size` (size of the normal text, the
+  other sizes keep their ratio), with `fit` and `allow_overlap`. Only the geometry follows the
+  width: text, line widths, arrow tips and markers keep their physical size. The width is found
+  by measuring the PDF, with LaTeX and with Typst; each tool says how: its coordinates are scaled,
+  charts, optics, timelines, timing diagrams, cross-sections, stereonets and roses are laid out again at the width, technical drawings take the
+  largest standard scale that fits (their printed scale stays true), and tables only take the
+  font size. Labels that were apart are not pushed onto each other, and symbols do not shrink
+  below a readable size: the figure stops at the narrowest readable width, with a warning and
+  `facts["layout"]["min_width_mm"]`. Given in the call (`draw(..., print_width=, font_size=,
+  layout=)`, `Figure.save(..., print_width=)`, `Figure.with_layout`), in the specification under
+  the reserved key `"layout"` (in every tool's schema), or in a profile (`rc.Layout.load`,
+  `profile=`); the call wins over the specification, which wins over the profile. CLI:
+  `--print-width`, `--font-size`, `--fit`, `--allow-overlap`, `--layout FILE`. MCP:
+  `draw_figure(print_width=, font_size=)`. Without a layout every figure is unchanged.
+  Technical drawings step every view down the standard scales together, keep their arrow tips
+  shorter than the arrows and their labels clear of the lines; a reinforced concrete sheet puts
+  its section under its elevation when they do not fit side by side. A stratigraphic log fits
+  its column, description and curves (new `curve_width` field), stands its grain-size names
+  upright and writes every other code when the column gets narrow. Characters are matched by
+  their text when looking for labels pushed onto each other, so a label whose text changes with
+  the width (a drawing scale) is not taken for a collision.
+- Arabic labels, alone or next to English and math. A label that starts with an Arabic word is
+  laid out right to left (math labels keep their math, in right-to-left order). A figure with
+  Arabic is drawn with Typst when it can, else with LuaLaTeX (babel, `bidi=basic`), with a
+  warning; pdfLaTeX and Tectonic give a clear error. The Amiri font (SIL OFL 1.1) ships with the
+  package. The text fuzz gives Arabic to every field when it runs with LuaLaTeX or Typst.
+
+- A second rendering engine, Typst, beside LaTeX (still the default). `draw(..., engine="typst")`,
+  `rockcompass draw --engine typst` or the `ROCKCOMPASS_ENGINE=typst` environment variable pick
+  it; it needs `pip install "rockcompass[typst]"` (typst-py, no LaTeX). A tool that has no Typst
+  version yet is drawn with LaTeX, with a `RockCompassWarning`.
+- `rockcompass.scene`: an engine-neutral description of a figure (paths, nodes, scopes, clips,
+  tables, with TikZ-style options). A tool that implements `to_scene` is written as TikZ for
+  LaTeX and as Typst for Typst, from the same code.
+- `Figure.typ()` and `.typ` in `Figure.save` give the Typst source; `Figure.scene` holds the
+  scene. With Typst, SVG comes straight from Typst.
+- The Typst drawing layer (`rc.typ`, MIT), the Typst packages it uses (all MIT or Apache-2.0)
+  and the Latin Modern fonts (GUST Font License) ship inside the package: nothing is downloaded
+  at render time and system fonts are not used. Each Latin Modern design size is shipped as its
+  own family (renamed, as the licence asks), so Typst picks the same 8, 9 or 12 pt design LaTeX
+  does and text widths match LaTeX to within about half a percent.
+- Typst versions of `stereonet`, `ternary`, `sign` and `plot`. With LaTeX their output is
+  unchanged, byte for byte in the rendered image. `plot` gets a pgfplots-like axis drawn by
+  RockCompass itself (automatic ticks, number format, grid, legend, smooth curves), and `sign`
+  rebuilds the tkz-tab layout, so neither needs pgfplots or tkz-tab under Typst.
+- A TikZ reader (`rockcompass.scene.reader`) that turns a tool's own TikZ back into a scene, so
+  a tool drawn in TikZ gets a Typst version without being rewritten. 26 more tools draw with
+  Typst this way (age_pyramid, beam, building_plan, building_section, climate_chart,
+  cross_section, foundation_section, geometry2d, geometry3d, grain_size, karnaugh_map,
+  mechanical_drawing, mechanics, optics, pedigree, project_schedule, punnett_square,
+  reinforced_concrete, rose_diagram, school_map, sheet_metal, steel_frame, steel_profile,
+  stratigraphic_log, timeline, timing_diagram). The reader follows TikZ closely: relative
+  points, grids, arcs, plots, nodes along paths (they take the path's colour and font), lines
+  that stop at node borders, `current bounding box`, units that `x=` does not scale, colorlet
+  and tikzset, the `>=` default tip, zigzag, snake and arrow markings, and tables (p{} columns,
+  `\hline\hline`, nested tabulars, rules that take their width). TikZ it cannot read yet makes
+  that figure fall back to LaTeX with a `RockCompassWarning`. `truth_table` and `table` follow
+  (shifted anchors such as `([yshift=-8pt]T.south)`, `||` double rules, `\rowcolor`,
+  `\\[2pt]` line breaks, a `table` float with its `\caption*`): 28 tools in all.
+- `logic_diagram` draws with Typst: the reader knows circuitikz's `american`, `european` and
+  `ieeestd` logic gates (and, nand, or, nor, xor, xnor, not, any number of inputs, scaled or
+  stretched) with their anchors, perpendicular coordinates such as
+  `([xshift=-2mm]g.in 1 |- 0,-1)` and `$(a)!0.5!(b)$`. The gates are RockCompass's own drawing,
+  matched to circuitikz's outlines to within 0.1 pt. 29 tools in all.
+- `variation` draws with Typst: like `sign`, it rebuilds the tkz-tab layout (value boxes at the
+  top or bottom of the row, double bars, forbidden intervals, arrows between the boxes,
+  intermediate values with their dotted arrow) instead of reading tkz-tab. 34 of the 38 tools
+  now draw with Typst.
+- Scenes can join nodes whose size only the engine knows: `Scene.link` draws a straight line
+  that stops at a node's border (TikZ's `(a) -- (b)`), and a node can sit on the line between
+  two others (`Between`: a fraction of the way, or where it crosses a vertical). Typst finds
+  these points once the nodes are laid out. The `latex'` arrow tip is drawn too.
+- `graph` draws with Typst, as tkz-graph draws it: the `Normal`, `Shade` and `Art` vertex styles
+  (with PGF's `ball color` shading), straight and bent edges, loops (`loop above`...), and weights
+  placed along the edge with `pos`, `near start`, `above`... 35 of the 38 tools now draw with
+  Typst. Links can be curves (`bend`, `out`/`in`, `looseness`, `min distance`) and carry text.
+- `chart` draws with Typst on the plot axis: bars (grouped, stacked), stems, histograms, lines,
+  scatter plots with regression lines, box plots, periodic signals, shaded spans and pies, with
+  the PGFPlots legend (its spacing, line and area images, `below` as one row). 36 of the 38
+  tools now draw with Typst.
+- `circuit` draws with Typst: the 16 components (resistor, capacitor, inductor, battery,
+  generator, switches, motor, lamp, diode, LED, meters, fuse) are RockCompass's own drawing,
+  matched to circuitikz's outlines, with circuitikz's placement of names, voltage arrows and
+  current arrows on every side of a branch. 37 of the 38 tools now draw with Typst.
+- Under Typst, a node inside a `transform shape` scope is scaled with it, text included.
+- `chemistry` draws with Typst: molecules in their grid, equations and reaction schemes. mhchem's
+  formulas, charges, fractions and reaction arrows (`->`, `<-`, `<->`, `<=>`, `<=>>`, `<<=>`, with
+  text above and below) are set as mhchem sets them, by RockCompass's own code. A molecule given
+  as chemfig code is still drawn by chemfig, so that figure is drawn with LaTeX, with a
+  `RockCompassWarning`. All 38 tools now draw with Typst.
+- Scenes: `Matrix` (TikZ's `\matrix`, its columns and rows sized by the engine), a point that
+  takes its height from another (`Ref(..., y_of=...)`, TikZ's `(a |- b)`), node text that mixes
+  pictures and lines (`[picture, r"\\[1.5mm] caption"]`), a picture set on its centre, and the
+  `Straight Barb` (whole or half) and `Implies` arrow tips.
+- Under Typst, text inside a formula (a label set as `$\text{...}$`, a value of a variation
+  table) is set by RockCompass and not by mitex when it holds escaped specials, accents, math
+  or `\char`: hostile text in every field now compiles with Typst too (776 failures before).
+- Typst text follows TeX more closely: a number as a lone subscript (`H$_{2}$`) is set in roman
+  at the script size and lowered as TeX lowers it, scripts with no nucleus are stacked, a lone
+  `$+$` or `$-$` has the height TeX gives it, and text of 6 pt has 5 pt scripts.
+- Under Typst, the default `->` tip now has arrows.meta's exact Computer Modern shape and size
+  (measured from pgf's output), and a double line sizes its tip by its whole width.
+- Clips inside a clip that is not a rectangle, and pattern fills inside one, are cut to the
+  clips in force (pyclipper, MIT, now part of the `typst` extra) and drawn outside them. Typst
+  draws such a clip as a tiling, and the PDF viewers built on pdfium (Chrome's, Edge's) place a
+  tiling inside another tiling wrongly: geological cross-sections lost their patterns there.
+- The Typst text translation reproduces more of TeX: italic correction after `\textit`,
+  `\textsuperscript` set as a math script, `\scalebox`, `\shortstack`, `text depth` and
+  `text height`, the first and last line of a `text width` paragraph, and CMYK colours as
+  xcolor mixes them (`cyan!10` is the same colour in both engines).
+- `scripts/scene_bench.py` renders every example of the ported tools with both engines, checks
+  the LaTeX image is unchanged against a git reference and scores how far Typst is from LaTeX
+  (a blurred difference, and the share of ink only one engine draws, which catches a missing
+  hairline or hatching).
+- `rockcompass doctor` reports the Typst engine and how many tools it draws.
+- With Typst installed and no LaTeX engine, Typst is the default engine, for the Python API, the
+  CLI and the MCP server; `engine=`, `ROCKCOMPASS_ENGINE` and `ROCKCOMPASS_LATEX` still choose.
+  `rockcompass doctor` counts Typst as a rendering engine then (exit code 0). A molecule given as
+  chemfig code still needs LaTeX: in this mode it raises a `LatexNotFoundError` saying so. With
+  neither engine, the error and `doctor` give both ways to install one. When Typst is
+  installed and LaTeX is asked for but missing, the error says how to draw with Typst instead.
+  Every message that says how to install Typst gives `pip install "rockcompass-core[typst]"`,
+  which adds Typst to any install without pulling in LaTeX.
+- `scripts/build_engine_comparison.py` draws every example with pdfLaTeX, Tectonic and Typst,
+  writes the README's LaTeX/Typst pictures (fixed examples and the largest gaps) and
+  measurements (difference, time, file sizes), and rewrites that part of the README.
+  `scripts/measure_install.py downloads` measures what each install downloads.
+- README: a "LaTeX or Typst" section with ten figures drawn by both engines and the
+  measurements, installation by case (LaTeX only, Typst only, both, your own TeX) and how to
+  choose or switch the engine; the pipeline diagram shows both engines.
+
+### Fixed
+
+- `chemistry`: in a reaction scheme, the letters of the atoms (O, OH, N...) were moved off their
+  atoms, half their width to the right, so a bond could run through them. The molecule took the
+  `anchor=west` of the node that holds it.
+- Typst: a table column followed by `@{...}` lost that right-hand spacing.
+- `logic_diagram`: a gate with four inputs or more stopped LaTeX with an unknown `height` key;
+  such gates are now drawn taller so their pins keep some room (IEEE gates keep their size).
+- `logic_diagram`: wires from three or more gates into one gate all turned at the same place, so
+  their vertical runs lay on top of each other and read as joined; each now turns at its own
+  place. Gates fed by one or two gates are drawn as before.
+- `logic_diagram`: in the `european` style the NOT box overlapped the input rail to its left; it
+  now sits centred between the rails.
+- `geometry3d`: the default unit-vector labels `\vec{\imath}` and `\vec{\jmath}` were printed
+  as literal text; `\imath` and `\jmath` are now accepted in math labels.
+
 ## 0.1.1
 
 ### Added

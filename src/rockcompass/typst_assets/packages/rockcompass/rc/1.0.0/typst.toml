@@ -1,0 +1,7 @@
+[package]
+name = "rc"
+version = "1.0.0"
+entrypoint = "rc.typ"
+authors = ["Tony Winter (PerfectWin)"]
+license = "MIT"
+description = "RockCompass drawing layer"

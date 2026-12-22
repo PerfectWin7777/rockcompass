@@ -5,7 +5,9 @@ from typing import Any, Dict, List
 
 from ...registry import register
 from ...render.escape import safe_math, strip_dollars
+from ...scene import Scene
 from .._base import BaseTool
+from .._tab import TabLayout
 from .schema import SignLine, SignSpec
 
 
@@ -31,6 +33,11 @@ def cell(value) -> str:
     return f"{{${math}$}}" if math else "{}"
 
 
+def _math(value) -> str:
+    math = safe_math(value)
+    return f"${math}$" if math else ""
+
+
 def _separator(mark: str) -> str:
     return "z" if mark == "0" else mark
 
@@ -48,13 +55,27 @@ class SignTool(BaseTool):
     summary = "Sign tables: the sign of each factor and of the whole expression."
     spec_model = SignSpec
 
-    def to_tikz(self, spec: SignSpec) -> str:
-        labels = ["{$x$}/1"] + [f"{cell(line.label)}/{line.height:g}" for line in spec.lines]
-        values = [cell(value) for value in spec.x_values]
+    @staticmethod
+    def _options(spec: SignSpec) -> List[str]:
         options_list = list(spec.options or [])
         if not any(option.strip().startswith("lgt") for option in options_list):
             options_list.insert(0, f"lgt={default_label_width([line.label for line in spec.lines]):g}")
-        options = f"[{','.join(options_list)}]"
+        return options_list
+
+    def to_scene(self, spec: SignSpec) -> Scene:
+        """The table for Typst, laid out as tkz-tab lays it out for LaTeX."""
+        labels = [("$x$", 1.0)] + [(_math(line.label), line.height) for line in spec.lines]
+        layout = TabLayout(labels, [_math(value) for value in spec.x_values], self._options(spec))
+        scene = Scene()
+        layout.frame(scene)
+        for row, line in enumerate(spec.lines, start=1):
+            layout.sign_line(scene, row, self._items(line))
+        return scene
+
+    def to_tikz(self, spec: SignSpec) -> str:
+        labels = ["{$x$}/1"] + [f"{cell(line.label)}/{line.height:g}" for line in spec.lines]
+        values = [cell(value) for value in spec.x_values]
+        options = f"[{','.join(self._options(spec))}]"
         body = [
             r"\begin{tikzpicture}",
             f"  \\tkzTabInit{options}{{{','.join(labels)}}}{{{','.join(values)}}}",
@@ -64,12 +85,16 @@ class SignTool(BaseTool):
         return "\n".join(body)
 
     @staticmethod
-    def _line(line: SignLine) -> str:
+    def _items(line: SignLine) -> List[str]:
         parts = [_separator(line.separators[0])]
         for index, sign in enumerate(line.contents):
             parts.append(sign)
             parts.append(_separator(line.separators[index + 1]))
-        return f"\\tkzTabLine{{{','.join(parts)}}}"
+        return parts
+
+    @classmethod
+    def _line(cls, line: SignLine) -> str:
+        return f"\\tkzTabLine{{{','.join(cls._items(line))}}}"
 
     def facts(self, spec: SignSpec) -> Dict[str, Any]:
         conclusion = next((line for line in spec.lines if line.is_conclusion), spec.lines[-1])

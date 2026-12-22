@@ -4,13 +4,16 @@ import difflib
 import json
 import re
 from pathlib import Path
-from typing import Any, ClassVar, Dict, List, Mapping, Optional, Set, Tuple, Type, Union
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, List, Mapping, Optional, Set, Tuple, Type, Union
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, ValidationError, model_validator
 
 from ..errors import SpecError
 from ..render.colors import clean_color
 from ..render.options import clean_anchor
+
+if TYPE_CHECKING:  # pragma: no cover
+    from ..scene import Scene
 
 try:  # Python 3.9+
     from typing import Annotated
@@ -188,6 +191,29 @@ class BaseTool:
     #: Subject area, used to group tools in listings.
     domain: ClassVar[str] = "general"
 
+    # -- print layout (see rockcompass.layout) ---------------------------
+    #: How a print width is met: ``"scale"`` (the picture's coordinates are
+    #: scaled, text and lines keep their size), ``"width"`` (the tool lays
+    #: itself out at the width held by :attr:`layout_width_field`),
+    #: ``"drafting"`` (the largest standard drawing scale that fits) or
+    #: ``"text"`` (the width is that of the text: only the font size applies).
+    layout_strategy: ClassVar[str] = "scale"
+    #: For ``"width"``: the specification field holding the width in cm (or
+    #: several, made smaller or larger together; dotted for a nested field).
+    layout_width_field: ClassVar[Union[str, Tuple[str, ...], None]] = None
+    #: For ``"width"``: a height field scaled with the width (keeps the proportions).
+    layout_height_field: ClassVar[Optional[str]] = None
+    #: For ``"width"``: fields set while fitting (a scale that would override the width).
+    layout_resets: ClassVar[Dict[str, Any]] = {}
+    #: Smallest picture scale: symbols drawn in picture units (resistors,
+    #: gates, bonds) never get smaller than this share of their size.
+    layout_min_scale: ClassVar[float] = 0.25
+    #: A drawing tool that can put its views under each other when a print
+    #: width is too narrow for them side by side (see ``stacked_views``).
+    layout_stacks: ClassVar[bool] = False
+
+    # -- specification -------------------------------------------------
+
     # -- specification -------------------------------------------------
     def validate(self, spec: Union[Mapping[str, Any], str, BaseModel]) -> Spec:
         """Validate a specification given as a dict, a JSON string or a model.
@@ -207,13 +233,62 @@ class BaseTool:
             raise SpecError(format_validation_error(self.name, exc, field_names(self.spec_model))) from None
 
     def json_schema(self) -> Dict[str, Any]:
-        """The JSON Schema of the specification."""
-        return self.spec_model.model_json_schema()
+        """The JSON Schema of the specification, with the optional ``"layout"`` object every tool accepts."""
+        from ..layout import LAYOUT_KEY, Layout
+
+        schema = self.spec_model.model_json_schema()
+        layout = Layout.model_json_schema()
+        layout["description"] = ("Optional print layout, shared by every tool: width of the exported file and "
+                                 "size of the normal text. Only the geometry follows the width.")
+        for name in ("print_width", "font_size"):
+            layout["properties"][name] = {
+                "anyOf": [{"type": "number"}, {"type": "string"}, {"type": "null"}],
+                "default": None,
+                "description": layout["properties"][name]["description"],
+                "title": layout["properties"][name].get("title", name),
+            }
+        schema.setdefault("properties", {})[LAYOUT_KEY] = layout
+        return schema
 
     # -- output ----------------------------------------------------------
     def to_tikz(self, spec: Any) -> str:
-        """Return the LaTeX body of the figure for a validated specification."""
+        """Return the LaTeX body of the figure for a validated specification.
+
+        A tool that implements :meth:`to_scene` gets this for free: the scene
+        is written as TikZ. A tool may still write its own LaTeX (a sign table
+        keeps tkz-tab, for instance); its scene then only serves Typst.
+        """
+        if self.has_scene():
+            return self.to_scene(spec).tikz()
         raise NotImplementedError
+
+    #: The tool writes its LaTeX itself and Typst reads that TikZ back
+    #: (:func:`rockcompass.scene.reader.from_tikz`) instead of a scene of its own.
+    reads_tikz: ClassVar[bool] = False
+
+    def to_scene(self, spec: Any) -> "Scene":
+        """Return the figure as a :class:`~rockcompass.scene.Scene`.
+
+        Tools that implement it can be drawn by both engines, LaTeX and Typst.
+        A tool with ``reads_tikz`` gets the scene read from its own TikZ; the
+        reader raises :class:`~rockcompass.scene.reader.TikzReadError` on
+        TikZ it does not know.
+        """
+        if self.reads_tikz:
+            from ..scene.reader import from_tikz
+
+            return from_tikz(self.to_tikz(spec))
+        raise NotImplementedError
+
+    @classmethod
+    def own_tikz(cls) -> bool:
+        """Whether the tool writes its LaTeX itself instead of from its scene."""
+        return cls.to_tikz is not BaseTool.to_tikz
+
+    @classmethod
+    def has_scene(cls) -> bool:
+        """Whether the tool describes its figures as scenes (and so supports Typst)."""
+        return cls.reads_tikz or cls.to_scene is not BaseTool.to_scene
 
     def facts(self, spec: Any) -> Dict[str, Any]:
         """Values computed from the specification (none by default)."""

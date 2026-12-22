@@ -9,6 +9,8 @@ from pathlib import Path
 import pytest
 
 import rockcompass as rc
+from .conftest import HAS_LATEX
+from rockcompass.render import typst as typst_engine
 
 README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
 # A JSON block belongs to the tool of the section it is in, or to the tool named by a
@@ -39,6 +41,11 @@ def test_json_blocks_are_valid(tool, data):
 @pytest.mark.parametrize("code", re.findall(r"```python\n(.*?)```", README, re.S))
 def test_python_blocks_run(code, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    if "print_width" in code and not HAS_LATEX:
+        # fitting a print width measures the compiled figure: Typst does it without LaTeX
+        if not typst_engine.available():
+            pytest.skip("a print width needs LaTeX or Typst to measure the figure")
+        monkeypatch.setenv("ROCKCOMPASS_ENGINE", "typst")
     # no LaTeX needed: saving writes the LaTeX source instead of compiling it
     monkeypatch.setattr(rc.Figure, "save", lambda self, path, **kw: Path(path).with_suffix(".tikz").write_text(self.tikz))
     monkeypatch.setattr(rc.Figure, "svg", lambda self, converter="auto": "<svg/>")

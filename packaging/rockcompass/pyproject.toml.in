@@ -31,6 +31,7 @@ dependencies = [
 
 [project.optional-dependencies]
 mcp = ["rockcompass-core[mcp]==@VERSION@"]
+typst = ["rockcompass-core[typst]==@VERSION@"]
 
 [project.urls]
 Source = "https://github.com/PerfectWin7777/rockcompass"

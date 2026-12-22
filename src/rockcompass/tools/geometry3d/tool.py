@@ -202,6 +202,7 @@ class _Figure:
 @register
 class Geometry3DTool(BaseTool):
     name = "geometry3d"
+    reads_tikz = True
     aliases = ("geometry_3d", "space_geometry", "solid_geometry")
     domain = "mathematics"
     summary = ("Space geometry: cubes, prisms, pyramids, cylinders, cones and spheres with their hidden edges "

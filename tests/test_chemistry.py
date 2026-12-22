@@ -307,3 +307,9 @@ def test_examples_draw(path):
     assert fig.facts["scene"]
     for mol in fig.facts.get("molecules", []):
         assert "layout_warning" not in mol
+
+
+def test_atoms_stay_on_their_atoms_in_a_reaction_scheme():
+    # The node holding a molecule is anchored west: its atoms' nodes must stay centred.
+    tikz = rc.draw("chemistry", rc.examples("chemistry")["esterification"]).tikz
+    assert "every node/.append style={anchor=center}" in tikz

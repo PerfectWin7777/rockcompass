@@ -131,9 +131,12 @@ class _Rose:
 @register
 class RoseDiagramTool(BaseTool):
     name = "rose_diagram"
+    reads_tikz = True
     aliases = ("rose", "fracture_rose", "rose_of_directions", "direction_rose", "joint_rose", "rosette",
                "rose_des_directions", "rosace")
     domain = "geology"
+    layout_strategy = "width"
+    layout_width_field = "radius"
     summary = ("Rose diagrams of fractures, lineations or currents: counts and percentages per class, modal class, "
                "mean direction and resultant, linear or equal-area petals.")
     spec_model = RoseSpec

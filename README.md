@@ -7,8 +7,8 @@
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
   38 drawing tools for mathematics, physics, chemistry, biology, geology, geography,
-  civil and mechanical engineering, electronics and history, compiled with LaTeX into
-  PNG, PDF and SVG, with the values behind every figure.
+  civil and mechanical engineering, electronics and history, drawn with LaTeX or
+  Typst into PNG, PDF and SVG, with the values behind every figure.
 </p>
 
 <p align="center">
@@ -21,6 +21,7 @@
 <p align="center">
   <a href="#how-it-works">How it works</a> ·
   <a href="#gallery">Gallery</a> ·
+  <a href="#latex-or-typst">LaTeX or Typst</a> ·
   <a href="#contents">Contents</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#from-a-sentence-to-a-figure">From a sentence to a figure</a> ·
@@ -33,7 +34,7 @@ RockCompass turns a short JSON description of a figure into a publication-qualit
 drawing. You say *what* the figure shows: the forces on a block, the function to plot,
 the loads on a beam, the SMILES of a molecule, the composition of a rock. RockCompass
 checks that the description is coherent, computes the geometry and the physics, writes
-the LaTeX, compiles it and crops the result.
+the figure for LaTeX or for Typst, compiles it and crops the result.
 
 It is made for teachers who prepare exercises and exams, for authors of scientific
 documents, and for AI assistants, which should describe a figure rather than draw it
@@ -47,18 +48,21 @@ pixel by pixel.
 - **Facts, not only pictures.** Each figure comes with the values computed from it:
   support reactions and bending moments, zeros and extrema, molar masses and balanced
   equations, rock names from a QAPF diagram, soil classes, critical paths, and more.
+- **Two engines, one figure.** LaTeX by default, or [Typst](https://typst.app), which
+  needs no TeX at all and draws a figure in a few hundredths of a second. Both draw the
+  same figure from the same JSON: [see them side by side](#latex-or-typst).
 - **Real LaTeX.** The body of every figure is plain TikZ that you can paste into your
   own document.
 - **One command to install.** `pip install rockcompass` brings its own LaTeX engine with
-  every package already downloaded: no TeX distribution to install, no network needed
-  for the first figure.
+  every package already downloaded, and `pip install "rockcompass-core[typst]"` brings
+  Typst alone: no TeX distribution to install, no network needed for the first figure.
 - **No language model inside.** RockCompass is a library and a command-line tool. AI
   assistants use it through its MCP server or its agent skill.
 
 ## How it works
 
 <p align="center">
-  <img src="docs/assets/pipeline.svg" alt="How RockCompass makes a figure: a request becomes a JSON specification, which is validated, computed, translated into TikZ, compiled by LaTeX into figure files, and returned with the facts" width="900">
+  <img src="docs/assets/pipeline.svg" alt="How RockCompass makes a figure: a request becomes a JSON specification, which is validated, computed, written as TikZ or Typst, compiled by LaTeX or Typst into figure files, and returned with the facts" width="900">
 </p>
 
 1. **A request.** You, or an AI assistant, decide what the figure must show.
@@ -68,12 +72,14 @@ pixel by pixel.
    specification comes back with every problem listed.
 4. **Computation.** Python works out the coordinates and the values: reactions, curves,
    intersections, images, classifications.
-5. **Translation** into TikZ, PGFPlots, CircuiTikZ, tkz-tab or chemfig code.
-6. **The LaTeX engine** compiles it, with shell escape off and a time limit.
+5. **Translation.** The figure is described once, as a scene, and written as TikZ
+   (with PGFPlots, CircuiTikZ, tkz-tab, chemfig...) for LaTeX, or as Typst.
+6. **The engine** compiles it: LaTeX with shell escape off and a time limit, or Typst,
+   which runs inside Python with no access to the shell.
 7. **Figure files:** a PDF cropped to the drawing, then PNG, JPG, WebP or SVG.
 8. **Facts:** the computed values, returned as JSON with the figure.
 
-Steps 2 to 5 and 8 need no LaTeX, so validation, facts and the TikZ source work on
+Steps 2 to 5 and 8 need no engine, so validation, facts and the TikZ source work on
 any machine. See [From a sentence to a figure](#from-a-sentence-to-a-figure) for four
 requests followed through every step.
 
@@ -90,60 +96,78 @@ with it. Click an image to see its JSON and the facts computed from it.
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#grain_size-sandy-soil-sieve-masses"><img src="docs/gallery/grain_size/sandy_soil_sieve_masses.png" alt="grain_size: sandy_soil_sieve_masses" height="160"></a><br><sub><code>grain_size</code> · sieve analysis, Casagrande chart, USCS and GTR</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-gantt-solution"><img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="project_schedule: site_gantt_solution" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td></tr>
 </table>
 
-<details>
-<summary><b>Show 117 figures, from every tool</b></summary>
-
-<table>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-simply-supported-beam"><img src="docs/gallery/mechanics/simply_supported_beam.png" alt="mechanics: simply_supported_beam" height="160"></a><br><sub><code>mechanics</code> · simply supported beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-projectile"><img src="docs/gallery/mechanics/projectile.png" alt="mechanics: projectile" height="160"></a><br><sub><code>mechanics</code> · projectile</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-atwood-machine"><img src="docs/gallery/mechanics/atwood_machine.png" alt="mechanics: atwood_machine" height="160"></a><br><sub><code>mechanics</code> · atwood machine</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-free-body-incline"><img src="docs/gallery/mechanics/free_body_incline.png" alt="mechanics: free_body_incline" height="160"></a><br><sub><code>mechanics</code> · free body incline</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanics-satellite"><img src="docs/gallery/mechanics/satellite.png" alt="mechanics: satellite" height="160"></a><br><sub><code>mechanics</code> · satellite</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#plot-rational-asymptotes"><img src="docs/gallery/plot/rational_asymptotes.png" alt="plot: rational_asymptotes" height="160"></a><br><sub><code>plot</code> · rational asymptotes</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#plot-tangent-and-area"><img src="docs/gallery/plot/tangent_and_area.png" alt="plot: tangent_and_area" height="160"></a><br><sub><code>plot</code> · tangent and area</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#plot-trigonometric"><img src="docs/gallery/plot/trigonometric.png" alt="plot: trigonometric" height="160"></a><br><sub><code>plot</code> · trigonometric</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#geometry2d-circumcircle"><img src="docs/gallery/geometry2d/circumcircle.png" alt="geometry2d: circumcircle" height="160"></a><br><sub><code>geometry2d</code> · circumcircle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry2d-tangents-from-a-point"><img src="docs/gallery/geometry2d/tangents_from_a_point.png" alt="geometry2d: tangents_from_a_point" height="160"></a><br><sub><code>geometry2d</code> · tangents from a point</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry2d-incircle-and-bisectors"><img src="docs/gallery/geometry2d/incircle_and_bisectors.png" alt="geometry2d: incircle_and_bisectors" height="160"></a><br><sub><code>geometry2d</code> · incircle and bisectors</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#chart-histogram-with-polygon"><img src="docs/gallery/chart/histogram_with_polygon.png" alt="chart: histogram_with_polygon" height="160"></a><br><sub><code>chart</code> · histogram with polygon</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chart-pie-budget"><img src="docs/gallery/chart/pie_budget.png" alt="chart: pie_budget" height="160"></a><br><sub><code>chart</code> · pie budget</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chart-rlc-phase-shift"><img src="docs/gallery/chart/rlc_phase_shift.png" alt="chart: rlc_phase_shift" height="160"></a><br><sub><code>chart</code> · rlc phase shift</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#chart-boxplots"><img src="docs/gallery/chart/boxplots.png" alt="chart: boxplots" height="160"></a><br><sub><code>chart</code> · boxplots</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chart-scatter-regression"><img src="docs/gallery/chart/scatter_regression.png" alt="chart: scatter_regression" height="160"></a><br><sub><code>chart</code> · scatter regression</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chart-grouped-bars"><img src="docs/gallery/chart/grouped_bars.png" alt="chart: grouped_bars" height="160"></a><br><sub><code>chart</code> · grouped bars</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-rlc-oscilloscope"><img src="docs/gallery/circuit/rlc_oscilloscope.png" alt="circuit: rlc_oscilloscope" height="160"></a><br><sub><code>circuit</code> · rlc oscilloscope</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-parallel-motor"><img src="docs/gallery/circuit/parallel_motor.png" alt="circuit: parallel_motor" height="160"></a><br><sub><code>circuit</code> · parallel motor</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-rc-charging"><img src="docs/gallery/circuit/rc_charging.png" alt="circuit: rc_charging" height="160"></a><br><sub><code>circuit</code> · rc charging</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#variation-logarithm"><img src="docs/gallery/variation/logarithm.png" alt="variation: logarithm" height="160"></a><br><sub><code>variation</code> · logarithm</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#variation-rational-asymptote"><img src="docs/gallery/variation/rational_asymptote.png" alt="variation: rational_asymptote" height="160"></a><br><sub><code>variation</code> · rational asymptote</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#variation-intermediate-value-theorem"><img src="docs/gallery/variation/intermediate_value_theorem.png" alt="variation: intermediate_value_theorem" height="160"></a><br><sub><code>variation</code> · intermediate value theorem</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#sign-rational-function"><img src="docs/gallery/sign/rational_function.png" alt="sign: rational_function" height="160"></a><br><sub><code>sign</code> · rational function</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sign-hatched-domain"><img src="docs/gallery/sign/hatched_domain.png" alt="sign: hatched_domain" height="160"></a><br><sub><code>sign</code> · hatched domain</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sign-quadratic-product"><img src="docs/gallery/sign/quadratic_product.png" alt="sign: quadratic_product" height="160"></a><br><sub><code>sign</code> · quadratic product</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#graph-weighted-digraph"><img src="docs/gallery/graph/weighted_digraph.png" alt="graph: weighted_digraph" height="160"></a><br><sub><code>graph</code> · weighted digraph</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#graph-undirected-k4"><img src="docs/gallery/graph/undirected_k4.png" alt="graph: undirected_k4" height="160"></a><br><sub><code>graph</code> · undirected k4</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#graph-directed-cycle"><img src="docs/gallery/graph/directed_cycle.png" alt="graph: directed_cycle" height="160"></a><br><sub><code>graph</code> · directed cycle</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#table-material-properties"><img src="docs/gallery/table/material_properties.png" alt="table: material_properties" height="160"></a><br><sub><code>table</code> · material properties</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#table-values-of-a-function"><img src="docs/gallery/table/values_of_a_function.png" alt="table: values_of_a_function" height="160"></a><br><sub><code>table</code> · values of a function</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#table-grade-distribution"><img src="docs/gallery/table/grade_distribution.png" alt="table: grade_distribution" height="160"></a><br><sub><code>table</code> · grade distribution</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#optics-converging-real-image"><img src="docs/gallery/optics/converging_real_image.png" alt="optics: converging_real_image" height="160"></a><br><sub><code>optics</code> · converging real image</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#optics-microscope"><img src="docs/gallery/optics/microscope.png" alt="optics: microscope" height="160"></a><br><sub><code>optics</code> · microscope</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#optics-total-internal-reflection"><img src="docs/gallery/optics/total_internal_reflection.png" alt="optics: total_internal_reflection" height="160"></a><br><sub><code>optics</code> · total internal reflection</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#optics-concave-mirror"><img src="docs/gallery/optics/concave_mirror.png" alt="optics: concave_mirror" height="160"></a><br><sub><code>optics</code> · concave mirror</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#optics-prism-dispersion"><img src="docs/gallery/optics/prism_dispersion.png" alt="optics: prism_dispersion" height="160"></a><br><sub><code>optics</code> · prism dispersion</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#optics-astronomical-telescope"><img src="docs/gallery/optics/astronomical_telescope.png" alt="optics: astronomical_telescope" height="160"></a><br><sub><code>optics</code> · astronomical telescope</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cube-section"><img src="docs/gallery/geometry3d/cube_section.png" alt="geometry3d: cube_section" height="160"></a><br><sub><code>geometry3d</code> · cube section</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cone-section"><img src="docs/gallery/geometry3d/cone_section.png" alt="geometry3d: cone_section" height="160"></a><br><sub><code>geometry3d</code> · cone section</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-pyramid"><img src="docs/gallery/geometry3d/pyramid.png" alt="geometry3d: pyramid" height="160"></a><br><sub><code>geometry3d</code> · pyramid</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cube-diagonal"><img src="docs/gallery/geometry3d/cube_diagonal.png" alt="geometry3d: cube_diagonal" height="160"></a><br><sub><code>geometry3d</code> · cube diagonal</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-axes-plane"><img src="docs/gallery/geometry3d/axes_plane.png" alt="geometry3d: axes_plane" height="160"></a><br><sub><code>geometry3d</code> · axes plane</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#geometry3d-cylinder"><img src="docs/gallery/geometry3d/cylinder.png" alt="geometry3d: cylinder" height="160"></a><br><sub><code>geometry3d</code> · cylinder</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-drugs"><img src="docs/gallery/chemistry/drugs.png" alt="chemistry: drugs" height="160"></a><br><sub><code>chemistry</code> · drugs</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-esterification"><img src="docs/gallery/chemistry/esterification.png" alt="chemistry: esterification" height="160"></a><br><sub><code>chemistry</code> · esterification</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-combustion-balanced"><img src="docs/gallery/chemistry/combustion_balanced.png" alt="chemistry: combustion_balanced" height="160"></a><br><sub><code>chemistry</code> · combustion balanced</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-functional-groups"><img src="docs/gallery/chemistry/functional_groups.png" alt="chemistry: functional_groups" height="160"></a><br><sub><code>chemistry</code> · functional groups</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-equilibrium"><img src="docs/gallery/chemistry/equilibrium.png" alt="chemistry: equilibrium" height="160"></a><br><sub><code>chemistry</code> · equilibrium</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#chemistry-aromatic-circles"><img src="docs/gallery/chemistry/aromatic_circles.png" alt="chemistry: aromatic_circles" height="160"></a><br><sub><code>chemistry</code> · aromatic circles</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#beam-simply-supported"><img src="docs/gallery/beam/simply_supported.png" alt="beam: simply_supported" height="160"></a><br><sub><code>beam</code> · simply supported</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#beam-continuous-beam"><img src="docs/gallery/beam/continuous_beam.png" alt="beam: continuous_beam" height="160"></a><br><sub><code>beam</code> · continuous beam</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#beam-fixed-both-ends-comma"><img src="docs/gallery/beam/fixed_both_ends_comma.png" alt="beam: fixed_both_ends_comma" height="160"></a><br><sub><code>beam</code> · fixed both ends comma</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-comparison"><img src="docs/gallery/steel_profile/comparison.png" alt="steel_profile: comparison" height="160"></a><br><sub><code>steel_profile</code> · comparison</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-catalogue-extract"><img src="docs/gallery/steel_profile/catalogue_extract.png" alt="steel_profile: catalogue_extract" height="160"></a><br><sub><code>steel_profile</code> · catalogue extract</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_profile-angles"><img src="docs/gallery/steel_profile/angles.png" alt="steel_profile: angles" height="160"></a><br><sub><code>steel_profile</code> · angles</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-beam-two-layers-ha"><img src="docs/gallery/reinforced_concrete/beam_two_layers_ha.png" alt="reinforced_concrete: beam_two_layers_ha" height="160"></a><br><sub><code>reinforced_concrete</code> · beam two layers</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-circular-column"><img src="docs/gallery/reinforced_concrete/circular_column.png" alt="reinforced_concrete: circular_column" height="160"></a><br><sub><code>reinforced_concrete</code> · circular column</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#reinforced_concrete-footing-section-plan"><img src="docs/gallery/reinforced_concrete/footing_section_plan.png" alt="reinforced_concrete: footing_section_plan" height="160"></a><br><sub><code>reinforced_concrete</code> · footing section and plan</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-roof-truss-forces"><img src="docs/gallery/steel_frame/roof_truss_forces.png" alt="steel_frame: roof_truss_forces" height="160"></a><br><sub><code>steel_frame</code> · roof truss forces</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-portal-frame-truss"><img src="docs/gallery/steel_frame/portal_frame_truss.png" alt="steel_frame: portal_frame_truss" height="160"></a><br><sub><code>steel_frame</code> · portal frame</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-warren-method-of-joints"><img src="docs/gallery/steel_frame/warren_method_of_joints.png" alt="steel_frame: warren_method_of_joints" height="160"></a><br><sub><code>steel_frame</code> · Warren, method of joints</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-block-wall-quantities"><img src="docs/gallery/foundation_section/block_wall_quantities.png" alt="foundation_section: block_wall_quantities" height="160"></a><br><sub><code>foundation_section</code> · block wall quantities</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-numbered-statement"><img src="docs/gallery/foundation_section/numbered_statement.png" alt="foundation_section: numbered_statement" height="160"></a><br><sub><code>foundation_section</code> · numbered parts</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#foundation_section-concrete-wall-slab-comma"><img src="docs/gallery/foundation_section/concrete_wall_slab_comma.png" alt="foundation_section: concrete_wall_slab_comma" height="160"></a><br><sub><code>foundation_section</code> · concrete wall and slab</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#building_section-rib-and-block-numbers"><img src="docs/gallery/building_section/rib_and_block_numbers.png" alt="building_section: rib_and_block_numbers" height="160"></a><br><sub><code>building_section</code> · rib-and-block floor</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_section-flat-roof-statement"><img src="docs/gallery/building_section/flat_roof_statement.png" alt="building_section: flat_roof_statement" height="160"></a><br><sub><code>building_section</code> · flat roof, numbered</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_section-timber-truss-names"><img src="docs/gallery/building_section/timber_truss_names.png" alt="building_section: timber_truss_names" height="160"></a><br><sub><code>building_section</code> · timber truss</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-two-bedroom-house"><img src="docs/gallery/building_plan/two_bedroom_house.png" alt="building_plan: two_bedroom_house" height="160"></a><br><sub><code>building_plan</code> · floor plan</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-foundation-plan"><img src="docs/gallery/building_plan/foundation_plan.png" alt="building_plan: foundation_plan" height="160"></a><br><sub><code>building_plan</code> · foundation plan</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-l-shaped-statement-comma"><img src="docs/gallery/building_plan/l_shaped_statement_comma.png" alt="building_plan: l_shaped_statement_comma" height="160"></a><br><sub><code>building_plan</code> · statement, areas to compute</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#sheet_metal-frustum-outside-diameters"><img src="docs/gallery/sheet_metal/frustum_outside_diameters.png" alt="sheet_metal: frustum_outside_diameters" height="160"></a><br><sub><code>sheet_metal</code> · frustum and its ring sector</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sheet_metal-elbow-three-elements"><img src="docs/gallery/sheet_metal/elbow_three_elements.png" alt="sheet_metal: elbow_three_elements" height="160"></a><br><sub><code>sheet_metal</code> · segmented elbow</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#sheet_metal-bent-part-comma"><img src="docs/gallery/sheet_metal/bent_part_comma.png" alt="sheet_metal: bent_part_comma" height="160"></a><br><sub><code>sheet_metal</code> · bent part and flat blank</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-support-with-boss"><img src="docs/gallery/mechanical_drawing/support_with_boss.png" alt="mechanical_drawing: support_with_boss" height="160"></a><br><sub><code>mechanical_drawing</code> · three views with hidden edges</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-shaft-with-keyway"><img src="docs/gallery/mechanical_drawing/shaft_with_keyway.png" alt="mechanical_drawing: shaft_with_keyway" height="160"></a><br><sub><code>mechanical_drawing</code> · stepped shaft and keyway</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-guide-plate-iso-comma"><img src="docs/gallery/mechanical_drawing/guide_plate_iso_comma.png" alt="mechanical_drawing: guide_plate_iso_comma" height="160"></a><br><sub><code>mechanical_drawing</code> · section A-A and isometric view</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-pert-solution"><img src="docs/gallery/project_schedule/site_pert_solution.png" alt="project_schedule: site_pert_solution" height="160"></a><br><sub><code>project_schedule</code> · PERT network with dates and dummies</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-gantt-solution"><img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="project_schedule: site_gantt_solution" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-house-mpm-weeks-comma"><img src="docs/gallery/project_schedule/house_mpm_weeks_comma.png" alt="project_schedule: house_mpm_weeks_comma" height="160"></a><br><sub><code>project_schedule</code> · MPM network and critical path</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-cold-war-dates"><img src="docs/gallery/timeline/cold_war_dates.png" alt="timeline: cold_war_dates" height="160"></a><br><sub><code>timeline</code> · periods and exact dates</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-ancient-rome-bc"><img src="docs/gallery/timeline/ancient_rome_bc.png" alt="timeline: ancient_rome_bc" height="160"></a><br><sub><code>timeline</code> · years before the common era</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timeline-ancient-rome-statement"><img src="docs/gallery/timeline/ancient_rome_statement.png" alt="timeline: ancient_rome_statement" height="160"></a><br><sub><code>timeline</code> · numbered statement</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-cameroon-regions-statement"><img src="docs/gallery/school_map/cameroon_regions_statement.png" alt="school_map: cameroon_regions_statement" height="160"></a><br><sub><code>school_map</code> · regions of Cameroon to name</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-africa-rivers-lakes"><img src="docs/gallery/school_map/africa_rivers_lakes.png" alt="school_map: africa_rivers_lakes" height="160"></a><br><sub><code>school_map</code> · rivers and lakes of Africa</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-world-capitals"><img src="docs/gallery/school_map/world_capitals.png" alt="school_map: world_capitals" height="160"></a><br><sub><code>school_map</code> · capitals of the world</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-faults-intersections"><img src="docs/gallery/stereonet/faults_intersections.png" alt="stereonet: faults_intersections" height="160"></a><br><sub><code>stereonet</code> · planes and their intersections</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-fold-pi-diagram"><img src="docs/gallery/stereonet/fold_pi_diagram.png" alt="stereonet: fold_pi_diagram" height="160"></a><br><sub><code>stereonet</code> · pi diagram with contours and fold axis</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#rose_diagram-quarry-joints"><img src="docs/gallery/rose_diagram/quarry_joints.png" alt="rose_diagram: quarry_joints" height="160"></a><br><sub><code>rose_diagram</code> · rose of joint strikes</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-qapf-granitoids"><img src="docs/gallery/ternary/qapf_granitoids.png" alt="ternary: qapf_granitoids" height="160"></a><br><sub><code>ternary</code> · QAPF diagram naming each rock</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-usda-soil-textures"><img src="docs/gallery/ternary/usda_soil_textures.png" alt="ternary: usda_soil_textures" height="160"></a><br><sub><code>ternary</code> · USDA soil texture triangle</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ternary-folk-sandstones"><img src="docs/gallery/ternary/folk_sandstones.png" alt="ternary: folk_sandstones" height="160"></a><br><sub><code>ternary</code> · Folk classification of sandstones</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-field-log-unconformities"><img src="docs/gallery/stratigraphic_log/field_log_unconformities.png" alt="stratigraphic_log: field_log_unconformities" height="160"></a><br><sub><code>stratigraphic_log</code> · field log with unconformities</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-carbonate-well-french"><img src="docs/gallery/stratigraphic_log/carbonate_well_french.png" alt="stratigraphic_log: carbonate_well_french" height="160"></a><br><sub><code>stratigraphic_log</code> · well log with curves, French symbols</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stratigraphic_log-deltaic-coarsening-upward"><img src="docs/gallery/stratigraphic_log/deltaic_coarsening_upward.png" alt="stratigraphic_log: deltaic_coarsening_upward" height="160"></a><br><sub><code>stratigraphic_log</code> · delta parasequences with gamma ray</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-section-from-map"><img src="docs/gallery/cross_section/section_from_map.png" alt="cross_section: section_from_map" height="160"></a><br><sub><code>cross_section</code> · section built from a DEM and a map</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-unconformity-pluton-dyke"><img src="docs/gallery/cross_section/unconformity_pluton_dyke.png" alt="cross_section: unconformity_pluton_dyke" height="160"></a><br><sub><code>cross_section</code> · unconformity, pluton, dyke and well</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-topographic-profile-map"><img src="docs/gallery/cross_section/topographic_profile_map.png" alt="cross_section: topographic_profile_map" height="160"></a><br><sub><code>cross_section</code> · topographic profile with slopes</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#grain_size-sandy-soil-sieve-masses"><img src="docs/gallery/grain_size/sandy_soil_sieve_masses.png" alt="grain_size: sandy_soil_sieve_masses" height="160"></a><br><sub><code>grain_size</code> · sieve analysis, Casagrande chart, USCS and GTR</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#grain_size-clay-hydrometer-and-gravel"><img src="docs/gallery/grain_size/clay_hydrometer_and_gravel.png" alt="grain_size: clay_hydrometer_and_gravel" height="160"></a><br><sub><code>grain_size</code> · hydrometer, two soils, three classifications</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#grain_size-beach-sand-folk-ward"><img src="docs/gallery/grain_size/beach_sand_folk_ward.png" alt="grain_size: beach_sand_folk_ward" height="160"></a><br><sub><code>grain_size</code> · beach sand with Folk and Ward</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-dihybrid-peas"><img src="docs/gallery/punnett_square/dihybrid_peas.png" alt="punnett_square: dihybrid_peas" height="160"></a><br><sub><code>punnett_square</code> · Dihybrid cross, 9:3:3:1</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-drosophila-eye-colour"><img src="docs/gallery/punnett_square/drosophila_eye_colour.png" alt="punnett_square: drosophila_eye_colour" height="160"></a><br><sub><code>punnett_square</code> · X-linked eye colour</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#punnett_square-abo-blood-groups"><img src="docs/gallery/punnett_square/abo_blood_groups.png" alt="punnett_square: abo_blood_groups" height="160"></a><br><sub><code>punnett_square</code> · ABO blood groups</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-haemophilia-x-linked"><img src="docs/gallery/pedigree/haemophilia_x_linked.png" alt="pedigree: haemophilia_x_linked" height="160"></a><br><sub><code>pedigree</code> · X-linked genotypes deduced</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-cousin-marriage"><img src="docs/gallery/pedigree/cousin_marriage.png" alt="pedigree: cousin_marriage" height="160"></a><br><sub><code>pedigree</code> · Marriage between cousins</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-douala-monsoon"><img src="docs/gallery/climate_chart/douala_monsoon.png" alt="climate_chart: douala_monsoon" height="160"></a><br><sub><code>climate_chart</code> · Douala, tropical monsoon</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#climate_chart-maroua-gaussen"><img src="docs/gallery/climate_chart/maroua_gaussen.png" alt="climate_chart: maroua_gaussen" height="160"></a><br><sub><code>climate_chart</code> · Gaussen dry season</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#age_pyramid-cameroon-expansive"><img src="docs/gallery/age_pyramid/cameroon_expansive.png" alt="age_pyramid: cameroon_expansive" height="160"></a><br><sub><code>age_pyramid</code> · Expansive pyramid</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#truth_table-full-adder"><img src="docs/gallery/truth_table/full_adder.png" alt="truth_table: full_adder" height="160"></a><br><sub><code>truth_table</code> · Full adder truth table</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#karnaugh_map-four-variable-wrap"><img src="docs/gallery/karnaugh_map/four_variable_wrap.png" alt="karnaugh_map: four_variable_wrap" height="160"></a><br><sub><code>karnaugh_map</code> · Groups across the corners</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#logic_diagram-nand-only"><img src="docs/gallery/logic_diagram/nand_only.png" alt="logic_diagram: nand_only" height="160"></a><br><sub><code>logic_diagram</code> · NAND gates only</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/README.md#logic_diagram-full-adder"><img src="docs/gallery/logic_diagram/full_adder.png" alt="logic_diagram: full_adder" height="160"></a><br><sub><code>logic_diagram</code> · Full adder, IEC symbols</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timing_diagram-counter-t-flip-flops"><img src="docs/gallery/timing_diagram/counter_t_flip_flops.png" alt="timing_diagram: counter_t_flip_flops" height="160"></a><br><sub><code>timing_diagram</code> · Counter with T flip-flops</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#timing_diagram-jk-falling-edge"><img src="docs/gallery/timing_diagram/jk_falling_edge.png" alt="timing_diagram: jk_falling_edge" height="160"></a><br><sub><code>timing_diagram</code> · JK flip-flop chronogram</sub></td></tr>
-</table>
-
-</details>
-
 The [full gallery](docs/gallery/README.md) shows all 258 examples with their JSON and
 their facts; the PNG and SVG files are in [`docs/gallery/`](docs/gallery).
 
+## LaTeX or Typst
+
+Every figure can be drawn by two engines: LaTeX, the default, and
+[Typst](https://typst.app). Each tool describes its figure once, as a scene that
+RockCompass writes as TikZ for LaTeX and as Typst for Typst. What LaTeX packages draw
+(PGFPlots axes, tkz-tab tables, CircuiTikZ symbols, mhchem formulas) is drawn for Typst by
+RockCompass's own code, measured against them. The figures below come from the same JSON.
+The first eight are picked across the tools; the last ones are the examples where the two
+engines differ the most, so the largest gaps are shown, not hidden.
+
+<!-- engines:start -->
+<table>
+<tr><th>Example</th><th>LaTeX (pdfLaTeX)</th><th>Typst</th></tr>
+<tr><td><code>plot</code><br>tangent and area<br><sub>difference 1.3 %, ink 1.06 %</sub></td><td><img src="docs/assets/engines/plot--tangent_and_area-latex.png" width="380" alt="plot tangent_and_area drawn with LaTeX"></td><td><img src="docs/assets/engines/plot--tangent_and_area-typst.png" width="380" alt="plot tangent_and_area drawn with Typst"></td></tr>
+<tr><td><code>mechanics</code><br>incline pulley<br><sub>difference 0.0 %, ink 0.04 %</sub></td><td><img src="docs/assets/engines/mechanics--incline_pulley-latex.png" width="380" alt="mechanics incline_pulley drawn with LaTeX"></td><td><img src="docs/assets/engines/mechanics--incline_pulley-typst.png" width="380" alt="mechanics incline_pulley drawn with Typst"></td></tr>
+<tr><td><code>chemistry</code><br>esterification<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/chemistry--esterification-latex.png" width="380" alt="chemistry esterification drawn with LaTeX"></td><td><img src="docs/assets/engines/chemistry--esterification-typst.png" width="380" alt="chemistry esterification drawn with Typst"></td></tr>
+<tr><td><code>circuit</code><br>rlc oscilloscope<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/circuit--rlc_oscilloscope-latex.png" width="380" alt="circuit rlc_oscilloscope drawn with LaTeX"></td><td><img src="docs/assets/engines/circuit--rlc_oscilloscope-typst.png" width="380" alt="circuit rlc_oscilloscope drawn with Typst"></td></tr>
+<tr><td><code>geometry3d</code><br>cube section<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/geometry3d--cube_section-latex.png" width="380" alt="geometry3d cube_section drawn with LaTeX"></td><td><img src="docs/assets/engines/geometry3d--cube_section-typst.png" width="380" alt="geometry3d cube_section drawn with Typst"></td></tr>
+<tr><td><code>stereonet</code><br>fold pi diagram<br><sub>difference 3.14 %, ink 0.31 %</sub></td><td><img src="docs/assets/engines/stereonet--fold_pi_diagram-latex.png" width="380" alt="stereonet fold_pi_diagram drawn with LaTeX"></td><td><img src="docs/assets/engines/stereonet--fold_pi_diagram-typst.png" width="380" alt="stereonet fold_pi_diagram drawn with Typst"></td></tr>
+<tr><td><code>variation</code><br>logarithm<br><sub>difference 0.35 %, ink 0.22 %</sub></td><td><img src="docs/assets/engines/variation--logarithm-latex.png" width="380" alt="variation logarithm drawn with LaTeX"></td><td><img src="docs/assets/engines/variation--logarithm-typst.png" width="380" alt="variation logarithm drawn with Typst"></td></tr>
+<tr><td><code>cross_section</code><br>section from map<br><sub>difference 0.43 %, ink 0.75 %</sub></td><td><img src="docs/assets/engines/cross_section--section_from_map-latex.png" width="380" alt="cross_section section_from_map drawn with LaTeX"></td><td><img src="docs/assets/engines/cross_section--section_from_map-typst.png" width="380" alt="cross_section section_from_map drawn with Typst"></td></tr>
+<tr><td><code>truth_table</code><br>from minterms<br><sub>difference 10.45 %, ink 6.29 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/truth_table--from_minterms-latex.png" width="380" alt="truth_table from_minterms drawn with LaTeX"></td><td><img src="docs/assets/engines/truth_table--from_minterms-typst.png" width="380" alt="truth_table from_minterms drawn with Typst"></td></tr>
+<tr><td><code>punnett_square</code><br>haemophilia carrier<br><sub>difference 7.25 %, ink 3.3 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/punnett_square--haemophilia_carrier-latex.png" width="380" alt="punnett_square haemophilia_carrier drawn with LaTeX"></td><td><img src="docs/assets/engines/punnett_square--haemophilia_carrier-typst.png" width="380" alt="punnett_square haemophilia_carrier drawn with Typst"></td></tr>
+<tr><td><code>grain_size</code><br>clay hydrometer and gravel<br><sub>difference 5.93 %, ink 12.09 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/grain_size--clay_hydrometer_and_gravel-latex.png" width="380" alt="grain_size clay_hydrometer_and_gravel drawn with LaTeX"></td><td><img src="docs/assets/engines/grain_size--clay_hydrometer_and_gravel-typst.png" width="380" alt="grain_size clay_hydrometer_and_gravel drawn with Typst"></td></tr>
+</table>
+
+Over the 257 examples both engines draw, the Typst figure differs from the pdfLaTeX one by a median of 0.04 % (147 examples under 0.1 %, 205 under 1 %), and by 10.45 % at worst (`truth_table/from_minterms`). The ink only one engine draws is 0.08 % at the median and 12.09 % at worst (`grain_size/clay_hydrometer_and_gravel`).
+
+| Measure | LaTeX: pdfLaTeX | LaTeX: Tectonic | Typst |
+| --- | --- | --- | --- |
+| Time to make one PDF (median) | 1.36 s | 3.07 s | 0.06 s |
+| Time for every example (258 with LaTeX, 257 with Typst) | 392 s | 872 s | 22 s |
+| PDF file (median) | 76.8 kB | not measured | 17.2 kB |
+| SVG file (median) | 41.4 kB | not measured | 73.6 kB |
+| PNG at 200 dpi file (median) | 53.4 kB | not measured | 54.4 kB |
+| Download of the install | 73.6 MB, `pip install rockcompass` | the same | 83.1 MB, `pip install "rockcompass-core[typst]"` |
+
+Measured by `python scripts/build_engine_comparison.py` on Linux x86_64 (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, 4 figures drawn at once), RockCompass 0.1.1, Python 3.13.18, pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian), Tectonic 0.17.0, typst-py 0.15.2. The difference is the share of the LaTeX figure's ink where the two pictures, rendered at 150 dpi, blurred and aligned, clearly differ; the ink score counts lines that only one engine draws. Tectonic reads the LaTeX files that ship with `pip install rockcompass`, so it downloads nothing. Downloads are every wheel pip fetches on Linux x86_64 with Python 3.13.18, measured by `python scripts/measure_install.py downloads`; both engines, `pip install "rockcompass[typst]"`, download 108.6 MB.
+<!-- engines:end -->
+
+Where the two engines differ:
+
+- **Speed.** Typst makes a figure more than ten times faster than pdfLaTeX, which matters
+  for a server, an AI assistant or a whole book of figures.
+- **Download.** The `typst` package is larger than the LaTeX files of `rockcompass-tex`, so
+  a Typst-only install downloads a little more than a LaTeX one.
+- **Small text in formulas.** Under about 7 pt, LaTeX sets math with fonts drawn for that
+  size and keeps subscripts at 5 pt, while Typst scales its 10 pt math font down: a
+  `\tiny` label such as `D_{60}` comes out narrower in Typst, with a smaller subscript.
+  This is the difference behind the ink scores of the grain-size curves.
+- **Line breaks.** A long paragraph (the summary under a grain-size curve) may break its
+  lines at another word: Typst's line breaking is close to TeX's, not the same.
+- **What only LaTeX draws.** A molecule given as chemfig code is drawn by chemfig, in
+  LaTeX only. With both engines installed it falls back to LaTeX with a
+  `RockCompassWarning`; with Typst alone it raises an error that says LaTeX is needed.
+- **Arabic.** Typst writes Arabic labels itself; with LaTeX they need LuaLaTeX (see
+  [Arabic labels](#arabic-labels)).
+- **Sources.** `figure.tikz` and the `.tex` and `.tikz` files are LaTeX whichever engine
+  drew the figure; `figure.typ()` and `.typ` files give the Typst source.
+
+Take LaTeX to paste the TikZ into a LaTeX document or to draw chemfig code; take Typst for
+speed, or on a machine without TeX. To install either or both, see
+[Which command to use](#which-command-to-use); to switch, see
+[Choosing the engine](#choosing-the-engine).
 
 ## Contents
 
 - [How it works](#how-it-works) and the [Gallery](#gallery)
+- [LaTeX or Typst](#latex-or-typst): figures drawn by both engines, side by side, and the measurements
 - [Quick start](#quick-start)
 - [From a sentence to a figure](#from-a-sentence-to-a-figure): four requests followed
   from the sentence to the JSON, the LaTeX and the figure
@@ -153,7 +177,7 @@ their facts; the PNG and SVG files are in [`docs/gallery/`](docs/gallery).
   - [Checking the installation: `rockcompass doctor`](#checking-the-installation-rockcompass-doctor)
   - [Adding or completing LaTeX: `rockcompass setup`](#adding-or-completing-latex-rockcompass-setup)
   - [SVG export](#svg-export)
-  - [Choosing the LaTeX engine](#choosing-the-latex-engine)
+  - [Choosing the engine](#choosing-the-engine)
   - [Folders and uninstalling](#folders-and-uninstalling)
 - [Python API](#python-api): [the `Figure` object](#the-figure-object),
   [errors](#errors), [safety limits](#safety-limits)
@@ -170,7 +194,7 @@ their facts; the PNG and SVG files are in [`docs/gallery/`](docs/gallery).
 ## Quick start
 
 ```bash
-pip install rockcompass
+pip install rockcompass                  # LaTeX; or "rockcompass-core[typst]" for Typst alone
 ```
 
 ```python
@@ -412,23 +436,35 @@ its normalised composition and its P / (A + P) ratio.
 ## Installation
 
 RockCompass needs Python 3.9 or newer. Its Python dependencies are `pydantic`,
-`pypdfium2`, `numpy`, `pillow` and `sympy` (used by `plot` to study functions).
+`pypdfium2`, `pypdf`, `fonttools`, `numpy`, `pillow` and `sympy` (used by `plot` to study
+functions).
 
 ### Which command to use
 
-| Your situation | Command | What you get |
+| You want | Command | What you get |
 | --- | --- | --- |
-| You want everything in one command (recommended) | `pip install rockcompass` | The library, a LaTeX engine ([Tectonic](https://tectonic-typesetting.github.io/)) and every LaTeX package RockCompass uses, already downloaded. The first figure needs no other program and no network. |
-| You already have TeX Live, MacTeX, TinyTeX or MiKTeX | `pip install rockcompass-core` | The library only. It uses your `pdflatex` or `lualatex`; `rockcompass setup --install` adds the LaTeX packages your distribution lacks. |
-| You have no LaTeX and want a smaller download | `pip install rockcompass-core`, then `rockcompass setup --install` | The library, then Tectonic downloaded from its official release (checked against its SHA-256) and the LaTeX packages (about 50 MB) fetched once. |
-| You only need the TikZ source, validation and facts | `pip install rockcompass-core` | Everything except compiling: no LaTeX is needed for these. |
-| You use an AI assistant through MCP | `pip install "rockcompass[mcp]"` (or `"rockcompass-core[mcp]"`) | The same, plus the MCP server. Python 3.10 or newer. See [Use it from an AI assistant](#use-it-from-an-ai-assistant). |
-| You want the development version | `pip install git+https://github.com/PerfectWin7777/rockcompass.git@dev` | The library from the `dev` branch, as `rockcompass-core`; add LaTeX with `rockcompass setup --install`. |
-| You want to work on RockCompass | `git clone` then `pip install -e ".[test,mcp]"` | An editable install with the test dependencies. See [Development](#development). |
+| LaTeX, in one command (recommended) | `pip install rockcompass` | The library, a LaTeX engine ([Tectonic](https://tectonic-typesetting.github.io/)) and every LaTeX package RockCompass uses, already downloaded. The first figure needs no other program and no network. |
+| Typst only, no TeX at all | `pip install "rockcompass-core[typst]"` | The library and the Typst engine, with its fonts and packages inside. Typst is then the default engine. Only a molecule given as chemfig code cannot be drawn. |
+| Both engines | `pip install "rockcompass[typst]"` | Both of the above. LaTeX stays the default; Typst is one option away (see [Choosing the engine](#choosing-the-engine)). |
+| To use your TeX Live, MacTeX, TinyTeX or MiKTeX | `pip install rockcompass-core` | The library only. It uses your `pdflatex` or `lualatex`; `rockcompass setup --install` adds the LaTeX packages your distribution lacks. Add `[typst]` for Typst too. |
+| LaTeX with a smaller download | `pip install rockcompass-core`, then `rockcompass setup --install` | The library, then Tectonic downloaded from its official release (checked against its SHA-256) and the LaTeX packages (about 50 MB) fetched once. |
+| Only the TikZ source, validation and facts | `pip install rockcompass-core` | Everything except compiling: no engine is needed for these. |
+| An AI assistant through MCP | add `mcp` to the extras: `pip install "rockcompass[mcp]"`, `"rockcompass-core[mcp,typst]"`... | The same, plus the MCP server. Python 3.10 or newer. See [Use it from an AI assistant](#use-it-from-an-ai-assistant). |
+| The development version | `pip install "rockcompass-core[typst] @ git+https://github.com/PerfectWin7777/rockcompass.git@dev"` | The library from the `dev` branch with Typst; add LaTeX with `rockcompass setup --install`. |
+| To work on RockCompass | `git clone` then `pip install -e ".[test,mcp,typst]"` | An editable install with the test dependencies. See [Development](#development). |
 
-The import name is always `rockcompass`, and both packages install the same
+The import name is always `rockcompass`, and every package installs the same
 `rockcompass` command. Never install `rockcompass-tex` by hand: `pip install rockcompass`
-pulls in the right one for your system.
+pulls in the right one for your system. What each install downloads is measured in
+[LaTeX or Typst](#latex-or-typst).
+
+An engine can be added later to any install:
+
+```bash
+pip install "rockcompass-core[typst]"   # add Typst
+pip install rockcompass                 # add LaTeX: Tectonic and its packages
+rockcompass setup --install             # or add LaTeX by downloading Tectonic
+```
 
 ### What `pip install rockcompass` brings
 
@@ -457,8 +493,8 @@ rockcompass doctor
 `doctor` shows the LaTeX engines found (`pdflatex`, `lualatex`, the Tectonic of
 `rockcompass-tex`, a Tectonic installed by `setup` or on the PATH) and which one
 RockCompass uses, the LaTeX packages missing from a TeX distribution, the output
-formats available and whether the MCP server is installed. It exits with status 1 when
-figures cannot be rendered.
+formats available, the Typst engine, the engine used by default and whether the MCP
+server is installed. It exits with status 1 when neither engine can render a figure.
 
 ### Adding or completing LaTeX: `rockcompass setup`
 
@@ -490,9 +526,10 @@ To install a TeX distribution yourself instead:
 
 ### SVG export
 
-SVG files are made from the compiled PDF by a converter built into RockCompass, in pure
-Python (pypdf reads the PDF, fontTools reads the embedded fonts). It needs no external
-program, so `pip install rockcompass` gives SVG on every system. Letters become outlines,
+Typst writes the SVG of a Typst figure itself. For a LaTeX figure, the SVG is made from
+the compiled PDF by a converter built into RockCompass, in pure Python (pypdf reads the
+PDF, fontTools reads the embedded fonts). It needs no external program, so
+`pip install rockcompass` gives SVG on every system. Letters become outlines,
 so the SVG looks the same everywhere without the fonts; hatching is written as real
 lines clipped by the hatched shape, so it stays editable in Illustrator or Inkscape;
 gradients, clipping and transparency are kept.
@@ -516,27 +553,50 @@ figure.save("sign.svg", svg_converter="builtin")
 rockcompass draw sign spec.json -o sign.svg --svg-converter dvisvgm
 ```
 
-### Same figure on every engine
+### Choosing the engine
 
-pdfLaTeX, LuaLaTeX and Tectonic draw every one of the 258 tool examples the same way:
-`scripts/engine_bench.py` compiles each example with two engines and compares the pages,
-and the CI runs it for Tectonic and LuaLaTeX against pdfLaTeX. Non-ASCII characters of
-a figure (the multiplication sign of a steel angle, the degree sign of a roof slope) are
-written as LaTeX commands, so the Unicode engines print them correctly.
+The engine of a figure is chosen in this order:
 
-### Choosing the LaTeX engine
+1. the `engine=` argument in Python, or `--engine` on the command line;
+2. the `ROCKCOMPASS_ENGINE` environment variable (it also sets the engine of the MCP server);
+3. LaTeX when a LaTeX engine is found, else Typst when it is installed.
 
-The engine is picked in this order: the `engine=` argument (or `--engine` on the command
-line), the `ROCKCOMPASS_LATEX` environment variable, then `pdflatex` or `lualatex` from a
-TeX distribution, then Tectonic: the one installed by `pip install rockcompass`, the one
-installed by `rockcompass setup --install`, then one on the PATH. A TeX distribution that
-lacks some of the packages RockCompass needs is passed over when RockCompass has its own
-Tectonic. `pdflatex` is the fastest (under a second per figure); Tectonic takes two to
-three seconds.
+Both take `typst`, `latex` (the LaTeX engine found as below), or a LaTeX engine by name:
+`pdflatex`, `lualatex`, `tectonic` or the path of a program.
+
+```python
+import rockcompass as rc
+
+figure = rc.draw("plot", rc.examples("plot")["tangent_and_area"], engine="typst")
+figure.save("plot.pdf")
+source = figure.typ()                   # the Typst source of the figure
+```
 
 ```bash
-export ROCKCOMPASS_LATEX=lualatex
+rockcompass draw plot spec.json -o plot.svg --engine typst
+export ROCKCOMPASS_ENGINE=typst         # Typst for every figure (Windows: set ROCKCOMPASS_ENGINE=typst)
+export ROCKCOMPASS_ENGINE=latex         # back to LaTeX
+export ROCKCOMPASS_LATEX=lualatex       # which LaTeX engine
 ```
+
+`rockcompass doctor` shows both engines and the one used by default.
+
+**The LaTeX engine** is the `engine=` argument, then the `ROCKCOMPASS_LATEX` environment
+variable, then `pdflatex` or `lualatex` from a TeX distribution, then Tectonic: the one
+installed by `pip install rockcompass`, the one installed by `rockcompass setup --install`,
+then one on the PATH. A TeX distribution that lacks some of the packages RockCompass needs
+is passed over when RockCompass has its own Tectonic. pdfLaTeX, LuaLaTeX and Tectonic draw
+every one of the 258 examples the same way: `scripts/engine_bench.py` compiles each example
+with two engines and compares the pages, and the CI runs it for Tectonic and LuaLaTeX
+against pdfLaTeX. Non-ASCII characters (the multiplication sign of a steel angle, the
+degree sign of a roof slope) are written as LaTeX commands, so every engine prints them.
+
+**The Typst engine** comes with `pip install "rockcompass-core[typst]"`: the `typst` Python
+package (Apache-2.0) and `pyclipper` (MIT). The drawing layer `rc.typ` (MIT, RockCompass's
+own), the Typst packages it uses (MIT or Apache-2.0), the Latin Modern fonts (GUST Font
+License) and Amiri (SIL Open Font License) ship inside RockCompass: nothing is downloaded
+when a figure is drawn and the fonts of the machine are not used, so a figure looks the same
+everywhere. With Typst, SVG comes straight from Typst.
 
 ### Folders and uninstalling
 
@@ -549,7 +609,7 @@ export ROCKCOMPASS_LATEX=lualatex
 To remove RockCompass:
 
 ```bash
-pip uninstall rockcompass rockcompass-core rockcompass-tex
+pip uninstall rockcompass rockcompass-core rockcompass-tex typst pyclipper
 ```
 
 then delete the folders above if they exist.
@@ -558,7 +618,8 @@ then delete the folders above if they exist.
 
 | Function | What it does |
 | --- | --- |
-| `rc.draw(tool, spec, engine=None)` | Validate `spec` and return a `Figure`. Nothing is compiled yet. |
+| `rc.draw(tool, spec, engine=None, layout=None, print_width=None, font_size=None, profile=None)` | Validate `spec` and return a `Figure`. Nothing is compiled yet, unless a `print_width` asks for one (see [Print layout](#print-layout-width-and-font-size)). |
+| `rc.Layout(print_width=..., font_size=...)`, `rc.Layout.load(path)` | A print layout, or one read from a JSON profile. |
 | `rc.validate(tool, spec)` | Validate `spec` and return the Pydantic model, or raise `SpecError`. |
 | `rc.guide(tool)` | The tool's guide in Markdown: fields, rules, facts and examples. |
 | `rc.schema(tool)` | The JSON Schema of the tool's specification. |
@@ -577,15 +638,71 @@ then delete the folders above if they exist.
 | --- | --- |
 | `figure.tool` | Name of the tool that drew it. |
 | `figure.spec` | The validated specification (a Pydantic model). |
-| `figure.tikz` | The LaTeX body of the figure, ready to paste into your document. |
+| `figure.tikz` | The LaTeX body of the figure, ready to paste into your document (whichever engine draws it). |
+| `figure.uses_typst` | `True` when Typst draws the figure. |
 | `figure.facts` | Values computed from the specification (see each tool below). |
 | `figure.latex()` | A complete standalone LaTeX document. |
+| `figure.typ()` | The Typst source of the figure (when Typst drew it). |
 | `figure.pdf()` | PDF bytes, cropped to the drawing. Compiled once, then cached. |
 | `figure.png(dpi=300, padding=0, transparent=False)` | PNG bytes. The longest side is capped at 4000 pixels. |
-| `figure.svg(converter="builtin")` | SVG text, from the built-in converter or from `"dvisvgm"`, `"pdftocairo"` or `"external"` (either). |
-| `figure.save(path, dpi=300, **png_options)` | Write a file. The extension picks the format: `.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex` (full document) or `.tikz` (body only); any other extension raises `OutputFormatError`. Returns the path. |
+| `figure.svg(converter="auto")` | SVG text: Typst's own SVG for a Typst figure; for a LaTeX figure, the built-in converter, or `"dvisvgm"`, `"pdftocairo"` or `"external"` (either). |
+| `figure.with_layout(layout=None, print_width=None, font_size=None)` | The same figure drawn again for print (see [Print layout](#print-layout-width-and-font-size)). |
+| `figure.save(path, dpi=300, layout=None, print_width=None, font_size=None, **png_options)` | Write a file; a layout given here draws the figure again for print first. The extension picks the format: `.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex` (full document), `.tikz` (body only) or `.typ` (Typst source, when Typst drew it); any other extension raises `OutputFormatError`. Returns the path. |
 
 In Jupyter a `Figure` displays itself as an image.
+
+### Print layout: width and font size
+
+A figure is drawn at its natural size: real centimetres, 10 pt text. To drop it
+into a book column at 100 %, give the space it goes into:
+
+```python
+import rockcompass as rc
+
+spec = rc.examples("sign")["rational_function"]
+fig = rc.draw("sign", spec, print_width="80mm", font_size=9)
+fig.save("sign-column.pdf")
+print(fig.facts["layout"])   # {'print_width_mm': 80.0, 'width_mm': 80.04, 'scale': 0.81, ...}
+```
+
+| Setting | Meaning |
+| --- | --- |
+| `print_width` | Width of the exported file, its 1 mm margin included: `"80mm"`, `"8cm"`, `"3.15in"`, `"226pt"` (TeX points), `"226bp"` (PostScript points) or a number of mm. |
+| `font_size` | Size of the figure's normal text in pt (5 to 20), to match the document's body or caption type. `\small`, `\footnotesize`... keep their ratio to it. |
+| `fit` | `"shrink"` (default) only reduces a figure wider than `print_width`; `"exact"` also enlarges a narrower one. |
+| `allow_overlap` | Reach `print_width` even when labels start to overlap (default: no). |
+
+Only the geometry follows the width: text, line widths, arrow tips and markers
+keep their physical size, so a figure reduced for a two-column page stays as
+legible as the full-width one. RockCompass finds the width by measuring the PDF
+(a few compilations, with LaTeX or Typst), the way each tool allows:
+
+- most tools scale their coordinates;
+- `plot`, `chart`, `grain_size`, `climate_chart`, `age_pyramid`, `optics`, `timeline`, `timing_diagram`,
+  `cross_section`, `stereonet` and `rose_diagram` are laid out again at the
+  new width, so axes and ticks are placed for it;
+- technical drawings (`building_plan`, `foundation_section`, `mechanical_drawing`,
+  `reinforced_concrete`, `sheet_metal`, `steel_frame`, `steel_profile`) take the largest standard
+  scale (1:1, 1:2, 1:5...) that fits, so the "Scale 1/x" they print stays true;
+- `table`, `truth_table` and `karnaugh_map` are as wide as their text: only `font_size` applies.
+
+RockCompass never makes a figure illegible to meet a width. When labels that were
+apart would start to overlap, or symbols (resistors, gates, bonds) would get too small,
+it stops at the narrowest readable width, warns (`RockCompassWarning`) and reports it in
+`fig.facts["layout"]["min_width_mm"]`. A smaller `font_size` usually gets it narrower.
+
+The layout can come from three places; for each setting the first one given wins:
+
+1. the call (`print_width=`, `font_size=`, `layout=`; `--print-width`, `--font-size` on the
+   command line; the `draw_figure` arguments of the MCP server);
+2. the specification, under the reserved key `"layout"`, the same for every tool:
+   `{"layout": {"print_width": "80mm", "font_size": 9}, ...}`;
+3. a profile: `profile=rc.Layout.load("book.json")`, or `--layout book.json`, so that every
+   figure of a book shares one setting.
+
+With no layout the output is exactly the same as before. The `.tex` file of a fitted figure
+holds the font sizes and the scale in its preamble; a `.tikz` file (the picture only) lists the
+lines to add to your own preamble.
 
 ### Errors
 
@@ -595,9 +712,10 @@ All errors derive from `rockcompass.RockCompassError`.
 | --- | --- |
 | `ToolNotFoundError` (also a `KeyError`) | The tool name or alias is unknown. The message lists the available tools. |
 | `SpecError` (also a `ValueError`) | The specification is invalid. The message lists every problem with its location. |
-| `LatexNotFoundError` (also a `FileNotFoundError`) | No LaTeX engine was found. |
+| `LatexNotFoundError` (also a `FileNotFoundError`) | No LaTeX engine was found for a figure drawn with LaTeX. The message says how to install one, or how to use Typst when it is installed. |
+| `TypstNotFoundError` (also an `ImportError`) | Typst was asked for but is not installed (`pip install "rockcompass-core[typst]"`). |
 | `OutputFormatError` (also a `ValueError`) | `save` was given an extension it cannot write. |
-| `CompileError` (also a `RuntimeError`) | LaTeX failed. `error.log` holds the relevant lines of the log and `error.source` the document. |
+| `CompileError` (also a `RuntimeError`) | LaTeX failed. `error.log` holds the relevant lines of the log and `error.source` the document. Its subclass `TypstCompileError` is raised when Typst fails. |
 
 ```python
 try:
@@ -610,8 +728,10 @@ except rc.SpecError as error:
 
 ### Safety limits
 
-Compilation runs in a temporary folder with `-no-shell-escape`, `-halt-on-error` and a
-60 second timeout, and at most a few compilations run at the same time. A page larger
+LaTeX runs in a temporary folder with `-no-shell-escape`, `-halt-on-error` and a
+60 second timeout, and at most a few compilations run at the same time. Typst runs inside
+Python: it has no shell and reads only the figure's folder and the fonts and packages that
+ship with RockCompass. A page larger
 than 1134 pt (40 cm) is refused before rasterisation, and PNG output is capped at
 4000 pixels on its longest side.
 
@@ -627,6 +747,21 @@ LaTeX names are made internally. [`scripts/text_fuzz.py`](scripts/text_fuzz.py) 
 hostile text (LaTeX specials, unclosed braces, stray commands, accents, emoji,
 ideograms, very long strings) in every text field of every example of every tool and
 compiles the result; the CI runs it with pdfLaTeX, LuaLaTeX and Tectonic.
+
+### Arabic labels
+
+Labels may be written in Arabic, alone or next to English and math:
+`"title": "مساحة بين منحنيين"`, `"label": "الدالة y = \\sqrt{x}"`. Nothing else to set:
+
+- a label that starts with an Arabic word is laid out right to left, with its math in place;
+- the figure is drawn by an engine that writes Arabic: Typst when it is installed and the tool
+  has a Typst version, else LuaLaTeX, with a `RockCompassWarning` saying which. pdfLaTeX and
+  Tectonic cannot write Arabic: asking for them gives a clear error;
+- the letters come from [Amiri](https://www.amirifont.org) (SIL Open Font License), shipped
+  with RockCompass, slightly enlarged to match Latin Modern; `font_size` applies to them too.
+
+Digits stay 0 to 9 and the axes keep their direction: a figure entirely in the Arabic
+convention (axes to the left, Eastern Arabic digits) is not drawn yet.
 
 ### Field names
 
@@ -647,6 +782,7 @@ Case, spaces and common names are forgiven (`Dark Gray`, `grey`, `navy`), and a 
 ```text
 rockcompass list [-l] [--json]
 rockcompass draw TOOL SPEC [-o/--output OUTPUT] [--dpi DPI] [--engine ENGINE] [--transparent] [--facts]
+                 [--print-width LENGTH] [--font-size SIZE] [--fit {shrink,exact}] [--allow-overlap] [--layout FILE]
 rockcompass validate TOOL SPEC
 rockcompass tikz TOOL SPEC [--full]
 rockcompass guide TOOL
@@ -662,13 +798,13 @@ rockcompass --version
 | Command | What it does |
 | --- | --- |
 | `list` | List the tools with their domains and summaries; `-l` adds their other names, `--json` gives machine-readable output. |
-| `draw` | Render a specification. `-o`/`--output` picks the file and its format (`.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex`, `.tikz`; default `TOOL.png`); `--dpi` sets the PNG resolution (default 300); `--transparent` removes the white background; `--engine` picks `pdflatex`, `lualatex` or `tectonic`; `--facts` also prints the computed facts as JSON on standard output (the `Saved` line then goes to standard error). |
+| `draw` | Render a specification. `-o`/`--output` picks the file and its format (`.png`, `.pdf`, `.svg`, `.jpg`, `.webp`, `.tex`, `.tikz`; default `TOOL.png`); `--dpi` sets the PNG resolution (default 300); `--transparent` removes the white background; `--engine` picks `typst`, `latex`, `pdflatex`, `lualatex` or `tectonic` (see [Choosing the engine](#choosing-the-engine)); `--facts` also prints the computed facts as JSON on standard output (the `Saved` line then goes to standard error); `--print-width`, `--font-size`, `--fit`, `--allow-overlap` and `--layout` lay the figure out for print (see [Print layout](#print-layout-width-and-font-size)). |
 | `validate` | Check a specification without rendering it. Exits with status 1 and lists the problems if it is invalid. |
 | `tikz` | Print the LaTeX body of the figure; `--full` prints a complete standalone document. |
 | `guide` | Print the guide of a tool. |
 | `schema` | Print the JSON Schema of a tool's specification. |
 | `example` | Without `NAME`, list the tool's examples; with it, print that example as JSON. |
-| `doctor` | Show the LaTeX found, the engine used, the missing LaTeX packages, the output formats and whether the MCP server is installed. Exits with status 1 when figures cannot be rendered. |
+| `doctor` | Show the LaTeX found, the missing LaTeX packages, the Typst engine, the engine used by default, the output formats and whether the MCP server is installed. Exits with status 1 when neither engine can render a figure. |
 | `setup` | Say what LaTeX is missing; with `--install`, install it (see [Adding or completing LaTeX](#adding-or-completing-latex-rockcompass-setup)). |
 | `mcp` | Run the MCP server on standard input and output (see [Use it from an AI assistant](#use-it-from-an-ai-assistant)). |
 | `skill` | Write the agent skill to `FOLDER` (default `./rockcompass-skill`). |
@@ -699,8 +835,8 @@ Any client that speaks the [Model Context Protocol](https://modelcontextprotocol
 (desktop chat apps, IDEs, coding agents) can call RockCompass directly.
 
 ```bash
-pip install "rockcompass[mcp]"     # Python 3.10+
-rockcompass doctor                 # rendering needs LaTeX on the same machine
+pip install "rockcompass[mcp]"     # Python 3.10+; "rockcompass-core[mcp,typst]" for Typst only
+rockcompass doctor                 # rendering needs LaTeX or Typst on the same machine
 ```
 
 Add the server to your client. Most clients take this JSON in their MCP settings:
@@ -716,13 +852,14 @@ Add the server to your client. Most clients take this JSON in their MCP settings
 }
 ```
 
-Command-line agents usually take it in one line, of the form
+To draw with Typst when LaTeX is installed too, add `"env": {"ROCKCOMPASS_ENGINE": "typst"}`
+next to `"args"`. Command-line agents usually take it in one line, of the form
 `<agent> mcp add rockcompass -- rockcompass mcp`. `rockcompass-mcp` starts the
 server too.
 
 The server offers seven tools:
 
-| Tool | What it does | Needs LaTeX |
+| Tool | What it does | Needs an engine |
 | --- | --- | --- |
 | `list_figure_tools` | The drawing tools, with their domains, summaries and examples. | No |
 | `get_guide` | The full guide of one tool: every field, the rules, the facts, an example. | No |
@@ -735,8 +872,8 @@ The server offers seven tools:
 Rendered files are saved in `~/rockcompass-figures`, or in the folder named by
 the `ROCKCOMPASS_OUTPUT_DIR` environment variable. A refused specification comes
 back as an error that lists every problem, so the assistant can fix it and call
-again. Without LaTeX, `draw_figure` returns the LaTeX source and the facts
-instead of an image, with the reason.
+again. With neither engine, `draw_figure` returns the LaTeX source and the facts
+instead of an image, with the reason and both ways to install one.
 
 ### Agent skill
 
@@ -1982,20 +2119,26 @@ SVG.
 
 ### Tests
 
-The test suite has about 1,700 tests:
+The test suite has about 1,900 tests:
 
 - every tool has its own file in [`tests/`](tests), which checks the validation, the
   computed facts against values worked out by hand, and the TikZ produced;
 - every example and every JSON block of this README is validated and drawn
   ([`tests/test_examples.py`](tests/test_examples.py),
   [`tests/test_readme.py`](tests/test_readme.py));
-- the command line, the MCP server, the agent skill, the choice of the LaTeX engine and
+- the command line, the MCP server, the agent skill, the choice of the engine and
   `rockcompass setup` have their own tests.
 
 ```bash
-pip install -e ".[test,mcp]"
-pytest                # tests that compile with LaTeX are skipped when no engine is found
+pip install -e ".[test,mcp,typst]"
+pytest                # tests that compile are skipped when their engine is missing
 ```
+
+Three scripts check the two engines on every example: `scripts/scene_bench.py` (the LaTeX
+figure unchanged against a git revision, and how far Typst is from it),
+`scripts/text_fuzz.py --engine typst` (hostile text in every field, compiled by Typst) and
+`scripts/build_engine_comparison.py` (the pictures and measurements of
+[LaTeX or Typst](#latex-or-typst)).
 
 Four workflows check RockCompass on GitHub:
 
@@ -2007,8 +2150,8 @@ Four workflows check RockCompass on GitHub:
 | [`install-check.yml`](.github/workflows/install-check.yml) | when the rendering code changes | measures the time and size of an installation on each system |
 ## Writing your own tool
 
-A tool is a Pydantic model for its specification and a class that turns it into LaTeX.
-Register it and every function and command of RockCompass can use it.
+A tool is a Pydantic model for its specification and a class that turns it into a
+figure. Register it and every function and command of RockCompass can use it.
 
 ```python
 import rockcompass as rc
@@ -2026,6 +2169,7 @@ class LabelTool(BaseTool):
     name = "label"
     summary = "A framed text label."
     spec_model = LabelSpec
+    reads_tikz = True          # Typst draws it too, from this TikZ
 
     def to_tikz(self, spec: LabelSpec) -> str:
         return (
@@ -2046,6 +2190,10 @@ and it accepts the other spellings of each field name described in
 [Field names](#field-names). Type colour fields as `Color` and anchors as `Anchor`
 (from `rockcompass.tools._base`), and put free text through `safe_text`, `safe_math` or
 `safe_mixed` from `rockcompass.render.escape`.
+With `reads_tikz`, Typst draws the tool from its TikZ when RockCompass's reader knows every
+command it uses; otherwise the figure falls back to LaTeX with a `RockCompassWarning`. A tool
+can instead implement `to_scene` and describe its figure once, as a scene
+(`rockcompass.scene`), which is written as TikZ for LaTeX and as Typst for Typst.
 A tool may also set `aliases` and `domain`, and ship a `guide.md` and an `examples/`
 folder of JSON files next to its module; `guide()` and `examples()` read them from there.
 The LaTeX preamble (TikZ, PGFPlots, tkz-tab, tkz-euclide, tkz-graph, CircuiTikZ, chemfig,
@@ -2072,10 +2220,12 @@ Not built yet:
 ```bash
 git clone https://github.com/PerfectWin7777/rockcompass.git
 cd rockcompass
-pip install -e ".[test,mcp]"
-pytest                                # compile tests are skipped when LaTeX is missing
+pip install -e ".[test,mcp,typst]"
+pytest                                # compile tests are skipped when their engine is missing
 python scripts/build_gallery.py       # regenerate docs/gallery
-python scripts/build_pipeline_diagram.py   # regenerate docs/assets/pipeline.svg
+python scripts/build_pipeline_diagram.py docs/assets/pipeline.svg   # regenerate the diagram
+python scripts/measure_install.py downloads --out docs/assets/engines/downloads.json
+python scripts/build_engine_comparison.py --readme   # LaTeX/Typst pictures and measurements
 ```
 
 Branches follow the same flow as RockTranslate:

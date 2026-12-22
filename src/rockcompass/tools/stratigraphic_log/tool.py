@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from ...drafting.scales import text_factor
 from ...registry import register
 from ...render.escape import safe_text
 from .._base import BaseTool
@@ -161,6 +162,15 @@ def trend_lanes(trends) -> List[int]:
     return lanes
 
 
+def _crowded(labels: Sequence[Tuple[float, str]]) -> bool:
+    """Whether labels written side by side at these x (cm) would touch (\\tiny, about 0.1 cm a character)."""
+    k = text_factor()
+    for (xa, a), (xb, b) in zip(labels, labels[1:]):
+        if xb - xa < (len(a) + len(b)) / 2 * 0.1 * k + 0.05 * k:
+            return True
+    return False
+
+
 def _text_width(layers, key: str, minimum: float) -> float:
     """Column width that fits the longest word of a text column."""
     words = [w for lay in layers for w in str(getattr(lay, key) or "").split()]
@@ -273,7 +283,7 @@ class _Log:
         if show.structures and nsym:
             add("structures", max(1.0, 0.42 * min(nsym, 4) + 0.2))
         for c in spec.curves:
-            add("curve", 2.6, c)
+            add("curve", spec.curve_width, c)
         if show.facies and sec.groups("facies"):
             add("facies", _text_width(spec.layers, "facies", 1.1))
         if show.environment and sec.groups("environment"):
@@ -665,11 +675,19 @@ class _Log:
                 f = 1 - f
             return x0 + pad + f * (w - 2 * pad)
 
+        values = []
         v = math.ceil(lo / st - 1e-9) * st
         while v <= hi + 1e-9:
-            out.append(rf"\draw[black!15, line width=0.3pt] {_p((X(v), 0))} -- {_p((X(v), self.H))};")
-            out.append(rf"\node[font=\tiny, anchor=north] at {_p((X(v), -0.02))} {{{_num(v)}}};")
+            values.append(v)
             v += st
+        # a narrow column (a log fitted to a print width): every other value is written
+        every = 1
+        while every < len(values) and _crowded([(X(v), _num(v)) for v in values[::every]]):
+            every += 1
+        for i, v in enumerate(values):
+            out.append(rf"\draw[black!15, line width=0.3pt] {_p((X(v), 0))} -- {_p((X(v), self.H))};")
+            if i % every == 0:
+                out.append(rf"\node[font=\tiny, anchor=north] at {_p((X(v), -0.02))} {{{_num(v)}}};")
         pts = sorted(c.points)
         path = [(X(max(lo, min(hi, val))), sec.y(h)) for h, val in pts]
         if c.style == "bars":
@@ -750,11 +768,11 @@ class _Log:
             else:
                 label = self.words[kind]
             out.append(rf"\draw[line width=0.4pt] {_p((x0, y0))} rectangle {_p((x0 + w, y1))};")
-            if w < 1.2 and hb > 1:
+            fit = min(1.0, (w - 0.12) / max(0.2, 0.17 * text_factor() * len(label)))
+            if (w < 1.2 or fit < 0.75) and hb > 1:
                 out.append(rf"\node[rotate=90, font=\scriptsize\bfseries, anchor=west, inner sep=0] at "
-                           rf"{_p((x0 + w / 2, y0 + 0.12))} {{\scalebox{{{_f(min(1, (hb - 0.25) / max(0.2, 0.19 * len(label))))}}}{{{label}}}}};")
+                           rf"{_p((x0 + w / 2, y0 + 0.12))} {{\scalebox{{{_f(min(1, (hb - 0.25) / max(0.2, 0.19 * text_factor() * len(label))))}}}{{{label}}}}};")
             else:
-                fit = min(1.0, (w - 0.12) / max(0.2, 0.17 * len(label)))
                 out.append(rf"\node[font=\scriptsize\bfseries, align=center] at "
                            rf"{_p((x0 + w / 2, (y0 + y1) / 2))} {{\scalebox{{{_f(fit)}}}{{{label}}}}};")
         return y1
@@ -791,27 +809,45 @@ class _Log:
             x = x0 + width_fraction(k) * self.W
             out.append(rf"\draw[black!35, line width=0.3pt] {_p((x, 0))} -- {_p((x, -0.08))};")
         for row in rows:
+            labels = list(enumerate(CLASTIC_ROW)) if row == "clastic" else list(CARBONATE_ROW.items())
+            # a narrow column (a log fitted to a print width): the labels stand upright
+            # (capitals such as M and W are about twice as wide as the letters of the clastic codes)
+            wide = 2 if row == "carbonate" else 1
+            upright = _crowded([(x0 + width_fraction(k) * self.W, lab * wide) for k, lab in labels])
+            place = "rotate=90, anchor=east" if upright else "anchor=north"
+            depth = (0.06 * max(len(lab) for _, lab in labels) + 0.2) * text_factor() if upright else 0.3
+            # too narrow even upright: every other code
+            every = 2 if upright and 0.07 * self.W < 0.21 * text_factor() else 1
             if row == "clastic":
-                for k, lab in enumerate(CLASTIC_ROW):
+                for k, lab in labels[::every]:
                     x = x0 + width_fraction(k) * self.W
-                    out.append(rf"\node[font=\tiny, inner sep=0, anchor=north] at {_p((x, y - 0.12))} {{{lab}}};")
-                y -= 0.3
+                    out.append(rf"\node[font=\tiny, inner sep=0, {place}] at {_p((x, y - 0.12))} {{{lab}}};")
+                y -= depth
             else:
-                for k, lab in CARBONATE_ROW.items():
+                for k, lab in labels[::every]:
                     x = x0 + width_fraction(k) * self.W
-                    out.append(rf"\node[font=\tiny, inner sep=0, anchor=north, text=cyan!50!black] at "
+                    out.append(rf"\node[font=\tiny, inner sep=0, {place}, text=cyan!50!black] at "
                                rf"{_p((x, y - 0.12))} {{{lab}}};")
+                first_x = x0 + width_fraction(2) * self.W
+                word = self.words['carbonate']
+                # the row's name stands left of its first letter, outside the column if there is no room
+                name_x = first_x - 0.15
+                if _crowded([(name_x - len(word) * 0.05 * text_factor(), word), (first_x, labels[0][1] * 2)]):
+                    name_x = min(name_x, x0 - 0.05)
                 out.append(rf"\node[font=\tiny, anchor=north east, inner sep=0, text=cyan!50!black] at "
-                           rf"{_p((x0 + width_fraction(2) * self.W - 0.15, y - 0.12))} {{{self.words['carbonate']}}};")
-                y -= 0.3
+                           rf"{_p((name_x, y - 0.12))} {{{word}}};")
+                y -= depth
         if "clastic" in rows:
-            for lab, a, b in (("mud", 0, 1), ("sand", 2, 6), ("gravel", 7, 10)):
-                xa, xb = x0 + width_fraction(a) * self.W, x0 + width_fraction(b) * self.W
+            groups = [(x0 + width_fraction(a) * self.W, x0 + width_fraction(b) * self.W, self.words[lab])
+                      for lab, a, b in (("mud", 0, 1), ("sand", 2, 6), ("gravel", 7, 10))]
+            # a narrow column: the group names stand upright under their brackets
+            upright = _crowded([((xa + xb) / 2, word) for xa, xb, word in groups])
+            place = "rotate=90, anchor=east" if upright else "anchor=north"
+            for xa, xb, word in groups:
                 out.append(rf"\draw[black!50, line width=0.3pt] {_p((xa, y - 0.05))} -- {_p((xa, y - 0.1))} -- "
                            rf"{_p((xb, y - 0.1))} -- {_p((xb, y - 0.05))};")
-                out.append(rf"\node[font=\tiny, anchor=north, inner sep=1pt] at {_p(((xa + xb) / 2, y - 0.1))} "
-                           rf"{{{self.words[lab]}}};")
-            y -= 0.35
+                out.append(rf"\node[font=\tiny, {place}, inner sep=1pt] at {_p(((xa + xb) / 2, y - 0.1))} {{{word}}};")
+            y -= (0.1 * max(len(w) for _, _, w in groups) + 0.25) * text_factor() if upright else 0.35
         out.append(rf"\node[font=\scriptsize\bfseries, anchor=north] at {_p((x0 + self.W / 2 + 0.15, y - 0.05))} "
                    rf"{{{self.words['grain']}}};")
         return min(bottom, y - 0.45)
@@ -906,9 +942,12 @@ class _Log:
 @register
 class StratigraphicLogTool(BaseTool):
     name = "stratigraphic_log"
+    reads_tikz = True
     aliases = ("strat_log", "sedimentary_log", "stratigraphic_column", "lithostratigraphic_log", "litholog",
                "well_log", "log_stratigraphique", "colonne_stratigraphique", "log_sedimentologique")
     domain = "geology"
+    layout_strategy = "width"
+    layout_width_field = ("column_width", "description_width", "curve_width")
     summary = ("Sedimentary logs and stratigraphic columns: layers from the base with lithology patterns (USGS or "
                "francophone), grain-size widths, contacts, structures, fossils, the time scale and units in the "
                "margin, curves, trends and an automatic legend")
