@@ -152,3 +152,16 @@ def test_latex_set_by_variable_is_not_replaced_by_typst(monkeypatch):
     monkeypatch.delenv("ROCKCOMPASS_ENGINE", raising=False)
     monkeypatch.setenv("ROCKCOMPASS_LATEX", "no-such-latex-engine")
     assert api.resolve_engine() is None
+
+
+def test_typst_versions_rockcompass_is_tested_with():
+    import re
+    from pathlib import Path
+
+    from rockcompass.render import typst as typst_engine
+
+    assert typst_engine.tested_version("0.15.2") and not typst_engine.tested_version("0.14.9")
+    assert not typst_engine.tested_version("0.16.0")
+    # the doctor's range is the one the typst extra asks for
+    pyproject = (Path(__file__).resolve().parent.parent / "pyproject.toml").read_text(encoding="utf-8")
+    assert re.search(r'"typst>=0\.15\.2,<0\.16"', pyproject)

@@ -527,3 +527,23 @@ def test_hostile_math_label_compiles_with_typst():
     spec = rc.examples("graph")["directed_cycle"]
     spec = {**spec, "nodes": [dict(spec["nodes"][0], label="Été {x} $ \\ # % & _ ^ ~ \\textbf{")] + spec["nodes"][1:]}
     assert rc.draw("graph", spec, engine="typst").pdf().startswith(b"%PDF")
+
+
+def test_a_prime_by_a_subscript_is_stacked_as_in_tex():
+    from rockcompass.scene.latex import to_markup
+
+    # TeX sets F_1' and F'_1 alike: the prime above the subscript (Typst would put it beside)
+    for label in ("$F_1'$", "$F'_1$"):
+        markup, _ = to_markup(label)
+        assert "F_1^{\\\\prime}" in markup, markup
+    markup, _ = to_markup("$A'_1B''_{12}$")
+    assert "A_1^{\\\\prime}B_{12}^{\\\\prime\\\\prime}" in markup
+    markup, _ = to_markup("$f'(x)$")
+    assert "f'(x)" in markup
+
+
+@needs_typst
+def test_optics_primed_foci_compile_with_typst():
+    figure = rc.draw("optics", rc.examples("optics")["microscope"], engine="typst")
+    assert "F_1^{\\\\prime}" in figure.typ() and "F_1'" not in figure.typ()
+    assert figure.pdf().startswith(b"%PDF")

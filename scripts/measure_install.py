@@ -59,12 +59,13 @@ def cmd_packages(args):
     print(f"| **total** | **{megabytes(total)}** |")
 
 
-#: The installs the README describes: the command, the library's extra, and whether rockcompass-tex comes too.
+#: The installs the README describes: the command, and what pip is asked for besides the
+#: library's own wheel ("meta": what the rockcompass package requires on this system).
 INSTALLS = {
-    "latex": ("pip install rockcompass", "", True),
-    "typst": ('pip install "rockcompass-core[typst]"', "[typst]", False),
-    "both": ('pip install "rockcompass[typst]"', "[typst]", True),
-    "core": ("pip install rockcompass-core", "", False),
+    "all": ("pip install rockcompass", "meta"),
+    "all_typst": ('pip install "rockcompass[typst]"', "meta+typst"),
+    "typst": ('pip install "rockcompass-core[typst]"', "typst"),
+    "core": ("pip install rockcompass-core", ""),
 }
 
 
@@ -78,7 +79,14 @@ def cmd_downloads(args):
     import tempfile
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from build_packages import TEX_VERSION
+    from packaging.markers import Marker
+
+    from build_packages import CLIPPER_MARKER, TEX_MARKER, TEX_VERSION, TYPST_MARKER, typst_requirements
+
+    typst = typst_requirements()
+    meta = [f"rockcompass-tex=={TEX_VERSION}"] if Marker(TEX_MARKER).evaluate() else []
+    meta += [typst["typst"]] if Marker(TYPST_MARKER).evaluate() else []
+    meta += [typst["pyclipper"]] if Marker(CLIPPER_MARKER).evaluate() else []
 
     root = Path(__file__).resolve().parent.parent
     results = {}
@@ -87,9 +95,10 @@ def cmd_downloads(args):
         subprocess.run([sys.executable, "-m", "pip", "wheel", "-q", "--no-deps", "-w", str(wheels), str(root)],
                        check=True)
         core_wheel = next(wheels.glob("rockcompass_core-*.whl"))
-        for key, (command, extra, tex) in INSTALLS.items():
+        for key, (command, wanted) in INSTALLS.items():
             target = Path(folder) / key
-            asked = [f"{core_wheel}{extra}"] + ([f"rockcompass-tex=={TEX_VERSION}"] if tex else [])
+            asked = [f"{core_wheel}[typst]" if "typst" in wanted else str(core_wheel)]
+            asked += meta if "meta" in wanted else []
             subprocess.run([sys.executable, "-m", "pip", "download", "-q", "--only-binary=:all:",
                             "-d", str(target), *asked], check=True)
             files = sorted(target.iterdir())

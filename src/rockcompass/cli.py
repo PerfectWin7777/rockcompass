@@ -162,7 +162,19 @@ def _print_typst() -> None:
     ported = sorted(t.name for t in tools if t.has_scene())
     print("\nTypst engine (engine=\"typst\")")
     if typst_engine.available():
-        print(f"  typst        {typst_engine.version() or 'installed'} (packages and fonts built in)")
+        found = typst_engine.version()
+        note = "packages and fonts built in"
+        if found and not typst_engine.tested_version(found):
+            note = f"RockCompass is tested with {typst_engine.TESTED}: pip install -U \"rockcompass-core[typst]\""
+        print(f"  typst        {found or 'installed'} ({note})")
+        try:
+            import pyclipper  # noqa: F401
+
+            clipper = "installed"
+        except ImportError:
+            clipper = ('not installed: patterns inside curved clips (cross-sections) may be misplaced '
+                       'by Chrome\'s PDF viewer and in PNG; pip install pyclipper')
+        print(f"  pyclipper    {clipper}")
     else:
         print('  typst        not installed: pip install "rockcompass-core[typst]"')
     others = "" if len(ported) == len(tools) else "; the others fall back to LaTeX"

@@ -3,7 +3,7 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
-## Unreleased
+## 0.2.0
 
 ### Added
 
@@ -37,7 +37,8 @@ All notable changes to RockCompass are listed here. Versions follow
 
 - A second rendering engine, Typst, beside LaTeX (still the default). `draw(..., engine="typst")`,
   `rockcompass draw --engine typst` or the `ROCKCOMPASS_ENGINE=typst` environment variable pick
-  it; it needs `pip install "rockcompass[typst]"` (typst-py, no LaTeX). A tool that has no Typst
+  it. `pip install rockcompass` brings it (see below); `pip install "rockcompass-core[typst]"`
+  gives Typst alone, with no LaTeX. A tool that has no Typst
   version yet is drawn with LaTeX, with a `RockCompassWarning`.
 - `rockcompass.scene`: an engine-neutral description of a figure (paths, nodes, scopes, clips,
   tables, with TikZ-style options). A tool that implements `to_scene` is written as TikZ for
@@ -131,6 +132,13 @@ All notable changes to RockCompass are listed here. Versions follow
   installed and LaTeX is asked for but missing, the error says how to draw with Typst instead.
   Every message that says how to install Typst gives `pip install "rockcompass-core[typst]"`,
   which adds Typst to any install without pulling in LaTeX.
+- `pip install rockcompass` installs the Typst engine too, so both engines work at once (LaTeX
+  stays the default), on the systems typst has wheels for: Windows x64, macOS, Linux x86-64 and
+  ARM64, the same as rockcompass-tex. pyclipper comes with it on Windows and macOS; on Linux,
+  where it has no musllinux wheel, it comes with `pip install "rockcompass[typst]"`, so a plain
+  install never builds anything. `rockcompass-core` stays light, with Typst in its `typst` extra.
+  `rockcompass doctor` says when pyclipper is missing, and when the installed typst-py is not a
+  version RockCompass is tested with.
 - `scripts/build_engine_comparison.py` draws every example with pdfLaTeX, Tectonic and Typst,
   writes the README's LaTeX/Typst pictures (fixed examples and the largest gaps) and
   measurements (difference, time, file sizes), and rewrites that part of the README.
@@ -141,6 +149,8 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Fixed
 
+- Under Typst, a prime next to a subscript (`F_1'`, `F'_1`, the image focus of a lens) is set
+  above the subscript as TeX sets it, not after it.
 - `chemistry`: in a reaction scheme, the letters of the atoms (O, OH, N...) were moved off their
   atoms, half their width to the right, so a bond could run through them. The molecule took the
   `anchor=west` of the node that holds it.

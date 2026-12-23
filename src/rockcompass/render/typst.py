@@ -30,6 +30,18 @@ def available() -> bool:
     return True
 
 
+#: The typst-py versions RockCompass is tested with (the typst extra asks for them).
+TESTED = ">=0.15.2, <0.16"
+
+
+def tested_version(found: str) -> bool:
+    """Whether ``found`` (a typst-py version) is one RockCompass is tested with."""
+    import re
+
+    parts = [int(p) for p in re.findall(r"\d+", found)[:3]] + [0, 0, 0]
+    return (0, 15, 2) <= tuple(parts[:3]) < (0, 16, 0)
+
+
 def version() -> Optional[str]:
     try:
         from importlib.metadata import version as _version
