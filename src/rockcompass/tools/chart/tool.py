@@ -704,11 +704,20 @@ class ChartTool(BaseTool):
     name = "chart"
     aliases = ("statistics", "statistic_chart", "stat_chart")
     domain = "statistics"
+    layout_strategy = "width"
+    layout_width_field = "config.width"
+    layout_height_field = "config.height"
     summary = "Statistical charts (bars, stems, histograms, lines, scatter with regression, box plots, pies) and periodic signals."
     spec_model = ChartSpec
 
     def to_tikz(self, spec: ChartSpec) -> str:
         return "\n".join(_render(spec)[0])
+
+    def to_scene(self, spec: ChartSpec):
+        """The chart for Typst: the same numbers, drawn on a PGFPlots-like axis."""
+        from .scene import ChartScene
+
+        return ChartScene(spec).build()
 
     def facts(self, spec: ChartSpec) -> Dict[str, Any]:
         facts = _render(spec)[1]

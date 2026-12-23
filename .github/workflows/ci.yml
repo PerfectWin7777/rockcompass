@@ -34,10 +34,10 @@ jobs:
       - name: Install
         run: |
           if [ "${{ matrix.python }}" = "3.9" ]; then
-            uv pip install -e ".[test,mcp]"
+            uv pip install -e ".[test,mcp,typst]"
           else
             python -m pip install --upgrade pip
-            pip install -e ".[test,mcp]"
+            pip install -e ".[test,mcp,typst]"
           fi
       - name: Tests (compile tests are skipped without LaTeX)
         run: python -m pytest -q
@@ -45,7 +45,7 @@ jobs:
   latex:
     name: Tests with LaTeX (every example compiles)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -53,7 +53,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install TeX Live and Poppler
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -63,7 +63,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[test,mcp]"
+          pip install -e ".[test,mcp,typst]"
       - run: rockcompass doctor
       - run: python -m pytest -q
       - name: Render the gallery
@@ -77,7 +77,7 @@ jobs:
   svg:
     name: Built-in SVG and engine agreement (every example)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -85,7 +85,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install TeX Live
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -130,7 +130,7 @@ jobs:
           cache: pip
       - name: Install TeX Live
         if: matrix.engine != 'tectonic'
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \

@@ -404,8 +404,10 @@ class _Sheet:
 @register
 class SheetMetalTool(BaseTool):
     name = "sheet_metal"
+    reads_tikz = True
     aliases = ("development", "flat_pattern", "sheet_metal_development", "plate_work")
     domain = "engineering"
+    layout_strategy = "drafting"
     summary = ("Sheet metal parts and their developments: cylinders, oblique cuts, frustums, branch pipes, "
                "segmented elbows and bent parts, with radii, sector angle and generatrix lengths computed.")
     spec_model = SheetMetalSpec

@@ -10,6 +10,8 @@ import numpy as np
 
 from ...registry import register
 from ...render.escape import math_label, safe_mixed
+from ...scene import Ref, Scene
+from .._axis import PT, Axis, AxisTicks, LegendEntry, draw_mark, sample_pieces, smooth_path
 from .._base import BaseTool
 
 from .schema import (
@@ -53,11 +55,16 @@ def _line_options(style: Style) -> List[str]:
     return options
 
 
-def _place(label: InlineLabel, x: float, y: float, default_color: str) -> str:
+def _label_options(label: InlineLabel, default_color: str) -> str:
     options = [label.anchor, label.color or default_color]
     if label.rotate is not None:
         options.append(f"rotate={label.rotate:g}")
-    return f"  \\node[{', '.join(options)}] at (axis cs:{_num(x)},{_num(y)}) {{{math_label(label.text)}}};"
+    return ", ".join(options)
+
+
+def _place(label: InlineLabel, x: float, y: float, default_color: str) -> str:
+    return (f"  \\node[{_label_options(label, default_color)}] at (axis cs:{_num(x)},{_num(y)}) "
+            f"{{{math_label(label.text)}}};")
 
 
 class _Plot:
@@ -122,7 +129,8 @@ class _Plot:
         margin = 0.1 * (high - low)
         return (_nice(low - margin, down=True), _nice(high + margin, down=False))
 
-    def curve_label(self, label: Optional[InlineLabel], f, a: float, b: float, color: str) -> List[str]:
+    def curve_label(self, label: Optional[InlineLabel], f, a: float, b: float, color: str,
+                    place=_place) -> list:
         """Put an inline label on the visible part of a curve, at the fraction ``pos`` of it."""
         if label is None:
             return []
@@ -134,7 +142,7 @@ class _Plot:
             return []
         xs, ys = grid[visible], values[visible]
         index = min(len(xs) - 1, int(round(label.pos * (len(xs) - 1))))
-        return [_place(label, float(xs[index]), float(ys[index]), color)]
+        return [place(label, float(xs[index]), float(ys[index]), color)]
 
     # -- LaTeX ---------------------------------------------------------------
     def header(self) -> List[str]:
@@ -427,11 +435,173 @@ def area_facts(el: AreaElement) -> Dict[str, Any]:
     return facts
 
 
+class _PlotScene:
+    """The same figure as :class:`_Plot` writes for PGFPlots, drawn as a scene (Typst engine)."""
+
+    def __init__(self, spec: PlotSpec) -> None:
+        self.plot = plot = _Plot(spec)
+        c = plot.config
+        ticks = []
+        for explicit, step in ((c.x_ticks, c.x_step), (c.y_ticks, c.y_step)):
+            if explicit:
+                ticks.append(AxisTicks(explicit=[(v, math_label(text)) for v, text in explicit]))
+            else:
+                ticks.append(AxisTicks(step=step))
+        self.axis = Axis(
+            width=c.width, height=c.height or 0.75 * c.width,
+            x_range=(plot.x_min, plot.x_max), y_range=(plot.y_min, plot.y_max),
+            lines=c.axes, equal=c.equal_axes, x_ticks=ticks[0], y_ticks=ticks[1],
+            grid=c.grid, grid_options="thin, gray!25", tick_label_font="\\small",
+        )
+        span = plot.y_max - plot.y_min
+        self.restrict = (plot.y_min - span, plot.y_max + span)
+        self.scene = Scene()
+
+    def build(self) -> Scene:
+        c, axis, scene = self.plot.config, self.axis, self.scene
+        axis.draw_background(scene)
+        for element in self.plot.spec.elements:
+            getattr(self, element.type)(element)
+        axis.draw_labels(scene, safe_mixed(c.x_label), safe_mixed(c.y_label))
+        if c.title:
+            axis.draw_title(scene, safe_mixed(c.title), 6.0 + (1.5 * 4.30554 if c.axes == "middle" else 0.0))
+        if c.legend:
+            axis.draw_legend(scene, c.legend_position, "left")
+        return scene
+
+    # -- helpers ----------------------------------------------------------------------------
+    def _clipped(self, draw) -> None:
+        with self.scene.scope():
+            self.axis.clip(self.scene)
+            draw()
+
+    def _curve(self, f, a: float, b: float, samples: int, options: str, smooth: bool) -> None:
+        pieces = sample_pieces(f, a, b, samples, self.restrict)
+        paths = []
+        for piece in pieces:
+            points = [self.axis.p(x, y) for x, y in piece]
+            if len(points) < 2:
+                continue
+            paths.append(smooth_path(points) if smooth else points)
+
+        def draw() -> None:
+            for path in paths:
+                if isinstance(path, list):
+                    self.scene.line(path, options)
+                else:
+                    self.scene.draw(path, options)
+        self._clipped(draw)
+
+    def _legend(self, entry: Optional[str], options: str) -> None:
+        if self.plot.config.legend and entry:
+            self.axis.add_legend(LegendEntry(safe_mixed(entry), options=options))
+
+    def _place(self, label: InlineLabel, x: float, y: float, color: str) -> None:
+        self.scene.node(self.axis.p(x, y), math_label(label.text), _label_options(label, color))
+
+    def _curve_label(self, label: Optional[InlineLabel], f, a: float, b: float, color: str) -> None:
+        self.plot.curve_label(label, f, a, b, color, place=self._place)
+
+    # -- elements -----------------------------------------------------------------------------
+    def function(self, el: FunctionElement) -> None:
+        plot = self.plot
+        expr = ex.parse(el.expression)
+        a, b = plot.domain(el)
+        points = [a] + plot.breaks(expr, (a, b)) + [b]
+        margin = 1e-3 * (b - a)
+        f = ex.numeric(expr)
+        options = ", ".join(_line_options(el.style))
+        for i in range(len(points) - 1):
+            start = points[i] + (margin if i > 0 else 0)
+            end = points[i + 1] - (margin if i < len(points) - 2 else 0)
+            if end > start:
+                start, end = float(_num(start)), float(_num(end))
+                self._curve(f, start, end, el.samples, options, smooth=True)
+        self._legend(el.legend, options)
+        self._curve_label(el.label, f, a, b, el.style.color)
+
+    def asymptote(self, el: AsymptoteElement) -> None:
+        plot = self.plot
+        options = ", ".join(_line_options(el.style))
+        if el.orientation == "vertical":
+            self.scene.line([self.axis.p(el.position, plot.y_min), self.axis.p(el.position, plot.y_max)], options)
+            self._legend(el.legend, options)
+            if el.label:
+                y = plot.y_min + el.label.pos * (plot.y_max - plot.y_min)
+                self._place(el.label, el.position, y, el.style.color)
+            return
+        expr = sympy.Float(el.position) if el.orientation == "horizontal" else ex.parse(el.expression)
+        f = ex.numeric(expr)
+        self._curve(f, plot.x_min, plot.x_max, 2, options, smooth=False)
+        self._legend(el.legend, options)
+        self._curve_label(el.label, f, plot.x_min, plot.x_max, el.style.color)
+
+    def tangent(self, el: TangentElement) -> None:
+        plot = self.plot
+        info = tangent_facts(el)
+        a, b = plot.domain(el)
+        line_expr = sympy.expand(sympy.nsimplify(info["_slope"]) * (ex.X - el.at_x) + sympy.nsimplify(info["_value"]))
+        f = ex.numeric(line_expr)
+        options = ", ".join(_line_options(el.style))
+        self._curve(f, a, b, 2, options, smooth=False)
+        self._legend(el.legend, options)
+        self._curve_label(el.label, f, a, b, el.style.color)
+        if el.mark_point:
+            draw_mark(self.scene, "*", self.axis.p(el.at_x, info["_value"]), 1.6, el.style.color)
+
+    def area(self, el: AreaElement) -> None:
+        a, b = el.domain
+        grid = np.linspace(a, b, el.samples)
+        upper = ex.numeric(ex.parse(el.expression))(grid)
+        lower = ex.numeric(ex.parse(el.lower_expression))(grid) if el.lower_expression else np.zeros_like(grid)
+        ok = np.isfinite(upper) & np.isfinite(lower)
+        top = [self.axis.p(float(_num(x)), float(_num(y))) for x, y in zip(grid[ok], upper[ok])]
+        bottom = [self.axis.p(float(_num(x)), float(_num(y))) for x, y in zip(grid[ok][::-1], lower[ok][::-1])]
+        style = el.style
+        options = [f"draw={style.color}", style.thickness]
+        if style.fill:
+            options.append(f"fill={style.fill}")
+        if style.opacity is not None:
+            options.append(f"fill opacity={style.opacity:g}")
+        if style.hatch:
+            options += [f"pattern={style.hatch}", f"pattern color={style.color}"]
+        if top:
+            self._clipped(lambda: self.scene.filldraw(top + bottom, ", ".join(options)))
+        self._legend(el.legend, f"{style.color}, {style.thickness}")
+        if el.label:
+            mid = (a + b) / 2
+            y_top = float(ex.numeric(ex.parse(el.expression))([mid])[0])
+            y_low = float(ex.numeric(ex.parse(el.lower_expression))([mid])[0]) if el.lower_expression else 0.0
+            if math.isfinite(y_top) and math.isfinite(y_low):
+                self.scene.node(self.axis.p(mid, (y_top + y_low) / 2), math_label(el.label), f"{style.color}!70!black")
+
+    def points(self, el: PointsElement) -> None:
+        style = el.style
+        if el.projections:
+            for x, y in el.coordinates:
+                self.scene.line([self.axis.p(x, 0), self.axis.p(x, y), self.axis.p(0, y)], "dotted, gray")
+        for x, y in el.coordinates:
+            draw_mark(self.scene, style.mark or "*", self.axis.p(x, y), 2.0, style.color)
+        for (x, y), label in zip(el.coordinates, el.labels or []):
+            if label:
+                self.scene.node(self.axis.p(x, y), math_label(label),
+                                f"anchor={_opposite(el.label_anchor)}, {style.color}")
+
+    def text(self, el: TextElement) -> None:
+        options = [f"anchor={el.anchor}", el.color]
+        if el.rotate is not None:
+            options.append(f"rotate={el.rotate:g}")
+        self.scene.node(self.axis.p(*el.at), safe_mixed(el.text), ", ".join(options))
+
+
 @register
 class PlotTool(BaseTool):
     name = "plot"
     aliases = ("plot_function", "function_plot")
     domain = "mathematics"
+    layout_strategy = "width"
+    layout_width_field = "width"
+    layout_height_field = "height"
     summary = "Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots."
     spec_model = PlotSpec
 
@@ -442,6 +612,9 @@ class PlotTool(BaseTool):
             lines += getattr(plot, element.type)(element)
         lines += [r"\end{axis}", r"\end{tikzpicture}"]
         return "\n".join(lines)
+
+    def to_scene(self, spec: PlotSpec) -> Scene:
+        return _PlotScene(spec).build()
 
     def facts(self, spec: PlotSpec) -> Dict[str, Any]:
         plot = _Plot(spec)

@@ -257,9 +257,13 @@ class _Chart:
 @register
 class ClimateChartTool(BaseTool):
     name = "climate_chart"
+    reads_tikz = True
     aliases = ("climatogram", "climate_diagram", "ombrothermic_diagram", "gaussen_diagram", "walter_lieth",
                "climograph", "climatogramme", "diagramme_ombrothermique")
     domain = "geography"
+    layout_strategy = "width"
+    layout_width_field = "width"
+    layout_height_field = "height"
     summary = ("Climate diagrams of a station: monthly precipitation and temperature on axes scaled P = 2T "
                "(Gaussen), the dry months, annual totals and the Koppen-Geiger climate type")
     spec_model = ClimateSpec

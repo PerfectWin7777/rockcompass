@@ -22,6 +22,7 @@ from typing import Any, Dict, List, Optional, Union
 from . import __version__
 from .api import describe_tools, draw, examples, guide, schema
 from .errors import CompileError, LatexNotFoundError, RockCompassError, SpecError
+from .layout import split_spec
 
 try:  # mcp 2.x
     from mcp.server.mcpserver import Image, MCPServer as _Server
@@ -146,12 +147,18 @@ def get_schema(tool: str) -> Dict[str, Any]:
         raise _fail(exc) from exc
 
 
+def _draw_source(tool: str, spec: Union[Dict[str, Any], str]):
+    """The figure without compiling: its layout's font size is kept, its print width is checked but not fitted."""
+    rest, layout = split_spec(spec)
+    return draw(tool, rest, font_size=layout.font_size if layout is not None else None)
+
+
 @server.tool()
 def validate_figure(tool: str, spec: Union[Dict[str, Any], str]) -> str:
     """Check a specification without rendering it, and return the facts RockCompass computes from it
     (lengths, roots, images, currents...). Needs no LaTeX."""
     try:
-        figure = draw(tool, spec)
+        figure = _draw_source(tool, spec)
     except RockCompassError as exc:
         raise _fail(exc) from exc
     return "Valid.\nFacts:\n" + _facts_text(figure.facts)
@@ -160,9 +167,10 @@ def validate_figure(tool: str, spec: Union[Dict[str, Any], str]) -> str:
 @server.tool()
 def get_latex(tool: str, spec: Union[Dict[str, Any], str], standalone: bool = False) -> str:
     """The LaTeX (TikZ) source of a figure, to paste into a document. With standalone=true, a complete
-    document that compiles on its own. Needs no LaTeX on the machine."""
+    document that compiles on its own. Needs no LaTeX on the machine. A "layout" in the specification sets the
+    font size of the standalone document; fitting a print_width needs draw_figure, which compiles."""
     try:
-        figure = draw(tool, spec)
+        figure = _draw_source(tool, spec)
     except RockCompassError as exc:
         raise _fail(exc) from exc
     return figure.latex() if standalone else figure.tikz
@@ -175,6 +183,8 @@ def draw_figure(
     file_format: str = "png",
     file_name: Optional[str] = None,
     dpi: int = 300,
+    print_width: Optional[Union[str, float]] = None,
+    font_size: Optional[Union[str, float]] = None,
 ) -> List[Any]:
     """Render a figure from a tool name and its JSON specification.
 
@@ -183,13 +193,21 @@ def draw_figure(
     jpg, webp, tex (complete document) or tikz (picture only). file_name: optional name of
     the file, without folder; files are saved in the RockCompass output folder. Rendering needs LaTeX on the
     machine; without it, the LaTeX source and the facts are still returned.
+    print_width: width of the file for print, its 1 mm margin included ('80mm', '8cm', '3.15in', or a number of mm),
+    to drop the figure into a column at 100 %. font_size: size of the normal text in pt (for example 9), to match
+    the document's type. Only the geometry follows the width: text, lines and arrow tips keep their size. Both can
+    also be given in the specification as "layout": {"print_width": ..., "font_size": ...}; these arguments win.
     """
     file_format = (file_format or "png").lower().lstrip(".")
     file_format = {"jpeg": "jpg", "tex_document": "tex"}.get(file_format, file_format)
     if file_format not in FORMATS:
         raise ToolError(f"Unknown file_format '{file_format}'. Use one of: {', '.join(FORMATS)}.")
     try:
-        figure = draw(tool, spec)
+        figure = draw(tool, spec, print_width=print_width, font_size=font_size)
+    except LatexNotFoundError:
+        if print_width is None:
+            raise
+        figure = draw(tool, spec, font_size=font_size)  # fitting a width compiles; the source still helps
     except RockCompassError as exc:
         raise _fail(exc) from exc
 
@@ -198,18 +216,17 @@ def draw_figure(
     try:
         figure.save(path, dpi=max(50, min(int(dpi), 1200)))
         preview = figure.png(dpi=PREVIEW_DPI) if file_format != "png" or dpi > PREVIEW_DPI * 2 else path.read_bytes()
-    except LatexNotFoundError:
+    except LatexNotFoundError as exc:
         if path.exists():
             path.unlink()
         return [
-            "No LaTeX engine was found on this machine, so the figure could not be rendered. Install a LaTeX "
-            "distribution (TeX Live, MiKTeX or MacTeX), then run 'rockcompass doctor' to check it. "
+            f"The figure could not be rendered: {exc} Then run 'rockcompass doctor' to check it. "
             "The LaTeX source follows; it compiles in any LaTeX document or on Overleaf.",
             figure.latex(),
             facts,
         ]
     except CompileError as exc:
-        raise ToolError(f"LaTeX could not compile the figure.\n{exc}") from exc
+        raise ToolError(f"The figure could not be compiled.\n{exc}") from exc
     if file_format in ("tex", "tikz"):
         return [f"Saved {path}", path.read_text(encoding="utf-8"), facts]
     return [Image(data=preview, format="png"), f"Saved {path}", facts]

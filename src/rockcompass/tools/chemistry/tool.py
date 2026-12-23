@@ -70,7 +70,10 @@ class Built:
         item = self.item
         if item.smiles:
             body = "\n".join(self.lines)
-            return ("\\begin{tikzpicture}[baseline=(current bounding box.center)]\n"
+            # The atoms' nodes are centred on their atoms: they must not take the anchor of the
+            # node the picture sits in (anchor=west in a reaction scheme).
+            return ("\\begin{tikzpicture}[baseline=(current bounding box.center), "
+                    "every node/.append style={anchor=center}]\n"
                     f"{body}\n  \\end{{tikzpicture}}")
         if item.formula:
             return f"\\ce{{{mhchem(item.formula)}}}"
@@ -160,6 +163,13 @@ def _molecules(spec: s.ChemistrySpec) -> Tuple[str, Dict[str, Any]]:
 
 
 def _equation(spec: s.ChemistrySpec) -> Tuple[str, Dict[str, Any]]:
+    text, facts = equation_text(spec)
+    body = f"\\begin{{tikzpicture}}\n  \\node[inner sep=1pt] {{{text}}};\n\\end{{tikzpicture}}"
+    return body, facts
+
+
+def equation_text(spec: s.ChemistrySpec) -> Tuple[str, Dict[str, Any]]:
+    """The equation's text (mhchem) and its facts."""
     scene = spec.scene
     eq = scene._equation
     coefs = scene._coefficients
@@ -181,7 +191,7 @@ def _equation(spec: s.ChemistrySpec) -> Tuple[str, Dict[str, Any]]:
         if eq.below:
             arrow += f"[{{{condition(eq.below)}}}]"
     size = "" if scene.size == "normal" else f"\\{scene.size} "
-    body = f"\\begin{{tikzpicture}}\n  \\node[inner sep=1pt] {{{size}\\ce{{{parts[0]} {arrow} {parts[1]}}}}};\n\\end{{tikzpicture}}"
+    text = f"{size}\\ce{{{parts[0]} {arrow} {parts[1]}}}"
     report = balance_report(eq)
     species = []
     for t in terms:
@@ -198,7 +208,7 @@ def _equation(spec: s.ChemistrySpec) -> Tuple[str, Dict[str, Any]]:
         facts["coefficients"] = coefs
     facts["mass"] = {"reactants": round(sum(float(t.coef) * t.species.molar_mass for t in eq.left), 3),
                      "products": round(sum(float(t.coef) * t.species.molar_mass for t in eq.right), 3)}
-    return body, facts
+    return text, facts
 
 
 def _frac(x: Fraction) -> str:
@@ -314,6 +324,7 @@ class ChemistryTool(BaseTool):
     name = "chemistry"
     aliases = ("chem", "molecule", "molecules", "chemical_equation", "reaction_scheme")
     domain = "chemistry"
+    layout_min_scale = 0.8
     summary = ("Chemistry: molecules drawn from SMILES (skeletal, condensed or developed formulas, laid out by "
                "RockCompass), chemical equations checked and balanced, and reaction schemes with conditions, "
                "with formulas, molar masses and functional groups computed.")
@@ -329,6 +340,11 @@ class ChemistryTool(BaseTool):
 
     def to_tikz(self, spec: s.ChemistrySpec) -> str:
         return self._build(spec)[0]
+
+    def to_scene(self, spec: s.ChemistrySpec):
+        from .scene import to_scene
+
+        return to_scene(spec)
 
     def facts(self, spec: s.ChemistrySpec) -> Dict[str, Any]:
         return self._build(spec)[1]

@@ -128,8 +128,11 @@ class _Timeline:
 @register
 class TimelineTool(BaseTool):
     name = "timeline"
+    reads_tikz = True
     aliases = ("historical_timeline", "chronology", "time_line", "frise", "frise_chronologique")
     domain = "humanities"
+    layout_strategy = "width"
+    layout_width_field = "width"
     summary = ("History timelines: periods as coloured bands and dated events placed to scale, labels kept "
                "apart, years before the common era, and numbered blanks for statements.")
     spec_model = TimelineSpec

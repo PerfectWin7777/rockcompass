@@ -4,7 +4,9 @@ from typing import Any, Dict, List, Optional
 
 from ...registry import register
 from ...render.escape import strip_dollars
+from ...scene import Scene
 from .._base import BaseTool
+from .._tab import TabLayout
 from ..sign.tool import cell, default_label_width
 from .schema import VariationLine, VariationPoint, VariationSpec
 
@@ -67,37 +69,59 @@ class VariationTool(BaseTool):
     summary = "Variation tables: derivative sign, arrows, extrema, asymptotes, forbidden values."
     spec_model = VariationSpec
 
-    def to_tikz(self, spec: VariationSpec) -> str:
-        labels = [f"{cell(label)}/{height:g}" for label, height in spec.labels.items()]
-        values = [_math(value) for value in spec.x_values]
+    @staticmethod
+    def _options(spec: VariationSpec) -> List[str]:
         options = list(spec.options or [])
         if not any(option.strip().startswith("lgt") for option in options):
             options.insert(0, f"lgt={default_label_width(list(spec.labels)):g}")
+        return options
+
+    def to_scene(self, spec: VariationSpec) -> Scene:
+        """The table for Typst, laid out as tkz-tab lays it out for LaTeX."""
+        labels = [(cell(label), height) for label, height in spec.labels.items()]
+        layout = TabLayout(labels, [_math(value) for value in spec.x_values], self._options(spec))
+        scene = Scene()
+        layout.frame(scene)
+        row_of_variation = 0
+        for row, line in enumerate(spec.lines, start=1):
+            if line.type == "sign":
+                layout.sign_line(scene, row, self._sign_items(line))
+            else:
+                layout.variation_line(scene, row, self._variation_items(spec, line))
+                row_of_variation = row
+        for number, (start, end, position, x, y) in enumerate(self._values(spec), start=1):
+            layout.intermediate(scene, row_of_variation, start, end, position, x, y, number)
+        return scene
+
+    def to_tikz(self, spec: VariationSpec) -> str:
+        labels = [f"{cell(label)}/{height:g}" for label, height in spec.labels.items()]
+        values = [_math(value) for value in spec.x_values]
         body = [
             r"\begin{tikzpicture}",
-            f"  \\tkzTabInit[{','.join(options)}]{{{','.join(labels)}}}{{{','.join(values)}}}",
+            f"  \\tkzTabInit[{','.join(self._options(spec))}]{{{','.join(labels)}}}{{{','.join(values)}}}",
         ]
         for line in spec.lines:
             if line.type == "sign":
-                body.append(f"  {self._sign_line(line)}")
+                body.append(f"  \\tkzTabLine{{{','.join(self._sign_items(line))}}}")
             else:
-                body.append(f"  {self._variation_line(spec, line)}")
-        body.extend(f"  {command}" for command in self._intermediate_values(spec))
+                body.append(f"  \\tkzTabVar{{{','.join(self._variation_items(spec, line))}}}")
+        for start, end, position, x, y in self._values(spec):
+            body.append(f"  \\tkzTabVal[draw]{{{start}}}{{{end}}}{{{position:g}}}{{{x}}}{{{y}}}")
         body.append(r"\end{tikzpicture}")
         return "\n".join(body)
 
     @staticmethod
-    def _sign_line(line: VariationLine) -> str:
+    def _sign_items(line: VariationLine) -> List[str]:
         separators = ["z" if mark == "0" else mark for mark in (line.separators or [])]
         contents = line.contents or []
         parts = [separators[0]]
         for index, sign in enumerate(contents):
             parts.append(sign)
             parts.append(separators[index + 1])
-        return f"\\tkzTabLine{{{','.join(parts)}}}"
+        return parts
 
     @staticmethod
-    def _variation_line(spec: VariationSpec, line: VariationLine) -> str:
+    def _variation_items(spec: VariationSpec, line: VariationLine) -> List[str]:
         directions = _directions(spec)
         parts = []
         for index, point in enumerate(line.points or []):
@@ -122,19 +146,15 @@ class VariationTool(BaseTool):
                 parts.append(f"D{position}/{_math(point.y)}")
             else:  # a 'start' placed after the first column is treated like a value reached by an arrow
                 parts.append(f"{incoming}/{_math(point.y)}")
-        return f"\\tkzTabVar{{{','.join(parts)}}}"
+        return parts
 
     @staticmethod
-    def _intermediate_values(spec: VariationSpec) -> List[str]:
+    def _values(spec: VariationSpec) -> List[tuple]:
+        """Each intermediate value: (start column, end column, position, x, y), columns from 1."""
         column = {value: index + 1 for index, value in enumerate(spec.x_values)}
-        commands = []
-        for value in spec.intermediate_values or []:
-            start, end = column[value.on_interval[0]], column[value.on_interval[1]]
-            commands.append(
-                f"\\tkzTabVal[draw]{{{start}}}{{{end}}}{{{value.position:g}}}"
-                f"{{{_math(value.point_x)}}}{{{_math(value.point_y)}}}"
-            )
-        return commands
+        return [(column[value.on_interval[0]], column[value.on_interval[1]], value.position,
+                 _math(value.point_x), _math(value.point_y))
+                for value in spec.intermediate_values or []]
 
     def facts(self, spec: VariationSpec) -> Dict[str, Any]:
         x = [strip_dollars(value) for value in spec.x_values]

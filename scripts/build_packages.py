@@ -5,8 +5,8 @@
 * ``rockcompass-tex``: one wheel per system with the Tectonic program and the
   LaTeX files RockCompass uses, built here by ``tex``.
 * ``rockcompass``: the package most people install. It holds no code: it
-  installs ``rockcompass-core`` and, on systems Tectonic supports,
-  ``rockcompass-tex``. Built here by ``meta``.
+  installs ``rockcompass-core`` and, on systems Tectonic and Typst support,
+  ``rockcompass-tex`` and the Typst engine. Built here by ``meta``.
 
 Usage::
 
@@ -51,6 +51,25 @@ TEX_MARKER = (
     " or (sys_platform == 'darwin')"
     " or (sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64'))"
 )
+
+#: Systems on which ``pip install rockcompass`` also installs the Typst engine: those
+#: for which typst publishes wheels (Linux: manylinux and musllinux alike).
+TYPST_MARKER = TEX_MARKER
+
+#: Systems on which it also installs pyclipper (patterns inside curved clips under
+#: Typst). pyclipper has no musllinux wheel, and pip cannot tell musl from glibc, so
+#: on Linux it comes with ``pip install "rockcompass[typst]"`` only: a plain install
+#: never has to build it from source.
+CLIPPER_MARKER = "(sys_platform == 'win32' and platform_machine == 'AMD64') or (sys_platform == 'darwin')"
+
+
+def typst_requirements() -> dict:
+    """The typst extra of rockcompass-core, by package name, as the root pyproject.toml lists it."""
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    line = re.search(r"^typst = \[(.*)\]$", text, re.M).group(1)
+    requirements = re.findall(r'"([^"]+)"', line)
+    return {re.match(r"[A-Za-z0-9_.-]+", r).group(0).lower(): r for r in requirements}
+
 
 TEX_SUMMARY = "Tectonic and the LaTeX packages RockCompass uses, ready to work offline."
 
@@ -179,7 +198,11 @@ def cmd_meta(args) -> int:
     template = (ROOT / "packaging" / "rockcompass" / "pyproject.toml.in").read_text(encoding="utf-8")
     pyproject = (template.replace("@VERSION@", version)
                  .replace("@TEX_VERSION@", args.tex_version)
-                 .replace("@TEX_MARKER@", TEX_MARKER))
+                 .replace("@TEX_MARKER@", TEX_MARKER)
+                 .replace("@TYPST@", typst_requirements()["typst"])
+                 .replace("@TYPST_MARKER@", TYPST_MARKER)
+                 .replace("@PYCLIPPER@", typst_requirements()["pyclipper"])
+                 .replace("@CLIPPER_MARKER@", CLIPPER_MARKER))
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         (folder / "pyproject.toml").write_text(pyproject, encoding="utf-8")

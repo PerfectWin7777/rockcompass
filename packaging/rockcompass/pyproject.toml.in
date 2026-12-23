@@ -1,7 +1,7 @@
 # Template for the "rockcompass" package, filled by scripts/build_packages.py.
 # It holds no code: it installs rockcompass-core (the library) and, on systems
-# Tectonic supports, rockcompass-tex (a LaTeX engine with its packages), so
-# that one command gives everything needed to draw figures.
+# Tectonic and Typst support, rockcompass-tex (a LaTeX engine with its packages)
+# and the Typst engine, so that one command gives both engines.
 
 [build-system]
 requires = ["setuptools>=77"]
@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rockcompass"
 version = "@VERSION@"
-description = "Exact scientific figures from validated JSON, with everything needed to render them: one command, no separate LaTeX installation."
+description = "Exact scientific figures from validated JSON, with everything needed to render them, LaTeX and Typst: one command, no separate installation."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -27,10 +27,13 @@ classifiers = [
 dependencies = [
     "rockcompass-core==@VERSION@",
     "rockcompass-tex==@TEX_VERSION@; @TEX_MARKER@",
+    "@TYPST@; @TYPST_MARKER@",
+    "@PYCLIPPER@; @CLIPPER_MARKER@",
 ]
 
 [project.optional-dependencies]
 mcp = ["rockcompass-core[mcp]==@VERSION@"]
+typst = ["rockcompass-core[typst]==@VERSION@"]
 
 [project.urls]
 Source = "https://github.com/PerfectWin7777/rockcompass"

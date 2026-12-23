@@ -34,7 +34,7 @@
 <text x="532" y="140" font-size="12.5" fill="#24292f">Every problem listed at once</text>
 <text x="532" y="156" font-size="12.5" fill="#24292f">Closest name for a typo</text>
 <text x="532" y="178" font-size="12" fill="#57606a">Nothing incoherent</text>
-<text x="532" y="194" font-size="12" fill="#57606a">reaches LaTeX</text>
+<text x="532" y="194" font-size="12" fill="#57606a">reaches an engine</text>
 <rect x="768" y="70" width="208" height="150" rx="12" fill="#f6f8fa" stroke="#2e7d32" stroke-width="2"/>
 <rect x="768" y="70" width="208" height="34" rx="12" fill="#2e7d32"/>
 <rect x="768" y="92" width="208" height="12" fill="#2e7d32"/>
@@ -52,22 +52,22 @@
 <circle cx="44" cy="337" r="11" fill="#ffffff"/>
 <text x="44" y="342" text-anchor="middle" font-size="13" font-weight="700" fill="#00838f">5</text>
 <text x="62" y="343" font-size="15" font-weight="700" fill="#ffffff">Translator</text>
-<text x="36" y="374" font-size="12.5" fill="#24292f">TikZ, PGFPlots,</text>
-<text x="36" y="390" font-size="12.5" fill="#24292f">CircuiTikZ, tkz-tab,</text>
-<text x="36" y="406" font-size="12.5" fill="#24292f">mhchem</text>
-<text x="36" y="428" font-size="12" fill="#57606a">Plain code you can paste</text>
-<text x="36" y="444" font-size="12" fill="#57606a">into your own document</text>
+<text x="36" y="374" font-size="12.5" fill="#24292f">One scene per figure,</text>
+<text x="36" y="390" font-size="12.5" fill="#24292f">written as TikZ for LaTeX</text>
+<text x="36" y="406" font-size="12.5" fill="#24292f">and as Typst for Typst</text>
+<text x="36" y="428" font-size="12" fill="#57606a">The TikZ is plain code you</text>
+<text x="36" y="444" font-size="12" fill="#57606a">can paste into a document</text>
 <rect x="272" y="320" width="208" height="150" rx="12" fill="#f6f8fa" stroke="#5d4037" stroke-width="2"/>
 <rect x="272" y="320" width="208" height="34" rx="12" fill="#5d4037"/>
 <rect x="272" y="342" width="208" height="12" fill="#5d4037"/>
 <circle cx="292" cy="337" r="11" fill="#ffffff"/>
 <text x="292" y="342" text-anchor="middle" font-size="13" font-weight="700" fill="#5d4037">6</text>
-<text x="310" y="343" font-size="15" font-weight="700" fill="#ffffff">LaTeX engine</text>
-<text x="284" y="374" font-size="12.5" fill="#24292f">pdflatex or lualatex</text>
-<text x="284" y="390" font-size="12.5" fill="#24292f">(TeX Live, MiKTeX)</text>
-<text x="284" y="406" font-size="12.5" fill="#24292f">or Tectonic, installed by</text>
-<text x="284" y="422" font-size="12.5" fill="#24292f">pip install rockcompass</text>
-<text x="284" y="444" font-size="12" fill="#57606a">No shell escape, time limit</text>
+<text x="310" y="343" font-size="15" font-weight="700" fill="#ffffff">LaTeX or Typst</text>
+<text x="284" y="374" font-size="12.5" fill="#24292f">LaTeX: pdflatex, lualatex</text>
+<text x="284" y="390" font-size="12.5" fill="#24292f">or Tectonic (the default)</text>
+<text x="284" y="406" font-size="12.5" fill="#24292f">Typst: built in, no TeX,</text>
+<text x="284" y="422" font-size="12.5" fill="#24292f">about 0.1 s a figure</text>
+<text x="284" y="444" font-size="12" fill="#57606a">No shell access</text>
 <rect x="520" y="320" width="208" height="150" rx="12" fill="#f6f8fa" stroke="#c2185b" stroke-width="2"/>
 <rect x="520" y="320" width="208" height="34" rx="12" fill="#c2185b"/>
 <rect x="520" y="342" width="208" height="12" fill="#c2185b"/>
@@ -76,7 +76,7 @@
 <text x="558" y="343" font-size="15" font-weight="700" fill="#ffffff">Figure files</text>
 <text x="532" y="374" font-size="12.5" fill="#24292f">PDF cropped to the drawing</text>
 <text x="532" y="390" font-size="12.5" fill="#24292f">PNG, JPG, WebP, SVG</text>
-<text x="532" y="406" font-size="12.5" fill="#24292f">.tex document, .tikz body</text>
+<text x="532" y="406" font-size="12.5" fill="#24292f">.tex, .tikz and .typ sources</text>
 <text x="532" y="428" font-size="12" fill="#57606a">Compiled once, then cached</text>
 <rect x="768" y="320" width="208" height="150" rx="12" fill="#f6f8fa" stroke="#2e7d32" stroke-width="2"/>
 <rect x="768" y="320" width="208" height="34" rx="12" fill="#2e7d32"/>
@@ -97,5 +97,5 @@
 <path d="M830.4,224 L830.4,270.0 L128.0,270.0 L128.0,316" fill="none" stroke="#546e7a" stroke-width="2" marker-end="url(#arrow)"/>
 <path d="M913.6,224 L913.6,316" fill="none" stroke="#546e7a" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="500.0" y="262.0" text-anchor="middle" font-size="12" fill="#57606a">exact coordinates</text>
-<text x="500.0" y="506" text-anchor="middle" font-size="12" fill="#57606a">Steps 2 to 5 and 8 need no LaTeX: validation, facts and the TikZ source work anywhere.</text>
+<text x="500.0" y="506" text-anchor="middle" font-size="12" fill="#57606a">Steps 2 to 5 and 8 need no engine: validation, facts and the TikZ source work anywhere.</text>
 </svg>

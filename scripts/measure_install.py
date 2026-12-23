@@ -4,6 +4,7 @@ Used by the "Install check" workflow on Linux, macOS and Windows:
 
     python scripts/measure_install.py packages            # size of the installed packages
     python scripts/measure_install.py render --engine tectonic --out results.json
+    python scripts/measure_install.py downloads --out downloads.json   # what each install downloads
 
 `render` draws the first example of every tool to PDF, PNG and SVG and reports
 the time of each step and every failure. The first compilation is reported on
@@ -56,6 +57,66 @@ def cmd_packages(args):
     for name, size in rows:
         print(f"| {name} | {'missing' if size is None else megabytes(size)} |")
     print(f"| **total** | **{megabytes(total)}** |")
+
+
+#: The installs the README describes: the command, and what pip is asked for besides the
+#: library's own wheel ("meta": what the rockcompass package requires on this system).
+INSTALLS = {
+    "all": ("pip install rockcompass", "meta"),
+    "all_typst": ('pip install "rockcompass[typst]"', "meta+typst"),
+    "typst": ('pip install "rockcompass-core[typst]"', "typst"),
+    "core": ("pip install rockcompass-core", ""),
+}
+
+
+def cmd_downloads(args):
+    """Download, for this system and Python, what each install pulls in, and add up the files.
+
+    The library's wheel is built from this checkout (it may not be on PyPI yet);
+    everything else, rockcompass-tex included, comes from PyPI as pip picks it.
+    """
+    import subprocess
+    import tempfile
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from packaging.markers import Marker
+
+    from build_packages import CLIPPER_MARKER, TEX_MARKER, TEX_VERSION, TYPST_MARKER, typst_requirements
+
+    typst = typst_requirements()
+    meta = [f"rockcompass-tex=={TEX_VERSION}"] if Marker(TEX_MARKER).evaluate() else []
+    meta += [typst["typst"]] if Marker(TYPST_MARKER).evaluate() else []
+    meta += [typst["pyclipper"]] if Marker(CLIPPER_MARKER).evaluate() else []
+
+    root = Path(__file__).resolve().parent.parent
+    results = {}
+    with tempfile.TemporaryDirectory() as folder:
+        wheels = Path(folder) / "wheels"
+        subprocess.run([sys.executable, "-m", "pip", "wheel", "-q", "--no-deps", "-w", str(wheels), str(root)],
+                       check=True)
+        core_wheel = next(wheels.glob("rockcompass_core-*.whl"))
+        for key, (command, wanted) in INSTALLS.items():
+            target = Path(folder) / key
+            asked = [f"{core_wheel}[typst]" if "typst" in wanted else str(core_wheel)]
+            asked += meta if "meta" in wanted else []
+            subprocess.run([sys.executable, "-m", "pip", "download", "-q", "--only-binary=:all:",
+                            "-d", str(target), *asked], check=True)
+            files = sorted(target.iterdir())
+            results[key] = {
+                "command": command,
+                "files": {f.name: megabytes(f.stat().st_size) for f in files},
+                "total_mb": megabytes(sum(f.stat().st_size for f in files)),
+            }
+        results["core_wheel_mb"] = megabytes(core_wheel.stat().st_size)
+    import platform
+
+    out = {"conditions": {"system": f"{platform.system()} {platform.machine()}",
+                          "python": platform.python_version()}, "installs": results}
+    Path(args.out).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print("| Install | Command | Download (MB) |\n|---|---|---|")
+    for key in INSTALLS:
+        print(f"| {key} | `{results[key]['command']}` | {results[key]['total_mb']} |")
+    return 0
 
 
 def cmd_render(args):
@@ -126,6 +187,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("packages").set_defaults(func=cmd_packages)
+    downloads = sub.add_parser("downloads")
+    downloads.add_argument("--out", default="downloads.json")
+    downloads.set_defaults(func=cmd_downloads)
     render = sub.add_parser("render")
     render.add_argument("--engine", default=None)
     render.add_argument("--out", default="results.json")

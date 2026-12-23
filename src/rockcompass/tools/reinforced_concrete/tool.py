@@ -7,7 +7,7 @@ Bar and stirrup positions, detailing checks and steel areas come from
 from itertools import groupby
 from typing import Any, Dict, List, Tuple
 
-from ...drafting import Drawing, NumberFormat, choose_scale, paper_factor, pt, scale_fraction
+from ...drafting import Drawing, NumberFormat, choose_scale, paper_factor, pt, scale_fraction, stacked_views
 from ...errors import SpecError
 from ...registry import register
 from ...render.escape import safe_text
@@ -19,6 +19,13 @@ from .schema import ReinforcedConcreteSpec
 GAP_BETWEEN_VIEWS = 2.2   # paper cm between two views
 
 Point = Tuple[float, float]
+
+
+def _extent(d: Drawing) -> Tuple[float, float, float, float]:
+    """The left, bottom, right and top of what a drawing holds so far."""
+    xs = [p[0] for s in d.segments for p in s] + [b.x0 for b in d.texts] + [b.x1 for b in d.texts]
+    ys = [p[1] for s in d.segments for p in s] + [b.y0 for b in d.texts] + [b.y1 for b in d.texts]
+    return min(xs), min(ys), max(xs), max(ys)
 
 
 class _Sheet:
@@ -331,8 +338,11 @@ class _Sheet:
 @register
 class ReinforcedConcreteTool(BaseTool):
     name = "reinforced_concrete"
+    reads_tikz = True
     aliases = ("concrete", "rc_detailing", "rebar", "reinforcement")
     domain = "engineering"
+    layout_strategy = "drafting"
+    layout_stacks = True
     summary = "Reinforcement drawings of beams, columns and pad footings, with bars placed and checked."
     spec_model = ReinforcedConcreteSpec
 
@@ -359,10 +369,20 @@ class ReinforcedConcreteTool(BaseTool):
         else:
             first, second = sheet.footing_section, sheet.footing_plan
             label_room = 4.2
-        if spec.view.startswith("section"):
-            right = first(0.0, 0.0) + (label_room if spec.show.bar_labels else 0.8)
-        if spec.view in ("elevation", "plan", "section_and_elevation", "section_and_plan"):
-            second(right + (GAP_BETWEEN_VIEWS if right else 0.0), 0.0)
+        both = spec.view in ("section_and_elevation", "section_and_plan")
+        if both and stacked_views():
+            # a narrow print width: the long view on top, the section under it
+            second(0.0, 0.0)
+            probe = _Sheet(spec)
+            getattr(probe, first.__name__)(0.0, 0.0)
+            top = _extent(probe.d)[3]
+            bottom = _extent(d)[1]
+            first(0.0, bottom - GAP_BETWEEN_VIEWS / 2 - top)
+        else:
+            if spec.view.startswith("section"):
+                right = first(0.0, 0.0) + (label_room if spec.show.bar_labels else 0.8)
+            if spec.view in ("elevation", "plan", "section_and_elevation", "section_and_plan"):
+                second(right + (GAP_BETWEEN_VIEWS if right else 0.0), 0.0)
         if spec.title:
             xs = [b.x0 for b in d.texts] + [b.x1 for b in d.texts]
             top = max(b.y1 for b in d.texts)

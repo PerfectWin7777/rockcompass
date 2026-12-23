@@ -34,7 +34,7 @@ boxes = [
         ("t", "Closest name for a typo"),
         ("s", ""),
         ("s", "Nothing incoherent"),
-        ("s", "reaches LaTeX"),
+        ("s", "reaches an engine"),
     ]),
     (X[3], Y1, "#2e7d32", "4", "Computation", [
         ("t", "Python, NumPy, SymPy"),
@@ -45,25 +45,25 @@ boxes = [
         ("s", "Nothing is guessed"),
     ]),
     (X[0], Y2, "#00838f", "5", "Translator", [
-        ("t", "TikZ, PGFPlots,"),
-        ("t", "CircuiTikZ, tkz-tab,"),
-        ("t", "mhchem"),
+        ("t", "One scene per figure,"),
+        ("t", "written as TikZ for LaTeX"),
+        ("t", "and as Typst for Typst"),
         ("s", ""),
-        ("s", "Plain code you can paste"),
-        ("s", "into your own document"),
+        ("s", "The TikZ is plain code you"),
+        ("s", "can paste into a document"),
     ]),
-    (X[1], Y2, "#5d4037", "6", "LaTeX engine", [
-        ("t", "pdflatex or lualatex"),
-        ("t", "(TeX Live, MiKTeX)"),
-        ("t", "or Tectonic, installed by"),
-        ("t", "pip install rockcompass"),
+    (X[1], Y2, "#5d4037", "6", "LaTeX or Typst", [
+        ("t", "LaTeX: pdflatex, lualatex"),
+        ("t", "or Tectonic (the default)"),
+        ("t", "Typst: built in, no TeX,"),
+        ("t", "about 0.1 s a figure"),
         ("s", ""),
-        ("s", "No shell escape, time limit"),
+        ("s", "No shell access"),
     ]),
     (X[2], Y2, "#c2185b", "7", "Figure files", [
         ("t", "PDF cropped to the drawing"),
         ("t", "PNG, JPG, WebP, SVG"),
-        ("t", ".tex document, .tikz body"),
+        ("t", ".tex, .tikz and .typ sources"),
         ("s", ""),
         ("s", "Compiled once, then cached"),
     ]),
@@ -121,7 +121,7 @@ arrow(f"M{X[3]+BW*0.3},{Y1+BH+4} L{X[3]+BW*0.3},{mid} L{X[0]+BW/2},{mid} L{X[0]+
 arrow(f"M{X[3]+BW*0.7},{Y1+BH+4} L{X[3]+BW*0.7},{Y2-4}")
 add(f'<text x="{(X[1]+X[2]+BW)/2}" y="{mid-8}" text-anchor="middle" font-size="12" fill="#57606a">exact coordinates</text>')
 add(f'<text x="{W/2}" y="{H-14}" text-anchor="middle" font-size="12" fill="#57606a">'
-    'Steps 2 to 5 and 8 need no LaTeX: validation, facts and the TikZ source work anywhere.</text>')
+    'Steps 2 to 5 and 8 need no engine: validation, facts and the TikZ source work anywhere.</text>')
 add("</svg>")
 
 import sys

@@ -9,6 +9,8 @@ compilation. :func:`safe_text` turns any string into text that pdflatex
   superscripts, Greek letters...);
 - rare accented letters fall back to their base letter, and characters with
   no glyph (emoji, ideograms, control characters) are removed;
+- Arabic letters are kept: a figure that has them is drawn by an engine that
+  writes Arabic (see :func:`has_arabic`);
 - runs of whitespace become a single space;
 - the length is bounded.
 
@@ -81,6 +83,32 @@ _T1_LETTERS = set(
 
 _SPACES = re.compile(r"\s+")
 
+#: Arabic script: the Arabic blocks and their presentation forms.
+_ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff]")
+#: Joiners and direction marks that Arabic text may hold.
+_BIDI_MARKS = set("\u200c\u200d\u200e\u200f\u061c")
+
+
+def has_arabic(text: Optional[str]) -> bool:
+    """Whether ``text`` holds Arabic letters (they need LuaLaTeX or Typst, not pdfLaTeX)."""
+    return bool(text) and _ARABIC.search(text) is not None
+
+
+def starts_right_to_left(text: str) -> bool:
+    """Whether the first letter of ``text`` is written right to left (Unicode's first strong character)."""
+    for ch in text:
+        kind = unicodedata.bidirectional(ch)
+        if kind in ("R", "AL"):
+            return True
+        if kind == "L":
+            return False
+    return False
+
+
+def _right_to_left(text: str) -> str:
+    """Mark a label that starts with Arabic: it is laid out right to left (``\\rcarabic``)."""
+    return rf"\rcarabic{{{text}}}"
+
 
 def _convert_char(ch: str) -> str:
     if ch in _LATEX_SPECIALS:
@@ -95,6 +123,8 @@ def _convert_char(ch: str) -> str:
         return rf"\ensuremath{{\{_GREEK[ch]}}}"
     if ch.isspace():
         return " "
+    if _ARABIC.match(ch) or ch in _BIDI_MARKS:
+        return ch
     # Rare accented letter: keep its base letter.
     base = "".join(c for c in unicodedata.normalize("NFKD", ch) if not unicodedata.combining(c))
     if base and all(" " <= c <= "~" for c in base):
@@ -102,8 +132,13 @@ def _convert_char(ch: str) -> str:
     return ""  # emoji, ideogram, control character: dropped
 
 
-def safe_text(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH, fallback: str = "") -> str:
-    """Turn any free text into LaTeX text that always compiles."""
+def safe_text(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH, fallback: str = "",
+              rtl: bool = True) -> str:
+    """Turn any free text into LaTeX text that always compiles.
+
+    A text that starts with an Arabic word is marked to be laid out right to
+    left (unless ``rtl`` is false, for a part of a longer label).
+    """
     if text is None:
         return fallback
     raw = unicodedata.normalize("NFC", str(text))
@@ -114,6 +149,8 @@ def safe_text(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH, fall
     # Three dots in a row would read as a range inside a PGF list (tick labels).
     out = re.sub(r"\.{3,}", r"\\ldots{}", out)
     out = _SPACES.sub(" ", out).strip()
+    if out and rtl and starts_right_to_left(raw):
+        out = _right_to_left(out)
     return out or fallback
 
 
@@ -206,6 +243,7 @@ def safe_mixed(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH) -> 
     parts = raw.split("$")
     if len(parts) % 2 == 0 or len(parts) == 1:
         return safe_text(raw, max_length=max_length)
+    rtl = starts_right_to_left(raw)
     out = []
     for index, part in enumerate(parts):
         if index % 2:
@@ -214,8 +252,10 @@ def safe_mixed(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH) -> 
         else:
             lead = " " if part[:1].isspace() else ""
             trail = " " if part[-1:].isspace() else ""
-            out.append(lead + safe_text(part, max_length=0) + trail if part.strip() else (" " if part else ""))
-    return "".join(out).strip()
+            out.append(lead + safe_text(part, max_length=0, rtl=False) + trail if part.strip()
+                       else (" " if part else ""))
+    joined = "".join(out).strip()
+    return _right_to_left(joined) if rtl and joined else joined
 
 
 # -- math labels -------------------------------------------------------------
@@ -236,7 +276,7 @@ _MATH_COMMANDS = {
     "to", "mapsto", "rightarrow", "leftarrow", "leftrightarrow", "Rightarrow", "Leftarrow",
     "Leftrightarrow", "longrightarrow", "longleftarrow", "uparrow", "downarrow", "nearrow",
     "searrow", "rightleftharpoons", "iff", "implies", "mid", "nmid", "vert", "Vert",
-    "ldots", "cdots", "vdots", "ddots", "dots", "colon", "degree", "hbar", "ell", "Re", "Im",
+    "ldots", "cdots", "vdots", "ddots", "dots", "colon", "degree", "hbar", "ell", "imath", "jmath", "Re", "Im",
     "aleph", "dagger", "N", "Z", "Q", "R", "C",
     # functions
     "log", "ln", "lg", "exp", "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos",
@@ -381,6 +421,8 @@ def safe_math(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH, fall
     raw = strip_dollars(str(text))
     if not raw.strip():
         return fallback
+    if has_arabic(raw):
+        return _arabic_math(raw, max_length) or fallback
     candidate = re.sub(r"\.{3,}", r"\\ldots ", engine_safe(unicodedata.normalize("NFC", raw)))
     try:
         if (max_length and len(raw) > max_length) or not all(c.isascii() for c in candidate):
@@ -390,6 +432,36 @@ def safe_math(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH, fall
     except _Invalid:
         cleaned = safe_text(raw, max_length=max_length)
         return rf"\text{{{cleaned}}}" if cleaned else fallback
+
+
+_ARABIC_RUN = re.compile("[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff\u200c-\u200f]"
+                         "(?:[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff\u200c-\u200f\\s]*"
+                         "[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff\u200c-\u200f])?")
+
+
+def _arabic_math(raw: str, max_length: int) -> str:
+    """A math label with Arabic words: each word run becomes ``\\text{...}``, the rest stays math.
+
+    Math is set left to right, so a label that starts with Arabic has its
+    parts put in reverse order, as a right-to-left line would show them.
+    """
+    if max_length and len(raw) > max_length:
+        raw = raw[: max(0, max_length - 3)].rstrip() + "..."
+    parts: List[str] = []
+    position = 0
+    for run in _ARABIC_RUN.finditer(raw):
+        before = raw[position:run.start()].strip()
+        if before:
+            parts.append(safe_math(before, max_length=0))
+        parts.append(rf"\text{{{safe_text(run.group(0), max_length=0, rtl=False)}}}")
+        position = run.end()
+    after = raw[position:].strip()
+    if after:
+        parts.append(safe_math(after, max_length=0))
+    parts = [p for p in parts if p]
+    if starts_right_to_left(raw):
+        parts.reverse()
+    return "\\ ".join(parts)
 
 
 def math_label(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH) -> str:

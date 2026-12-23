@@ -42,6 +42,13 @@ so instead of drawing the figure another way.
    lines, gradients as SVG gradients), so it opens and edits the same in
    Inkscape, Illustrator or a browser; `--svg-converter dvisvgm` picks an
    external converter instead.
+   For a book, a paper or a slide, give the space the figure goes into:
+   `--print-width 80mm --font-size 9` (or `"layout": {"print_width":
+   "80mm", "font_size": 9}` in the specification). The file is then that
+   wide, margin included, with its normal text in 9 pt: only the geometry
+   follows the width, so labels stay readable. If the figure cannot get that
+   narrow without labels overlapping, it stops at the narrowest readable width
+   and the facts say so (`layout.min_width_mm`).
 4. If the specification is refused, the message lists every problem with
    where it is (`steps.3 (section): ...`). Fix those fields and run again.
 5. Read the facts printed by `--facts` and check them against the question
@@ -68,7 +75,8 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
   lens and an object. Do not compute coordinates, images, roots or hidden
   edges yourself when the tool does it.
 - Follow the reference exactly: unknown fields are refused, not ignored.
-- Write labels in the language of the user; formulas in LaTeX math
+- Write labels in the language of the user, Arabic included (RockCompass
+  then draws with Typst or LuaLaTeX by itself); formulas in LaTeX math
   (`"f'(x)"`, `"\\vec{u}"`).
 - One figure per specification. For several figures, run several specs.
 
@@ -115,5 +123,5 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
 | `truth_table` | computing | Truth tables of Boolean expressions or minterms, with intermediate columns, don't cares, the canonical forms and the simplified sum of products and product of sums | [references/truth_table.md](references/truth_table.md) |
 | `variation` | mathematics | Variation tables: derivative sign, arrows, extrema, asymptotes, forbidden values. | [references/variation.md](references/variation.md) |
 
-Written by rockcompass 0.1.1. Regenerate this folder with
+Written by rockcompass 0.2.0. Regenerate this folder with
 `rockcompass skill <folder>` after upgrading the package.
