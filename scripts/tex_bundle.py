@@ -46,6 +46,32 @@ EXTRA_DOCUMENTS = {
 """,
 }
 
+#: A style can ask for any size, weight and family (``label_size``, ``label_bold``,
+#: ``label_italic``, ``label_font``) on any text of any figure. Latin Modern has one
+#: font file per design size: this document loads them all, in text and in mathematics.
+SIZES = (4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 17, 20, 25)
+FAMILIES = (r"\rmfamily", r"\sffamily", r"\ttfamily")
+SHAPES = ("", r"\itshape", r"\bfseries", r"\bfseries\itshape", r"\scshape", r"\bfseries\scshape")
+TEXT = r"A\'e 41\,\% \textperiodcentered{} 5\,\textdegree{} \texteuro{}"
+MATHS = (r"$\vec{F}_1 = 2\,\Omega \cdot \mathrm{kg} \times \mathit{CLK} \to \mathbf{u} \leqslant \sum \mathsf{x} "
+         r"\mathbb{R} \mathcal{C}$ $\boldsymbol{\vec{F}_1 = 2\,\Omega \cdot \mathrm{kg} \times \mathit{CLK} "
+         r"\to \mathbf{u} \leqslant \sum \mathsf{x} \mathbb{R} \mathcal{C} \overline{\mathrm{AB}}}$ \ce{H3O+}")
+
+
+def styled_document() -> str:
+    """Every size, family and shape that a style can ask for."""
+    lines = [r"\begin{tikzpicture}"]
+    row = 0
+    for size in SIZES:
+        font = rf"\fontsize{{{size}}}{{{size * 1.2:g}}}\selectfont"
+        for text in [family + shape + " " + TEXT for family in FAMILIES for shape in SHAPES] + [MATHS]:
+            lines.append(rf"\node[anchor=west, font={font}] at (0,{-row}) {{{text}}};")
+            row += 1
+    return "\n".join(lines + [r"\end{tikzpicture}"])
+
+
+EXTRA_DOCUMENTS["styles"] = styled_document()
+
 
 def cmd_write_docs(args):
     import rockcompass as rc

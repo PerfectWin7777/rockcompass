@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEX_SOURCE = ROOT / "packaging" / "rockcompass-tex"
 
 #: Version of rockcompass-tex: the Tectonic version, then our build number.
-TEX_VERSION = "0.17.0.1"
+TEX_VERSION = "0.17.0.2"
 
 #: Wheel platform tag for each Tectonic build. The Linux builds are static
 #: (musl), so they run on glibc and musl systems alike.

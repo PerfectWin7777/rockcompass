@@ -44,3 +44,16 @@ def test_rockcompass_brings_typst_where_its_wheels_exist():
     assert "linux" not in build_packages.CLIPPER_MARKER
     template = (ROOT / "packaging" / "rockcompass" / "pyproject.toml.in").read_text(encoding="utf-8")
     assert '"@TYPST@; @TYPST_MARKER@"' in template and '"@PYCLIPPER@; @CLIPPER_MARKER@"' in template
+
+
+def test_the_shipped_latex_files_cover_every_style():
+    """rockcompass-tex is filled from documents that use every font a style can ask for."""
+    import importlib.util
+
+    path = Path(__file__).parent.parent / "scripts" / "tex_bundle.py"
+    module_spec = importlib.util.spec_from_file_location("tex_bundle", path)
+    tex_bundle = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(tex_bundle)
+    text = tex_bundle.EXTRA_DOCUMENTS["styles"]
+    for command in (r"\sffamily", r"\ttfamily", r"\bfseries\itshape", r"\boldsymbol", r"\fontsize{4}", r"\fontsize{25}"):
+        assert command in text

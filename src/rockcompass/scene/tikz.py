@@ -146,6 +146,9 @@ def inline_picture(scene: Scene) -> str:
     options = scene.options
     if scene.baseline is not None:
         options = f"baseline={scene.baseline}" + (", " + options if options else "")
+    if "every node/" not in options and any(isinstance(item, (Node, Scope)) for item in scene.items):
+        # a node takes the anchor of the node its picture stands in, unless told otherwise
+        options = (options + ", " if options else "") + "every node/.append style={anchor=center}"
     body = " ".join(_items(scene.items))
     return rf"\tikz{_opts(options)}{{{body}}}"
 

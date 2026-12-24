@@ -547,3 +547,12 @@ def test_optics_primed_foci_compile_with_typst():
     figure = rc.draw("optics", rc.examples("optics")["microscope"], engine="typst")
     assert "F_1^{\\\\prime}" in figure.typ() and "F_1'" not in figure.typ()
     assert figure.pdf().startswith(b"%PDF")
+
+
+def test_a_picture_inside_a_node_keeps_its_nodes_centred():
+    """TikZ gives the anchor of the outer node to the nodes of the picture inside: the atoms moved off their bonds."""
+    import rockcompass as rc
+
+    spec = rc.examples("chemistry")["complete"]
+    tikz = rc.draw("chemistry", spec).tikz
+    assert tikz.count(r"\tikz[") == tikz.count("every node/.append style={anchor=center}") > 0
