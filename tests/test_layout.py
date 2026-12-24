@@ -164,7 +164,7 @@ def test_a_chart_is_laid_out_again_at_the_width():
 
 @needs_latex
 def test_a_technical_drawing_keeps_a_standard_scale():
-    spec = rc.examples("steel_frame")[rc.get_tool("steel_frame").example_names()[0]]
+    spec = rc.examples("steel_frame")["howe_statement"]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         figure = rc.draw("steel_frame", spec, print_width="150mm")
