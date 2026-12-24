@@ -11,10 +11,10 @@ import numpy as np
 from ...drafting.drawing import Box
 from ...drafting.scales import physical
 from ...registry import register
-from ...style import current, ground_color, part, wanted
+from ...style import current, ground_color, part, restored, text_names, wanted
 from .._base import BaseTool
-from .._chem import LabGraph, LabSketch, chem, cross
-from .._physics import Graph, clip_line, label_size
+from .._chem import LabGraph, LabSketch, chem, cross, renamed, second_curve
+from .._physics import Graph, clip_line, factor, label_size
 from . import engine as e
 from . import schema as s
 
@@ -192,8 +192,9 @@ class Titration:
             sk.segment(g.at(0, m.y), p, f"{sk.color('help')}, thin, dashed", register=False)
         with part("equivalence_point"):
             sk.point(p, 0.065)
+            larger = max(0.0, 0.08 * (factor() - 1.0))                    # a larger point pushes its name
         name = f"E{tail}"
-        gap = physical(0.09)
+        gap = physical(0.09) + larger
         up = self._rising(m.v)
         sides = ["below right", "above left", "right", "left"] if up else ["above right", "below left", "right", "left"]
         spots = {"below right": ((p[0] + gap, p[1] - gap), "north west"), "above left": ((p[0] - gap, p[1] + gap), "south east"),
@@ -203,7 +204,7 @@ class Titration:
             spots["above"] = ((p[0], p[1] + 1.4 * gap), "south")
             sides = ["above", "above left", "above right"]
         with part("labels", "equivalence_name"):
-            sk.place_text([spots[x] for x in sides], f"${name}$", "\\small")
+            sk.place_text([spots[x] for x in sides], renamed(f"${name}$", "equivalence_point"), "\\small")
         if not show.values:
             return
         sub = f"_{{E{tail.replace('_', '')}}}" if tail else "_E"
@@ -296,6 +297,10 @@ class Titration:
                            ((p[0] + gap, p[1] - gap), "north west")], text, "\\small")
         half = "V_E/2" if not tail else ""
         if half:
+            with restored(()), part(*text_names("$V_E$")):          # another name of V_E is written here too
+                other = current(kind="text").get("label")
+            if isinstance(other, str):
+                half = f"{other.strip('$')}/2"
             with part("labels", "volume_labels", "half_volume_label"):
                 sk.place_text([((p[0] + gap, g.y(g.yr[0]) + 0.1), "south west"), ((p[0] - gap, g.y(g.yr[0]) + 0.1), "south east")],
                               f"${half}$", "\\small")
@@ -316,7 +321,8 @@ class Titration:
         shades = ["black!4", "black!14", "black!4", "black!14"] if sk.mono else ["red!10", "blue!10", "green!12", "orange!14"]
         for k, (a, b, form) in enumerate(zip(cuts, cuts[1:], forms)):
             ya, yb = g.y(a), g.y(b)
-            text = f"${chem(form)}$"
+            with part("species", "species_names", f"species_{k + 1}_name"):
+                text = renamed(f"${chem(form)}$", f"species_{k + 1}")
             tall = label_size(text, "\\footnotesize")[0] > x1 - x0
             with part("species", "species_bar", f"species_{k + 1}"):
                 sk.raw(rf"\filldraw[fill={shades[k % 4]}, draw=black, thin] ({x0:.3f},{ya:.3f}) rectangle ({x1:.3f},{yb:.3f});")
@@ -346,7 +352,7 @@ class Titration:
         g = LabGraph(sk, (0.0, -h - 1.35), (self.w, h), (0.0, o["end"]), (min(0.0, 1.1 * low), max(0.0, 1.1 * high)),
                   self.x_name(), name, 8, 3, self.sc.show.grid and show, show, show, steps=(self.sc.x_step, None))
         ok = ~np.isnan(slope)
-        with part("curves", "derivative_curve"):
+        with part(*second_curve("derivative_curve")):
             g.curve(list(zip(vs[ok].tolist(), slope[ok].tolist())), f"{sk.color('third')}, very thick")
         for m in o["marks"]:
             if m.visible:
@@ -380,13 +386,15 @@ class Titration:
                 names_ = ("curves", f"curve_{k + 1}") if many else ("curves", "curve")
                 with part(*names_):
                     g.curve(self.curve_points(f), style)
-                    sk.named_curve([g.at(*q) for q in self.curve_points(f)], style.split(",")[0])
+                    if not (many and wanted("legend", True)):             # the key bears the names
+                        sk.named_curve([g.at(*q) for q in self.curve_points(f)], style.split(",")[0])
                 if many:
                     source = item or sc.solutes[0]
                     names.append((style, self._curve_name(source), *names_))
         if self.kind == "conductivity" and shown and o["f"] is not None and not sc.measurements:
             with part("curves", "curve"):
                 g.curve(self.curve_points(o["f"]), sk.series(0))
+                sk.named_curve([g.at(*q) for q in self.curve_points(o["f"])], sk.series(0).split(",")[0])
         if sc.measurements and wanted("measurements", show.points, "points"):
             for v, y in sc.measurements:
                 x, yy = g.at(v, y)

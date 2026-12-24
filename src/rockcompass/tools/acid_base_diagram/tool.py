@@ -10,7 +10,7 @@ from ...errors import SpecError
 from ...registry import register
 from ...style import current, ground_color, part, wanted
 from .._base import BaseTool
-from .._chem import LabGraph, LabSketch, Mixture, Substance, chem, couple_scale, formula_key, known_formula
+from .._chem import LabGraph, LabSketch, Mixture, Substance, chem, couple_scale, formula_key, known_formula, renamed
 from .._physics import TIP, label_size, sig
 from . import schema as s
 
@@ -95,6 +95,7 @@ def draw_predominance(spec: s.AcidBaseDiagramSpec) -> LabSketch:
                 ground = ground_color(shades[(first + k) % 6], current(kind="fills"))
             names_ = ("domain_names", f"{side(first + k, len(pka))}_name", f"domain_{first + k + 1}_name")
             with part(*names_):
+                text = renamed(text, f"domain_{first + k + 1}")
                 size = current(kind="text").get("label_size")
                 if label_size(text)[0] * (size or 9.0) / 9.0 < x(b) - x(a) - 0.05:
                     sk.put_text((mid, y + h / 2), text, "center", "\\small", 0.0, f"fill={ground}, inner sep=1.5pt" if mixed or sc.transition else "fill=none")

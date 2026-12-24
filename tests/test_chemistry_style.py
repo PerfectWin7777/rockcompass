@@ -129,3 +129,40 @@ def test_a_legend_goes_to_the_side_asked_for():
 def test_numbers_of_the_parts_in_circles():
     spec = {"scene": {"type": "titration"}, "parts": "numbers"}
     assert tikz("lab_apparatus", spec, {"part_numbers": {"marker": "circle"}}).count("circle (") > tikz("lab_apparatus", spec).count("circle (") + 5
+
+
+def _looks(tool, name="complete", **style):
+    spec = {k: v for k, v in rc.examples(tool)[name].items() if k != "style"}
+    return rc.draw(tool, {**spec, "style": style}, engine="latex").tikz
+
+
+@pytest.mark.parametrize("tool, name, element, old", [
+    ("titration", "complete", "species_1", None), ("titration", "complete", "equivalence_point", "{$E$}"),
+    ("electrochemical_cell", "complete", "electrode_left", None), ("electrochemical_cell", "complete", "bridge", "salt bridge"),
+    ("energy_profile", "complete", "curve", "{without a catalyst}"), ("energy_profile", "complete", "catalysed_curve", "with iodide ions"),
+    ("reaction_kinetics", "reactant_and_product", "product_curve", None)])
+def test_the_label_of_an_element_is_its_name_on_the_figure(tool, name, element, old):
+    source = _looks(tool, name, **{element: {"label": "new name"}})
+    assert source.count("{new name}") == 1                              # in the key or beside the curve, not both
+    assert old is None or old not in source
+
+
+def test_a_renamed_volume_is_renamed_at_the_half_equivalence():
+    source = _looks("titration", V_E={"label": "V_{eq}"})
+    assert "$V_{eq}/2$" in source and "V_E/2" not in source
+
+
+def test_a_point_takes_the_marker_asked_for():
+    assert "rectangle" in _looks("titration", species=False, indicators=False, equivalence_point={"marker": "square"})
+
+
+def test_a_row_of_the_key_can_be_hidden_and_the_note_of_the_circuits_follows_their_names():
+    assert "{without a catalyst}" not in _looks("energy_profile", legend_1=False)
+    assert "circuit of the board" in _looks("electrical_plan")
+    assert "circuit of the board" not in _looks("electrical_plan", circuit_names=False)
+
+
+def test_the_word_curve_is_about_the_main_curve():
+    one = _looks("energy_profile", curve={"color": "green", "label": "alone"})
+    both = _looks("energy_profile", curves="green")
+    assert 0 < one.count("draw=green") < both.count("draw=green") and one.count("{alone}") == 1

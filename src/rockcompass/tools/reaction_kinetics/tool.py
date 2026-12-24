@@ -11,7 +11,7 @@ from ...drafting.scales import physical
 from ...registry import register
 from ...style import current, part, wanted
 from .._base import BaseTool
-from .._chem import CornerGraph, LabGraph, LabSketch, chem, cross
+from .._chem import CornerGraph, LabGraph, LabSketch, chem, cross, second_curve
 from .._physics import Graph, clip_line, label_size, nice_step
 from . import engine as e
 from . import schema as s
@@ -85,17 +85,18 @@ class Kinetics:
                 own = ("curves", f"curve_{k + 1}" if len(o["curves"]) > 1 else "curve")
                 with part(*own):
                     g.curve(list(zip(t.tolist(), np.asarray(c["f"](t)[0]).tolist())), style)
-                    sk.named_curve([g.at(*q) for q in zip(t.tolist(), np.asarray(c["f"](t)[0]).tolist())], style.split(",")[0])
+                    if not ((len(o["curves"]) > 1 or o["product"]) and wanted("legend", True)):       # the key bears the names
+                        sk.named_curve([g.at(*q) for q in zip(t.tolist(), np.asarray(c["f"](t)[0]).tolist())], style.split(",")[0])
                 if len(o["curves"]) > 1:
                     names.append((style, self.run_name(c), *own))
             if o["product"]:
-                with part("curves", "product_curve"):
+                with part(*second_curve("product_curve")):
                     g.curve(list(zip(ts.tolist(), np.asarray(o["product"](ts)[0]).tolist())), sk.series(1 if len(o["curves"]) == 1 else len(o["curves"])))
                 made = f"${self.y_symbol(sc.product)}$"
                 if len(o["curves"]) == 1:
-                    names = [(sk.series(0), f"${name}$", "curves", "curve"), (sk.series(1), made, "curves", "product_curve")]
+                    names = [(sk.series(0), f"${name}$", "curves", "curve"), (sk.series(1), made, *second_curve("product_curve"))]
                 else:                                      # every run of the reactant, then the product of the first one
-                    names = [(style, f"${name}$, {text}", *own) for style, text, *own in names] + [(sk.series(len(o["curves"])), made, "curves", "product_curve")]
+                    names = [(style, f"${name}$, {text}", *own) for style, text, *own in names] + [(sk.series(len(o["curves"])), made, *second_curve("product_curve"))]
         if sc.measurements and wanted("measurements", show.points, "points"):
             for t, y in sc.measurements:
                 p = g.at(t, y)

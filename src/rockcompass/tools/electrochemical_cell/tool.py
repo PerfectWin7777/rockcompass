@@ -6,9 +6,9 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from ...drafting.drawing import Box
 from ...drafting.scales import physical
 from ...registry import register
-from ...style import current, part, stack, wanted
+from ...style import Ready, current, part, stack, wanted
 from .._base import BaseTool
-from .._chem import chem, couple_scale
+from .._chem import chem, couple_scale, renamed
 from .._glassware import Bench
 from .._physics import factor, label_size
 from .._redox import Couple, equation_math, half_equation
@@ -133,7 +133,7 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
         sk.electrode(x, 0.45, top, metal, 0.42 if metal != "C" else 0.3, f"electrode_{sides[k]}")
         out = -1 if k == 0 else 1
         with part("labels", "electrode_names", f"electrode_{sides[k]}_name"):
-            sk.place_text([((x + out * 0.32, top - 0.22), "east" if out < 0 else "west")], f"${chem(metal)}$", "\\small")
+            sk.place_text([((x + out * 0.32, top - 0.22), "east" if out < 0 else "west")], renamed(f"${chem(metal)}$", "electrodes", f"electrode_{sides[k]}"), "\\small")
         if gas:                                        # a bell that brings the gas on the electrode
             g0, g1 = x - 0.42, x + 0.42
             with part("glassware", "bells"):
@@ -188,7 +188,8 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
         xm = (bx0 + bx1) / 2
         room = bx1 - bx0 - t
         text = f"{sk.t('salt bridge')} (${chem(sc.bridge)}$)"
-        lines = [text] if label_size(text)[0] < room + 0.8 else [sk.t("salt bridge"), f"(${chem(sc.bridge)}$)"]
+        text = renamed(text, "bridge")
+        lines = [text] if isinstance(text, Ready) or label_size(text)[0] < room + 0.8 else [sk.t("salt bridge"), f"(${chem(sc.bridge)}$)"]
         yy, under = y1 + physical(0.1), 0.0
         with part("labels", "bridge_name"):
             if current(kind="text").get("label_position") == "below":      # under the tube, above the ions that cross it
@@ -213,7 +214,7 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
                     y -= 0.75
     else:
         with part("labels", "wall_name"):
-            sk.place_text([((w / 2, -0.12), "north")], sk.t("porous wall"), "\\small")
+            sk.place_text([((w / 2, -0.12), "north")], renamed(sk.t("porous wall"), "porous_wall"), "\\small")
         if ions_shown and not st:
             inner = []
             for h, c in zip(cells, o["couples"]):
@@ -371,7 +372,7 @@ def draw_electrolysis(spec: s.ElectrochemicalCellSpec) -> CellBench:
     for k, (x, out, metal) in enumerate(zip(ex, outs, o["metals"])):
         y = (0.45 if tubes else bh + 0.38)
         with part("labels", "electrode_names", ("electrode_left_name", "electrode_right_name")[k]):
-            sk.place_text([((x + out * 0.3, y) if not tubes else (x + out * 0.1, -0.35), "west" if out > 0 else "east")], f"${chem(metal)}$", "\\small")
+            sk.place_text([((x + out * 0.3, y) if not tubes else (x + out * 0.1, -0.35), "west" if out > 0 else "east")], renamed(f"${chem(metal)}$", "electrodes", ("electrode_left", "electrode_right")[k]), "\\small")
         base = (bh + 0.85) if not tubes else -0.85
         if wanted("signs", show.polarity):
             sk.sign((x + out * (0.15 + 0.15 * large), base), k == 0)

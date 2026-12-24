@@ -249,11 +249,19 @@ class Plan:
                 with part("legend", "key", "devices", *self.called(k)):
                     self.key_symbol(k, at)
                 self.key_text((x + 0.5, y), t, ("labels", "key_names", *self.called(k)))
-            circuits = sorted({i.circuit for i in self.items if i.circuit}, key=lambda c: (len(c), c))
+            circuits = sorted({i.circuit for i in self.items if i.circuit and self.names_circuit(i)}, key=lambda c: (len(c), c))
             if circuits:
                 names = ", ".join(sk.t(circuit_name(c)) for c in circuits)
                 self.key_text((left + 0.15, low - count * row), f"{names}{'~:' if spec.language == 'fr' else ':'} {sk.t('circuit of the board')}",
                               ("labels", "circuit_note"))
+
+    def names_circuit(self, i: Any) -> bool:
+        """Whether the circuit of a device is written beside it: the key explains only what is on the plan."""
+        for names in (("devices", *self.called(i.kind), i.ref or ""), ("labels", "circuit_names", f"circuit_{i.circuit}")):
+            with part(*names):
+                if current(kind="text").get("show") is False:
+                    return False
+        return True
 
     def key_symbol(self, kind: str, at: Tuple[float, float]) -> None:
         with part("key_symbols"):

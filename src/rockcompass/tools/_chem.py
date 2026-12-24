@@ -16,7 +16,7 @@ from ..drafting.drawing import Box
 from ..drafting.scales import physical
 from ..errors import SpecError
 from ..render.escape import safe_math, safe_text
-from ..style import Ready, current, label_font, part, record, restored, stack, text_names, write_label
+from ..style import _STYLING, Ready, current, label_font, part, record, restored, stack, text_names, write_label
 from ._base import Spec, _rename_keys
 from ._physics import SMALL_TIP, TIP, Graph, PhysicsSpec, Sketch, factor, label_size, number
 from ._units import _plain as _spelled, read_number
@@ -812,26 +812,30 @@ class LabSketch(Sketch):
             if look.get("show") is False or look.get("label") is False:
                 record(" ")
                 return right[1]
-            font, rows = label_font("\\small", look), []
+            rows = []
             for number, (style, text, *names) in enumerate(items, 1):
                 record(text)
                 with restored(()), part(*names, *text_names(text)):
                     own = current(kind="text")
+                with restored(()), part(*text_names(text)):
+                    text = write_label(text, {k: v for k, v in current(kind="text").items() if k == "label" and isinstance(v, str)})
                 with part(f"legend_{number}"):
                     row = dict(current(kind="text"))
                 if own.get("show") is False or row.get("show") is False:        # a curve that is hidden leaves the key
                     record(text)
                     continue
-                text = write_label(text, row)
-                w, h = label_size(text, font)
-                rows.append((number, style, text, names, w + 0.06 + 0.04 * w, h))       # LaTeX sets some formulas a little wider than measured
+                text = write_label(renamed(text, *names), row)
+                font = label_font("\\small", row)
+                points = row.get("label_size") or (row["size"] if row.get("size", 0) >= 4 else 9.0)
+                w, h = (v * points / 9.0 for v in label_size(text, font))
+                rows.append((font, number, style, text, names, w + 0.06 + 0.04 * w, h))       # LaTeX sets some formulas a little wider than measured
             if not rows:
                 return right[1]
-            x, y = self._legend_place(look, right, area, max(r[4] for r in rows) + 0.75, sum(r[5] + 0.08 for r in rows))
+            x, y = self._legend_place(look, right, area, max(r[5] for r in rows) + 0.75, sum(r[6] + 0.08 for r in rows))
             outside = [n for n in stack() if n != "legend"]
         color = look.get("label_color") or look.get("color")
         with restored(outside):
-            for number, style, text, names, w, h in rows:
+            for font, number, style, text, names, w, h in rows:
                 y -= h / 2
                 with part(*names):
                     self.segment((x - w - 0.75, y), (x - w - 0.1, y), style, register=False)
@@ -839,6 +843,14 @@ class LabSketch(Sketch):
                     self.put_text((x, y), Ready(text), "east", font, 0.0, f"text={color}" if color else "")
                 y -= h / 2 + 0.08
         return y
+
+    def point(self, p: Point, r: float = 0.055, role: str = "black") -> None:
+        """A filled point, or the ``marker`` that the style asks for."""
+        with part(family=("points",)):
+            marker = current().get("marker", "dot")
+            if marker != "dot":
+                return draw_marker(self, p, marker, 1.2 * r * factor(), f"{self.color(role)}, semithick")
+        super().point(p, r, role)
 
     def named_curve(self, points: Sequence[Point], color: str = "") -> None:
         """The name that the style gives to a curve ({"curve": {"label": "with a catalyst"}}), written along it."""
@@ -920,23 +932,47 @@ class CornerGraph(LabGraph):
 def cross(sk: Sketch, p: Point, size: float = 0.075, style: str = "black, semithick") -> None:
     """A measured point: a cross, or the ``marker`` that the style asks for."""
     with part("points", "measurements"):
-        marker, size = current().get("marker", "cross"), size * factor()
-        x, y = p
-        if marker == "dot":
-            sk.raw(rf"\fill[{style.split(',')[0]}] ({x:.3f},{y:.3f}) circle ({size:.3f});")
-        elif marker == "circle":
-            sk.raw(rf"\draw[{style}, fill=white] ({x:.3f},{y:.3f}) circle ({size:.3f});")
-        elif marker == "square":
-            sk.raw(rf"\filldraw[{style}] ({x - size:.3f},{y - size:.3f}) rectangle ({x + size:.3f},{y + size:.3f});")
-        if marker in ("dot", "circle", "square"):
-            sk._register([(x - size, y), (x + size, y)])
-        r = 1.3 * size
-        if marker in ("plus", "star"):
-            sk.segment((x - r, y), (x + r, y), style)
-            sk.segment((x, y - r), (x, y + r), style)
-        if marker in ("cross", "star"):
-            for sign in (1, -1):
-                sk.segment((x - size, y - size * sign), (x + size, y + size * sign), style)
+        draw_marker(sk, p, current().get("marker", "cross"), size * factor(), style)
+
+
+def second_curve(name: str) -> Tuple[str, ...]:
+    """The names of a curve drawn beside the main one: a style that speaks of ``curve`` is about the main one alone."""
+    active = _STYLING.get()
+    looks = active.style.looks if active else {}
+    return (name,) if "curve" in looks and "curves" not in looks else ("curves", name)
+
+
+def renamed(text: str, *names: str) -> str:
+    """A text written for a drawn element, or the ``label`` that the style gives to this element.
+
+    A label asked for on the text itself (``level_1_name``) wins over the one of the element (``level_1``).
+    """
+    if isinstance(current(kind="text").get("label"), str):
+        return text
+    with restored(()), part(*names):
+        look = current(kind="text")
+    if look.get("show") is False:
+        return Ready("")
+    return write_label("x", {"label": look["label"]}) if isinstance(look.get("label"), str) else text
+
+
+def draw_marker(sk: Sketch, p: Point, marker: str, size: float, style: str) -> None:
+    x, y = p
+    if marker == "dot":
+        sk.raw(rf"\fill[{style.split(',')[0]}] ({x:.3f},{y:.3f}) circle ({size:.3f});")
+    elif marker == "circle":
+        sk.raw(rf"\draw[{style}, fill=white] ({x:.3f},{y:.3f}) circle ({size:.3f});")
+    elif marker == "square":
+        sk.raw(rf"\filldraw[{style}] ({x - size:.3f},{y - size:.3f}) rectangle ({x + size:.3f},{y + size:.3f});")
+    if marker in ("dot", "circle", "square"):
+        sk._register([(x - size, y), (x + size, y)])
+    r = 1.3 * size
+    if marker in ("plus", "star"):
+        sk.segment((x - r, y), (x + r, y), style)
+        sk.segment((x, y - r), (x, y + r), style)
+    if marker in ("cross", "star"):
+        for sign in (1, -1):
+            sk.segment((x - size, y - size * sign), (x + size, y + size * sign), style)
 
 
 def couple_scale(sk: "LabSketch", rows: Sequence[Tuple[float, str, str]], pair: Optional[Tuple[Any, Any]], axis: str,

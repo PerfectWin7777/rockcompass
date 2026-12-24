@@ -12,7 +12,7 @@ from ...errors import SpecError
 from ...registry import register
 from ...style import part, wanted
 from .._base import BaseTool
-from .._chem import LabSketch, chem, graduations
+from .._chem import LabSketch, chem, graduations, renamed, second_curve
 from .._physics import TIP, label_size, sig
 from . import schema as s
 
@@ -212,12 +212,13 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
                 pts.append((float(xa + (xb - xa) * t), float(ya + (yb - ya) * (1 - math.cos(math.pi * t)) / 2)))
         pts.append((w - 0.25, y(b.levels[-1])))
         sk.line(pts, style)
-        sk.named_curve(pts[70:-15], style.split(",")[0])
+        if not (fast and wanted("legend", True)):                         # the key bears the names
+            sk.named_curve(pts[70:-15], style.split(",")[0])
         return {"tops": xs_top, "levels": xs_level}
 
     if fast:
         dashed = "black, thick, dashed" if sk.mono else f"{sk.color('second')}, thick, dashed"
-        with part("curves", "catalysed_curve"):
+        with part(*second_curve("catalysed_curve")):
             f_at = curve(fast, dashed)
     with part("curves", "curve"):
         at = curve(main, f"{sk.color('path')}, very thick")
@@ -254,7 +255,7 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
                                   "\\small", options=sk._text_color("second"))
     if fast:
         n0 = sk.t(sc.catalysed.label) if sc.catalysed.label else sk.t("with a catalyst")
-        items = [(f"{sk.color('path')}, very thick", sk.t("without a catalyst"), "curves", "curve"), (dashed, n0, "curves", "catalysed_curve")]
+        items = [(f"{sk.color('path')}, very thick", sk.t("without a catalyst"), "curves", "curve"), (dashed, n0, *second_curve("catalysed_curve"))]
         above = h + 0.1
         peak = [label_size(t)[0] / 2 for t in [formula_text(main.states[0]) if main.states[0] else sk.t("transition state")]]
         if states and w - max(label_size(q[1])[0] for q in items) - 1.0 < at["tops"][-1] + peak[0]:
@@ -431,7 +432,7 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
             if not monotone and k > peak:
                 c = b - 0.1 - wide
             with part("level_names", f"level_{k + 1}_name"):
-                sk.write((c, ys[k] + physical(0.08)), texts[k], "south west")
+                sk.write((c, ys[k] + physical(0.08)), renamed(texts[k], f"level_{k + 1}"), "south west")
     arrow = "Stealth[length=2.2mm,width=1.5mm]"
     computed = o["computed"]
 
