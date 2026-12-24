@@ -258,7 +258,7 @@ with their value `q` and their place `at`). Everything else has a default.
     "positive": {"fill": "red!30"},
     "negative": {"fill": "blue!25"},
     "charges": {"size": 1.3}, "q_1": {"label": "q_A"}, "q_2": {"label": "q_B"},
-    "frame": {"show": false}, "title": {"size": 12}
+    "frame": {"show": false}, "title": {"size": 10}
   }
 }
 ```

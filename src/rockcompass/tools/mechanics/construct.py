@@ -206,13 +206,17 @@ class VectorObj(Obj):
 class AxesObj(Obj):
     origin: Vec = None
     angle: float = 0.0
+    turn: int = 1                                   #: -1 when y, still leaving the ground, is clockwise from x
 
     def anchor(self) -> Vec:
         return self.origin
 
+    def directions(self) -> Tuple[Vec, Vec]:
+        return direction(self.angle), direction(self.angle + 90 * self.turn)
+
     def extent(self) -> List[Vec]:
         L = self.step.length
-        return [self.origin + L * direction(self.angle), self.origin + L * direction(self.angle + 90)]
+        return [self.origin + L * d for d in self.directions()]
 
 
 @dataclass
@@ -568,8 +572,7 @@ class Builder:
 
     def _components(self, st: s.ComponentsStep):
         vec = self.get(st.vector, "vector")
-        angle = self.get(st.axes, "axes").angle if st.axes else 0.0
-        e1, e2 = direction(angle), direction(angle + 90)
+        e1, e2 = self.get(st.axes, "axes").directions() if st.axes else (v(1, 0), v(0, 1))
         full = vec.length * vec.d
         parts = (float(full @ e1) * e1, float(full @ e2) * e2)
         entry = self.scene.facts.setdefault("components", {}).setdefault(vec.id, {})
@@ -579,16 +582,15 @@ class Builder:
 
     def _axes(self, st: s.AxesStep):
         origin = self.where(st.origin)
-        angle = st.angle
+        angle, turn = st.angle, 1
         if angle is None:
             angle = 0.0
             if isinstance(st.origin, str):
                 host = self.get(st.origin)
-                if isinstance(host, Block):
+                if isinstance(host, (Block, Incline)):
                     angle = angle_of(host.u)
-                elif isinstance(host, Incline):
-                    angle = angle_of(host.u)
-        self.define(AxesObj(st.id, "axes", st, origin=origin, angle=angle))
+                    turn = 1 if host.u[0] * host.n[1] - host.u[1] * host.n[0] > 0 else -1
+        self.define(AxesObj(st.id, "axes", st, origin=origin, angle=angle, turn=turn))
 
     def _angle(self, st: s.AngleStep):
         center = self.where(st.at)

@@ -326,6 +326,22 @@ class _Drawing:
                      f"node[midway, fill=white, inner sep=1.5pt, font=\\small] {{{_text(st.text)}}};")
 
     # ---------------------------------------------------------------- vectors
+    def _beyond(self, end: Vec, d: Vec, busy: Optional[Vec] = None) -> str:
+        """The anchor of the label at the end of a vector: beyond it, or beside it when an axis goes on there,
+        away from the other axis or from the side that is `busy`."""
+        for ax in self.scene.objects.values():
+            if ax.kind != "axes":
+                continue
+            st, across = ax.step, end - ax.origin
+            for k, e in enumerate(ax.directions()):
+                along, other = float(across @ e), ax.directions()[1 - k]
+                reach = st.length if along > 0 else st.length * 0.5 * st.both_ways
+                if (st.draw in ("both", "xy"[k]) and abs(float(d @ e)) > 0.999 and float(across @ d) > 0
+                        and abs(float(across @ v(-e[1], e[0]))) < 0.05 and reach > abs(along) + 0.1):
+                    side = v(-d[1], d[0])
+                    return _label_anchor(unit(d + (side if float(side @ (other if busy is None else busy)) < 0 else -side)))
+        return _label_anchor(d)
+
     def _vector(self, st: s.VectorStep, data) -> None:
         vec = self.obj(st.id)
         color = st.color or KIND_COLORS[st.kind]
@@ -338,7 +354,7 @@ class _Drawing:
             if st.label_position:
                 self.add(6, f"  \\node[{color}, {st.label_position}, inner sep=2pt] at {_xy(end)} {{{_math(st.label)}}};")
             else:
-                self.add(6, f"  \\node[{color}, anchor={_label_anchor(d)}, inner sep=2pt] at {_xy(end)} {{{_math(st.label)}}};")
+                self.add(6, f"  \\node[{color}, anchor={self._beyond(end, d)}, inner sep=2pt] at {_xy(end)} {{{_math(st.label)}}};")
 
     def _components(self, st: s.ComponentsStep, data) -> None:
         vec, parts = data
@@ -352,14 +368,14 @@ class _Drawing:
                 with part("construction_lines"):
                     self.add(5, f"  \\draw[gray, dashed, thin] {_xy(tip)} -- {_xy(vec.tip)};")
             if label:
-                self.add(6, f"  \\node[{color}, anchor={_label_anchor(unit(piece))}, inner sep=2pt] at {_xy(tip)} {{{_math(label)}}};")
+                self.add(6, f"  \\node[{color}, anchor={self._beyond(tip, unit(piece), vec.tip - tip)}, inner sep=2pt] at {_xy(tip)} {{{_math(label)}}};")
 
     def _axes(self, st: s.AxesStep, data) -> None:
         ax = self.obj(st.id)
         for k, label in enumerate(st.labels):
             if st.draw != "both" and st.draw != "xy"[k]:
                 continue
-            d = direction(ax.angle + 90 * k)
+            d = ax.directions()[k]
             start = ax.origin - st.length * 0.5 * d if st.both_ways else ax.origin
             self.add(5, f"  \\draw[{ARROW}, thin] {_xy(start)} -- {_xy(ax.origin + st.length * d)};")
             if label:

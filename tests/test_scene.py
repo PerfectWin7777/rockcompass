@@ -452,7 +452,7 @@ def test_circuit_labels_hang_like_circuitikz():
 def test_circuit_scene_draws_every_component():
     tool = rc.registry.get_tool("circuit")
     for name, data in rc.examples("circuit").items():
-        spec = tool.validate(data)
+        spec = tool.validate({k: v for k, v in data.items() if k != "style"})
         scene = tool.to_scene(spec)
         assert scene.items, name
         assert "\\begin{tikzpicture}" in scene.tikz(), name

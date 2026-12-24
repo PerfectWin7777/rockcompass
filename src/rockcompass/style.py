@@ -741,7 +741,7 @@ def write_label(text: str, look: Mapping[str, Any]) -> str:
         text = {"symbol": f"${symbol}$", "value": f"${value}$",
                 "blank": f"${symbol} = \\ldots\\ldots\\ldots$"}[write]
     if look.get("label_bold"):
-        text = "$".join(rf"\boldsymbol{{{p}}}" if i % 2 and p.strip() else p for i, p in enumerate(text.split("$")))
+        text = "$".join(rf"\boldsymbol{{{p}}}" if i % 2 and p.strip() else p for i, p in enumerate(re.split(r"(?<!\\)\$", text)))
     return Ready(text)
 
 

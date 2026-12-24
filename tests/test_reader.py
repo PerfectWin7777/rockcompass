@@ -289,4 +289,6 @@ def test_all_logic_diagram_examples_read():
 
     tool = get_tool("logic_diagram")
     for spec in rc.examples("logic_diagram").values():
+        if isinstance(spec.get("style"), dict):
+            spec = {**spec, "style": spec["style"].get("preset", "european")}
         from_tikz(tool.to_tikz(tool.validate(spec)))

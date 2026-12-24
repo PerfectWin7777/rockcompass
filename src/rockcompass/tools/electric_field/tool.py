@@ -51,7 +51,7 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
                 if key in labelled and len(points) < 60:
                     continue
                 labelled.add(key)
-                with part("potentials"):
+                with part("equipotentials", "potentials"):
                     sk.later(lambda points=points, key=key: _label_curve(sk, points, f"${sk.q(key, 'V')}$", "equi"))
     if wanted("field_lines", show.field_lines) and not st:
         count = max(2, min(48, int(current("field_lines").get("count", sc.lines_per_charge))))

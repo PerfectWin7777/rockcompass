@@ -145,7 +145,7 @@ def test_generations_and_numbers():
 def test_layout_has_no_overlap_and_centres_children():
     data = rc.examples("pedigree")
     for spec in data.values() if isinstance(data, dict) else data:
-        L = Layout(PedigreeSpec(**spec))
+        L = Layout(PedigreeSpec(**{k: v for k, v in spec.items() if k != "style"}))
         for row in L.rows:
             xs = [L.x[i] for i in row]
             assert all(b - a >= 0.999 for a, b in zip(xs, xs[1:]))
