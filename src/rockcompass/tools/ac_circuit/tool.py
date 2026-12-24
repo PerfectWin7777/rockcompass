@@ -189,6 +189,8 @@ def draw_resonance(spec: s.AcCircuitSpec) -> Sketch:
     ff, pf = prefix_for(hi, "Hz")
     fi, pi = prefix_for(best, "A")
     show = not spec.symbolic
+    several = len(o["curves"]) > 1
+    one = "_1" if several else ""                        # the construction is that of the first curve
     g = Graph(sk, (0, 0), (spec.width - 2.4, 5.4), (lo / ff, hi / ff), (0.0, 1.12 * best / fi),
               axis_name(sk, "f", "Hz", pf), axis_name(sk, "I", "A", pi), 6, 5, False, show, show)
     if not st:
@@ -207,30 +209,35 @@ def draw_resonance(spec: s.AcCircuitSpec) -> Sketch:
             y = g.y(0.5 * cut) if len(o["curves"]) == 1 else g.y(0.12 * cut)
             a, b = g.x(main["f1"] / ff), g.x(main["f2"] / ff)
             if b - a > 0.9:
-                sk.measure((a, y), (b, y), r"$\Delta f$")
+                sk.measure((a, y), (b, y), rf"$\Delta f{one}$")
             else:
                 for p, way in ((a, -1), (b, 1)):
                     sk.arrow((p + 0.5 * way, y), (p, y), "rc thin", "Stealth[length=1.9mm,width=0.75mm]")
-                sk.place_text([((b + 0.55, y), "west"), ((a - 0.55, y), "east")], r"$\Delta f$", "\\small")
+                sk.place_text([((b + 0.55, y), "west"), ((a - 0.55, y), "east")], rf"$\Delta f{one}$", "\\small")
             p = g.at(lo / ff, cut)
             sk.place_text([((p[0] + 0.12, p[1] + 0.05), "south west"), ((p[0] + 0.12, p[1] - 0.05), "north west")],
-                          r"$I_0/\sqrt{2}$", "\\small")
-        if len(o["curves"]) > 1:
+                          (r"$I_{0,1}/\sqrt{2}$" if several else r"$I_0/\sqrt{2}$"), "\\small")
+        if several:
             x, y = spec.width - 2.5, 5.5
             for j, c in enumerate(o["curves"]):
-                text = f"$R = {sk.q(c['R'], OHM)}$" if show else f"$R_{{{j + 1}}}$"
+                text = f"$R_{{{j + 1}}} = {sk.q(c['R'], OHM)}$" if show else f"$R_{{{j + 1}}}$"
                 w, h = label_size(text)
                 yy = y - j * (h + 0.12)
                 sk.segment((x - w - 0.75, yy), (x - w - 0.12, yy), sk.series(j), register=False)
                 sk.write((x, yy), text, "east")
     data = rlc_data(sk, sc)
-    if len(o["curves"]) > 1:
+    if several:
         data = [d for d in data if not d.startswith("$R =")]
         if st:                                   # the legend that names them is part of the answer
             data = [f"$R_{{{j}}} = {sk.q(c['R'], OHM)}$" for j, c in enumerate(o["curves"], 1)] + data
     sk.data(*data)
     main = o["curves"][0]
     sk.result("f_0", o["f0"], "Hz")
+    if several:                                          # what the curves do not share
+        for symbol, key, unit in (("\\Delta f", "band", "Hz"), ("Q", "Q", "")):
+            for j, c in enumerate(o["curves"], 1):
+                sk.result(f"{symbol}_{{{j}}}", c[key], unit)
+        return sk
     sk.result("I_0", main["I0"], "A")
     sk.result("\\Delta f", main["band"], "Hz")
     sk.result("Q", main["Q"], "")

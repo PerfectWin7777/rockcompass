@@ -206,7 +206,19 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
         if abs(b_) > 0:
             sk.vector(v(middle, 0), (math.copysign(1, b_), 0), min(1.3, 0.4 * (hi - lo) * k + 0.8), r"$\vec{B}$", "B",
                       centered=True, width="line width=1.6pt")
-            sk.result("B", abs(b_) * (sc.core_permeability or 1.0), "T")
+            if len(sc.coils) > 1:
+                sk.result("B", abs(b_), "T")
+            elif sc.field is None and c.current is not None:
+                sk.result("B", sc.per_ampere_turn(sc.used) * c.turns * c.current, "T")
+    if len(sc.coils) == 1:
+        c = sc.coils[0]
+        mu = r"\mu_0 \mu_r" if sc.core_permeability else r"\mu_0"
+        size = {"flat": "2 R", "long": "L", "exact": r"\sqrt{L^2 + 4 R^2}"}[sc.used]
+        below = f"({size})" if sc.used == "flat" else size
+        sk.explain("B", f"{mu} {'' if c.turns == 1 else 'N '}I / {below}")
+        product = "2 R B" if sc.used == "flat" else f"B {size}"
+        sk.explain("N", f"{product} / ({mu} I)")
+        sk.explain("I", f"{product} / ({mu} N)" if c.turns != 1 else f"{product} / {mu}")
     _field_vectors(sk, v, sc, spec, field)
     if show.dimensions:
         for i, c in enumerate(sc.coils):
@@ -408,6 +420,10 @@ def draw_compass(spec: s.MagneticFieldSpec) -> Sketch:
     if data:
         sk.write((0, sk.bounds().y0 - 0.25), "\\quad ".join(data), "north")
     sk.result("B", r["B"] if sc.coil_field is None else None, "T")
+    if coil and sc.current is not None and sc.deviation is None:
+        sk.explain("B", r"\mu_0 N I / " + ("L" if sc.length else "(2 R)"))
+    if coil and sc.deviation is not None:
+        sk.explain("I", ("B L" if sc.length else "2 R B") + r" / (\mu_0 N)")
     sk.result("B_t", math.hypot(r["B"], sc.earth_field), "T")
     return sk
 

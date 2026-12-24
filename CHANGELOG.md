@@ -13,7 +13,8 @@ All notable changes to RockCompass are listed here. Versions follow
     forces, plane capacitor, charged pendulum, dipole;
   - `charged_particle`: electric and magnetic deflection, mass spectrograph, velocity selector,
     cyclotron, Hall effect;
-  - `magnetic_field`: wires, loops, Helmholtz coils, solenoids, magnets, compass;
+  - `magnetic_field`: wires, loops, Helmholtz coils, solenoids (school formula or exact one, written
+    with the result), magnets, compass;
   - `laplace_force`: rods on rails, hanging and pivoted rods, Barlow's wheel, coils, moving coil
     meter, Cotton's balance, parallel conductors;
   - `induction`: rod on rails, Lenz's law, frame through a field, alternator, changing field,

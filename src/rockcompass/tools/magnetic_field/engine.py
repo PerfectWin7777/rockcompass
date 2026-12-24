@@ -191,6 +191,7 @@ def coils(spec: s.MagneticFieldSpec) -> Dict[str, Any]:
     facts: Dict[str, Any] = {"scene": "coils", "length_unit": sc.length_unit, "coils": [],
                              "formulas": {"loop": "B = mu0 N I / (2 R) at the centre",
                                           "solenoid": "B = mu0 n I, n = N / L, inside a long solenoid",
+                                          "short_solenoid": "B = mu0 N I / sqrt(L^2 + 4 R^2) at the centre",
                                           "right_hand": "the field leaves by the north face"}}
     f = LENGTH[sc.length_unit]
     for i, c in enumerate(sc.coils):
@@ -208,6 +209,10 @@ def coils(spec: s.MagneticFieldSpec) -> Dict[str, Any]:
                 row["B_long_solenoid_T"] = sig(MU_0 * n * c.current * mu)
                 row["self_inductance_H"] = sig(MU_0 * mu * c.turns ** 2 * math.pi * (c.radius * f) ** 2 / (c.length * f))
         facts["coils"].append(row)
+    if len(sc.coils) == 1 and not spec.qualitative:
+        c = sc.coils[0]
+        facts["B_written"] = {"value_T": sig(sc.per_ampere_turn(sc.used) * c.turns * c.current),
+                              "formula": {"flat": "loop", "long": "solenoid", "exact": "short_solenoid"}[sc.used]}
     if sc.points and not spec.qualitative:
         facts["points"] = []
         for i, p in enumerate(sc.points):

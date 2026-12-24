@@ -91,6 +91,7 @@ Coaxial coils cut by a plane through their axis: exact field lines and field val
 | `field` | number (> 0) |  | Field wanted at the centre, in T: what is missing of one coil, its turns or its current, is computed. |
 | `view` | `field`, `graph`, `both` | `field` | The coils and their field, the curve of B along the axis, or both. |
 | `lines` | integer (≥ 2, ≤ 14) | `7` | Field lines through the first coil. |
+| `formula` | `auto`, `long`, `exact` | `auto` | Field at the centre of a solenoid: 'long' for the school formula mu0 N I / L, 'exact' for the one with its radius, mu0 N I / sqrt(L^2 + 4 R^2). By default the first when L is at least 10 R (they differ by less than 2 %). The one used is written with the results. |
 | `core_permeability` | number (> 1) |  | Relative permeability of an iron core that fills a long solenoid; its field is multiplied by it. |
 | `length_unit` | `m`, `cm`, `mm` | `cm` |  |
 | `show` | object (`coils_show`) |  |  |

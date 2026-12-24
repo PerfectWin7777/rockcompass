@@ -18,6 +18,16 @@ UNIT = {"u_C": "V", "u_R": "V", "u_L": "V", "i": "A", "q": "C"}
 ROLE = {"u_C": "second", "u_R": "third", "u_L": "second", "i": "path", "q": "fourth"}
 
 
+def role_of(sc: Any, name: str) -> str:
+    """The colour of a curve: that of the quantity, or that of the first resistance when several are compared."""
+    return "second" if sc.other_resistances else ROLE[name]
+
+
+def series_of(sk: Sketch, j: int) -> str:
+    """The style of the j-th other resistance, the same in every graph."""
+    return sk.series((0, 2, 3)[j - 1])
+
+
 def circuit(sk: Sketch, parts: List[Tuple[str, str]], at: Point, currents: bool = True) -> None:
     """A loop: the source (or a switch) on the left, the others along the top and the right."""
     x, y = at
@@ -53,7 +63,7 @@ def one_curve(sk: Sketch, origin: Point, size: Tuple[float, float], name: str, f
         g, fx, fy = signal_graph(sk, origin, size, (0.0, end), -1.0 if lo < 0 else 0.0, 1.0, ("t", "s"), (name, ""), 6, 0)
         return g, fx, fy
     g, fx, fy = signal_graph(sk, origin, size, (0.0, end), lo, hi, ("t", "s"), (name, UNIT[name]))
-    g.curve([(t / fx, y / fy) for t, y in zip(ts, ys)], f"{sk.color(ROLE[name])}, very thick")
+    g.curve([(t / fx, y / fy) for t, y in zip(ts, ys)], f"{sk.color(role_of(sk.spec.scene, name))}, very thick")
     return g, fx, fy
 
 
@@ -91,7 +101,7 @@ def exponential(spec: s.TransientSpec, o: Dict[str, Any], parts: List[Tuple[str,
         if st:
             continue
         if k == 0 and sc.points:
-            role = sk.color("path" if sk.color(ROLE[name]) != sk.color("path") else "second")
+            role = sk.color("path" if sk.color(role_of(sc, name)) != sk.color("path") else "second")
             for t, value in sc.points:
                 a, b = g.at(t / fx, value / fy)
                 if t <= o["end"] * 1.001:
@@ -101,15 +111,23 @@ def exponential(spec: s.TransientSpec, o: Dict[str, Any], parts: List[Tuple[str,
             for j, other in enumerate(o["others"], 1):
                 end = o["end"]
                 g.curve([(end * n / 400 / fx, other["functions"][name](end * n / 400) / fy) for n in range(401)],
-                        sk.series((0, 2, 3)[j - 1]))
+                        series_of(sk, j))
             if k == 0:
-                rises = abs(f(o["end"])) > abs(f(1e-9 * tau))                  # the free corner of the graph
-                high = (len(o["others"]) + 1) * (label_size("$R$")[1] + 0.1)
-                _legend(sk, spec, sc, o, (g.origin[0] + size[0], g.origin[1] + (high if rises else size[1] - 0.15)), ROLE[name])
+                row = label_size("$R$")[1] + 0.1
+                high = (len(o["others"]) + 1) * row
+                left = size[0] - 3.4                                                # the free place at the right
+                curves = [f, *(other["functions"][name] for other in o["others"])]
+                heights = [g.y(c(o["end"] * n / 60) / fy) - g.origin[1] for c in curves for n in range(61)
+                           if size[0] * n / 60 >= left]
+                spots = [k / 20 for k in range(int(20 * (size[1] + 1.2))) if k / 20 - high >= 0.1]
+                free = [t for t in spots if not any(t - high - 0.12 < h < t + 0.12 for h in heights)]
+                _legend(sk, spec, sc, o, (g.origin[0] + size[0], g.origin[1] + (free or [size[1] + high])[0] - 0.05))
         first = f(1e-9 * tau)
         last = f(o["turn"] * (1 - 1e-9)) if o["turn"] else f(50 * tau) if not sc.duration else f(50 * tau)
         rising = abs(last) > abs(first)
-        if rising:
+        if o["others"] and name == "i":                                    # each curve has a limit of its own
+            limit = 0.0
+        elif rising:
             limit = last if not o["turn"] else o["E"] if name == "u_C" else last
             stop = min(o["turn"] or o["end"], o["end"])
             g.guide((0, limit / fy), (stop / fx, limit / fy))
@@ -157,18 +175,21 @@ def draw_rc(spec: s.TransientSpec) -> Sketch:
     if sc.discharge_resistance:
         data.append(f"$R' = {quantity_(spec, sc.discharge_resistance, OHM)}$")
     if not sc.show.circuit or sc.view == "graph":
-        data = [text("E", sc.emf, "V"), text("R", sc.resistance, OHM), text("C", sc.capacitance, "F")] + \
-               data[-1:]
+        data = [text("E", sc.emf, "V"), "" if sc.other_resistances else text("R", sc.resistance, OHM),
+                text("C", sc.capacitance, "F")] + data[-1:]
         data = list(dict.fromkeys(data))
     sk = exponential(spec, o, parts, data)
     if o["computed"]:
         sk.result("C" if o["computed"] == "capacitance" else "R", o["C"] if o["computed"] == "capacitance" else o["R"],
                   "F" if o["computed"] == "capacitance" else OHM)
-    if not sc.time_constant:
+    for j, other in enumerate([o, *o["others"]] if o["others"] else [], 1):           # what the curves do not share
+        sk.result(f"\\tau_{{{j}}}", other["tau"], "s")
+    if not sc.time_constant and not o["others"]:
         sk.result("\\tau", o["tau"], "s")
     if sc.discharge_resistance:
         sk.result("\\tau'", o["tau2"], "s")
-    sk.result("I_0", o["E"] / o["R"], "A")
+    if not o["others"]:
+        sk.result("I_0", o["E"] / o["R"], "A")
     sk.result("W", 0.5 * o["C"] * o["E"] ** 2, "J")
     return sk
 
@@ -198,12 +219,18 @@ def draw_rl(spec: s.TransientSpec) -> Sketch:
     if sc.time_constant:
         data.append(rf"$\tau = {quantity_(spec, sc.time_constant, 's')}$")
     if not sc.show.circuit or sc.view == "graph":
-        data = [text("E", sc.emf, "V"), text("R", sc.resistance, OHM)] + data
+        data = [text("E", sc.emf, "V"), "" if sc.other_resistances else text("R", sc.resistance, OHM)] + data
         if not sc.coil_resistance and sc.inductance:
             data.append(text("L", sc.inductance, "H"))
     sk = exponential(spec, o, parts, list(dict.fromkeys(data)))
     if o["computed"] == "inductance":
         sk.result("L", o["L"], "H")
+    if o["others"]:                                                                    # what the curves do not share
+        for j, other in enumerate([o, *o["others"]], 1):
+            sk.result(f"\\tau_{{{j}}}", other["tau"], "s")
+        for j, other in enumerate([o, *o["others"]], 1):
+            sk.result(f"I_{{{j}}}", other["I"], "A")
+        return sk
     if not sc.time_constant:
         sk.result("\\tau", o["tau"], "s")
     sk.result("I", o["I"], "A")
@@ -261,7 +288,7 @@ def draw_rlc(spec: s.TransientSpec) -> Sketch:
         if not st and name == "u_C":
             if o["others"]:
                 for j, other in enumerate(o["others"], 1):
-                    g.curve([(end * k / 500 / fx, other["u"](end * k / 500) / fy) for k in range(501)], sk.series((j, 0, 2, 3)[j % 4] if j == 1 else j + 1))
+                    g.curve([(end * k / 500 / fx, other["u"](end * k / 500) / fy) for k in range(501)], series_of(sk, j))
                 _legend(sk, spec, sc, o, (origin[0] + size[0], y + size[1] + 0.1))
             elif main["w"]:
                 if main["a"] and sc.show.envelope:
@@ -287,23 +314,22 @@ def draw_rlc(spec: s.TransientSpec) -> Sketch:
         data += [text("L", sc.inductance, "H"), text("C", sc.capacitance, "F")]
         if sc.resistance and not sc.other_resistances:
             data.append(text("R", sc.resistance, OHM))
-    if sc.other_resistances and (spec.statement or not shown):
+    if sc.other_resistances and (spec.statement or not shown or sc.view == "circuit"):
         sk.given(*[f"$R_{{{j}}} = {quantity_(spec, r, OHM)}$" for j, r in enumerate([sc.resistance, *sc.other_resistances], 1)])
     sk.data(*data)
     sk.result("T_0", o["T0"], "s")
-    if main["w"] and main["a"]:
+    if main["w"] and main["a"] and not o["others"]:
         sk.result("T", 2 * math.pi / main["w"], "s")
     sk.result("R_c", main["critical"], OHM)
     sk.result("W_0", 0.5 * o["C"] * o["U"] ** 2, "J")
     return sk
 
 
-def _legend(sk: Sketch, spec: Any, sc: Any, o: Dict[str, Any], at: Point, role: str = "") -> None:
+def _legend(sk: Sketch, spec: Any, sc: Any, o: Dict[str, Any], at: Point) -> None:
     x, y = at
-    styles = [f"{sk.color(role or 'second')}, very thick"] + [
-        sk.series((0, 2, 3)[j - 1] if role else (j, 0, 2, 3)[j % 4] if j == 1 else j + 1) for j in range(1, len(o["others"]) + 1)]
+    styles = [f"{sk.color('second')}, very thick"] + [series_of(sk, j) for j in range(1, len(o["others"]) + 1)]
     for j, (r, style) in enumerate(zip([sc.resistance] + [k["R"] for k in o["others"]], styles)):
-        text = f"$R = {quantity_(spec, r, OHM)}$" if not spec.symbolic else f"$R_{{{j + 1}}}$"
+        text = f"$R_{{{j + 1}}}$" if spec.symbolic else f"$R_{{{j + 1}}} = {quantity_(spec, r, OHM)}$"
         w, h = label_size(text)
         yy = y - j * (h + 0.1)
         sk.segment((x - w - 0.7, yy), (x - w - 0.1, yy), style, register=False)

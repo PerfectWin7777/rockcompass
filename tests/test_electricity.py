@@ -501,3 +501,25 @@ def test_no_value_of_the_computation_is_missing_from_the_figure(tool, name, solv
                 hidden.append(".".join(map(str, path)))
             break
     assert hidden == []
+
+
+@pytest.mark.parametrize("scene", [
+    {"type": "rc", "E": 6, "R": 1000, "C": 1e-6, "other_resistances": [2000, 5000]},
+    {"type": "rl", "E": 6, "R": 10, "L": 0.1, "other_resistances": [20, 50]},
+    {"type": "rlc", "U0": 10, "R": 80, "L": 0.1, "C": 1e-6, "other_resistances": [632, 2000]}])
+@pytest.mark.parametrize("view", ["both", "graph", "circuit"])
+@pytest.mark.parametrize("statement", [False, True])
+def test_compared_curves_only_share_what_is_common(scene, view, statement):
+    """With several resistances no line gives R, tau or I of the first curve as if it held for all of them."""
+    spec = {"scene": dict(scene, view=view), "statement": statement, "results": True}
+    text = rc.draw("transient", spec).tikz
+    assert not re.search(r"\$(R|\\tau|I|I_0|T) = ", text)
+    for j in (1, 2, 3):
+        assert f"$R_{{{j}}} = " in text
+
+
+def test_compared_resonances_keep_their_own_values():
+    scene = {"type": "resonance", "R": 40, "L": 0.1, "C": 1e-6, "U": 6, "other_resistances": [80, 160]}
+    text = rc.draw("ac_circuit", {"scene": scene, "results": True}).tikz
+    assert not re.search(r"\$(R|I_0|Q|\\Delta f) = ", text)
+    assert "$Q_{1} = 7.91$" in text and "$Q_{2} = 3.95$" in text and "$R_{3} = 160" in text

@@ -23027,7 +23027,12 @@ Magnetic fields: field lines of straight wires, loops, solenoids, Helmholtz coil
   "formulas": {
     "loop": "B = mu0 N I / (2 R) at the centre",
     "solenoid": "B = mu0 n I, n = N / L, inside a long solenoid",
+    "short_solenoid": "B = mu0 N I / sqrt(L^2 + 4 R^2) at the centre",
     "right_hand": "the field leaves by the north face"
+  },
+  "B_written": {
+    "value_T": 3.77e-05,
+    "formula": "loop"
   }
 }
 ```
@@ -23091,6 +23096,7 @@ Magnetic fields: field lines of straight wires, loops, solenoids, Helmholtz coil
   "formulas": {
     "loop": "B = mu0 N I / (2 R) at the centre",
     "solenoid": "B = mu0 n I, n = N / L, inside a long solenoid",
+    "short_solenoid": "B = mu0 N I / sqrt(L^2 + 4 R^2) at the centre",
     "right_hand": "the field leaves by the north face"
   },
   "B_in_the_middle_T": 0.001798
@@ -23361,7 +23367,12 @@ Magnetic fields: field lines of straight wires, loops, solenoids, Helmholtz coil
   "formulas": {
     "loop": "B = mu0 N I / (2 R) at the centre",
     "solenoid": "B = mu0 n I, n = N / L, inside a long solenoid",
+    "short_solenoid": "B = mu0 N I / sqrt(L^2 + 4 R^2) at the centre",
     "right_hand": "the field leaves by the north face"
+  },
+  "B_written": {
+    "value_T": 0.004876,
+    "formula": "short_solenoid"
   }
 }
 ```
@@ -23411,7 +23422,12 @@ Magnetic fields: field lines of straight wires, loops, solenoids, Helmholtz coil
   "formulas": {
     "loop": "B = mu0 N I / (2 R) at the centre",
     "solenoid": "B = mu0 n I, n = N / L, inside a long solenoid",
+    "short_solenoid": "B = mu0 N I / sqrt(L^2 + 4 R^2) at the centre",
     "right_hand": "the field leaves by the north face"
+  },
+  "B_written": {
+    "value_T": 0.003666,
+    "formula": "short_solenoid"
   }
 }
 ```

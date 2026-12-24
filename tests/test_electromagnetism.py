@@ -429,3 +429,33 @@ def test_eighty_millimetres(tool, name):
     layout = figure.facts["layout"]
     assert layout["width_mm"] < 82.5
     assert not layout.get("overlaps")
+
+
+def _written(spec):
+    return rc.draw("magnetic_field", spec).tikz.replace("\\,", "").replace(" ", "")
+
+
+@pytest.mark.parametrize("extra, value, formula", [
+    ({}, 265, r"N=BL/(\mu_0I)"),                                                   # ten times as long as its radius
+    ({"formula": "exact"}, 271, r"N=B\sqrt{L^2+4R^2}/(\mu_0I)"),
+    ({"length": 10}, 143, r"N=B\sqrt{L^2+4R^2}/(\mu_0I)"),
+    ({"length": 10, "formula": "long"}, 133, r"N=BL/(\mu_0I)"),
+    ({"length": 0}, 53, r"N=2RB/(\mu_0I)"),
+])
+def test_the_turns_of_a_coil_are_written_with_their_formula(extra, value, formula):
+    scene = {"type": "coils", "radius": 2, "length": 20, "current": 3, "field": "5 mT", **extra}
+    assert f"${formula}={value}$" in _written({"scene": scene, "results": True})
+
+
+def test_the_school_formula_of_a_solenoid():
+    scene = {"type": "coils", "radius": 2, "length": 20, "turns": 200, "current": 3}
+    assert r"$B=\mu_0NI/L=3.77\mathrm{mT}$" in _written({"scene": scene, "results": True})
+    assert facts("magnetic_field", **scene)["B_written"] == {"value_T": near(MU0 * 1000 * 3), "formula": "solenoid"}
+    # beside exact values, the exact formula
+    assert facts("magnetic_field", **dict(scene, view="both"))["B_written"]["formula"] == "short_solenoid"
+    # a field given by either formula agrees with the turns and the current
+    for b in (MU0 * 1000 * 3, MU0 * 200 * 3 / math.hypot(0.2, 0.04)):
+        facts("magnetic_field", **dict(scene, field=b))
+    for wrong in ({"length": 0}, {"points": [{"at": [0, 0]}]}, {"view": "graph"}):
+        with pytest.raises(SpecError, match="formula 'long'"):
+            facts("magnetic_field", **dict(scene, formula="long", **wrong))

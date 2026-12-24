@@ -674,6 +674,11 @@ class Sketch(Drawing):
         if x is not None:
             self.results.append(f"${symbol} = {self.q(x, unit)}$")
 
+    def explain(self, symbol: str, formula: str) -> None:
+        """The formula of a value of the results: ``B = mu_0 N I / L = 1.26 mT``."""
+        start = f"${symbol} = "
+        self.results = [f"{start}{formula} = {t[len(start):]}" if t.startswith(start) else t for t in self.results]
+
     def _written(self, symbol: str, x: float, unit: str) -> str:
         if unit in LENGTH or unit == "cm2":
             name = "\\mu\\mathrm{m}" if unit == "um" else f"\\mathrm{{{unit}}}" if unit != "cm2" else "\\mathrm{cm^2}"

@@ -108,6 +108,10 @@ class CoilsScene(Measured):
     view: Literal["field", "graph", "both"] = Field("field", description="The coils and their field, the curve of B "
                                                                           "along the axis, or both.")
     lines: int = Field(7, ge=2, le=14, description="Field lines through the first coil.")
+    formula: Literal["auto", "long", "exact"] = Field("auto", description=(
+        "Field at the centre of a solenoid: 'long' for the school formula mu0 N I / L, 'exact' for the one with its "
+        "radius, mu0 N I / sqrt(L^2 + 4 R^2). By default the first when L is at least 10 R (they differ by less than "
+        "2 %). The one used is written with the results."))
     core_permeability: Optional[float] = Field(None, gt=1, description="Relative permeability of an iron core that "
                                                "fills a long solenoid; its field is multiplied by it.")
     length_unit: LengthUnit = "cm"
@@ -132,6 +136,33 @@ class CoilsScene(Measured):
                              "they are computed")
         return self
 
+    @model_validator(mode="after")
+    def _formula(self) -> "CoilsScene":
+        if self.formula == "long":
+            if len(self.coils) > 1 or self.points or self.view != "field" or self.show.graph:
+                raise ValueError("formula 'long' gives one field for the whole inside of one solenoid: leave it out with "
+                                 "several coils, with points or with the graph, whose values are exact")
+            if not self.coils[0].length:
+                raise ValueError("formula 'long' is for a solenoid: give its length")
+        return self
+
+    @property
+    def used(self) -> str:
+        """The formula of the field at the centre of a single coil: flat, long or exact."""
+        c = self.coils[0]
+        if not c.length:
+            return "flat"
+        if self.formula != "auto":
+            return self.formula
+        whole = bool(self.points) or self.view != "field" or self.show.graph               # exact values beside it
+        return "exact" if whole or (c.length < 10 * c.radius and not self.core_permeability) else "long"
+
+    def per_ampere_turn(self, formula: str) -> float:
+        """Field at the centre of the first coil for N I = 1 A."""
+        c = self.coils[0]
+        size = {"flat": 2 * c.radius, "long": c.length, "exact": math.hypot(c.length, 2 * c.radius)}[formula]
+        return MU_0 / (size * LENGTH[self.length_unit]) * (self.core_permeability or 1.0)
+
     def complete(self, found: Completion) -> None:
         """B is proportional to N I."""
         c = self.coils[0]
@@ -139,8 +170,7 @@ class CoilsScene(Measured):
             return
         if len(self.coils) > 1:
             raise SpecError("'field' is the field wanted from one coil: leave it out with several coils")
-        f = LENGTH[self.length_unit]
-        one = MU_0 / (2 * math.hypot(c.radius * f, c.length * f / 2)) * (self.core_permeability or 1.0)     # for N I = 1 A
+        one = self.per_ampere_turn(self.used)
         found.give("B", self.field, "T")
         if c.current is None:
             if c.turns is None:
@@ -150,8 +180,9 @@ class CoilsScene(Measured):
         elif c.turns in (None, 1):
             turns = max(1, round(self.field / (one * c.current)))
             found.derive("coils", [c.model_copy(update={"turns": turns})], "N", turns, "")
-        else:
-            found.agree("B", one * c.turns * c.current, self.field, "T")
+        else:                                              # given by either formula of a solenoid
+            known = [self.per_ampere_turn(f) * c.turns * c.current for f in (("long", "exact") if c.length else ("flat",))]
+            found.agree("B", min(known, key=lambda x: abs(x - self.field)), self.field, "T")
 
 
 class Magnet(Measured):

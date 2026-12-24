@@ -1443,6 +1443,8 @@ question and its answer:
 
 - Scenes: `wires`, `coils`, `magnets`, `compass`. The field of coils is exact, off the axis too (elliptic integrals);
   the poles of magnets are a model that gives the shape of the lines.
+- A long solenoid follows the school formula `mu0 N I / L`, a short one the formula with its radius; `formula` chooses
+  (`"long"` or `"exact"`), and the results show the one used.
 - **Facts:** field at each point with the part of each wire, force between wires, field at the centre of a coil beside
   the long-solenoid formula, north face, inductance, deviation of the compass.
 
