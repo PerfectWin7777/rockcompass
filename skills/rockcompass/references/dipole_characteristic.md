@@ -32,6 +32,9 @@ hertz, seconds). The usual symbols are accepted as field names (`E`, `r`, `R`, `
 | `language` | `en`, `fr` | `en` | Language of the words written by the tool. |
 | `decimal_sign` | `.`, `,` |  | Decimal sign; a comma in French and a point in English when omitted. |
 | `monochrome` | true/false | `false` | Black and grey only, for photocopies. |
+| `grid` | true/false |  | Grid lines on the graphs, to read or to plot values. |
+| `unknown` | list of text |  | Symbols whose value the reader has to find: ['d'] writes 'd = ?' instead of the value. Giving '?' as a value does it too. |
+| `labels` | object `{symbol: name}` |  | Other names for the symbols written by the tool: {'B': 'B_0', 'E_1': 'E_A'}. null hides a label. |
 | `dipoles` | list of object (`dipole`) | **required** |  |
 | `axes` | `I(U)`, `U(I)` | `I(U)` | What is on the vertical axis. |
 | `series` | text |  | Name of the curve of the receivers in series: their voltages are added and the sum is drawn. |
@@ -46,7 +49,9 @@ hertz, seconds). The usual symbols are accepted as field names (`E`, `r`, `R`, `
 | `kind` | `resistor`, `generator`, `current_generator`, `receiver`, `diode`, `led`, `zener`, `lamp`, `measured` | **required** | 'generator': U = E - r I; 'receiver' (motor, electrolyser): U = E' + r' I; 'lamp' and 'measured' go through their 'points'. |
 | `resistance` | number (≥ 0) |  | R, or the internal resistance r, in ohms. |
 | `emf` | number (> 0) |  | E of a generator, E' of a receiver, in V. |
-| `current` | number (> 0) |  | Current of a current generator, in A. |
+| `current` | number (> 0) |  | Current of a current generator, in A; for a resistor, the current under 'voltage'. |
+| `voltage` | number (> 0) |  | Resistor: a voltage and its 'current' give R. |
+| `short_circuit_current` | number (> 0) |  | Generator: E / r in A, instead of r. |
 | `threshold` | number (≥ 0) |  | Threshold voltage of a diode, in V (0.6; 1.8 for an LED); voltage of a Zener diode. |
 | `points` | list of [number, number] |  | Measured [U, I] points, in V and A. |
 | `fit` | true/false | `false` | 'measured': the straight line through the points (least squares), with the R, or the E and r, that it gives. |
@@ -56,6 +61,7 @@ hertz, seconds). The usual symbols are accepted as field names (`E`, `r`, `R`, `
 
 | Field | Values | Default | Meaning |
 |---|---|---|---|
+| `curves` | true/false | `true` | The curves; false leaves the axes to draw on. |
 | `operating_point` | true/false | `true` | Where a generator and a receiver meet. |
 | `intercepts` | true/false | `true` | E and the short-circuit current on the axes. |
 | `grid` | true/false | `true` |  |
@@ -67,9 +73,17 @@ squares line, which gives R, or E and r when the voltage falls.
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
-  computed. When a value is missing the error names it.
+  computed. When a value is missing the error names it, and when the data
+  disagree it says by how much.
+- `"?"` in place of a value, or its symbol in `unknown`, writes `d = ?` on the
+  figure: `{"gap": "?"}` when the value is not known, `"unknown": ["d"]` to hide
+  one that is given and still draw to scale.
+- `labels` renames what the tool writes, `{"B": "B_0", "F_1": "F_{A}"}`, and
+  `null` hides a label.
+- `grid: true` draws grid lines on the graphs, empty ones too.
 - `statement: true` draws the setup and the data without any answer; the same
-  specification without it gives the figure of the solution.
+  specification without it gives the figure of the solution. An exercise may
+  lack data: what is given is written, the rest stays a symbol.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal

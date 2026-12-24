@@ -1,0 +1,17 @@
+{
+  "scene": {
+    "type": "rc",
+    "E": "6 V",
+    "R": "1 kΩ",
+    "other_resistances": [
+      "2 kΩ",
+      "5 kΩ"
+    ],
+    "C": "1 µF",
+    "curves": [
+      "u_C"
+    ]
+  },
+  "grid": true,
+  "language": "fr"
+}

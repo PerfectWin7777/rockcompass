@@ -22,6 +22,10 @@ below. The fields of the scene can also be written at the top level, with
 except lengths, which are in the scene's `length_unit`. The usual symbols are
 accepted as field names (`B`, `L`, `v`, `R`, `N`, `S`, `N1`, `U1`).
 
+A number can also be a text with its unit: `"400 V"`, `"1,5 mT"`, `"5 mm"`,
+`"2e7 m/s"`, `"1.6 × 10^-19 C"`. It is converted, and a unit of another kind is
+refused.
+
 | Field | Values | Default | Meaning |
 |---|---|---|---|
 | `title` | text |  | Title above the figure. |
@@ -33,6 +37,9 @@ accepted as field names (`B`, `L`, `v`, `R`, `N`, `S`, `N1`, `U1`).
 | `language` | `en`, `fr` | `en` | Language of the words written by the tool. |
 | `decimal_sign` | `.`, `,` |  | Decimal sign; a comma in French and a point in English when omitted. |
 | `monochrome` | true/false | `false` | Black and grey only, for photocopies. |
+| `grid` | true/false |  | Grid lines on the graphs, to read or to plot values. |
+| `unknown` | list of text |  | Symbols whose value the reader has to find: ['d'] writes 'd = ?' instead of the value. Giving '?' as a value does it too. |
+| `labels` | object `{symbol: name}` |  | Other names for the symbols written by the tool: {'B': 'B_0', 'E_1': 'E_A'}. null hides a label. |
 
 ## Scene `moving_rod`
 
@@ -48,6 +55,7 @@ A rod pulled along two rails joined by a resistor, seen from above.
 | `direction` | `out`, `in` | `out` | B towards the reader or away. |
 | `motion` | `right`, `left` | `right` |  |
 | `mass` | number (> 0) |  | Mass of the rod in kg: time constant of the braking. |
+| `emf` | number (> 0) |  | Size of the induced emf in V, given instead of the speed, the field or the length, which is then computed. |
 | `pulling_force` | number (> 0) |  | Constant pulling force in N, instead of the speed: the limit speed is computed. |
 | `open_circuit` | true/false | `false` | A voltmeter instead of the resistor: an emf, no current. |
 
@@ -103,6 +111,7 @@ A coil that turns in a uniform field: the alternator, seen along its axis, with 
 | `initial_angle` | number (≥ 0, < 360) | `0.0` | That angle at t = 0, for the graphs. |
 | `resistance` | number (> 0) |  | Resistance of the circuit: current and power. |
 | `graphs` | true/false | `true` |  |
+| `view` | `both`, `drawing`, `graph` | `both` | The machine and the curves, or one of them. |
 
 ## Scene `changing_field`
 
@@ -111,10 +120,11 @@ A coil in a field that varies by straight pieces: B(t), then e(t).
 | Field | Values | Default | Meaning |
 |---|---|---|---|
 | `points` | list of [number, number] | **required** | [t, B] points, joined by straight lines. |
+| `quantity` | `field`, `flux` | `field` | 'flux': the points are [t, flux through one turn], in Wb; no area is needed. |
 | `time_unit` | `s`, `ms`, `us` | `s` |  |
 | `field_unit` | `T`, `mT` | `T` |  |
 | `turns` | integer (≥ 1) | `1` |  |
-| `area` | number (> 0) | **required** | Area of one turn. |
+| `area` | number (> 0) |  | Area of one turn. |
 | `area_unit` | `m2`, `cm2`, `mm2` | `cm2` |  |
 | `angle` | number (≥ 0, ≤ 180) | `0.0` | Angle between B and the normal, in degrees. |
 | `resistance` | number (> 0) |  |  |
@@ -157,9 +167,17 @@ computed. The currents need a `load` or the `secondary_current`.
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
-  computed. When a value is missing the error names it.
+  computed. When a value is missing the error names it, and when the data
+  disagree it says by how much.
+- `"?"` in place of a value, or its symbol in `unknown`, writes `d = ?` on the
+  figure: `{"gap": "?"}` when the value is not known, `"unknown": ["d"]` to hide
+  one that is given and still draw to scale.
+- `labels` renames what the tool writes, `{"B": "B_0", "F_1": "F_{A}"}`, and
+  `null` hides a label.
+- `grid: true` draws grid lines on the graphs, empty ones too.
 - `statement: true` draws the setup and the data without any answer; the same
-  specification without it gives the figure of the solution.
+  specification without it gives the figure of the solution. An exercise may
+  lack data: what is given is written, the rest stays a symbol.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
@@ -186,3 +204,4 @@ and the formulas used.
 - `moving_rod`: a rod pulled at constant speed
 - `self_induction_french`: the voltage of an inductor from its current, in French
 - `transformer`: a step-down transformer with its load
+- `triangular_flux`: a flux given by its graph, and the emf

@@ -1,0 +1,47 @@
+{
+  "scene": {
+    "type": "rc",
+    "process": "discharge",
+    "E": "10 V",
+    "R": "20 kΩ",
+    "C": "100 µF",
+    "curves": [
+      "u_C"
+    ],
+    "points": [
+      [
+        0,
+        10
+      ],
+      [
+        1,
+        6.1
+      ],
+      [
+        2,
+        3.7
+      ],
+      [
+        3,
+        2.2
+      ],
+      [
+        4,
+        1.4
+      ],
+      [
+        6,
+        0.5
+      ]
+    ],
+    "view": "graph",
+    "show": {
+      "tangent": false,
+      "marks": false
+    }
+  },
+  "grid": true,
+  "unknown": [
+    "C"
+  ]
+}

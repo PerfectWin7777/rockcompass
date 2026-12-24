@@ -73,6 +73,8 @@ def exponential(spec: s.TransientSpec, o: Dict[str, Any], parts: List[Tuple[str,
     st = spec.statement
     names = list(dict.fromkeys(sc.curves))
     shown = sc.show.circuit and sc.view != "graph"
+    if sc.other_resistances and (st or sc.view == "circuit") and not spec.symbolic:       # no curves to name them
+        sk.given(*[f"$R_{{{j}}} = {quantity_(spec, r, OHM)}$" for j, r in enumerate([o["R"], *sc.other_resistances], 1)])
     if sc.view == "circuit":
         circuit(sk, parts, (0.0, 0.0))
         sk.data(*data)
@@ -147,7 +149,8 @@ def draw_rc(spec: s.TransientSpec) -> Sketch:
         return f"${symbol}$" if spec.symbolic or x is None else f"${symbol} = {quantity(x, unit, spec.digits, spec.comma)}$"
 
     first = ("battery", text("E", sc.emf, "V")) if sc.process != "discharge" else ("switch", "$K$")
-    parts = [first, ("resistor", text("R", sc.resistance, OHM)), ("capacitor", text("C", sc.capacitance, "F"))]
+    resistor = "$R$" if sc.other_resistances else text("R", sc.resistance, OHM)
+    parts = [first, ("resistor", resistor), ("capacitor", text("C", sc.capacitance, "F"))]
     data = [f"$E = {quantity_(spec, sc.emf, 'V')}$"] if sc.emf and sc.process == "discharge" else []
     if sc.time_constant:
         data.append(rf"$\tau = {quantity_(spec, sc.time_constant, 's')}$")
@@ -155,7 +158,8 @@ def draw_rc(spec: s.TransientSpec) -> Sketch:
         data.append(f"$R' = {quantity_(spec, sc.discharge_resistance, OHM)}$")
     if not sc.show.circuit or sc.view == "graph":
         data = [text("E", sc.emf, "V"), text("R", sc.resistance, OHM), text("C", sc.capacitance, "F")] + \
-               ([data[-1]] if data else [])
+               data[-1:]
+        data = list(dict.fromkeys(data))
     sk = exponential(spec, o, parts, data)
     if o["computed"]:
         sk.result("C" if o["computed"] == "capacitance" else "R", o["C"] if o["computed"] == "capacitance" else o["R"],
@@ -184,7 +188,8 @@ def draw_rl(spec: s.TransientSpec) -> Sketch:
 
     first = ("battery", text("E", sc.emf, "V")) if sc.process != "off" else ("switch", "$K$")
     coil = "$L, r$" if sc.coil_resistance else text("L", sc.inductance, "H")
-    parts = [first, ("resistor", text("R", sc.resistance, OHM)), ("inductor", coil)]
+    resistor = "$R$" if sc.other_resistances else text("R", sc.resistance, OHM)
+    parts = [first, ("resistor", resistor), ("inductor", coil)]
     data = []
     if sc.process == "off" and sc.emf:
         data.append(text("E", sc.emf, "V"))

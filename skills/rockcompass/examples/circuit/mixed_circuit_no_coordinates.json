@@ -1,0 +1,41 @@
+{
+  "results": true,
+  "series": [
+    {
+      "component": "battery",
+      "label": "E",
+      "quantity": "12 V"
+    },
+    {
+      "component": "resistor",
+      "label": "R_1",
+      "quantity": "100 Ω",
+      "current": "I_1"
+    },
+    {
+      "parallel": [
+        {
+          "component": "resistor",
+          "label": "R_2",
+          "quantity": "300 Ω",
+          "current": "I_2"
+        },
+        {
+          "series": [
+            {
+              "component": "resistor",
+              "label": "R_3",
+              "quantity": "100 Ω",
+              "current": "I_3"
+            },
+            {
+              "component": "lamp",
+              "label": "L",
+              "quantity": "50 Ω"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

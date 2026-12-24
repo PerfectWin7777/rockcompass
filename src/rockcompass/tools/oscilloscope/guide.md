@@ -33,8 +33,12 @@ hertz, seconds). The usual symbols are accepted as field names (`f`, `Um`, `time
 | `language` | `en`, `fr` | `en` | Language of the words written by the tool. |
 | `decimal_sign` | `.`, `,` |  | Decimal sign; a comma in French and a point in English when omitted. |
 | `monochrome` | true/false | `false` | Black and grey only, for photocopies. |
+| `grid` | true/false |  | Grid lines on the graphs, to read or to plot values. |
+| `unknown` | list of text |  | Symbols whose value the reader has to find: ['d'] writes 'd = ?' instead of the value. Giving '?' as a value does it too. |
+| `labels` | object `{symbol: name}` |  | Other names for the symbols written by the tool: {'B': 'B_0', 'E_1': 'E_A'}. null hides a label. |
 | `channels` | list of object (`channel`) | **required** |  |
 | `frequency` | number (> 0) |  | Frequency of the signals, in Hz. |
+| `period` | number (> 0) |  | Or their period, in s. |
 | `period_div` | number (> 0) |  | Or the period read on the screen, in divisions. |
 | `time_per_div` | number (> 0) |  | Time base in s per division; a usual one is chosen when omitted. |
 | `mode` | `time`, `xy` | `time` | 'xy': channel 2 against channel 1 (Lissajous figure). |
@@ -47,9 +51,12 @@ hertz, seconds). The usual symbols are accepted as field names (`f`, `Um`, `time
 | `shape` | `sine`, `square`, `triangle`, `sawtooth`, `dc`, `rectified`, `half_rectified` | `sine` |  |
 | `amplitude` | number (≥ 0) |  | Peak value Um, in V (the value itself for 'dc'). |
 | `amplitude_div` | number (≥ 0) |  | Or the peak value read on the screen, in divisions. |
+| `peak_to_peak` | number (> 0) |  | Or the peak-to-peak value, in V. |
+| `rms` | number (> 0) |  | Or the RMS value, in V. |
 | `volts_per_div` | number (> 0) |  | Vertical sensitivity, in V per division; a usual one is chosen when omitted. |
 | `offset` | number | `0.0` | Mean value added to the signal, in V. |
 | `phase` | number | `0.0` | Phase in degrees; positive: the signal is ahead. |
+| `delay` | number |  | Or the time shift in s; positive: the signal is late. |
 | `frequency` | number (> 0) |  | Another frequency than the first channel's (Lissajous figures), in Hz. |
 | `position` | number (≥ -4, ≤ 4) | `0.0` | Vertical position of its zero line, in divisions. |
 | `label` | text |  | Name of the signal, e.g. 'u_R'. |
@@ -58,6 +65,7 @@ hertz, seconds). The usual symbols are accepted as field names (`f`, `Um`, `time
 
 | Field | Values | Default | Meaning |
 |---|---|---|---|
+| `trace` | true/false | `true` | The signals; false leaves an empty screen to draw on. |
 | `settings` | true/false | `true` | The sensitivities and the time base under the screen. |
 | `measures` | true/false | `true` | The period, the peak and the time shift measured on the screen. |
 | `names` | true/false | `true` |  |
@@ -68,9 +76,17 @@ that the signal fills the screen.
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
-  computed. When a value is missing the error names it.
+  computed. When a value is missing the error names it, and when the data
+  disagree it says by how much.
+- `"?"` in place of a value, or its symbol in `unknown`, writes `d = ?` on the
+  figure: `{"gap": "?"}` when the value is not known, `"unknown": ["d"]` to hide
+  one that is given and still draw to scale.
+- `labels` renames what the tool writes, `{"B": "B_0", "F_1": "F_{A}"}`, and
+  `null` hides a label.
+- `grid: true` draws grid lines on the graphs, empty ones too.
 - `statement: true` draws the setup and the data without any answer; the same
-  specification without it gives the figure of the solution.
+  specification without it gives the figure of the solution. An exercise may
+  lack data: what is given is written, the rest stays a symbol.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal

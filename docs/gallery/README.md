@@ -16,17 +16,17 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`charged_particle`](#charged_particle) | [Cyclotron proton](#charged_particle-cyclotron-proton), [Electron full circle](#charged_particle-electron-full-circle), [Electron screen](#charged_particle-electron-screen), [Electron strip screen](#charged_particle-electron-strip-screen), [Hall effect copper](#charged_particle-hall-effect-copper), [Particle hits the plate](#charged_particle-particle-hits-the-plate), [Potassium isotopes](#charged_particle-potassium-isotopes), [Proton half circle](#charged_particle-proton-half-circle), [Proton statement french](#charged_particle-proton-statement-french), [Wien filter](#charged_particle-wien-filter), [Wien filter principle](#charged_particle-wien-filter-principle) |
 | [`chart`](#chart) | [Boxplots](#chart-boxplots), [Damped oscillation](#chart-damped-oscillation), [Donut energy](#chart-donut-energy), [Grouped bars](#chart-grouped-bars), [Histogram unequal classes](#chart-histogram-unequal-classes), [Histogram with polygon](#chart-histogram-with-polygon), [Horizontal bars](#chart-horizontal-bars), [Pie budget](#chart-pie-budget), [Rlc phase shift](#chart-rlc-phase-shift), [Scatter regression](#chart-scatter-regression), [Square and triangle](#chart-square-and-triangle), [Stacked bars](#chart-stacked-bars), [Stem children](#chart-stem-children), [Temperature lines](#chart-temperature-lines) |
 | [`chemistry`](#chemistry) | [Aromatic circles](#chemistry-aromatic-circles), [Chemfig passthrough](#chemistry-chemfig-passthrough), [Combustion balanced](#chemistry-combustion-balanced), [Condensed formulas](#chemistry-condensed-formulas), [Developed formulas](#chemistry-developed-formulas), [Drugs](#chemistry-drugs), [Equilibrium](#chemistry-equilibrium), [Esterification](#chemistry-esterification), [Functional groups](#chemistry-functional-groups), [Ions and salts](#chemistry-ions-and-salts), [Redox permanganate](#chemistry-redox-permanganate), [Two step synthesis](#chemistry-two-step-synthesis) |
-| [`circuit`](#circuit) | [Ac rlc solved](#circuit-ac-rlc-solved), [Led and resistor](#circuit-led-and-resistor), [Meters and lamps](#circuit-meters-and-lamps), [Parallel motor](#circuit-parallel-motor), [Potentiometer divider](#circuit-potentiometer-divider), [Rc charging](#circuit-rc-charging), [Rlc oscilloscope](#circuit-rlc-oscilloscope), [Series lamp](#circuit-series-lamp), [Two meshes solved](#circuit-two-meshes-solved), [Wheatstone bridge](#circuit-wheatstone-bridge) |
+| [`circuit`](#circuit) | [Ac rlc solved](#circuit-ac-rlc-solved), [American symbols unknown](#circuit-american-symbols-unknown), [Led and resistor](#circuit-led-and-resistor), [Meters and lamps](#circuit-meters-and-lamps), [Mixed circuit no coordinates](#circuit-mixed-circuit-no-coordinates), [Parallel motor](#circuit-parallel-motor), [Potentiometer divider](#circuit-potentiometer-divider), [Rc charging](#circuit-rc-charging), [Rlc oscilloscope](#circuit-rlc-oscilloscope), [Series lamp](#circuit-series-lamp), [Two meshes solved](#circuit-two-meshes-solved), [Wheatstone bridge](#circuit-wheatstone-bridge) |
 | [`climate_chart`](#climate_chart) | [Cairo desert](#climate_chart-cairo-desert), [Climate statement](#climate_chart-climate-statement), [Douala monsoon](#climate_chart-douala-monsoon), [Maroua gaussen](#climate_chart-maroua-gaussen), [Moscow continental](#climate_chart-moscow-continental), [Paris oceanic](#climate_chart-paris-oceanic), [Sydney southern](#climate_chart-sydney-southern), [Yaounde savanna](#climate_chart-yaounde-savanna) |
 | [`cross_section`](#cross_section) | [Folded section](#cross_section-folded-section), [Folded section french](#cross_section-folded-section-french), [Graben normal faults](#cross_section-graben-normal-faults), [Section from map](#cross_section-section-from-map), [Statement draw section](#cross_section-statement-draw-section), [Topographic profile map](#cross_section-topographic-profile-map), [Topographic profile statement](#cross_section-topographic-profile-statement), [Unconformity pluton dyke](#cross_section-unconformity-pluton-dyke) |
 | [`dipole_characteristic`](#dipole_characteristic) | [Battery and resistor](#dipole_characteristic-battery-and-resistor), [Diode threshold](#dipole_characteristic-diode-threshold), [Lamp operating point french](#dipole_characteristic-lamp-operating-point-french), [Led with its resistor](#dipole_characteristic-led-with-its-resistor), [Measured generator fit](#dipole_characteristic-measured-generator-fit), [Motor and generator statement](#dipole_characteristic-motor-and-generator-statement), [Resistor measured french](#dipole_characteristic-resistor-measured-french), [Zener diode](#dipole_characteristic-zener-diode) |
-| [`electric_field`](#electric_field) | [Capacitor potentials](#electric_field-capacitor-potentials), [Charged pendulum](#electric_field-charged-pendulum), [Dipole couple](#electric_field-dipole-couple), [Dipole field](#electric_field-dipole-field), [Field at a point](#electric_field-field-at-a-point), [Millikan drop](#electric_field-millikan-drop), [Quadrupole](#electric_field-quadrupole), [Rod statement french](#electric_field-rod-statement-french), [Triangle statement](#electric_field-triangle-statement), [Two like charges](#electric_field-two-like-charges) |
+| [`electric_field`](#electric_field) | [Capacitor gap to find french](#electric_field-capacitor-gap-to-find-french), [Capacitor potentials](#electric_field-capacitor-potentials), [Charged pendulum](#electric_field-charged-pendulum), [Dipole couple](#electric_field-dipole-couple), [Dipole field](#electric_field-dipole-field), [Field at a point](#electric_field-field-at-a-point), [Millikan drop](#electric_field-millikan-drop), [Quadrupole](#electric_field-quadrupole), [Rod statement french](#electric_field-rod-statement-french), [Triangle statement](#electric_field-triangle-statement), [Two like charges](#electric_field-two-like-charges) |
 | [`foundation_section`](#foundation_section) | [Block wall quantities](#foundation_section-block-wall-quantities), [Concrete wall slab comma](#foundation_section-concrete-wall-slab-comma), [Numbered statement](#foundation_section-numbered-statement), [Rubble wall flat footing](#foundation_section-rubble-wall-flat-footing) |
 | [`geometry2d`](#geometry2d) | [Circumcircle](#geometry2d-circumcircle), [Hexagon and sector](#geometry2d-hexagon-and-sector), [Incircle and bisectors](#geometry2d-incircle-and-bisectors), [Pythagoras](#geometry2d-pythagoras), [Rotation](#geometry2d-rotation), [Tangents from a point](#geometry2d-tangents-from-a-point), [Vectors parallelogram](#geometry2d-vectors-parallelogram) |
 | [`geometry3d`](#geometry3d) | [Axes plane](#geometry3d-axes-plane), [Cone section](#geometry3d-cone-section), [Cube diagonal](#geometry3d-cube-diagonal), [Cube section](#geometry3d-cube-section), [Cylinder](#geometry3d-cylinder), [Frustum](#geometry3d-frustum), [Prism](#geometry3d-prism), [Pyramid](#geometry3d-pyramid), [Sphere](#geometry3d-sphere), [Tetrahedron](#geometry3d-tetrahedron), [Vectors](#geometry3d-vectors) |
 | [`grain_size`](#grain_size) | [Beach sand folk ward](#grain_size-beach-sand-folk-ward), [Clay hydrometer and gravel](#grain_size-clay-hydrometer-and-gravel), [Fine soils french chart](#grain_size-fine-soils-french-chart), [Lateritic gravel gtr](#grain_size-lateritic-gravel-gtr), [Road materials astm](#grain_size-road-materials-astm), [Sandy soil sieve masses](#grain_size-sandy-soil-sieve-masses), [Statement sieve analysis](#grain_size-statement-sieve-analysis) |
 | [`graph`](#graph) | [Directed cycle](#graph-directed-cycle), [Undirected k4](#graph-undirected-k4), [Weighted digraph](#graph-weighted-digraph) |
-| [`induction`](#induction) | [Alternator](#induction-alternator), [Changing field](#induction-changing-field), [Lenz magnet away](#induction-lenz-magnet-away), [Lenz magnet towards](#induction-lenz-magnet-towards), [Limit speed french](#induction-limit-speed-french), [Loop statement french](#induction-loop-statement-french), [Loop through a field](#induction-loop-through-a-field), [Moving rod](#induction-moving-rod), [Self induction french](#induction-self-induction-french), [Transformer](#induction-transformer) |
+| [`induction`](#induction) | [Alternator](#induction-alternator), [Changing field](#induction-changing-field), [Lenz magnet away](#induction-lenz-magnet-away), [Lenz magnet towards](#induction-lenz-magnet-towards), [Limit speed french](#induction-limit-speed-french), [Loop statement french](#induction-loop-statement-french), [Loop through a field](#induction-loop-through-a-field), [Moving rod](#induction-moving-rod), [Self induction french](#induction-self-induction-french), [Transformer](#induction-transformer), [Triangular flux](#induction-triangular-flux) |
 | [`karnaugh_map`](#karnaugh_map) | [Four variable wrap](#karnaugh_map-four-variable-wrap), [Karnaugh statement](#karnaugh_map-karnaugh-statement), [Product of sums](#karnaugh_map-product-of-sums), [Seven segment a](#karnaugh_map-seven-segment-a), [Three variables](#karnaugh_map-three-variables), [With dont cares](#karnaugh_map-with-dont-cares) |
 | [`laplace_force`](#laplace_force) | [Barlow wheel](#laplace_force-barlow-wheel), [Cotton balance](#laplace_force-cotton-balance), [Cotton balance statement](#laplace_force-cotton-balance-statement), [Couple on a coil](#laplace_force-couple-on-a-coil), [Hanging rod](#laplace_force-hanging-rod), [Inclined rails french](#laplace_force-inclined-rails-french), [Moving coil meter](#laplace_force-moving-coil-meter), [Parallel conductors](#laplace_force-parallel-conductors), [Pivoted rod mercury](#laplace_force-pivoted-rod-mercury), [Rod on rails](#laplace_force-rod-on-rails) |
 | [`logic_diagram`](#logic_diagram) | [Full adder](#logic_diagram-full-adder), [Ieee terminals](#logic_diagram-ieee-terminals), [Logic statement](#logic_diagram-logic-statement), [Nand only](#logic_diagram-nand-only), [Nor only xor](#logic_diagram-nor-only-xor), [Sum of products](#logic_diagram-sum-of-products) |
@@ -52,7 +52,7 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`ternary`](#ternary) | [Cas system](#ternary-cas-system), [Folk sandstones](#ternary-folk-sandstones), [Qapf granitoids](#ternary-qapf-granitoids), [Qapf statement](#ternary-qapf-statement), [Qapf volcanic series](#ternary-qapf-volcanic-series), [Shepard estuary](#ternary-shepard-estuary), [Usda soil statement](#ternary-usda-soil-statement), [Usda soil textures](#ternary-usda-soil-textures) |
 | [`timeline`](#timeline) | [African independence name events](#timeline-african-independence-name-events), [Ancient rome bc](#timeline-ancient-rome-bc), [Ancient rome statement](#timeline-ancient-rome-statement), [Cold war dates](#timeline-cold-war-dates), [French revolution days](#timeline-french-revolution-days), [Great periods bce ce](#timeline-great-periods-bce-ce) |
 | [`timing_diagram`](#timing_diagram) | [Counter t flip flops](#timing_diagram-counter-t-flip-flops), [D flip flop](#timing_diagram-d-flip-flop), [Gates half adder](#timing_diagram-gates-half-adder), [Jk falling edge](#timing_diagram-jk-falling-edge), [Ripple divider](#timing_diagram-ripple-divider), [Timing statement](#timing_diagram-timing-statement) |
-| [`transient`](#transient) | [Lc energies french](#transient-lc-energies-french), [Rc charge](#transient-rc-charge), [Rc discharge french](#transient-rc-discharge-french), [Rc square wave](#transient-rc-square-wave), [Rc statement](#transient-rc-statement), [Rl current settles](#transient-rl-current-settles), [Rl on and off french](#transient-rl-on-and-off-french), [Rlc damped](#transient-rlc-damped), [Rlc three regimes](#transient-rlc-three-regimes) |
+| [`transient`](#transient) | [Lc energies french](#transient-lc-energies-french), [Rc capacitance to find](#transient-rc-capacitance-to-find), [Rc charge](#transient-rc-charge), [Rc discharge french](#transient-rc-discharge-french), [Rc square wave](#transient-rc-square-wave), [Rc statement](#transient-rc-statement), [Rc three resistances french](#transient-rc-three-resistances-french), [Rl current settles](#transient-rl-current-settles), [Rl on and off french](#transient-rl-on-and-off-french), [Rlc damped](#transient-rlc-damped), [Rlc three regimes](#transient-rlc-three-regimes) |
 | [`truth_table`](#truth_table) | [Alarm true false](#truth_table-alarm-true-false), [De morgan](#truth_table-de-morgan), [From minterms](#truth_table-from-minterms), [Full adder](#truth_table-full-adder), [Majority vote](#truth_table-majority-vote), [Truth statement](#truth_table-truth-statement) |
 | [`variation`](#variation) | [Cubic inflection](#variation-cubic-inflection), [Intermediate value theorem](#variation-intermediate-value-theorem), [Logarithm](#variation-logarithm), [Rational asymptote](#variation-rational-asymptote), [Square without derivative](#variation-square-without-derivative) |
 
@@ -6622,6 +6622,62 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
 
 </details>
 
+<a id="circuit-american-symbols-unknown"></a>
+### American symbols unknown
+
+![circuit / american_symbols_unknown](circuit/american_symbols_unknown.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Find the resistance",
+  "symbols": "american",
+  "series": [
+    {
+      "component": "battery",
+      "label": "V_S",
+      "quantity": "9 V"
+    },
+    {
+      "component": "ammeter",
+      "value": "30\\,\\mathrm{mA}"
+    },
+    {
+      "component": "resistor",
+      "label": "R_1",
+      "quantity": "120 Ω"
+    },
+    {
+      "component": "resistor",
+      "label": "R_2",
+      "quantity": "?"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "components": {
+    "ammeter": 1,
+    "battery": 1,
+    "resistor": 2
+  },
+  "sources": 1,
+  "independent_loops": 1,
+  "connected_parts": 1,
+  "open_switch": false,
+  "not_solved": "R_2 has no value"
+}
+```
+
+</details>
+
 <a id="circuit-led-and-resistor"></a>
 ### Led and resistor
 
@@ -6965,6 +7021,138 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
     },
     "power_supplied_W": 1.333,
     "equivalent_resistance_ohm": 12.0
+  }
+}
+```
+
+</details>
+
+<a id="circuit-mixed-circuit-no-coordinates"></a>
+### Mixed circuit no coordinates
+
+![circuit / mixed_circuit_no_coordinates](circuit/mixed_circuit_no_coordinates.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "series": [
+    {
+      "component": "battery",
+      "label": "E",
+      "quantity": "12 V"
+    },
+    {
+      "component": "resistor",
+      "label": "R_1",
+      "quantity": "100 Ω",
+      "current": "I_1"
+    },
+    {
+      "parallel": [
+        {
+          "component": "resistor",
+          "label": "R_2",
+          "quantity": "300 Ω",
+          "current": "I_2"
+        },
+        {
+          "series": [
+            {
+              "component": "resistor",
+              "label": "R_3",
+              "quantity": "100 Ω",
+              "current": "I_3"
+            },
+            {
+              "component": "lamp",
+              "label": "L",
+              "quantity": "50 Ω"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "components": {
+    "battery": 1,
+    "lamp": 1,
+    "resistor": 3
+  },
+  "sources": 1,
+  "independent_loops": 2,
+  "connected_parts": 1,
+  "open_switch": false,
+  "solution": {
+    "regime": "direct current, steady state",
+    "branches": [
+      {
+        "branch": "E",
+        "from": "A",
+        "to": "B",
+        "component": "battery",
+        "current_A": 0.06,
+        "voltage_V": -12.0,
+        "power_supplied_W": 0.72
+      },
+      {
+        "branch": "R_1",
+        "from": "B",
+        "to": "C",
+        "component": "resistor",
+        "current_A": 0.06,
+        "voltage_V": 6.0,
+        "power_received_W": 0.36
+      },
+      {
+        "branch": "R_2",
+        "from": "C",
+        "to": "D",
+        "component": "resistor",
+        "current_A": 0.02,
+        "voltage_V": 6.0,
+        "power_received_W": 0.12
+      },
+      {
+        "branch": "R_3",
+        "from": "E",
+        "to": "G",
+        "component": "resistor",
+        "current_A": 0.04,
+        "voltage_V": 4.0,
+        "power_received_W": 0.16
+      },
+      {
+        "branch": "L",
+        "from": "G",
+        "to": "F",
+        "component": "lamp",
+        "current_A": 0.04,
+        "voltage_V": 2.0,
+        "power_received_W": 0.08
+      }
+    ],
+    "potentials_V": {
+      "A": 0.0,
+      "B": 12.0,
+      "C": 6.0,
+      "D": 0.0,
+      "E": 6.0,
+      "F": 0.0,
+      "G": 2.0
+    },
+    "power_supplied_W": 0.72,
+    "equivalent_resistance_ohm": 200.0
   }
 }
 ```
@@ -13581,6 +13769,63 @@ Current-voltage characteristics: resistors, generators, motors and electrolysers
 ## electric_field
 
 Electric fields: field lines, equipotentials and Coulomb forces of point charges, the field at any point, a plane capacitor with a charged drop, a charged pendulum in equilibrium, a dipole and its couple.
+
+<a id="electric_field-capacitor-gap-to-find-french"></a>
+### Capacitor gap to find french
+
+![electric_field / capacitor_gap_to_find_french](electric_field/capacitor_gap_to_find_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "capacitor",
+    "U": "400 V",
+    "E": "10 000 V/m",
+    "plate_labels": [
+      "A",
+      "B"
+    ],
+    "show": {
+      "circuit": true
+    }
+  },
+  "statement": true,
+  "unknown": [
+    "d"
+  ],
+  "language": "fr"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "capacitor",
+  "length_unit": "cm",
+  "field_direction": "from the top plate to the other",
+  "formulas": {
+    "field": "E = U / d",
+    "potential": "V = E x (from the negative plate)",
+    "capacitance": "C = eps0 epsr S / d",
+    "charge": "Q = C U",
+    "energy": "W = C U^2 / 2"
+  },
+  "field_V_per_m": 10000.0,
+  "computed_from_the_others": {
+    "d": {
+      "value": 4.0,
+      "unit": "cm"
+    }
+  }
+}
+```
+
+</details>
 
 <a id="electric_field-capacitor-potentials"></a>
 ### Capacitor potentials
@@ -21139,6 +21384,70 @@ Electromagnetic induction: rod on rails, magnet and coil (Lenz's law), frame tha
   "I2_A": 0.5,
   "P1_W": 5.789,
   "P2_W": 5.5
+}
+```
+
+</details>
+
+<a id="induction-triangular-flux"></a>
+### Triangular flux
+
+![induction / triangular_flux](induction/triangular_flux.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "changing_field",
+    "quantity": "flux",
+    "turns": 200,
+    "points": [
+      [
+        "0 s",
+        "0 Wb"
+      ],
+      [
+        "20 ms",
+        "1 mWb"
+      ],
+      [
+        "40 ms",
+        0
+      ]
+    ]
+  },
+  "grid": true,
+  "labels": {
+    "e": "e(t)"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "changing_field",
+  "formulas": {
+    "flux": "Phi = N B S cos(theta)",
+    "emf": "e = -N S cos(theta) dB/dt"
+  },
+  "pieces": [
+    {
+      "from_s": 0.0,
+      "to_s": 0.02,
+      "emf_V": -10.0
+    },
+    {
+      "from_s": 0.02,
+      "to_s": 0.04,
+      "emf_V": 10.0
+    }
+  ],
+  "largest_flux_Wb": 0.2
 }
 ```
 
@@ -46653,6 +46962,89 @@ Transient regimes: charge and discharge of a capacitor, current in a coil, free 
 
 </details>
 
+<a id="transient-rc-capacitance-to-find"></a>
+### Rc capacitance to find
+
+![transient / rc_capacitance_to_find](transient/rc_capacitance_to_find.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "rc",
+    "process": "discharge",
+    "E": "10 V",
+    "R": "20 kΩ",
+    "C": "100 µF",
+    "curves": [
+      "u_C"
+    ],
+    "points": [
+      [
+        0,
+        10
+      ],
+      [
+        1,
+        6.1
+      ],
+      [
+        2,
+        3.7
+      ],
+      [
+        3,
+        2.2
+      ],
+      [
+        4,
+        1.4
+      ],
+      [
+        6,
+        0.5
+      ]
+    ],
+    "view": "graph",
+    "show": {
+      "tangent": false,
+      "marks": false
+    }
+  },
+  "grid": true,
+  "unknown": [
+    "C"
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rc",
+  "process": "discharge",
+  "formulas": {
+    "time_constant": "tau = R C",
+    "charge": "u_C = E (1 - exp(-t/tau)), i = (E/R) exp(-t/tau)",
+    "discharge": "u_C = E exp(-t/tau), i = -(E/R) exp(-t/tau)",
+    "energy": "W = C E^2 / 2"
+  },
+  "time_constant_s": 2.0,
+  "largest_current_A": 0.0005,
+  "u_C_at_tau_V": 3.679,
+  "charge_at_99_percent_after_s": 9.21,
+  "largest_charge_C": 0.001,
+  "energy_stored_J": 0.005,
+  "half_life_s": 1.386
+}
+```
+
+</details>
+
 <a id="transient-rc-charge"></a>
 ### Rc charge
 
@@ -46848,6 +47240,69 @@ Transient regimes: charge and discharge of a capacitor, current in a coil, free 
   "largest_charge_C": 0.000198,
   "energy_stored_J": 0.000891,
   "half_life_s": 0.07167
+}
+```
+
+</details>
+
+<a id="transient-rc-three-resistances-french"></a>
+### Rc three resistances french
+
+![transient / rc_three_resistances_french](transient/rc_three_resistances_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "rc",
+    "E": "6 V",
+    "R": "1 kΩ",
+    "other_resistances": [
+      "2 kΩ",
+      "5 kΩ"
+    ],
+    "C": "1 µF",
+    "curves": [
+      "u_C"
+    ]
+  },
+  "grid": true,
+  "language": "fr"
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rc",
+  "process": "charge",
+  "formulas": {
+    "time_constant": "tau = R C",
+    "charge": "u_C = E (1 - exp(-t/tau)), i = (E/R) exp(-t/tau)",
+    "discharge": "u_C = E exp(-t/tau), i = -(E/R) exp(-t/tau)",
+    "energy": "W = C E^2 / 2"
+  },
+  "time_constant_s": 0.001,
+  "largest_current_A": 0.006,
+  "u_C_at_tau_V": 3.793,
+  "charge_at_99_percent_after_s": 0.004605,
+  "largest_charge_C": 6e-06,
+  "energy_stored_J": 1.8e-05,
+  "half_life_s": 0.0006931,
+  "other_resistances": [
+    {
+      "resistance_ohm": 2000.0,
+      "time_constant_s": 0.002
+    },
+    {
+      "resistance_ohm": 5000.0,
+      "time_constant_s": 0.005
+    }
+  ]
 }
 ```
 

@@ -1,6 +1,7 @@
 """What people ask for: the requests of ``requests_physics.py`` are drawn, or refused with a message that helps."""
 
 import copy
+import random
 import re
 from concurrent.futures import ThreadPoolExecutor
 
@@ -183,3 +184,65 @@ def test_figures_are_drawn_from_several_threads():
     with ThreadPoolExecutor(4) as pool:
         figures = list(pool.map(lambda s: rc.draw("oscilloscope", s, engine="typst", print_width=60).png(dpi=50), specs * 2))
     assert all(f[:4] == b"\x89PNG" for f in figures)
+
+
+# ------------------------------------------------------------------ circuits without coordinates
+
+def random_group(rng, depth):
+    """A random circuit of resistors in series and in parallel, and its resistance."""
+    kind = rng.choice(["one", "series", "parallel"]) if depth else "one"
+    if kind == "one":
+        value = rng.randrange(10, 500, 10)
+        return {"component": "resistor", "label": f"R_{{{rng.randrange(1000)}}}", "quantity": value}, float(value)
+    parts = [random_group(rng, depth - 1) for _ in range(rng.randint(2, 3))]
+    total = sum(r for _, r in parts) if kind == "series" else 1 / sum(1 / r for _, r in parts)
+    return {kind: [p for p, _ in parts]}, total
+
+
+def crossing(a, b, c, d):
+    """Whether two horizontal or vertical segments share more than an end."""
+    xs, ys = sorted((a[0], b[0])), sorted((a[1], b[1]))
+    us, vs = sorted((c[0], d[0])), sorted((c[1], d[1]))
+    x0, x1, y0, y1 = max(xs[0], us[0]), min(xs[1], us[1]), max(ys[0], vs[0]), min(ys[1], vs[1])
+    if x0 > x1 + 1e-6 or y0 > y1 + 1e-6:
+        return False
+    point = x1 - x0 < 1e-6 and y1 - y0 < 1e-6
+    ends = {(round(p[0], 3), round(p[1], 3)) for p in (a, b)} & {(round(p[0], 3), round(p[1], 3)) for p in (c, d)}
+    return not (point and (round(x0, 3), round(y0, 3)) in ends)
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_a_circuit_without_coordinates_is_the_circuit_asked_for(seed):
+    rng = random.Random(seed)
+    group, total = random_group(rng, 3)
+    parts = group["series"] if "series" in group else [group]
+    spec = rc.validate("circuit", {"series": [{"component": "battery", "label": "E", "quantity": 12}, *parts]})
+    solution = get_tool("circuit").facts(spec)["solution"]
+    assert solution["equivalent_resistance_ohm"] == pytest.approx(total, rel=1e-3)
+    at = {n.id: n.coords for n in spec.nodes}
+    lines = [(at[b.from_node], at[b.to_node]) for b in spec.branches]
+    for i, (a, b) in enumerate(lines):
+        assert abs(a[0] - b[0]) < 1e-6 or abs(a[1] - b[1]) < 1e-6                     # nothing slanted
+        assert not any(crossing(a, b, c, d) for c, d in lines[i + 1:])
+
+
+@pytest.mark.parametrize("spec,message", [
+    ({"series": [{"component": "battery"}]}, "at least two components"),
+    ({"series": [{"component": "battery"}, ["R"]]}, "parallel"),
+    ({"series": [{"component": "battery"}, {"component": "resistor", "from_node": "A"}]}, "not needed"),
+    ({"series": [{"component": "battery"}, {"component": "resistor", "quantity": "5 V"}]}, "right unit"),
+    ({"series": [{"component": "battery"}, {"component": "resistor"}], "nodes": [{"id": "A", "coords": [0, 0]}]}, "not both"),
+    ({}, "at least two 'nodes'"),
+])
+def test_a_wrong_circuit_is_explained(spec, message):
+    with pytest.raises(rc.SpecError, match=message):
+        rc.validate("circuit", spec)
+
+
+def test_an_unknown_resistance_hides_its_value():
+    spec = rc.examples("circuit")["american_symbols_unknown"]
+    assert "R_2 = \\,?" in tikz("circuit", spec)
+    spec["series"][-1]["quantity"] = "180 Ω"
+    assert "180" in tikz("circuit", spec)
+    hidden = tikz("circuit", dict(spec, unknown=["R_2"]))
+    assert "180" not in hidden and "R_2 = \\,?" in hidden

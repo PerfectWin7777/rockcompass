@@ -236,7 +236,11 @@ class CircuitSpec(Spec):
                 raise ValueError("give 'series', or 'nodes' and 'branches', not both")
             from .arrange import arrange
 
-            data.update({k: v for k, v in arrange(data.pop("series")).items()})
+            data.update(arrange(data.pop("series")))
+            xs, ys = zip(*[n["coords"] for n in data["nodes"]])
+            size = max(max(xs) - min(xs), max(ys) - min(ys))
+            if size > 24 and isinstance(data.get("config") or {}, dict):                   # a page is not wider
+                data["config"] = {"scale": round(24 / size, 3), **(data.get("config") or {})}
         return data
 
     @model_validator(mode="after")

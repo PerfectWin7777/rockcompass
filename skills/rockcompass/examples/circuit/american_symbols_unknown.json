@@ -1,0 +1,25 @@
+{
+  "title": "Find the resistance",
+  "symbols": "american",
+  "series": [
+    {
+      "component": "battery",
+      "label": "V_S",
+      "quantity": "9 V"
+    },
+    {
+      "component": "ammeter",
+      "value": "30\\,\\mathrm{mA}"
+    },
+    {
+      "component": "resistor",
+      "label": "R_1",
+      "quantity": "120 Ω"
+    },
+    {
+      "component": "resistor",
+      "label": "R_2",
+      "quantity": "?"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "scene": {
+    "type": "capacitor",
+    "U": "400 V",
+    "E": "10 000 V/m",
+    "plate_labels": [
+      "A",
+      "B"
+    ],
+    "show": {
+      "circuit": true
+    }
+  },
+  "statement": true,
+  "unknown": [
+    "d"
+  ],
+  "language": "fr"
+}

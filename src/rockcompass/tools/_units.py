@@ -172,6 +172,11 @@ class Measured(Spec):
     #: Units of the fields that differ from :data:`FIELDS`; a tuple gives one unit to each number of a pair.
     units_of: ClassVar[Dict[str, Union[str, Tuple[str, ...]]]] = {}
 
+    @classmethod
+    def units_for(cls, data: Mapping) -> Dict[str, Union[str, Tuple[str, ...]]]:
+        """:attr:`units_of`, for a model whose units are fields of the specification."""
+        return cls.units_of
+
     @model_validator(mode="before")
     @classmethod
     def _read_units(cls, data: Any) -> Any:
@@ -186,7 +191,7 @@ class Measured(Spec):
             info = cls.model_fields.get(name)
             if info is None or not _has_text(value) or not _numeric(info.annotation):
                 continue
-            unit = cls.units_of.get(name, FIELDS.get(name, ""))
+            unit = cls.units_for(data).get(name, FIELDS.get(name, ""))
             if name == "area" and "area_unit" in cls.model_fields:
                 unit = str(data.get("area_unit") or cls.model_fields["area_unit"].default)
             out[name] = _read(value, unit, name)

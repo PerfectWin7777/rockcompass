@@ -136,6 +136,10 @@ class ChangingFieldScene(_Base):
     resistance: Optional[float] = Field(None, gt=0)
     show_flux: bool = False
 
+    @classmethod
+    def units_for(cls, data: Any) -> dict:
+        return {"points": (data.get("time_unit", "s"), "Wb" if data.get("quantity") == "flux" else data.get("field_unit", "T"))}
+
     @model_validator(mode="after")
     def _area(self) -> "ChangingFieldScene":
         if self.area is None and self.quantity == "field":
@@ -159,6 +163,10 @@ class SelfInductionScene(_Base):
     @classmethod
     def _self_aliases(cls, data: Any) -> Any:
         return renamed(data, L="inductance", r="resistance")
+
+    @classmethod
+    def units_for(cls, data: Any) -> dict:
+        return {"points": (data.get("time_unit", "ms"), data.get("current_unit", "A"))}
 
 
 class TransformerScene(Measured):

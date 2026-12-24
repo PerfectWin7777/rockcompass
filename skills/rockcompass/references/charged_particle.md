@@ -22,6 +22,10 @@ below. The fields of the scene can also be written at the top level, with
 except lengths, which are in the scene's `length_unit`. The usual symbols are
 accepted as field names (`v0`, `U`, `U0`, `d`, `L`, `D`, `B`, `R`).
 
+A number can also be a text with its unit: `"400 V"`, `"1,5 mT"`, `"5 mm"`,
+`"2e7 m/s"`, `"1.6 × 10^-19 C"`. It is converted, and a unit of another kind is
+refused.
+
 A `particle` is a name (`electron`, `positron`, `proton`, `antiproton`,
 `deuteron`, `alpha`) or an object with a charge (`charge` in coulombs or
 `charge_number` in units of e) and a mass (`mass` in kilograms or `mass_u` in
@@ -38,6 +42,9 @@ atomic mass units).
 | `language` | `en`, `fr` | `en` | Language of the words written by the tool. |
 | `decimal_sign` | `.`, `,` |  | Decimal sign; a comma in French and a point in English when omitted. |
 | `monochrome` | true/false | `false` | Black and grey only, for photocopies. |
+| `grid` | true/false |  | Grid lines on the graphs, to read or to plot values. |
+| `unknown` | list of text |  | Symbols whose value the reader has to find: ['d'] writes 'd = ?' instead of the value. Giving '?' as a value does it too. |
+| `labels` | object `{symbol: name}` |  | Other names for the symbols written by the tool: {'B': 'B_0', 'E_1': 'E_A'}. null hides a label. |
 
 ## Scene `deflection`
 
@@ -62,7 +69,7 @@ A charged particle between two parallel plates, then in a straight line to a scr
 
 | Field | Values | Default | Meaning |
 |---|---|---|---|
-| `name` | `electron`, `positron`, `proton`, `antiproton`, `deuteron`, `alpha` |  | A named particle; its charge and mass are known. |
+| `name` | `electron`, `positron`, `proton`, `antiproton`, `deuteron`, `alpha` |  | A named particle; its charge and mass are known. Give 'label' to name another one. |
 | `charge` | number |  | Signed charge in coulombs, for another particle. |
 | `charge_number` | integer (≥ -100, ≤ 100) |  | Or the charge in units of e: 1 for Na+, -2 for SO4 2-. |
 | `mass` | number (> 0) |  | Mass in kg. |
@@ -172,6 +179,7 @@ A cyclotron: half circles that grow at each crossing of the gap between the dees
 | `field` | number (> 0) |  | Magnetic field B, in T. |
 | `voltage` | number (> 0) |  | Peak voltage between the dees, in V. |
 | `radius` | number (> 0) |  | Radius of the dees, in the length unit. |
+| `energy` | number (> 0) |  | Final kinetic energy, in J ('20 MeV' is read too): the radius, or the field, is computed. |
 | `turns` | number (≥ 1, ≤ 8) | `4` | Turns drawn (a real particle makes many more). |
 | `direction` | `out`, `in` | `in` |  |
 | `length_unit` | `m`, `cm`, `mm`, `um` | `cm` |  |
@@ -201,9 +209,17 @@ The Hall effect in a thin plate carrying a current, with the field across it.
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
-  computed. When a value is missing the error names it.
+  computed. When a value is missing the error names it, and when the data
+  disagree it says by how much.
+- `"?"` in place of a value, or its symbol in `unknown`, writes `d = ?` on the
+  figure: `{"gap": "?"}` when the value is not known, `"unknown": ["d"]` to hide
+  one that is given and still draw to scale.
+- `labels` renames what the tool writes, `{"B": "B_0", "F_1": "F_{A}"}`, and
+  `null` hides a label.
+- `grid: true` draws grid lines on the graphs, empty ones too.
 - `statement: true` draws the setup and the data without any answer; the same
-  specification without it gives the figure of the solution.
+  specification without it gives the figure of the solution. An exercise may
+  lack data: what is given is written, the rest stays a symbol.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal

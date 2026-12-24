@@ -31,6 +31,11 @@ All notable changes to RockCompass are listed here. Versions follow
   voltages and powers of every branch in direct current (diodes, Zener diodes and motors included)
   and in the sinusoidal regime, readings of the meters, equivalent source between two nodes or as a component sees
   it. Whatever the solver uses is written on the figure, in the exercise as in the solution.
+- The electricity and magnetism tools read values with their unit (`"400 V"`, `"1,5 mT"`, `"5 mm"`),
+  compute one value from the others, write `d = ?` for an unknown (`"?"` or `unknown`), rename or hide
+  what they write (`labels`), draw an exercise with a part of its data and a grid on their graphs.
+- `circuit`: circuits in series and in parallel without coordinates (`series`), American symbols, a
+  title, unknown values, values with their unit in `quantity`.
 - `circuit`: twelve more components (potentiometer, photoresistor, thermistor, polarized capacitor,
   cell, current source, square wave generator, Zener diode, galvanometer, ohmmeter, push button,
   box), in LaTeX and in Typst.
@@ -39,6 +44,8 @@ All notable changes to RockCompass are listed here. Versions follow
 
 - `circuit`: the long plate of a battery, its + pole, is now at `to_node`, in agreement with its
   voltage arrow. Versions 0.1.0 to 0.2.0 drew the battery of `circuit` the other way round.
+- Figures can be drawn from several threads: the first drawings of a server no longer race for the
+  registry, and pdfium is used by one thread at a time.
 - Print layout: a figure whose height was at its limit could stop above the width asked for.
 - Typst: a decimal comma written `{,}` in a formula is no longer followed by a space.
 

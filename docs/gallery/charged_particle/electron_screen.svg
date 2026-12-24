@@ -52,6 +52,8 @@
 <path id="g4-52" d="M564 164V203H447V645C447 668 447 675 422 675C404 675 402 672 393 660L46 203V164H357V84C357 51 357 39 273 39H244V0L402 4L560 0V39H531C447 39 447 51 447 84V164ZM364 203H89L364 566Z"/>
 <path id="g4-50" d="M538 187H501C499 173 489 107 474 96C467 90 386 90 372 90H185L313 194C347 221 436 285 467 315C497 345 538 396 538 467C538 592 425 665 291 665C162 665 72 580 72 486C72 435 115 429 126 429C151 429 180 447 180 483C180 505 167 537 123 537C146 588 207 626 276 626C381 626 437 548 437 467C437 396 390 323 320 259L83 42C73 32 72 31 72 0H507Z"/>
 <path id="g2-57" d="M470 329C470 600 350 666 260 666C145 666 43 573 43 442C43 315 135 219 248 219C321 219 361 272 379 315V293C379 49 268 6 211 6C188 6 137 10 111 43H115C123 41 162 49 162 89C162 115 144 135 116 135C88 135 69 117 69 87C69 21 122 -22 212 -22C341 -22 470 110 470 329ZM377 421C377 348 344 244 250 244C234 244 185 244 153 306C134 344 134 393 134 441C134 489 134 539 155 577C185 628 224 641 260 641C328 641 355 572 359 562C373 525 377 464 377 421Z"/>
+<path id="g7-99" d="M533 101C533 110 522 121 514 121C509 121 508 120 493 105C439 43 346 23 275 23C192 23 162 77 162 135C162 138 164 254 233 339C248 356 300 408 376 408C381 408 434 408 464 384C451 381 417 364 417 327C417 302 436 289 457 289C481 289 515 306 515 354C515 419 439 441 375 441C220 441 75 307 75 168C75 73 144 -10 273 -10C461 -10 533 90 533 101Z"/>
+<path id="g2-101" d="M427 119C427 126 422 132 413 132C403 132 400 125 399 121C365 19 276 17 261 17C213 17 172 44 149 78C116 127 115 187 115 229H400C422 229 427 229 427 250C427 353 371 448 243 448C123 448 29 344 29 220C29 89 134 -11 256 -11C378 -11 427 96 427 119ZM359 253H116C125 407 215 423 243 423C298 423 358 381 359 253Z"/>
 </defs>
 <g transform="matrix(1 0 0 -1 0 185.759)">
 <path transform="matrix(1 0 0 1 0.328 112.299)" d="M95.8405 22.6775 L95.8405 -22.6775" fill="none" stroke="#ff6600" stroke-width="0.3985" stroke-miterlimit="10"/>
@@ -237,19 +239,26 @@
 <use xlink:href="#g3-61" transform="matrix(0.009 0 0 0.009 340.382 21.861)" fill="#000000"/>
 <use xlink:href="#g2-115" transform="matrix(0.009 0 0 0.009 344.989 21.861)" fill="#000000"/>
 <use xlink:href="#g4-50" transform="matrix(0.006 0 0 0.006 348.624 25.67)" fill="#000000"/>
-<use xlink:href="#g3-118" transform="matrix(0.009 0 0 0.009 148.611 6.072)" fill="#000000"/>
-<use xlink:href="#g7-83" transform="matrix(0.006 0 0 0.006 153.088 5.076)" fill="#000000"/>
-<use xlink:href="#g2-61" transform="matrix(0.009 0 0 0.009 160.986 6.072)" fill="#000000"/>
-<use xlink:href="#g2-49" transform="matrix(0.009 0 0 0.009 170.7092 6.072)" fill="#000000"/>
-<use xlink:href="#g3-58" transform="matrix(0.009 0 0 0.009 175.321 6.072)" fill="#000000"/>
-<use xlink:href="#g2-56" transform="matrix(0.009 0 0 0.009 177.881 6.072)" fill="#000000"/>
-<use xlink:href="#g2-57" transform="matrix(0.009 0 0 0.009 182.4888 6.072)" fill="#000000"/>
-<use xlink:href="#g1-2" transform="matrix(0.009 0 0 0.009 189.144 6.072)" fill="#000000"/>
-<use xlink:href="#g2-49" transform="matrix(0.009 0 0 0.009 198.36 6.072)" fill="#000000"/>
-<use xlink:href="#g2-48" transform="matrix(0.009 0 0 0.009 202.9678 6.072)" fill="#000000"/>
-<use xlink:href="#g4-55" transform="matrix(0.006 0 0 0.006 207.575 9.881)" fill="#000000"/>
-<use xlink:href="#g2-109" transform="matrix(0.009 0 0 0.009 213.262 6.072)" fill="#000000"/>
-<use xlink:href="#g3-61" transform="matrix(0.009 0 0 0.009 220.98 6.072)" fill="#000000"/>
-<use xlink:href="#g2-115" transform="matrix(0.009 0 0 0.009 225.587 6.072)" fill="#000000"/>
+<use xlink:href="#g3-118" transform="matrix(0.009 0 0 0.009 122.021 6.072)" fill="#000000"/>
+<use xlink:href="#g7-83" transform="matrix(0.006 0 0 0.006 126.497 5.076)" fill="#000000"/>
+<use xlink:href="#g2-61" transform="matrix(0.009 0 0 0.009 134.395 6.072)" fill="#000000"/>
+<use xlink:href="#g2-49" transform="matrix(0.009 0 0 0.009 144.1271 6.072)" fill="#000000"/>
+<use xlink:href="#g3-58" transform="matrix(0.009 0 0 0.009 148.73 6.072)" fill="#000000"/>
+<use xlink:href="#g2-56" transform="matrix(0.009 0 0 0.009 151.29 6.072)" fill="#000000"/>
+<use xlink:href="#g2-57" transform="matrix(0.009 0 0 0.009 155.8978 6.072)" fill="#000000"/>
+<use xlink:href="#g1-2" transform="matrix(0.009 0 0 0.009 162.554 6.072)" fill="#000000"/>
+<use xlink:href="#g2-49" transform="matrix(0.009 0 0 0.009 171.769 6.072)" fill="#000000"/>
+<use xlink:href="#g2-48" transform="matrix(0.009 0 0 0.009 176.3768 6.072)" fill="#000000"/>
+<use xlink:href="#g4-55" transform="matrix(0.006 0 0 0.006 180.984 9.881)" fill="#000000"/>
+<use xlink:href="#g2-109" transform="matrix(0.009 0 0 0.009 186.671 6.072)" fill="#000000"/>
+<use xlink:href="#g3-61" transform="matrix(0.009 0 0 0.009 194.389 6.072)" fill="#000000"/>
+<use xlink:href="#g2-115" transform="matrix(0.009 0 0 0.009 198.997 6.072)" fill="#000000"/>
+<use xlink:href="#g3-69" transform="matrix(0.009 0 0 0.009 211.847 6.072)" fill="#000000"/>
+<use xlink:href="#g7-99" transform="matrix(0.006 0 0 0.006 218.629 5.076)" fill="#000000"/>
+<use xlink:href="#g2-61" transform="matrix(0.009 0 0 0.009 225.029 6.072)" fill="#000000"/>
+<use xlink:href="#g2-49" transform="matrix(0.009 0 0 0.009 234.7522 6.072)" fill="#000000"/>
+<use xlink:href="#g2-107" transform="matrix(0.009 0 0 0.009 240.9022 6.072)" fill="#000000"/>
+<use xlink:href="#g2-101" transform="matrix(0.009 0 0 0.009 245.5056 6.072)" fill="#000000"/>
+<use xlink:href="#g2-86" transform="matrix(0.009 0 0 0.009 248.8429 6.072)" fill="#000000"/>
 </g>
 </svg>

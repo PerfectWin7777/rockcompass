@@ -86,7 +86,7 @@ requests followed through every step.
 
 ## Gallery
 
-Every image here was drawn by RockCompass from one of the 351 JSON examples that ship
+Every image here was drawn by RockCompass from one of the 357 JSON examples that ship
 with it. Click an image to see its JSON and the facts computed from it.
 
 <table>
@@ -101,7 +101,7 @@ with it. Click an image to see its JSON and the facts computed from it.
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#ac_circuit-resonance-two-resistances"><img src="docs/gallery/ac_circuit/resonance_two_resistances.png" alt="ac_circuit: resonance_two_resistances" height="160"></a><br><sub><code>ac_circuit</code> · sharp and flat resonance</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#oscilloscope-phase-shift-rc"><img src="docs/gallery/oscilloscope/phase_shift_rc.png" alt="oscilloscope: phase_shift_rc" height="160"></a><br><sub><code>oscilloscope</code> · two channels of an oscilloscope</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#dipole_characteristic-led-with-its-resistor"><img src="docs/gallery/dipole_characteristic/led_with_its_resistor.png" alt="dipole_characteristic: led_with_its_resistor" height="160"></a><br><sub><code>dipole_characteristic</code> · LED, its resistor and their operating point</sub></td></tr>
 </table>
 
-The [full gallery](docs/gallery/README.md) shows all 351 examples with their JSON and
+The [full gallery](docs/gallery/README.md) shows all 357 examples with their JSON and
 their facts; the PNG and SVG files are in [`docs/gallery/`](docs/gallery).
 
 ## LaTeX or Typst
@@ -1289,6 +1289,33 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   <img src="docs/gallery/circuit/rlc_oscilloscope.png" alt="RLC circuit with oscilloscope channels" height="170">
 </p>
 
+A circuit in series and in parallel needs no coordinates, only the components a loop meets:
+
+<p align="center">
+  <img src="docs/gallery/circuit/mixed_circuit_no_coordinates.png" alt="A battery, a resistor, then a resistor in parallel with a resistor and a lamp" height="190">
+  <img src="docs/gallery/circuit/american_symbols_unknown.png" alt="American symbols and an unknown resistance" height="190">
+</p>
+
+<!-- tool: circuit -->
+```json
+{
+  "results": true,
+  "series": [
+    {"component": "battery", "label": "E", "quantity": "12 V"},
+    {"component": "resistor", "label": "R_1", "quantity": "100 Ω", "current": "I_1"},
+    {"parallel": [
+      {"component": "resistor", "label": "R_2", "quantity": "300 Ω", "current": "I_2"},
+      {"series": [
+        {"component": "resistor", "label": "R_3", "quantity": "100 Ω", "current": "I_3"},
+        {"component": "lamp", "label": "L", "quantity": "50 Ω"}
+      ]}
+    ]}
+  ]
+}
+```
+
+Any other circuit is given by its nodes and its branches:
+
 ```json
 {
   "config": {"scale": 1.0},
@@ -1311,12 +1338,14 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 }
 ```
 
-- You place the nodes; each branch joins two nodes through one component:
+- `"symbols": "american"` draws zigzag resistors; `"unknown": ["R_2"]`, or `"?"` as a value,
+  writes `R_2 = ?`; `title`, `language` and `monochrome` as in the other tools.
+- Each branch joins two nodes through one component:
   `resistor`, `variable_resistor`, `potentiometer`, `photoresistor`, `thermistor`, `capacitor`,
   `polarized_capacitor`, `inductor`, `lamp`, `motor`, `diode`, `led`, `zener`, `fuse`, `battery`,
   `cell`, `ac_generator`, `square_generator`, `current_source`, `ammeter`, `voltmeter`,
   `galvanometer`, `ohmmeter`, `switch_open`, `switch_closed`, `push_button`, `box`, `wire`.
-- Give the values as numbers (`quantity`, in SI units) and the circuit is **solved**: every current,
+- Give the values (`quantity`), as numbers in SI units or as texts, `"4.7 kΩ"`, and the circuit is **solved**: every current,
   voltage and power, in direct current or, with `config.frequency`, in the sinusoidal regime.
   `config.results` writes the values of the arrows under the diagram and the readings beside the
   meters; `config.thevenin` gives the equivalent source: `"R"` for the generator that feeds R (the
@@ -1332,6 +1361,21 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   every problem is reported at once.
 - **Facts:** `components` (count per type), `sources`, `independent_loops`,
   `connected_parts`, `open_switch`, and `solution` (or `not_solved` with the reason).
+
+### What the electricity and magnetism tools share
+
+The nine tools below take their data as people write them, and one exercise gives two figures, the
+question and its answer:
+
+- **Units:** a number in SI units, or a text: `"400 V"`, `"1,5 mT"`, `"5 mm"`, `"1.6 × 10^-19 C"`. A
+  unit of another kind is refused.
+- **One value from the others:** give the voltage and the field of a capacitor and its gap is computed;
+  the same for a radius, a number of turns, an inductance. Data that disagree are refused.
+- **Unknowns:** `"?"` as a value, or `"unknown": ["d"]`, writes `d = ?`.
+- **Names:** `"labels": {"B": "B_0"}` renames what is written, `null` hides it.
+- `statement` draws the exercise, even with a part of its data; `results` writes the answers;
+  `qualitative` keeps the symbols alone; `grid`, `monochrome`, `title`, `width`, `digits` and
+  `language` do what they say.
 
 ### `electric_field`: electric fields, with their lines computed
 
@@ -2447,7 +2491,7 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
 
 ### Examples
 
-Every tool ships with ready-made specifications, 351 in all, written to be used as they
+Every tool ships with ready-made specifications, 357 in all, written to be used as they
 are or as a starting point. They live next to each tool, in
 `src/rockcompass/tools/<tool>/examples/`, and are reached from anywhere:
 

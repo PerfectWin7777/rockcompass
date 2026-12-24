@@ -23,6 +23,10 @@ below. The fields of the scene can also be written at the top level, with
 except lengths, which are in the scene's `length_unit`. The usual symbols are
 accepted as field names (`I`, `B`, `L`, `m`, `alpha`, `N`).
 
+A number can also be a text with its unit: `"400 V"`, `"1,5 mT"`, `"5 mm"`,
+`"2e7 m/s"`, `"1.6 × 10^-19 C"`. It is converted, and a unit of another kind is
+refused.
+
 | Field | Values | Default | Meaning |
 |---|---|---|---|
 | `title` | text |  | Title above the figure. |
@@ -34,6 +38,9 @@ accepted as field names (`I`, `B`, `L`, `m`, `alpha`, `N`).
 | `language` | `en`, `fr` | `en` | Language of the words written by the tool. |
 | `decimal_sign` | `.`, `,` |  | Decimal sign; a comma in French and a point in English when omitted. |
 | `monochrome` | true/false | `false` | Black and grey only, for photocopies. |
+| `grid` | true/false |  | Grid lines on the graphs, to read or to plot values. |
+| `unknown` | list of text |  | Symbols whose value the reader has to find: ['d'] writes 'd = ?' instead of the value. Giving '?' as a value does it too. |
+| `labels` | object `{symbol: name}` |  | Other names for the symbols written by the tool: {'B': 'B_0', 'E_1': 'E_A'}. null hides a label. |
 
 ## Scene `rails`
 
@@ -50,6 +57,7 @@ A rod free to move on two horizontal rails joined to a generator, seen from abov
 | `mass` | number (> 0) |  | Mass of the rod in kg: its acceleration is computed. |
 | `friction` | number (≥ 0) | `0.0` | Friction force on the rod, in N. |
 | `distance` | number (> 0) |  | Distance travelled from rest: work, time, final speed. |
+| `force` | number (> 0) |  | The Laplace force in N, given instead of the current, the field or the length, which is then computed. |
 | `emf` | number (> 0) |  | Emf of the generator, in V. |
 | `resistance` | number (> 0) |  | Resistance of the circuit, in ohms: I = E / R. |
 
@@ -176,9 +184,17 @@ Two long parallel conductors that attract or repel each other.
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
-  computed. When a value is missing the error names it.
+  computed. When a value is missing the error names it, and when the data
+  disagree it says by how much.
+- `"?"` in place of a value, or its symbol in `unknown`, writes `d = ?` on the
+  figure: `{"gap": "?"}` when the value is not known, `"unknown": ["d"]` to hide
+  one that is given and still draw to scale.
+- `labels` renames what the tool writes, `{"B": "B_0", "F_1": "F_{A}"}`, and
+  `null` hides a label.
+- `grid: true` draws grid lines on the graphs, empty ones too.
 - `statement: true` draws the setup and the data without any answer; the same
-  specification without it gives the figure of the solution.
+  specification without it gives the figure of the solution. An exercise may
+  lack data: what is given is written, the rest stays a symbol.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal

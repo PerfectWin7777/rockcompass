@@ -24,6 +24,10 @@ below. The fields of the scene can also be written at the top level, with
 `current` are RMS values. The usual symbols are
 accepted as field names (`R`, `L`, `C`, `U`, `I`, `f`, `P`, `cos_phi`).
 
+A number can also be a text with its unit: `"400 V"`, `"1,5 mT"`, `"5 mm"`,
+`"2e7 m/s"`, `"1.6 × 10^-19 C"`. It is converted, and a unit of another kind is
+refused.
+
 | Field | Values | Default | Meaning |
 |---|---|---|---|
 | `title` | text |  | Title above the figure. |
@@ -35,6 +39,9 @@ accepted as field names (`R`, `L`, `C`, `U`, `I`, `f`, `P`, `cos_phi`).
 | `language` | `en`, `fr` | `en` | Language of the words written by the tool. |
 | `decimal_sign` | `.`, `,` |  | Decimal sign; a comma in French and a point in English when omitted. |
 | `monochrome` | true/false | `false` | Black and grey only, for photocopies. |
+| `grid` | true/false |  | Grid lines on the graphs, to read or to plot values. |
+| `unknown` | list of text |  | Symbols whose value the reader has to find: ['d'] writes 'd = ?' instead of the value. Giving '?' as a value does it too. |
+| `labels` | object `{symbol: name}` |  | Other names for the symbols written by the tool: {'B': 'B_0', 'E_1': 'E_A'}. null hides a label. |
 
 ## Scene `phasors`
 
@@ -90,6 +97,15 @@ I against the frequency in a series RLC circuit: resonance, bandwidth, quality f
 | `current` | number (> 0) |  | Or the RMS current I, in A. |
 | `other_resistances` | list of number |  | More curves, for other values of R, in ohms. |
 | `f_range` | list of number |  | Frequencies shown, in Hz. |
+| `resonance_frequency` | number (> 0) |  | f0 in Hz, given instead of L or C, which is then computed. |
+| `show` | object (`resonance_show`) |  |  |
+
+`resonance_show`: what is drawn.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `maximum` | true/false | `true` | The resonance frequency, marked under the maximum. |
+| `bandwidth` | true/false | `true` | The construction of the bandwidth. |
 
 ## Scene `power`
 
@@ -106,8 +122,10 @@ The triangle of powers of one or more loads, and the capacitor that raises the p
 
 | Field | Values | Default | Meaning |
 |---|---|---|---|
-| `power` | number (> 0) | **required** | Active power P, in W. |
-| `power_factor` | number (> 0, ≤ 1) | `1.0` | cos(phi). |
+| `power` | number (> 0) |  | Active power P, in W. |
+| `power_factor` | number (> 0, ≤ 1) |  | cos(phi); 1 when nothing else is given. |
+| `apparent_power` | number (> 0) |  | S in VA, instead of P or of cos(phi). |
+| `reactive_power` | number (≥ 0) |  | Q in var, instead of cos(phi). |
 | `leading` | true/false | `false` | A capacitive load. |
 | `label` | text |  |  |
 
@@ -131,9 +149,17 @@ A balanced three-phase system: phasors, voltages against time, load in star or d
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
-  computed. When a value is missing the error names it.
+  computed. When a value is missing the error names it, and when the data
+  disagree it says by how much.
+- `"?"` in place of a value, or its symbol in `unknown`, writes `d = ?` on the
+  figure: `{"gap": "?"}` when the value is not known, `"unknown": ["d"]` to hide
+  one that is given and still draw to scale.
+- `labels` renames what the tool writes, `{"B": "B_0", "F_1": "F_{A}"}`, and
+  `null` hides a label.
+- `grid: true` draws grid lines on the graphs, empty ones too.
 - `statement: true` draws the setup and the data without any answer; the same
-  specification without it gives the figure of the solution.
+  specification without it gives the figure of the solution. An exercise may
+  lack data: what is given is written, the rest stays a symbol.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
