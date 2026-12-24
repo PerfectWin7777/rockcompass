@@ -11,8 +11,7 @@ import numpy as np
 from ...drafting import pt
 from ...drafting.drawing import Box
 from ...registry import register
-from .._base import BaseTool
-from .._physics import Sketch
+from .._physics import PhysicsTool, Sketch
 from . import engine as e
 from . import schema as s
 
@@ -20,19 +19,19 @@ WORDS = {"mercury": "mercure", "pan": "plateau", "core": "noyau", "rail": "rail"
 
 
 def in_unit(sk: Sketch, symbol: str, value: Any, unit: str) -> str:
-    if value is None or sk.spec.qualitative:
+    if value is None or sk.spec.symbolic:
         return f"${symbol}$"
     return f"${symbol} = {sk.n(value)}\\,\\mathrm{{{unit}}}$"
 
 
 def mass_text(sk: Sketch, m: Any, symbol: str = "m") -> str:
-    if m is None or sk.spec.qualitative:
+    if m is None or sk.spec.symbolic:
         return f"${symbol}$"
     return f"${symbol} = {sk.n(m * 1000)}\\,\\mathrm{{g}}$" if m < 1 else f"${symbol} = {sk.n(m)}\\,\\mathrm{{kg}}$"
 
 
 def field_text(sk: Sketch, B: Any) -> str:
-    return r"$\vec{B}$" if sk.spec.qualitative or B is None else f"$B = {sk.q(B, 'T')}$"
+    return r"$\vec{B}$" if sk.spec.symbolic or B is None else f"$B = {sk.q(B, 'T')}$"
 
 
 # ============================================================================ rails
@@ -55,7 +54,7 @@ def draw_rails(spec: s.LaplaceForceSpec) -> Sketch:
     plus, minus = ((0, m + 0.35), (0, m - 0.35)) if not up else ((0, m - 0.35), (0, m + 0.35))
     sk.stroke((0, 0), (0, m - 0.35), "black", "thick")
     sk.stroke((0, m + 0.35), (0, H), "black", "thick")
-    text = "" if spec.qualitative or sc.emf is None else f"$E = {sk.q(sc.emf, 'V')}$"
+    text = "" if spec.symbolic or sc.emf is None else f"$E = {sk.q(sc.emf, 'V')}$"
     sk.element("battery", plus, minus, text or "$E$", "left")
     # the rod, wider than the rails
     sk.raw(rf"\filldraw[fill={sk.color('metal')}, draw=black, thick] {pt((x_rod - 0.1, -0.3))} rectangle "
@@ -122,7 +121,7 @@ def draw_inclined_rails(spec: s.LaplaceForceSpec) -> Sketch:
     sk.tag(q, field_text(sk, sc.field), "right", "B")
     sk.stroke(foot, head, "black", "line width=1.6pt")
     sk.stroke(foot, (Lr * u[0] + 0.3, 0), "black", "semithick")
-    text = r"$\alpha$" if spec.qualitative else rf"$\alpha = {sk.n(sc.angle)}^\circ$"
+    text = r"$\alpha$" if spec.symbolic else rf"$\alpha = {sk.n(sc.angle)}^\circ$"
     sk.angle(foot, 0, math.degrees(drawn), 1.3, text)
     c = (0.5 * Lr * u[0] + 0.17 * n[0], 0.5 * Lr * u[1] + 0.17 * n[1])
     # F = I z x B: with B up (or along n), z x y = -x: up the slope needs the current going in for a slope to the right
@@ -159,7 +158,7 @@ def draw_hanging_rod(spec: s.LaplaceForceSpec) -> Sketch:
     r = e.hanging_rod(spec)
     st = spec.statement
     a = math.radians(min(max(r["angle"], 10.0), 65.0))
-    if spec.qualitative:
+    if spec.symbolic:
         a = math.radians(26)
     way, length = r["way"], 4.0
     o, c = (0.0, 0.0), (way * length * math.sin(a), -length * math.cos(a))
@@ -182,7 +181,7 @@ def draw_hanging_rod(spec: s.LaplaceForceSpec) -> Sketch:
     sk.tag(o, "$O$", "above", distance=0.2)
     sk.symbol(c, sc.current_direction == "out", "current", 0.18, "thick")
     if c[0]:
-        text = r"$\alpha$" if spec.qualitative else rf"$\alpha = {sk.n(r['angle'])}^\circ$"
+        text = r"$\alpha$" if spec.symbolic else rf"$\alpha = {sk.n(r['angle'])}^\circ$"
         sk.angle(o, -90, -90 + way * math.degrees(a), 1.3, text)
     if not st:
         t = math.tan(a)
@@ -214,7 +213,7 @@ def draw_pivoted_rod(spec: s.LaplaceForceSpec) -> Sketch:
     k = 5.4 / r["L"]
     L, top, height, way = 5.4, k * r["top"], k * r["height"], r["way"]
     a = math.radians(r["angle"])
-    if spec.qualitative:
+    if spec.symbolic:
         a = math.radians(16)
     shown = 0.0 if st else a
     half = 0.27 * spec.width
@@ -241,7 +240,7 @@ def draw_pivoted_rod(spec: s.LaplaceForceSpec) -> Sketch:
            rf"{pt((p * L * u[0], p * L * u[1]))} -- {pt((q * L * u[0], q * L * u[1]))};")
     sk.tag((0.15 * L * u[0], 0.15 * L * u[1]), sk.val("I", sc.current, "A"), "right", "current", distance=0.16)
     if shown:
-        text = r"$\alpha$" if spec.qualitative else rf"$\alpha = {sk.n(r['angle'])}^\circ$"
+        text = r"$\alpha$" if spec.symbolic else rf"$\alpha = {sk.n(r['angle'])}^\circ$"
         base = 1.9 if top > 2.1 else 0.95 * top + 0.4
         sk.angle(o, -90, -90 + way * math.degrees(shown), base, text)
         depth = (top + height / 2) / math.cos(shown)
@@ -258,7 +257,7 @@ def draw_pivoted_rod(spec: s.LaplaceForceSpec) -> Sketch:
              "south west" if way > 0 else "south east", "B")
     x = half + 0.35
     sk.measure((x, -top), (x, -top - height), in_unit(sk, "h", sc.band_height, sc.length_unit), "right")
-    if sc.band_top or spec.qualitative:
+    if sc.band_top or spec.symbolic:
         sk.stroke((0.12, 0), (x + 0.1, 0), "help", "very thin", register=False)
         sk.measure((x, 0), (x, -top), in_unit(sk, "d", sc.band_top, sc.length_unit), "right")
     sk.data(mass_text(sk, sc.mass) if sc.mass is not None else "",
@@ -309,7 +308,7 @@ def draw_barlow(spec: s.LaplaceForceSpec) -> Sketch:
         a0, a1 = (120, 60) if r["way"] < 0 else (60, 120)
         sk.arc((0, 0), R + 0.22, a0, a1, f"{sk.color('path')}, thick", arrow=True)
     sk.write((-half + 0.1, R + 0.35), field_text(sk, sc.field), "north west", "B")
-    if sc.radius is not None or spec.qualitative:
+    if sc.radius is not None or spec.symbolic:
         a = math.radians(35)
         tip = (R * math.cos(a), R * math.sin(a))
         sk.stroke((0, 0), tip, "help", "semithick", "dashed")
@@ -350,7 +349,7 @@ def draw_coil(spec: s.LaplaceForceSpec) -> Sketch:
         sk.symbol(a, True, "current", 0.19, "thick")
         sk.symbol(b, False, "current", 0.19, "thick")
         sk.vector((0, 0), n, 1.35, r"$\vec{n}$", "black", width="thick")
-        text = r"$\theta$" if spec.qualitative else rf"$\theta = {sk.n(sc.angle)}^\circ$"
+        text = r"$\theta$" if spec.symbolic else rf"$\theta = {sk.n(sc.angle)}^\circ$"
         if sc.angle > 1:
             sk.stroke((0, 0), (1.9, 0), "help", "thin", "dashed")
             sk.angle((0, 0), 0, sc.angle, 0.75, text)
@@ -364,7 +363,7 @@ def draw_coil(spec: s.LaplaceForceSpec) -> Sketch:
         for p, name in ((a, "$P$"), (b, "$Q$")):
             sk.tag(p, name, "left" if p[0] <= 0 else "right", distance=0.26)
     data = []
-    if not spec.qualitative:
+    if not spec.symbolic:
         if sc.turns > 1:
             data.append(f"$N = {sc.turns}$")
         if sc.current is not None:
@@ -422,7 +421,7 @@ def _meter(sk: Sketch, sc: s.CoilScene, r: Dict[str, Any], st: bool) -> None:
         sk.stroke((3.2 * c, 3.2 * s_), (3.33 * c, 3.33 * s_), "black", "thin")
     if not st and alpha > 1:
         sk.stroke((0, 0), (0, 3.1), "help", "thin", "dashed")
-        text = r"$\alpha$" if sk.spec.qualitative or r["alpha"] is None else rf"$\alpha = {sk.n(alpha)}^\circ$"
+        text = r"$\alpha$" if sk.spec.symbolic or r["alpha"] is None else rf"$\alpha = {sk.n(alpha)}^\circ$"
         sk.angle((0, 0), 90, base + math.degrees(turn), 2.45, text)
 
 
@@ -471,14 +470,15 @@ def draw_balance(spec: s.LaplaceForceSpec) -> Sketch:
         sk.vector((a[0], -drop), (0, -1), 1.25, r"$\vec{F}$", "force")
         ratio = (r["P"] / r["F"]) if r["F"] else sc.arm_field / sc.arm_mass
         sk.vector((b[0], -1.9), (0, -1), min(max(1.25 * ratio, 0.5), 2.2), r"$\vec{P}$", "weight")
-    sk.write((hi[0] - 0.08, hi[1] + 0.06), field_text(sk, sc.field), "south east", "B")
     for x, name in ((a[0], "d_1"), (b[0], "d_2")):
         sk.stroke((x, 0.12), (x, 0.75), "help", "very thin", register=False)
         sk.measure((0, 0.62), (x, 0.62), f"${name}$")
     sk.stroke((0, 0.35), (0, 0.75), "help", "very thin", register=False)
     y = -drop + 0.95                          # between the two sides, above the field
-    if sc.length is not None or spec.qualitative:
+    if sc.length is not None or spec.symbolic:
         sk.measure((a[0] - half, y), (a[0] + half, y), in_unit(sk, "L", sc.length, sc.length_unit))
+    sk.place_text([((hi[0] - 0.08, hi[1] + 0.06), "south east"), ((hi[0] - 0.08, lo[1] - 0.06), "north east"),
+                   ((lo[0], lo[1] - 0.06), "north west")], field_text(sk, sc.field), "\\small", options=sk._text_color("B"))
     units = {"current": ("I", "A"), "field": ("B", "T"), "mass": ("m", "kg"), "length": ("L", "m")}
     if r["computed"]:
         symbol, unit = units[r["computed"]]
@@ -527,7 +527,7 @@ DRAW = {"rails": draw_rails, "inclined_rails": draw_inclined_rails, "hanging_rod
 
 
 @register
-class LaplaceForceTool(BaseTool):
+class LaplaceForceTool(PhysicsTool):
     name = "laplace_force"
     reads_tikz = True
     aliases = ("electromagnetic_force", "force_on_a_current", "barlow_wheel", "cotton_balance", "motor_effect")
@@ -539,8 +539,8 @@ class LaplaceForceTool(BaseTool):
                "conductors, with forces, angles and moments computed.")
     spec_model = s.LaplaceForceSpec
 
-    def to_tikz(self, spec: s.LaplaceForceSpec) -> str:
+    def figure(self, spec: s.LaplaceForceSpec) -> str:
         return DRAW[spec.scene.type](spec).done()
 
-    def facts(self, spec: s.LaplaceForceSpec) -> Dict[str, Any]:
+    def values(self, spec: s.LaplaceForceSpec) -> Dict[str, Any]:
         return getattr(e, spec.scene.type)(spec)["facts"]

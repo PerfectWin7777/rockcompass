@@ -1,11 +1,12 @@
 """Specification of the ``circuit`` tool (electrical circuit diagrams)."""
 
 from collections import Counter
-from typing import List, Literal, Optional, Tuple, Union
+from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, model_validator
 
 from .._base import Spec
+from .._units import convert, read_number
 
 ComponentType = Literal[
     "wire",
@@ -73,6 +74,17 @@ class Voltage(Spec):
     )
 
 
+#: Other names of the components.
+_COMPONENTS = {
+    "ac_source": "ac_generator", "sine_source": "ac_generator", "function_generator": "ac_generator", "coil": "inductor",
+    "source": "battery", "voltage_source": "battery", "dc_source": "battery", "generator": "battery", "bulb": "lamp",
+    "light_bulb": "lamp", "ldr": "photoresistor", "rheostat": "variable_resistor", "switch": "switch_open",
+    "open_switch": "switch_open", "closed_switch": "switch_closed", "ntc": "thermistor", "ptc": "thermistor",
+    "electrolytic_capacitor": "polarized_capacitor", "zener_diode": "zener", "square_source": "square_generator",
+}
+_UNKNOWN = ("?", "??", "unknown", "inconnu", "inconnue")
+
+
 class Branch(Spec):
     """A connection between two nodes, holding a component or a plain wire."""
 
@@ -93,6 +105,45 @@ class Branch(Spec):
                                                          "to to_node (1).")
     current: Optional[Current] = None
     voltage: Optional[Voltage] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _texts(cls, data: Any) -> Any:
+        """Values with their unit (``"4.7 kΩ"``), "?" for an unknown, names alone for the arrows."""
+        if not isinstance(data, dict):
+            return data
+        from .solve import UNITS
+
+        data = dict(data)
+        component = data.get("component")
+        if isinstance(component, str):
+            key = component.strip().lower().replace(" ", "_").replace("-", "_")
+            data["component"] = component = _COMPONENTS.get(key, key)
+        unit = UNITS.get(component or "", "")
+        for name, own in (("quantity", unit), ("internal_resistance", "ohm"), ("phase", "deg")):
+            text = data.get(name)
+            if isinstance(text, str):
+                if text.strip() in _UNKNOWN:
+                    data[name] = None
+                    if name == "quantity":
+                        data.setdefault("value", "\\,?")
+                else:
+                    data[name] = convert(text, own, str(data.get("label") or component or name))
+        value = data.get("value")
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and data.get("quantity") is None:
+            data["quantity"] = data.pop("value")
+        elif isinstance(value, str) and unit and data.get("quantity") is None and not set(value) & set("\\\\${}"):
+            try:                                     # "100 Ω" typed as a text: a number, written as one
+                found = read_number(value)
+                if found and found[1]:
+                    data["quantity"] = convert(value, unit, "value")
+                    del data["value"]
+            except ValueError:
+                pass
+        for name in ("current", "voltage"):
+            if isinstance(data.get(name), str):
+                data[name] = {"label": data[name]}
+        return data
 
     @model_validator(mode="after")
     def _quantities(self) -> "Branch":
@@ -130,20 +181,69 @@ class CircuitConfig(Spec):
         "is between them."))
     digits: int = Field(3, ge=2, le=6, description="Significant digits of the values written.")
     decimal_comma: bool = Field(False, description="Write decimal commas in the computed values.")
+    language: Literal["en", "fr"] = Field("en", description="'fr' writes decimal commas.")
+    title: Optional[str] = Field(None, max_length=120, description="Title above the diagram.")
+    symbols: Literal["european", "american"] = Field("european", description="'american': zigzag resistors, round coils.")
+    monochrome: bool = Field(False, description="No colour, for photocopies.")
+    unknown: List[str] = Field(default_factory=list, max_length=12, description="Names whose value the reader has to "
+                               "find: ['R_2'] writes 'R_2 = ?'. A quantity '?' does it too.")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _forms(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            data = dict(data)
+            if isinstance(data.get("frequency"), str):
+                data["frequency"] = convert(data["frequency"], "Hz", "frequency")
+            if isinstance(data.get("unknown"), str):
+                data["unknown"] = [data["unknown"]]
+            if data.get("language") == "fr":
+                data.setdefault("decimal_comma", True)
+        return data
 
 
 class CircuitSpec(Spec):
     """An electrical circuit drawn with circuitikz (European symbols)."""
 
     config: CircuitConfig = Field(default_factory=CircuitConfig)
-    nodes: List[CircuitNode] = Field(..., min_length=2)
-    branches: List[Branch] = Field(..., min_length=1)
+    series: Optional[List[Dict[str, Any]]] = Field(None, max_length=24, description=(
+        "A circuit without coordinates, instead of 'nodes' and 'branches': the components a loop meets, source first, each "
+        "with the fields of a branch but its nodes; branches in parallel are {'parallel': [...]}, several components in "
+        "one of them {'series': [...]}."))
+    nodes: List[CircuitNode] = Field(default_factory=list)
+    branches: List[Branch] = Field(default_factory=list)
     special_markers: List[Marker] = Field(default_factory=list)
     junction_dots: List[str] = Field(default_factory=list, description="Nodes where a junction dot is drawn.")
     node_labels: List[NodeLabel] = Field(default_factory=list)
 
+    @model_validator(mode="before")
+    @classmethod
+    def _arranged(cls, data: Any) -> Any:
+        """A circuit given in series gets its nodes; the settings of ``config`` may stand beside it."""
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        config = data.get("config")
+        beside = {k: data.pop(k) for k in list(data) if k in CircuitConfig.model_fields}
+        if "caption" in data:
+            beside.setdefault("title", data.pop("caption"))
+        if "statement" in data:
+            beside.setdefault("results", not data.pop("statement"))
+        if beside and (config is None or isinstance(config, dict)):
+            data["config"] = {**beside, **(config or {})}
+        if data.get("series") is not None:
+            if data.get("nodes") or data.get("branches"):
+                raise ValueError("give 'series', or 'nodes' and 'branches', not both")
+            from .arrange import arrange
+
+            data.update({k: v for k, v in arrange(data.pop("series")).items()})
+        return data
+
     @model_validator(mode="after")
     def _check_references(self) -> "CircuitSpec":
+        if len(self.nodes) < 2 or not self.branches:
+            raise ValueError("a circuit needs at least two 'nodes' and one of the 'branches'; or give its components in "
+                             "'series', without coordinates")
         counts = Counter(node.id for node in self.nodes)
         duplicates = sorted(node_id for node_id, count in counts.items() if count > 1)
         problems = []

@@ -5,7 +5,7 @@ import math
 from typing import Any, Dict, List, Optional
 
 from ...errors import SpecError
-from .._physics import require, sig
+from .._physics import MissingData, require, sig
 from . import schema as s
 
 
@@ -13,14 +13,18 @@ def _rms(sc: Any) -> Optional[float]:
     return sc.voltage if sc.voltage is not None else sc.peak_voltage / math.sqrt(2) if sc.peak_voltage else None
 
 
-def _elements(sc: Any) -> None:
+def _elements(spec: Any, sc: Any) -> Any:
+    """The scene, with typical elements in a qualitative figure that names none."""
     if sc.resistance is None and sc.inductance is None and sc.capacitance is None:
-        raise SpecError("Missing data: resistance, inductance or capacitance. The circuit has no element.")
+        if spec.qualitative and not spec._partial:
+            return sc.model_copy(update={"resistance": 70.0, "inductance": 0.5, "capacitance": 4e-5, "frequency": 50.0})
+        raise MissingData("Missing data: resistance, inductance or capacitance. The circuit has no element.")
+    return sc
 
 
 def _solve(spec: Any, sc: Any, parallel: bool = False) -> Dict[str, Any]:
     """The circuit at its frequency, or typical proportions for a qualitative figure."""
-    _elements(sc)
+    sc = _elements(spec, sc)
     require(spec.qualitative, frequency=sc.frequency, **{"voltage (or peak_voltage, or current)": _rms(sc) or sc.current})
     f = sc.frequency or 50.0
     w = 2 * math.pi * f
@@ -183,8 +187,8 @@ def power(spec: Any) -> Dict[str, Any]:
         loads = [s.Load(power=3.0, power_factor=0.75)]
     rows = []
     for k, load in enumerate(loads, 1):
-        q = load.power * math.tan(math.acos(load.power_factor)) * (-1 if load.leading else 1)
-        rows.append({"name": load.label or f"{k}", "P": load.power, "Q": q})
+        q = load.P * math.tan(math.acos(load.cos_phi)) * (-1 if load.leading else 1)
+        rows.append({"name": load.label or f"{k}", "P": load.P, "Q": q})
     P, Q = sum(r["P"] for r in rows), sum(r["Q"] for r in rows)
     S = math.hypot(P, Q)
     facts: Dict[str, Any] = {"scene": "power", "formulas": {

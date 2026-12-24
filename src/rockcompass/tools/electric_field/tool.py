@@ -11,8 +11,7 @@ import numpy as np
 from ...drafting import pt
 from ...registry import register
 from ...render.escape import safe_math
-from .._base import BaseTool
-from .._physics import Sketch, View, clip_line, toward, unit_vector
+from .._physics import PhysicsTool, Sketch, View, clip_line, toward, unit_vector
 from . import engine as e
 from . import schema as s
 
@@ -24,7 +23,7 @@ WORDS: Dict[str, str] = {}
 def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
     sc: s.ChargesScene = spec.scene
     sk = Sketch(spec, WORDS)
-    show, st, q = sc.show, spec.statement, spec.qualitative
+    show, st, q = sc.show, spec.statement, spec.symbolic
     field = e.ChargeField(sc, e.LENGTH[sc.length_unit])
     (x0, x1), (y0, y1) = box = e.charges_box(sc)
     k = spec.width / (x1 - x0)
@@ -79,6 +78,8 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
             start = (p[0] + u[0] * radius, p[1] + u[1] * radius)
             label = (rf"$\vec{{F}}_{{{_plain(names[1 - i])}/{_plain(names[i])}}}$" if len(sc.charges) == 2
                      else rf"$\vec{{F}}_{{{_plain(names[i])}}}$")
+            if c.label == "":
+                label = r"$\vec{F}$"
             sk.vector(start, u, max(0.45, 1.3 * size), label, "force")
     # the field at the probes
     if sc.probes:
@@ -139,9 +140,11 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
                         n = (-n[0], -n[1])
                     sk.place_text([((m[0] + way * n[0] * 0.1, m[1] + way * n[1] * 0.1),
                                     toward((way * n[0], way * n[1]))) for way in (1, -1)], text, "\\small")
+    elif len(sc.charges) == 2 and not q and show.values:
+        sk.given(f"$d = {sk.n(math.dist(sc.charges[0].at, sc.charges[1].at))}\\,\\mathrm{{{sc.length_unit}}}$")
     busy = (show.field_lines or show.equipotentials) and not st        # short names among the lines, values above
     for i, (c, name) in enumerate(zip(sc.charges, names)):
-        text = sk.name(name)
+        text = sk.name(name) if c.label != "" else ""
         if show.values and not q and not busy and "$" == text[:1]:
             text = f"${safe_math(name)} = {sk.q(c.q, 'C')}$"
         centre = np.mean([o.at for o in sc.charges], axis=0)
@@ -176,7 +179,7 @@ def draw_capacitor(spec: s.ElectricFieldSpec) -> Sketch:
     sc: s.CapacitorScene = spec.scene
     sk = Sketch(spec, WORDS)
     res = e.capacitor(spec)
-    st, q = spec.statement, spec.qualitative
+    st, q = spec.statement, spec.symbolic
     gap = res["gap"]
     standing = sc.orientation == "vertical"
     L = 0.62 * spec.width
@@ -325,7 +328,7 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
     st = spec.statement
     push = r["push"]
     a = math.radians(r["angle"])
-    if spec.qualitative:
+    if spec.symbolic:
         a = math.radians(min(max(r["angle"], 20.0), 40.0))
     drawn = min(max(a, math.radians(8)), math.radians(70))
     # the weight and the force, in centimetres
@@ -358,7 +361,7 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
         sk.plate((-half, bottom + 0.4), (-half, top - 0.45), rightwards, 1)
         sk.plate((half, bottom + 0.4), (half, top - 0.45), not rightwards, -1)
         y = bottom + 0.1
-        sk.measure((-half, y), (half, y), _length(sk, "d", sc.gap, sc.length_unit, spec.qualitative))
+        sk.measure((-half, y), (half, y), _length(sk, "d", sc.gap, sc.length_unit, spec.symbolic))
         if sc.voltage is not None:
             sk.write((0, y - 0.42), sk.val("U", sc.voltage, "V"), "north")
     # the ceiling, the vertical and the thread
@@ -377,10 +380,10 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
     sk.tag(o, "$O$", "above", distance=0.2)
     sk.charge(ball, r["positive"], 0.2)
     if spec.scene.show.angle:
-        text = r"$\alpha$" if spec.qualitative or (st and "angle" in r["computed"]) or sc.angle is None and st else \
+        text = r"$\alpha$" if spec.symbolic or (st and "angle" in r["computed"]) or sc.angle is None and st else \
             rf"$\alpha = {sk.n(r['angle'])}^\circ$"
         sk.angle(o, -90, -90 + push * math.degrees(drawn), 1.25, text)
-    if sc.length is not None and not spec.qualitative:
+    if sc.length is not None and not spec.symbolic:
         m = (ball[0] / 2, ball[1] / 2)
         n = (-push * math.cos(drawn) * -1, math.sin(drawn))
         sk.place_text([((m[0] + n[0] * 0.15, m[1] + n[1] * 0.15), toward(n)),
@@ -416,7 +419,7 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
     sk.result("F", r.get("F"), "N")
     sk.result("T" if sc.support == "thread" else "R", r.get("T"), "N")
     data = []
-    if not spec.qualitative:
+    if not spec.symbolic:
         if sc.mass is not None:
             data.append(f"$m = {_mass(sk, sc.mass)}$")
         if sc.electric_field is not None:
@@ -426,6 +429,11 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
     y = sk.bounds().y1 - 0.2
     if data:
         sk.write((-half if push > 0 else half, y), ", ".join(data), "south west" if push > 0 else "south east")
+    for name, symbol, x, unit in (("charge", "\\left|q\\right|", r["q"], "C"), ("electric_field", "E", r["E"], "V/m")):
+        if name in r["computed"]:
+            sk.result(symbol, x, unit)
+    if "mass" in r["computed"]:
+        sk.results.append(f"$m = {_mass(sk, r['m'])}$")
     return sk
 
 
@@ -468,7 +476,7 @@ def draw_dipole(spec: s.ElectricFieldSpec) -> Sketch:
     offset = 0.32
     start = (-0.75 * u[0] - offset * n[0], -0.75 * u[1] - offset * n[1])
     sk.vector(start, u, 1.5, r"$\vec{p}$", "velocity")
-    text = r"$\theta$" if spec.qualitative else rf"$\theta = {sk.n(sc.angle)}^\circ$"
+    text = r"$\theta$" if spec.symbolic else rf"$\theta = {sk.n(sc.angle)}^\circ$"
     if abs(sc.angle) > 1:
         sk.angle((0, 0), 0, sc.angle, 0.85, text)
     if not st and abs(math.sin(a)) > 1e-6:
@@ -478,10 +486,10 @@ def draw_dipole(spec: s.ElectricFieldSpec) -> Sketch:
                    arrow=True)
     for p, name, positive in ((plus, "+q", True), (minus, "-q", False)):
         up = p[1] >= 0
-        value = f"= {sk.q(sc.charge if positive else -sc.charge, 'C')}" if sc.charge and not spec.qualitative and positive else ""
+        value = f"= {sk.q(sc.charge if positive else -sc.charge, 'C')}" if sc.charge and not spec.symbolic and positive else ""
         sk.tag(p, f"${name} {value}$" if value else f"${name}$", "above" if up else "below", distance=0.28)
     data = []
-    if not spec.qualitative:
+    if not spec.symbolic:
         if sc.moment is not None:
             data.append(sk.val("p", sc.moment, "C\\,m"))
         if sc.separation is not None:
@@ -497,7 +505,7 @@ DRAW = {"charges": draw_charges, "capacitor": draw_capacitor, "pendulum": draw_p
 
 
 @register
-class ElectricFieldTool(BaseTool):
+class ElectricFieldTool(PhysicsTool):
     name = "electric_field"
     reads_tikz = True
     aliases = ("electrostatics", "point_charges", "coulomb", "field_lines_of_charges", "plane_capacitor")
@@ -509,10 +517,10 @@ class ElectricFieldTool(BaseTool):
                "couple.")
     spec_model = s.ElectricFieldSpec
 
-    def to_tikz(self, spec: s.ElectricFieldSpec) -> str:
+    def figure(self, spec: s.ElectricFieldSpec) -> str:
         return DRAW[spec.scene.type](spec).done()
 
-    def facts(self, spec: s.ElectricFieldSpec) -> Dict[str, Any]:
+    def values(self, spec: s.ElectricFieldSpec) -> Dict[str, Any]:
         scene = spec.scene.type
         if scene == "charges":
             return e.charges_facts(spec)

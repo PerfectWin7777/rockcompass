@@ -7,19 +7,20 @@ field that varies), ``self_induction`` (a coil whose current varies) and
 ``transformer``.
 """
 
+import math
 from typing import Annotated, Any, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
-from .._physics import PhysicsSpec, flatten, renamed
+from .._physics import LENGTH, Completion, PhysicsSpec, flatten, renamed
+from .._units import Measured
 
 LengthUnit = Literal["m", "cm", "mm"]
 AreaUnit = Literal["m2", "cm2", "mm2"]
 Direction = Literal["out", "in"]
 
 
-class _Base(Spec):
+class _Base(Measured):
     @model_validator(mode="before")
     @classmethod
     def _aliases(cls, data: Any) -> Any:
@@ -39,9 +40,27 @@ class MovingRodScene(_Base):
     direction: Direction = Field("out", description="B towards the reader or away.")
     motion: Literal["right", "left"] = "right"
     mass: Optional[float] = Field(None, gt=0, description="Mass of the rod in kg: time constant of the braking.")
+    emf: Optional[float] = Field(None, gt=0, description="Size of the induced emf in V, given instead of the speed, the "
+                                                         "field or the length, which is then computed.")
     pulling_force: Optional[float] = Field(None, gt=0, description="Constant pulling force in N, instead of the "
                                                                    "speed: the limit speed is computed.")
     open_circuit: bool = Field(False, description="A voltmeter instead of the resistor: an emf, no current.")
+
+    def complete(self, found: Completion) -> None:
+        """|e| = B L v."""
+        if self.emf is None:
+            return
+        unit = LENGTH[self.length_unit]
+        parts = {"field": self.field, "length": self.length and self.length * unit, "speed": self.speed}
+        missing = [name for name, x in parts.items() if x is None]
+        found.give("e", self.emf, "V")
+        if not missing:
+            found.agree("e", math.prod(parts.values()), self.emf, "V")
+        elif len(missing) == 1:
+            x = self.emf / math.prod(v for v in parts.values() if v is not None)
+            symbol, scale, name = {"field": ("B", 1.0, "T"), "length": ("L", unit, self.length_unit),
+                                   "speed": ("v", 1.0, "m/s")}[missing[0]]
+            found.derive(missing[0], x / scale, symbol, x / scale, name)
 
 
 class MagnetCoilScene(_Base):
@@ -92,6 +111,7 @@ class RotatingCoilScene(_Base):
     initial_angle: float = Field(0.0, ge=0, lt=360, description="That angle at t = 0, for the graphs.")
     resistance: Optional[float] = Field(None, gt=0, description="Resistance of the circuit: current and power.")
     graphs: bool = True
+    view: Literal["both", "drawing", "graph"] = Field("both", description="The machine and the curves, or one of them.")
 
     @model_validator(mode="before")
     @classmethod
@@ -105,14 +125,22 @@ class ChangingFieldScene(_Base):
     type: Literal["changing_field"] = "changing_field"
     points: List[Tuple[float, float]] = Field(..., min_length=2, max_length=40, description="[t, B] points, joined by "
                                                                                            "straight lines.")
+    quantity: Literal["field", "flux"] = Field("field", description="'flux': the points are [t, flux through one turn], "
+                                                                    "in Wb; no area is needed.")
     time_unit: Literal["s", "ms", "us"] = "s"
     field_unit: Literal["T", "mT"] = "T"
     turns: int = Field(1, ge=1)
-    area: float = Field(..., gt=0, description="Area of one turn.")
+    area: Optional[float] = Field(None, gt=0, description="Area of one turn.")
     area_unit: AreaUnit = "cm2"
     angle: float = Field(0.0, ge=0, le=180, description="Angle between B and the normal, in degrees.")
     resistance: Optional[float] = Field(None, gt=0)
     show_flux: bool = False
+
+    @model_validator(mode="after")
+    def _area(self) -> "ChangingFieldScene":
+        if self.area is None and self.quantity == "field":
+            raise ValueError("'area' is missing; or set 'quantity' to 'flux' when the points are values of the flux")
+        return self
 
 
 class SelfInductionScene(_Base):
@@ -133,7 +161,7 @@ class SelfInductionScene(_Base):
         return renamed(data, L="inductance", r="resistance")
 
 
-class TransformerScene(Spec):
+class TransformerScene(Measured):
     """A transformer: iron core, two windings, source and load."""
 
     type: Literal["transformer"] = "transformer"
@@ -158,7 +186,7 @@ Scene = Annotated[Union[MovingRodScene, MagnetCoilScene, MovingLoopScene, Rotati
 
 _KINDS = {"rod": "moving_rod", "rails": "moving_rod", "rod_on_rails": "moving_rod", "lenz": "magnet_coil",
           "magnet_and_coil": "magnet_coil", "loop": "moving_loop", "frame": "moving_loop", "alternator": "rotating_coil",
-          "generator": "rotating_coil", "changing_flux": "changing_field", "inductor": "self_induction"}
+          "generator": "rotating_coil", "changing_flux": "changing_field", "flux_graph": "changing_field", "flux": "changing_field", "inductor": "self_induction"}
 
 
 class InductionSpec(PhysicsSpec):

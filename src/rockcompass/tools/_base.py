@@ -133,8 +133,10 @@ def format_validation_error(tool: str, error: ValidationError, known_fields: Opt
         if item.get("type") == "extra_forbidden" and known_fields:
             loc = item.get("loc", ())
             name = str(loc[-1]) if loc else ""
-            close = difflib.get_close_matches(name, sorted(known_fields), n=1, cutoff=0.6)
-            if close:
+            close = difflib.get_close_matches(name, sorted(known_fields - {name}), n=1, cutoff=0.6)
+            if name in known_fields:
+                message = "this field belongs to another part of the specification, not here"
+            elif close:
                 message = f"unknown field; did you mean '{close[0]}'?"
             else:
                 message = "unknown field"

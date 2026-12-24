@@ -5,6 +5,7 @@ Each tool lives in its own folder with ``schema.py`` (the specification),
 """
 
 import importlib
+import threading
 
 #: Built-in tool packages, imported on first use of the registry.
 BUILTIN_TOOLS = (
@@ -57,14 +58,22 @@ BUILTIN_TOOLS = (
     "dipole_characteristic",
 )
 
-_loaded = False
+_loaded = _loading = False
+_lock = threading.RLock()
 
 
 def load_builtin() -> None:
-    """Import every built-in tool so that it registers itself."""
-    global _loaded
+    """Import every built-in tool so that it registers itself. Safe when several threads draw their first figure."""
+    global _loaded, _loading
     if _loaded:
         return
-    _loaded = True
-    for name in BUILTIN_TOOLS:
-        importlib.import_module(f"{__name__}.{name}.tool")
+    with _lock:
+        if _loaded or _loading:            # _loading: a tool that looks at the registry while it is imported
+            return
+        _loading = True
+        try:
+            for name in BUILTIN_TOOLS:
+                importlib.import_module(f"{__name__}.{name}.tool")
+            _loaded = True
+        finally:
+            _loading = False

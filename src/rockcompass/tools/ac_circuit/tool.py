@@ -11,8 +11,7 @@ import numpy as np
 
 from ...drafting.scales import text_factor
 from ...registry import register
-from .._base import BaseTool
-from .._physics import Graph, Sketch, axis_name, label_size, prefix_for, signal_graph
+from .._physics import Graph, PhysicsTool, Sketch, axis_name, label_size, prefix_for, signal_graph
 from . import engine as e
 from . import schema as s
 
@@ -83,11 +82,11 @@ def draw_phasors(spec: s.AcCircuitSpec) -> Sketch:
         sk.vector((0, 0), end, math.hypot(*end), f"${label}$", "path", side="above" if total.imag >= 0 else "below")
         angle = math.degrees(cmath.phase(total))
         if abs(angle) > 2:
-            text = r"$\varphi$" if spec.qualitative else rf"$\varphi = {sk.n(abs(angle) if parallel else angle)}^\circ$"
+            text = r"$\varphi$" if spec.symbolic else rf"$\varphi = {sk.n(abs(angle) if parallel else angle)}^\circ$"
             sk.angle((0, 0), 0, angle, min(1.3, 0.45 * math.hypot(*end)), text)
     sk.point((0, 0), 0.05)
     sk.tag((0, 0), "$O$", "below left")
-    if not spec.qualitative:
+    if not spec.symbolic:
         sk.data(*rlc_data(sk, sc))
         for n, v in vectors:
             plain = n.replace("\\dfrac{1}{C\\omega}", "1/(C\\omega)")
@@ -114,7 +113,7 @@ def two_signals(sk: Sketch, origin: Point, size: Tuple[float, float], o: Dict[st
     g.curve([(t / fx, ratio * math.cos(o["w"] * t)) for t in ts], sk.series(0))
     # the scale of the current, on the right
     x = origin[0] + size[0] + 1.75 * text_factor()
-    if not sk.spec.qualitative:
+    if not sk.spec.symbolic:
         y0, y1 = g.y(-um / fy), g.y(um / fy)
         role = sk.color("path")
         sk.arrow((x, y0 - 0.1), (x, y1 + 0.45), f"{role}, semithick", "Stealth[length=2.2mm, width=1.6mm]")
@@ -140,7 +139,7 @@ def two_signals(sk: Sketch, origin: Point, size: Tuple[float, float], o: Dict[st
         for t in (tu, ti):
             sk.segment((g.x(t / fx), g.y(0)), (g.x(t / fx), y + 0.1), f"{sk.color('help')}, very thin, dashed", register=False)
         a, b = sorted((g.x(tu / fx), g.x(ti / fx)))
-        text = r"$\Delta t$" if sk.spec.qualitative else rf"$\Delta t = {sk.q(abs(o['phi']) / o['w'], 's')}$"
+        text = r"$\Delta t$" if sk.spec.symbolic else rf"$\Delta t = {sk.q(abs(o['phi']) / o['w'], 's')}$"
         for p, way in ((a, -1), (b, 1)):
             sk.arrow((p + 0.45 * way, y), (p, y), "rc thin", "Stealth[length=1.9mm,width=0.75mm]")
         sk.segment((a, y), (b, y), "rc thin")
@@ -152,7 +151,7 @@ def draw_signals(spec: s.AcCircuitSpec) -> Sketch:
     sc: s.SignalsScene = spec.scene
     sk = Sketch(spec, WORDS)
     o = e.signals(spec)
-    size = (spec.width - (2.0 if spec.qualitative else 4.1), 4.2)
+    size = (spec.width - (2.0 if spec.symbolic else 4.1), 4.2)
     two_signals(sk, (0, 0), size, o, sc.periods, spec.statement)
     if sc.show_power:
         um, im = o["U"] * math.sqrt(2), o["I"] * math.sqrt(2)
@@ -189,7 +188,7 @@ def draw_resonance(spec: s.AcCircuitSpec) -> Sketch:
     best = max(c["I0"] for c in o["curves"])
     ff, pf = prefix_for(hi, "Hz")
     fi, pi = prefix_for(best, "A")
-    show = not spec.qualitative
+    show = not spec.symbolic
     g = Graph(sk, (0, 0), (spec.width - 2.4, 5.4), (lo / ff, hi / ff), (0.0, 1.12 * best / fi),
               axis_name(sk, "f", "Hz", pf), axis_name(sk, "I", "A", pi), 6, 5, False, show, show)
     if not st:
@@ -198,9 +197,10 @@ def draw_resonance(spec: s.AcCircuitSpec) -> Sketch:
             g.curve([(f / ff, e.current_at(o, c["total"], f) / fi) for f in fs if lo <= f <= hi], sk.series(j))
         main = o["curves"][0]
         top, cut = main["I0"] / fi, main["I0"] / math.sqrt(2) / fi
-        g.guide((o["f0"] / ff, 0), (o["f0"] / ff, top))
-        sk.place_text([((g.x(o["f0"] / ff), -0.62 * text_factor() if show else -0.12), "north")], "$f_0$", "\\small")
-        if lo < main["f1"] and main["f2"] < hi:
+        if sc.show.maximum:
+            g.guide((o["f0"] / ff, 0), (o["f0"] / ff, top))
+            sk.place_text([((g.x(o["f0"] / ff), -0.62 * text_factor() if show else -0.12), "north")], "$f_0$", "\\small")
+        if sc.show.bandwidth and lo < main["f1"] and main["f2"] < hi:
             g.guide((lo / ff, cut), (main["f2"] / ff, cut))
             for f in (main["f1"], main["f2"]):
                 g.guide((f / ff, 0), (f / ff, cut))
@@ -249,10 +249,10 @@ def draw_power(spec: s.AcCircuitSpec) -> Sketch:
     rows = o["rows"]
     end = (k * P, k * Q)
     sk.arrow((-0.3, 0), (end[0] + 1.0, 0), f"{sk.color('help')}, semithick", "Stealth[length=2.2mm, width=1.6mm]")
-    sk.tag((end[0] + 1.0, 0), "$P$" if spec.qualitative else "$P$ (W)", "above", "help", distance=0.12)
+    sk.tag((end[0] + 1.0, 0), "$P$" if spec.symbolic else "$P$ (W)", "above", "help", distance=0.12)
 
     def value(symbol: str, x: float, unit: str) -> str:
-        return f"${symbol}$" if spec.qualitative else f"${symbol} = {sk.q(x, unit)}$"
+        return f"${symbol}$" if spec.symbolic else f"${symbol} = {sk.q(x, unit)}$"
 
     if not st:
         if len(rows) > 1:
@@ -279,7 +279,7 @@ def draw_power(spec: s.AcCircuitSpec) -> Sketch:
                 sk.stroke((0, 0), (end[0], y2), "path", "thick", "dashed")
                 sk.tag((0.6 * end[0], 0.6 * y2), "$S'$", "below right", "path")
                 sk.vector((end[0] + 0.18, end[1]), (0, -1), end[1] - y2, "$Q_C$", "E", side="right")
-                sk.place_text([((end[0] + 0.12, 0.5 * y2), "west")], "$Q'$" if spec.qualitative else
+                sk.place_text([((end[0] + 0.12, 0.5 * y2), "west")], "$Q'$" if spec.symbolic else
                               f"$Q' = {sk.q(o['Q2'], 'var')}$", "\\small", options=sk._text_color("B"))
                 sk.place_text([((end[0] + 0.1, end[1]), "south west"), ((end[0], end[1] + 0.12), "south")],
                               value("Q", Q, "var"), "\\small", options=sk._text_color("B"))
@@ -287,12 +287,15 @@ def draw_power(spec: s.AcCircuitSpec) -> Sketch:
                 sk.place_text([((x, f * end[1]), "west") for f in (0.5, 0.7, 0.3)], value("Q", Q, "var"), "\\small",
                               options=sk._text_color("B"))
             angle = math.degrees(o["phi"])
-            text = r"$\varphi$" if spec.qualitative else rf"$\varphi = {sk.n(angle)}^\circ$"
+            text = r"$\varphi$" if spec.symbolic else rf"$\varphi = {sk.n(angle)}^\circ$"
             sk.angle((0, 0), 0, angle, min(1.6, 0.3 * end[0]), text)
     data = []
     for j, load in enumerate(sc.loads, 1):
         tail = f"_{{{j}}}" if len(sc.loads) > 1 else ""
-        data += [f"$P{tail} = {sk.q(load.power, 'W')}$", rf"$\cos\varphi{tail} = {sk.n(load.power_factor)}$"]
+        data += [f"${name}{tail} = {sk.q(x, unit)}$" for name, x, unit in (
+            ("P", load.power, "W"), ("S", load.apparent_power, "VA"), ("Q", load.reactive_power, "var")) if x is not None]
+        if load.power_factor is not None or load.apparent_power is load.reactive_power is None:
+            data.append(rf"$\cos\varphi{tail} = {sk.n(load.cos_phi)}$")
     if sc.voltage:
         data.append(f"$U = {sk.q(sc.voltage, 'V')}$")
     if sc.target_power_factor:
@@ -305,7 +308,7 @@ def draw_power(spec: s.AcCircuitSpec) -> Sketch:
     sk.result("Q_C", Q - o["Q2"] if o["Q2"] is not None else None, "var")
     sk.result("C", o["C"], "F")
     sk.result("I'", o["I2"], "A")
-    if len(rows) > 1 and not spec.qualitative:
+    if (len(rows) > 1 or sc.loads and sc.loads[0].power_factor is None) and not spec.symbolic:
         sk.results.append(rf"$\cos\varphi = {sk.n(P / o['S'])}$")
     return sk
 
@@ -376,7 +379,7 @@ DRAW = {"phasors": draw_phasors, "signals": draw_signals, "resonance": draw_reso
 
 
 @register
-class AcCircuitTool(BaseTool):
+class AcCircuitTool(PhysicsTool):
     name = "ac_circuit"
     reads_tikz = True
     aliases = ("alternating_current", "phasor_diagram", "fresnel_diagram", "rlc_resonance", "power_triangle",
@@ -389,8 +392,8 @@ class AcCircuitTool(BaseTool):
                "impedances, phases, currents and powers computed.")
     spec_model = s.AcCircuitSpec
 
-    def to_tikz(self, spec: s.AcCircuitSpec) -> str:
+    def figure(self, spec: s.AcCircuitSpec) -> str:
         return DRAW[spec.scene.type](spec).done()
 
-    def facts(self, spec: s.AcCircuitSpec) -> Dict[str, Any]:
+    def values(self, spec: s.AcCircuitSpec) -> Dict[str, Any]:
         return getattr(e, spec.scene.type)(spec)["facts"]

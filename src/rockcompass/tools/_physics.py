@@ -10,17 +10,18 @@ to cross a line gets an opaque background, so it stays readable.
 
 import math
 import re
-from typing import Annotated, Any, Callable, Dict, List, Literal, Optional, Sequence, Tuple
+from typing import Annotated, Any, Callable, Dict, List, Literal, Optional, Sequence, Set, Tuple, Union
 
 import numpy as np
-from pydantic import Field, model_validator
+from pydantic import Field, PrivateAttr, field_validator, model_validator
 
 from ..drafting import Drawing, pt, tikz
 from ..drafting.drawing import _ANCHORS, Box
 from ..drafting.scales import physical, text_factor
 from ..errors import SpecError
 from ..render.escape import safe_math, safe_mixed, safe_text
-from ._base import Spec
+from ._base import BaseTool
+from ._units import Measured, asked
 
 Point = Tuple[float, float]
 
@@ -125,7 +126,24 @@ def nice_step(span: float, count: int = 5) -> float:
 
 # -- the specification every tool of the family shares ---------------------------------
 
-class PhysicsSpec(Spec):
+class MissingData(SpecError):
+    """A value that the figure needs is not given."""
+
+
+#: The usual symbol of a field given as "?".
+SYMBOLS = {
+    "voltage": "U", "accelerating_voltage": "U", "gap": "d", "length": "L", "field": "B", "current": "I", "mass": "m",
+    "charge": "q", "speed": "v", "angle": "\\alpha", "resistance": "R", "capacitance": "C", "inductance": "L", "emf": "E",
+    "radius": "R", "frequency": "f", "electric_field": "E", "thickness": "e", "density": "n", "distance": "d",
+    "hall_voltage": "U_H", "primary_turns": "N_1", "secondary_turns": "N_2", "primary_voltage": "U_1",
+    "secondary_voltage": "U_2", "secondary_current": "I_2", "turns": "N", "time_constant": "\\tau", "period": "T",
+    "initial_voltage": "U_0", "coil_resistance": "r", "screen_distance": "D", "area": "S", "deviation": "\\theta",
+    "power": "P", "power_factor": "\\cos\\varphi", "impedance": "Z", "amplitude": "U_m", "force": "F", "moment": "p",
+    "coil_field": "B", "line_voltage": "U", "phase_voltage": "V", "separation": "d", "strip_width": "\\ell",
+}
+
+
+class PhysicsSpec(Measured):
     """Fields shared by the electricity and magnetism tools."""
 
     title: Optional[str] = Field(None, max_length=120, description="Title above the figure.")
@@ -138,10 +156,89 @@ class PhysicsSpec(Spec):
     decimal_sign: Optional[Literal[".", ","]] = Field(
         None, description="Decimal sign; a comma in French and a point in English when omitted.")
     monochrome: bool = Field(False, description="Black and grey only, for photocopies.")
+    grid: Optional[bool] = Field(None, description="Grid lines on the graphs, to read or to plot values.")
+    unknown: List[Annotated[str, Field(max_length=40)]] = Field(
+        default_factory=list, max_length=12, description="Symbols whose value the reader has to find: ['d'] writes "
+                                                         "'d = ?' instead of the value. Giving '?' as a value does it too.")
+    labels: Dict[str, Union[Annotated[str, Field(max_length=60)], None]] = Field(
+        default_factory=dict, max_length=20, description="Other names for the symbols written by the tool: {'B': 'B_0', "
+                                                         "'E_1': 'E_A'}. null hides a label.")
+
+    _partial: bool = PrivateAttr(False)
+    #: What :meth:`Completion` found: values computed from the others, and values given that no field draws.
+    _derived: List[Tuple[str, float, str]] = PrivateAttr(default_factory=list)
+    _given: List[Tuple[str, float, str]] = PrivateAttr(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _asked(cls, data: Any) -> Any:
+        """The fields given as "?" are the unknowns of the exercise."""
+        if not isinstance(data, dict):
+            return data
+        names = [SYMBOLS.get(name, name) for name in asked(data)]
+        if names:
+            given = data.get("unknown") or []
+            data = dict(data, unknown=[*([given] if isinstance(given, str) else given), *names])
+        elif isinstance(data.get("unknown"), str):
+            data = dict(data, unknown=[data["unknown"]])
+        return data
+
+    @field_validator("labels", mode="before")
+    @classmethod
+    def _hidden(cls, value: Any) -> Any:
+        return {k: None if v is False or v == "" else v for k, v in value.items()} if isinstance(value, dict) else value
+
+    @property
+    def symbolic(self) -> bool:
+        """Symbols alone: a qualitative figure, but not an exercise drawn with a part of its data."""
+        return self.qualitative and not self._partial
 
     @property
     def comma(self) -> bool:
         return (self.decimal_sign or ("," if self.language == "fr" else ".")) == ","
+
+
+_GREEK = {"alpha", "beta", "gamma", "delta", "epsilon", "theta", "lambda", "mu", "nu", "rho", "sigma", "tau", "phi",
+          "varphi", "omega", "Delta", "Phi", "Omega", "ell"}
+_ATOM = re.compile(r"\\(?:mathrm|text|textbf)\{[^{}]*\}"
+                   r"|(\\vec\{((?:[^{}]|\{[^{}]*\})*)\}|\\[a-zA-Z]+|[A-Za-z])"
+                   r"(_\{(?:[^{}]|\{[^{}]*\})*\}|_\\[a-zA-Z]+|_[A-Za-z0-9])?('*)")
+
+
+def canonical(name: str, pretty: bool = False) -> str:
+    """One spelling for a symbol: ``$\\vec{F}_{1}$``, ``F_1`` and ``F1`` are the same."""
+    s = re.sub(r"\\vec\{((?:[^{}]|\{[^{}]*\})*)\}|\\vec\s*", lambda m: m[1] or "", name.strip().strip("$").strip())
+    s = re.sub(r"\\(?:mathrm|text)\{([^{}]*)\}", r"\1", s)
+    m = re.fullmatch(r"(\\?)([A-Za-z]+?)_?(\d+)", s)
+    if m and (len(m[2]) == 1 or m[2] in _GREEK):
+        s = f"{m[1]}{m[2]}_{m[3]}"
+    s = re.sub(r"(?<![\\A-Za-z])(" + "|".join(sorted(_GREEK, key=len, reverse=True)) + r")(?![A-Za-z])", r"\\\1", s)
+    if pretty:
+        return re.sub(r"_([A-Za-z0-9]{2,})", r"_{\1}", s)
+    return re.sub(r"[{}\s]", "", s)
+
+
+def renamed_symbols(text: str, names: Dict[str, Optional[str]]) -> str:
+    """``text`` with each symbol of ``names`` (canonical) written its new way in the formulas, all at once."""
+
+    def atom(m: "re.Match[str]") -> str:
+        new = names.get(canonical(m[0])) if m[1] else None
+        if not new:
+            return m[0]
+        if m[2] is None or "\\vec" in new:
+            return new
+        head = re.match(r"(\\[a-zA-Z]+|.)(.*)", new, re.S)            # the arrow stays, over the letter
+        return f"\\vec{{{head[1]}}}{head[2]}" if head else new
+
+    pieces = text.split("$")
+    for i in range(1, len(pieces), 2):
+        before = pieces[i]
+        pieces[i] = _ATOM.sub(atom, before)
+        for key, new in names.items():
+            if new and pieces[i] == before and "\\" in key[1:]:                  # several symbols: L\\omega
+                pattern = r"\s*".join(re.escape(t) for t in re.findall(r"\\[a-zA-Z]+|.", key))
+                pieces[i] = re.sub(pattern + r"(?![a-zA-Z_])", lambda _, new=new: new, before)
+    return "$".join(pieces)
 
 
 def renamed(data: Any, **names: str) -> Any:
@@ -159,11 +256,11 @@ def flatten(model: Any, data: Any, kinds: dict, guess: Any = None) -> Any:
     if not isinstance(data, dict):
         return data
     data = dict(data)
+    own = {k for k in model.model_fields if k != "scene"}
     if "scene" not in data:
         kind = data.pop("type", None) or (guess(data) if guess else None)
         if kind is None:
             return data
-        own = {k for k in model.model_fields if k != "scene"}
         scene = {k: data.pop(k) for k in list(data) if k not in own}
         scene["type"] = kind
         data["scene"] = scene
@@ -176,6 +273,10 @@ def flatten(model: Any, data: Any, kinds: dict, guess: Any = None) -> Any:
         if isinstance(kind, str):
             key = kind.strip().lower().replace(" ", "_").replace("-", "_")
             scene["type"] = kinds.get(key, key)
+        # a field of the scene written beside it
+        for key in [k for k in data if isinstance(k, str) and k not in own and k != "scene" and k != "type"
+                    and k not in ("caption", "decimalSign") and k not in scene]:
+            scene[key] = data.pop(key)
         data["scene"] = scene
     return data
 
@@ -184,8 +285,8 @@ def require(qualitative: bool, **values: Any) -> None:
     """Refuse a figure with numbers when some of its data are missing."""
     missing = [name for name, value in values.items() if value is None]
     if missing and not qualitative:
-        raise SpecError(f"Missing data: {', '.join(missing)}. Give the value(s), or set 'qualitative' to true "
-                        "to write symbols instead of numbers.")
+        raise MissingData(f"Missing data: {', '.join(missing)}. Give the value(s); or set 'statement' to true to draw "
+                          "the exercise with the data it has, or 'qualitative' to true to write symbols only.")
 
 
 # -- particles ------------------------------------------------------------------------------
@@ -203,11 +304,11 @@ PARTICLES = {
 }
 
 
-class Particle(Spec):
+class Particle(Measured):
     """A charged particle: a named one, or a charge and a mass."""
 
     name: Optional[Literal["electron", "positron", "proton", "antiproton", "deuteron", "alpha"]] = Field(
-        None, description="A named particle; its charge and mass are known.")
+        None, description="A named particle; its charge and mass are known. Give 'label' to name another one.")
     charge: Optional[float] = Field(None, description="Signed charge in coulombs, for another particle.")
     charge_number: Optional[int] = Field(None, ge=-100, le=100, description="Or the charge in units of e: 1 for Na+, "
                                                                             "-2 for SO4 2-.")
@@ -225,6 +326,13 @@ class Particle(Spec):
             for alias, field in (("q", "charge"), ("m", "mass"), ("z", "charge_number"), ("A", "mass_u")):
                 if alias in data and field not in data:
                     data[field] = data.pop(alias)
+            name = data.get("name")
+            if isinstance(name, str):
+                known = name.strip().lower()
+                if known in PARTICLES:
+                    data["name"] = known
+                elif any(data.get(k) is not None for k in ("mass", "mass_u")):       # another particle, named by the user
+                    data.setdefault("label", data.pop("name"))
         return data
 
     @model_validator(mode="after")
@@ -546,6 +654,17 @@ class Sketch(Drawing):
         self._later: List[Callable[[], None]] = []
         self.results: List[str] = []
         self.extra: List[str] = []
+        self._dressed: Set[str] = set()
+        self._unknown = {canonical(name) for name in spec.unknown}
+        self._repeated = {canonical(name) for name, _, _ in spec._derived} if spec.results and not spec.statement else set()
+        if not spec.symbolic:
+            for name, x, unit in spec._derived:
+                if spec.statement:
+                    self._unknown.add(canonical(name))
+                else:
+                    self.results.append(self._written(name, x, unit))
+            self.given(*[self._written(*row) for row in spec._given])
+        self._names: Dict[str, Optional[str]] = {canonical(k): v and safe_math(v.strip("$")) for k, v in spec.labels.items()}
         self.extent: List[Box] = []
         self.labels: List[Tuple[str, Box]] = []
         self.crossed: List[str] = []
@@ -554,6 +673,15 @@ class Sketch(Drawing):
         """A computed value, written under the figure when the specification asks for the results."""
         if x is not None:
             self.results.append(f"${symbol} = {self.q(x, unit)}$")
+
+    def _written(self, symbol: str, x: float, unit: str) -> str:
+        if unit in LENGTH or unit == "cm2":
+            name = "\\mu\\mathrm{m}" if unit == "um" else f"\\mathrm{{{unit}}}" if unit != "cm2" else "\\mathrm{cm^2}"
+            return f"${symbol} = {self.n(x)}\\,{name}$"
+        if unit == "kg":
+            x, unit = (x * 1000, "g") if 1e-6 <= x < 1 else (x, "kg")
+            return f"${symbol} = {self.n(x)}\\,\\mathrm{{{unit}}}$"
+        return f"${symbol} = {self.q(x, unit)}$"
 
     def _rows(self, items: Sequence[str], width: float) -> List[str]:
         """Texts side by side, on as many lines as the width of the figure asks for."""
@@ -566,12 +694,13 @@ class Sketch(Drawing):
 
     def data(self, *items: str) -> None:
         """The data of the exercise, above the figure."""
-        texts = [t for t in items if t]
-        if not texts or self.spec.qualitative:
+        texts = [t for t in map(self.dress, items) if t]
+        if not texts or self.spec.symbolic:
             return
         box = self.bounds()
         y = box.y1 + 0.2
         for line in reversed(self._rows(texts, max(box.x1 - box.x0, 0.62 * self.spec.width))):
+            self._dressed.add(line)
             self.write(((box.x0 + box.x1) / 2, y), line, "south")
             y += label_size(line)[1] + physical(0.1)
 
@@ -584,16 +713,23 @@ class Sketch(Drawing):
         self.extra += [t for t in texts if t and t not in self.extra]
 
     def _write_given(self) -> None:
+        shown = [part for text, _ in self.labels for part in text.split("\\quad ")]
+        for name in self.spec.unknown:                     # an unknown that no part of the figure names
+            key = canonical(name)
+            if not any(re.fullmatch(r"\$.* = \\,\?\$", part) and canonical(part[1:-1].split(" = ")[0]) == key
+                       for part in shown + self.extra):
+                self.extra.append(f"${self._math(name)} = \\,?$")
         drawn = " ".join(text for text, _ in self.labels)
         self.data(*[t for t in self.extra if t.strip("$") not in drawn])
         self.extra = []
 
     def _write_results(self) -> None:
-        if not self.results or not self.spec.results or self.spec.statement or self.spec.qualitative:
+        if not self.results or not self.spec.results or self.spec.statement or self.spec.symbolic:
             return
         box = self.bounds()
         y = box.y0 - physical(0.25)
-        for line in self._rows(self.results, max(box.x1 - box.x0, 0.62 * self.spec.width)):
+        for line in self._rows([self.dress(t, solved=True) for t in self.results], max(box.x1 - box.x0, 0.62 * self.spec.width)):
+            self._dressed.add(line)
             self.put_text(((box.x0 + box.x1) / 2, y), line, "north", "\\small")
             y -= label_size(line)[1] + physical(0.12)
 
@@ -610,7 +746,7 @@ class Sketch(Drawing):
 
     def val(self, symbol: str, x: Optional[float], unit: str) -> str:
         """``$R = 4\\,\\mathrm{cm}$``, or ``$R$`` in a qualitative figure or without a value."""
-        if x is None or self.spec.qualitative:
+        if x is None or self.spec.symbolic:
             return f"${symbol}$"
         return f"${symbol} = {self.q(x, unit)}$"
 
@@ -635,6 +771,38 @@ class Sketch(Drawing):
             dash = _MONO_DASH[role]
             return f"black, {width}" + (f", {dash}" if dash else "")
         return f"{ROLES[role]}, {width}"
+
+    # -- the names chosen by the user ---------------------------------------------------
+    @staticmethod
+    def _math(name: str) -> str:
+        """A symbol given by the user, as math."""
+        return safe_math(canonical(name, pretty=True))
+
+    def dress(self, text: str, solved: bool = False) -> str:
+        """A text of the tool with the user's names, and "?" for the unknowns of an exercise."""
+        if not text or "$" not in text or not (self._names or self._unknown or self._repeated) or text in self._dressed:
+            return text
+        parts = []
+        for part in text.split("\\quad "):
+            body = part[1:-1] if len(part) > 1 and part[0] == part[-1] == "$" and part.count("$") == 2 else ""
+            name = canonical(body.split(" = ")[0]) if body else ""
+            if name and name in self._unknown and not solved and "\\vec" not in body:
+                part = f"${body.split(' = ')[0]} = \\,?$"
+            if name and name in self._names and self._names[name] is None:
+                continue
+            if name and name in self._repeated and "\\quad " in text and not solved:      # a result, not a datum
+                continue
+            parts.append(renamed_symbols(part, self._names) if self._names else part)
+        out = "\\quad ".join(parts)
+        self._dressed.add(out)
+        return out
+
+    def place_text(self, candidates: Sequence[Tuple], label: str, font: str = "\\footnotesize", rotate: float = 0.0,
+                   options: str = "", raw: bool = True) -> Tuple[Point, str]:
+        label = self.dress(label)
+        if not label:
+            return candidates[0][0], candidates[0][1]
+        return super().place_text(candidates, label, font, rotate, options, raw)
 
     # -- texts --------------------------------------------------------------------------
     def _box(self, p: Point, label: str, anchor: str, font: str, rotate: float) -> Box:
@@ -661,6 +829,7 @@ class Sketch(Drawing):
 
     def put_text(self, p: Point, text: str, anchor: str = "center", font: str = "\\small", rotate: float = 0.0,
                  options: str = "") -> None:
+        text = self.dress(text)
         if not text:
             return
         box = self._box(p, text, anchor, font, rotate)
@@ -1108,6 +1277,7 @@ class Graph:
                  y_range: Tuple[float, float], x_name: str = "", y_name: str = "", x_ticks: Optional[int] = 5,
                  y_ticks: Optional[int] = 4, grid: bool = False, x_labels: bool = True, y_labels: bool = True) -> None:
         self.s, self.origin, self.size = sketch, origin, size
+        grid = grid if sketch.spec.grid is None else sketch.spec.grid
         lo, hi = y_range
         if hi - lo < 1e-300:
             hi, lo = hi + 1.0, lo - 1.0
@@ -1116,6 +1286,10 @@ class Graph:
         self.counts = (x_ticks, y_ticks)
         self.show = (x_labels, y_labels)
         self.grid = grid
+        if sketch.spec.grid and not y_ticks:                # an empty graph to fill in: lines without values
+            for k in range(1, 6):
+                y = origin[1] + size[1] * k / 6
+                sketch.segment((origin[0], y), (origin[0] + size[0], y), "gray!40, very thin", register=False)
         self.axes()
 
     def x(self, v: float) -> float:
@@ -1255,3 +1429,95 @@ def signal_graph(sk: Sketch, origin: Point, size: Tuple[float, float], x_span: T
               ((low - pad if low < 0 else 0.0) / fy, (high + pad if high > 0 else 0.0) / fy),
               axis_name(sk, x[0], x[1], px), axis_name(sk, y[0], y[1], py), x_ticks, y_ticks, grid, show, show)
     return g, fx, fy
+
+
+class Completion:
+    """The data of a scene completed from one another before it is drawn.
+
+    A scene with a ``complete`` method receives one: ``derive`` sets a field
+    computed from the others (an unknown of the exercise, a result of the
+    solution), ``give`` keeps a datum that no field of the drawing holds, so
+    that it is written all the same.
+    """
+
+    def __init__(self, spec: Any) -> None:
+        self.asked = {canonical(name) for name in spec.unknown}
+        self.qualitative = spec.qualitative
+        self.updates: Dict[str, Any] = {}
+        self.derived: List[Tuple[str, float, str]] = []
+        self.given: List[Tuple[str, float, str]] = []
+
+    def derive(self, field: str, value: Any, symbol: str, shown: float, unit: str) -> None:
+        """``field`` takes ``value``; the figure writes ``symbol = shown unit``."""
+        self.updates[field] = value
+        self.derived.append((symbol, shown, unit))
+
+    def give(self, symbol: str, value: Optional[float], unit: str) -> None:
+        if value is not None:
+            self.given.append((symbol, value, unit))
+
+    @staticmethod
+    def agree(what: str, found: float, given: float, unit: str = "") -> None:
+        if abs(found - given) > 0.02 * abs(given):
+            raise SpecError(f"The data disagree: the others give {what} = {found:.4g} {unit}, not {given:.4g} {unit}. "
+                            "Leave one of them out and it will be computed.")
+
+
+class PhysicsTool(BaseTool):
+    """A tool of the family: ``figure`` draws, ``values`` computes.
+
+    An exercise may lack data: what is given is written, the rest stays a
+    symbol, and the figure takes the proportions of a qualitative one.
+    """
+
+    def figure(self, spec: Any) -> str:
+        raise NotImplementedError
+
+    def values(self, spec: Any) -> Dict[str, Any]:
+        raise NotImplementedError
+
+    @staticmethod
+    def _part(spec: Any) -> Any:
+        part = spec.model_copy(update={"qualitative": True, "statement": True})
+        part._partial = True
+        return part
+
+    @staticmethod
+    def completed(spec: Any) -> Any:
+        """The specification with the values that follow from the others."""
+        scene = getattr(spec, "scene", spec)
+        if not hasattr(scene, "complete") or spec.qualitative:
+            return spec
+        found = Completion(spec)
+        scene.complete(found)
+        if not (found.updates or found.given):
+            return spec
+        if scene is spec:
+            out = spec.model_copy(update=found.updates)
+        else:
+            out = spec.model_copy(update={"scene": scene.model_copy(update=found.updates)})
+        out._derived, out._given = found.derived, found.given
+        return out
+
+    def to_tikz(self, spec: Any) -> str:
+        spec = self.completed(spec)
+        try:
+            return self.figure(spec)
+        except MissingData:
+            if not (spec.statement or spec.unknown) or spec.qualitative:
+                raise
+            return self.figure(self._part(spec))
+
+    def facts(self, spec: Any) -> Dict[str, Any]:
+        spec = self.completed(spec)
+        try:
+            out = self.values(spec)
+            if spec._derived:
+                out = dict(out, computed_from_the_others={
+                    canonical(name).replace("\\", ""): {"value": sig(x), "unit": unit.replace("\\Omega", "ohm")}
+                    for name, x, unit in spec._derived})
+            return out
+        except MissingData as error:
+            if not (spec.statement or spec.unknown) or spec.qualitative:
+                raise
+            return {"note": f"Drawn as an exercise. {str(error).split('. ')[0]}."}

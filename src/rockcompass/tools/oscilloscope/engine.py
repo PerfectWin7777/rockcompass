@@ -5,12 +5,11 @@ from typing import Any, Dict
 
 from ...errors import SpecError
 from .._physics import require, sig
+from .schema import RMS
 
-#: Mean and RMS values of a signal of peak 1.
+#: Mean value of a signal of peak 1.
 MEAN = {"sine": 0.0, "square": 0.0, "triangle": 0.0, "sawtooth": 0.0, "dc": 1.0, "rectified": 2 / math.pi,
         "half_rectified": 1 / math.pi}
-RMS = {"sine": 1 / math.sqrt(2), "square": 1.0, "triangle": 1 / math.sqrt(3), "sawtooth": 1 / math.sqrt(3), "dc": 1.0,
-       "rectified": 1 / math.sqrt(2), "half_rectified": 0.5}
 
 
 def usual(x: float) -> float:

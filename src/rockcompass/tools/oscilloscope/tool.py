@@ -4,8 +4,7 @@ import math
 from typing import Any, Dict, List, Tuple
 
 from ...registry import register
-from .._base import BaseTool
-from .._physics import Sketch
+from .._physics import PhysicsTool, Sketch
 from .engine import screen, wave
 from .schema import OscilloscopeSpec
 
@@ -14,7 +13,7 @@ ROLES = ("path", "second")
 
 
 @register
-class OscilloscopeTool(BaseTool):
+class OscilloscopeTool(PhysicsTool):
     name = "oscilloscope"
     reads_tikz = True
     aliases = ("scope", "oscillogram", "oscillograph", "lissajous")
@@ -25,15 +24,17 @@ class OscilloscopeTool(BaseTool):
                "sensitivities and time base, the period, peak and phase shift read on it, or a Lissajous figure.")
     spec_model = OscilloscopeSpec
 
-    def facts(self, spec: OscilloscopeSpec) -> Dict[str, Any]:
+    def values(self, spec: OscilloscopeSpec) -> Dict[str, Any]:
         return screen(spec)["facts"]
 
-    def to_tikz(self, spec: OscilloscopeSpec) -> str:
+    def figure(self, spec: OscilloscopeSpec) -> str:
         sk = Sketch(spec)
         o = screen(spec)
         d = (spec.width - 0.3) / 10
         self._graticule(sk, d)
-        if spec.mode == "xy":
+        if not spec.show.trace:
+            pass
+        elif spec.mode == "xy":
             self._lissajous(sk, spec, o, d)
         else:
             self._signals(sk, spec, o, d)
@@ -163,7 +164,7 @@ class OscilloscopeTool(BaseTool):
                     x += 0.62
                 sk.write((x, 4 * d + 0.3), name, "west", role)
                 x += 4.6 * d
-        if spec.show.settings and not spec.qualitative:
+        if spec.show.settings and not spec.symbolic:
             unit = "div"
             items = []
             for k, c in enumerate(o["channels"]):

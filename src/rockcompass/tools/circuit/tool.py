@@ -55,6 +55,15 @@ GENERATORS = {"battery", "ac_generator", "cell", "current_source", "square_gener
 TURNED = GENERATORS - {"current_source"}
 
 
+STYLES = {"european": "european resistors, cute inductors", "american": "american resistors, american inductors"}
+
+
+def channel_style(spec: CircuitSpec, marker: Any) -> Tuple[str, str]:
+    """The colour and the number of an oscilloscope channel."""
+    first = marker.marker_type == "oscilloscope_ch1"
+    return ("black" if spec.config.monochrome else "red" if first else "blue"), "1" if first else "2"
+
+
 def _math(text: str) -> str:
     return math_label(text)
 
@@ -102,7 +111,7 @@ class CircuitTool(BaseTool):
     def to_tikz(self, spec: CircuitSpec) -> str:
         spec = presented(spec)
         lines: List[str] = [
-            "\\begin{circuitikz}[european resistors, cute inductors, straight voltages, "
+            f"\\begin{{circuitikz}}[{STYLES[spec.config.symbols]}, straight voltages, "
             f"scale={spec.config.scale:g}, transform shape]"
         ]
         # Nodes get internal names: an id may hold characters TikZ reads as syntax.
@@ -122,7 +131,7 @@ class CircuitTool(BaseTool):
             if marker.marker_type == "ground":
                 lines.append(f"  \\node[ground] at ({n[marker.at_node]}) {{}};")
             else:
-                colour, channel = ("red", "1") if marker.marker_type == "oscilloscope_ch1" else ("blue", "2")
+                colour, channel = channel_style(spec, marker)
                 lines.append(
                     f"  \\node[above=6pt, color={colour}] at ({n[marker.at_node]}) {{\\textbf{{Y$_{channel}$}}}};"
                 )
@@ -133,6 +142,9 @@ class CircuitTool(BaseTool):
                 lines.append(f"  \\node[{label.position}] at ({n[label.node_id]}) {{${text}$}};")
         for x, y, text in getattr(spec, "results_texts", []):
             lines.append(f"  \\node[anchor=north] at ({x:g}, {y:g}) {{{text}}};")
+        if getattr(spec, "title_text", None):
+            x, y, text = spec.title_text
+            lines.append(f"  \\node[anchor=south] at ({x:g}, {y:g}) {{{text}}};")
         lines.append("\\end{circuitikz}")
         return "\n".join(lines)
 

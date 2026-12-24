@@ -6,19 +6,21 @@ along their axis), ``magnets`` (bar and horseshoe magnets) and ``compass``
 (the field of a coil added to the Earth's).
 """
 
+import math
 from typing import Annotated, Any, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
-from .._physics import Label, PhysicsSpec, flatten, renamed
+from ...errors import SpecError
+from .._physics import LENGTH, MU_0, Completion, Label, PhysicsSpec, flatten, renamed
+from .._units import Measured
 
 Pair = Tuple[float, float]
 LengthUnit = Literal["m", "cm", "mm"]
 Direction = Literal["out", "in"]
 
 
-class FieldPoint(Spec):
+class FieldPoint(Measured):
     """A point where the field is computed and drawn."""
 
     at: Pair
@@ -30,7 +32,7 @@ class FieldPoint(Spec):
         return renamed(data, name="label", position="at")
 
 
-class Wire(Spec):
+class Wire(Measured):
     """A long straight wire across the page."""
 
     at: Pair = (0.0, 0.0)
@@ -44,14 +46,14 @@ class Wire(Spec):
         return renamed(data, I="current", name="label", position="at")
 
 
-class WiresShow(Spec):
+class WiresShow(Measured):
     field_lines: bool = True
     contributions: bool = Field(True, description="The field of each wire at the points, dashed.")
     forces: bool = Field(False, description="The force between the wires, per metre.")
     currents: bool = Field(True, description="The value of each current.")
 
 
-class WiresScene(Spec):
+class WiresScene(Measured):
     """Long parallel wires seen end on: circular field lines, the field at points, the forces."""
 
     type: Literal["wires"] = "wires"
@@ -70,12 +72,12 @@ class WiresScene(Spec):
         return self
 
 
-class Coil(Spec):
+class Coil(Measured):
     """A loop, a flat coil (no length) or a solenoid, its axis along x."""
 
     radius: float = Field(..., gt=0, description="Radius of the turns.")
     length: float = Field(0.0, ge=0, description="Length along the axis: 0 for a loop or a flat coil.")
-    turns: int = Field(1, ge=1, le=1000000)
+    turns: Optional[int] = Field(1, ge=1, le=1000000)
     current: Optional[float] = Field(None, gt=0, description="Current, in A.")
     position: float = Field(0.0, description="Abscissa of its centre on the axis.")
     top_current: Direction = Field("out", description="Current in the upper half of the turns: towards the reader "
@@ -87,7 +89,7 @@ class Coil(Spec):
         return renamed(data, R="radius", L="length", N="turns", I="current", direction="top_current")
 
 
-class CoilsShow(Spec):
+class CoilsShow(Measured):
     field_lines: bool = True
     faces: bool = Field(True, description="The names of the north and south faces.")
     axis_field: bool = Field(True, description="The field vector at the centre.")
@@ -95,12 +97,16 @@ class CoilsShow(Spec):
     graph: bool = Field(False, description="The curve of B along the axis, under the figure.")
 
 
-class CoilsScene(Spec):
+class CoilsScene(Measured):
     """Coaxial coils cut by a plane through their axis: exact field lines and field values."""
 
     type: Literal["coils"] = "coils"
     coils: List[Coil] = Field(..., min_length=1, max_length=4)
     points: List[FieldPoint] = Field(default_factory=list, max_length=6)
+    field: Optional[float] = Field(None, gt=0, description="Field wanted at the centre, in T: what is missing of one "
+                                                           "coil, its turns or its current, is computed.")
+    view: Literal["field", "graph", "both"] = Field("field", description="The coils and their field, the curve of B "
+                                                                          "along the axis, or both.")
     lines: int = Field(7, ge=2, le=14, description="Field lines through the first coil.")
     core_permeability: Optional[float] = Field(None, gt=1, description="Relative permeability of an iron core that "
                                                "fills a long solenoid; its field is multiplied by it.")
@@ -117,10 +123,38 @@ class CoilsScene(Spec):
             coil = {k: data.pop(k) for k in list(data) if k in keys}
             if coil:
                 data["coils"] = [coil]
-        return data
+        return renamed(data, B="field")
+
+    @model_validator(mode="after")
+    def _turns(self) -> "CoilsScene":
+        if self.field is None and any(c.turns is None for c in self.coils):
+            raise ValueError("the turns of a coil are missing: give 'turns', or 'field' (B wanted at the centre) and "
+                             "they are computed")
+        return self
+
+    def complete(self, found: Completion) -> None:
+        """B is proportional to N I."""
+        c = self.coils[0]
+        if self.field is None:
+            return
+        if len(self.coils) > 1:
+            raise SpecError("'field' is the field wanted from one coil: leave it out with several coils")
+        f = LENGTH[self.length_unit]
+        one = MU_0 / (2 * math.hypot(c.radius * f, c.length * f / 2)) * (self.core_permeability or 1.0)     # for N I = 1 A
+        found.give("B", self.field, "T")
+        if c.current is None:
+            if c.turns is None:
+                raise SpecError("Missing data: give the turns of the coil or its current, and the other is computed.")
+            current = self.field / (one * c.turns)
+            found.derive("coils", [c.model_copy(update={"current": current})], "I", current, "A")
+        elif c.turns in (None, 1):
+            turns = max(1, round(self.field / (one * c.current)))
+            found.derive("coils", [c.model_copy(update={"turns": turns})], "N", turns, "")
+        else:
+            found.agree("B", one * c.turns * c.current, self.field, "T")
 
 
-class Magnet(Spec):
+class Magnet(Measured):
     """A bar magnet, or a horseshoe magnet."""
 
     kind: Literal["bar", "horseshoe"] = "bar"
@@ -133,12 +167,12 @@ class Magnet(Spec):
     strength: float = Field(1.0, gt=0, description="Relative strength.")
 
 
-class MagnetsShow(Spec):
+class MagnetsShow(Measured):
     field_lines: bool = True
     pole_names: bool = True
 
 
-class MagnetsScene(Spec):
+class MagnetsScene(Measured):
     """Bar and horseshoe magnets, their field lines and compass needles."""
 
     type: Literal["magnets"] = "magnets"
@@ -151,7 +185,7 @@ class MagnetsScene(Spec):
     show: MagnetsShow = Field(default_factory=MagnetsShow)
 
 
-class CompassScene(Spec):
+class CompassScene(Measured):
     """A compass at the centre of a coil: the coil's field added to the Earth's horizontal component."""
 
     type: Literal["compass"] = "compass"
@@ -171,6 +205,16 @@ class CompassScene(Spec):
     def _aliases(cls, data: Any) -> Any:
         return renamed(data, B_H="earth_field", N="turns", I="current", R="radius", L="length", theta="deviation",
                        alpha="deviation")
+
+    def complete(self, found: Completion) -> None:
+        """The current that turns the needle by the angle given."""
+        if self.deviation is None or self.current is not None or self.coil_field is not None or self.turns is None:
+            return
+        size = self.length if self.length else 2 * self.radius if self.radius else None
+        if size:
+            current = self.earth_field * math.tan(math.radians(self.deviation)) * size * LENGTH[self.length_unit] / (
+                MU_0 * self.turns)
+            found.derive("current", current, "I", current, "A")
 
 
 Scene = Annotated[Union[WiresScene, CoilsScene, MagnetsScene, CompassScene], Field(discriminator="type")]

@@ -4,12 +4,14 @@ from typing import Any, List, Literal, Optional, Tuple
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
-from .._physics import Label, PhysicsSpec, renamed
+from .._physics import Completion, Label, PhysicsSpec, renamed
+from .._units import Measured
 
 
-class Dipole(Spec):
+class Dipole(Measured):
     """A two-terminal component and its characteristic."""
+
+    units_of = {"points": ("V", "A")}
 
     kind: Literal["resistor", "generator", "current_generator", "receiver", "diode", "led", "zener", "lamp",
                   "measured"] = Field(..., description=(
@@ -17,7 +19,10 @@ class Dipole(Spec):
                       "'measured' go through their 'points'."))
     resistance: Optional[float] = Field(None, ge=0, description="R, or the internal resistance r, in ohms.")
     emf: Optional[float] = Field(None, gt=0, description="E of a generator, E' of a receiver, in V.")
-    current: Optional[float] = Field(None, gt=0, description="Current of a current generator, in A.")
+    current: Optional[float] = Field(None, gt=0, description="Current of a current generator, in A; for a resistor, the "
+                                                             "current under 'voltage'.")
+    voltage: Optional[float] = Field(None, gt=0, description="Resistor: a voltage and its 'current' give R.")
+    short_circuit_current: Optional[float] = Field(None, gt=0, description="Generator: E / r in A, instead of r.")
     threshold: Optional[float] = Field(None, ge=0, description="Threshold voltage of a diode, in V (0.6; 1.8 for an "
                                                                "LED); voltage of a Zener diode.")
     points: List[Tuple[float, float]] = Field(default_factory=list, max_length=60, description="Measured [U, I] points, "
@@ -29,7 +34,8 @@ class Dipole(Spec):
     @model_validator(mode="before")
     @classmethod
     def _aliases(cls, data: Any) -> Any:
-        data = renamed(data, type="kind", R="resistance", r="resistance", E="emf", U0="threshold", Uz="threshold",
+        data = renamed(data, type="kind", R="resistance", r="resistance", E="emf", U0="threshold", Uz="threshold", U="voltage",
+                       Icc="short_circuit_current", Isc="short_circuit_current",
                        name="label", I="current")
         if isinstance(data, dict):
             kinds = {"motor": "receiver", "electrolyser": "receiver", "battery": "generator", "cell": "generator",
@@ -45,7 +51,8 @@ class Dipole(Spec):
         return self
 
 
-class CharacteristicShow(Spec):
+class CharacteristicShow(Measured):
+    curves: bool = Field(True, description="The curves; false leaves the axes to draw on.")
     operating_point: bool = Field(True, description="Where a generator and a receiver meet.")
     intercepts: bool = Field(True, description="E and the short-circuit current on the axes.")
     grid: bool = True
@@ -74,3 +81,25 @@ class DipoleCharacteristicSpec(PhysicsSpec):
             if r is not None and r[1] <= r[0]:
                 raise ValueError("a range goes from its smaller to its larger value")
         return self
+
+    def complete(self, found: Completion) -> None:
+        """R = U / I and r = E / Icc."""
+        dipoles, several = [], sum(d.kind in ("resistor", "generator") for d in self.dipoles) > 1
+        for j, d in enumerate(self.dipoles, 1):
+            tail = f"_{j}" if several else ""
+            x = None
+            if d.kind == "resistor" and d.voltage and d.current:
+                x, name = d.voltage / d.current, "R"
+                found.give(f"U{tail}", d.voltage, "V")
+                found.give(f"I{tail}", d.current, "A")
+            elif d.kind == "generator" and d.emf and d.short_circuit_current:
+                x, name = d.emf / d.short_circuit_current, "r"
+                found.give("I_{cc}" if self.language == "fr" else "I_{sc}", d.short_circuit_current, "A")
+            if x is not None:
+                if d.resistance is not None:
+                    found.agree(name, x, d.resistance, "ohm")
+                else:
+                    found.derived.append((f"{name}{tail}", x, "\\Omega"))
+                    d = d.model_copy(update={"resistance": x})
+            dipoles.append(d)
+        found.updates["dipoles"] = dipoles

@@ -8,8 +8,7 @@ from typing import Any, Dict
 
 from ...drafting import pt, text_factor
 from ...registry import register
-from .._base import BaseTool
-from .._physics import Sketch, View, label_size, toward, unit_vector
+from .._physics import PhysicsTool, Sketch, View, label_size, toward, unit_vector
 from . import engine as e
 from . import schema as s
 
@@ -18,7 +17,7 @@ WORDS = {"screen": "écran", "source": "source", "detector": "détecteur", "gun"
 
 def length_label(sk: Sketch, symbol: str, value: Any, unit: str) -> str:
     """``$d = 4\\,\\mathrm{cm}$`` in the scene's own unit, or the symbol alone."""
-    if value is None or sk.spec.qualitative:
+    if value is None or sk.spec.symbolic:
         return f"${symbol}$"
     name = "\\mu\\mathrm{m}" if unit == "um" else f"\\mathrm{{{unit}}}"
     return f"${symbol} = {sk.n(value)}\\,{name}$"
@@ -30,7 +29,7 @@ def _launch(sk: Sketch, sc: Any, at: tuple, up: bool = False) -> None:
     sk.charge(at, p.q > 0, 0.13)
     sk.tag(at, sk.name(p.symbol), "above", distance=0.2)
     sk.vector((at[0] + 0.13, at[1]), (1, 0), 1.05, r"$\vec{v}_0$" if sc.type == "deflection" else r"$\vec{v}$", "velocity", side="above")
-    if sk.spec.qualitative:
+    if sk.spec.symbolic:
         return
     if sc.speed is not None:
         text = f"${'v_0' if sc.type == 'deflection' else 'v'} = {sk.q(sc.speed, 'm/s')}$"
@@ -45,7 +44,7 @@ def _launch(sk: Sketch, sc: Any, at: tuple, up: bool = False) -> None:
 def _given_particle(sk: Sketch, *particles: Any) -> None:
     """The charge and the mass of the particles that are not named ones."""
     own = [p for p in particles if p.name is None]
-    if sk.spec.qualitative:
+    if sk.spec.symbolic:
         return
     for j, p in enumerate(own, 1):
         tail = f"_{j}" if len(own) > 1 else ""
@@ -110,7 +109,7 @@ def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
         sk.charge((0.25 + 0.35, 0), sc.particle.q > 0, 0.13)
         sk.tag((0.6, 0), sk.name(sc.particle.symbol), "above", distance=0.2)
         sk.vector((1.7, 0), (1, 0), 0.95, r"$\vec{v}_0$", "velocity", side="above")
-        if sc.speed is not None and not spec.qualitative:
+        if sc.speed is not None and not spec.symbolic:
             sk.write((1.7, -0.3), f"$v_0 = {sk.q(sc.speed, 'm/s')}$", "north west")
     else:
         _launch(sk, sc, (x_in + 0.1, 0))
@@ -150,7 +149,7 @@ def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
                 sk.stroke(v(L / 2, 0), exit_p, "help", "thin", "dashed")
                 angle = math.degrees(math.atan2(r["slope"] * ky, k))
                 true = r["alpha"]
-                text = r"$\alpha$" if spec.qualitative else rf"$\alpha = {sk.n(abs(true))}^\circ$"
+                text = r"$\alpha$" if spec.symbolic else rf"$\alpha = {sk.n(abs(true))}^\circ$"
                 sk.angle(v(L / 2, 0), 0, angle, min(0.42 * L * k, 1.5), text)
             if show.deflections:
                 sk.stroke(v(L, 0), exit_p, "help", "thin")
@@ -200,7 +199,7 @@ def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
         sk.measure((v(L, 0)[0], low), (right, low), length_label(sk, "D", sc.screen_distance, sc.length_unit))
     x = v(0, 0)[0] - 0.32
     sk.measure((x, -d * ky / 2), (x, d * ky / 2), length_label(sk, "d", sc.gap, sc.length_unit))
-    if stretched and not spec.qualitative:
+    if stretched and not spec.symbolic:
         r["facts"]["drawing"] = f"heights drawn {ky / k:.2g} times larger than lengths"
     if sc.speed is None:
         sk.result("v_0", r["v0"], "m/s")
@@ -209,6 +208,8 @@ def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
         sk.result("F", abs(sc.particle.q) * r["E"], "N")
         sk.result("a", abs(r["a"]), "m/s^2")
         sk.result("v_S", r.get("v1"), "m/s")
+    if r["v0"] is not None:
+        sk.result("E_c", 0.5 * sc.particle.m * r["v0"] ** 2 / e.E_CHARGE, "eV")
     return sk
 
 
@@ -219,6 +220,8 @@ def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
     sk = Sketch(spec, WORDS)
     _given_particle(sk, sc.particle)
     r = e.magnetic(spec)
+    if sc.radius is not None:
+        sk.given(length_label(sk, "R", sc.radius, sc.length_unit))
     st, show = spec.statement, sc.show
     R, turn, total = r["R"], r["turn"], r["total"]
     out = sc.direction == "out"
@@ -263,7 +266,7 @@ def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
         if sc.region == "strip":
             sk.stroke((b[0], a[1]), (b[0], b[1]), "B", "semithick")
             sk.measure((0, b[1] + 0.3), (b[0], b[1] + 0.3), length_label(sk, "\\ell", sc.strip_width, sc.length_unit))
-    text = r"$\vec{B}$" if spec.qualitative or sc.field is None else rf"$B = {sk.q(sc.field, 'T')}$"
+    text = r"$\vec{B}$" if spec.symbolic or sc.field is None else rf"$B = {sk.q(sc.field, 'T')}$"
     corner_y = a[1] + 0.12 if turn > 0 or sc.region == "plane" else b[1] - 0.12
     low = corner_y == a[1] + 0.12
     if strip and label_size(text)[0] > b[0] - a[0] - 0.2:          # a thin strip: beside it
@@ -302,7 +305,7 @@ def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
     if show.center and visible:
         sk.point(centre, 0.05)
         sk.tag(centre, "$C$", "left" if sc.region != "plane" else "right")
-    label = "$R$" if spec.qualitative else length_label(sk, "R", R, sc.length_unit)
+    label = "$R$" if spec.symbolic else length_label(sk, "R", R, sc.length_unit)
     if strip and spec.results and label_size(label)[0] > k * sc.strip_width:
         label = "$R$"                                    # its value goes with the results
         sk.results.append(length_label(sk, "R", R, sc.length_unit))
@@ -317,7 +320,7 @@ def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
                       label, "\\small")
         if strip:
             sk.stroke(centre, start, "help", "semithick", "dashed")
-            text = r"$\theta$" if spec.qualitative else rf"$\theta = {sk.n(math.degrees(total))}^\circ$"
+            text = r"$\theta$" if spec.symbolic else rf"$\theta = {sk.n(math.degrees(total))}^\circ$"
             base = -90 if turn > 0 else 90
             sk.angle(centre, base, base + turn * math.degrees(total), min(1.0, 0.3 * k * R), text)
     if show.vectors:
@@ -336,7 +339,7 @@ def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
         out_p = v(0, 2 * c[1])
         sk.point(out_p, 0.06)
         sk.tag(out_p, "$S$", "above left" if turn > 0 else "below left")
-        text = "$OS = 2R$" if spec.qualitative else length_label(sk, "OS", 2 * R, sc.length_unit)
+        text = "$OS = 2R$" if spec.symbolic else length_label(sk, "OS", 2 * R, sc.length_unit)
         sk.measure((-0.45, 0), (-0.45, out_p[1]), text)
     if sc.speed is None:
         sk.result("v", r["v"], "m/s")
@@ -345,6 +348,8 @@ def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
         sk.result("F", q * r["v"] * r["B"], "N")
         sk.result("T", 2 * math.pi * m / (q * r["B"]), "s")
         sk.result("B", r["B"] if "field" in r["computed"] else None, "T")
+    if r["v"] is not None:
+        sk.result("E_c", 0.5 * sc.particle.m * r["v"] ** 2 / e.E_CHARGE, "eV")
     return sk
 
 
@@ -403,7 +408,7 @@ def draw_spectrograph(spec: s.ChargedParticleSpec) -> Sketch:
     for a, b in ((x0, -slit), (slit, x1)):
         sk.stroke((a, 0), (b, 0), "black", "line width=1.2pt")
     sk.tag((0, 0), "$O$", "below left" if side > 0 else "below right")
-    text = r"$\vec{B}$" if spec.qualitative or sc.field is None else rf"$B = {sk.q(sc.field, 'T')}$"
+    text = r"$\vec{B}$" if spec.symbolic or sc.field is None else rf"$B = {sk.q(sc.field, 'T')}$"
     sk.write((x1 - 0.12 if side < 0 else x0 + 0.12, -depth + 0.12), text, "south east" if side < 0 else "south west", "B")
     if sc.show.source:
         up = max(1.5, 0.75 + 0.42 * len(sc.ions))
@@ -414,7 +419,7 @@ def draw_spectrograph(spec: s.ChargedParticleSpec) -> Sketch:
         sk.write((-0.55 * side, up + 0.5), sk.t("source"), "east" if side > 0 else "west")
         sk.stroke((0, up + 0.25), (0, 0), "path", "thick")
         sk.flow([(0, up), (0, 0)], "path", 0.55)
-        name = sk.val("U", sc.accelerating_voltage, "V") if sc.accelerating_voltage or spec.qualitative else ""
+        name = sk.val("U", sc.accelerating_voltage, "V") if sc.accelerating_voltage or spec.symbolic else ""
         sk.measure((-0.95 * side, 0), (-0.95 * side, up), name) if name else None
         plus = sc.ions[0].q > 0
         for y, positive in ((up, plus), (0.0, not plus)):
@@ -445,7 +450,7 @@ def draw_spectrograph(spec: s.ChargedParticleSpec) -> Sketch:
             index = f"_{{{i + 1}}}" if len(rows) > 1 else ""
             y = 0.42 + 0.42 * i
             sk.stroke((x, 0.12), (x, y + 0.1), "help", "very thin", register=False)
-            text = f"$OI{index} = 2R{index}$" if spec.qualitative else length_label(sk, f"OI{index}", 2 * row["R"], sc.length_unit)
+            text = f"$OI{index} = 2R{index}$" if spec.symbolic else length_label(sk, f"OI{index}", 2 * row["R"], sc.length_unit)
             sk.raw(rf"\draw[rc dim, {sk.color(role)}] {pt((0, y))} -- {pt((x, y))};")
             sk._register([(0, y), (x, y)])
             sk.place_text([((x * f, y + 0.02), "south") for f in (0.5, 0.35, 0.65)], text, "\\small", options=sk._text_color(role))
@@ -498,7 +503,7 @@ def draw_selector(spec: s.ChargedParticleSpec) -> Sketch:
                 end = tip
             else:
                 sk.point(end, 0.07, role)
-            if r["v_sel"] is None or spec.qualitative:
+            if r["v_sel"] is None or spec.symbolic:
                 base = r["v_sel"] or 1.0
                 text = "$v = E/B$" if abs(row["v"] / base - 1) < 1e-9 else "$v > E/B$" if row["v"] > base else "$v < E/B$"
             else:
@@ -534,24 +539,24 @@ def draw_selector(spec: s.ChargedParticleSpec) -> Sketch:
             sk.vector(q, (0, other), size, r"$\vec{F}_B$", "B")
         else:
             sk.vector((q[0] + 0.45, 0), (0, other), size, r"$\vec{F}_B$", "B")
-    data = [r"$\vec{E}$" if spec.qualitative or r["E"] is None else f"$E = {sk.q(r['E'], 'V/m')}$",
-            r"$\vec{B}$" if spec.qualitative or sc.field is None else f"$B = {sk.q(sc.field, 'T')}$"]
-    if sc.voltage is not None and not spec.qualitative:
+    data = [r"$\vec{E}$" if spec.symbolic or r["E"] is None else f"$E = {sk.q(r['E'], 'V/m')}$",
+            r"$\vec{B}$" if spec.symbolic or sc.field is None else f"$B = {sk.q(sc.field, 'T')}$"]
+    if sc.voltage is not None and not spec.symbolic:
         data[0] = f"$U = {sk.q(sc.voltage, 'V')}$"
-    if spec.qualitative:
+    if spec.symbolic:
         xe = b[0] - 0.35
         y = 0.8 * H if top else -0.8 * H
         sk.vector((xe, y), (0, r["ey"]), 0.8, data[0], "E", side="left")
         sk.write((a[0] + 0.1, H - 0.1), data[1], "north west", "B")
     else:
         sk.write(((a[0] + b[0]) / 2, H + 0.42), "\\quad ".join(data), "south")
-    if sc.gap is not None or spec.qualitative:
+    if sc.gap is not None or spec.symbolic:
         sk.measure((a[0] - 0.3, -H), (a[0] - 0.3, H), length_label(sk, "d", sc.gap, sc.length_unit))
-    if sc.length is not None and not spec.qualitative:
+    if sc.length is not None and not spec.symbolic:
         sk.measure((a[0], -H - 0.6), (b[0], -H - 0.6), length_label(sk, "L", sc.length, sc.length_unit))
     if r["opposed"]:
         sk.result("v = E/B", r["v_sel"], "m/s")
-    if st and sc.speeds and not spec.qualitative:
+    if st and sc.speeds and not spec.symbolic:
         sk.given(*[f"$v{f'_{j}' if len(sc.speeds) > 1 else ''} = {sk.q(v, 'm/s')}$" for j, v in enumerate(sc.speeds, 1)])
     return sk
 
@@ -615,11 +620,11 @@ def draw_cyclotron(spec: s.ChargedParticleSpec) -> Sketch:
     sk.path([(-g - 0.35, math.sqrt(max(R * R - 0.35 ** 2, 0))), (-g - 0.35, top), (-0.26, top)], "black", "thick")
     sk.path([(g + 0.35, math.sqrt(max(R * R - 0.35 ** 2, 0))), (g + 0.35, top), (0.26, top)], "black", "thick")
     sk.element("source", (-0.3, top), (0.3, top))
-    text = "$u(t)$" if spec.qualitative or sc.voltage is None else rf"$U_{{\max}} = {sk.q(sc.voltage, 'V')}$"
+    text = "$u(t)$" if spec.symbolic or sc.voltage is None else rf"$U_{{\max}} = {sk.q(sc.voltage, 'V')}$"
     sk.write((0, top + 0.32), text, "south")
-    text = r"$\vec{B}$" if spec.qualitative or sc.field is None else f"$B = {sk.q(sc.field, 'T')}$"
+    text = r"$\vec{B}$" if spec.symbolic or sc.field is None else f"$B = {sk.q(sc.field, 'T')}$"
     sk.write((R + g - 0.2, -R + 0.1), text, "south west", "B")
-    if not spec.qualitative and sc.radius is not None:
+    if not spec.symbolic and sc.radius is not None:
         a = math.radians(-50)
         tip = (-(g + R * math.cos(a)), R * math.sin(a))
         sk.stroke((-g, 0), tip, "help", "semithick", "dashed")
@@ -684,14 +689,14 @@ def draw_hall(spec: s.ChargedParticleSpec) -> Sketch:
         xe = 0.7 * W
         down = -1 if top_plus else 1
         sk.vector((xe, -down * 0.6), (0, down), 1.2, r"$\vec{E}_H$", "E")
-    text = r"$\vec{B}$" if spec.qualitative or sc.field is None else f"$B = {sk.q(sc.field, 'T')}$"
+    text = r"$\vec{B}$" if spec.symbolic or sc.field is None else f"$B = {sk.q(sc.field, 'T')}$"
     sk.write((x0 + 0.05, H / 2 + 0.12), text, "south west", "B")
-    if sc.width_of_plate is not None and not spec.qualitative:
+    if sc.width_of_plate is not None and not spec.symbolic:
         sk.measure((x0 - 0.3, -H / 2), (x0 - 0.3, H / 2), length_label(sk, "a", sc.width_of_plate, sc.length_unit))
     data = []
-    if sc.thickness is not None and not spec.qualitative:
+    if sc.thickness is not None and not spec.symbolic:
         data.append(length_label(sk, "b", sc.thickness, sc.length_unit))
-    if sc.density is not None and not spec.qualitative:
+    if sc.density is not None and not spec.symbolic:
         data.append(f"$n = {sk.n(sc.density)}\\,\\mathrm{{m^{{-3}}}}$")
     if data:
         sk.write((W / 2 - 0.4, -H / 2 - 0.62), "\\quad ".join(data), "north")
@@ -705,7 +710,7 @@ DRAW = {"deflection": draw_deflection, "magnetic": draw_magnetic, "spectrograph"
 
 
 @register
-class ChargedParticleTool(BaseTool):
+class ChargedParticleTool(PhysicsTool):
     name = "charged_particle"
     reads_tikz = True
     aliases = ("lorentz_force", "particle_in_field", "mass_spectrometer", "electron_deflection", "cyclotron",
@@ -718,8 +723,8 @@ class ChargedParticleTool(BaseTool):
                "radii and deflections computed.")
     spec_model = s.ChargedParticleSpec
 
-    def to_tikz(self, spec: s.ChargedParticleSpec) -> str:
+    def figure(self, spec: s.ChargedParticleSpec) -> str:
         return DRAW[spec.scene.type](spec).done()
 
-    def facts(self, spec: s.ChargedParticleSpec) -> Dict[str, Any]:
+    def values(self, spec: s.ChargedParticleSpec) -> Dict[str, Any]:
         return getattr(e, spec.scene.type)(spec)["facts"]

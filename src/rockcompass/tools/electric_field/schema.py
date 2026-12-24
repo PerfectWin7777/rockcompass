@@ -9,15 +9,15 @@ from typing import Annotated, Any, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
-from .._physics import PhysicsSpec, flatten
+from .._physics import EPS_0, LENGTH, Completion, PhysicsSpec, flatten
+from .._units import Measured
 
 Pair = Tuple[float, float]
 Label = Annotated[str, Field(max_length=40)]
 LengthUnit = Literal["m", "cm", "mm", "nm"]
 
 
-class Charge(Spec):
+class Charge(Measured):
     """A point charge."""
 
     q: float = Field(..., description="Charge in coulombs (2e-9), or a relative value in a qualitative figure.")
@@ -41,7 +41,7 @@ class Charge(Spec):
         return self
 
 
-class Probe(Spec):
+class Probe(Measured):
     """A point where the field and the potential are computed."""
 
     at: Pair
@@ -49,7 +49,7 @@ class Probe(Spec):
     charge: Optional[float] = Field(None, description="A charge q0 placed there, in C: the force on it is drawn.")
 
 
-class ChargesShow(Spec):
+class ChargesShow(Measured):
     field_lines: bool = True
     equipotentials: bool = False
     potentials: bool = Field(True, description="The potential written on each equipotential.")
@@ -62,7 +62,7 @@ class ChargesShow(Spec):
     grid: bool = False
 
 
-class ChargesScene(Spec):
+class ChargesScene(Measured):
     """Point charges, their field lines and equipotentials, the field at probes, the forces."""
 
     type: Literal["charges"] = "charges"
@@ -90,7 +90,7 @@ class ChargesScene(Spec):
         return self
 
 
-class CapacitorPoint(Spec):
+class CapacitorPoint(Measured):
     """A point between the plates."""
 
     distance: float = Field(..., ge=0, description="Distance from the negative plate, in the length unit.")
@@ -98,7 +98,7 @@ class CapacitorPoint(Spec):
     label: Optional[Label] = None
 
 
-class CapacitorCharge(Spec):
+class CapacitorCharge(Measured):
     """A charged body between the plates (an oil drop, an electron, a dust grain)."""
 
     q: float = Field(..., description="Its charge, in C.")
@@ -116,7 +116,7 @@ class CapacitorCharge(Spec):
         return self
 
 
-class CapacitorShow(Spec):
+class CapacitorShow(Measured):
     field_lines: bool = True
     fringe: bool = Field(False, description="The curved field lines at the ends of the plates.")
     equipotentials: bool = False
@@ -124,13 +124,17 @@ class CapacitorShow(Spec):
     forces: bool = Field(True, description="The forces on the charged body.")
 
 
-class CapacitorScene(Spec):
+class CapacitorScene(Measured):
     """Two parallel charged plates: uniform field, equipotentials, capacitance, a charged body between them."""
 
     type: Literal["capacitor"] = "capacitor"
     voltage: Optional[float] = Field(None, gt=0, description="Voltage between the plates, in V.")
     gap: Optional[float] = Field(None, gt=0, description="Distance between the plates, in the length unit.")
+    electric_field: Optional[float] = Field(None, gt=0, description="Field between the plates, in V/m, given instead "
+                                            "of the voltage or of the distance, which is then computed.")
     area: Optional[float] = Field(None, gt=0, description="Area of a plate in cm2: capacitance, charge and energy.")
+    capacitance: Optional[float] = Field(None, gt=0, description="In F, given instead of the distance or of the area, "
+                                                                 "which is then computed.")
     relative_permittivity: float = Field(1.0, ge=1, description="Relative permittivity of the insulator.")
     dielectric: Optional[Label] = Field(None, description="Name of the insulator between the plates.")
     orientation: Literal["horizontal", "vertical"] = Field("horizontal", description="The plates lie flat or stand.")
@@ -148,7 +152,8 @@ class CapacitorScene(Spec):
     def _aliases(cls, data: Any) -> Any:
         if isinstance(data, dict):
             data = dict(data)
-            for alias, field in (("U", "voltage"), ("d", "gap"), ("S", "area"), ("epsilon_r", "relative_permittivity"),
+            for alias, field in (("U", "voltage"), ("d", "gap"), ("S", "area"), ("E", "electric_field"), ("field", "electric_field"),
+                                 ("C", "capacitance"), ("epsilon_r", "relative_permittivity"),
                                  ("charge", "body"), ("distance", "gap")):
                 if alias in data and field not in data:
                     data[field] = data.pop(alias)
@@ -174,13 +179,45 @@ class CapacitorScene(Spec):
         return self
 
 
-class PendulumShow(Spec):
+    def complete(self, found: Completion) -> None:
+        """E = U / d and C = eps0 epsr S / d."""
+        unit = LENGTH[self.length_unit]
+        U, d, E, S, C = self.voltage, self.gap, self.electric_field, self.area, self.capacitance
+        k = EPS_0 * self.relative_permittivity * 1e-4 / unit                    # C = k S / d in the units of the fields
+        if C is not None:
+            found.give("C", C, "F")
+            if d is not None and S is not None:
+                found.agree("C", k * S / d, C, "F")
+            elif d is not None:
+                S = C * d / k
+                found.derive("area", S, "S", S, "cm2")
+            elif S is not None:
+                d = k * S / C
+                found.derive("gap", d, "d", d, self.length_unit)
+        if E is not None:
+            found.give("E", E, "V/m")
+            if U is not None and d is not None:
+                found.agree("E", U / (d * unit), E, "V/m")
+            elif U is not None:
+                d = U / E / unit
+                found.derive("gap", d, "d", d, self.length_unit)
+            elif d is not None:
+                U = E * d * unit
+                found.derive("voltage", U, "U", U, "V")
+        body = self.body
+        if U is None and E is None and d is not None and body is not None and body.mass is not None and \
+                self.orientation == "horizontal":                               # the voltage that holds the body still
+            U = body.mass * self.g * d * unit / abs(body.q)
+            found.derive("voltage", U, "U", U, "V")
+
+
+class PendulumShow(Measured):
     forces: bool = True
     force_triangle: bool = Field(False, description="The three forces put end to end beside the figure.")
     angle: bool = True
 
 
-class PendulumScene(Spec):
+class PendulumScene(Measured):
     """A charged ball on a thread, or a rod with a charged end, in equilibrium in an electric field."""
 
     type: Literal["pendulum"] = "pendulum"
@@ -218,7 +255,7 @@ class PendulumScene(Spec):
         return self
 
 
-class DipoleScene(Spec):
+class DipoleScene(Measured):
     """An electric dipole in a uniform field: forces, couple, energy."""
 
     type: Literal["dipole"] = "dipole"

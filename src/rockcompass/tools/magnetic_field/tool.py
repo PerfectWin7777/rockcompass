@@ -4,6 +4,7 @@ Every value comes from :mod:`.engine`; this module only draws.
 """
 
 import math
+import re
 from typing import Any, Dict, List
 
 import numpy as np
@@ -11,8 +12,7 @@ import numpy as np
 from ...drafting import pt
 from ...registry import register
 from ...render.escape import safe_math
-from .._base import BaseTool
-from .._physics import Graph, Sketch, View, clip_line, unit_vector
+from .._physics import Graph, PhysicsTool, Sketch, View, clip_line, unit_vector
 from . import engine as e
 from . import schema as s
 
@@ -102,18 +102,20 @@ def draw_wires(spec: s.MagneticFieldSpec) -> Sketch:
         for p, q in zip(sc.wires, sc.wires[1:]):
             sk.stroke(v(*p.at), v(*q.at), "help", "thin", "dashed")
             m = v((p.at[0] + q.at[0]) / 2, (p.at[1] + q.at[1]) / 2)
-            text = "$d$" if spec.qualitative else f"${sk.n(math.dist(p.at, q.at))}\\,\\mathrm{{{sc.length_unit}}}$"
+            text = "$d$" if spec.symbolic else f"${sk.n(math.dist(p.at, q.at))}\\,\\mathrm{{{sc.length_unit}}}$"
             sk.tag(m, text, "above")
     busy = sc.show.field_lines and not st                 # short names among the lines, values above
     data = []
     for w, name in zip(sc.wires, r["names"]):
         text = sk.name(name)
-        if w.current is not None and sc.show.currents and not spec.qualitative and "$" not in name:
+        if w.current is not None and sc.show.currents and not spec.symbolic and "$" not in name:
             data.append(f"{text[:-1]} = {sk.q(w.current, 'A')}$")
             text = text if busy else data[-1]
         sk.tag(v(*w.at), text, "above", "current", distance=0.24)
     if busy:
         sk.data(*data)
+        if len(sc.wires) == 2 and sc.show.currents and not spec.symbolic:
+            sk.given(f"$d = {sk.n(math.dist(sc.wires[0].at, sc.wires[1].at))}\\,\\mathrm{{{sc.length_unit}}}$")
     return sk
 
 
@@ -121,6 +123,8 @@ def draw_wires(spec: s.MagneticFieldSpec) -> Sketch:
 
 def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
     sc: s.CoilsScene = spec.scene
+    if sc.view == "graph":
+        return draw_axis_graph(spec)
     sk = Sketch(spec, WORDS)
     r = e.coils(spec)
     field = r["field"]
@@ -212,7 +216,7 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
             unit = sc.length_unit
 
             def text(symbol: str, value: float) -> str:
-                return f"${symbol}$" if spec.qualitative else f"${symbol} = {sk.n(value)}\\,\\mathrm{{{unit}}}$"
+                return f"${symbol}$" if spec.symbolic else f"${symbol} = {sk.n(value)}\\,\\mathrm{{{unit}}}$"
 
             if c.length > 0:
                 sk.measure((p[0] - half, y), (p[0] + half, y), text("L", c.length))
@@ -220,7 +224,7 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
                 sk.measure((p[0], 0), (p[0], -c.radius * k + 0.14), "$R$", "right")
         data = []
         c = sc.coils[0]
-        if not spec.qualitative:
+        if not spec.symbolic:
             columns = (("N", [str(c.turns) if len(sc.coils) > 1 or c.turns > 1 else None for c in sc.coils]),
                        ("I", [sk.q(c.current, "A") if c.current is not None else None for c in sc.coils]),
                        ("R", [f"{sk.n(c.radius)}\\,\\mathrm{{{sc.length_unit}}}" for c in sc.coils]))
@@ -238,22 +242,38 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
             y = -top * k - 0.35 if not st else -big * k - 0.45
             d = abs(sc.coils[0].position - sc.coils[1].position)
             if not any(c.length for c in sc.coils):
-                sk.measure((p, y), (q, y), "$d$" if spec.qualitative else f"$d = {sk.n(d)}\\,\\mathrm{{{sc.length_unit}}}$")
-    if show.graph and not st:
-        xs = np.linspace(x0, x1, 241)
-        values = [float(field.B(x, 0)[0]) for x in xs]
-        peak = max(abs(b_) for b_ in values)
-        factor, prefix = (1.0, "") if spec.qualitative else _prefix(peak)
-        low = min(0.0, min(values))
-        top_y = max(0.0, max(values))
-        h = 2.4
-        base = sk.bounds().y0 - 0.9 - h
-        g = Graph(sk, (0.0, base), (k * (x1 - x0), h), (x0, x1), (1.12 * low / factor, 1.12 * top_y / factor),
-                  "$x$" if spec.qualitative else f"$x$ ($\\mathrm{{{sc.length_unit}}}$)",
-                  "$B$" if spec.qualitative else f"$B$ (${prefix}\\mathrm{{T}}$)" if prefix.startswith("\\")
-                  else f"$B$ ($\\mathrm{{{prefix}T}}$)", 7, 4, x_labels=not spec.qualitative,
-                  y_labels=not spec.qualitative)
-        g.curve([(x, b_ / factor) for x, b_ in zip(xs, values)], f"{sk.color('B')}, very thick")
+                sk.measure((p, y), (q, y), "$d$" if spec.symbolic else f"$d = {sk.n(d)}\\,\\mathrm{{{sc.length_unit}}}$")
+    if show.graph and not st or sc.view == "both":
+        _axis_graph(sk, sc, field, (x0, x1), (0.0, sk.bounds().y0 - 0.9 - 2.4), (k * (x1 - x0), 2.4))
+    return sk
+
+
+def _axis_graph(sk: Sketch, sc: s.CoilsScene, field: Any, span: tuple, origin: tuple, size: tuple) -> None:
+    """The curve of B along the axis."""
+    show = not sk.spec.symbolic
+    xs = np.linspace(*span, 241)
+    values = [float(field.B(x, 0)[0]) for x in xs]
+    factor, prefix = _prefix(max(abs(b) for b in values)) if show else (1.0, "")
+    unit = f"${prefix}\\mathrm{{T}}$" if prefix.startswith("\\") else f"$\\mathrm{{{prefix}T}}$"
+    g = Graph(sk, origin, size, span, (1.12 * min(0.0, *values) / factor, 1.12 * max(0.0, *values) / factor),
+              f"$x$ ($\\mathrm{{{sc.length_unit}}}$)" if show else "$x$", f"$B$ ({unit})" if show else "$B$", 7, 4,
+              x_labels=show, y_labels=show)
+    if not sk.spec.statement:
+        g.curve([(x, b / factor) for x, b in zip(xs, values)], f"{sk.color('B')}, very thick")
+
+
+def draw_axis_graph(spec: s.MagneticFieldSpec) -> Sketch:
+    """The curve of B along the axis alone, with the data above it."""
+    sc: s.CoilsScene = spec.scene
+    whole = draw_coils(spec.model_copy(update={"scene": sc.model_copy(update={"view": "field"})}))
+    sk = Sketch(spec, WORDS)
+    lo = min(c.position - c.length / 2 for c in sc.coils)
+    hi = max(c.position + c.length / 2 for c in sc.coils)
+    pad = max(1.9 * max(c.radius for c in sc.coils), 0.28 * (hi - lo))
+    _axis_graph(sk, sc, e.CoilField(sc), (lo - pad, hi + pad), (0.0, 0.0), (spec.width - 1.8, 0.45 * spec.width))
+    sk.data(*[part for text, _ in whole.labels for part in text.split("\\quad ")
+              if re.match(r"\$(N|I|R|L|d|\\mu_r)(_\d)? = ", part)])
+    sk.results = whole.results
     return sk
 
 
@@ -365,7 +385,7 @@ def draw_compass(spec: s.MagneticFieldSpec) -> Sketch:
         sk.stroke((way * bc, 0), (way * bc, bh), "help", "thin", "densely dotted")
         total = (way * bc, bh)
         sk.vector(o, total, math.hypot(*total), r"$\vec{B}_t$", "B")
-        text = r"$\theta$" if spec.qualitative else rf"$\theta = {sk.n(r['angle'])}^\circ$"
+        text = r"$\theta$" if spec.symbolic else rf"$\theta = {sk.n(r['angle'])}^\circ$"
         sk.angle(o, 90, 90 - way * r["angle"], 1.15, text)
     else:
         sk.needle(o, 90, 1.45, 0.26)
@@ -374,7 +394,7 @@ def draw_compass(spec: s.MagneticFieldSpec) -> Sketch:
     sk.vector((x, 1.3), (0, 1), 1.0, "", "black", width="thick")
     sk.write((x, 2.38), sk.t("magnetic north"), "south", "black", "\\footnotesize")
     data = []
-    if not spec.qualitative:
+    if not spec.symbolic:
         data.append(f"$B_H = {sk.q(sc.earth_field, 'T')}$")
         if sc.coil_field is not None:
             data.append(f"$B = {sk.q(sc.coil_field, 'T')}$")
@@ -396,7 +416,7 @@ DRAW = {"wires": draw_wires, "coils": draw_coils, "magnets": draw_magnets, "comp
 
 
 @register
-class MagneticFieldTool(BaseTool):
+class MagneticFieldTool(PhysicsTool):
     name = "magnetic_field"
     reads_tikz = True
     aliases = ("magnetostatics", "solenoid", "bar_magnet", "magnetic_field_lines", "biot_savart")
@@ -407,8 +427,8 @@ class MagneticFieldTool(BaseTool):
                "magnets, the field at any point, the curve along an axis, compass needles and the Earth's field.")
     spec_model = s.MagneticFieldSpec
 
-    def to_tikz(self, spec: s.MagneticFieldSpec) -> str:
+    def figure(self, spec: s.MagneticFieldSpec) -> str:
         return DRAW[spec.scene.type](spec).done()
 
-    def facts(self, spec: s.MagneticFieldSpec) -> Dict[str, Any]:
+    def values(self, spec: s.MagneticFieldSpec) -> Dict[str, Any]:
         return getattr(e, spec.scene.type)(spec)["facts"]

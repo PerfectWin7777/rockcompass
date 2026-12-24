@@ -1,7 +1,9 @@
 """Render a PDF figure to a PNG image, cropped to its content."""
 
+import contextlib
 import io
-from typing import Tuple
+import threading
+from typing import Any, Iterator, Tuple
 
 import numpy as np
 import pypdfium2 as pdfium
@@ -59,6 +61,21 @@ def crop_to_content(
     return image.crop((left, top, right, bottom))
 
 
+#: pdfium is not made for several threads: whoever opens a document holds this lock.
+PDFIUM_LOCK = threading.RLock()
+
+
+@contextlib.contextmanager
+def open_pdf(pdf: bytes) -> Iterator[Any]:
+    """A PDF opened by pdfium, by one thread at a time."""
+    with PDFIUM_LOCK:
+        document = pdfium.PdfDocument(pdf)
+        try:
+            yield document
+        finally:
+            document.close()
+
+
 def pdf_to_png(
     pdf: bytes,
     dpi: int = 300,
@@ -78,15 +95,13 @@ def pdf_to_png(
         crop: cut the white margins off (``False`` keeps the whole page, as for
             a figure laid out to a print width: the image is that wide).
     """
-    document = pdfium.PdfDocument(pdf)
-    try:
+    with open_pdf(pdf) as document:
         page = document[0]
         width_pt, height_pt = page.get_size()
         check_page_size(width_pt, height_pt)
         scale = min(dpi / 72, MAX_RENDER_SIDE_PX / max(width_pt, height_pt, 1.0))
         image = page.render(scale=scale).to_pil().convert("RGB")
-    finally:
-        document.close()
+        page.close()
 
     if crop:
         image = crop_to_content(image, threshold=threshold, padding=padding)

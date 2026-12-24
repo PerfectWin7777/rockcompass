@@ -295,13 +295,10 @@ def latex_preamble(base: str, font_size: Optional[float], scale: float, arabic: 
 
 def pdf_width_mm(pdf: bytes) -> float:
     """The width of the first page of a PDF, in mm."""
-    import pypdfium2 as pdfium
+    from .render.raster import open_pdf
 
-    document = pdfium.PdfDocument(pdf)
-    try:
+    with open_pdf(pdf) as document:
         return document[0].get_width() * 25.4 / 72.0
-    finally:
-        document.close()
 
 
 def char_boxes(pdf: bytes) -> List[Tuple[float, float, float, float]]:
@@ -311,10 +308,9 @@ def char_boxes(pdf: bytes) -> List[Tuple[float, float, float, float]]:
 
 def _chars(pdf: bytes) -> Tuple[str, List[Tuple[float, float, float, float]]]:
     """The visible characters of a PDF's first page, in the order they are drawn, and their boxes."""
-    import pypdfium2 as pdfium
+    from .render.raster import open_pdf
 
-    document = pdfium.PdfDocument(pdf)
-    try:
+    with open_pdf(pdf) as document:
         page = document[0]
         text = page.get_textpage()
         chars, boxes = [], []
@@ -341,8 +337,6 @@ def _chars(pdf: bytes) -> Tuple[str, List[Tuple[float, float, float, float]]]:
                 chars.append(char[0])
                 boxes.append((left, bottom, right, top))
         return "".join(chars), boxes
-    finally:
-        document.close()
 
 
 #: Space kept around each character when looking for labels that touch, in bp.
@@ -435,14 +429,14 @@ def _inked(pdf: bytes, dpi: int = 200) -> List[bool]:
     or tinted background of its own is therefore not crossed.
     """
     import numpy as np
-    import pypdfium2 as pdfium
     import pypdfium2.raw as pdfium_c
+
+    from .render.raster import open_pdf
 
     boxes = char_boxes(pdf)
     if not boxes:
         return []
-    document = pdfium.PdfDocument(pdf)
-    try:
+    with open_pdf(pdf) as document:
         page = document[0]
         for item in list(page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_TEXT], max_depth=1)):
             page.remove_obj(item)
@@ -453,8 +447,6 @@ def _inked(pdf: bytes, dpi: int = 200) -> List[bool]:
         if image.ndim == 3:
             image = image[:, :, 0]
         height = page.get_height()
-    finally:
-        document.close()
     found = []
     for left, bottom, right, top in boxes:
         # the middle of the box: a line that only brushes its edge does not hurt reading

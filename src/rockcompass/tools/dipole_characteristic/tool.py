@@ -5,8 +5,7 @@ import math
 from typing import Any, Dict, List, Tuple
 
 from ...registry import register
-from .._base import BaseTool
-from .._physics import Graph, Sketch, axis_name, clip_line, prefix_for, unit_vector
+from .._physics import Graph, PhysicsTool, Sketch, axis_name, clip_line, prefix_for, unit_vector
 from .engine import GENERATORS, solve
 from .schema import DipoleCharacteristicSpec
 
@@ -14,7 +13,7 @@ Point = Tuple[float, float]
 
 
 @register
-class DipoleCharacteristicTool(BaseTool):
+class DipoleCharacteristicTool(PhysicsTool):
     name = "dipole_characteristic"
     reads_tikz = True
     aliases = ("characteristic", "iv_curve", "current_voltage_characteristic", "operating_point", "load_line")
@@ -26,10 +25,10 @@ class DipoleCharacteristicTool(BaseTool):
                "computed where a generator meets a receiver.")
     spec_model = DipoleCharacteristicSpec
 
-    def facts(self, spec: DipoleCharacteristicSpec) -> Dict[str, Any]:
+    def values(self, spec: DipoleCharacteristicSpec) -> Dict[str, Any]:
         return solve(spec)["facts"]
 
-    def to_tikz(self, spec: DipoleCharacteristicSpec) -> str:
+    def figure(self, spec: DipoleCharacteristicSpec) -> str:
         sk = Sketch(spec)
         o = solve(spec)
         st = spec.statement
@@ -40,7 +39,7 @@ class DipoleCharacteristicTool(BaseTool):
         ur, ir = (umin / fu, umax / fu), (imin / fi, imax / fi)
         un, in_ = axis_name(sk, "U", "V", pu), axis_name(sk, "I", "A", pi)
         size = (spec.width - 2.2, 0.62 * (spec.width - 2.2))
-        show = not spec.qualitative
+        show = not spec.symbolic
         g = Graph(sk, (0, 0), size, ir if flip else ur, ur if flip else ir, in_ if flip else un, un if flip else in_,
                   6, 5, spec.show.grid and show, show, show)
 
@@ -70,14 +69,19 @@ class DipoleCharacteristicTool(BaseTool):
             if st and d.kind not in ("measured", "lamp") and any(x.kind in GENERATORS for x in o["dipoles"]) \
                     and d.kind in GENERATORS:
                 drawn = []                                   # the load line is the student's to draw
+            if not spec.show.curves:
+                continue
             for run in clip_line(drawn, a, b) if len(drawn) > 1 else []:
                 sk.line(run, style)
-                ends.append((run, sk.name(d.label) if d.label else "", role))
-        if o["total"] and not st:
+                text = sk.name(d.label) if d.label else ""
+                if d.label is None and d.kind == "resistor" and len(o["dipoles"]) > 1:       # curves told apart
+                    text = f"$R_{{{k + 1}}}$" if spec.symbolic else f"$R = {sk.q(d.resistance, chr(92) + 'Omega')}$"
+                ends.append((run, text, role))
+        if o["total"] and not st and spec.show.curves:
             for run in clip_line([at(*q) for q in o["total"]], a, b):
                 sk.line(run, f"{sk.color('force')}, very thick, dashed")
                 ends.append((run, sk.name(spec.series), "force"))
-        if not st:
+        if not st and spec.show.curves:
             self._marks(sk, spec, o, g, at, show)
         for run, text, role in ends:
             if text:

@@ -6,18 +6,19 @@ from above), ``inclined_rails`` (seen from the side), ``hanging_rod``,
 ``balance`` (Cotton's balance) and ``parallel_conductors``.
 """
 
+import math
 from typing import Annotated, Any, Literal, Optional, Union
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
-from .._physics import PhysicsSpec, flatten, renamed
+from .._physics import LENGTH, Completion, PhysicsSpec, flatten, renamed
+from .._units import Measured
 
 LengthUnit = Literal["m", "cm", "mm"]
 Direction = Literal["out", "in"]
 
 
-class _Base(Spec):
+class _Base(Measured):
     current: Optional[float] = Field(None, gt=0, description="Current I, in A.")
     field: Optional[float] = Field(None, gt=0, description="Magnetic field B, in T.")
     length_unit: LengthUnit = "cm"
@@ -39,6 +40,8 @@ class RailsScene(_Base):
     mass: Optional[float] = Field(None, gt=0, description="Mass of the rod in kg: its acceleration is computed.")
     friction: float = Field(0.0, ge=0, description="Friction force on the rod, in N.")
     distance: Optional[float] = Field(None, gt=0, description="Distance travelled from rest: work, time, final speed.")
+    force: Optional[float] = Field(None, gt=0, description="The Laplace force in N, given instead of the current, the "
+                                                           "field or the length, which is then computed.")
     emf: Optional[float] = Field(None, gt=0, description="Emf of the generator, in V.")
     resistance: Optional[float] = Field(None, gt=0, description="Resistance of the circuit, in ohms: I = E / R.")
 
@@ -48,7 +51,24 @@ class RailsScene(_Base):
         if isinstance(data, dict) and "R" in data and "resistance" not in data:
             data = dict(data)
             data["resistance"] = data.pop("R")
-        return renamed(data, E="emf", f="friction")
+        return renamed(data, E="emf", f="friction", F="force")
+
+    def complete(self, found: Completion) -> None:
+        """F = I L B."""
+        if self.force is None:
+            return
+        unit = LENGTH[self.length_unit]
+        current = self.emf / self.resistance if self.current is None and self.emf and self.resistance else self.current
+        parts = {"current": current, "field": self.field, "length": self.length and self.length * unit}
+        missing = [name for name, x in parts.items() if x is None]
+        found.give("F", self.force, "N")
+        if not missing:
+            found.agree("F", math.prod(parts.values()), self.force, "N")
+        elif len(missing) == 1:
+            x = self.force / math.prod(v for v in parts.values() if v is not None)
+            symbol, scale, si = {"current": ("I", 1.0, "A"), "field": ("B", 1.0, "T"),
+                                 "length": ("L", unit, self.length_unit)}[missing[0]]
+            found.derive(missing[0], x / scale, symbol, x / scale, si)
 
 
 class InclinedRailsScene(_Base):
@@ -130,7 +150,7 @@ class BalanceScene(_Base):
     g: float = Field(9.8, gt=0)
 
 
-class ConductorsScene(Spec):
+class ConductorsScene(Measured):
     """Two long parallel conductors that attract or repel each other."""
 
     type: Literal["parallel_conductors"] = "parallel_conductors"
@@ -153,7 +173,8 @@ Scene = Annotated[Union[RailsScene, InclinedRailsScene, HangingRodScene, Pivoted
 _KINDS = {"rod_on_rails": "rails", "incline": "inclined_rails", "inclined_plane": "inclined_rails",
           "suspended_rod": "hanging_rod", "swing": "hanging_rod", "barlow": "barlow_wheel", "frame": "coil",
           "galvanometer": "coil", "motor": "coil", "torque": "coil", "cotton_balance": "balance",
-          "cotton": "balance", "parallel_wires": "parallel_conductors", "ampere": "parallel_conductors"}
+          "cotton": "balance", "parallel_wires": "parallel_conductors", "ampere": "parallel_conductors",
+          "conductors": "parallel_conductors", "wires": "parallel_conductors", "two_wires": "parallel_conductors"}
 
 
 class LaplaceForceSpec(PhysicsSpec):

@@ -235,7 +235,7 @@ def null_points(field: ChargeField, box) -> List[Point]:
 
 
 def names_of(scene: s.ChargesScene) -> List[str]:
-    return [c.label or (f"q_{i + 1}" if len(scene.charges) > 1 else "q") for i, c in enumerate(scene.charges)]
+    return [c.label if c.label else (f"q_{i + 1}" if len(scene.charges) > 1 else "q") for i, c in enumerate(scene.charges)]
 
 
 def charges_facts(spec: s.ElectricFieldSpec) -> Dict[str, Any]:

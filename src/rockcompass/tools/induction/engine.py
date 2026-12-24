@@ -157,9 +157,12 @@ def steps(pieces: List[Tuple[float, float, float]]) -> Points:
 def changing_field(spec: s.InductionSpec) -> Dict[str, Any]:
     sc: s.ChangingFieldScene = spec.scene
     _checked(sc.points)
-    ft, fb = TIME[sc.time_unit], 1.0 if sc.field_unit == "T" else 1e-3
+    ft, fb = TIME[sc.time_unit], 1.0 if sc.field_unit == "T" or sc.quantity == "flux" else 1e-3
     points = [(t * ft, y * fb) for t, y in sc.points]
-    NS = sc.turns * sc.area * AREA[sc.area_unit] * math.cos(math.radians(sc.angle))
+    if sc.quantity == "flux":
+        NS = float(sc.turns)
+    else:
+        NS = sc.turns * sc.area * AREA[sc.area_unit] * math.cos(math.radians(sc.angle))
     pieces = [(a, b, -NS * k) for a, b, k in _slopes(points)]
     facts: Dict[str, Any] = {"scene": "changing_field", "formulas": {"flux": "Phi = N B S cos(theta)",
                                                                      "emf": "e = -N S cos(theta) dB/dt"}}

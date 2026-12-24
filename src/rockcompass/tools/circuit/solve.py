@@ -458,10 +458,22 @@ def presented(spec: Any) -> Any:
     of a sliding contact on a line under the diagram, in an exercise as in its
     solution.
     """
-    from .._physics import quantity
+    from .._physics import canonical, quantity
 
     config = spec.config
-    if not config.results and config.frequency is None and all(
+    if config.title:
+        from ...render.escape import safe_mixed
+
+        xs, high = [n.coords[0] for n in spec.nodes], max(n.coords[1] for n in spec.nodes)
+        at = {n.id: n.coords for n in spec.nodes}
+        busy = any(b.component != "wire" and min(at[b.from_node][1], at[b.to_node][1]) > high - 0.1 for b in spec.branches) \
+            or any(at[g.at_node][1] > high - 0.1 for g in spec.special_markers) \
+            or any(at[n.node_id][1] > high - 0.1 for n in spec.node_labels)
+        title = ((min(xs) + max(xs)) / 2, high + (1.05 if busy else 0.35), rf"\textbf{{{safe_mixed(config.title, 120)}}}")
+        spec = spec.model_copy()
+        object.__setattr__(spec, "title_text", title)
+    hidden = {canonical(name) for name in config.unknown}
+    if not hidden and not config.results and config.frequency is None and all(
             b.quantity is None and not b.internal_resistance and not b.phase and not b.wiper for b in spec.branches):
         return spec
 
@@ -471,13 +483,18 @@ def presented(spec: Any) -> Any:
     def computed(x: float, unit: str) -> str:
         return quantity(x, {"ohm": "\\Omega"}.get(unit, unit), config.digits, config.decimal_comma)
 
-    given, spec = spec, spec.model_copy(deep=True)
+    given, titled = spec, getattr(spec, "title_text", None)
+    spec = spec.model_copy(deep=True)
+    if titled:
+        object.__setattr__(spec, "title_text", titled)
     data: List[Tuple[str, str]] = []
     taken = _resistance_names(spec)
     if config.frequency is not None:
         data.append(("f", write(config.frequency, "Hz")))
     for k, b in enumerate(spec.branches):
-        if b.quantity is not None and b.component in UNITS:
+        if b.label and canonical(b.label) in hidden:
+            b.value = "\\,?"
+        elif b.quantity is not None and b.component in UNITS:
             value = write(b.quantity, UNITS[b.component])
             if not b.value and b.component in ("diode", "led"):              # D (1.8 V): a threshold, not a value of D
                 b.label = f"{b.label}\\;({value})" if b.label else value
@@ -485,10 +502,11 @@ def presented(spec: Any) -> Any:
                 b.value = value
             elif parse_value(b.value, b.component) != b.quantity:      # a text of the user's own: the number goes below
                 data.append((b.label or b.component, value))
-        if b.wiper and quantity_of(given.branches[k]) is not None:
+        if b.wiper and quantity_of(given.branches[k]) is not None and "?" not in str(b.value):
             data.append((b.label or "P", _portions(given, given.branches[k], write)))
         if b.internal_resistance:
-            more = f"{taken[k]} = {write(b.internal_resistance, 'ohm')}"
+            secret = canonical(taken[k]) in hidden
+            more = f"{taken[k]} = {chr(92) + ',?' if secret else write(b.internal_resistance, 'ohm')}"
             if b.value or b.component not in ("diode", "led"):
                 b.value = _joined(b.value, more)
             else:

@@ -10,8 +10,7 @@ import numpy as np
 
 from ...drafting import pt
 from ...registry import register
-from .._base import BaseTool
-from .._physics import Graph, Sketch, prefix_for, signal_graph
+from .._physics import Graph, PhysicsTool, Sketch, prefix_for, signal_graph
 from . import engine as e
 from . import schema as s
 
@@ -21,13 +20,13 @@ Point = Tuple[float, float]
 
 
 def in_unit(sk: Sketch, symbol: str, value: Any, unit: str) -> str:
-    if value is None or sk.spec.qualitative:
+    if value is None or sk.spec.symbolic:
         return f"${symbol}$"
     return f"${symbol} = {sk.n(value)}\\,\\mathrm{{{unit}}}$"
 
 
 def field_text(sk: Sketch, B: Any) -> str:
-    return r"$\vec{B}$" if sk.spec.qualitative or B is None else f"$B = {sk.q(B, 'T')}$"
+    return r"$\vec{B}$" if sk.spec.symbolic or B is None else f"$B = {sk.q(B, 'T')}$"
 
 
 def draw_signal(sk: Sketch, origin: Point, size: Tuple[float, float], points: Sequence[Point], symbol: str, unit: str,
@@ -62,7 +61,7 @@ def draw_moving_rod(spec: s.InductionSpec) -> Sketch:
         if r["e"] is not None and not st:
             sk.tag((0, H / 2), f"$U = {sk.q(r['e'], 'V')}$", "left", distance=0.4)
     else:
-        label = f"$R = {sk.q(sc.resistance, chr(92) + 'Omega')}$" if sc.resistance and not spec.qualitative else "$R$"
+        label = f"$R = {sk.q(sc.resistance, chr(92) + 'Omega')}$" if sc.resistance and not spec.symbolic else "$R$"
         sk.element("resistor", (0, H), (0, 0), label, "left")
     sk.raw(rf"\filldraw[fill={sk.color('metal')}, draw=black, thick] {pt((x_rod - 0.1, -0.3))} rectangle "
            rf"{pt((x_rod + 0.1, H + 0.3))};")
@@ -154,7 +153,7 @@ def draw_magnet_coil(spec: s.InductionSpec) -> Sketch:
         y = H / 2 + 0.38
         mid = (x0 + x1) / 2
         sk.vector((mid - 0.7 * way, y), (way, 0), 1.4, r"$\vec{B}_i$", "B", side="above")
-    if sc.turns and not spec.qualitative:
+    if sc.turns and not spec.symbolic:
         sk.write(((x0 + x1) / 2 + 0.13, -H / 2 - 0.12), f"$N = {sc.turns}$", "north")
     if sc.flux_change is not None and sc.duration is not None:
         sk.given(rf"$\left|\Delta\varPhi\right| = {sk.q(abs(sc.flux_change), 'Wb')}$",
@@ -234,12 +233,48 @@ def draw_moving_loop(spec: s.InductionSpec) -> Sketch:
 
 # ============================================================================ alternator
 
+def _alternator_data(sk: Sketch, sc: s.RotatingCoilScene) -> List[str]:
+    spec = sk.spec
+    return [f"$N = {sc.turns}$" if sc.turns > 1 else "", f"$B = {sk.q(sc.field, 'T')}$" if sc.field else "",
+            f"$S = {sk.n(sc.area)}\\,\\mathrm{{{sc.area_unit[:-1]}^2}}$" if sc.area else "",
+            f"$n = {sk.n(sc.speed_rpm)}\\,\\mathrm{{{'tr' if spec.language == 'fr' else 'rev'}/min}}$" if sc.speed_rpm
+            else f"$f = {sk.q(sc.frequency, 'Hz')}$" if sc.frequency else "",
+            f"$R = {sk.q(sc.resistance, chr(92) + 'Omega')}$" if sc.resistance else ""]
+
+
+def _alternator_results(sk: Sketch, sc: s.RotatingCoilScene, r: Dict[str, Any]) -> None:
+    spec = sk.spec
+    if not spec.symbolic:
+        sk.result("\\Phi_m", r["flux"], "Wb")
+        sk.result("E_m", r["peak"], "V")
+        sk.result("E", r["peak"] / math.sqrt(2), "V")
+        sk.result("f", r["f"] if sc.speed_rpm else None, "Hz")
+        sk.result("I", r["I"], "A")
+
+
+def _alternator_curves(sk: Sketch, sc: s.RotatingCoilScene, r: Dict[str, Any]) -> Sketch:
+    """The flux and the emf alone, on one time axis."""
+    w = r["w"]
+    ts = np.linspace(0, 2 / r["f"], 401)
+    size = (sk.spec.width - 2.0, 2.3)
+    draw_signal(sk, (0, 0), size, [(x, r["flux"] * math.cos(w * x + r["phase"])) for x in ts], "\\Phi", "Wb", "B",
+                sk.spec.statement)
+    draw_signal(sk, (0, -3.3), size, [(x, r["peak"] * math.sin(w * x + r["phase"])) for x in ts], "e", "V", "second",
+                sk.spec.statement)
+    sk.data(*_alternator_data(sk, sc))
+    _alternator_results(sk, sc, r)
+    return sk
+
+
 def draw_rotating_coil(spec: s.InductionSpec) -> Sketch:
     sc: s.RotatingCoilScene = spec.scene
     sk = Sketch(spec, WORDS)
     r = e.rotating_coil(spec)
     st = spec.statement
-    beside = sc.graphs and spec.width >= 10
+    if sc.view == "graph":
+        return _alternator_curves(sk, sc, r)
+    graphs = sc.graphs and sc.view == "both"
+    beside = graphs and spec.width >= 10
     reach = 1.35
     gap = 2.15
     for way, name, role in ((-1, "N", "north"), (1, "S", "south")):
@@ -271,12 +306,8 @@ def draw_rotating_coil(spec: s.InductionSpec) -> Sketch:
     sk.arc((0, 0), reach + 0.38, start + 8, start + 40, f"{sk.color('path')}, thick", arrow=True)
     b = math.radians(start + 24)
     sk.tag(((reach + 0.38) * math.cos(b), (reach + 0.38) * math.sin(b)), r"$\omega$", "above left", "path")
-    sk.data(f"$N = {sc.turns}$" if sc.turns > 1 else "", f"$B = {sk.q(sc.field, 'T')}$" if sc.field else "",
-           f"$S = {sk.n(sc.area)}\\,\\mathrm{{{sc.area_unit[:-1]}^2}}$" if sc.area else "",
-           f"$n = {sk.n(sc.speed_rpm)}\\,\\mathrm{{{'tr' if spec.language == 'fr' else 'rev'}/min}}$" if sc.speed_rpm
-           else f"$f = {sk.q(sc.frequency, 'Hz')}$" if sc.frequency else "",
-           f"$R = {sk.q(sc.resistance, chr(92) + 'Omega')}$" if sc.resistance else "")
-    if sc.graphs:
+    sk.data(*_alternator_data(sk, sc))
+    if graphs:
         box = sk.bounds()
         w, period = r["w"], 1 / r["f"]
         ts = np.linspace(0, 2 * period, 401)
@@ -292,12 +323,7 @@ def draw_rotating_coil(spec: s.InductionSpec) -> Sketch:
         for symbol, unit, points, role in curves:
             draw_signal(sk, (x_g, y), (g_w, g_h), points, symbol, unit, role, st)
             y += step
-    if not spec.qualitative:
-        sk.result("\\Phi_m", r["flux"], "Wb")
-        sk.result("E_m", r["peak"], "V")
-        sk.result("E", r["peak"] / math.sqrt(2), "V")
-        sk.result("f", r["f"] if sc.speed_rpm else None, "Hz")
-        sk.result("I", r["I"], "A")
+    _alternator_results(sk, sc, r)
     return sk
 
 
@@ -327,15 +353,16 @@ def draw_changing_field(spec: s.InductionSpec) -> Sketch:
     sk = Sketch(spec, WORDS)
     r = e.changing_field(spec)
     st = spec.statement
-    curves = [("B", "T", r["given"], "B", False)]
-    if sc.show_flux:
+    flux = sc.quantity == "flux"
+    curves = [("\\Phi" if flux else "B", "Wb" if flux else "T", r["given"], "third" if flux else "B", False)]
+    if sc.show_flux and not flux:
         curves.append(("\\Phi", "Wb", r["flux"], "third", st))
     curves.append(("e", "V", r["emf"], "second", st))
     if sc.resistance is not None:
         curves.append(("i", "A", [(t, u / sc.resistance) for t, u in r["emf"]], "current", st))
     _stack(sk, curves)
-    sk.data(f"$N = {sc.turns}$", f"$S = {sk.n(sc.area)}\\,\\mathrm{{{sc.area_unit[:-1]}^2}}$",
-           rf"$\theta = {sk.n(sc.angle)}^\circ$" if sc.angle else "",
+    sk.data(f"$N = {sc.turns}$" if sc.turns > 1 or not flux else "", f"$S = {sk.n(sc.area)}\\,\\mathrm{{{sc.area_unit[:-1]}^2}}$" if not flux else "",
+           rf"$\theta = {sk.n(sc.angle)}^\circ$" if sc.angle and not flux else "",
            f"$R = {sk.q(sc.resistance, chr(92) + 'Omega')}$" if sc.resistance else "")
     return sk
 
@@ -387,7 +414,7 @@ def draw_transformer(spec: s.InductionSpec) -> Sketch:
     sk.element("resistor", (x2, H - 0.75), (x2, 0.75))
 
     def known(symbol: str, x: Any, unit: str, given: Any) -> str:
-        if x is None or spec.qualitative or (st and given is None):
+        if x is None or spec.symbolic or (st and given is None):
             return f"${symbol}$"
         return f"${symbol} = {x}$" if not unit else f"${symbol} = {sk.q(x, unit)}$"
 
@@ -411,7 +438,7 @@ def draw_transformer(spec: s.InductionSpec) -> Sketch:
     sk.data(f"$R = {sk.q(sc.load, chr(92) + 'Omega')}$" if sc.load else "",
            rf"$\eta = {sk.n(100 * sc.efficiency)}\,\%$" if sc.efficiency < 1 else "",
            rf"$\cos\varphi = {sk.n(sc.power_factor)}$" if sc.power_factor < 1 else "")
-    if r["ratio"] and not spec.qualitative and spec.results and not st:
+    if r["ratio"] and not spec.symbolic and spec.results and not st:
         sk.results.append(f"$N_2/N_1 = {sk.n(r['ratio'])}$")
     sk.result("P_1", r["P1"], "W")
     sk.result("P_2", r["P2"], "W")
@@ -424,7 +451,7 @@ DRAW = {"moving_rod": draw_moving_rod, "magnet_coil": draw_magnet_coil, "moving_
 
 
 @register
-class InductionTool(BaseTool):
+class InductionTool(PhysicsTool):
     name = "induction"
     reads_tikz = True
     aliases = ("electromagnetic_induction", "lenz_law", "alternator", "transformer", "faraday")
@@ -436,8 +463,8 @@ class InductionTool(BaseTool):
                "forces computed and drawn against time.")
     spec_model = s.InductionSpec
 
-    def to_tikz(self, spec: s.InductionSpec) -> str:
+    def figure(self, spec: s.InductionSpec) -> str:
         return DRAW[spec.scene.type](spec).done()
 
-    def facts(self, spec: s.InductionSpec) -> Dict[str, Any]:
+    def values(self, spec: s.InductionSpec) -> Dict[str, Any]:
         return getattr(e, spec.scene.type)(spec)["facts"]

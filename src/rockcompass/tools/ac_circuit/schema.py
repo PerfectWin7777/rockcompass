@@ -6,15 +6,16 @@ frequency), ``power`` (triangle of powers, power factor correction) and
 ``three_phase``.
 """
 
+import math
 from typing import Annotated, Any, List, Literal, Optional, Union
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
-from .._physics import Label, PhysicsSpec, flatten, renamed
+from .._physics import Completion, Label, PhysicsSpec, flatten, renamed
+from .._units import Measured
 
 
-class _Rlc(Spec):
+class _Rlc(Measured):
     """R, L, C and their source."""
 
     resistance: Optional[float] = Field(None, ge=0, description="R, in ohms.")
@@ -36,6 +37,31 @@ class _Rlc(Spec):
         if self.voltage is not None and self.peak_voltage is not None:
             raise ValueError("give 'voltage' (RMS) or 'peak_voltage', not both")
         return self
+
+    def complete(self, found: Completion) -> None:
+        """U and I give the impedance, and the element that is missing."""
+        U = self.voltage if self.voltage is not None else self.peak_voltage and self.peak_voltage / math.sqrt(2)
+        f = getattr(self, "frequency", None)
+        if not U or not self.current or not f or getattr(self, "association", "series") != "series" \
+                or getattr(self, "phase", None) is not None:
+            return
+        Z, w = U / self.current, 2 * math.pi * f
+        xl = self.inductance * w if self.inductance else 0.0
+        xc = 1 / (self.capacitance * w) if self.capacitance else 0.0
+        R = (self.resistance or 0.0) + self.coil_resistance
+        if self.resistance is None and "L" not in found.asked and "C" not in found.asked:
+            rest = Z ** 2 - (xl - xc) ** 2
+            if rest > 1e-6 * Z ** 2 and math.sqrt(rest) > self.coil_resistance * 1.0001:
+                x = math.sqrt(rest) - self.coil_resistance
+                found.derive("resistance", x, "R", x, "\\Omega")
+            return
+        if Z <= R:
+            return
+        x = math.sqrt(Z ** 2 - R ** 2)
+        if "L" in found.asked and self.inductance is None:
+            found.derive("inductance", (x + xc) / w, "L", (x + xc) / w, "H")
+        elif "C" in found.asked and self.capacitance is None:
+            found.derive("capacitance", 1 / (w * (x + xl)), "C", 1 / (w * (x + xl)), "F")
 
 
 class PhasorsScene(_Rlc):
@@ -59,6 +85,11 @@ class SignalsScene(_Rlc):
     show_power: bool = Field(False, description="The instantaneous power p = u i below.")
 
 
+class ResonanceShow(Measured):
+    maximum: bool = Field(True, description="The resonance frequency, marked under the maximum.")
+    bandwidth: bool = Field(True, description="The construction of the bandwidth.")
+
+
 class ResonanceScene(_Rlc):
     """I against the frequency in a series RLC circuit: resonance, bandwidth, quality factor."""
 
@@ -66,23 +97,77 @@ class ResonanceScene(_Rlc):
     other_resistances: List[float] = Field(default_factory=list, max_length=3, description="More curves, for other "
                                                                                            "values of R, in ohms.")
     f_range: Optional[List[float]] = Field(None, min_length=2, max_length=2, description="Frequencies shown, in Hz.")
+    resonance_frequency: Optional[float] = Field(None, gt=0, description="f0 in Hz, given instead of L or C, which is "
+                                                                         "then computed.")
+    show: ResonanceShow = Field(default_factory=ResonanceShow)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _frequency(cls, data: Any) -> Any:
+        return renamed(data, f0="resonance_frequency", f_0="resonance_frequency", N0="resonance_frequency")
+
+    def complete(self, found: Completion) -> None:
+        """L C w0^2 = 1."""
+        f0, L, C = self.resonance_frequency, self.inductance, self.capacitance
+        if f0 is None:
+            return
+        found.give("f_0", f0, "Hz")
+        square = (2 * math.pi * f0) ** 2
+        if L is not None and C is not None:
+            found.agree("f_0", 1 / (2 * math.pi * math.sqrt(L * C)), f0, "Hz")
+        elif L is not None:
+            found.derive("capacitance", 1 / (L * square), "C", 1 / (L * square), "F")
+        elif C is not None:
+            found.derive("inductance", 1 / (C * square), "L", 1 / (C * square), "H")
 
 
-class Load(Spec):
+class Load(Measured):
     """A load on the line."""
 
-    power: float = Field(..., gt=0, description="Active power P, in W.")
-    power_factor: float = Field(1.0, gt=0, le=1, description="cos(phi).")
+    power: Optional[float] = Field(None, gt=0, description="Active power P, in W.")
+    power_factor: Optional[float] = Field(None, gt=0, le=1, description="cos(phi); 1 when nothing else is given.")
+    apparent_power: Optional[float] = Field(None, gt=0, description="S in VA, instead of P or of cos(phi).")
+    reactive_power: Optional[float] = Field(None, ge=0, description="Q in var, instead of cos(phi).")
     leading: bool = Field(False, description="A capacitive load.")
     label: Optional[Label] = None
 
     @model_validator(mode="before")
     @classmethod
     def _aliases(cls, data: Any) -> Any:
-        return renamed(data, P="power", cos_phi="power_factor", name="label")
+        return renamed(data, P="power", cos_phi="power_factor", S="apparent_power", Q="reactive_power", name="label")
+
+    @model_validator(mode="after")
+    def _enough(self) -> "Load":
+        given = [self.power is not None, self.apparent_power is not None, self.reactive_power is not None,
+                 self.power_factor is not None]
+        if self.power is None and sum(given) < 2:
+            raise ValueError("a load needs its 'power', or two of 'apparent_power', 'reactive_power' and 'power_factor'")
+        P, S, Q = self.power, self.apparent_power, self.reactive_power
+        if P and S and S < P:
+            raise ValueError(f"the apparent power ({S:g} VA) cannot be smaller than the active power ({P:g} W)")
+        if S and Q and S <= Q:
+            raise ValueError(f"the reactive power ({Q:g} var) must be smaller than the apparent power ({S:g} VA)")
+        return self
+
+    @property
+    def P(self) -> float:
+        S, Q, k = self.apparent_power, self.reactive_power, self.power_factor
+        if self.power is not None:
+            return self.power
+        if S is not None:
+            return S * k if k is not None else math.sqrt(S ** 2 - (Q or 0.0) ** 2)
+        return (Q or 0.0) / math.tan(math.acos(min(k or 0.8, 0.999999)))
+
+    @property
+    def cos_phi(self) -> float:
+        if self.power_factor is not None:
+            return self.power_factor
+        if self.apparent_power is not None:
+            return min(1.0, self.P / self.apparent_power)
+        return self.P / math.hypot(self.P, self.reactive_power or 0.0)
 
 
-class PowerScene(Spec):
+class PowerScene(Measured):
     """The triangle of powers of one or more loads, and the capacitor that raises the power factor."""
 
     type: Literal["power"] = "power"
@@ -98,7 +183,8 @@ class PowerScene(Spec):
         data = renamed(data, U="voltage", f="frequency", load="loads", target="target_power_factor")
         if isinstance(data, dict) and "loads" not in data:         # one load, given in the scene itself
             data = renamed(data, active_power="power", P="power", cos_phi="power_factor")
-            own = {k: data.pop(k) for k in ("power", "power_factor", "leading") if k in data}
+            data = renamed(data, S="apparent_power", Q="reactive_power")
+            own = {k: data.pop(k) for k in ("power", "power_factor", "leading", "apparent_power", "reactive_power") if k in data}
             if own:
                 data["loads"] = [own]
         if isinstance(data, dict) and isinstance(data.get("loads"), dict):
@@ -106,7 +192,7 @@ class PowerScene(Spec):
         return data
 
 
-class ThreePhaseScene(Spec):
+class ThreePhaseScene(Measured):
     """A balanced three-phase system: phasors, voltages against time, load in star or delta."""
 
     type: Literal["three_phase"] = "three_phase"

@@ -31,6 +31,32 @@ def _tau(spec: Any, sc: Any, r: Any, other: str, r_name: str) -> Tuple[float, fl
     return tau, r, x, computed
 
 
+def _others(spec: Any, solve: Any) -> List[Dict[str, Any]]:
+    """The same circuit with each of the other resistances."""
+    sc = spec.scene
+    out = []
+    for r in sc.other_resistances:
+        scene = sc.model_copy(update={"resistance": r, "other_resistances": [], "time_constant": None})
+        out.append(dict(solve(spec.model_copy(update={"scene": scene})), R=r))
+    return out
+
+
+def _with_others(spec: Any, solve: Any, out: Dict[str, Any], names: Tuple[str, str]) -> Dict[str, Any]:
+    sc = spec.scene
+    out["others"] = []
+    if sc.other_resistances:
+        if sc.time_constant is not None and out["computed"]:
+            sc = sc.model_copy(update={names[0]: out[names[1]], "resistance": out["R"]})
+            spec = spec.model_copy(update={"scene": sc})
+        out["others"] = _others(spec, solve)
+        if not sc.duration:
+            out["end"] = min(max([out["end"]] + [o["end"] for o in out["others"]]), 12 * out["tau"])
+        if not spec.qualitative:
+            out["facts"]["other_resistances"] = [{"resistance_ohm": o["R"], "time_constant_s": sig(o["tau"])}
+                                                 for o in out["others"]]
+    return out
+
+
 def rc(spec: Any) -> Dict[str, Any]:
     sc: s.RcScene = spec.scene
     require(spec.qualitative, emf=sc.emf)
@@ -67,8 +93,9 @@ def rc(spec: Any) -> Dict[str, Any]:
             facts["discharge_time_constant_s"] = sig(tau2)
         if computed:
             facts["computed"] = {computed: sig(C if computed == "capacitance" else R)}
-    return {"E": E, "R": R, "C": C, "tau": tau, "tau2": tau2, "turn": turn, "end": end, "functions": functions,
-            "computed": computed, "facts": facts}
+    out = {"E": E, "R": R, "C": C, "tau": tau, "tau2": tau2, "turn": turn, "end": end, "functions": functions,
+           "computed": computed, "facts": facts}
+    return _with_others(spec, rc, out, ("capacitance", "C"))
 
 
 def rl(spec: Any) -> Dict[str, Any]:
@@ -102,8 +129,9 @@ def rl(spec: Any) -> Dict[str, Any]:
             facts["steady_voltage_of_the_coil_V"] = sig(sc.coil_resistance * top)
         if computed:
             facts["computed"] = {computed: sig(L if computed == "inductance" else R - sc.coil_resistance)}
-    return {"E": E, "R": R, "L": L, "tau": tau, "tau2": tau, "turn": turn, "end": end, "I": top,
-            "functions": functions, "computed": computed, "facts": facts}
+    out = {"E": E, "R": R, "L": L, "tau": tau, "tau2": tau, "turn": turn, "end": end, "I": top,
+           "functions": functions, "computed": computed, "facts": facts}
+    return _with_others(spec, rl, out, ("inductance", "L"))
 
 
 def free(U: float, R: float, L: float, C: float) -> Dict[str, Any]:

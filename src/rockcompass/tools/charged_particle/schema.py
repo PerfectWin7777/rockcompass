@@ -6,12 +6,13 @@ plates, then to a screen), ``magnetic`` (circle in a uniform magnetic field),
 ``hall`` (Hall effect in a plate).
 """
 
+import math
 from typing import Annotated, Any, List, Literal, Optional, Union
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
-from .._physics import Label, Particle, PhysicsSpec, flatten, renamed
+from .._physics import E_CHARGE, LENGTH, Completion, Label, Particle, PhysicsSpec, flatten, renamed
+from .._units import Measured
 
 LengthUnit = Literal["m", "cm", "mm", "um"]
 Direction = Literal["out", "in"]
@@ -21,7 +22,7 @@ def _named(name: str) -> Any:
     return lambda: Particle(name=name)
 
 
-class DeflectionShow(Spec):
+class DeflectionShow(Measured):
     trajectory: bool = True
     field: bool = True
     force: bool = True
@@ -31,7 +32,7 @@ class DeflectionShow(Spec):
     axes: bool = Field(False, description="The axes Ox and Oy.")
 
 
-class DeflectionScene(Spec):
+class DeflectionScene(Measured):
     """A charged particle between two parallel plates, then in a straight line to a screen."""
 
     type: Literal["deflection"] = "deflection"
@@ -57,14 +58,14 @@ class DeflectionScene(Spec):
                        U0="accelerating_voltage")
 
 
-class MagneticShow(Spec):
+class MagneticShow(Measured):
     trajectory: bool = True
     vectors: bool = Field(True, description="The velocity and the force at a few points.")
     radius: bool = True
     center: bool = True
 
 
-class MagneticScene(Spec):
+class MagneticScene(Measured):
     """A charged particle entering a uniform magnetic field at right angles to it."""
 
     type: Literal["magnetic"] = "magnetic"
@@ -96,13 +97,13 @@ class MagneticScene(Spec):
         return self
 
 
-class SpectrographShow(Spec):
+class SpectrographShow(Measured):
     trajectories: bool = True
     impacts: bool = Field(True, description="The impacts and their distances to the slit.")
     source: bool = Field(True, description="The ion source and the accelerating voltage.")
 
 
-class SpectrographScene(Spec):
+class SpectrographScene(Measured):
     """Ions accelerated by a voltage, then sorted on half circles by a magnetic field (Dempster)."""
 
     type: Literal["spectrograph"] = "spectrograph"
@@ -127,13 +128,13 @@ class SpectrographScene(Spec):
         return self
 
 
-class SelectorShow(Spec):
+class SelectorShow(Measured):
     trajectories: bool = True
     forces: bool = True
     fields: bool = True
 
 
-class SelectorScene(Spec):
+class SelectorScene(Measured):
     """Crossed electric and magnetic fields: only the particles at v = E/B go straight (Wien filter)."""
 
     type: Literal["velocity_selector"] = "velocity_selector"
@@ -163,7 +164,7 @@ class SelectorScene(Spec):
         return self
 
 
-class CyclotronScene(Spec):
+class CyclotronScene(Measured):
     """A cyclotron: half circles that grow at each crossing of the gap between the dees."""
 
     type: Literal["cyclotron"] = "cyclotron"
@@ -171,6 +172,8 @@ class CyclotronScene(Spec):
     field: Optional[float] = Field(None, gt=0, description="Magnetic field B, in T.")
     voltage: Optional[float] = Field(None, gt=0, description="Peak voltage between the dees, in V.")
     radius: Optional[float] = Field(None, gt=0, description="Radius of the dees, in the length unit.")
+    energy: Optional[float] = Field(None, gt=0, description="Final kinetic energy, in J ('20 MeV' is read too): the "
+                                                            "radius, or the field, is computed.")
     turns: float = Field(4, ge=1, le=8, description="Turns drawn (a real particle makes many more).")
     direction: Direction = "in"
     length_unit: LengthUnit = "cm"
@@ -179,10 +182,26 @@ class CyclotronScene(Spec):
     @model_validator(mode="before")
     @classmethod
     def _aliases(cls, data: Any) -> Any:
-        return renamed(data, B="field", U="voltage", R="radius")
+        return renamed(data, B="field", U="voltage", R="radius", Ec="energy", kinetic_energy="energy")
+
+    def complete(self, found: Completion) -> None:
+        """p = |q| B R at the last turn."""
+        if self.energy is None:
+            return
+        unit, q = LENGTH[self.length_unit], abs(self.particle.q)
+        p = math.sqrt(2 * self.particle.m * self.energy)
+        found.give("E_c", self.energy / E_CHARGE, "eV")
+        if self.field is not None and self.radius is not None:
+            found.agree("R", p / (q * self.field) / unit, self.radius, self.length_unit)
+        elif self.field is not None:
+            R = p / (q * self.field) / unit
+            found.derive("radius", R, "R", R, self.length_unit)
+        elif self.radius is not None:
+            B = p / (q * self.radius * unit)
+            found.derive("field", B, "B", B, "T")
 
 
-class HallScene(Spec):
+class HallScene(Measured):
     """The Hall effect in a thin plate carrying a current, with the field across it."""
 
     type: Literal["hall"] = "hall"

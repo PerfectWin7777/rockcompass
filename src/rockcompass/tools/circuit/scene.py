@@ -12,7 +12,7 @@ from typing import Sequence, Tuple
 from ...render.escape import math_label, safe_math
 from ...scene import P, Scene
 from .schema import Branch, CircuitSpec
-from .shapes import COMPONENTS
+from .shapes import AMERICAN, COMPONENTS
 
 PT = 2.54 / 72.27            # centimetres per TeX point
 LABEL_SPACE = 0.75 * 4.30554  # circuitikz's label space, .75ex, in points
@@ -98,7 +98,7 @@ class CircuitScene:
         self.points = {node.id: (float(node.coords[0]), float(node.coords[1])) for node in spec.nodes}
 
     def build(self) -> Scene:
-        from .tool import GENERATORS, RECEIVERS, wiper_path
+        from .tool import GENERATORS, RECEIVERS, channel_style, wiper_path
 
         spec, scene = self.spec, self.scene
         with scene.scope(f"scale={spec.config.scale:g}, transform shape"):
@@ -113,7 +113,7 @@ class CircuitScene:
                 if marker.marker_type == "ground":
                     self._ground(at)
                 else:
-                    colour, channel = ("red", "1") if marker.marker_type == "oscilloscope_ch1" else ("blue", "2")
+                    colour, channel = channel_style(spec, marker)
                     scene.node(at, f"\\textbf{{Y$_{channel}$}}", f"above=6pt, color={colour}")
                     scene.draw(P().move(at).line((at[0], at[1] + 0.4)), f"{colour}, ->, thick")
             for label in spec.node_labels:
@@ -122,6 +122,9 @@ class CircuitScene:
                     scene.node(self.points[label.node_id], f"${text}$", label.position)
             for x, y, text in getattr(spec, "results_texts", []):
                 scene.node((x, y), text, "anchor=north")
+            if getattr(spec, "title_text", None):
+                x, y, text = spec.title_text
+                scene.node((x, y), text, "anchor=south")
         return scene
 
     # -- pieces ----------------------------------------------------------------------------
@@ -136,6 +139,8 @@ class CircuitScene:
     def _branch(self, branch: Branch, receiver: bool, generator: bool) -> None:
         scene = self.scene
         part = COMPONENTS[branch.component]
+        if self.spec.config.symbols == "american":
+            part = AMERICAN.get(branch.component, part)
         line = _Branch(self.points[branch.from_node], self.points[branch.to_node])
         half = part["half"]
         # The wire up to the component and on from it, then the component itself.
