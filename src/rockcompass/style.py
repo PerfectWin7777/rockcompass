@@ -206,7 +206,10 @@ def _long_form(data: Any) -> Any:
         if name in ("line", "label_position") and isinstance(value, str):
             value = value.strip().lower().replace("-", "_" if name == "line" else " ")
             value = value.replace(" ", "_") if name == "line" else value.replace("_", " ")
-            value = {"top": "above", "bottom": "below", "under": "below", "over": "above"}.get(value, value)
+            if name == "label_position":                                   # "top left", "left above"
+                words = [{"top": "above", "bottom": "below", "under": "below", "over": "above", "centre": "center",
+                          "middle": "center"}.get(word, word) for word in value.split()]
+                value = " ".join(sorted(words, key=lambda word: word in ("left", "right")))
         out[name] = value
     return out
 
@@ -224,7 +227,10 @@ def symbol_name(text: str) -> str:
     s = s.split(" = ")[0].split("=")[0].strip()
     s = re.sub(r"\\(?:vec|overrightarrow|bar|overline)\{((?:[^{}]|\{[^{}]*\})*)\}|\\vec\s*", lambda m: m[1] or "", s)
     s = re.sub(r"\\(?:mathrm|mathbf|text|textbf|mathit|mathcal|mathbb)\{((?:[^{}]|\{[^{}]*\})*)\}", r"\1", s)
-    s = re.sub(r"\\(?:left|right)|\|", "", s)
+    s = re.sub(r"\\(?:left|right)(?![A-Za-z])|\|", "", s)
+    s = re.sub(r"\\(?:x?(?:long)?rightarrow|to|ce\{->\})(?![A-Za-z])", "->", s)
+    s = re.sub(r"\\[dt]?frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}", r"\1/\2", s)
+    s = re.sub(r"\\(ln|log|exp|sin|cos|tan)\s*(?=[\\{]|(?<=\s)[A-Za-z])", r"\1_", s)
     s = re.sub(r"\\(" + "|".join(sorted(_GREEK, key=len, reverse=True)) + r")\s*(?=\\?[A-Za-z])", r"\1_", s)
     s = re.sub(r"[{}\s]|\\[,;:!]", "", s).replace("\\", "")
     m = re.fullmatch(r"([A-Za-z]+?)_?(\d+)", s)
@@ -445,7 +451,9 @@ class Element:
 class Styling:
     """The style at work while a tool draws, and the names of what it draws."""
 
-    def __init__(self, style: Optional[Style] = None, reserved: Sequence[Any] = ()) -> None:
+    def __init__(self, style: Optional[Style] = None, reserved: Sequence[Any] = (), exact: Iterable[str] = ()) -> None:
+        #: The names meant as they are written: the figure has both a ``bond`` and ``bonds``.
+        self.exact = set(exact)
         self.style = style or Style()
         #: The places of the texts that the style moves: the others keep out of them.
         self.reserved = list(reserved)
@@ -456,7 +464,7 @@ class Styling:
         self.frames: Dict[str, str] = {}
         self.used: Set[Tuple[str, str]] = set()
         self._cache: Dict[Tuple[str, ...], Dict[str, Any]] = {}
-        self._words = {w: key for key in self.style.looks for w in _same_word(key)}
+        self._words = {w: key for key in self.style.looks if key not in self.exact for w in _same_word(key)}
 
     def names(self, kind: str = "") -> Tuple[str, ...]:
         """From the most general name to the most precise, for a command of this kind."""
@@ -501,6 +509,12 @@ class Styling:
         if text and text not in element.texts:
             element.texts.append(text)
 
+    def both(self) -> Set[str]:
+        """The names asked for that the figure has, along with the same word in the singular or the plural."""
+        known = self.known() if self.style.looks else set()
+        return {key for key in self.style.looks if key in self.elements and self.elements[key].drawn
+                and (_same_word(key) - {key}) & known}
+
     def known(self) -> Set[str]:
         """Every name that this figure answers to."""
         names = set(self.elements) | set(GENERAL)
@@ -513,9 +527,9 @@ _STYLING: ContextVar[Optional[Styling]] = ContextVar("rockcompass_styling", defa
 
 
 @contextmanager
-def styling(style: Optional[Style] = None, reserved: Sequence[Any] = ()) -> Iterator[Styling]:
+def styling(style: Optional[Style] = None, reserved: Sequence[Any] = (), exact: Iterable[str] = ()) -> Iterator[Styling]:
     """Draw with ``style``; the names of the elements drawn are gathered in the object yielded."""
-    active = Styling(style, reserved)
+    active = Styling(style, reserved, exact)
     token = _STYLING.set(active)
     try:
         yield active
@@ -625,12 +639,17 @@ def drawn(call: Any, style: Optional[Style] = None) -> Tuple[Any, Styling]:
     """What ``call()`` returns when it draws with ``style``, and the names it met.
 
     When the style moves some texts, the figure is drawn twice: the second
-    time, the other texts know the places that are taken.
+    time, the other texts know the places that are taken. So it is when it has
+    both a ``bond`` and ``bonds``: each name is then the one that is written.
     """
     with styling(style) as active:
         out = call()
+    exact = active.both()
+    if exact:
+        with styling(style, exact=exact) as active:
+            out = call()
     if active.moved:
-        with styling(style, active.moved) as active:
+        with styling(style, active.moved, exact) as active:
             out = call()
     return out, active
 
@@ -1368,7 +1387,7 @@ def undrawn_names(style: Style, active: Styling) -> List[str]:
         if not look or "show" in look or look.get("label") is not None:
             continue
         same = [e for name, e in active.elements.items() if name == key or name in _same_word(key)]
-        if same and not any(e.drawn for e in same) and not any(key in e.groups for e in active.elements.values()):
+        if same and not any(e.drawn for e in same) and not any(_same_word(key) & set(e.groups) for e in active.elements.values()):
             out.append(written)
     return out
 

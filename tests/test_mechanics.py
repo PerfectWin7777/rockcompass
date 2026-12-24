@@ -1,5 +1,6 @@
 """Geometry, statics, physics and validation of the ``mechanics`` tool."""
 
+import copy
 import json
 import math
 from pathlib import Path
@@ -272,3 +273,12 @@ def test_all_errors_are_reported_together():
     with pytest.raises(rc.SpecError) as info:
         rc.draw("mechanics", {"steps": steps})
     assert "step 1" in str(info.value) and "step 2" in str(info.value)
+
+
+def test_the_axes_leave_the_plane_on_both_slopes():
+    """y goes away from the plane whichever way it rises, and the weight keeps a negative normal component."""
+    for rises in ("right", "left"):
+        spec = copy.deepcopy(rc.examples("mechanics")["free_body_incline"])
+        spec["steps"][0]["rises"] = rises
+        parts = rc.draw("mechanics", spec).facts["components"]["W"]
+        assert parts["first"] < 0 and parts["second"] < 0

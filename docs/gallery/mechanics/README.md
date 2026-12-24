@@ -410,19 +410,11 @@ Mechanics diagrams: inclines, blocks, pulleys and ropes, springs, beams and supp
     },
     "R_n": {
       "color": "green!50!black",
-      "width": 2,
-      "position": "left"
-    },
-    "P_x": {
-      "position": "above left"
-    },
-    "P_y": {
-      "position": "left"
+      "width": 2
     },
     "f": {
       "color": "red!80!black",
-      "width": 2,
-      "position": "below right"
+      "width": 2
     },
     "components": {
       "color": "blue!50",
@@ -440,9 +432,6 @@ Mechanics diagrams: inclines, blocks, pulleys and ropes, springs, beams and supp
     },
     "axes": {
       "color": "gray"
-    },
-    "G": {
-      "position": "left"
     },
     "alpha": {
       "label_size": 12

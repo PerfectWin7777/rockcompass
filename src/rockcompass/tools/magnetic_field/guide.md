@@ -186,7 +186,7 @@ A compass at the centre of a coil: the coil's field added to the Earth's horizon
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 - A current is `out` (towards the reader, a dot) or `in` (away, a cross).
 
 ## Facts

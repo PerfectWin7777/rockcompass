@@ -367,3 +367,26 @@ def test_a_chemical_formula_renamed_stays_upright():
 
     assert write_label(r"$\mathrm{CH_3COOH}$", {"label": "AH"}) == r"$\mathrm{AH}$"
     assert write_label("$F$", {"label": "AH"}) == "$AH$"
+
+
+def test_a_name_that_exists_in_the_singular_and_in_the_plural():
+    """``bond`` is the plain bond when the figure also has ``bonds``; alone, one spelling stands for both."""
+    spec = {"scene": {"type": "center", "molecule": "lactic acid"}}
+    count = lambda style: rc.draw("stereochemistry", {**spec, "style": style}, engine="latex").tikz.count("magenta")   # noqa: E731
+    assert 0 < count({"bond": "magenta"}) < count({"bonds": "magenta"})
+    beam = rc.examples("beam")["simply_supported"]
+    assert rc.draw("beam", {**beam, "style": {"support": "magenta"}}, engine="latex").tikz == \
+        rc.draw("beam", {**beam, "style": {"supports": "magenta"}}, engine="latex").tikz
+
+
+@pytest.mark.parametrize("written, meant", [("top left", "above left"), ("left above", "above left"), ("under", "below"),
+                                            ("bottom-right", "below right"), ("top", "above")])
+def test_sides_said_in_other_words(written, meant):
+    spec = rc.examples("laplace_force")["rod_on_rails"]
+    draw = lambda side: rc.draw("laplace_force", {**spec, "style": {"F": {"position": side}}}, engine="latex").tikz   # noqa: E731
+    assert draw(written) == draw(meant)
+
+
+@pytest.mark.parametrize("text, name", [(r"$\dfrac{1}{t}$", "1/t"), (r"$\ln k$", "ln_k"), (r"$\mathrm{Zn \rightarrow Zn^{2+}}$", "Zn->Zn^2+")])
+def test_names_that_can_be_read(text, name):
+    assert symbol_name(text) == name

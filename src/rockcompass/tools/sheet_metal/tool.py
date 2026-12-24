@@ -85,7 +85,7 @@ class _Sheet:
             with part("generatrices"):
                 for i in range(1, n // 2):
                     d.segment((X(xs[i]), 0), (X(xs[i]), hs[i] * k), "rc thin")
-        d.axis((X(0), -0.2), (X(0), max(hs) * k + 0.2), 0.05)
+        d.axis((X(0), -0.05), (X(0), max(hs) * k + 0.2), 0.05)
         if wanted("dimensions", spec.show.dimensions):
             d.dimension((X(-r), 0), (X(r), 0), -0.5, rf"$\varnothing${self.mm(2 * r)}")
             d.dimension((X(-r), h_left * k), (X(-r), 0), -0.5, self.mm(h_left))
@@ -239,7 +239,7 @@ class _Sheet:
 
         with part("elevation"):
             d.polygon([(X(-R), 0), (X(R), 0), (X(r), H * k), (X(-r), H * k)], "rc thick")
-        d.axis((X(0), -0.2), (X(0), H * k + 0.2), 0.05)
+        d.axis((X(0), -0.05), (X(0), H * k + 0.2), 0.05)
         if wanted("generatrices", spec.show.generatrices):
             with part("generatrices"):
                 for i in range(1, n // 2):

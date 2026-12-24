@@ -223,7 +223,7 @@ Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots.
       "labels": [
         "M(-1, 3)"
       ],
-      "label_anchor": "above",
+      "label_anchor": "above left",
       "projections": true,
       "style": {
         "color": "red"
@@ -548,7 +548,7 @@ Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots.
       "labels": [
         "M(-1, 3)"
       ],
-      "label_anchor": "above",
+      "label_anchor": "above left",
       "projections": true,
       "style": {
         "color": "red"

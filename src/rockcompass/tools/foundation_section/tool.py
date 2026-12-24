@@ -272,7 +272,7 @@ class _Figure:
             else:
                 d.dimension(a, b, 0, self.cm(v), "arrows", FONT, extension_lines=False)
         if abs(s.ground_above_footing) > 1e-9:
-            xg = side * (edge + 0.45)
+            xg = self.x_depth = side * (edge + 0.45)
             ya, yb = sorted((lv.sloped_top, lv.ground))
             d.dimension((xg, self.P(0, ya)[1]), (xg, self.P(0, yb)[1]), 0, self.cm(abs(s.ground_above_footing)),
                         "arrows", FONT, extension_lines=False)
@@ -292,8 +292,10 @@ class _Figure:
         self.dimensions()
         x, g = self.ngl
         sgn = -self.m
+        beside = getattr(self, "x_depth", x) + sgn * 0.1                             # out of the dimension of its depth
         with part("ground_name"):
-            self.d.place_text([((x, g + 0.06), "south west" if sgn < 0 else "south east"),
+            first = [((beside, g + 0.06), "south east" if sgn < 0 else "south west")] if hasattr(self, "x_depth") else []
+            self.d.place_text(first + [((x, g + 0.06), "south west" if sgn < 0 else "south east"),
                                ((x + sgn * 0.5, g + 0.06), "south"), ((x + sgn * 0.9, g + 0.06), "south"),
                                ((x, g + 0.4), "south west" if sgn < 0 else "south east")], "NGL", FONT)
         d = self.d

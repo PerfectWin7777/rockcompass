@@ -163,7 +163,7 @@ A balanced three-phase system: phasors, voltages against time, load in star or d
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 - The phase is that of the voltage over the current: positive for an inductive
   circuit, where the current lags behind.
 

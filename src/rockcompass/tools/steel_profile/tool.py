@@ -47,7 +47,7 @@ class _Sheet:
         if wanted("axes", show.axes):
             with part("axes"):
                 d.axis((ox - 0.3, yg), (ox + W + 0.3, yg), 0.1)
-                d.axis((xg, -0.3), (xg, H + 0.3), 0.1)
+                d.axis((xg, -0.1), (xg, H + 0.3), 0.05)
                 d.put_text((ox + W + 0.45, yg), "$y$", "west", r"\footnotesize")
                 d.put_text((xg, H + 0.45), "$z$", "south", r"\footnotesize")
         if wanted("principal_axes", show.principal_axes, "axes") and p.family == "L":

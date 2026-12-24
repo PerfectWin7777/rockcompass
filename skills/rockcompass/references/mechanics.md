@@ -272,15 +272,13 @@ default.
   ],
   "style": {
     "P": {"color": "blue!80!black", "width": 2, "label": "\\vec{W}"},
-    "R_n": {"color": "green!50!black", "width": 2, "position": "left"},
-    "P_x": {"position": "above left"},
-    "P_y": {"position": "left"},
-    "f": {"color": "red!80!black", "width": 2, "position": "below right"},
+    "R_n": {"color": "green!50!black", "width": 2},
+    "f": {"color": "red!80!black", "width": 2},
     "components": {"color": "blue!50", "line": "dashed"},
     "construction_lines": {"line": "dotted"},
     "plane": {"fill": "brown!15"},
     "S": {"fill": "orange!30", "label": false},
-    "axes": {"color": "gray"}, "G": {"position": "left"}, "alpha": {"label_size": 12}
+    "axes": {"color": "gray"}, "alpha": {"label_size": 12}
   }
 }
 ```

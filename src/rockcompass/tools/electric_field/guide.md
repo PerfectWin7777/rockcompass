@@ -206,7 +206,7 @@ An electric dipole in a uniform field: forces, couple, energy.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 - Only ratios matter in a qualitative figure: charges may be 1, -1, 2.
 - Turn `field_lines` off when only the vectors at a point are asked.
 

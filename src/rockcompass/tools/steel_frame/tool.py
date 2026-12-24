@@ -151,7 +151,8 @@ class _Figure:
                 tail = (p[0] - ux * LOAD_ARROW, p[1] - uy * LOAD_ARROW)
                 d.arrow(tail, (p[0] - ux * 0.06, p[1] - uy * 0.06), "line width=0.6pt")
                 side = "south" if uy < -0.5 else ("north" if uy > 0.5 else ("east" if ux > 0 else "west"))
-                d.place_text([(tail, side), ((tail[0] + 0.1, tail[1]), "south west"), ((tail[0] - 0.1, tail[1]), "south east")],
+                d.place_text([(tail, side), ((tail[0] + 0.1, tail[1]), "south west"), ((tail[0] - 0.1, tail[1]), "south east"),
+                              ((tail[0] + 0.06, tail[1] - 0.18), "west"), ((tail[0] - 0.06, tail[1] - 0.18), "east")],
                              self.kn(mag), r"\scriptsize")
 
     def reactions(self, ground_y: float) -> None:
@@ -256,6 +257,9 @@ class _Figure:
         spec, d = self.spec, self.d
         self.members()
         low = self.columns() if self.portal else self.truss_supports()
+        if spec.shape == "pitched" and self.f.rise and wanted("dimensions", spec.show.dimensions):        # the loads keep clear of it
+            y = (self.f.eaves + self.f.rise) * self.k
+            d.segments.append(((spec.span * self.k / 2 + 0.2, y), (spec.span * self.k + 1.4, y)))
         if self.st and wanted("loads", spec.show.loads):
             self.loads(low)
         if self.st and spec.show.reactions != "none":

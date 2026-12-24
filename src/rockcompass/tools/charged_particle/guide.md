@@ -223,7 +223,7 @@ The Hall effect in a thin plate carrying a current, with the field across it.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 - Weight is neglected, as in every exercise of this kind.
 - Relativity is not taken into account: above a tenth of the speed of light a
   fact says so.

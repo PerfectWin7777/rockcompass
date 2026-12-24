@@ -78,6 +78,10 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Fixed
 
+- `mechanics`: the axis y leaves an inclined plane that rises to the left too (it went into the ground), and the names of
+  the vectors, their components and the centre of mass stand clear of the lines and of each other.
+- `steel_frame`, `foundation_section`, `sheet_metal`, `steel_profile`: loads, slope, ground level and dimensions no longer
+  cross a line.
 - `cross_section`: the names of the faults, the dips and the rocks no longer cross the top of the frame.
 - `karnaugh_map` wrote `F = 0` when its groups were hidden (`"show": {"groups": false}`).
 - `fill=none` on a filled outline was drawn black by the Typst engine.

@@ -90,7 +90,7 @@ that the signal fills the screen.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 - `amplitude_div` needs `volts_per_div`, `period_div` needs `time_per_div`: a
   reading in divisions is worth nothing without its setting.
 

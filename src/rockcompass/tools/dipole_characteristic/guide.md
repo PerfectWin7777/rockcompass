@@ -87,7 +87,7 @@ squares line, which gives R, or E and r when the voltage falls.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 - An ideal generator says so: `resistance: 0`.
 - In a statement the line of the generator is left for the student to draw.
 

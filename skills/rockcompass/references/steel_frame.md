@@ -171,7 +171,7 @@ go in `panel_point_load` or `loads`. Everything else has a default.
   `size`, `label`, `write`, `position`... `rc.elements("steel_frame", spec)` lists the
   names of a figure.
 - **Names:** `members`, `bottom_chord`, `b_1`, `b_2`, `top_chord`, `verticals`,
-  `diagonals`, `nodes`, `ground`, `supports`, `loads`, `load_1`, `load_3`, `V_A`, `V_B`,
-  `node_numbers`, `node_1`, `forces`, `member_forces`, `force_b1`, `force_b2`,
-  `member_labels`, `dimensions`, `dimension_1`, `dimension_2`, `extension_lines`,
-  `slope`, `profiles`, `forces_note`, `title`, `scale`...
+  `diagonals`, `nodes`, `ground`, `supports`, `dimensions`, `loads`, `load_1`, `load_3`,
+  `V_A`, `V_B`, `node_numbers`, `node_1`, `forces`, `member_forces`, `force_b1`,
+  `force_b2`, `member_labels`, `dimension_1`, `dimension_2`, `extension_lines`, `slope`,
+  `profiles`, `forces_note`, `title`, `scale`...

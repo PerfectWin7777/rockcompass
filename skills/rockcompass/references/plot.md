@@ -157,7 +157,7 @@ else has a default.
     {
       "type": "points",
       "coordinates": [[-1, 3]],
-      "labels": ["M(-1, 3)"], "label_anchor": "above", "projections": true,
+      "labels": ["M(-1, 3)"], "label_anchor": "above left", "projections": true,
       "style": {"color": "red"}
     },
     {

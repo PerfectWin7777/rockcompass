@@ -287,7 +287,7 @@
   {"text": "Appelle la courbe (C).", "example": "polynomial_study", "style": {"C_f": {"label": "(C)"}}},
   {"text": "Des points plus gros, en vert.", "example": "polynomial_study", "style": {"points": {"color": "green!50!black", "size": 1.6}}},
   {"text": "Pas de pointillés de lecture.", "example": "polynomial_study", "style": {"projections": false}},
-  {"text": "Le sinus en bleu et le cosinus en orange tireté.", "example": "trigonometric", "style": {"sinx": "blue", "cosx": {"color": "orange", "line": "dashed"}}}
+  {"text": "Le sinus en bleu et le cosinus en orange tireté.", "example": "trigonometric", "style": {"sin_x": "blue", "cos_x": {"color": "orange", "line": "dashed"}}}
  ],
  "project_schedule": [
   {"text": "Les tâches critiques en rouge foncé.", "example": "site_gantt_solution", "style": {"critical_path": {"fill": "red!70"}}},

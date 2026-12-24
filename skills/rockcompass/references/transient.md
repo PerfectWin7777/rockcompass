@@ -134,7 +134,7 @@ A charged capacitor joined to a coil: oscillations, damped by the resistance.
 - `qualitative: true` writes symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 - In a statement the axes are drawn empty, without a scale that would give the
   answer away.
 

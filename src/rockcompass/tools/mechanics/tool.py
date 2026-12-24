@@ -13,7 +13,7 @@ from ...style import Parts, part, symbol_name, wanted
 from ...render.escape import math_label, safe_math, safe_mixed
 from .._base import BaseTool
 from . import schema as s
-from .construct import Block, Round, VectorObj
+from .construct import Block, Incline, Round, VectorObj
 from .geometry import Vec, angle_of, direction, fmt, hatch, unit, v
 from .statics import SIDE_PUSH, support_side
 
@@ -55,6 +55,19 @@ def _label_anchor(d: Vec) -> str:
     return _n((angle_of(d) + 180) % 360)
 
 
+def _crosses(a: Vec, b: Vec, box: Any) -> bool:
+    """Whether the segment ab enters the box (Liang-Barsky)."""
+    t0, t1 = 0.0, 1.0
+    for k in (0, 1):
+        d, low, high = float(b[k] - a[k]), box[k] - float(a[k]), box[k + 2] - float(a[k])
+        if abs(d) < 1e-12:
+            if low > 0 or high < 0:
+                return False
+            continue
+        t0, t1 = max(t0, min(low / d, high / d)), min(t1, max(low / d, high / d))
+    return t0 < t1
+
+
 def _names(st: Any) -> List[str]:
     """What a step answers to: its kind (``vector``), its ``id`` and the symbol of its label."""
     names = ["center_of_mass" if st.type == "center_of_mass" else "notes" if st.type == "text" else st.type]
@@ -78,6 +91,67 @@ class _Drawing:
         self.scene = spec._scene
         self.d = spec.config.decimals
         self.layers: Dict[int, Parts] = {k: Parts() for k in range(7)}
+        self.lines = self._drawn_lines()
+        self.boxes: List[Any] = []                       # the texts already placed: (x0, y0, x1, y1)
+
+    def _drawn_lines(self) -> List[Any]:
+        """The lines that a label keeps clear of."""
+        out: List[Any] = []
+        for o in self.scene.objects.values():
+            if isinstance(o, Incline):
+                out += [(o.foot, o.top), (o.top, o.corner), (o.corner, o.foot)]
+            elif isinstance(o, Block):
+                corners = o.corners()
+                out += list(zip(corners, [*corners[1:], corners[0]]))
+            elif isinstance(o, VectorObj):
+                out.append((o.tail, o.tip))
+            elif o.kind == "axes":
+                for k, d in enumerate(o.directions()):
+                    if o.step.draw in ("both", "xy"[k]):
+                        out.append((o.origin - o.step.length * 0.5 * o.step.both_ways * d, o.origin + o.step.length * d))
+            elif o.kind == "ground" and o.x_range:
+                out.append((v(o.x_range[0], o.y), v(o.x_range[1], o.y)))
+            elif o.kind == "rope":
+                out += [(piece[1], piece[2]) for piece in o.pieces if piece[0] == "line"]
+        for st, data in self.scene.items:
+            if st.type == "components":
+                vec, parts = data
+                for piece in parts:
+                    out.append((vec.tail, vec.tail + piece))
+                    if st.construction_lines:
+                        out.append((vec.tail + piece, vec.tip))
+        return out
+
+    def _label_box(self, end: Vec, angle: float, label: str) -> Any:
+        """The place of a label whose border, at ``angle`` degrees, is on ``end`` (``inner sep=2pt``)."""
+        plain = re.sub(r"\\(?:vec|overrightarrow|mathrm|text)|[{}$\s]", "", label)
+        base, _, low = plain.partition("_")
+        count = lambda t: len(re.sub(r"\\[A-Za-z]+", "x", t))                              # noqa: E731
+        k = 1 / self.config.scale
+        w, h = (0.24 * count(base) + 0.15 * count(low) + 0.02) * k, (0.42 if "vec" in label else 0.28) * k
+        dx, dy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+        W, H = w / 2 + 0.07 * k, h / 2 + 0.07 * k
+        reach = min(W / abs(dx) if abs(dx) > 1e-9 else 1e9, H / abs(dy) if abs(dy) > 1e-9 else 1e9)
+        x, y = end[0] - reach * dx, end[1] - reach * dy
+        return x - w / 2, y - h / 2, x + w / 2, y + h / 2
+
+    def _cost(self, box: Any) -> int:
+        """How many texts (tenfold) and lines a box touches."""
+        touched = sum(1 for b in self.boxes if box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3])
+        return 10 * touched + sum(1 for a, b in self.lines if _crosses(a, b, box))
+
+    def _clear(self, end: Vec, wanted_angle: float, label: str) -> str:
+        """The anchor of a label: ``wanted_angle`` when nothing is there, else the nearest one that touches nothing."""
+        best = None
+        for turn in (0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150):
+            box = self._label_box(end, wanted_angle + turn, label)
+            c = self._cost(box)
+            if best is None or c < best[0]:
+                best = (c, wanted_angle + turn, box)
+            if c == 0:
+                break
+        self.boxes.append(best[2])
+        return _n(best[1] % 360)
 
     def obj(self, name: str):
         return self.scene.objects[name]
@@ -158,6 +232,7 @@ class _Drawing:
         self.add(3, f"  \\filldraw[fill={st.fill}, draw=black, thick] {corners} -- cycle;")
         if st.label:
             spot = self._block_label_spot(b)
+            self.boxes.append((spot[0] - 0.15, spot[1] - 0.18, spot[0] + 0.15, spot[1] + 0.18))
             self.add(3, f"  \\node[rotate={_n(angle_of(b.u))}] at {_xy(spot)} {{{_math(st.label)}}};")
 
     def _block_label_spot(self, b) -> Vec:
@@ -326,7 +401,7 @@ class _Drawing:
                      f"node[midway, fill=white, inner sep=1.5pt, font=\\small] {{{_text(st.text)}}};")
 
     # ---------------------------------------------------------------- vectors
-    def _beyond(self, end: Vec, d: Vec, busy: Optional[Vec] = None) -> str:
+    def _beyond(self, end: Vec, d: Vec, busy: Optional[Vec] = None) -> float:
         """The anchor of the label at the end of a vector: beyond it, or beside it when an axis goes on there,
         away from the other axis or from the side that is `busy`."""
         for ax in self.scene.objects.values():
@@ -339,8 +414,8 @@ class _Drawing:
                 if (st.draw in ("both", "xy"[k]) and abs(float(d @ e)) > 0.999 and float(across @ d) > 0
                         and abs(float(across @ v(-e[1], e[0]))) < 0.05 and reach > abs(along) + 0.1):
                     side = v(-d[1], d[0])
-                    return _label_anchor(unit(d + (side if float(side @ (other if busy is None else busy)) < 0 else -side)))
-        return _label_anchor(d)
+                    return angle_of(unit(d + (side if float(side @ (other if busy is None else busy)) < 0 else -side))) + 180
+        return angle_of(d) + 180
 
     def _vector(self, st: s.VectorStep, data) -> None:
         vec = self.obj(st.id)
@@ -354,7 +429,7 @@ class _Drawing:
             if st.label_position:
                 self.add(6, f"  \\node[{color}, {st.label_position}, inner sep=2pt] at {_xy(end)} {{{_math(st.label)}}};")
             else:
-                self.add(6, f"  \\node[{color}, anchor={self._beyond(end, d)}, inner sep=2pt] at {_xy(end)} {{{_math(st.label)}}};")
+                self.add(6, f"  \\node[{color}, anchor={self._clear(end, self._beyond(end, d), st.label)}, inner sep=2pt] at {_xy(end)} {{{_math(st.label)}}};")
 
     def _components(self, st: s.ComponentsStep, data) -> None:
         vec, parts = data
@@ -368,7 +443,7 @@ class _Drawing:
                 with part("construction_lines"):
                     self.add(5, f"  \\draw[gray, dashed, thin] {_xy(tip)} -- {_xy(vec.tip)};")
             if label:
-                self.add(6, f"  \\node[{color}, anchor={self._beyond(tip, unit(piece), vec.tip - tip)}, inner sep=2pt] at {_xy(tip)} {{{_math(label)}}};")
+                self.add(6, f"  \\node[{color}, anchor={self._clear(tip, self._beyond(tip, unit(piece), vec.tip - tip), label)}, inner sep=2pt] at {_xy(tip)} {{{_math(label)}}};")
 
     def _axes(self, st: s.AxesStep, data) -> None:
         ax = self.obj(st.id)
@@ -393,7 +468,13 @@ class _Drawing:
             self.add(6, f"  \\node[font=\\small] at {_xy(c + (r + 0.25) * mid)} {{{_math(st.label)}}};")
 
     def _center_of_mass(self, st: s.CenterOfMassStep, data) -> None:
-        self.add(6, f"  \\fill {_xy(data)} circle[radius=1.6pt] node[below right, inner sep=1.5pt, font=\\small] {{{_math(st.label)}}};")
+        side = "below right"
+        if self.lines and st.label:
+            sides = {"below right": 135, "below left": 45, "above left": 315, "above right": 225, "left": 0, "right": 180,
+                     "above": 270, "below": 90}
+            crossed = {name: self._cost(self._label_box(data, angle, st.label)) for name, angle in sides.items()}
+            side = min(sides, key=crossed.get)
+        self.add(6, f"  \\fill {_xy(data)} circle[radius=1.6pt] node[{side}, inner sep=1.5pt, font=\\small] {{{_math(st.label)}}};")
 
     def _trajectory(self, st: s.TrajectoryStep, data) -> None:
         opts = [st.color, "thick"] + (["dashed"] if st.dashed else []) + ([ARROW] if st.arrow else [])
@@ -477,7 +558,7 @@ class _Drawing:
                 surface = c + st.body_radius * radial
                 side = v(-radial[1], radial[0]) * 0.25
                 out.append(f"  \\draw[{{Stealth[length=1.6mm]}}-{{Stealth[length=1.6mm]}}, thin] {_xy(surface + side)} -- {_xy(p + side)} "
-                           f"node[midway, anchor={_label_anchor(-unit(side))}, font=\\small] {{{_math(st.altitude_label)}}};")
+                           f"node[midway, anchor={_label_anchor(unit(side))}, font=\\small] {{{_math(st.altitude_label)}}};")
         with part("satellite"):
             out.append(f"  \\filldraw[fill=gray!60, draw=black] {_xy(p)} circle[radius=0.12];")
             if st.satellite_label:
@@ -488,9 +569,10 @@ class _Drawing:
                 out.append(f"  \\draw[blue!75!black, very thick, {ARROW}] {_xy(p)} -- {_xy(p + 1.2 * t)} "
                            f"node[anchor={_label_anchor(t)}, inner sep=2pt] {{{_math(st.velocity_label)}}};")
         if st.force_label:
+            free = v(radial[1], -radial[0]) if st.show_altitude else v(-radial[1], radial[0])       # not on the altitude
             with part("force"):
                 out.append(f"  \\draw[red!80!black, very thick, {ARROW}] {_xy(p)} -- {_xy(p - 0.9 * radial)} "
-                           f"node[anchor={_label_anchor(v(-radial[1], radial[0]))}, inner sep=3pt] {{{_math(st.force_label)}}};")
+                           f"node[anchor={_label_anchor(free)}, inner sep=3pt] {{{_math(st.force_label)}}};")
         self.add_parts(2, out)
 
     def _fluid(self, st: s.FluidStep, data) -> None:

@@ -1221,7 +1221,8 @@ Every figure takes a `style`: its keys name the elements of the figure, its valu
 | `label_color`, `label_size`, `bold`, `italic`, `font` | | How its name is written. |
 
 A style kept for a whole book goes in a file: `rc.draw(tool, spec, theme="book.json")`, or `--theme book.json`. Four are
-built in: `mono`, `mute` (no text), `symbols` (no values) and `blanks` (dotted lines to fill in). A style never touches
+built in: `mono`, `mute` (no text), `symbols` (no values) and `blanks` (dotted lines to fill in). A tool with a field
+`monochrome` turns its own colours to greys and keeps the ones that the style asks for. A style never touches
 the physics: which way a force points is a field of the tool, and everything is computed again from it.
 
 ### `mechanics`: mechanics diagrams
@@ -1263,15 +1264,13 @@ the physics: which way a force points is a field of the tool, and everything is 
   ],
   "style": {
     "P": {"color": "blue!80!black", "width": 2, "label": "\\vec{W}"},
-    "R_n": {"color": "green!50!black", "width": 2, "position": "left"},
-    "P_x": {"position": "above left"},
-    "P_y": {"position": "left"},
-    "f": {"color": "red!80!black", "width": 2, "position": "below right"},
+    "R_n": {"color": "green!50!black", "width": 2},
+    "f": {"color": "red!80!black", "width": 2},
     "components": {"color": "blue!50", "line": "dashed"},
     "construction_lines": {"line": "dotted"},
     "plane": {"fill": "brown!15"},
     "S": {"fill": "orange!30", "label": false},
-    "axes": {"color": "gray"}, "G": {"position": "left"}, "alpha": {"label_size": 12}
+    "axes": {"color": "gray"}, "alpha": {"label_size": 12}
   }
 }
 ```
@@ -1333,7 +1332,7 @@ the physics: which way a force points is a field of the tool, and everything is 
     {
       "type": "points",
       "coordinates": [[-1, 3]],
-      "labels": ["M(-1, 3)"], "label_anchor": "above", "projections": true,
+      "labels": ["M(-1, 3)"], "label_anchor": "above left", "projections": true,
       "style": {"color": "red"}
     },
     {
@@ -4249,8 +4248,8 @@ else has a default.
 - **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
   `position`... See [Style](#style-the-look-of-every-element).
 - **Names:** `members`, `bottom_chord`, `b_1`, `b_2`, `top_chord`, `verticals`, `diagonals`, `nodes`, `ground`,
-  `supports`, `loads`, `load_1`, `load_3`, `V_A`, `V_B`, `node_numbers`, `node_1`, `forces`, `member_forces`,
-  `force_b1`, `force_b2`, `member_labels`, `dimensions`, `dimension_1`, `dimension_2`, `extension_lines`...
+  `supports`, `dimensions`, `loads`, `load_1`, `load_3`, `V_A`, `V_B`, `node_numbers`, `node_1`, `forces`,
+  `member_forces`, `force_b1`, `force_b2`, `member_labels`, `dimension_1`, `dimension_2`, `extension_lines`...
   `rockcompass elements steel_frame` lists them all.
 - Pitched trusses and parallel-chord girders in Pratt, Howe or Warren patterns, and
   portal frames carrying a truss or solid-web rafters on pinned or fixed column bases.
