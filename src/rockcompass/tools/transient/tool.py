@@ -259,6 +259,8 @@ def draw_rlc(spec: s.TransientSpec) -> Sketch:
         data += [text("L", sc.inductance, "H"), text("C", sc.capacitance, "F")]
         if sc.resistance and not sc.other_resistances:
             data.append(text("R", sc.resistance, OHM))
+    if sc.other_resistances and (spec.statement or not sc.show.circuit):
+        sk.given(*[f"$R_{{{j}}} = {quantity_(spec, r, OHM)}$" for j, r in enumerate([sc.resistance, *sc.other_resistances], 1)])
     sk.data(*data)
     sk.result("T_0", o["T0"], "s")
     if main["w"] and main["a"]:

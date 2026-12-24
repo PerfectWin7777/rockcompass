@@ -29,7 +29,8 @@ All notable changes to RockCompass are listed here. Versions follow
     operating points.
 - `circuit` solves the circuits it draws when the components have a numerical `quantity`: currents,
   voltages and powers of every branch in direct current (diodes, Zener diodes and motors included)
-  and in the sinusoidal regime, readings of the meters, equivalent source between two nodes.
+  and in the sinusoidal regime, readings of the meters, equivalent source between two nodes or as a component sees
+  it. Whatever the solver uses is written on the figure, in the exercise as in the solution.
 - `circuit`: twelve more components (potentiometer, photoresistor, thermistor, polarized capacitor,
   cell, current source, square wave generator, Zener diode, galvanometer, ohmmeter, push button,
   box), in LaTeX and in Typst.
@@ -37,7 +38,7 @@ All notable changes to RockCompass are listed here. Versions follow
 ### Fixed
 
 - `circuit`: the long plate of a battery, its + pole, is now at `to_node`, in agreement with its
-  voltage arrow. Version 0.2.0 drew batteries the other way round.
+  voltage arrow. Versions 0.1.0 to 0.2.0 drew the battery of `circuit` the other way round.
 - Print layout: a figure whose height was at its limit could stop above the width asked for.
 - Typst: a decimal comma written `{,}` in a formula is no longer followed by a space.
 

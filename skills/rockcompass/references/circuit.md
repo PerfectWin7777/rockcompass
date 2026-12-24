@@ -34,7 +34,7 @@ is solved: currents, voltages and powers come back in the facts.
 | `branches[].label` | no | Component name in LaTeX (`"R_1"`, `"C"`, `"K"`). Use `\\text{...}` for words. |
 | `branches[].quantity` | no | Value as a number, in SI units: ohms, farads, henries, volts (the emf of a battery, the RMS voltage of an AC source, the back emf of a motor, the threshold of a diode, the voltage of a Zener diode) or amperes (a current source). Printed as `label = value`, and used to solve the circuit. |
 | `branches[].value` | no | Or the value as LaTeX text (`"100\\,\\Omega"`, `"R_0"`), printed as it stands. |
-| `branches[].internal_resistance` | no | r of a source, a motor, a coil or a conducting diode, in ohms. |
+| `branches[].internal_resistance` | no | r of a source, a motor, a coil or a conducting diode, in ohms. Written on the figure beside E or L. |
 | `branches[].phase` | no (`0`) | Phase of an AC source, in degrees. |
 | `branches[].wiper`, `position` | no | `potentiometer`: the node of the sliding contact, and its place from `from_node` (0) to `to_node` (1). |
 | `branches[].current` | no | `{"label": "i", "direction": "forward"}`: a current arrow; `forward` goes from `from_node` to `to_node`. |
@@ -45,7 +45,7 @@ is solved: currents, voltages and powers come back in the facts.
 | `config.scale` | no (`1.0`) | Overall scale. |
 | `config.results` | no (`false`) | Write under the diagram the values of the named currents and voltages, and the readings beside the meters. |
 | `config.frequency` | no | Frequency in Hz: the circuit is solved in the sinusoidal regime, in RMS values. |
-| `config.thevenin` | no | Two nodes `["A", "B"]`: the emf and the internal resistance of the equivalent source are computed. |
+| `config.thevenin` | no | The equivalent source (emf and internal resistance). The `name` or `label` of a component, `"R"`: the generator that feeds it, the circuit being taken without it (the usual question). Two nodes `["A", "B"]`: the source seen from these nodes with everything drawn included, a load too. The facts say which one. |
 | `config.digits`, `config.decimal_comma` | no (`3`, `false`) | How the computed values are written. |
 
 ### Components

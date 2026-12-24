@@ -1,7 +1,7 @@
 """Specification of the ``circuit`` tool (electrical circuit diagrams)."""
 
 from collections import Counter
-from typing import List, Literal, Optional, Tuple
+from typing import List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, model_validator
 
@@ -122,10 +122,12 @@ class CircuitConfig(Spec):
     scale: float = Field(1.0, gt=0, description="Overall scale of the diagram.")
     frequency: Optional[float] = Field(None, gt=0, description="Frequency of the AC sources, in Hz: the circuit is "
                                                                "solved in the sinusoidal regime (RMS values).")
-    results: bool = Field(False, description="Write the computed values beside the current and voltage arrows and "
+    results: bool = Field(False, description="Write the values of the named currents and voltages under the diagram, and "
                                              "the readings beside the meters.")
-    thevenin: Optional[Tuple[str, str]] = Field(None, description="Two nodes [A, B]: the emf and the internal "
-                                                                  "resistance of the equivalent source are computed.")
+    thevenin: Union[Tuple[str, str], str, None] = Field(None, description=(
+        "The equivalent source, its emf and its internal resistance. The name of a component, 'R': the source seen by "
+        "it, computed with this component taken out. Two nodes [A, B]: the whole circuit seen from them, with whatever "
+        "is between them."))
     digits: int = Field(3, ge=2, le=6, description="Significant digits of the values written.")
     decimal_comma: bool = Field(False, description="Write decimal commas in the computed values.")
 
@@ -156,7 +158,10 @@ class CircuitSpec(Spec):
                 problems.append(f"branch {index}: wiper '{branch.wiper}' is not a node")
             if branch.from_node == branch.to_node:
                 problems.append(f"branch {index} starts and ends at the same node '{branch.from_node}'")
-        for node_id in self.config.thevenin or ():
+        target = self.config.thevenin
+        if isinstance(target, str) and sum(b.label == target for b in self.branches) != 1:
+            problems.append(f"thevenin: '{target}' must be the label of one component")
+        for node_id in target if isinstance(target, tuple) else ():
             if node_id not in counts:
                 problems.append(f"thevenin: '{node_id}' is not a node")
         for node_id in self.junction_dots:

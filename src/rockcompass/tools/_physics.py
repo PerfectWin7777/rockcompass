@@ -545,6 +545,7 @@ class Sketch(Drawing):
         self._fields: List[Tuple[Callable[[float, float], bool], Box, bool, float]] = []
         self._later: List[Callable[[], None]] = []
         self.results: List[str] = []
+        self.extra: List[str] = []
         self.extent: List[Box] = []
         self.labels: List[Tuple[str, Box]] = []
         self.crossed: List[str] = []
@@ -573,6 +574,19 @@ class Sketch(Drawing):
         for line in reversed(self._rows(texts, max(box.x1 - box.x0, 0.62 * self.spec.width))):
             self.write(((box.x0 + box.x1) / 2, y), line, "south")
             y += label_size(line)[1] + physical(0.1)
+
+    def given(self, *texts: str) -> None:
+        """Data that no part of the figure shows: written above it at the end, when they are not there already.
+
+        Whatever enters a computation must be readable on the figure, in the
+        exercise as in its solution.
+        """
+        self.extra += [t for t in texts if t and t not in self.extra]
+
+    def _write_given(self) -> None:
+        drawn = " ".join(text for text, _ in self.labels)
+        self.data(*[t for t in self.extra if t.strip("$") not in drawn])
+        self.extra = []
 
     def _write_results(self) -> None:
         if not self.results or not self.spec.results or self.spec.statement or self.spec.qualitative:
@@ -1065,6 +1079,7 @@ class Sketch(Drawing):
         self._later = []
         self._draw_fields()
         self._fields = []
+        self._write_given()
         self._write_results()
         from ..drafting.drawing import _segment_hits_box
 

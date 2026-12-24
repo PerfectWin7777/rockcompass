@@ -80,12 +80,33 @@ def test_wheatstone_bridge_by_thevenin():
     assert abs(next(b["current_A"] for b in rows.values() if b["component"] == "galvanometer")) < 1e-12
 
 
-def test_potentiometer_and_its_thevenin_equivalent():
-    rows, out = solution(rc.examples("circuit")["potentiometer_divider"])
+def test_potentiometer_and_the_generator_seen_by_its_load():
+    """Named by a component, the equivalent generator is that of the circuit without it: the usual question."""
+    spec = rc.examples("circuit")["potentiometer_divider"]
+    rows, out = solution(spec)
     parallel = 500 * 1000 / 1500
-    assert rows["R"]["voltage_V"] == near(12 * parallel / (500 + parallel))
-    assert out["thevenin"]["emf_V"] == near(rows["R"]["voltage_V"])       # the load is part of the network
-    assert out["thevenin"]["resistance_ohm"] == near(1 / (1 / 500 + 1 / 500 + 1 / 1000))
+    assert rows["R"]["voltage_V"] == near(12 * parallel / (500 + parallel)) == near(4.8)
+    seen = out["thevenin"]
+    assert seen["emf_V"] == near(6) and seen["resistance_ohm"] == near(250) and seen["seen_by"] == "R"
+    assert seen["emf_V"] * 1000 / (1000 + seen["resistance_ohm"]) == near(rows["R"]["voltage_V"])
+
+
+def test_thevenin_between_two_nodes_keeps_everything_and_says_so():
+    spec = rc.examples("circuit")["potentiometer_divider"]
+    load = next(b for b in spec["branches"] if b.get("label") == "R" or b.get("name") == "R")
+    spec["config"]["thevenin"] = [load["from_node"], load["to_node"]]
+    seen = solution(spec)[1]["thevenin"]
+    assert abs(seen["emf_V"]) == near(4.8) and seen["resistance_ohm"] == near(200)
+    assert "R" in str(seen["includes"]) and "seen_by" not in seen and seen["note"]
+
+
+def test_the_position_of_a_cursor_is_written():
+    for solved in (False, True):
+        spec = rc.examples("circuit")["potentiometer_divider"]
+        spec["config"]["results"] = solved
+        spec["branches"] = [dict(b, position=0.3) if b["component"] == "potentiometer" else b for b in spec["branches"]]
+        source = get_tool("circuit").to_tikz(rc.validate("circuit", spec))
+        assert re.search(r"(300|700).*\+.*(700|300)", source), source
 
 
 def test_series_rlc_with_complex_numbers():
@@ -397,3 +418,86 @@ def test_no_line_runs_through_a_label(tool, name, monkeypatch):
         get_tool(tool).to_tikz(rc.validate(tool, spec))
         allowed = ON_A_LINE.get(tool)
         assert [c for c in crossed if not (allowed and re.search(allowed, c))] == []
+
+
+# ------------------------------------------------------------------ nothing hidden
+
+def numbers(value, path=()):
+    """Every number of a specification, with its place."""
+    if isinstance(value, bool):
+        return
+    if isinstance(value, (int, float)):
+        yield path, value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from numbers(item, path + (key,))
+    elif isinstance(value, (list, tuple)):
+        for k, item in enumerate(value):
+            yield from numbers(item, path + (k,))
+
+
+def changed(spec, path, value):
+    spec = copy.deepcopy(spec)
+    at = spec
+    for key in path[:-1]:
+        at = at[key]
+    at[path[-1]] = value
+    return spec
+
+
+def without_drawing(facts_):
+    """The computed values: what does not depend on the size or the place of the drawing."""
+    return {k: v for k, v in facts_.items() if k not in ("layout", "drawing")}
+
+
+EXERCISES = [(t, n) for t in ("circuit", *NEW, "electric_field", "charged_particle", "magnetic_field", "laplace_force",
+                              "induction") for n in rc.examples(t)]
+
+
+@pytest.mark.parametrize("solved", [False, True], ids=["exercise", "solution"])
+@pytest.mark.parametrize("tool,name", EXERCISES)
+def test_no_value_of_the_computation_is_missing_from_the_figure(tool, name, solved):
+    """A datum that changes the results changes what the figure says: a reader can find the results again.
+
+    Each number of the specification is changed in turn. When a computed value
+    follows, the texts of the figure must follow too, even in the exercise,
+    where no result is written.
+    """
+    spec = copy.deepcopy(rc.examples(tool)[name])
+    if tool == "circuit":
+        spec.setdefault("config", {})["results"] = solved
+    else:
+        spec.update(statement=not solved, results=solved)
+    t = get_tool(tool)
+
+    def look(s):
+        valid = rc.validate(tool, s)
+        source = t.to_tikz(valid)
+        return without_drawing(t.facts(valid)), sorted(re.findall(r"\$[^$]*\$", source)), source
+
+    facts_, texts, source = look(spec)
+    # the values the tool supplies by itself count too, but for the neutral ones (a phase of 0, one turn)
+    given = {path for path, _ in numbers(spec)}
+    full = rc.validate(tool, spec).model_dump(mode="json", exclude_none=True)
+    spec = full if look(full)[0] == facts_ else spec
+    hidden = []
+    for path, value in numbers(spec):
+        if path[-1] in ("width", "digits", "scale", "lines", "turns_drawn") or "coords" in path \
+                or value in (0, 1) and path not in given:
+            continue
+        if tool == "charged_particle" and path == ("scene", "turns"):
+            continue                                   # the turns drawn in a cyclotron, not a datum
+        if tool == "electric_field" and "charges" in path and (
+                spec.get("qualitative") or (spec["scene"].get("show") or {}).get("values") is False):
+            continue                                   # signs only, or an exercise that asks not to write them
+        for factor in (1.13, 0.87):
+            other = value * factor if isinstance(value, float) else value + (1 if factor > 1 else -1)
+            try:
+                new_facts, new_texts, new_source = look(changed(spec, path, other))
+            except (SpecError, ValueError):
+                continue
+            # a number read on a scale (a curve, a graph, a screen) is in the drawing; a hidden one is nowhere
+            if new_facts != facts_ and new_texts == texts and (tool == "circuit" or new_source == source):
+                hidden.append(".".join(map(str, path)))
+            break
+    assert hidden == []

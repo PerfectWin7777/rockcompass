@@ -279,8 +279,12 @@ def draw_capacitor(spec: s.ElectricFieldSpec) -> Sketch:
         sk.result("W", 0.5 * res["C"] * sc.voltage ** 2, "J")
     sk.result("F", res.get("F"), "N")
     sk.result("P", res.get("P"), "N")
+    if sc.area is not None:
+        sk.given(f"$S = {sk.n(sc.area)}\\,\\mathrm{{cm^2}}$")
     body = sc.body
     if body is not None:
+        if body.mass is not None:
+            sk.given(f"$m = {_mass(sk, body.mass)}$", f"$g = {sk.n(sc.g)}\\,\\mathrm{{N/kg}}$")
         d = body.distance if body.distance is not None else gap / 2
         c = at(body.along * L, height(d))
         near = min(spots, key=lambda x: abs(x - body.along * L))
@@ -417,6 +421,8 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
             data.append(f"$m = {_mass(sk, sc.mass)}$")
         if sc.electric_field is not None:
             data.append(sk.val("E", sc.electric_field, "V/m"))
+    if any(v is not None for v in (sc.mass, sc.charge)):
+        sk.given(f"$g = {sk.n(sc.g)}\\,\\mathrm{{N/kg}}$")
     y = sk.bounds().y1 - 0.2
     if data:
         sk.write((-half if push > 0 else half, y), ", ".join(data), "south west" if push > 0 else "south east")
@@ -424,7 +430,7 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
 
 
 def _mass(sk: Sketch, m: float) -> str:
-    if m < 0.1 and m >= 1e-6:
+    if 1e-6 <= m < 0.1:
         return f"{sk.n(m * 1000)}\\,\\mathrm{{g}}"
     return f"{sk.n(m)}\\,\\mathrm{{kg}}"
 

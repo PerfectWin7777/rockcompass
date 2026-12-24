@@ -170,6 +170,10 @@ class OscilloscopeTool(BaseTool):
                 symbol = f"Y_{k + 1}" if spec.mode == "time" else "XY"[k]
                 items.append(f"${symbol}$: ${sk.q(c['volts'], 'V')}\\mathrm{{/{unit}}}$" if len(o["channels"]) > 1 else
                              f"${sk.q(c['volts'], 'V')}\\mathrm{{/{unit}}}$")
+            if spec.mode == "xy":                # a frequency is not read on such a figure
+                shown = o["channels"] if not spec.statement and o["channels"][1]["f"] != o["channels"][0]["f"] else o["channels"][:1]
+                items += [f"$f_{'XY'[k]} = {sk.q(c['f'], 'Hz')}$" if o["shift"] is None else f"$f = {sk.q(c['f'], 'Hz')}$"
+                          for k, c in enumerate(shown)]
             if spec.mode == "time":
                 items.append(f"${sk.q(o['base'], 's')}\\mathrm{{/{unit}}}$")
             sk.write((0, -4 * d - 0.15), "\\quad ".join(items), "north")

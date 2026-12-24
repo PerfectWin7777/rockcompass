@@ -156,6 +156,11 @@ def draw_magnet_coil(spec: s.InductionSpec) -> Sketch:
         sk.vector((mid - 0.7 * way, y), (way, 0), 1.4, r"$\vec{B}_i$", "B", side="above")
     if sc.turns and not spec.qualitative:
         sk.write(((x0 + x1) / 2 + 0.13, -H / 2 - 0.12), f"$N = {sc.turns}$", "north")
+    if sc.flux_change is not None and sc.duration is not None:
+        sk.given(rf"$\left|\Delta\varPhi\right| = {sk.q(abs(sc.flux_change), 'Wb')}$",
+                 rf"$\Delta t = {sk.q(sc.duration, 's')}$")
+        if sc.resistance is not None:
+            sk.given(f"$R = {sk.q(sc.resistance, chr(92) + 'Omega')}$")
     sk.result(r"\left|e\right|", r["e"], "V")
     sk.result("I", r["I"], "A")
     return sk

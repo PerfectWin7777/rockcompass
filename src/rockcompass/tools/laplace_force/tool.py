@@ -94,6 +94,8 @@ def draw_rails(spec: s.LaplaceForceSpec) -> Sketch:
     sk.result("F", r["F"], "N")
     sk.result("a", r["a"], "m/s^2")
     sk.result("v", r["v"], "m/s")
+    if st and sc.distance is not None:
+        sk.given(in_unit(sk, "x", sc.distance, sc.length_unit))
     return sk
 
 
@@ -145,6 +147,7 @@ def draw_inclined_rails(spec: s.LaplaceForceSpec) -> Sketch:
     sk.result("P", r.get("P"), "N")
     sk.result("F", r.get("F"), "N")
     sk.result("R", r.get("R"), "N")
+    sk.given(f"$g = {sk.n(sc.g)}\\,\\mathrm{{N/kg}}$")
     return sk
 
 
@@ -197,6 +200,7 @@ def draw_hanging_rod(spec: s.LaplaceForceSpec) -> Sketch:
         sk.result(symbol, r["values"][r["computed"]], unit)
     sk.result("P", r["P"], "N")
     sk.result("F", r["F"], "N")
+    sk.given(f"$g = {sk.n(sc.g)}\\,\\mathrm{{N/kg}}$")
     return sk
 
 
@@ -262,6 +266,7 @@ def draw_pivoted_rod(spec: s.LaplaceForceSpec) -> Sketch:
     sk.result("F", r["F"], "N")
     sk.result("P", r.get("P"), "N")
     sk.result("\\alpha", r["angle"] if r["F"] else None, "deg")
+    sk.given(f"$g = {sk.n(sc.g)}\\,\\mathrm{{N/kg}}$")
     return sk
 
 
@@ -312,6 +317,8 @@ def draw_barlow(spec: s.LaplaceForceSpec) -> Sketch:
     sk.result("F", r["F"], "N")
     sk.result("M", r["M"], "N\\,m")
     sk.result("P", r["P"], "W")
+    if sc.speed_rpm is not None:
+        sk.given(f"$n = {sk.n(sc.speed_rpm)}\\,\\mathrm{{{'tr' if spec.language == 'fr' else 'rev'}/min}}$")
     return sk
 
 
@@ -478,6 +485,7 @@ def draw_balance(spec: s.LaplaceForceSpec) -> Sketch:
         sk.result(symbol, r["values"][r["computed"]], unit)
     sk.result("F", r["F"], "N")
     sk.result("P", r["P"], "N")
+    sk.given(f"$g = {sk.n(sc.g)}\\,\\mathrm{{N/kg}}$")
     return sk
 
 

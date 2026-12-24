@@ -7130,10 +7130,7 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
 {
   "config": {
     "results": true,
-    "thevenin": [
-      "C",
-      "G"
-    ]
+    "thevenin": "R"
   },
   "nodes": [
     {
@@ -7300,11 +7297,12 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
     "equivalent_resistance_ohm": 833.3,
     "thevenin": {
       "between": [
-        "C",
-        "G"
+        "D",
+        "H"
       ],
-      "emf_V": 4.8,
-      "resistance_ohm": 200.0,
+      "emf_V": 6.0,
+      "resistance_ohm": 250.0,
+      "seen_by": "R",
       "short_circuit_current_A": 0.024
     }
   }

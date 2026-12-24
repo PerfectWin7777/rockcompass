@@ -226,6 +226,8 @@ def draw_resonance(spec: s.AcCircuitSpec) -> Sketch:
     data = rlc_data(sk, sc)
     if len(o["curves"]) > 1:
         data = [d for d in data if not d.startswith("$R =")]
+        if st:                                   # the legend that names them is part of the answer
+            data = [f"$R_{{{j}}} = {sk.q(c['R'], OHM)}$" for j, c in enumerate(o["curves"], 1)] + data
     sk.data(*data)
     main = o["curves"][0]
     sk.result("f_0", o["f0"], "Hz")

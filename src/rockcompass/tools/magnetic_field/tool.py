@@ -221,12 +221,13 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
         data = []
         c = sc.coils[0]
         if not spec.qualitative:
-            if c.turns > 1:
-                data.append(f"$N = {c.turns}$")
-            if c.current is not None:
-                data.append(f"$I = {sk.q(c.current, 'A')}$")
-            if c.radius:
-                data.append(f"$R = {sk.n(c.radius)}\\,\\mathrm{{{sc.length_unit}}}$")
+            columns = (("N", [str(c.turns) if len(sc.coils) > 1 or c.turns > 1 else None for c in sc.coils]),
+                       ("I", [sk.q(c.current, "A") if c.current is not None else None for c in sc.coils]),
+                       ("R", [f"{sk.n(c.radius)}\\,\\mathrm{{{sc.length_unit}}}" for c in sc.coils]))
+            for symbol, values in columns:                      # one value when the coils are alike
+                same = len(set(values)) == 1
+                data += [f"${symbol}{'' if same else f'_{j}'} = {value}$" for j, value in
+                         enumerate(values[:1] if same else values, 1) if value and value != "1"]
             if sc.core_permeability:
                 data.append(f"$\\mu_r = {sk.n(sc.core_permeability)}$")
         if data:

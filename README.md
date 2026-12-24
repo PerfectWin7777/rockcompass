@@ -535,7 +535,7 @@ empty axes.
 <summary><b>The LaTeX</b> it becomes (first lines of the TikZ)</summary>
 
 ```latex
-\draw (n5) to[battery2, invert, l={$E_1 = 12\,\mathrm{V}$}] (n0);
+\draw (n5) to[battery2, invert, l={$E_1 = 12\,\mathrm{V},\;r_1 = 1\,\Omega$}] (n0);
 \draw (n0) to[R, l={$R_1 = 100\,\Omega$}, i={$I_1$}] (n1);
 \draw (n1) to[R, l={$R_2 = 220\,\Omega$}, i<={$I_2$}] (n2);
 % ... the second mesh, the arrows and the line of results
@@ -1319,7 +1319,10 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 - Give the values as numbers (`quantity`, in SI units) and the circuit is **solved**: every current,
   voltage and power, in direct current or, with `config.frequency`, in the sinusoidal regime.
   `config.results` writes the values of the arrows under the diagram and the readings beside the
-  meters; `config.thevenin` gives the equivalent source seen from two nodes.
+  meters; `config.thevenin` gives the equivalent source: `"R"` for the generator that feeds R (the
+  circuit without it), or two nodes for the source seen with everything included.
+- Every value the solver uses is written on the figure, in the exercise as in the solution:
+  internal resistances, frequency, cursor of a potentiometer, threshold of a diode.
 - Each branch can carry a label, a value, a current arrow and a voltage arrow, in either
   direction. Voltages follow the receiver convention on receivers and the generator
   convention on sources.

@@ -42,11 +42,30 @@ def _launch(sk: Sketch, sc: Any, at: tuple, up: bool = False) -> None:
     sk.place_text(found[::-1] if up else found, text, "\\small")
 
 
+def _given_particle(sk: Sketch, *particles: Any) -> None:
+    """The charge and the mass of the particles that are not named ones."""
+    own = [p for p in particles if p.name is None]
+    if sk.spec.qualitative:
+        return
+    for j, p in enumerate(own, 1):
+        tail = f"_{j}" if len(own) > 1 else ""
+        mass = (f"{sk.n(p.mass_u, 6)}\\,\\mathrm{{u}}" if p.mass is None else f"{sk.n(p.mass)}\\,\\mathrm{{kg}}")
+        sk.given(f"$m{tail} = {mass}$")
+    for j, p in enumerate(own, 1):
+        tail = f"_{j}" if len({p.q for p in own}) > 1 else ""
+        if p.charge is None:
+            z = p.charge_number
+            sk.given(f"$q{tail} = {'' if z == 1 else '-' if z == -1 else z}e$")
+        else:
+            sk.given(f"$q{tail} = {sk.q(p.charge, 'C')}$")
+
+
 # ============================================================================ deflection
 
 def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
     sc: s.DeflectionScene = spec.scene
     sk = Sketch(spec, WORDS)
+    _given_particle(sk, sc.particle)
     r = e.deflection(spec)
     st, show = spec.statement, sc.show
     L, d, D = r["length"], r["gap"], r["D"]
@@ -198,6 +217,7 @@ def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
 def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
     sc: s.MagneticScene = spec.scene
     sk = Sketch(spec, WORDS)
+    _given_particle(sk, sc.particle)
     r = e.magnetic(spec)
     st, show = spec.statement, sc.show
     R, turn, total = r["R"], r["turn"], r["total"]
@@ -367,6 +387,7 @@ def _strip_screen(sk: Sketch, sc: s.MagneticScene, spec: Any, r: Dict[str, Any],
 def draw_spectrograph(spec: s.ChargedParticleSpec) -> Sketch:
     sc: s.SpectrographScene = spec.scene
     sk = Sketch(spec, WORDS)
+    _given_particle(sk, *sc.ions)
     r = e.spectrograph(spec)
     st, side = spec.statement, r["side"]
     big = max(row["R"] for row in r["rows"])
@@ -439,6 +460,7 @@ def draw_spectrograph(spec: s.ChargedParticleSpec) -> Sketch:
 def draw_selector(spec: s.ChargedParticleSpec) -> Sketch:
     sc: s.SelectorScene = spec.scene
     sk = Sketch(spec, WORDS)
+    _given_particle(sk, sc.particle)
     r = e.velocity_selector(spec)
     st = spec.statement
     L, d = r["length"], r["gap"]
@@ -529,6 +551,8 @@ def draw_selector(spec: s.ChargedParticleSpec) -> Sketch:
         sk.measure((a[0], -H - 0.6), (b[0], -H - 0.6), length_label(sk, "L", sc.length, sc.length_unit))
     if r["opposed"]:
         sk.result("v = E/B", r["v_sel"], "m/s")
+    if st and sc.speeds and not spec.qualitative:
+        sk.given(*[f"$v{f'_{j}' if len(sc.speeds) > 1 else ''} = {sk.q(v, 'm/s')}$" for j, v in enumerate(sc.speeds, 1)])
     return sk
 
 
@@ -537,6 +561,7 @@ def draw_selector(spec: s.ChargedParticleSpec) -> Sketch:
 def draw_cyclotron(spec: s.ChargedParticleSpec) -> Sketch:
     sc: s.CyclotronScene = spec.scene
     sk = Sketch(spec, WORDS)
+    _given_particle(sk, sc.particle)
     r = e.cyclotron(spec)
     st = spec.statement
     R = min(0.33 * spec.width, 3.9)

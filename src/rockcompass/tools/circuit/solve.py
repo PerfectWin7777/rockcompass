@@ -286,29 +286,66 @@ def _solve(spec: Any) -> Dict[str, Any]:
     raise Unsolved(reason)
 
 
-def thevenin(spec: Any, a: str, b: str) -> Tuple[complex, complex]:
-    """Open-circuit voltage between two nodes, and the resistance (impedance) seen from them."""
+def thevenin(spec: Any, target: Any) -> Tuple[complex, complex, Tuple[str, str]]:
+    """Emf, resistance (impedance) and terminals of the source equivalent to the circuit.
+
+    ``target`` is a pair of nodes, and everything belongs to the source; or the
+    name of a component, and the source is what this component sees: the circuit
+    without it.
+    """
+    if isinstance(target, str):
+        k = load_index(spec, target)
+        b = spec.branches[k]
+        a, b_ = b.from_node, b.to_node
+        spec = spec.model_copy(deep=True)
+        del spec.branches[k]
+    else:
+        a, b_ = target
     base = solve(spec)
-    va, vb = base["v"][a], base["v"][b]
+    va, vb = base["v"].get(a), base["v"].get(b_)
     if va is None or vb is None:
-        raise Unsolved(f"the voltage between {a} and {b} is not fixed by the circuit")
+        raise Unsolved(f"the voltage between {a} and {b_} is not fixed by the circuit")
     probe = spec.model_copy(deep=True)
     from .schema import Branch
 
-    # a load across the two nodes: its current gives the resistance behind them
-    r = 1.0
-    probe.branches.append(Branch(from_node=a, to_node=b, component="resistor", quantity=r))
+    # a resistor across the two nodes: its current gives the resistance behind them
+    probe.branches.append(Branch(from_node=a, to_node=b_, component="resistor", quantity=1.0))
     loaded = solve(probe)
     e, u = va - vb, loaded["u"][-1]
     current = loaded["i"][-1]
     if abs(e) > 1e-12:
-        return e, (e - u) / current
+        return e, (e - u) / current, (a, b_)
     # no voltage by itself: push a current of one ampere instead
-    probe.branches[-1] = Branch(from_node=b, to_node=a, component="current_source", quantity=1.0)
+    probe.branches[-1] = Branch(from_node=b_, to_node=a, component="current_source", quantity=1.0)
     if base["omega"] is not None:
         raise Unsolved("no voltage between these nodes")
     pushed = solve(probe)["v"]
-    return e, pushed[a] - pushed[b]
+    return e, pushed[a] - pushed[b_], (a, b_)
+
+
+def load_index(spec: Any, name: str) -> int:
+    """The branch of the component called ``name``."""
+    found = [k for k, b in enumerate(spec.branches) if b.label == name]
+    if len(found) != 1:
+        raise Unsolved(f"thevenin: {len(found) or 'no'} component{'s' if len(found) > 1 else ''} called '{name}'")
+    return found[0]
+
+
+def across(spec: Any, a: str, b: str) -> List[int]:
+    """The components joined to both nodes, directly or by wires."""
+    parent = {n.id: n.id for n in spec.nodes}
+
+    def find(x: str) -> str:
+        while parent[x] != x:
+            x = parent[x]
+        return x
+
+    for branch in spec.branches:
+        if branch.component in SHORTS:
+            parent[find(branch.from_node)] = find(branch.to_node)
+    ends = {find(a), find(b)}
+    return [k for k, branch in enumerate(spec.branches)
+            if branch.component not in SHORTS | OPENS and {find(branch.from_node), find(branch.to_node)} == ends]
 
 
 # -- what the figure and the facts say ----------------------------------------------------
@@ -329,7 +366,7 @@ def facts(spec: Any) -> Dict[str, Any]:
         return {}
     try:
         out = solve(spec)
-        extra = thevenin(spec, *spec.config.thevenin) if spec.config.thevenin else None
+        extra = thevenin(spec, spec.config.thevenin) if spec.config.thevenin else None
     except Unsolved as exc:
         return {"not_solved": str(exc)}
     ac = out["omega"] is not None
@@ -396,41 +433,124 @@ def facts(spec: Any) -> Dict[str, Any]:
             elif not any(b.component in ("diode", "led", "zener", "motor") for b in spec.branches):
                 result["equivalent_resistance_ohm"] = sig(z.real)
     if extra is not None:
-        e, z = extra
-        a, b_ = spec.config.thevenin
-        result["thevenin"] = {"between": [a, b_], "emf_V": show(e), "resistance_ohm" if not ac else "impedance_ohm": show(z, ""),
-                              **({"short_circuit_current_A": show(e / z, "")} if abs(z) > 1e-12 and abs(e) > 1e-12 else {})}
+        e, z, ends = extra
+        row = {"between": list(ends), "emf_V": show(e), "resistance_ohm" if not ac else "impedance_ohm": show(z, "")}
+        if isinstance(spec.config.thevenin, str):
+            row["seen_by"] = spec.config.thevenin
+        else:
+            inside = [out["names"][k] for k in across(spec, *ends)]
+            if inside:
+                row["includes"] = inside
+                row["note"] = (f"{', '.join(inside)} between the terminals is part of this source: to leave a load out, "
+                               "give its name instead of the two nodes")
+        if abs(z) > 1e-12 and abs(e) > 1e-12:
+            row["short_circuit_current_A"] = show(e / z, "")
+        result["thevenin"] = row
     return {"solution": result}
 
 
 def presented(spec: Any) -> Any:
-    """The specification as drawn: values written from the quantities, and the computed values when asked."""
+    """The specification as drawn: every value the solution uses, and the computed values when asked.
+
+    A reader must find the results again from the figure alone, so nothing that
+    enters the computation is left out of it: internal resistances and phases
+    are written after the value of their component, the frequency and the place
+    of a sliding contact on a line under the diagram, in an exercise as in its
+    solution.
+    """
     from .._physics import quantity
 
-    if all(b.quantity is None for b in spec.branches) and not spec.config.results:
-        return spec
     config = spec.config
+    if not config.results and config.frequency is None and all(
+            b.quantity is None and not b.internal_resistance and not b.phase and not b.wiper for b in spec.branches):
+        return spec
 
     def write(x: float, unit: str) -> str:
+        return quantity(x, {"ohm": "\\Omega"}.get(unit, unit), max(config.digits, _digits(x)), config.decimal_comma)
+
+    def computed(x: float, unit: str) -> str:
         return quantity(x, {"ohm": "\\Omega"}.get(unit, unit), config.digits, config.decimal_comma)
 
-    spec = spec.model_copy(deep=True)
-    for b in spec.branches:
-        if b.quantity is not None and not b.value and b.component not in ("diode", "led"):
-            b.value = write(b.quantity, UNITS[b.component]) if b.component in UNITS else None
-    if not config.results:
-        return spec
-    try:
-        out = solve(spec)
-    except Unsolved:
-        return spec
+    given, spec = spec, spec.model_copy(deep=True)
+    data: List[Tuple[str, str]] = []
+    taken = _resistance_names(spec)
+    if config.frequency is not None:
+        data.append(("f", write(config.frequency, "Hz")))
+    for k, b in enumerate(spec.branches):
+        if b.quantity is not None and b.component in UNITS:
+            value = write(b.quantity, UNITS[b.component])
+            if not b.value and b.component in ("diode", "led"):              # D (1.8 V): a threshold, not a value of D
+                b.label = f"{b.label}\\;({value})" if b.label else value
+            elif not b.value:
+                b.value = value
+            elif parse_value(b.value, b.component) != b.quantity:      # a text of the user's own: the number goes below
+                data.append((b.label or b.component, value))
+        if b.wiper and quantity_of(given.branches[k]) is not None:
+            data.append((b.label or "P", _portions(given, given.branches[k], write)))
+        if b.internal_resistance:
+            more = f"{taken[k]} = {write(b.internal_resistance, 'ohm')}"
+            if b.value or b.component not in ("diode", "led"):
+                b.value = _joined(b.value, more)
+            else:
+                b.label = _joined(b.label, more)
+        if b.phase and b.component == "ac_generator":
+            b.value = _joined(b.value, f"\\varphi = {write(b.phase, 'deg')}")
+    texts: List[Tuple[str, str]] = []
+    if config.results:
+        _computed(given, spec, texts, computed)
+    object.__setattr__(spec, "results_texts", _lines(spec, data, texts))
+    return spec
+
+
+def _digits(x: float) -> int:
+    """Significant digits a given value needs: a datum is written as it was given, never rounded away."""
+    return min(len(f"{abs(x):.6g}".split("e")[0].replace(".", "").strip("0")) or 1, 6)
+
+
+def _joined(value: Optional[str], more: str) -> str:
+    return f"{value},\\;{more}" if value else more
+
+
+def _resistance_names(spec: Any) -> Dict[int, str]:
+    """The name of each internal resistance: r, r_1 for E_1, or r_E and r_L when two would share a name."""
+    names = {}
+    for k, b in enumerate(spec.branches):
+        if b.internal_resistance:
+            index = re.search(r"_(\{[^{}]*\}|\w)$", b.label or "")
+            names[k] = f"r_{index.group(1)}" if index else "r"
+    shared = {n for n in names.values() if list(names.values()).count(n) > 1}
+    for k, n in names.items():
+        if n in shared:
+            label = spec.branches[k].label
+            names[k] = f"r_{{{label}}}" if label and re.fullmatch(r"\w+", label) else f"r_{{{k + 1}}}"
+    return names
+
+
+def _portions(spec: Any, b: Any, write: Any) -> str:
+    """The two parts of a potentiometer, from the top or from the left, on each side of the contact."""
+    at = {n.id: n.coords for n in spec.nodes}
+    (ax, ay), (bx, by) = at[b.from_node], at[b.to_node]
+    x = quantity_of(b)
+    parts = [x * b.position, x * (1 - b.position)]
+    if (by - ay > 1e-9) or (abs(by - ay) <= 1e-9 and bx < ax):
+        parts.reverse()
+    return " + ".join(write(p, "ohm") for p in parts)
+
+
+def _computed(given: Any, spec: Any, texts: List[Tuple[str, str]], write: Any) -> None:
+    """The values of the named currents and voltages, the readings of the meters, the equivalent source."""
     from .tool import RECEIVERS
+
+    config = spec.config
+    try:
+        out = solve(given)
+    except Unsolved:
+        return
 
     def size(x: complex) -> float:
         x = abs(x) if out["omega"] is not None else x.real
         return 0.0 if abs(x) < 1e-12 else x
 
-    texts = []
     for b, i, u in zip(spec.branches, out["i"], out["u"]):
         if b.current and i is not None:
             way = 1 if b.current.direction == "forward" else -1
@@ -445,23 +565,21 @@ def presented(spec: Any) -> Any:
                 b.value = write(abs(size(u)), "V")
     if config.thevenin:
         try:
-            emf, inside = thevenin(spec, *config.thevenin)
+            emf, inside, _ = thevenin(given, config.thevenin)
         except Unsolved:
-            pass
-        else:
-            texts += [("E_{Th}", write(size(emf), "V")),
-                      ("Z_{Th}" if out["omega"] is not None else "R_{Th}", write(size(inside), "ohm"))]
-    object.__setattr__(spec, "results_texts", _lines(spec, texts))
-    return spec
+            return
+        texts += [("E_{Th}", write(size(emf), "V")),
+                  ("Z_{Th}" if out["omega"] is not None else "R_{Th}", write(size(inside), "ohm"))]
 
 
-def _lines(spec: Any, texts: List[Tuple[str, str]]) -> List[Tuple[float, float, str]]:
-    """The computed values under the diagram: (x, y, text) of each line."""
+def _lines(spec: Any, *groups: List[Tuple[str, str]]) -> List[Tuple[float, float, str]]:
+    """The data, then the computed values under the diagram: (x, y, text) of each line."""
     from ...render.escape import safe_math
     from .._physics import label_size
 
-    items = list(dict.fromkeys(f"${safe_math(name)} = {value}$" for name, value in texts if safe_math(name)))
-    if not items:
+    lists = [list(dict.fromkeys(f"${safe_math(name)} = {value}$" for name, value in texts if safe_math(name)))
+             for texts in groups]
+    if not any(lists):
         return []
     xs, ys = [n.coords[0] for n in spec.nodes], [n.coords[1] for n in spec.nodes]
     low = min(ys)
@@ -469,9 +587,10 @@ def _lines(spec: Any, texts: List[Tuple[str, str]]) -> List[Tuple[float, float, 
     busy = any(b.component != "wire" and max(at[b.from_node][1], at[b.to_node][1]) < low + 1.0 for b in spec.branches) \
         or any(g.marker_type == "ground" and at[g.at_node][1] < low + 0.5 for g in spec.special_markers)
     y = low - (1.35 if busy else 0.6)
-    width, rows = max(max(xs) - min(xs), 5.0), [[]]
-    for item in items:
-        if rows[-1] and sum(label_size(t, "\\normalsize")[0] + 0.7 for t in rows[-1] + [item]) > width:
-            rows.append([])
-        rows[-1].append(item)
+    width, rows = max(max(xs) - min(xs), 5.0), []
+    for items in lists:
+        for n, item in enumerate(items):
+            if not n or sum(label_size(t, "\\normalsize")[0] + 0.7 for t in rows[-1] + [item]) > width:
+                rows.append([])
+            rows[-1].append(item)
     return [((max(xs) + min(xs)) / 2, y - 0.6 * k, "\\quad ".join(row)) for k, row in enumerate(rows)]
