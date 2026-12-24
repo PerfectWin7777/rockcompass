@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from ...drafting.numbers import signed
 from ...drafting.scales import text_factor
 from ...registry import register
-from ...style import Parts, part, wanted
+from ...style import Ink, Parts, current, ink as marks, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import Section, facts, ics_color, nice_step, pack, width_fraction
@@ -146,6 +146,16 @@ def render(prims: Sequence[Dict], color: str = "black", dx: float = 0.0, dy: flo
         for i in range(0, len(segs), 80):
             out.append(rf"\draw[{color}, line width={_f(w)}pt] " + " ".join(segs[i:i + 80]) + ";")
     return out
+
+
+def texture(prims: Sequence[Dict], color: str = "black") -> List[str]:
+    """The pattern of a rock: marks on its bed, which a ``fill`` for the rock leaves as they are."""
+    return [Ink(command) for command in render(prims, color)]
+
+
+def ground(tint: str, path: str) -> List[str]:
+    """The colour under a pattern; white is left out unless the style colours the rock."""
+    return [rf"\fill[{tint}] {path};"] if tint != "white" or "fill" in current() else []
 
 
 def _rgb(c: Tuple[int, int, int], lighten: float = 0.0) -> str:
@@ -364,31 +374,31 @@ class _Log:
                     tint = "black"
                 ink = "white" if lay.lithology in ("coal", "lignite") else "black"
                 out.append(rf"\begin{{scope}}\clip {path};")
-                if tint != "white":
-                    out.append(rf"\fill[{tint}] {_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))};")
+                out.extend(ground(tint, rf"{_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))}"))
                 seed = bed.index
                 if lay.secondary and lay.mix == "interbedded":
                     self.interbeds(bed, box, seed)
                 else:
-                    out.extend(render(pattern(lay.lithology, *box, symbols=spec.symbols, seed=seed), ink))
+                    out.extend(texture(pattern(lay.lithology, *box, symbols=spec.symbols, seed=seed), ink))
                     if lay.secondary:
                         r = lay.ratio if lay.ratio is not None else 0.3
                         if lay.mix == "mixed":
                             with part(lay.secondary):
-                                out.extend(render(secondary(lay.secondary, "mixed", *box, ratio=r, symbols=spec.symbols,
-                                                            seed=seed), ink))
+                                out.extend(texture(secondary(lay.secondary, "mixed", *box, ratio=r, symbols=spec.symbols,
+                                                             seed=seed), ink))
                         else:
                             for shape in lens_shapes(box[0], box[1], box[2], box[3], r, lay.mix == "nodules", seed):
-                                with part(lay.secondary):
+                                with part(lay.secondary), marks(lay.secondary):       # not the colour of the bed around
                                     sp = " -- ".join(_p(q) for q in shape) + " -- cycle"
                                     st = TINTS.get(lay.secondary, "white") if spec.colors else "white"
                                     out.append(rf"\begin{{scope}}\clip {sp};\fill[{st if st != 'white' else 'white'}] "
                                                rf"{_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))};")
                                     sx = [q[0] for q in shape]
                                     sy = [q[1] for q in shape]
-                                    out.extend(render(pattern(lay.secondary, min(sx), min(sy), max(sx), max(sy),
-                                                              symbols=spec.symbols, seed=seed + 7), "black"))
-                                    out.append(rf"\end{{scope}}\draw[line width=0.4pt] {sp};")
+                                    out.extend(texture(pattern(lay.secondary, min(sx), min(sy), max(sx), max(sy),
+                                                               symbols=spec.symbols, seed=seed + 7), "black"))
+                                    out.append(r"\end{scope}")
+                                    out.append(Ink(rf"\draw[line width=0.4pt] {sp};"))
                 out.append(r"\end{scope}")
         self.outline()
         out.append(r"\end{scope}")
@@ -415,10 +425,9 @@ class _Log:
                     if lith == "coal":
                         t = "black"
                     out.append(rf"\begin{{scope}}\clip {_p((box[0], a))} rectangle {_p((box[2], b))};")
-                    if t != "white":
-                        out.append(rf"\fill[{t}] {_p((box[0], a))} rectangle {_p((box[2], b))};")
-                    out.extend(render(pattern(lith, box[0], a, box[2], b, symbols=spec.symbols, seed=seed + k),
-                                      "white" if lith in ("coal", "lignite") else "black"))
+                    out.extend(ground(t, rf"{_p((box[0], a))} rectangle {_p((box[2], b))}"))
+                    out.extend(texture(pattern(lith, box[0], a, box[2], b, symbols=spec.symbols, seed=seed + k),
+                                       "white" if lith in ("coal", "lignite") else "black"))
                     out.append(r"\end{scope}")
             with part("bed_lines"):
                 out.append(rf"\draw[line width=0.25pt] {_p((box[0], y_mid))} -- {_p((box[2], y_mid))};")
@@ -957,12 +966,11 @@ class _Log:
                     if key == "coal":
                         tint = "black"
                     out.append(rf"\begin{{scope}}\clip {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
-                    if tint != "white":
-                        out.append(rf"\fill[{tint}] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
-                    out.extend(render(pattern(key, bx0, by0, bx1, by1, symbols=spec.symbols, seed=1),
-                                      "white" if key in ("coal", "lignite") else "black"))
+                    out.extend(ground(tint, rf"{_p((bx0, by0))} rectangle {_p((bx1, by1))}"))
+                    out.extend(texture(pattern(key, bx0, by0, bx1, by1, symbols=spec.symbols, seed=1),
+                                       "white" if key in ("coal", "lignite") else "black"))
                     out.append(r"\end{scope}")
-                    out.append(rf"\draw[line width=0.4pt] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
+                    out.append(Ink(rf"\draw[line width=0.4pt] {_p((bx0, by0))} rectangle {_p((bx1, by1))};"))
                     label = name_of(key, self.lang)
                 elif kind == "glyph":
                     out.extend(render(glyph(key, (bx0 + bx1) / 2, (by0 + by1) / 2, 0.34)))

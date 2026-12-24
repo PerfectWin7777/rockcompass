@@ -3,6 +3,25 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
+## 0.3.1
+
+### Fixed
+
+- A colour asked for in the style (`fill`) goes under the pattern of what it colours, and no longer
+  replaces or covers it:
+  - rocks keep their symbols in `stratigraphic_log` and in the legends of `stratigraphic_log` and
+    `cross_section`; a lens keeps its own colour when its bed is coloured; with `colors: false`, a
+    rock takes the colour asked for;
+  - concrete, masonry, insulation and steel keep their hatching in `building_section`,
+    `foundation_section`, `reinforced_concrete`, `steel_frame` and `steel_profile`;
+  - the dots of a field coming out of the page stay visible in coloured rings (`laplace_force`,
+    `induction`, `charged_particle`);
+  - so do the hatched intervals of a sign table, the unknown state of a timing diagram and the
+    areas hatched in `plot`, `geometry2d` and `geometry3d`.
+  `"fill": "none"` takes a hatching away.
+- The `fill` of the contacts of a `cross_section` no longer covers its intrusions, and the one of the
+  frames of an `acid_base_diagram` no longer covers the domains.
+
 ## 0.3.0
 
 ### Added

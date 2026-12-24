@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from ..render.escape import safe_text
-from ..style import POSITIONS, Parts, current, hidden, label_font, node_options, note_moved, part, record, reserved, symbol_name, text_names, write_label
+from ..style import POSITIONS, Ink, Parts, current, hidden, label_font, node_options, note_moved, part, record, reserved, symbol_name, text_names, write_label
 from .numbers import pt, tikz
 from .scales import explicit_size, physical, picture_scale, text_factor
 
@@ -180,6 +180,7 @@ class Drawing:
         self.dimension_count = 0       # the dimensions drawn so far: they are named by their rank
         self.segments: List[Tuple[Point, Point]] = []
         self.texts: List[Box] = _Shown()
+        self._grounds: Dict[Tuple[Point, ...], str] = {}   # polygons filled for the style: by their outline, or under hatching
         self.soft: List[Box] = []      # hatched areas: a text is readable there but better elsewhere
         self._look: Optional[Dict[str, Any]] = None      # the look of the text being placed
 
@@ -199,8 +200,14 @@ class Drawing:
              register: bool = True) -> None:
         if len(pts) < 2:
             return
-        self.commands.append(rf"\draw[{style}] " + " -- ".join(pt(p) for p in pts)
-                             + (" -- cycle" if closed else "") + ";")
+        command = rf"\draw[{style}] " + " -- ".join(pt(p) for p in pts) + (" -- cycle" if closed else "") + ";"
+        if closed:
+            key = tuple(map(tuple, pts))
+            if self._grounds.get(key) == "hatching":              # filled already, under its hatching
+                command = Ink(command)
+            elif current(kind="lines").get("fill"):
+                self._grounds[key] = "outline"
+        self.commands.append(command)
         if register:
             self._register(pts, closed)
 
@@ -292,8 +299,11 @@ class Drawing:
             path = " -- ".join(pt(p) for p in pts) + " -- cycle"
             for h in holes:
                 path += " " + " -- ".join(pt(p) for p in h) + " -- cycle"
-            if current(kind="fills").get("fill"):                 # a ground asked for by the style, under the lines
+            key, before = tuple(map(tuple, pts)), len(self.commands)
+            if current(kind="fills").get("fill") and key not in self._grounds:     # asked for by the style, under the lines
                 self.commands.append(r"\fill[white, even odd rule] " + path + ";")
+                if len(self.commands) > before:
+                    self._grounds[key] = "hatching"
             self.commands.append(r"\begin{scope}[even odd rule]\clip " + path + ";")
             size = max(box.x1 - box.x0, box.y1 - box.y0)
             step = spacing or min(0.14, max(0.06, size / 14))
@@ -329,7 +339,7 @@ class Drawing:
             lines.append(f"{pt((o[0] - d[0] * r, o[1] - d[1] * r))} -- {pt((o[0] + d[0] * r, o[1] + d[1] * r))}")
             k += step
         if lines:
-            self.commands.append(r"\draw[rc thin] " + " ".join(lines) + ";")
+            self.commands.append(Ink(r"\draw[rc thin] " + " ".join(lines) + ";"))
 
     def _concrete_pattern(self, box: Box) -> None:
         """Concrete: dots and small triangles (fixed seed: the same drawing every time)."""
@@ -341,9 +351,9 @@ class Drawing:
             if i % 3 == 0:
                 s, a = 0.05, rng.uniform(0, 2 * math.pi)
                 tri = [(x + s * math.cos(a + k * 2.094), y + s * math.sin(a + k * 2.094)) for k in range(3)]
-                self.commands.append(r"\draw[rc thin] " + " -- ".join(pt(p) for p in tri) + " -- cycle;")
+                self.commands.append(Ink(r"\draw[rc thin] " + " -- ".join(pt(p) for p in tri) + " -- cycle;"))
             else:
-                self.commands.append(rf"\fill {pt((x, y))} circle (0.012);")
+                self.commands.append(Ink(rf"\fill {pt((x, y))} circle (0.012);"))
 
     # ------------------------------------------------------------------ texts
     def _box(self, p: Point, label: str, anchor: str, font: str, rotate: float) -> Box:

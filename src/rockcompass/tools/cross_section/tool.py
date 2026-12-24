@@ -13,7 +13,7 @@ from ...style import Ink, Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..stratigraphic_log.symbols import TINTS, pattern
-from ..stratigraphic_log.tool import _f, _p, name_of, render
+from ..stratigraphic_log.tool import _f, _p, ground, name_of, texture
 from .engine import Section, compass, facts, nice, nice_step
 from .schema import CrossSectionSpec
 
@@ -273,8 +273,7 @@ class _Draw:
                 path = _path(poly) + " -- cycle"
                 col = self.colors[k]
                 with part(*self.unit_names(k)):
-                    if col != "white":
-                        out.append(rf"\fill[{col}] {path};")
+                    out.extend(ground(col, path))
                     lith = spec.units[k].lithology
                 if lith:
                     out.append(rf"\begin{{scope}}\clip {path};")
@@ -285,8 +284,8 @@ class _Draw:
                     y_hi = min(self.Hf, self.XY(0, float(hi_c[thick].max()))[1])
                     if x_hi > x_lo and y_hi > y_lo:
                         ink = "white" if lith in ("coal", "lignite") else "black!80"
-                        out.extend(render(pattern(lith, x_lo, y_lo, x_hi, y_hi, symbols=spec.symbols,
-                                                  seed=7 + k + 13 * b), ink))
+                        out.extend(texture(pattern(lith, x_lo, y_lo, x_hi, y_hi, symbols=spec.symbols,
+                                                   seed=7 + k + 13 * b), ink))
                     out.append(r"\end{scope}")
                 self.spot(b, k, idx)
             for k in range(1, s.n):
@@ -312,11 +311,11 @@ class _Draw:
                 xs = [p[0] for p in pts]
                 ys = [p[1] for p in pts]
                 out.append(rf"\begin{{scope}}\clip {path};")
-                out.extend(render(pattern(lith, min(xs), min(ys), max(xs), max(ys), symbols=spec.symbols,
-                                          seed=31 + k), "black!80"))
+                out.extend(texture(pattern(lith, min(xs), min(ys), max(xs), max(ys), symbols=spec.symbols,
+                                           seed=31 + k), "black!80"))
                 out.append(r"\end{scope}")
             with part("bodies", "contacts"):
-                out.append(rf"\draw[line width=0.7pt] {path};")
+                out.append(Ink(rf"\draw[line width=0.7pt] {path};"))
             cx, cy = sum(xs := [p[0] for p in pts]) / len(pts), sum(p[1] for p in pts) / len(pts)
             if wanted("labels", spec.show.labels) and "labels" not in self.blank:
                 with part("labels", f"label_{body.unit}"):
@@ -375,8 +374,8 @@ class _Draw:
             if lith:
                 xs = [p[0] for p in pts]
                 out.append(rf"\begin{{scope}}\clip {path};")
-                out.extend(render(pattern(lith, min(xs), 0, max(xs), self.Hf, symbols=self.spec.symbols, seed=3 + k),
-                                  "black!80"))
+                out.extend(texture(pattern(lith, min(xs), 0, max(xs), self.Hf, symbols=self.spec.symbols, seed=3 + k),
+                                   "black!80"))
                 out.append(r"\end{scope}")
         with part("dykes", "contacts"):
             out.append(rf"\draw[line width=0.6pt] {_path(pts[:1] + pts[3:])} {_path(pts[1:3])};".replace(
@@ -692,14 +691,13 @@ class _Draw:
                 if kind in ("unit", "map"):
                     col = self.colors[key] if kind == "unit" else self.unit_color(key)
                     out.append(rf"\begin{{scope}}\clip {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
-                    if col != "white":
-                        out.append(rf"\fill[{col}] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
+                    out.extend(ground(col, rf"{_p((bx0, by0))} rectangle {_p((bx1, by1))}"))
                     if kind == "unit" and spec.units[key].lithology:
                         lith = spec.units[key].lithology
-                        out.extend(render(pattern(lith, bx0, by0, bx1, by1, symbols=spec.symbols, seed=1),
-                                          "white" if lith in ("coal", "lignite") else "black!80"))
+                        out.extend(texture(pattern(lith, bx0, by0, bx1, by1, symbols=spec.symbols, seed=1),
+                                           "white" if lith in ("coal", "lignite") else "black!80"))
                     out.append(r"\end{scope}")
-                    out.append(rf"\draw[line width=0.4pt] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
+                    out.append(Ink(rf"\draw[line width=0.4pt] {_p((bx0, by0))} rectangle {_p((bx1, by1))};"))
                     if kind == "unit":
                         u = spec.units[key]
                         text = rf"\textbf{{{safe_text(u.name, 20)}}}"

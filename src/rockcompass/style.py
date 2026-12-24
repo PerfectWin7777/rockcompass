@@ -109,7 +109,7 @@ def _looks() -> Any:
 
         show: Optional[bool] = Field(None, description="false hides the element; true draws one that is off by default.")
         color: Optional[str] = Field(None, description="Colour of its lines, symbols and name.")
-        fill: Optional[str] = Field(None, description="Colour inside its closed shapes; 'none' leaves them empty.")
+        fill: Optional[str] = Field(None, description="Colour inside its closed shapes, under their hatching; 'none' leaves them empty.")
         width: Optional[Union[float, str]] = Field(None, description="Line width in pt (0.1 to 10), or 'thin', "
                                                                      "'semithick', 'thick', 'very thick'.")
         line: Optional[Literal["solid", "dashed", "dotted", "dash_dot"]] = Field(None, description="Line pattern.")
@@ -575,7 +575,7 @@ def part(*names: str, family: Sequence[str] = ()) -> Iterator[None]:
 
 
 #: Outlines drawn over what they hold: the colour asked for inside them goes under the figure.
-CONTAINERS = {"frame", "outer_circle", "enclosure", "orbit_path", "contours"}
+CONTAINERS = {"frame", "frames", "outer_circle", "enclosure", "orbit_path", "contours"}
 
 
 class Ink(str):
@@ -1272,10 +1272,18 @@ def _statement(name: str, text: str, i: int, active: Styling, font: str) -> str:
             if not _INNER_NODE.search(rest) and look["fill"] != "none":
                 active.behind.append(f"\\fill[{_ground(look)}]{rest}")
             look = {k: v for k, v in look.items() if k != "fill"}
+        under = ""
+        if _hatched(options, look) and not _INNER_NODE.search(rest):
+            under, look = f"\\fill[{_ground(look)}]{rest}\n", {k: v for k, v in look.items() if k != "fill"}
         new = shape_options(options, look, name, closed)
-        if new != options:
-            return f"\\{name}[{new}]{body}"
+        if under or new != options:
+            return f"{under}\\{name}[{new}]{body}"
     return text[:b] + body
+
+
+def _hatched(options: str, look: Mapping[str, Any]) -> bool:
+    """Whether a colour asked for goes under a hatching, which says what the area is made of."""
+    return look.get("fill") not in (None, "none") and any(key == "pattern" for key, _ in _pairs(options))
 
 
 def _is_container(options: str, look: Mapping[str, Any], command: str, active: Styling) -> bool:
@@ -1391,6 +1399,9 @@ def styled_item(item: Any) -> Any:
         if closed and _is_container(item.options, look, command, active):
             if look["fill"] != "none":
                 active.behind.append(type(item)(item.path, _ground(look), "fill"))
+            look = {k: v for k, v in look.items() if k != "fill"}
+        if hasattr(item, "path") and _hatched(item.options, look):
+            item.under = type(item)(item.path, _ground(look), "fill")
             look = {k: v for k, v in look.items() if k != "fill"}
         item.options = shape_options(item.options, look, command, closed)
         return item

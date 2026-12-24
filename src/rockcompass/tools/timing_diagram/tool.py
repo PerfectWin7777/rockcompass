@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
-from ...style import Parts, part, wanted
+from ...style import Ink, Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..truth_table.boolean import var_tex
@@ -61,7 +61,7 @@ class _Chrono:
                 with part("unknown_state"):
                     out.append(rf"\fill[pattern=north east lines, pattern color=black!45] ({xa:.3f},{lo:.3f}) "
                                rf"rectangle ({xb:.3f},{hi:.3f});")
-                    out.append(rf"\draw[{color}, line width=0.9pt] ({xa:.3f},{lo:.3f}) rectangle ({xb:.3f},{hi:.3f});")
+                    out.append(Ink(rf"\draw[{color}, line width=0.9pt] ({xa:.3f},{lo:.3f}) rectangle ({xb:.3f},{hi:.3f});"))
                 continue
             lvl = hi if v == "1" else lo
             path.append(f"({xa:.3f},{lvl:.3f})")

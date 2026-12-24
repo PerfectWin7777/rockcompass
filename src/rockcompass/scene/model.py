@@ -128,6 +128,8 @@ class Path:
     path: P
     options: str = ""
     command: str = "draw"
+    #: The colour that the style puts under a hatching: added just before the path.
+    under: Optional["Path"] = field(default=None, compare=False, repr=False)
 
 
 @dataclass
@@ -307,6 +309,8 @@ class Scene:
             item = styled_item(item)
             if item is None:
                 return None
+            if getattr(item, "under", None) is not None:
+                self._stack[-1].append(item.under)
         self._stack[-1].append(item)
         return item
 

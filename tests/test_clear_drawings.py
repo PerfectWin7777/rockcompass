@@ -162,3 +162,64 @@ def test_a_transparent_cyan_keeps_the_shade_that_latex_gives_it():
     write = lambda alpha: Writer._color(None, mix("cyan!20"), alpha)   # noqa: E731
     assert write(1.0) == "cmyk(20%, 0%, 0%, 0%)"
     assert write(0.6) == "rgb(cmyk(20%, 0%, 0%, 0%)).transparentize(40%)"
+
+
+# -- a colour goes under the pattern that says what a thing is made of --------------------------------
+
+def _marks(out):
+    """The marks of a pattern: dots and strokes, without the grounds."""
+    return [line.strip() for line in out.splitlines()
+            if re.search(r"\\fill(\[[^\]]*\])? .*circle \(0?\.0\d+\)|\\draw\[[^\]]*(line width=0\.\d+pt|rc thin)[^\]]*\] .*--", line)]
+
+
+@pytest.mark.parametrize("tool, example, element", [
+    ("stratigraphic_log", "complete", "sandstone"), ("stratigraphic_log", "complete", "conglomerate"),
+    ("cross_section", "complete", "sandstone"), ("cross_section", "complete", "limestone"),
+    ("foundation_section", "complete", "footing"), ("steel_profile", "complete", "all"),
+    ("laplace_force", "barlow_wheel", "field_symbols"), ("induction", "loop_statement_french", "field_symbols")])
+def test_a_coloured_thing_keeps_its_pattern(tool, example, element):
+    spec = {k: v for k, v in rc.examples(tool)[example].items() if k != "style"}
+    before = _marks(tikz(tool, spec=spec))
+    after = _marks(tikz(tool, spec=spec, **{element: {"fill": "magenta"}}))
+    dots = [line for line in before if line.startswith(r"\fill")]
+    assert before and len(after) >= len(before)
+    assert [line for line in after if line in dots] == dots                 # as they were
+
+
+def test_the_legend_shows_the_pattern_of_a_coloured_rock():
+    for tool in ("stratigraphic_log", "cross_section"):
+        out = tikz(tool, spec={k: v for k, v in rc.examples(tool)["complete"].items() if k != "style"},
+                   sandstone={"fill": "magenta"})
+        legend = out[out.index("Legend"):]
+        swatch = legend[legend.index("magenta"):]
+        assert swatch.index(r"\fill[black") < swatch.index("Sandstone") and "magenta" not in swatch[8:swatch.index("Sandstone")]
+
+
+def test_a_rock_without_colours_takes_the_one_asked_for():
+    spec = {k: v for k, v in rc.examples("stratigraphic_log")["complete"].items() if k != "style"}
+    assert "magenta" in tikz("stratigraphic_log", spec={**spec, "colors": False}, sandstone={"fill": "magenta"})
+
+
+@pytest.mark.parametrize("tool, example, element, pattern", [
+    ("building_section", "complete", "slab", "pattern=dots"),
+    ("building_section", "timber_floor_insulated", "insulation", "pattern=north east lines"),
+    ("timing_diagram", "complete", "unknown_state", "pattern=north east lines"),
+    ("sign", "hatched_domain", "sign_2", "pattern=north west lines")])
+def test_a_hatching_stays_over_the_colour(tool, example, element, pattern):
+    out = tikz(tool, example, **{element: {"fill": "magenta"}})
+    assert out.index("magenta") < out.index(pattern) and "magenta" not in out[out.rindex(pattern):]     # nor over it
+    gone = tikz(tool, example, **{element: {"fill": "none"}})
+    assert gone.count(pattern) < out.count(pattern)
+
+
+def test_the_colour_of_a_contact_does_not_cover_the_pluton():
+    out = tikz("cross_section", "unconformity_pluton_dyke", contacts={"fill": "magenta"})
+    assert "magenta" not in out
+
+
+def test_a_lens_does_not_take_the_colour_of_its_bed():
+    out = tikz("stratigraphic_log", "fluvial_fining_upward", mudstone={"fill": "magenta"})
+    lens = lines(out, r"\fill[black]", "rectangle")
+    assert lens and "magenta" in out
+    own = tikz("stratigraphic_log", "fluvial_fining_upward", mudstone={"fill": "magenta"}, coal={"fill": "cyan"})
+    assert len(lines(own, "cyan", "rectangle")) >= len(lens)

@@ -1187,7 +1187,8 @@ class Sketch(Drawing):
         for k in range(0, len(strokes), 40):
             self.raw(rf"\draw[{color}, thin] " + " ".join(strokes[k:k + 40]) + ";")
         for k in range(0, len(dots), 40):
-            self.raw(rf"\fill[{color}] " + " ".join(dots[k:k + 40]) + ";")
+            with ink():                                       # the way of the field, whatever the colour of its rings
+                self.raw(rf"\fill[{color}] " + " ".join(dots[k:k + 40]) + ";")
 
     # -- objects ------------------------------------------------------------------------
     def plate(self, a: Point, b: Point, positive: Optional[bool], side: int, thickness: float = 0.12,

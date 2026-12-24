@@ -193,7 +193,7 @@ engines differ the most, so the largest gaps are shown, not hidden.
 <tr><td><code>geometry3d</code><br>complete<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/geometry3d--complete-latex.png" width="380" alt="geometry3d complete drawn with LaTeX"></td><td><img src="docs/assets/engines/geometry3d--complete-typst.png" width="380" alt="geometry3d complete drawn with Typst"></td></tr>
 <tr><td><code>steel_frame</code><br>complete<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/steel_frame--complete-latex.png" width="380" alt="steel_frame complete drawn with LaTeX"></td><td><img src="docs/assets/engines/steel_frame--complete-typst.png" width="380" alt="steel_frame complete drawn with Typst"></td></tr>
 <tr><td><code>variation</code><br>complete<br><sub>difference 0.32 %, ink 0.19 %</sub></td><td><img src="docs/assets/engines/variation--complete-latex.png" width="380" alt="variation complete drawn with LaTeX"></td><td><img src="docs/assets/engines/variation--complete-typst.png" width="380" alt="variation complete drawn with Typst"></td></tr>
-<tr><td><code>cross_section</code><br>complete<br><sub>difference 0.77 %, ink 0.52 %</sub></td><td><img src="docs/assets/engines/cross_section--complete-latex.png" width="380" alt="cross_section complete drawn with LaTeX"></td><td><img src="docs/assets/engines/cross_section--complete-typst.png" width="380" alt="cross_section complete drawn with Typst"></td></tr>
+<tr><td><code>cross_section</code><br>complete<br><sub>difference 0.76 %, ink 0.51 %</sub></td><td><img src="docs/assets/engines/cross_section--complete-latex.png" width="380" alt="cross_section complete drawn with LaTeX"></td><td><img src="docs/assets/engines/cross_section--complete-typst.png" width="380" alt="cross_section complete drawn with Typst"></td></tr>
 <tr><td><code>truth_table</code><br>complete<br><sub>difference 18.7 %, ink 12.19 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/truth_table--complete-latex.png" width="380" alt="truth_table complete drawn with LaTeX"></td><td><img src="docs/assets/engines/truth_table--complete-typst.png" width="380" alt="truth_table complete drawn with Typst"></td></tr>
 <tr><td><code>titration</code><br>iron permanganate<br><sub>difference 10.84 %, ink 6.15 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/titration--iron_permanganate-latex.png" width="380" alt="titration iron_permanganate drawn with LaTeX"></td><td><img src="docs/assets/engines/titration--iron_permanganate-typst.png" width="380" alt="titration iron_permanganate drawn with Typst"></td></tr>
 </table>
@@ -206,7 +206,7 @@ Over the 501 examples both engines draw, the Typst figure differs from the pdfLa
 | Time for every example (502 with pdfLaTeX, 490 with Tectonic, 501 with Typst) | 655 s | 1586 s | 38 s |
 | PDF file (median) | 72.6 kB | not measured | 16.3 kB |
 | SVG file (median) | 34.2 kB | not measured | 65.8 kB |
-| PNG at 200 dpi file (median) | 49.5 kB | not measured | 49.7 kB |
+| PNG at 200 dpi file (median) | 49.7 kB | not measured | 49.7 kB |
 
 | Install | Engines | Download |
 | --- | --- | --- |
@@ -1355,7 +1355,7 @@ Every figure takes a `style`: its keys name the elements of the figure, its valu
 | Setting | Values | What it does |
 | --- | --- | --- |
 | `show` | `true`, `false` | Draws or hides the element; the texts around it move into the room it leaves. |
-| `color`, `fill` | a colour, `none` | Colour of its lines and of its name; inside of its closed shapes. |
+| `color`, `fill` | a colour, `none` | Colour of its lines and of its name; inside of its closed shapes, under their hatching. |
 | `width`, `line` | pt or `thin`, `thick`...; `solid`, `dashed`, `dotted`, `dash_dot` | Its lines. |
 | `opacity` | 0 to 1 | How much it covers. |
 | `size` | factor, or pt for a text | A particle twice as large, a 12 pt title. |
