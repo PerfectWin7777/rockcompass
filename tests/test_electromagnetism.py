@@ -389,6 +389,12 @@ def test_errors_say_what_is_wrong(tool, scene, words):
 
 # ------------------------------------------------------------------ drawing
 
+def test_the_label_of_a_point_cannot_inject_latex():
+    spec = rc.examples("magnetic_field")["straight_wire"]
+    spec["scene"]["points"][0]["label"] = "\\input{/etc/passwd}"
+    assert "\\input" not in rc.draw("magnetic_field", {**spec, "results": True}).tikz
+
+
 @pytest.mark.parametrize("tool,name", CASES)
 def test_variants_draw_in_typst(tool, name):
     """Every example as a statement, without numbers, in black and white, in the other language."""

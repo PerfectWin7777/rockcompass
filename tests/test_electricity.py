@@ -333,6 +333,15 @@ def test_errors_say_what_is_wrong(tool, spec, words):
 
 # ------------------------------------------------------------------ drawing
 
+@pytest.mark.parametrize("hostile", ["%", "$\\input{x}$", "\\input{x}", "}{", "é # &"])
+def test_the_label_of_a_load_cannot_break_latex(hostile):
+    spec = {"scene": {"type": "power", "loads": [{"P": 2000, "cos_phi": 0.7, "label": hostile}, {"P": 1000}]}}
+    figure = rc.draw("ac_circuit", spec, engine="latex")
+    assert "\\input" not in figure.tikz
+    pytest.importorskip("typst")
+    assert rc.draw("ac_circuit", spec, engine="typst").pdf().startswith(b"%PDF")
+
+
 @pytest.mark.parametrize("tool,name", CASES)
 def test_variants_draw_in_typst(tool, name):
     """Every example as a statement, without numbers, in black and white, in the other language."""

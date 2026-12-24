@@ -10,6 +10,7 @@ import numpy as np
 
 from ...drafting import pt
 from ...registry import register
+from ...render.escape import safe_math
 from .._base import BaseTool
 from .._physics import Graph, Sketch, View, clip_line, unit_vector
 from . import engine as e
@@ -35,6 +36,7 @@ def _field_vectors(sk: Sketch, v: View, sc: Any, spec: Any, field: Any, parts: A
     for i, (p, total, ws) in enumerate(zip(sc.points, totals, pieces)):
         at = v(*p.at)
         letter = p.label or f"P_{i + 1}"
+        index = "" if "$" in letter else safe_math(letter)
         sk.point(at, 0.06)
         if not st:
             if len(ws) > 1:
@@ -49,10 +51,10 @@ def _field_vectors(sk: Sketch, v: View, sc: Any, spec: Any, field: Any, parts: A
                                   "densely dotted")
             size = 1.9 * float(np.hypot(*total)) / top
             if size > 0.06:
-                name = r"$\vec{B}$" if len(sc.points) == 1 else rf"$\vec{{B}}_{{{letter}}}$" if "$" not in letter else ""
+                name = r"$\vec{B}$" if len(sc.points) == 1 else rf"$\vec{{B}}_{{{index}}}$" if index else ""
                 sk.vector(at, total, max(size, 0.4), name, "B")
         sk.tag(at, sk.name(letter), "below left")
-        sk.result(f"B_{{{letter}}}" if "$" not in letter else "B", float(np.hypot(*total)), "T")
+        sk.result(f"B_{{{index}}}" if index else "B", float(np.hypot(*total)), "T")
 
 
 # ============================================================================ wires

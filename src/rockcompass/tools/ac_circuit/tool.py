@@ -259,9 +259,9 @@ def draw_power(spec: s.AcCircuitSpec) -> Sketch:
                 nx, ny = x + k * r["P"], y + k * r["Q"]
                 sk.path([(x, y), (nx, y), (nx, ny)], "help", "thin", "dashed")
                 sk.path([(x, y), (nx, ny)], ("second", "third", "fourth", "B", "E", "force")[j % 6], "thick")
-                label = r["name"] if len(r["name"]) > 1 else f"$S_{{{r['name']}}}$"
+                own = sc.loads[j].label
                 m = ((x + nx) / 2, (y + ny) / 2)
-                sk.tag(m, sk.name(label) if not label.startswith("$") else label, "above left" if not j else "below right" if r["Q"] > 0 else "below",
+                sk.tag(m, sk.name(own) if own else f"$S_{{{j + 1}}}$", "above left" if not j else "below right" if r["Q"] > 0 else "below",
                        ("second", "third", "fourth", "B", "E", "force")[j % 6])
                 x, y = nx, ny
         sk.vector((0, 0), end, math.hypot(*end), value("S", o["S"], "VA"), "path", side="above" if Q >= 0 else "below")
