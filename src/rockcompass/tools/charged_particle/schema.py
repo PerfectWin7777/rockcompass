@@ -46,7 +46,14 @@ class DeflectionScene(Measured):
     screen_distance: Optional[float] = Field(None, ge=0, description="Distance D from the end of the plates to the "
                                                                      "screen; no screen when omitted.")
     screen: Optional[bool] = Field(None, description="Draw a screen (a qualitative figure without distances).")
-    positive_plate: Literal["top", "bottom"] = "top"
+    positive_plate: Optional[Literal["top", "bottom"]] = Field(
+        None, description="Which plate is positive: 'top' when omitted, or what deviation asks for.")
+    deviation: Optional[Literal["up", "down"]] = Field(
+        None, description="Where the particle is deflected, given instead of positive_plate, which follows from the sign "
+                          "of its charge.")
+    enters_from: Literal["left", "right"] = Field("left", description="Side of the page the particle comes from.")
+    height_scale: Optional[float] = Field(None, ge=0.2, le=20, description="How much more the heights are enlarged than "
+                                                                           "the lengths; chosen by the tool when omitted.")
     gun: bool = Field(False, description="Draw the plates that accelerate the particle.")
     length_unit: LengthUnit = "cm"
     show: DeflectionShow = Field(default_factory=DeflectionShow)
@@ -56,6 +63,19 @@ class DeflectionScene(Measured):
     def _aliases(cls, data: Any) -> Any:
         return renamed(data, v0="speed", U="voltage", d="gap", L="length", D="screen_distance",
                        U0="accelerating_voltage")
+
+    @model_validator(mode="after")
+    def _senses(self) -> "DeflectionScene":
+        """The particle goes to the plate of the other sign."""
+        if self.deviation is not None:
+            plate = "top" if (self.deviation == "up") == (self.particle.q < 0) else "bottom"
+            if self.positive_plate not in (None, plate):
+                raise ValueError(f"this particle goes {self.deviation} when the {plate} plate is the positive one: leave "
+                                 "positive_plate out, or change it")
+            self.positive_plate = plate
+        elif self.positive_plate is None:
+            self.positive_plate = "top"
+        return self
 
 
 class MagneticShow(Measured):

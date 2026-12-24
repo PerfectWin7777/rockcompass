@@ -2,22 +2,24 @@
 
 import os
 import warnings
-from typing import Any, Callable, Dict, List, Mapping, Optional, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Set, Union
 
 from pydantic import BaseModel
 
-from .errors import LatexNotFoundError, RockCompassWarning, TypstNotFoundError
+from .errors import LatexNotFoundError, RockCompassError, RockCompassWarning, SpecError, TypstNotFoundError
 from .render.escape import has_arabic
 from .render.latex import find_engine
 from .drafting.scales import capped_scales, layout_context
 from .figure import Figure
 from .layout import Layout, fit, resolve, split_spec
 from .registry import all_tools, get_tool
+from .style import Element, Style, Styling, drawn, split_style, unknown_message, unknown_names
 from .scene import Scene
 from .scene.reader import TikzReadError, from_tikz
 
 SpecInput = Union[Mapping[str, Any], str, BaseModel]
 LayoutInput = Union[Layout, Mapping[str, Any], str, None]
+StyleInput = Union[Style, Mapping[str, Any], str, None]
 
 
 ENGINE_VARIABLE = "ROCKCOMPASS_ENGINE"
@@ -69,6 +71,8 @@ def draw(
     print_width: Union[str, float, None] = None,
     font_size: Union[str, float, None] = None,
     profile: LayoutInput = None,
+    style: StyleInput = None,
+    theme: StyleInput = None,
 ) -> Figure:
     """Validate a specification and return the figure it describes.
 
@@ -92,6 +96,13 @@ def draw(
             win over ``layout``.
         profile: a layout used for the settings that neither the call nor the
             specification give (a book's profile, for instance).
+        style: how the elements of the figure look, by name (see
+            :mod:`rockcompass.style`): ``{"force": "blue", "text": {"size": 9}}``.
+            It wins over the ``"style"`` of the specification.
+        theme: a style kept for many figures, as a dict, the path of a JSON
+            file or a built-in name (``"mono"``, ``"mute"``, ``"symbols"``,
+            ``"blanks"``). The styles above win over it, and the names that a
+            figure does not have are ignored.
 
     Raises:
         ToolNotFoundError: the tool does not exist.
@@ -107,6 +118,8 @@ def draw(
     """
     figure_tool = get_tool(tool)
     spec, spec_layout = split_spec(spec)
+    spec, spec_style = split_style(figure_tool, spec)
+    look = Style.from_any(style).over(spec_style).over(Style.from_any(theme, strict=False))
     direct = {name: value for name, value in (("print_width", print_width), ("font_size", font_size))
               if value is not None}
     call = Layout.from_any(layout)
@@ -116,15 +129,50 @@ def draw(
     validated = figure_tool.validate(spec)
     chosen = resolve_engine(engine)
     if chosen_layout is None:
-        return _build(figure_tool, validated, chosen)
+        return _checked(_build(figure_tool, validated, chosen, style=look))
 
     def build(model: Any, scale: float = 1.0, scale_cap: Optional[int] = None, stacked: bool = False) -> Figure:
         return _build(figure_tool, model, chosen, font_size=chosen_layout.font_size, scale=scale,
-                      scale_cap=scale_cap, stacked=stacked)
+                      scale_cap=scale_cap, stacked=stacked, style=look)
 
     figure = fit(figure_tool, validated, chosen_layout, build)
     figure.layout = chosen_layout
+    return _checked(figure)
+
+
+def _checked(figure: Figure) -> Figure:
+    """The figure, once every name of its style is known to be one of its elements."""
+    style = figure.style
+    if style is None or not style.asked:
+        return figure
+    known = figure._styling.known()
+    if unknown_names(style, known):
+        known |= _other_names(figure.tool, figure.spec)
+        bad = unknown_names(style, known)
+        if bad:
+            raise SpecError(unknown_message(figure.tool, bad, known))
     return figure
+
+
+def _other_names(tool: str, spec: Any) -> Set[str]:
+    """The names of the figure without its style (which may hide a group), and as an exercise or as its solution."""
+    figure_tool = get_tool(tool)
+    write = figure_tool.to_tikz if figure_tool.own_tikz() else figure_tool.to_scene
+    others = [spec]
+    if "statement" in type(spec).model_fields:
+        others.append(spec.model_copy(update={"statement": not spec.statement}))
+    names: Set[str] = set()
+    for other in others:
+        try:
+            names |= drawn(lambda other=other: write(other))[1].known()
+        except RockCompassError:
+            pass
+    return names
+
+
+def elements(tool: str, spec: SpecInput) -> List[Element]:
+    """The elements of a figure that a ``"style"`` can name, with their groups and the texts they write."""
+    return draw(tool, spec, engine="latex").elements()
 
 
 def _build(
@@ -135,11 +183,14 @@ def _build(
     scale: float = 1.0,
     scale_cap: Optional[int] = None,
     stacked: bool = False,
+    style: Optional[Style] = None,
 ) -> Figure:
     """Draw a validated specification with one engine, font size, picture scale and drawing scale cap."""
     with capped_scales(scale_cap) as drawing_scales, layout_context(scale, font_size, stacked):
         own_tikz = figure_tool.own_tikz()
-        tikz = figure_tool.to_tikz(validated) if own_tikz or not figure_tool.has_scene() else None
+        tikz, active = None, Styling(style)
+        if own_tikz or not figure_tool.has_scene():
+            tikz, active = drawn(lambda: figure_tool.to_tikz(validated), style)
         scene: Any = None
         wanted_typst = chosen == "typst"
         reason = "the tool has no Typst version"
@@ -158,7 +209,7 @@ def _build(
                     chosen, scene, reason = None, _tikz_scene(tikz), str(exc)
         elif figure_tool.has_scene():
             try:
-                scene = figure_tool.to_scene(validated)
+                scene, active = drawn(lambda: figure_tool.to_scene(validated), style)
             except TikzReadError as exc:
                 if chosen == "typst":
                     warnings.warn(
@@ -194,6 +245,7 @@ def _build(
         layout_scale=scale,
     )
     figure._drawing_scales = list(drawing_scales)
+    figure.style, figure._styling = style, active
     if wanted_typst and chosen is None:
         figure._latex_reason = (
             f"This '{figure_tool.name}' figure can only be drawn with LaTeX ({reason}), and no LaTeX "
@@ -254,10 +306,13 @@ def _tikz_scene(tikz: str) -> Callable[..., Any]:
 def validate(tool: str, spec: SpecInput) -> BaseModel:
     """Check a specification without drawing it. Returns the validated model.
 
-    A ``"layout"`` object in the specification is checked too.
+    A ``"layout"`` or a ``"style"`` in the specification is checked too (the
+    names of a style are checked by :func:`draw`, which knows the elements).
     """
     spec, _ = split_spec(spec)
-    return get_tool(tool).validate(spec)
+    figure_tool = get_tool(tool)
+    spec, _ = split_style(figure_tool, spec)
+    return figure_tool.validate(spec)
 
 
 def guide(tool: str) -> str:

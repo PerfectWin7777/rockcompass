@@ -1,5 +1,6 @@
 """Standard drawing scales (ISO 5455) and the choice of a scale that fits the page."""
 
+import re
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Iterator, List, Optional, Tuple
@@ -67,6 +68,15 @@ def text_factor() -> float:
     since the text keeps its physical size while the coordinates are scaled.
     """
     return _FONT_SIZE.get() / 10.0 / _PICTURE_SCALE.get()
+
+
+_EXPLICIT = re.compile(r"\\fontsize\{([\d.]+)\}")
+
+
+def explicit_size(font: str) -> Optional[float]:
+    """The size in pt that a ``font=`` value sets with ``\\fontsize``, for a normal text of 10 pt; ``None`` without one."""
+    match = _EXPLICIT.search(font)
+    return None if match is None else float(match.group(1)) * 10.0 / _FONT_SIZE.get()
 
 
 def physical(length_cm: float) -> float:

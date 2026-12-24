@@ -237,6 +237,7 @@ class BaseTool:
     def json_schema(self) -> Dict[str, Any]:
         """The JSON Schema of the specification, with the optional ``"layout"`` object every tool accepts."""
         from ..layout import LAYOUT_KEY, Layout
+        from ..style import add_style_schema
 
         schema = self.spec_model.model_json_schema()
         layout = Layout.model_json_schema()
@@ -249,7 +250,9 @@ class BaseTool:
                 "description": layout["properties"][name]["description"],
                 "title": layout["properties"][name].get("title", name),
             }
-        schema.setdefault("properties", {})[LAYOUT_KEY] = layout
+        properties = schema.setdefault("properties", {})
+        properties[LAYOUT_KEY] = layout
+        add_style_schema(schema)
         return schema
 
     # -- output ----------------------------------------------------------

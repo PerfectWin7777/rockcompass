@@ -20,6 +20,8 @@ from ..drafting.drawing import _ANCHORS, Box
 from ..drafting.scales import physical, text_factor
 from ..errors import SpecError
 from ..render.escape import safe_math, safe_mixed, safe_text
+from ..style import (Ready, current, current_group, ground_color, ordered, part, restored, stack, symbol_name, text_names,
+                     wanted, write_label)
 from ._base import BaseTool
 from ._units import Measured, asked
 
@@ -486,6 +488,19 @@ _MONO = {"metal": "black!25", "zone": "black!4", "help": "black!60", "north": "b
 SERIES = ("path", "second", "third", "fourth")
 _MONO_DASH = {"path": "", "second": "dashed", "third": "densely dotted", "fourth": "dash dot"}
 
+#: The names of the families of lines and symbols, by role: "the magnetic field in green" colours all of it.
+FAMILIES = {"E": "electric_field", "B": "magnetic_field", "force": "force", "velocity": "velocity", "current": "current",
+            "weight": "weight", "path": "path", "plus": "positive", "minus": "negative", "help": "guides",
+            "line": "field_lines", "equi": "equipotentials", "voltage": "voltage", "power": "power", "wire": "wires",
+            "second": "second", "third": "third", "fourth": "fourth", "north": "north", "south": "south"}
+
+
+def factor() -> float:
+    """The size factor that the style gives to the symbol being drawn (a size of 4 and more is a text's, in pt)."""
+    size = current().get("size", 1.0)
+    return size if size < 4 else 1.0
+
+
 TIP = "Stealth[length=2.2mm, width=1.6mm]"
 SMALL_TIP = "Stealth[length=1.7mm, width=1.3mm]"
 
@@ -705,8 +720,14 @@ class Sketch(Drawing):
 
     def data(self, *items: str) -> None:
         """The data of the exercise, above the figure."""
-        texts = [t for t in map(self.dress, items) if t]
-        if not texts or self.spec.symbolic:
+        if self.spec.symbolic:
+            return
+        with part("data"):
+            self._data([t for t in map(self.dress, ordered("data", [t for t in items if t])) if t])
+
+    def _data(self, items: Sequence[str]) -> None:
+        texts = [t for t in map(self.item, items) if t]
+        if not texts:
             return
         box = self.bounds()
         y = box.y1 + 0.2
@@ -714,6 +735,20 @@ class Sketch(Drawing):
             self._dressed.add(line)
             self.write(((box.x0 + box.x1) / 2, y), line, "south")
             y += label_size(line)[1] + physical(0.1)
+
+    @staticmethod
+    def item(text: str) -> str:
+        """One of the texts written side by side on a line, with its own name, label and colour."""
+        with part(*text_names(text)):
+            look = current(kind="text")
+            group = current_group()
+            if look.get("write") == "symbol" and " = " in text:            # a symbol alone says nothing here
+                return ""
+            out = write_label(text, look)
+            color = look.get("label_color") or look.get("color")
+            if out and color and color != (group.get("label_color") or group.get("color")):
+                out = rf"\textcolor{{{color}}}{{{out}}}"
+        return str(out)
 
     def given(self, *texts: str) -> None:
         """Data that no part of the figure shows: written above it at the end, when they are not there already.
@@ -737,9 +772,15 @@ class Sketch(Drawing):
     def _write_results(self) -> None:
         if not self.results or not self.spec.results or self.spec.statement or self.spec.symbolic:
             return
+        with part("results"):
+            self._result_rows([t for t in (self.item(self.dress(t, solved=True)) for t in ordered("results", self.results)) if t])
+
+    def _result_rows(self, items: Sequence[str]) -> None:
+        if not items:
+            return
         box = self.bounds()
         y = box.y0 - physical(0.25)
-        for line in self._rows([self.dress(t, solved=True) for t in self.results], max(box.x1 - box.x0, 0.62 * self.spec.width)):
+        for line in self._rows(items, max(box.x1 - box.x0, 0.62 * self.spec.width)):
             self._dressed.add(line)
             self.put_text(((box.x0 + box.x1) / 2, y), line, "north", "\\small")
             y -= label_size(line)[1] + physical(0.12)
@@ -810,10 +851,11 @@ class Sketch(Drawing):
 
     def place_text(self, candidates: Sequence[Tuple], label: str, font: str = "\\footnotesize", rotate: float = 0.0,
                    options: str = "", raw: bool = True) -> Tuple[Point, str]:
-        label = self.dress(label)
-        if not label:
-            return candidates[0][0], candidates[0][1]
-        return super().place_text(candidates, label, font, rotate, options, raw)
+        with part(*text_names(label)):
+            label = self.dress(label)
+            if not label:
+                return candidates[0][0], candidates[0][1]
+            return super().place_text(candidates, label, font, rotate, options, raw)
 
     # -- texts --------------------------------------------------------------------------
     def _box(self, p: Point, label: str, anchor: str, font: str, rotate: float) -> Box:
@@ -840,8 +882,12 @@ class Sketch(Drawing):
 
     def put_text(self, p: Point, text: str, anchor: str = "center", font: str = "\\small", rotate: float = 0.0,
                  options: str = "") -> None:
-        text = self.dress(text)
+        if not isinstance(text, Ready):
+            text = self.dress(text)
         if not text:
+            return
+        if self._look is None:
+            super().put_text(p, text, anchor, font, rotate, options)
             return
         box = self._box(p, text, anchor, font, rotate)
         inner = box.grow(-0.02)
@@ -885,14 +931,19 @@ class Sketch(Drawing):
     def tint(self, a: Point, b: Point, role: str = "zone") -> None:
         """A tinted rectangle (a field region)."""
         color = self.color(role)
-        self.raw(rf"\fill[{color}] {pt(a)} rectangle {pt(b)};")
+        with part(family=("background",)):
+            look = current(kind="fills")
+            self.raw(rf"\fill[{color}] {pt(a)} rectangle {pt(b)};")
+        if look:
+            color = "white" if look.get("show") is False else ground_color(color, look)
         self.tints.append((Box(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])), color))
 
     def path(self, points: Sequence[Point], role: str = "path", width: str = "very thick", style: str = "",
              closed: bool = False, register: bool = True) -> None:
         pts = simplify(points)
         options = ", ".join(p for p in (self.color(role), width, style) if p)
-        self.line(pts, options, closed=closed, register=register)
+        with part(family=(FAMILIES.get(role, ""),)):
+            self.line(pts, options, closed=closed, register=register)
 
     def stroke(self, a: Point, b: Point, role: str = "black", width: str = "thick", style: str = "",
                register: bool = True) -> None:
@@ -914,7 +965,8 @@ class Sketch(Drawing):
                 # the head's middle sits at the point
                 end = (p[0] + u[0] * 0.1, p[1] + u[1] * 0.1)
                 start = (p[0] - u[0] * 0.13, p[1] - u[1] * 0.13)
-                self.raw(rf"\draw[-{{{tip}}}, {self.color(role)}] {pt(start)} -- {pt(end)};")
+                with part(family=(FAMILIES.get(role, ""), "arrows")):
+                    self.raw(rf"\draw[-{{{tip}}}, {self.color(role)}] {pt(start)} -- {pt(end)};")
                 return
             run += length
 
@@ -924,6 +976,11 @@ class Sketch(Drawing):
         u = unit_vector(*direction)
         if u == (0.0, 0.0):
             return at
+        with part(symbol_name(label), family=("vectors", FAMILIES.get(role, ""))):
+            return self._vector(at, u, current().get("length", length), label, role, side, width, centered)
+
+    def _vector(self, at: Point, u: Point, length: float, label: str, role: str, side: str, width: str,
+                centered: bool) -> Point:
         if centered:
             at = (at[0] - u[0] * length / 2, at[1] - u[1] * length / 2)
         tip = (at[0] + u[0] * length, at[1] + u[1] * length)
@@ -958,7 +1015,10 @@ class Sketch(Drawing):
     def symbol(self, p: Point, out: bool, role: str = "B", r: float = 0.1, width: str = "semithick",
                register: bool = True) -> None:
         """A dot in a circle (towards the reader) or a cross in a circle (away)."""
-        c = self.color(role)
+        with part(family=("symbols", FAMILIES.get(role, ""))):
+            self._symbol(p, out, self.color(role), r * factor(), width, register)
+
+    def _symbol(self, p: Point, out: bool, c: str, r: float, width: str, register: bool) -> None:
         self.raw(rf"\draw[{c}, {width}, fill=white] {pt(p)} circle ({tikz(r)});")
         if out:
             self.raw(rf"\fill[{c}] {pt(p)} circle ({tikz(0.32 * r)});")
@@ -970,11 +1030,17 @@ class Sketch(Drawing):
             self.texts.append(Box(p[0] - r, p[1] - r, p[0] + r, p[1] + r))
 
     def point(self, p: Point, r: float = 0.055, role: str = "black") -> None:
-        self.raw(rf"\fill[{self.color(role)}] {pt(p)} circle ({tikz(r)});")
-        self._register([(p[0] - r, p[1]), (p[0] + r, p[1])])
+        with part(family=("points",)):
+            r *= factor()
+            self.raw(rf"\fill[{self.color(role)}] {pt(p)} circle ({tikz(r)});")
+            self._register([(p[0] - r, p[1]), (p[0] + r, p[1])])
 
     def charge(self, p: Point, positive: bool, r: float = 0.17) -> None:
         """A charged ball with its sign."""
+        with part(family=("charges", "positive" if positive else "negative")):
+            self._charge(p, positive, r * factor())
+
+    def _charge(self, p: Point, positive: bool, r: float) -> None:
         c = self.color("plus" if positive else "minus")
         if self.mono:
             c = "black!65" if positive else "black!35"
@@ -986,10 +1052,15 @@ class Sketch(Drawing):
         self.texts.append(Box(p[0] - r, p[1] - r, p[0] + r, p[1] + r))
 
     def angle(self, c: Point, a0: float, a1: float, r: float, label: str = "", role: str = "black",
-              arrow: bool = False) -> None:
-        """The arc of an angle from ``a0`` to ``a1`` (degrees) and its name."""
+              arrow: bool = False, first: Sequence[Tuple[Point, str]] = ()) -> None:
+        """The arc of an angle from ``a0`` to ``a1`` (degrees) and its name (``first``: the places to try before others)."""
         if abs(a1 - a0) < 0.3:
             return
+        with part(symbol_name(label), family=("angles",)):
+            self._angle(c, a0, a1, r * factor(), label, role, arrow, first)
+
+    def _angle(self, c: Point, a0: float, a1: float, r: float, label: str, role: str, arrow: bool,
+               first: Sequence[Tuple[Point, str]]) -> None:
         self.arc(c, r, a0, a1, f"{self.color(role)}, semithick", arrow=arrow)
         if label:
             mid = math.radians((a0 + a1) / 2)
@@ -1007,10 +1078,16 @@ class Sketch(Drawing):
                 w, n = (math.cos(b), math.sin(b)), (-math.sin(b) * way, math.cos(b) * way)
                 for k in (1.0, 1.5, 0.7):
                     found.append(((c[0] + w[0] * r * k + n[0] * 1.4 * g, c[1] + w[1] * r * k + n[1] * 1.4 * g), toward(n)))
+            found = [*first, *found]
             self.place_text(found, label, "\\small", options=self._text_color(role))
 
-    def measure(self, a: Point, b: Point, label: str, side: str = "") -> None:
-        """A dimension line from a to b. The name of a vertical one is written level, on the ``side`` asked for."""
+    def measure(self, a: Point, b: Point, label: str, side: str = "", at: Sequence[float] = ()) -> None:
+        """A dimension line from a to b. The name of a vertical one is written level, on the ``side`` asked
+        for (``at``: the heights to try first, as shares of its length)."""
+        with part(symbol_name(label), family=("dimensions",)):
+            self._measure_line(a, b, label, side, at)
+
+    def _measure_line(self, a: Point, b: Point, label: str, side: str, at: Sequence[float]) -> None:
         if abs(b[1] - a[1]) < 1e-9 * max(1.0, abs(b[0] - a[0])):
             self._level_measure(a, b, label)
             return
@@ -1030,7 +1107,7 @@ class Sketch(Drawing):
             return
         g = physical(0.09)
         found = []
-        for f in (0.5, 0.72, 0.28, 0.9, 0.1):
+        for f in (*at, 0.5, 0.72, 0.28, 0.9, 0.1):
             y = lo + f * height
             pair = [((x - g, y), "east"), ((x + g, y), "west")]
             found += pair[::-1] if side == "right" else pair
@@ -1068,40 +1145,48 @@ class Sketch(Drawing):
         The symbols are written last, where they touch neither a line nor a text.
         """
         box = Box(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
-        self._fields.append((inside or (lambda x, y: True), box, out, spacing))
+        with part("field_symbols", family=("magnetic_field",)):
+            look = current()
+            if look.get("spacing"):
+                spacing = look["spacing"]
+            self._fields.append((inside or (lambda x, y: True), box, out, spacing, stack()))
 
     def _draw_fields(self) -> None:
+        for inside, box, out, spacing, names in self._fields:
+            with restored(names):
+                self._draw_field(inside, box, out, spacing)
+
+    def _draw_field(self, inside: Callable[[float, float], bool], box: Box, out: bool, spacing: float) -> None:
         from ..drafting.drawing import _segment_hits_box
 
-        for inside, box, out, spacing in self._fields:
-            nx = max(1, int(round((box.x1 - box.x0) / spacing)))
-            ny = max(1, int(round((box.y1 - box.y0) / spacing)))
-            while nx * ny > 260:
-                nx, ny = max(1, int(nx * 0.85)), max(1, int(ny * 0.85))
-            sx, sy, r = (box.x1 - box.x0) / nx, (box.y1 - box.y0) / ny, 0.065
-            color = self.color("B")
-            strokes, dots = [], []
-            for i in range(nx):
-                for j in range(ny):
-                    x, y = box.x0 + (i + 0.5) * sx, box.y0 + (j + 0.5) * sy
-                    if not inside(x, y):
-                        continue
-                    area = Box(x - r - 0.05, y - r - 0.05, x + r + 0.05, y + r + 0.05)
-                    if any(area.overlap(t) > 0 for t in self.texts):
-                        continue
-                    if any(_segment_hits_box(p, q, area) for p, q in self.segments):
-                        continue
-                    if out:
-                        strokes.append(f"{pt((x, y))} circle ({tikz(r)})")
-                        dots.append(f"{pt((x, y))} circle (0.022)")
-                    else:
-                        s = 0.8 * r
-                        strokes.append(f"{pt((x - s, y - s))} -- {pt((x + s, y + s))} "
-                                       f"{pt((x - s, y + s))} -- {pt((x + s, y - s))}")
-            for k in range(0, len(strokes), 40):
-                self.raw(rf"\draw[{color}, thin] " + " ".join(strokes[k:k + 40]) + ";")
-            for k in range(0, len(dots), 40):
-                self.raw(rf"\fill[{color}] " + " ".join(dots[k:k + 40]) + ";")
+        nx = max(1, int(round((box.x1 - box.x0) / spacing)))
+        ny = max(1, int(round((box.y1 - box.y0) / spacing)))
+        while nx * ny > 260:
+            nx, ny = max(1, int(nx * 0.85)), max(1, int(ny * 0.85))
+        sx, sy, r = (box.x1 - box.x0) / nx, (box.y1 - box.y0) / ny, 0.065 * factor()
+        color = self.color("B")
+        strokes, dots = [], []
+        for i in range(nx):
+            for j in range(ny):
+                x, y = box.x0 + (i + 0.5) * sx, box.y0 + (j + 0.5) * sy
+                if not inside(x, y):
+                    continue
+                area = Box(x - r - 0.05, y - r - 0.05, x + r + 0.05, y + r + 0.05)
+                if any(area.overlap(t) > 0 for t in self.texts):
+                    continue
+                if any(_segment_hits_box(p, q, area) for p, q in self.segments):
+                    continue
+                if out:
+                    strokes.append(f"{pt((x, y))} circle ({tikz(r)})")
+                    dots.append(f"{pt((x, y))} circle (0.022)")
+                else:
+                    s = 0.8 * r
+                    strokes.append(f"{pt((x - s, y - s))} -- {pt((x + s, y + s))} "
+                                   f"{pt((x - s, y + s))} -- {pt((x + s, y - s))}")
+        for k in range(0, len(strokes), 40):
+            self.raw(rf"\draw[{color}, thin] " + " ".join(strokes[k:k + 40]) + ";")
+        for k in range(0, len(dots), 40):
+            self.raw(rf"\fill[{color}] " + " ".join(dots[k:k + 40]) + ";")
 
     # -- objects ------------------------------------------------------------------------
     def plate(self, a: Point, b: Point, positive: Optional[bool], side: int, thickness: float = 0.12,
@@ -1110,6 +1195,10 @@ class Sketch(Drawing):
 
         ``wired``: a wire reaches its middle, which is kept free of signs.
         """
+        with part("plates", "positive_plate" if positive else "negative_plate" if positive is not None else ""):
+            self._plate(a, b, positive, side, thickness, wired)
+
+    def _plate(self, a: Point, b: Point, positive: Optional[bool], side: int, thickness: float, wired: bool) -> None:
         u = unit_vector(b[0] - a[0], b[1] - a[1])
         n = (-u[1] * side, u[0] * side)
         c = (b[0] + n[0] * thickness, b[1] + n[1] * thickness)
@@ -1119,11 +1208,15 @@ class Sketch(Drawing):
         self._register([a, b, c, d], closed=True)
         if positive is None:
             return
+        with part("signs"):
+            self._signs(a, b, u, n, positive, thickness, wired)
+
+    def _signs(self, a: Point, b: Point, u: Point, n: Point, positive: bool, thickness: float, wired: bool) -> None:
         length = math.hypot(b[0] - a[0], b[1] - a[1])
-        count = max(2, int(length / 0.75))
+        count = int(current().get("count", max(2, int(length / 0.75))))
         if wired and count % 2:
             count += 1
-        s = 0.07
+        s = 0.07 * factor()
         role = self.color("plus" if positive else "minus")
         off = thickness + 0.14
         for i in range(count):
@@ -1136,6 +1229,10 @@ class Sketch(Drawing):
     def magnet(self, center: Point, angle: float, length: float, width: float,
                names: Tuple[str, str] = ("N", "S")) -> None:
         """A bar magnet; ``angle`` is the direction of its north pole (degrees)."""
+        with part(family=("magnet",)):
+            self._magnet(center, angle, length, width, names)
+
+    def _magnet(self, center: Point, angle: float, length: float, width: float, names: Tuple[str, str]) -> None:
         a = math.radians(angle)
         u, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
 
@@ -1144,15 +1241,20 @@ class Sketch(Drawing):
 
         for s0, s1, role, name in ((0.0, length / 2, "north", names[0]), (-length / 2, 0.0, "south", names[1])):
             pts = [at(s0, -width / 2), at(s1, -width / 2), at(s1, width / 2), at(s0, width / 2)]
-            self.raw(rf"\filldraw[fill={self.color(role)}, draw=black, thin] "
-                     + " -- ".join(pt(p) for p in pts) + " -- cycle;")
-            self._register(pts, closed=True)
-            if name:
-                self.put_text(at((s0 + s1) / 2, 0), rf"\textbf{{{name}}}", "center", "\\small", 0.0,
-                              "fill=none" + (", text=white" if self.mono and role == "north" else ""))
+            with part("north_pole" if role == "north" else "south_pole"):
+                self.raw(rf"\filldraw[fill={self.color(role)}, draw=black, thin] "
+                         + " -- ".join(pt(p) for p in pts) + " -- cycle;")
+                self._register(pts, closed=True)
+                if name:
+                    self.put_text(at((s0 + s1) / 2, 0), rf"\textbf{{{name}}}", "center", "\\small", 0.0,
+                                  "fill=none" + (", text=white" if self.mono and role == "north" else ""))
 
     def needle(self, center: Point, angle: float, length: float = 0.55, width: float = 0.13) -> None:
         """A compass needle pointing to ``angle`` (degrees), its north half dark."""
+        with part(family=("needles",)):
+            self._needle(center, angle, length * factor(), width * factor())
+
+    def _needle(self, center: Point, angle: float, length: float, width: float) -> None:
         a = math.radians(angle)
         u, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
         side1 = (center[0] + n[0] * width / 2, center[1] + n[1] * width / 2)
@@ -1167,6 +1269,11 @@ class Sketch(Drawing):
 
     def element(self, kind: str, a: Point, b: Point, label: str = "", side: str = "", role: str = "black") -> None:
         """A small circuit element on the wire a -> b (its first end is a battery's positive plate)."""
+        name = kind.split(":")[0]
+        with part("components", {"battery": "generator", "source": "generator"}.get(name, name) if name != "wire" else "wires"):
+            self._element(kind, a, b, label, side, role)
+
+    def _element(self, kind: str, a: Point, b: Point, label: str, side: str, role: str) -> None:
         length = math.hypot(b[0] - a[0], b[1] - a[1])
         u = unit_vector(b[0] - a[0], b[1] - a[1])
         n = (-u[1], u[0])
@@ -1180,11 +1287,12 @@ class Sketch(Drawing):
                       "inductor": (0.6, 0.16), "wire": (0.0, 0.0)}[kind.split(":")[0]]
         half = min(half, 0.45 * length)
         c = self.color(role)
-        if half:
-            self.stroke(a, at(-half), role)
-            self.stroke(at(half), b, role)
-        else:
-            self.stroke(a, b, role)
+        with restored([n for n in stack() if n not in ("components",)][:-1] if half else stack()), part("wires"):
+            if half:
+                self.stroke(a, at(-half), role)
+                self.stroke(at(half), b, role)
+            else:
+                self.stroke(a, b, role)
         name, _, letter = kind.partition(":")
         if name == "battery":
             self.stroke(at(-half, 0.3), at(-half, -0.3), role)
@@ -1251,7 +1359,13 @@ class Sketch(Drawing):
 
     def later(self, action: Callable[[], None]) -> None:
         """Write something once every line is drawn (a tick label that must avoid the curves)."""
-        self._later.append(action)
+        names = stack()
+
+        def run() -> None:
+            with restored(names):
+                action()
+
+        self._later.append(run)
 
     def done(self) -> str:
         for action in self._later:
@@ -1267,9 +1381,16 @@ class Sketch(Drawing):
         self.crossed = [t for t, box in self.labels if any(_segment_hits_box(a, b, box) for a, b in self.segments)]
         if self.spec.title:
             box = self.bounds()
-            self.put_text(((box.x0 + box.x1) / 2, box.y1 + physical(0.18)),
-                          rf"\textbf{{{safe_mixed(self.spec.title, 120)}}}", "south", "\\normalsize")
+            with part("title"):
+                self.put_text(((box.x0 + box.x1) / 2, box.y1 + physical(0.18)),
+                              rf"\textbf{{{safe_mixed(self.spec.title, 120)}}}", "south", "\\normalsize")
         return self.to_tikz()
+
+
+def mirrored(name: str) -> str:
+    """A side of the page or an anchor, for the same figure seen in a mirror: left for right, east for west."""
+    swap = {"left": "right", "right": "left", "east": "west", "west": "east"}
+    return " ".join(swap.get(word, word) for word in name.split(" "))
 
 
 def toward(u: Point) -> str:
@@ -1325,31 +1446,45 @@ class Graph:
         s, (x0, x1), (y0, y1) = self.s, self.xr, self.yr
         ox = min(max(0.0, x0), x1)
         oy = min(max(0.0, y0), y1)
-        if self.grid:
-            light = "black!18" if s.mono else "gray!30"
-            for v in self.ticks(0):
-                s.segment(self.at(v, y0), self.at(v, y1), f"{light}, very thin", register=False)
-            for v in self.ticks(1):
-                s.segment(self.at(x0, v), self.at(x1, v), f"{light}, very thin", register=False)
+        with part("grid"):
+            self._grid_lines((x0, x1), (y0, y1))
         right = (self.x(x1) + 0.3, self.y(oy))
         top = (self.x(ox), self.y(y1) + 0.3)
-        s.arrow((self.x(x0), self.y(oy)), right, "semithick", TIP)
-        s.arrow((self.x(ox), self.y(y0)), top, "semithick", TIP)
+        with part(family=("axes",)):
+            s.arrow((self.x(x0), self.y(oy)), right, "semithick", TIP)
+            s.arrow((self.x(ox), self.y(y0)), top, "semithick", TIP)
         for axis in (0, 1):
             for v in self.ticks(axis):
                 p = self.at(v, oy) if axis == 0 else self.at(ox, v)
                 d = (0, 0.06) if axis == 0 else (0.06, 0)
-                s.segment((p[0] - d[0], p[1] - d[1]), (p[0] + d[0], p[1] + d[1]), "thin", register=False)
+                with part(family=("ticks",)):
+                    s.segment((p[0] - d[0], p[1] - d[1]), (p[0] + d[0], p[1] + d[1]), "thin", register=False)
         if self.names[0]:
-            s.place_text([((right[0] + 0.06, right[1]), "west"), ((right[0] + 0.02, right[1] - 0.1), "north"),
-                          ((right[0], right[1] + 0.1), "south")], self.names[0], "\\small")
+            with part("x_axis_name", family=("axis_names",)):
+                s.place_text([((right[0] + 0.06, right[1]), "west"), ((right[0] + 0.02, right[1] - 0.1), "north"),
+                              ((right[0], right[1] + 0.1), "south")], self.names[0], "\\small")
         if self.names[1]:
-            s.place_text([((top[0] + 0.12, top[1] - 0.05), "west"), ((top[0], top[1] + 0.05), "south"),
-                          ((top[0] - 0.12, top[1] - 0.05), "east")], self.names[1], "\\small")
+            with part("y_axis_name", family=("axis_names",)):
+                s.place_text([((top[0] + 0.12, top[1] - 0.05), "west"), ((top[0], top[1] + 0.05), "south"),
+                              ((top[0] - 0.12, top[1] - 0.05), "east")], self.names[1], "\\small")
         s.later(self._tick_labels)
         self._cross = (ox, oy)
 
+    def _grid_lines(self, xr: Tuple[float, float], yr: Tuple[float, float]) -> None:
+        if not wanted("grid", self.grid):
+            return
+        s, (x0, x1), (y0, y1) = self.s, xr, yr
+        light = "black!18" if s.mono else "gray!30"
+        for v in self.ticks(0):
+            s.segment(self.at(v, y0), self.at(v, y1), f"{light}, very thin", register=False)
+        for v in self.ticks(1):
+            s.segment(self.at(x0, v), self.at(x1, v), f"{light}, very thin", register=False)
+
     def _tick_labels(self) -> None:
+        with part("ticks", "tick_labels"):
+            self._write_ticks()
+
+    def _write_ticks(self) -> None:
         s = self.s
         ox, oy = self._cross
         font = "\\footnotesize"
@@ -1410,11 +1545,13 @@ class Graph:
 
     def _run(self, run: List[Point], style: str) -> None:
         if len(run) > 1:
-            self.s.line(simplify(run), style or self.s.series(0))
+            with part(family=("curves",)):
+                self.s.line(simplify(run), style or self.s.series(0))
 
     def guide(self, a: Point, b: Point) -> None:
         """A thin dashed construction line between two points of the graph."""
-        self.s.segment(self.at(*a), self.at(*b), f"{self.s.color('help')}, thin, dashed", register=False)
+        with part(family=("guides",)):
+            self.s.segment(self.at(*a), self.at(*b), f"{self.s.color('help')}, thin, dashed", register=False)
 
 
 def axis_name(sk: Sketch, symbol: str, unit: str, prefix: str) -> str:

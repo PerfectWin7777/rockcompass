@@ -23,6 +23,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Iterator, List, Optional, Sequence, Tuple, Union
 
+from ..style import styled_item
+
 Point = Tuple[float, float]
 
 
@@ -298,6 +300,10 @@ class Scene:
 
     # -- items ------------------------------------------------------------------------
     def add(self, item: object) -> object:
+        if not isinstance(item, Scope):
+            item = styled_item(item)
+            if item is None:
+                return None
         self._stack[-1].append(item)
         return item
 

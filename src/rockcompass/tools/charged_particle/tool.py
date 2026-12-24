@@ -6,9 +6,10 @@ Every value comes from :mod:`.engine`; this module only draws.
 import math
 from typing import Any, Dict
 
-from ...drafting import pt, text_factor
+from ...drafting import physical, pt, text_factor
 from ...registry import register
-from .._physics import PhysicsTool, Sketch, View, label_size, toward, unit_vector
+from ...style import current, part, wanted
+from .._physics import PhysicsTool, Sketch, View, label_size, mirrored, toward, unit_vector
 from . import engine as e
 from . import schema as s
 
@@ -23,22 +24,30 @@ def length_label(sk: Sketch, symbol: str, value: Any, unit: str) -> str:
     return f"${symbol} = {sk.n(value)}\\,{name}$"
 
 
-def _launch(sk: Sketch, sc: Any, at: tuple, up: bool = False) -> None:
-    """The incoming particle, its velocity and the data that give its speed."""
+def _launch(sk: Sketch, sc: Any, at: tuple, up: bool = False, way: int = 1) -> None:
+    """The incoming particle, its velocity and the data that give its speed (``way``: 1 to the right, -1 to the left)."""
     p = sc.particle
-    sk.charge(at, p.q > 0, 0.13)
-    sk.tag(at, sk.name(p.symbol), "above", distance=0.2)
-    sk.vector((at[0] + 0.13, at[1]), (1, 0), 1.05, r"$\vec{v}_0$" if sc.type == "deflection" else r"$\vec{v}$", "velocity", side="above")
+    deflected = sc.type == "deflection"
+    with part("particle"):
+        sk.charge(at, p.q > 0, 0.13)
+        with part("particle_name"):
+            sk.tag(at, sk.name(p.symbol), "above", distance=0.2)
+    if wanted("velocity", True, "vectors"):
+        sk.vector((at[0] + 0.13 * way, at[1]), (way, 0), 1.05, r"$\vec{v}_0$" if deflected else r"$\vec{v}$", "velocity",
+                  side="above")
     if sk.spec.symbolic:
         return
     if sc.speed is not None:
-        text = f"${'v_0' if sc.type == 'deflection' else 'v'} = {sk.q(sc.speed, 'm/s')}$"
+        text = f"${'v_0' if deflected else 'v'} = {sk.q(sc.speed, 'm/s')}$"
     elif getattr(sc, "accelerating_voltage", None) is not None:
         text = f"$U_0 = {sk.q(sc.accelerating_voltage, 'V')}$"
     else:
         return
-    found = [((at[0] - 0.12, at[1] - 0.3), "north west"), ((at[0] - 0.12, at[1] + 0.62), "south west")]
-    sk.place_text(found[::-1] if up else found, text, "\\small")
+    x = at[0] - 0.12 * way
+    found = [((x, at[1] - 0.3), "north west" if way > 0 else "north east"),
+             ((x, at[1] + 0.62), "south west" if way > 0 else "south east")]
+    with part("speed_data"):
+        sk.place_text(found[::-1] if up else found, text, "\\small")
 
 
 def _given_particle(sk: Sketch, *particles: Any) -> None:
@@ -68,137 +77,189 @@ def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
     r = e.deflection(spec)
     st, show = spec.statement, sc.show
     L, d, D = r["length"], r["gap"], r["D"]
-    gun = sc.gun
-    lead = 3.0 if gun else 2.9                   # cm before the plates
+    gun = wanted("gun", sc.gun)
+    lead = 3.4 if gun else 2.9                   # cm before the plates
     extra = 2.0 if D is not None and not st else 0.6 if D is not None else 0.0        # cm after the screen
     after = D if D is not None else 0.45 * L
     k = (spec.width - lead - extra) / (L + after)
     reach = max(d / 2, abs(r["Y"] or 0.0), abs(r["y1"] + (0 if D is not None or r["hits"] else after * r["slope"])))
-    ky = min(k, 3.4 / reach)
-    if d * ky < 1.6:                             # very flat plates: the height is stretched
-        ky = min(1.6 / d, 3.4 / reach)
+    if sc.height_scale is not None:
+        ky = min(k * sc.height_scale, 5.0 / reach)
+    else:
+        ky = min(k, 3.4 / reach)
+        if d * ky < 2.2:                         # flat plates: the height is stretched
+            ky = min(2.2 / d, 3.4 / reach)
     stretched = abs(ky / k - 1) > 0.02
+    m = 1 if sc.enters_from == "left" else -1    # the way the particle goes on the page
+    total = lead + k * (L + after)
+
+    def X(x: float) -> float:
+        return x if m > 0 else total - x
 
     def v(x: float, y: float) -> tuple:
-        return (lead + k * x, ky * y)
+        return (X(lead + k * x), ky * y)
 
+    def side(name: str) -> str:
+        """A side of the page, or an anchor, for a figure drawn from right to left."""
+        return name if m > 0 else mirrored(name)
+
+    up = r["up"]
+    over, under = ("above", "below") if up > 0 else ("below", "above")
     top = sc.positive_plate == "top"
-    if show.field:
-        n = max(3, int(L * k / 1.2))
-        for i in range(n):
-            x = (i + 0.5) * L / n
-            a, b = v(x, d / 2), v(x, -d / 2)
-            a, b = (a, b) if top else (b, a)
-            sk.stroke(a, b, "E", "thin")
-            sk.flow([a, b], "E", 0.8, "Stealth[length=1.8mm, width=1.4mm]")
+    lines = current("field_lines")
+    if wanted("electric_field", show.field):
+        n = lines.get("count") or max(3, int(L * k / 1.2))
+        with part("electric_field"):
+            for i in range(n):
+                x = (i + 0.5) * L / n
+                a, b = v(x, d / 2), v(x, -d / 2)
+                a, b = (a, b) if top else (b, a)
+                with part("field_lines"):
+                    sk.stroke(a, b, "E", "thin")
+                    sk.flow([a, b], "E", 0.8, "Stealth[length=1.8mm, width=1.4mm]")
         x = (n - 0.5) * L / n
-        corner = v(x, (0.36 if r["up"] < 0 or st else -0.36) * d)
-    sk.plate(v(0, d / 2), v(L, d / 2), top, 1)
-    sk.plate(v(0, -d / 2), v(L, -d / 2), not top, -1)
-    right = v(L + after, 0)[0]
+        corner = v(x, (0.36 if up < 0 or st else -0.36) * d)
+    sk.plate(v(0, d / 2), v(L, d / 2), top, m)
+    sk.plate(v(0, -d / 2), v(L, -d / 2), not top, -m)
+    right = lead + k * (L + after)
     x_in = 0.25
-    sk.stroke((x_in, 0), (right, 0), "help", "thin", "dashed")
+    with part("axis"):
+        sk.stroke((X(x_in), 0), (X(right), 0), "help", "thin", "dashed")
     if gun:
-        for x in (0.25, 1.55):
-            for sgn in (1, -1):
-                sk.stroke((x, sgn * 0.1), (x, sgn * 0.85), "black", "very thick")
-        sign = ("-", "+") if sc.particle.q < 0 else ("+", "-")
-        for x, t in ((0.25, sign[0]), (1.55, sign[1])):
-            sk.write((x, 0.88), f"${t}$", "south")
-        sk.measure((0.25, -1.1), (1.55, -1.1), sk.val("U_0", sc.accelerating_voltage, "V"))
-        sk.charge((0.25 + 0.35, 0), sc.particle.q > 0, 0.13)
-        sk.tag((0.6, 0), sk.name(sc.particle.symbol), "above", distance=0.2)
-        sk.vector((1.7, 0), (1, 0), 0.95, r"$\vec{v}_0$", "velocity", side="above")
+        with part("gun"):
+            for x in (0.25, 1.55):
+                for sgn in (1, -1):
+                    with part("gun_plates"):
+                        sk.stroke((X(x), sgn * 0.1), (X(x), sgn * 0.85), "black", "very thick")
+            sign = ("-", "+") if sc.particle.q < 0 else ("+", "-")
+            for x, t in ((0.25, sign[0]), (1.55, sign[1])):
+                with part("signs", "gun_signs"):
+                    sk.write((X(x), 0.88), f"${t}$", "south")
+            sk.measure((X(0.25), -1.1), (X(1.55), -1.1), sk.val("U_0", sc.accelerating_voltage, "V"))
+        with part("particle"):
+            sk.charge((X(0.25 + 0.35), 0), sc.particle.q > 0, 0.13)
+            with part("particle_name"):
+                sk.tag((X(0.6), 0), sk.name(sc.particle.symbol), "above", distance=0.2)
+        if wanted("velocity", True, "vectors"):
+            sk.vector((X(1.7), 0), (m, 0), 0.95, r"$\vec{v}_0$", "velocity", side="above")
         if sc.speed is not None and not spec.symbolic:
-            sk.write((1.7, -0.3), f"$v_0 = {sk.q(sc.speed, 'm/s')}$", "north west")
+            sk.write((X(1.7), -0.3), f"$v_0 = {sk.q(sc.speed, 'm/s')}$", side("north west"))
     else:
-        _launch(sk, sc, (x_in + 0.1, 0))
-    sk.tag(v(0, 0), "$O$", "above right" if r["up"] < 0 else "below right")
+        _launch(sk, sc, (X(x_in + 0.1), 0), way=m)
     if D is not None:
         h = max(reach * ky + 0.5, d * ky / 2 + 0.3)
-        a, b = (right, -h), (right, h)
-        sk.stroke(a, b, "black", "line width=1.6pt")
-        sk.write((right, h + 0.05), sk.t("screen"), "south")
-        if r["Y"] is None or st:
-            sk.tag((right, 0), "$O'$", "right")
-        else:
-            sk.tag((right, 0), "$O'$", "below right" if r["up"] > 0 else "above right")
+        with part("screen"):
+            sk.stroke((X(right), -h), (X(right), h), "black", "line width=1.6pt")
+            with part("screen_name"):
+                sk.write((X(right), h + 0.05), sk.t("screen"), "south")
+        with part("points", "O'"):
+            sk.tag((X(right), 0), "$O'$", side("right" if r["Y"] is None or st else f"{under} right"))
     # trajectory
     y1, end = r["y1"], r["end"]
     exit_p = v(end, y1)
     if not st:
         curve = [v(end * i / 50, r["k"] * (end * i / 50) ** 2) for i in range(51)]
-        if show.trajectory:
-            before = [(1.55 if gun else x_in + 0.25, 0), v(0, 0)]
-            sk.path(before, "path")
-            sk.path(curve, "path")
-            sk.flow(curve, "path", 0.55)
-            if not r["hits"]:
-                tail = [exit_p, v(L + after, y1 + after * r["slope"])]
-                sk.path(tail, "path")
-                sk.flow(tail, "path", 0.6)
+        if wanted("trajectory", show.trajectory):
+            with part("trajectory"):
+                with part("path_before"):
+                    sk.path([(X(1.55 if gun else x_in + 0.25), 0), v(0, 0)], "path")
+                with part("path_inside"):
+                    sk.path(curve, "path")
+                    sk.flow(curve, "path", 0.55)
+                if not r["hits"]:
+                    tail = [exit_p, v(L + after, y1 + after * r["slope"])]
+                    with part("path_after"):
+                        sk.path(tail, "path")
+                        sk.flow(tail, "path", 0.6)
         if r["hits"]:
-            sk.point(exit_p, 0.07, "path")
-            sk.tag(exit_p, "$I$", "above right" if r["up"] < 0 else "below right")
-        if show.force:
+            with part("points", "impact", "I"):
+                sk.point(exit_p, 0.07, "path")
+                sk.tag(exit_p, "$I$", side(f"{under} right"))
+        if wanted("force", show.force, "vectors"):
             x = 0.42 * end
-            sk.vector(v(x, r["k"] * x * x), (0, r["up"]), 0.8, r"$\vec{F}$", "force")
+            sk.vector(v(x, r["k"] * x * x), (0, up), 0.8, r"$\vec{F}$", "force")
         if not r["hits"]:
             y_exit = exit_p[1]
-            if show.exit_angle:
-                sk.stroke(v(L / 2, 0), exit_p, "help", "thin", "dashed")
-                angle = math.degrees(math.atan2(r["slope"] * ky, k))
-                true = r["alpha"]
-                text = r"$\alpha$" if spec.symbolic else rf"$\alpha = {sk.n(abs(true))}^\circ$"
-                sk.angle(v(L / 2, 0), 0, angle, min(0.42 * L * k, 1.5), text)
-            if show.deflections:
-                sk.stroke(v(L, 0), exit_p, "help", "thin")
-                text = length_label(sk, "y_S", abs(y1), sc.length_unit)
-                m = (exit_p[0], y_exit / 2)
-                sk.place_text([((m[0] + 0.08, m[1]), "west"), ((exit_p[0] + 0.1, -0.12 * r["up"]),
-                                                               "north west" if r["up"] > 0 else "south west"),
-                               ((exit_p[0] + 0.1, -0.5 * r["up"]), "north west" if r["up"] > 0 else "south west")],
-                              text, "\\small")
-                sk.point(exit_p, 0.05)
-                sk.tag(exit_p, "$S$", "above" if r["up"] > 0 else "below", distance=0.12)
+            if wanted("exit_deflection", show.deflections):
+                with part("exit_deflection"):
+                    sk.stroke(v(L, 0), exit_p, "help", "thin")
+                    text = length_label(sk, "y_S", abs(y1), sc.length_unit)
+                    room = abs(y_exit) > label_size(text)[1] + physical(0.02)
+                    x, g = exit_p[0] + 0.1 * m, physical(0.08)
+                    inside = [((x, y_exit / 2), side("west"))]
+                    outside = [((x, -g * up), side("north west" if up > 0 else "south west")),
+                               ((x, -(g + physical(0.42)) * up), side("north west" if up > 0 else "south west"))]
+                    sk.place_text(inside + outside if room else outside + inside, text, "\\small")
+                with part("points", "exit_point", "S"):
+                    sk.point(exit_p, 0.05)
+                    sk.tag(exit_p, "$S$", side(f"{over} left"), distance=0.14)
                 if r["Y"] is not None:
-                    impact = (right, ky * r["Y"])
-                    sk.point(impact, 0.07, "path")
-                    sk.measure((right + 0.35, 0), (right + 0.35, impact[1]),
-                               length_label(sk, "Y", abs(r["Y"]), sc.length_unit), "right")
-            if show.exit_velocity and D is None:
-                tip = sk.vector(exit_p, (k, r["slope"] * ky), 1.3, r"$\vec{v}_S$", "velocity")
-                sk.stroke(tip, (tip[0], exit_p[1]), "help", "thin", "densely dotted")
-                sk.stroke(exit_p, (tip[0], exit_p[1]), "help", "thin", "densely dotted")
-    if show.field:
-        sk.tag(corner, r"$\vec{E}$", "right", "E")
-    if show.axes:
-        sk.vector(v(0, 0), (1, 0), 0.8, "$x$", "black", side="below", width="semithick")
-        sk.vector(v(0, 0), (0, 1), 0.7, "$y$", "black", side="left", width="semithick")
+                    impact = (X(right), ky * r["Y"])
+                    with part("trajectory", "impact"):
+                        sk.point(impact, 0.07, "path")
+                    with part("screen_deflection"):
+                        sk.measure((X(right + 0.35), 0), (X(right + 0.35), impact[1]),
+                                   length_label(sk, "Y", abs(r["Y"]), sc.length_unit), side("right"))
+            if wanted("exit_angle", show.exit_angle):
+                with part("exit_angle"):
+                    with part("tangent"):
+                        sk.stroke(v(L / 2, 0), exit_p, "help", "thin", "dashed")
+                    angle = math.degrees(math.atan2(r["slope"] * ky, k))
+                    true = r["alpha"]
+                    text = r"$\alpha$" if spec.symbolic else rf"$\alpha = {sk.n(abs(true))}^\circ$"
+                    a0, a1 = (0, angle) if m > 0 else (180, 180 - angle)
+                    arc = min(0.42 * L * k, 1.5)
+                    centre = v(L / 2, 0)
+                    # a narrow angle: its value is written on the free side of the axis
+                    free = [((centre[0] + m * f * arc, -up * physical(0.1)), "north" if up > 0 else "south")
+                            for f in (1.0, 0.8, 1.3)] if abs(angle) < 24 else []
+                    sk.angle(centre, a0, a1, arc, text, first=free)
+            if wanted("exit_velocity", show.exit_velocity and D is None, "vectors", "velocity"):
+                with part("exit_velocity"):
+                    tip = sk.vector(exit_p, (m * k, r["slope"] * ky), 1.3, r"$\vec{v}_S$", "velocity")
+                    with part("components"):
+                        sk.stroke(tip, (tip[0], exit_p[1]), "help", "thin", "densely dotted")
+                        sk.stroke(exit_p, (tip[0], exit_p[1]), "help", "thin", "densely dotted")
+    if wanted("electric_field", show.field):
+        with part("electric_field"):
+            sk.tag(corner, r"$\vec{E}$", side("right"), "E")
+    if wanted("axes", show.axes):
+        with part("axes"):
+            sk.vector(v(0, 0), (m, 0), 0.8, "$x$", "black", side="below", width="semithick")
+            sk.vector(v(0, 0), (0, 1), 0.7, "$y$", "black", side=side("left"), width="semithick")
     # data
     y_top = v(0, d / 2)[1] + 0.42
     low = min(-d * ky / 2 - 0.42, -1.1 if gun else 0) - 0.22
     if r["hits"] and not st:                      # the point of impact, beyond the plate it is on
-        side = 1 if r["up"] > 0 else -1
-        y = y_top + 0.12 if side > 0 else low
-        for x in (0, end):
-            sk.stroke((v(x, 0)[0], side * (d * ky / 2 + 0.16)), (v(x, 0)[0], y + side * 0.1), "help", "very thin")
+        to = 1 if up > 0 else -1
+        y = y_top + 0.12 if to > 0 else low
+        with part("extension_lines"):
+            for x in (0, end):
+                sk.stroke((v(x, 0)[0], to * (d * ky / 2 + 0.16)), (v(x, 0)[0], y + to * 0.1), "help", "very thin")
         sk.measure((v(0, 0)[0], y), (v(end, 0)[0], y), length_label(sk, "x_I", end, sc.length_unit))
-        if side > 0:
+        if to > 0:
             y_top += 0.7
         else:
             low -= 0.62
-    sk.place_text([((v(L / 2, 0)[0], y_top), "south"), ((v(L * 0.3, 0)[0], y_top), "south")],
-                  sk.val("U", sc.voltage, "V"), "\\small")
+    with part("voltage"):
+        sk.place_text([((v(L / 2, 0)[0], y_top), "south"), ((v(L * 0.3, 0)[0], y_top), "south")],
+                      sk.val("U", sc.voltage, "V"), "\\small")
     if D is not None:
         low = min(low, -max(reach * ky + 0.5, d * ky / 2 + 0.3) - 0.3)
-    for x in (0, L):
-        sk.stroke((v(x, 0)[0], -d * ky / 2 - 0.36), (v(x, 0)[0], low - 0.1), "help", "very thin")
-    sk.measure((v(0, 0)[0], low), (v(L, 0)[0], low), length_label(sk, "L", sc.length, sc.length_unit))
+    with part("extension_lines"):
+        for x in (0, L):
+            sk.stroke((v(x, 0)[0], -d * ky / 2 - 0.36), (v(x, 0)[0], low - 0.1), "help", "very thin")
+    with part("plate_length"):
+        sk.measure((v(0, 0)[0], low), (v(L, 0)[0], low), length_label(sk, "L", sc.length, sc.length_unit))
     if D is not None:
-        sk.measure((v(L, 0)[0], low), (right, low), length_label(sk, "D", sc.screen_distance, sc.length_unit))
-    x = v(0, 0)[0] - 0.32
-    sk.measure((x, -d * ky / 2), (x, d * ky / 2), length_label(sk, "d", sc.gap, sc.length_unit))
+        with part("screen_distance"):
+            sk.measure((v(L, 0)[0], low), (X(right), low), length_label(sk, "D", sc.screen_distance, sc.length_unit))
+    x = X(lead - 0.32)
+    with part("gap"):
+        sk.measure((x, -d * ky / 2), (x, d * ky / 2), length_label(sk, "d", sc.gap, sc.length_unit), side("left"),
+                   at=(0.84, 0.16))
+    with part("points", "O"):
+        sk.tag(v(0, 0), "$O$", side(f"{under} right"))
     if stretched and not spec.symbolic:
         r["facts"]["drawing"] = f"heights drawn {ky / k:.2g} times larger than lengths"
     if sc.speed is None:

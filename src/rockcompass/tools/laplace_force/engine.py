@@ -24,12 +24,15 @@ def rails(spec: s.LaplaceForceSpec) -> Dict[str, Any]:
     L = sc.length * f if sc.length is not None else None
     F = _force(current, sc.field, L)
     require(spec.qualitative, field=sc.field, length=sc.length, **{"current (or emf and resistance)": current})
-    # rod along y, B along z: y x z = x
-    way = (1 if sc.current_direction == "up" else -1) * (1 if sc.direction == "out" else -1)
-    facts: Dict[str, Any] = {"scene": "rails", "force_direction": "right" if way > 0 else "left",
+    # with B towards the reader, the force is the current turned a quarter clockwise
+    flow = sc.current_direction or "down"
+    push = {"up": "right", "right": "down", "down": "left", "left": "up"}[flow]
+    if sc.direction == "in":
+        push = {"right": "left", "left": "right", "up": "down", "down": "up"}[push]
+    facts: Dict[str, Any] = {"scene": "rails", "force_direction": push,
                              "formulas": {"force": "F = I L B", "motion": "m a = F - f", "speed": "v = sqrt(2 a x)",
                                           "work": "W = F x"}}
-    out: Dict[str, Any] = {"way": way, "F": F, "I": current, "a": None, "v": None, "facts": facts}
+    out: Dict[str, Any] = {"current_direction": flow, "F": F, "I": current, "a": None, "v": None, "facts": facts}
     if F is not None and not spec.qualitative:
         facts.update({"current_A": sig(current), "force_N": sig(F)})
         if sc.distance is not None:

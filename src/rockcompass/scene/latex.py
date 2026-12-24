@@ -422,8 +422,11 @@ _IGNORED = {"centering", "raggedright", "raggedleft", "protect", "relax", "noind
 def font_switches(text: str, font: Font) -> Font:
     """Apply the switches of a ``font=`` option (``\\footnotesize\\bfseries``)."""
     font = replace(font)
-    for name in re.findall(r"\\([A-Za-z]+)", text):
-        _switch(font, name)
+    for name, size in re.findall(r"\\([A-Za-z]+)(?:\{([\d.]+)\}\{[\d.]+\})?", text):
+        if name == "fontsize" and size:
+            font.size = float(size)
+        else:
+            _switch(font, name)
     return font
 
 

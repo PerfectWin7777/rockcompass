@@ -56,6 +56,9 @@ class Figure:
         #: The :class:`~rockcompass.Layout` the figure was drawn with, if any.
         self.layout: Optional["Layout"] = None
         self._drawing_scales: List[float] = []
+        #: The :class:`~rockcompass.style.Style` the figure was drawn with, if any.
+        self.style: Any = None
+        self._styling: Any = None
         #: The figure has Arabic labels: its LaTeX needs LuaLaTeX (babel, Amiri); Typst writes them as they are.
         self.arabic = has_arabic(tikz)
         self._pdf: Optional[bytes] = None
@@ -80,6 +83,14 @@ class Figure:
     def uses_typst(self) -> bool:
         """Whether the figure is rendered by the Typst engine."""
         return (self.engine or "").lower() == "typst"
+
+    def elements(self) -> List[Any]:
+        """The elements that a ``"style"`` can name: their name, their groups, the texts they write.
+
+        ``drawn`` is false for one that the figure leaves out, which
+        ``{"style": {name: true}}`` draws.
+        """
+        return list(self._styling.elements.values()) if self._styling is not None else []
 
     # -- sources ---------------------------------------------------------
     def _preamble(self) -> Optional[str]:

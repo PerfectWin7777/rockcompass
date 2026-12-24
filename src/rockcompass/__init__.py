@@ -14,7 +14,7 @@ Quick start::
 
 __version__ = "0.2.1"
 
-from .api import describe_tools, draw, examples, guide, schema, validate
+from .api import describe_tools, draw, elements, examples, guide, schema, validate
 from .errors import (
     CompileError,
     LatexNotFoundError,
@@ -29,6 +29,7 @@ from .errors import (
 from .figure import Figure
 from .layout import Layout
 from .registry import get_tool, list_tools, register
+from .style import Style, part
 from .tools._base import BaseTool, Spec
 
 __all__ = [
@@ -43,15 +44,18 @@ __all__ = [
     "RockCompassWarning",
     "Spec",
     "SpecError",
+    "Style",
     "ToolNotFoundError",
     "TypstCompileError",
     "TypstNotFoundError",
     "describe_tools",
     "draw",
+    "elements",
     "examples",
     "get_tool",
     "guide",
     "list_tools",
+    "part",
     "register",
     "schema",
     "validate",

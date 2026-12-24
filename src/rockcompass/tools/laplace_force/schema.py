@@ -36,7 +36,17 @@ class RailsScene(_Base):
     type: Literal["rails"] = "rails"
     length: Optional[float] = Field(None, gt=0, description="Distance between the rails.")
     direction: Direction = Field("out", description="B towards the reader or away.")
-    current_direction: Literal["up", "down"] = Field("down", description="Direction of the current in the rod.")
+    current_direction: Optional[Literal["up", "down", "left", "right"]] = Field(
+        None, description="Direction of the current in the rod: 'up' or 'down' ('left' or 'right' on vertical rails). "
+                          "'down' ('right') when omitted, or what force_direction asks for.")
+    force_direction: Optional[Literal["left", "right", "up", "down"]] = Field(
+        None, description="Where the force pushes the rod, given instead of current_direction, which follows.")
+    orientation: Literal["horizontal", "vertical"] = Field("horizontal", description="How the rails run on the page.")
+    generator_side: Optional[Literal["left", "right", "top", "bottom"]] = Field(
+        None, description="End of the rails where the generator is: 'left' when omitted ('bottom' on vertical rails).")
+    rod_position: Union[Literal["near", "middle", "far"], Annotated[float, Field(ge=0.2, le=0.85)]] = Field(
+        "middle", description="Place of the rod along the rails, from the generator: 'near', 'middle', 'far' or a share "
+                              "of their length (0.2 to 0.85).")
     mass: Optional[float] = Field(None, gt=0, description="Mass of the rod in kg: its acceleration is computed.")
     friction: float = Field(0.0, ge=0, description="Friction force on the rod, in N.")
     distance: Optional[float] = Field(None, gt=0, description="Distance travelled from rest: work, time, final speed.")
@@ -52,6 +62,36 @@ class RailsScene(_Base):
             data = dict(data)
             data["resistance"] = data.pop("R")
         return renamed(data, E="emf", f="friction", F="force")
+
+    @model_validator(mode="after")
+    def _senses(self) -> "RailsScene":
+        """The rod lies across the rails; its current and its force are at right angles."""
+        upright = self.orientation == "vertical"
+        across, along = (("left", "right"), ("up", "down")) if upright else (("up", "down"), ("left", "right"))
+        if self.generator_side is None:
+            self.generator_side = "bottom" if upright else "left"
+        if self.generator_side not in (("bottom", "top") if upright else ("left", "right")):
+            raise ValueError(f"with {self.orientation} rails, generator_side is "
+                             + ("'bottom' or 'top'" if upright else "'left' or 'right'"))
+        if self.force_direction is not None and self.force_direction not in along:
+            raise ValueError(f"the force is along the rails: force_direction is '{along[0]}' or '{along[1]}' with "
+                             f"{self.orientation} rails")
+        if self.current_direction is not None and self.current_direction not in across:
+            raise ValueError(f"the current crosses from one rail to the other: current_direction is '{across[0]}' or "
+                             f"'{across[1]}' with {self.orientation} rails")
+        if self.force_direction is not None:
+            # with B towards the reader, the force is the current turned a quarter clockwise
+            turned = {"right": "up", "down": "right", "left": "down", "up": "left"}[self.force_direction]
+            if self.direction == "in":
+                turned = {"up": "down", "down": "up", "left": "right", "right": "left"}[turned]
+            if self.current_direction not in (None, turned):
+                raise ValueError(f"a current going {self.current_direction} in a field '{self.direction}' pushes the rod "
+                                 f"the other way than '{self.force_direction}': leave current_direction out, or "
+                                 f"write '{turned}'")
+            self.current_direction = turned
+        elif self.current_direction is None:
+            self.current_direction = "right" if upright else "down"
+        return self
 
     def complete(self, found: Completion) -> None:
         """F = I L B."""

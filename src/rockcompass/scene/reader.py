@@ -920,6 +920,14 @@ def _node_ref(s: "_Scanner", text_nodes: Set[str]) -> Optional[Ref]:
 
 
 def from_tikz(text: str) -> Scene:
+    """Read a ``tikzpicture`` written by a tool, whose style is applied already."""
+    from ..style import no_styling
+
+    with no_styling():
+        return _from_tikz(text)
+
+
+def _from_tikz(text: str) -> Scene:
     """The scene drawn by one ``tikzpicture`` (written by a RockCompass tool)."""
     s = _Scanner(text.strip())
     if not s.eat(r"\begin{tikzpicture}"):

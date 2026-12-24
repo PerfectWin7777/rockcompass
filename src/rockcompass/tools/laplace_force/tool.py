@@ -11,6 +11,7 @@ import numpy as np
 from ...drafting import pt
 from ...drafting.drawing import Box
 from ...registry import register
+from ...style import part, wanted
 from .._physics import PhysicsTool, Sketch
 from . import engine as e
 from . import schema as s
@@ -41,54 +42,95 @@ def draw_rails(spec: s.LaplaceForceSpec) -> Sketch:
     sk = Sketch(spec, WORDS)
     r = e.rails(spec)
     st = spec.statement
-    W, H = spec.width - 1.6, 3.4
-    x_rod = 0.52 * W
-    a, b = (1.4, -0.55), (W, H + 0.55)
+    upright = sc.orientation == "vertical"
+    first = sc.generator_side in ("left", "bottom")
+    W, H = (0.62 * spec.width if upright else spec.width) - 1.6, 3.4
+
+    def at(along: float, across: float) -> tuple:
+        """A point given by its distance from the generator along the rails, and across them."""
+        x = along if first else W - along
+        return (-across, x) if upright else (x, across)
+
+    def way(vector: tuple) -> tuple:
+        return (-vector[1], vector[0]) if upright else vector
+
+    def names(vector: tuple) -> str:
+        """The side of the page a direction points to."""
+        return ("right" if vector[0] > 0 else "left") if abs(vector[0]) > abs(vector[1]) else (
+            "above" if vector[1] > 0 else "below")
+
+    ahead = way((1, 0) if first else (-1, 0))                # along the rails, away from the generator
+    aside = way((0, 1))                                      # across the rails, towards the second one
+    # the current in the rod, on the page, and the force: a quarter turn clockwise from it when B comes out
+    flow = {"up": (0, 1), "down": (0, -1), "right": (1, 0), "left": (-1, 0)}[r["current_direction"]]
+    push = (flow[1], -flow[0]) if sc.direction == "out" else (-flow[1], flow[0])
+    out = push[0] * ahead[0] + push[1] * ahead[1] > 0        # the force points away from the generator
+    s_rod = {"near": 0.3, "middle": 0.52, "far": 0.74}.get(sc.rod_position, sc.rod_position) * W
+    room = (W - 0.55 - s_rod) if out else (s_rod - 1.35)
+    travel = max(0.7, min(0.32 * W, room)) * (1 if out else -1)
+    a, b = at(1.4, -0.55), at(W, H + 0.55)
     sk.tint(a, b)
-    sk.field(a, b, sc.direction == "out")
-    for y in (0.0, H):
-        sk.stroke((0, y), (W - 0.2, y), "black", "line width=1.6pt")
-    up = sc.current_direction == "up"
+    with part("magnetic_field"):
+        sk.field(a, b, sc.direction == "out")
+    with part("rails"):
+        for w in (0.0, H):
+            sk.stroke(at(0, w), at(W - 0.2, w), "black", "line width=1.6pt")
     # the generator sends the current round the loop: out of its + end
-    m = H / 2
-    plus, minus = ((0, m + 0.35), (0, m - 0.35)) if not up else ((0, m - 0.35), (0, m + 0.35))
-    sk.stroke((0, 0), (0, m - 0.35), "black", "thick")
-    sk.stroke((0, m + 0.35), (0, H), "black", "thick")
-    text = "" if spec.symbolic or sc.emf is None else f"$E = {sk.q(sc.emf, 'V')}$"
-    sk.element("battery", plus, minus, text or "$E$", "left")
+    m, second = H / 2, flow[0] * aside[0] + flow[1] * aside[1] > 0
+    plus, minus = (at(0, m + 0.35), at(0, m - 0.35)) if not second else (at(0, m - 0.35), at(0, m + 0.35))
+    if wanted("generator", True, "circuit"):
+        with part("circuit", "generator"):
+            sk.stroke(at(0, 0), at(0, m - 0.35), "black", "thick")
+            sk.stroke(at(0, m + 0.35), at(0, H), "black", "thick")
+            text = "" if spec.symbolic or sc.emf is None else f"$E = {sk.q(sc.emf, 'V')}$"
+            sk.element("battery", plus, minus, text or "$E$", names((-ahead[0], -ahead[1])))
     # the rod, wider than the rails
-    sk.raw(rf"\filldraw[fill={sk.color('metal')}, draw=black, thick] {pt((x_rod - 0.1, -0.3))} rectangle "
-           rf"{pt((x_rod + 0.1, H + 0.3))};")
-    sk._register([(x_rod, -0.3), (x_rod, H + 0.3)])
+    with part("rod"):
+        sk.raw(rf"\filldraw[fill={sk.color('metal')}, draw=black, thick] {pt(at(s_rod - 0.1, -0.3))} rectangle "
+               rf"{pt(at(s_rod + 0.1, H + 0.3))};")
+        sk._register([at(s_rod - 0.1, -0.3), at(s_rod - 0.1, H + 0.3), at(s_rod + 0.1, H + 0.3), at(s_rod + 0.1, -0.3)],
+                     closed=True)
     # currents
-    top = [(0.3, H), (x_rod - 0.3, H)]
-    bottom = [(x_rod - 0.3, 0), (0.3, 0)]
-    if up:
-        top, bottom = top[::-1], bottom[::-1]
-    for line in (top, bottom):
-        sk.flow(line, "current", 0.4)
-    f0, f1 = (0.12, 0.3) if up else (0.88, 0.7)
-    sk.raw(rf"\draw[-{{Stealth[length=2.4mm, width=1.9mm]}}, {sk.color('current')}, very thick] "
-           rf"{pt((x_rod, f0 * H))} -- {pt((x_rod, f1 * H))};")
-    p = (top[0][0] + 0.4 * (top[1][0] - top[0][0]), H)
-    sk.tag(p, sk.val("I", sc.current, "A"), "above", "current", distance=0.16)
+    with part("current", "current_arrows"):
+        near, far = [at(0.3, H), at(s_rod - 0.3, H)], [at(s_rod - 0.3, 0), at(0.3, 0)]
+        if second:
+            near, far = near[::-1], far[::-1]
+        for line in (near, far):
+            sk.flow(line, "current", 0.4)
+        f0, f1 = (0.12, 0.3) if second else (0.88, 0.7)
+        sk.raw(rf"\draw[-{{Stealth[length=2.4mm, width=1.9mm]}}, {sk.color('current')}, very thick] "
+               rf"{pt(at(s_rod, f0 * H))} -- {pt(at(s_rod, f1 * H))};")
+    p = (near[0][0] + 0.4 * (near[1][0] - near[0][0]), near[0][1] + 0.4 * (near[1][1] - near[0][1]))
+    with part("current"):
+        sk.tag(p, sk.val("I", sc.current, "A"), names(aside), "current", distance=0.16)
     if not st:
-        c = (x_rod + 0.1 * r["way"], H / 2)
-        sk.vector(c, (r["way"], 0), 1.7, r"$\vec{F}$", "force", side="above")
-        sk.point((x_rod, H / 2), 0.055)
+        g = at(s_rod, H / 2)
+        c = (g[0] + 0.1 * push[0], g[1] + 0.1 * push[1])
+        side = names(aside) if not upright else "right"
+        if wanted("force", True, "vectors"):
+            sk.vector(c, push, 1.7, r"$\vec{F}$", "force", side=side)
+        with part("application_point"):
+            sk.point(g, 0.055)
         if sc.friction > 0:
-            sk.vector((x_rod - 0.1 * r["way"], H / 2 - 0.7), (-r["way"], 0), 0.9, r"$\vec{f}$", "weight", side="below")
+            with part("friction"):
+                q = (g[0] - 0.1 * push[0] - 0.7 * aside[0], g[1] - 0.1 * push[1] - 0.7 * aside[1])
+                sk.vector(q, (-push[0], -push[1]), 0.9, r"$\vec{f}$", "weight", side="below" if not upright else "left")
         if sc.distance is not None:
-            x2 = x_rod + r["way"] * 0.32 * W
-            sk.stroke((x2, -0.3), (x2, H + 0.3), "help", "semithick", "dashed")
-            sk.measure((x_rod, -0.8), (x2, -0.8), in_unit(sk, "x", sc.distance, sc.length_unit))
+            with part("final_position"):
+                sk.stroke(at(s_rod + travel, -0.3), at(s_rod + travel, H + 0.3), "help", "semithick", "dashed")
+            sk.measure(at(s_rod, -0.8), at(s_rod + travel, -0.8), in_unit(sk, "x", sc.distance, sc.length_unit),
+                       "" if not upright else "right")
     text = field_text(sk, sc.field)
-    sk.place_text([((W - 0.12, H + 0.1), "south east"), ((W - 0.12, H - 0.1), "north east"),
-                   ((W - 0.12, H + 0.6), "south east")], text, "\\small", options=sk._text_color("B"))
-    sk.measure((W + 0.25, 0), (W + 0.25, H), in_unit(sk, "L", sc.length, sc.length_unit), "right")
+    corner = [at(W, -0.55), at(W, H + 0.55), at(1.4, -0.55), at(1.4, H + 0.55)]
+    x, y, x_min = max(q[0] for q in corner) - 0.12, max(q[1] for q in corner), min(q[0] for q in corner)
+    with part("magnetic_field"):
+        sk.place_text([((x, y - 0.45), "south east"), ((x, y - 0.65), "north east"), ((x, y + 0.05), "south east")]
+                      if not upright else [((x_min - 0.1, y - 0.5), "east"), ((x_min - 0.1, y - 1.2), "east")],
+                      text, "\\small", options=sk._text_color("B"))
+    sk.measure(at(W + 0.25, 0), at(W + 0.25, H), in_unit(sk, "L", sc.length, sc.length_unit), names(ahead))
     sk.data(mass_text(sk, sc.mass) if sc.mass is not None else "",
-           f"$f = {sk.q(sc.friction, 'N')}$" if sc.friction else "",
-           f"$R = {sk.q(sc.resistance, chr(92) + 'Omega')}$" if sc.resistance is not None else "")
+            f"$f = {sk.q(sc.friction, 'N')}$" if sc.friction else "",
+            f"$R = {sk.q(sc.resistance, chr(92) + 'Omega')}$" if sc.resistance is not None else "")
     sk.result("I", r["I"] if sc.current is None else None, "A")
     sk.result("F", r["F"], "N")
     sk.result("a", r["a"], "m/s^2")
