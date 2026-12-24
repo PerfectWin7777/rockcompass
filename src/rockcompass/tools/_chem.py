@@ -12,11 +12,13 @@ from typing import Any, ClassVar, Dict, Iterator, List, Literal, Mapping, NamedT
 import numpy as np
 from pydantic import Field, PrivateAttr, model_validator
 
+from ..drafting.drawing import Box
 from ..drafting.scales import physical
 from ..errors import SpecError
 from ..render.escape import safe_math, safe_text
+from ..style import Ready, current, label_font, part, record, restored, stack, write_label
 from ._base import Spec, _rename_keys
-from ._physics import SMALL_TIP, TIP, Graph, PhysicsSpec, Sketch, label_size, number
+from ._physics import SMALL_TIP, TIP, Graph, PhysicsSpec, Sketch, factor, label_size, number
 from ._units import _plain as _spelled, read_number
 from .chemistry.formula import FormulaError, parse_species
 
@@ -799,17 +801,61 @@ class LabSketch(Sketch):
         self.put_text(((box.x0 + box.x1) / 2, y - physical(gap)), text, "north", "\\small")
         return y - physical(gap) - label_size(text)[1]
 
-    def legend(self, items: Sequence[Tuple[str, str]], right: Point) -> float:
-        """A key: styles and names, one under the other, its top right corner at ``right``. Returns its bottom."""
-        x, y = right
-        for style, text in items:
-            w, h = label_size(text)
-            w += 0.06 + 0.04 * w                             # LaTeX sets some formulas a little wider than measured
-            y -= h / 2
-            self.segment((x - w - 0.75, y), (x - w - 0.1, y), style, register=False)
-            self.write((x, y), text, "east")
-            y -= h / 2 + 0.08
+    def legend(self, items: Sequence[Tuple[str, ...]], right: Point, area: Optional[Box] = None) -> float:
+        """A key, its top right corner at ``right``: for each line its style, its text and the name of what it stands for.
+
+        The style moves it as a whole: to a side of the figure, or to a corner inside it (inside ``area``, the graph).
+        Returns its bottom.
+        """
+        with part("legend"):
+            look = dict(current(kind="text"))
+            if look.get("show") is False or look.get("label") is False:
+                record(" ")
+                return right[1]
+            font, rows = label_font("\\small", look), []
+            for style, text, *names in items:
+                record(text)
+                text = write_label(text, look)
+                w, h = label_size(text, font)
+                rows.append((style, text, names, w + 0.06 + 0.04 * w, h))       # LaTeX sets some formulas a little wider than measured
+            x, y = self._legend_place(look, right, area, max(r[3] for r in rows) + 0.75, sum(r[4] + 0.08 for r in rows))
+            outside = [n for n in stack() if n != "legend"]
+        color = look.get("label_color") or look.get("color")
+        with restored(outside):
+            for style, text, names, w, h in rows:
+                y -= h / 2
+                with part(*names):
+                    self.segment((x - w - 0.75, y), (x - w - 0.1, y), style, register=False)
+                self.put_text((x, y), Ready(text), "east", font, 0.0, f"text={color}" if color else "")
+                y -= h / 2 + 0.08
         return y
+
+    def named_curve(self, points: Sequence[Point], color: str = "") -> None:
+        """The name that the style gives to a curve ({"curve": {"label": "with a catalyst"}}), written along it."""
+        look = current(kind="text")
+        if not isinstance(look.get("label"), str) or len(points) < 2:
+            return
+        g, found = physical(0.12), []
+        for f in (0.45, 0.6, 0.3, 0.75, 0.2, 0.9):
+            x, y = points[int(f * (len(points) - 1))]
+            found += [((x, y + g), "south"), ((x + g, y), "west"), ((x, y - g), "north"), ((x - g, y), "east"),
+                      ((x + g, y + g), "south west"), ((x - g, y + g), "south east"), ((x + g, y - g), "north west"), ((x - g, y - g), "north east")]
+        self.later(lambda: self.place_text(found, "~", "\\small", options=f"text={color}" if color else ""))
+
+    def _legend_place(self, look: Dict[str, Any], right: Point, area: Optional[Box], w: float, h: float) -> Point:
+        """The top right corner of a key, where the style sends it."""
+        x, y = right
+        side = look.get("label_position")
+        if side:
+            box, g = self.bounds(), physical(0.25)
+            x = {"left": box.x0 - g, "right": box.x1 + g + w}.get(side, (box.x0 + box.x1 + w) / 2)
+            y = {"above": box.y1 + g + h, "below": box.y0 - g}.get(side, (box.y0 + box.y1 + h) / 2)
+            if " " in side or side == "center":                  # a corner, inside
+                box = area or box
+                x = box.x0 + g + w if "left" in side else box.x1 - g if "right" in side else (box.x0 + box.x1 + w) / 2
+                y = box.y1 - g if "above" in side else box.y0 + g + h if "below" in side else (box.y0 + box.y1 + h) / 2
+        dx, dy = look.get("label_shift", (0.0, 0.0))
+        return x + physical(dx / 10), y + physical(dy / 10)
 
 
 class LabGraph(Graph):
@@ -839,32 +885,48 @@ class CornerGraph(LabGraph):
 
     def axes(self) -> None:
         s, (x0, x1), (y0, y1) = self.s, self.xr, self.yr
-        if self.grid:
-            light = "black!18" if s.mono else "gray!30"
-            for v in self.ticks(0):
-                s.segment(self.at(v, y0), self.at(v, y1), f"{light}, very thin", register=False)
-            for v in self.ticks(1):
-                s.segment(self.at(x0, v), self.at(x1, v), f"{light}, very thin", register=False)
+        with part("grid"):
+            self._grid_lines((x0, x1), (y0, y1))
         right, top = (self.x(x1) + 0.3, self.y(y0)), (self.x(x0), self.y(y1) + 0.3)
-        s.arrow(self.at(x0, y0), right, "semithick", TIP)
-        s.arrow(self.at(x0, y0), top, "semithick", TIP)
+        with part(family=("axes",)):
+            s.arrow(self.at(x0, y0), right, "semithick", TIP)
+            s.arrow(self.at(x0, y0), top, "semithick", TIP)
         for axis in (0, 1):
             for v in self.ticks(axis):
                 p = self.at(v, y0) if axis == 0 else self.at(x0, v)
                 d = (0, 0.06) if axis == 0 else (0.06, 0)
-                s.segment((p[0] - d[0], p[1] - d[1]), (p[0] + d[0], p[1] + d[1]), "thin", register=False)
+                with part(family=("ticks",)):
+                    s.segment((p[0] - d[0], p[1] - d[1]), (p[0] + d[0], p[1] + d[1]), "thin", register=False)
         if self.names[0]:
-            s.place_text([((right[0] + 0.06, right[1]), "west"), ((right[0] + 0.02, right[1] - 0.1), "north")], self.names[0], "\\small")
+            with part("x_axis_name", family=("axis_names",)):
+                s.place_text([((right[0] + 0.06, right[1]), "west"), ((right[0] + 0.02, right[1] - 0.1), "north")], self.names[0], "\\small")
         if self.names[1]:
-            s.place_text([((top[0] + 0.12, top[1] - 0.05), "west"), ((top[0], top[1] + 0.05), "south")], self.names[1], "\\small")
+            with part("y_axis_name", family=("axis_names",)):
+                s.place_text([((top[0] + 0.12, top[1] - 0.05), "west"), ((top[0], top[1] + 0.05), "south")], self.names[1], "\\small")
         s.later(self._tick_labels)
         self._cross = (x0, y0)
 
 
 def cross(sk: Sketch, p: Point, size: float = 0.075, style: str = "black, semithick") -> None:
-    """A measured point."""
-    for sign in (1, -1):
-        sk.segment((p[0] - size, p[1] - size * sign), (p[0] + size, p[1] + size * sign), style)
+    """A measured point: a cross, or the ``marker`` that the style asks for."""
+    with part("points", "measurements"):
+        marker, size = current().get("marker", "cross"), size * factor()
+        x, y = p
+        if marker == "dot":
+            sk.raw(rf"\fill[{style.split(',')[0]}] ({x:.3f},{y:.3f}) circle ({size:.3f});")
+        elif marker == "circle":
+            sk.raw(rf"\draw[{style}, fill=white] ({x:.3f},{y:.3f}) circle ({size:.3f});")
+        elif marker == "square":
+            sk.raw(rf"\filldraw[{style}] ({x - size:.3f},{y - size:.3f}) rectangle ({x + size:.3f},{y + size:.3f});")
+        if marker in ("dot", "circle", "square"):
+            sk._register([(x - size, y), (x + size, y)])
+        r = 1.3 * size
+        if marker in ("plus", "star"):
+            sk.segment((x - r, y), (x + r, y), style)
+            sk.segment((x, y - r), (x, y + r), style)
+        if marker in ("cross", "star"):
+            for sign in (1, -1):
+                sk.segment((x - size, y - size * sign), (x + size, y + size * sign), style)
 
 
 def couple_scale(sk: "LabSketch", rows: Sequence[Tuple[float, str, str]], pair: Optional[Tuple[Any, Any]], axis: str,
@@ -897,36 +959,49 @@ def couple_scale(sk: "LabSketch", rows: Sequence[Tuple[float, str, str]], pair: 
     lw = max(label_size(f"${chem(a)}$")[0] for _, a, _ in rows)
     rw = max(label_size(f"${chem(b)}$")[0] for _, _, b in rows)
     bottom, top = min(0.0, ys[0]) - 0.45, max(h, ys[-1]) + 0.5
-    sk.arrow(*(((0, top), (0, bottom)) if down else ((0, bottom), (0, top))), "thick", TIP)
-    sk.write(*(((0, bottom - 0.05), axis, "north") if down else ((0, top + 0.05 + physical(0.1)), axis, "base")))
+    with part("axis", family=("axes",)):
+        sk.arrow(*(((0, top), (0, bottom)) if down else ((0, bottom), (0, top))), "thick", TIP)
+    with part("axis_name", family=("axis_names",)):
+        sk.write(*(((0, bottom - 0.05), axis, "north") if down else ((0, top + 0.05 + physical(0.1)), axis, "base")))
     texts = ["" if spec.qualitative else "?" if spec.asks(asked) or spec.asks(a) or spec.asks(b) else f"${written(v)}$"
              for v, a, b in rows]
     vmax = max(label_size(t, "\\footnotesize")[0] if t else 0.0 for t in texts)
-    for (v, a, b), yy, text in zip(rows, ys, texts):
-        sk.segment((-0.1, y(v)), (0.1, y(v)), "thick", register=False)
-        for side in (-1, 1):
-            sk.segment((side * 0.1, y(v)), (side * 0.45, yy), "thin", register=False)
-            sk.segment((side * 0.45, yy), (side * 0.6, yy), "thin", register=False)
-        sk.write((-0.7, yy), f"${chem(a)}$", "east", "path" if pair and (v, a, b) == pair[0] else "black")
-        sk.write((0.7, yy), f"${chem(b)}$", "west", "path" if pair and (v, a, b) == pair[1] else "black")
-        if text:
-            sk.put_text((0.7 + rw + 0.35 + vmax, yy), text, "east", "\\footnotesize")
+    forms = {"acids": ("acid_names", "base_names"), "oxidants": ("oxidant_names", "reductant_names")}[titles[0]]
+    for number_, ((v, a, b), yy, text) in enumerate(zip(rows, ys, texts), 1):
+        with part("couples", f"couple_{len(rows) + 1 - number_ if down else number_}"):
+            with part("couple_ticks"):
+                sk.segment((-0.1, y(v)), (0.1, y(v)), "thick", register=False)
+                for side in (-1, 1):
+                    sk.segment((side * 0.1, y(v)), (side * 0.45, yy), "thin", register=False)
+                    sk.segment((side * 0.45, yy), (side * 0.6, yy), "thin", register=False)
+            for x, form, anchor, name, reacts in ((-0.7, a, "east", forms[0], pair and (v, a, b) == pair[0]),
+                                                  (0.7, b, "west", forms[1], pair and (v, a, b) == pair[1])):
+                with part(name, "reagent_names" if reacts else ""):
+                    sk.write((x, yy), f"${chem(form)}$", anchor, "path" if reacts else "black")
+            if text:
+                with part("couple_values"):
+                    sk.put_text((0.7 + rw + 0.35 + vmax, yy), text, "east", "\\footnotesize")
     middle = label_size(axis)[0] / 2 + physical(0.15)
     for side, wide, word in ((-1, lw, titles[0]), (1, rw, titles[1])):
         text = rf"\textbf{{{sk.t(word)}}}"
         x = max(0.7 + wide / 2, middle + label_size(text)[0] / 2)
-        sk.put_text((side * x, top + 0.05 + physical(0.1)), text, "base", "\\small")      # one line of writing for the three
+        with part("headings"):
+            sk.put_text((side * x, top + 0.05 + physical(0.1)), text, "base", "\\small")      # one line of writing for the three
     xs = (-0.7 - lw - 0.45, 0.7 + rw + 0.35 + vmax + 0.35)
     for (word, way), x, side in zip(strengths, xs, (-1, 1)):
         a, b = (h * 0.15, h * 0.85) if (way > 0) is not down else (h * 0.85, h * 0.15)
-        sk.arrow((x, a), (x, b), "semithick", SMALL_TIP)
-        sk.put_text((x + side * 0.08, h / 2), sk.t(word), "south" if side < 0 else "north", "\\footnotesize", 90.0)
+        with part("strengths", "strength_arrows"):
+            sk.arrow((x, a), (x, b), "semithick", SMALL_TIP)
+        with part("strengths", "strength_names"):
+            sk.put_text((x + side * 0.08, h / 2), sk.t(word), "south" if side < 0 else "north", "\\footnotesize", 90.0)
     if pair and not spec.statement:                 # the two forms that react are joined, each gives the other of its couple
         ya, yb = ys[list(rows).index(pair[0])], ys[list(rows).index(pair[1])]
         style = f"{sk.color('path')}, very thick"
-        sk.segment((0.62, yb), (-0.62, ya), style, register=False)
+        with part("gamma"):
+            sk.segment((0.62, yb), (-0.62, ya), style, register=False)
         for a, b in (((0.62, yb), (-0.62, yb)), ((-0.62, ya), (0.62, ya))):
-            sk.raw(rf"\draw[{style}, -{{{TIP}}}] ({a[0]:.3f},{a[1]:.3f}) -- ({b[0]:.3f},{b[1]:.3f});")
+            with part("gamma"):
+                sk.raw(rf"\draw[{style}, -{{{TIP}}}] ({a[0]:.3f},{a[1]:.3f}) -- ({b[0]:.3f},{b[1]:.3f});")
     return sk.bounds().y0
 
 

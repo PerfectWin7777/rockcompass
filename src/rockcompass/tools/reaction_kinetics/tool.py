@@ -6,8 +6,10 @@ from typing import Any, Dict, List, Tuple
 
 import numpy as np
 
+from ...drafting.drawing import Box
 from ...drafting.scales import physical
 from ...registry import register
+from ...style import current, part, wanted
 from .._base import BaseTool
 from .._chem import CornerGraph, LabGraph, LabSketch, chem, cross
 from .._physics import Graph, clip_line, label_size, nice_step
@@ -74,32 +76,37 @@ class Kinetics:
         g = LabGraph(sk, (0.0, 0.0), (w, h), (0.0, o["end"]), (0.0, 1.1 * top), self.time_axis(), y_name, 8, 6,
                   show.grid and self.numbers, self.numbers, self.numbers, steps=(sc.x_step, sc.y_step))
         names = []
-        if show.curve:
+        shown = wanted("curve", show.curve, "curves")
+        if shown:
             for k, c in enumerate(o["curves"]):
                 style = sk.series(k) if k < 4 else f"{sk.color('force')}, very thick"
                 last = c.get("last", o["end"])
                 t = np.linspace(o["first"], min(last, o["end"]), 500)
-                g.curve(list(zip(t.tolist(), np.asarray(c["f"](t)[0]).tolist())), style)
+                own = ("curves", f"curve_{k + 1}" if len(o["curves"]) > 1 else "curve")
+                with part(*own):
+                    g.curve(list(zip(t.tolist(), np.asarray(c["f"](t)[0]).tolist())), style)
+                    sk.named_curve([g.at(*q) for q in zip(t.tolist(), np.asarray(c["f"](t)[0]).tolist())], style.split(",")[0])
                 if len(o["curves"]) > 1:
-                    names.append((style, self.run_name(c)))
+                    names.append((style, self.run_name(c), *own))
             if o["product"]:
-                g.curve(list(zip(ts.tolist(), np.asarray(o["product"](ts)[0]).tolist())), sk.series(1 if len(o["curves"]) == 1 else len(o["curves"])))
+                with part("curves", "product_curve"):
+                    g.curve(list(zip(ts.tolist(), np.asarray(o["product"](ts)[0]).tolist())), sk.series(1 if len(o["curves"]) == 1 else len(o["curves"])))
                 made = f"${self.y_symbol(sc.product)}$"
                 if len(o["curves"]) == 1:
-                    names = [(sk.series(0), f"${name}$"), (sk.series(1), made)]
+                    names = [(sk.series(0), f"${name}$", "curves", "curve"), (sk.series(1), made, "curves", "product_curve")]
                 else:                                      # every run of the reactant, then the product of the first one
-                    names = [(style, f"${name}$, {text}") for style, text in names] + [(sk.series(len(o["curves"])), made)]
-        if show.points:
+                    names = [(style, f"${name}$, {text}", *own) for style, text, *own in names] + [(sk.series(len(o["curves"])), made, "curves", "product_curve")]
+        if sc.measurements and wanted("measurements", show.points, "points"):
             for t, y in sc.measurements:
                 p = g.at(t, y)
                 if p[0] <= w + 0.01:
                     cross(sk, p)
-        if not st and show.curve:
+        if not st and shown:
             self.progress_answers(g, name, unit)
         falling = (o["final"] or 0.0) <= o["curves"][0]["initial"] and not o["product"] if o["final"] is not None else False
         if names:
-            total = sum(label_size(n)[1] + 0.08 for _, n in names)
-            sk.legend(names, (w - 0.1, h - 0.1) if falling else (w - 0.1, 0.55 * h + total / 2))
+            total = sum(label_size(q[1])[1] + 0.08 for q in names)
+            sk.legend(names, (w - 0.1, h - 0.1) if falling else (w - 0.1, 0.55 * h + total / 2), Box(0, 0, w, h))
         self.progress_data(name, unit)
         return sk
 
@@ -169,11 +176,13 @@ class Kinetics:
         c = o["curves"][0]
         gap = physical(0.09)
         rising = o["final"] is not None and o["final"] > c["initial"]
-        if show.limit and o["final"] is not None and (rising or o["final"] > 0.02 * c["initial"]):
-            g.guide((0, o["final"]), (o["end"], o["final"]))
-            sk.place_text([((g.x(0.6 * o["end"]), g.y(o["final"]) + gap), "south"), ((g.x(0.3 * o["end"]), g.y(o["final"]) + gap), "south")],
-                          sk.put(f"{name}_{{\\infty}}", o["final"], unit), "\\small")
-        if show.half_life and c["half"] is not None and len(o["curves"]) == 1:
+        if o["final"] is not None and (rising or o["final"] > 0.02 * c["initial"]) and wanted("limit", show.limit):
+            with part("limit", "limit_line"):
+                g.guide((0, o["final"]), (o["end"], o["final"]))
+            with part("limit", "limit_label"):
+                sk.place_text([((g.x(0.6 * o["end"]), g.y(o["final"]) + gap), "south"), ((g.x(0.3 * o["end"]), g.y(o["final"]) + gap), "south")],
+                              sk.put(f"{name}_{{\\infty}}", o["final"], unit), "\\small")
+        if c["half"] is not None and len(o["curves"]) == 1 and wanted("half_life", show.half_life):
             for n in range(1, show.half_lives + 1 if c["k"] is not None else 2):
                 if c["k"] is not None:
                     level = c["initial"] / 2 ** n
@@ -184,10 +193,12 @@ class Kinetics:
                 if t > o["end"] * 1.0001:
                     break
                 p = g.at(t, level)
-                if n < 4:                                    # the next ones would cross the names of the times
-                    g.guide((0, level), (t, level))
-                g.guide((t, 0), (t, level))
-                sk.point(p, 0.055)
+                with part("half_life", "half_life_guides"):
+                    if n < 4:                                # the next ones would cross the names of the times
+                        g.guide((0, level), (t, level))
+                    g.guide((t, 0), (t, level))
+                with part("half_life", "half_life_points"):
+                    sk.point(p, 0.055)
                 mult = "" if n == 1 else str(n)
                 x_name = f"{mult}t_{{1/2}}" if sc.order == 1 or n == 1 else f"t_{{{n}}}"
                 text = sk.put(x_name, t, rf"\mathrm{{{self.time}}}") if n == 1 else f"${x_name}$"
@@ -195,14 +206,18 @@ class Kinetics:
                     text = f"${x_name}$"                 # the value goes with the results
                 spots = [((p[0] + gap, 0.09), "south west"), ((p[0] - gap, 0.09), "south east"), ((p[0] + gap, 0.5), "south west"),
                          ((p[0] - gap, 0.5), "south east"), ((p[0] + gap, 1.0), "south west"), ((p[0] - gap, 1.0), "south east")]
-                sk.later(lambda c=spots, v=text: sk.place_text(c, v, "\\small"))
+                with part("half_life", "half_life_labels"):
+                    sk.later(lambda c=spots, v=text: sk.place_text(c, v, "\\small"))
                 apart = g.y(c["initial"] / 2 ** n) - g.y(c["initial"] / 2 ** (n + 1))
                 if c["k"] is not None and n < 4 and (n == 1 or apart > physical(0.32)):
-                    sk.place_text([((gap, p[1] + 0.6 * gap), "south west"), ((gap, p[1] - 0.6 * gap), "north west"),
-                                   ((p[0] + gap, p[1] + 0.6 * gap), "south west")],
-                                  f"${name}_0/{2 ** n}$", "\\small")
+                    with part("half_life", "level_labels"):
+                        beside = [((p[0] + gap, p[1]), "west")] if current(kind="text").get("label_position") == "right" else []
+                        sk.place_text(beside or [((gap, p[1] + 0.6 * gap), "south west"), ((gap, p[1] - 0.6 * gap), "north west"),
+                                       ((p[0] + gap, p[1] + 0.6 * gap), "south west")],
+                                      f"${name}_0/{2 ** n}$", "\\small")
         for k, q in enumerate(o["tangents"], 1):
-            self.tangent(g, q, k)
+            with part("tangents", f"tangent_{k}"):
+                self.tangent(g, q, k)
 
     def short(self, g: Graph) -> bool:
         """Names alone on a small graph whose values are written under it."""
@@ -228,7 +243,8 @@ class Kinetics:
                 a = tuple(np.array(p) - u * min(da, reach))
                 b = tuple(np.array(p) + u * min(db, reach))
             sk.line([a, b], f"{sk.color('third')}, thick")
-        sk.point(p, 0.06, "third")
+        with part("contact_points"):
+            sk.point(p, 0.06, "third")
         tail = f"_{k}" if many else ""
         spec = self.spec
         text = f"$v{tail}$" if self.short(g) else sk.put(f"v{tail}", q["rate"], per(self.y_unit(), self.time, spec))
@@ -243,7 +259,8 @@ class Kinetics:
                 for s_ in (1, -1):
                     d = c + s_ * n * gap
                     found.append((tuple(d), ("south" if s_ * n[1] > 0 else "north") + (" west" if s_ * n[0] >= 0 else " east")))
-        sk.place_text(found or [((p[0] + 0.2, p[1] + 0.2), "south west")], text, "\\small", options=sk._text_color("third"))
+        with part("rate_labels"):
+            sk.place_text(found or [((p[0] + 0.2, p[1] + 0.2), "south west")], text, "\\small", options=sk._text_color("third"))
 
     # -- the order ----------------------------------------------------------------------
     def linear(self) -> LabSketch:
@@ -275,7 +292,8 @@ class Kinetics:
                 continue
             a, b = g.at(0.0, line(0.0)), g.at(end, line(end))
             for run in clip_line([a, b], origin, (origin[0] + w, origin[1] + h)):
-                sk.line(run, f"{sk.color('path')}, thick")
+                with part("fit_line", *([f"line_{i + 1}"] if n > 1 else [])):
+                    sk.line(run, f"{sk.color('path')}, thick")
             down = r["slope"] < 0
             rows = [sk.put("R^2", r["R2"], "", 4), sk.put("k", r["k"], self.k_unit(r["order"]))]
             if n > 1:
@@ -283,13 +301,15 @@ class Kinetics:
             if n > 1:                      # under its graph
                 y = origin[1] - physical(0.6)
                 for text in rows:
-                    sk.write((origin[0] + w / 2, y), text, "north")
+                    with part("graph_names" if "Ord" in text and "textbf" in text else "fit_labels"):
+                        sk.write((origin[0] + w / 2, y), text, "north")
                     y -= label_size(text)[1] + physical(0.1)
                 continue
             y = origin[1] + (h - 0.1 if down else 0.15 + sum(label_size(t)[1] + 0.1 for t in rows))
             wide = max(label_size(t)[0] for t in rows)
             for text in rows:
-                sk.write((origin[0] + w - wide if down else origin[0] + w - 0.05, y), text, "north west" if down else "north east")
+                with part("fit_labels"):
+                    sk.write((origin[0] + w - wide if down else origin[0] + w - 0.05, y), text, "north west" if down else "north east")
                 y -= label_size(text)[1] + 0.1
             sk.answer(f"{name}_0", r["c0"], self.y_unit())
             sk.answer("t_{1/2}", r["half"], rf"\mathrm{{{self.time}}}")
@@ -313,13 +333,15 @@ class Kinetics:
                 return o["slope"] * x / 1e3 + o["intercept"]
 
             for run in clip_line([g.at(g.xr[0], line(g.xr[0])), g.at(g.xr[1], line(g.xr[1]))], (0, 0), (w, h)):
-                sk.line(run, f"{sk.color('path')}, thick")
+                with part("fit_line"):
+                    sk.line(run, f"{sk.color('path')}, thick")
             f = o["facts"]
             rows = [sk.put(r"\mathrm{slope}" if spec.language == "en" else r"\mathrm{pente}", o["slope"], r"\mathrm{K}"),
                     sk.put("E_a", f["activation_energy_kJ_per_mol"], r"\mathrm{kJ/mol}")]
             y = h - 0.1
             for text in rows:
-                sk.write((w - 0.05, y), text, "north east")
+                with part("fit_labels"):
+                    sk.write((w - 0.05, y), text, "north east")
                 y -= label_size(text)[1] + 0.1
             unit = unit_math(sc.rate_unit) if sc.rate_unit else ""
             sk.answer("E_a", f["activation_energy_kJ_per_mol"], r"\mathrm{kJ/mol}")
@@ -347,7 +369,7 @@ class Kinetics:
                 continue
             x = value if drawn else end * (0.74 if k == 0 else 0.74 * value / sc.activation_energy)
             place[symbol] = x
-        if sc.shade and not st:
+        if place and not st and wanted("areas", sc.shade):
             for symbol, tone in (("E_{a,\\mathrm{cat}}", 1), ("E_a", 0)):
                 if symbol not in place:
                     continue
@@ -357,30 +379,37 @@ class Kinetics:
                     color = ("black!28", "black!14") if sk.mono else ("red!25", "orange!22")
                     if k and tone == 0:
                         color = ("black!14", "black!8") if sk.mono else ("blue!18", "orange!22")
-                    sk.raw(rf"\fill[{color[tone]}] " + " -- ".join(f"({p[0]:.3f},{p[1]:.3f})" for p in pts) + " -- cycle;")
+                    with part("areas", "catalysed_area" if tone else ""):
+                        sk.raw(rf"\fill[{color[tone]}] " + " -- ".join(f"({p[0]:.3f},{p[1]:.3f})" for p in pts) + " -- cycle;")
         names = []
         for k, (t, f) in enumerate(zip(sc.temperatures, fs)):
             xs = np.linspace(0, end, 500)
-            g.curve(list(zip(xs.tolist(), f(xs).tolist())), sk.series(k))
+            own = ("curves", f"curve_{k + 1}" if len(fs) > 1 else "curve")
+            with part(*own):
+                g.curve(list(zip(xs.tolist(), f(xs).tolist())), sk.series(k))
             text = sk.put("T" if len(fs) == 1 else f"T_{k + 1}", t, r"^\circ\mathrm{C}")
-            names.append((sk.series(k), text))
-        beside = max((g.x(x) for x in place.values()), default=0.0) + physical(1.5) < w - 1.0 - max(label_size(n)[0] for _, n in names)
-        sk.legend(names, (w - 0.1, h - 0.1 if beside else h + physical(0.5) + sum(label_size(n)[1] + 0.08 for _, n in names)))
+            names.append((sk.series(k), text, *own))
+        beside = max((g.x(x) for x in place.values()), default=0.0) + physical(1.5) < w - 1.0 - max(label_size(q[1])[0] for q in names)
+        sk.legend(names, (w - 0.1, h - 0.1 if beside else h + physical(0.5) + sum(label_size(q[1])[1] + 0.08 for q in names)), Box(0, 0, w, h))
         marks = {symbol: sk.put(symbol, sc.activation_energy if symbol == "E_a" else sc.catalysed_energy, r"\mathrm{kJ/mol}") for symbol in place}
         ends = sorted(g.x(x) for x in place.values())
         near = len(ends) == 2 and ends[1] - ends[0] < label_size(list(marks.values())[1])[0] / 2      # two names side by side: the left one above
         for symbol, x in place.items():
             p = g.x(x)
             top_ = 0.62 * h if len(place) == 1 or (symbol == "E_a") is not near else 0.62 * h - physical(0.75)
-            sk.segment((p, 0), (p, top_), f"{sk.color('help')}, semithick, dashed")
-            sk.place_text([((p, top_ + 0.06), "south")] * (not near) + [((p + 0.05, top_ + 0.06), "south west"), ((p - 0.05, top_ + 0.06), "south east"), ((p - 0.08, top_ - 0.1), "north east"),
+            own = "activation_line" if symbol == "E_a" else "catalysed_line"
+            with part("energy_lines", own):
+                sk.segment((p, 0), (p, top_), f"{sk.color('help')}, semithick, dashed")
+            with part("energy_labels", "activation_label" if symbol == "E_a" else "catalysed_label"):
+                sk.place_text([((p, top_ + 0.06), "south")] * (not near) + [((p + 0.05, top_ + 0.06), "south west"), ((p - 0.05, top_ + 0.06), "south east"), ((p - 0.08, top_ - 0.1), "north east"),
                            ((p + 0.08, top_ - 0.1), "north west")],
                           marks[symbol], "\\small")
         if not drawn and place:            # the cut of the axis
             x = 0.5 * (g.x(max(place.values())) + g.x(min(6.4 * max(rts), 0.9 * end)))
             x = g.x(0.66 * end) if len(place) == 1 else x
             for d in (-0.05, 0.05):
-                sk.segment((x + d - 0.05, -0.12), (x + d + 0.05, 0.12), "semithick", register=False)
+                with part("axes", "axis_break"):
+                    sk.segment((x + d - 0.05, -0.12), (x + d + 0.05, 0.12), "semithick", register=False)
         if sc.activation_energy and not st and self.numbers:
             for k, t in enumerate(sc.temperatures, 1):
                 tail = f"_{k}" if len(fs) > 1 else ""

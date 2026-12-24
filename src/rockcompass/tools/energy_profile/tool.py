@@ -6,9 +6,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from ...drafting.drawing import Box
 from ...drafting.scales import physical
 from ...errors import SpecError
 from ...registry import register
+from ...style import part, wanted
 from .._base import BaseTool
 from .._chem import LabSketch, chem, graduations
 from .._physics import TIP, label_size, sig
@@ -171,9 +173,12 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
         return base + (v - low) / max(high - low, 1e-9) * (top - base)
 
     axis = {"energy": "energy", "enthalpy": "enthalpy", "gibbs": "Gibbs energy", "potential": "potential energy"}[sc.quantity]
-    sk.arrow((0, 0), (0, h), "semithick", TIP)
-    sk.arrow((0, 0), (w, 0), "semithick", TIP)
-    sk.write((0.12, h - 0.02), sk.t(axis) + (f" (${KJ}$)" if graded else ""), "west")
+    with part("axes", "energy_axis"):
+        sk.arrow((0, 0), (0, h), "semithick", TIP)
+    with part("axes", "reaction_axis"):
+        sk.arrow((0, 0), (w, 0), "semithick", TIP)
+    with part("axis_names", "y_axis_name"):
+        sk.write((0.12, h - 0.02), sk.t(axis) + (f" (${KJ}$)" if graded else ""), "west")
     if graded:
         if o["guessed"]:
             raise SpecError("y_step: values on the axis need the energies themselves; not given: " + ", ".join(o["guessed"]))
@@ -182,11 +187,14 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
         skip = math.ceil(1.1 * label_size("$0$", "\\footnotesize")[1] * unit / sc.y_step)      # close graduations: not all of them written
         for v in graduations(first, last, sc.y_step, "y_step"):
             at = y(v - sc.reactants_energy)
-            sk.segment((-0.06, at), (0.06, at), "thin", register=False)
+            with part("ticks"):
+                sk.segment((-0.06, at), (0.06, at), "thin", register=False)
             if round(v / sc.y_step) % skip:
                 continue
-            sk.put_text((-physical(0.1), at), f"${sk.n(v)}$", "east", "\\footnotesize")
-    sk.write((w, -0.12), sk.t("reaction coordinate"), "north east")
+            with part("ticks", "tick_labels"):
+                sk.put_text((-physical(0.1), at), f"${sk.n(v)}$", "east", "\\footnotesize")
+    with part("axis_names", "x_axis_name"):
+        sk.write((w, -0.12), sk.t("reaction coordinate"), "north east")
     flat = 0.17 * w                              # the levels of the reactants and of the products
 
     def curve(b: Barrier, style: str) -> Dict[str, List[float]]:
@@ -204,50 +212,65 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
                 pts.append((float(xa + (xb - xa) * t), float(ya + (yb - ya) * (1 - math.cos(math.pi * t)) / 2)))
         pts.append((w - 0.25, y(b.levels[-1])))
         sk.line(pts, style)
+        sk.named_curve(pts[70:-15], style.split(",")[0])
         return {"tops": xs_top, "levels": xs_level}
 
     if fast:
         dashed = "black, thick, dashed" if sk.mono else f"{sk.color('second')}, thick, dashed"
-        f_at = curve(fast, dashed)
-    at = curve(main, f"{sk.color('path')}, very thick")
+        with part("curves", "catalysed_curve"):
+            f_at = curve(fast, dashed)
+    with part("curves", "curve"):
+        at = curve(main, f"{sk.color('path')}, very thick")
     gap = physical(0.1)
     # names of the levels, under them
     left = formula_text(sc.reactants) if sc.reactants else sk.t("reactants")
     right = formula_text(sc.products) if sc.products else sk.t("products")
-    sk.write((0.12 + flat / 2, y(0.0) - gap), left, "north") if label_size(left)[0] < flat + 0.4 else \
-        sk.write((0.15, y(0.0) - gap), left, "north west")
-    up = o["dh"] > 0 and show.enthalpy and not st             # the arrow of the enthalpy comes from below
-    if label_size(right)[0] < flat + 0.4:
-        sk.write((w - 0.25 - flat / 2, y(o["dh"]) + (gap if up else -gap)), right, "south" if up else "north")
-    else:
-        sk.write((w - 0.2, y(o["dh"]) + (gap if up else -gap)), right, "south east" if up else "north east")
+    enthalpy = not (st and spec.qualitative) and abs(o["dh"]) > 1e-9 and wanted("enthalpy_arrow", show.enthalpy, "arrows")
+    with part("level_names", "reactants"):
+        sk.write((0.12 + flat / 2, y(0.0) - gap), left, "north") if label_size(left)[0] < flat + 0.4 else \
+            sk.write((0.15, y(0.0) - gap), left, "north west")
+    up = o["dh"] > 0 and enthalpy and not st                  # the arrow of the enthalpy comes from below
+    with part("level_names", "products"):
+        if label_size(right)[0] < flat + 0.4:
+            sk.write((w - 0.25 - flat / 2, y(o["dh"]) + (gap if up else -gap)), right, "south" if up else "north")
+        else:
+            sk.write((w - 0.2, y(o["dh"]) + (gap if up else -gap)), right, "south east" if up else "north east")
     for k, name in enumerate(main.names):
         if name:
-            sk.place_text([((at["levels"][k], y(main.levels[k]) - gap), "north")], formula_text(name), "\\small")
-    if show.transition_state:
+            with part("level_names", "intermediates", f"intermediate_{k}"):
+                sk.place_text([((at["levels"][k], y(main.levels[k]) - gap), "north")], formula_text(name), "\\small")
+    states = wanted("transition_state_names", show.transition_state, "labels")
+    if states:
         for k, x in enumerate(at["tops"]):
             text = formula_text(main.states[k]) if main.states[k] else (sk.t("transition state") if len(at["tops"]) == 1 and not st else "")
             if text:
-                sk.write((x, y(main.tops[k]) + gap), text, "south")
-    if fast and show.transition_state:
+                with part("labels", "transition_state_names", f"transition_state_{k + 1}"):
+                    sk.write((x, y(main.tops[k]) + gap), text, "south")
+    if fast and states:
         for k, x in enumerate(f_at["tops"]):
             if fast.states[k]:
-                sk.place_text([((x, y(fast.tops[k]) - gap), "north"), ((x, y(fast.tops[k]) + gap), "south")], formula_text(fast.states[k]),
-                              "\\small", options=sk._text_color("second"))
+                with part("labels", "transition_state_names", "catalysed_state_names"):
+                    sk.place_text([((x, y(fast.tops[k]) - gap), "north"), ((x, y(fast.tops[k]) + gap), "south")], formula_text(fast.states[k]),
+                                  "\\small", options=sk._text_color("second"))
     if fast:
         n0 = sk.t(sc.catalysed.label) if sc.catalysed.label else sk.t("with a catalyst")
-        items = [(f"{sk.color('path')}, very thick", sk.t("without a catalyst")), (dashed, n0)]
+        items = [(f"{sk.color('path')}, very thick", sk.t("without a catalyst"), "curves", "curve"), (dashed, n0, "curves", "catalysed_curve")]
         above = h + 0.1
         peak = [label_size(t)[0] / 2 for t in [formula_text(main.states[0]) if main.states[0] else sk.t("transition state")]]
-        if show.transition_state and w - max(label_size(t)[0] for _, t in items) - 1.0 < at["tops"][-1] + peak[0]:
-            above = max(above, y(max(main.tops)) + physical(0.6) + sum(label_size(t)[1] + 0.08 for _, t in items))      # above the name of the summit
-        sk.legend(items, (w, above))
+        if states and w - max(label_size(q[1])[0] for q in items) - 1.0 < at["tops"][-1] + peak[0]:
+            above = max(above, y(max(main.tops)) + physical(0.6) + sum(label_size(q[1])[1] + 0.08 for q in items))      # above the name of the summit
+        sk.legend(items, (w, above), Box(0, 0, w, h))
     if st and spec.qualitative:
         return sk
     help_ = f"{sk.color('help')}, thin, dashed"
     arrow = "Stealth[length=1.9mm,width=1.3mm]"
 
-    def measure(x: float, a: float, b: float, text: str, side: str, role: str) -> None:
+    def measure(x: float, a: float, b: float, text: str, side: str, role: str, name: str, *own: str) -> None:
+        with part("arrows", f"{name}_arrow", *own):
+            raise_to(x, a, b, text, side, role, name)
+
+    def raise_to(x: float, a: float, b: float, text: str, side: str, role: str, name: str) -> None:
+        """The arrow of an energy, from a level to another, and its value."""
         if not text:
             return
         sk.raw(rf"\draw[{sk.color(role)}, semithick, -{{{arrow}}}] ({x:.3f},{a:.3f}) -- ({x:.3f},{b:.3f});")
@@ -266,13 +289,19 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
             side = "left"
         if x < 1.0 and role == "force":                         # beside the axis: over the dashed line rather than across the axis
             found = [found[0], found[1], ((0.12, max(a, b) + gap), "south west"), *found[2:]]
-        sk.place_text(found if side == "left" else [found[1], found[0], *found[2:]], text, "\\small", options=sk._text_color(role))
+        with part("labels", f"{name}_label"):
+            sk.place_text(found if side == "left" else [found[1], found[0], *found[2:]], text, "\\small", options=sk._text_color(role))
+
+    def help_line(p: Point, q: Point) -> None:
+        with part("guides"):
+            sk.segment(p, q, help_, register=False)
 
     valued = not spec.qualitative
     known_dh, known_ea, known_cat = (valued and k not in o["guessed"] for k in ("enthalpy", "activation_energy", "catalysed"))
     single = len(main.tops) == 1
     x_top = at["tops"][0]
-    if show.activation_energy:
+    activation = wanted("activation_arrow", show.activation_energy, "arrows")
+    if activation:
         for k, x in enumerate(at["tops"]):
             here, up = main.levels[k], main.tops[k]
             symbol = "E_a" if single else f"E_{{a{k + 1}}}"
@@ -280,36 +309,36 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
             if not text:
                 continue
             if single and (fast or y(up) - y(here) < 2.0):       # a low hill: the arrow stands on its left
-                sk.segment((0.3, y(up)), (x, y(up)), help_, register=False)
-                measure(0.45, y(here), y(up), text, "right", "force")
+                help_line((0.3, y(up)), (x, y(up)))
+                measure(0.45, y(here), y(up), text, "right", "force", "activation")
                 continue
-            sk.segment((at["levels"][k] - (0 if k else 0.2), y(here)), (x, y(here)), help_, register=False)
-            measure(x, y(here), y(up), text, "left" if single else "right", "force")
-    if fast and show.activation_energy:
+            help_line((at["levels"][k] - (0 if k else 0.2), y(here)), (x, y(here)))
+            measure(x, y(here), y(up), text, "left" if single else "right", "force", "activation", *([] if single else [f"step_{k + 1}"]))
+    if fast and activation:
         n = len(fast.tops)
         for k, x in enumerate(f_at["tops"]):
             here, up = fast.levels[k], fast.tops[k]
             symbol = r"E_{a,\mathrm{cat}}" if n == 1 else rf"E'_{{a{k + 1}}}"
             if n == 1 and single:
                 xs = x + 0.29 * w
-                sk.segment((x_top, y(here)), (xs + 0.15, y(here)), help_, register=False)
-                sk.segment((x, y(up)), (xs + 0.15, y(up)), help_, register=False)
-                measure(xs, y(here), y(up), written(sk, symbol, up - here if known_cat else None, KJ), "right", "second")
+                help_line((x_top, y(here)), (xs + 0.15, y(here)))
+                help_line((x, y(up)), (xs + 0.15, y(up)))
+                measure(xs, y(here), y(up), written(sk, symbol, up - here if known_cat else None, KJ), "right", "second", "catalysed")
             else:
-                measure(x, y(here), y(up), written(sk, symbol, up - here if known_cat else None, KJ), "right", "second")
+                measure(x, y(here), y(up), written(sk, symbol, up - here if known_cat else None, KJ), "right", "second", "catalysed")
     x_dh = w - 0.62 * flat - 0.25
-    if show.reverse and single:
-        if show.enthalpy and abs(o["dh"]) > 1e-9:                # its value stays clear of the arrow of the enthalpy, drawn after it
+    if single and wanted("reverse_arrow", show.reverse, "arrows"):
+        if enthalpy:                # its value stays clear of the arrow of the enthalpy, drawn after it
             sk._register([(x_dh, y(0.0)), (x_dh, y(o["dh"]))])
         x = x_top + (0.25 if not fast else 0.22) * w
-        sk.segment((x_top, y(main.tops[0])), (x + 0.15, y(main.tops[0])), help_, register=False)
-        sk.segment((x - 0.1, y(o["dh"])), (w - flat - 0.2, y(o["dh"])), help_, register=False)
-        measure(x, y(o["dh"]), y(main.tops[0]), written(sk, "E'_a", main.tops[0] - o["dh"] if known_dh and known_ea else None, KJ, sc.reverse_activation_energy is not None), "right", "third")
-    if show.enthalpy and abs(o["dh"]) > 1e-9:
+        help_line((x_top, y(main.tops[0])), (x + 0.15, y(main.tops[0])))
+        help_line((x - 0.1, y(o["dh"])), (w - flat - 0.2, y(o["dh"])))
+        measure(x, y(o["dh"]), y(main.tops[0]), written(sk, "E'_a", main.tops[0] - o["dh"] if known_dh and known_ea else None, KJ, sc.reverse_activation_energy is not None), "right", "third", "reverse")
+    if enthalpy:
         x = x_dh
-        sk.segment((flat * 0.9 if o["dh"] > 0 or not single else x_top, y(0.0)), (x + 0.2, y(0.0)), help_, register=False)
+        help_line((flat * 0.9 if o["dh"] > 0 or not single else x_top, y(0.0)), (x + 0.2, y(0.0)))
         name = {"energy": r"\Delta_r H", "enthalpy": r"\Delta_r H", "gibbs": r"\Delta_r G", "potential": r"\Delta E"}[sc.quantity]
-        measure(x, y(0.0), y(o["dh"]), written(sk, name, o["dh"] if known_dh else None, KJ, sc.enthalpy is not None), "right", "black")
+        measure(x, y(0.0), y(o["dh"]), written(sk, name, o["dh"] if known_dh else None, KJ, sc.enthalpy is not None), "right", "black", "enthalpy")
     if o["computed"]:
         if "enthalpy" in o["computed"]:
             sk.answer(r"\Delta_r H", o["dh"], KJ, 4)
@@ -394,13 +423,15 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
     spans[0] = (x_left, x_right) if monotone else spans[0]
     spans[n] = (x_left, x_right) if monotone else (x_mid + 0.15, x_right)
     for k, (a, b) in enumerate(spans):
-        sk.stroke((a, ys[k]), (b, ys[k]), "black", "very thick")
+        with part("levels", f"level_{k + 1}"):
+            sk.stroke((a, ys[k]), (b, ys[k]), "black", "very thick")
         if texts[k]:
             wide = label_size(texts[k])[0]
             c = a + 0.1 if k != peak or monotone else (a + b) / 2 - wide / 2
             if not monotone and k > peak:
                 c = b - 0.1 - wide
-            sk.write((c, ys[k] + physical(0.08)), texts[k], "south west")
+            with part("level_names", f"level_{k + 1}_name"):
+                sk.write((c, ys[k] + physical(0.08)), texts[k], "south west")
     arrow = "Stealth[length=2.2mm,width=1.5mm]"
     computed = o["computed"]
 
@@ -411,6 +442,10 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
         return value_text
 
     def arrow_between(x: float, a: float, b: float, leg: s.Leg, value: float, hidden: bool, index: int, side: str) -> None:
+        with part("arrows", "rising_arrows" if value > 0 else "falling_arrows", f"step_{index + 1}" if index >= 0 else "direct_arrow"):
+            draw_leg(x, a, b, leg, value, hidden, index, side)
+
+    def draw_leg(x: float, a: float, b: float, leg: s.Leg, value: float, hidden: bool, index: int, side: str) -> None:
         role = "path" if value > 0 else "second"
         sk.raw(rf"\draw[{sk.color(role)}, very thick, -{{{arrow}}}] ({x:.3f},{a:.3f}) -- ({x:.3f},{b:.3f});")
         sk._register([(x, a), (x, b)])
@@ -422,8 +457,9 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
         g = physical(0.12)
         for t, height in zip(lines, sizes):
             yy = y - height / 2
-            sk.place_text([((x + g, yy), "west"), ((x - g, yy), "east")] if side == "right" else
-                          [((x - g, yy), "east"), ((x + g, yy), "west")], t, "\\small", options=sk._text_color(role))
+            with part("labels", "step_names" if leg.label and t is lines[0] else "step_values"):
+                sk.place_text([((x + g, yy), "west"), ((x - g, yy), "east")] if side == "right" else
+                              [((x - g, yy), "east"), ((x + g, yy), "west")], t, "\\small", options=sk._text_color(role))
             y -= height
 
     for k, (leg, value) in enumerate(zip(sc.path, o["values"])):
@@ -443,13 +479,16 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
         # the short way: from the first level, prolonged by a dashed line, to the last one
         lo_y, hi_y = ys[0], ys[n]
         x = x_mid + 0.12 * (x_right - x_mid)
-        sk.segment((spans[0][1], lo_y), (x + 0.3, lo_y), f"{sk.color('help')}, semithick, dashed", register=False)
+        with part("guides"):
+            sk.segment((spans[0][1], lo_y), (x + 0.3, lo_y), f"{sk.color('help')}, semithick, dashed", register=False)
         arrow_between(x, lo_y, hi_y, sc.direct, o["total"], computed == "direct", -1, "left")
     else:
         arrow_between(x, ys[0], ys[n], sc.direct, o["total"], computed == "direct", -1, "right")
     # the enthalpy axis
-    sk.arrow((x_left - 0.55, ys.min() - 0.3), (x_left - 0.55, ys.max() + 0.8), "semithick", TIP)
-    sk.write((x_left - 0.55, ys.max() + 0.85), "$H$", "south")
+    with part("axes", "energy_axis"):
+        sk.arrow((x_left - 0.55, ys.min() - 0.3), (x_left - 0.55, ys.max() + 0.8), "semithick", TIP)
+    with part("axis_names", "y_axis_name"):
+        sk.write((x_left - 0.55, ys.max() + 0.85), "$H$", "south")
     if computed is not None:
         leg = sc.direct if computed == "direct" else sc.path[computed]
         symbol = sk.name(leg.symbol.replace("$", "")).strip("$") if leg.symbol else (r"\Delta_r H" if computed == "direct" else rf"\Delta H_{{{computed + 1}}}")

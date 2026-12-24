@@ -8,6 +8,7 @@ import numpy as np
 from ...drafting.scales import physical
 from ...errors import SpecError
 from ...registry import register
+from ...style import current, ground_color, part, wanted
 from .._base import BaseTool
 from .._chem import LabGraph, LabSketch, Mixture, Substance, chem, couple_scale, formula_key, known_formula
 from .._physics import TIP, label_size, sig
@@ -26,6 +27,11 @@ def predominant(forms: Tuple[str, ...], pka: Tuple[float, ...], ph: float) -> st
 
 def percentages(forms: Tuple[str, ...], pka: Tuple[float, ...], ph: Any) -> List[Any]:
     return [100 * x for x in Mixture.fractions(Substance("", forms, pka, 0, {}, 0), ph)]
+
+
+def side(k: int, last: int) -> str:
+    """The name of the domain of form ``k``: the acid, the base, or one between them."""
+    return "acid_domain" if k == 0 else "base_domain" if k == last else "middle_domains"
 
 
 def pka_name(n: int, many: bool) -> str:
@@ -55,62 +61,83 @@ def draw_predominance(spec: s.AcidBaseDiagramSpec) -> LabSketch:
         cuts = [low, *inside, high]
         first = sum(1 for k in pka if k <= low)
         for k, (a, b) in enumerate(zip(cuts, cuts[1:])):
-            sk.raw(rf"\fill[{shades[(first + k) % 6]}] ({x(a):.3f},{y:.3f}) rectangle ({x(b):.3f},{y + h:.3f});")
-        if sc.transition and not st:
+            with part("domains", side(first + k, len(pka)), f"domain_{first + k + 1}"):
+                sk.raw(rf"\fill[{shades[(first + k) % 6]}] ({x(a):.3f},{y:.3f}) rectangle ({x(b):.3f},{y + h:.3f});")
+        mixed = not st and wanted("mixed_zones", sc.transition, "domains")
+        if mixed:
             for k in inside:
                 a, b = x(k - 1), x(k + 1)
                 for j in range(int((b - a + h) / 0.16) + 1):
                     p, q = a - h + j * 0.16, a + j * 0.16
                     t0, t1 = max(0.0, (a - p) / h), min(1.0, (b - p) / h)
                     if t1 > t0:
-                        sk.segment((p + t0 * h, y + t0 * h), (p + t1 * h, y + t1 * h), f"{sk.color('help')}, very thin",
-                                   register=False)
-        sk.rect((x(low), y), (x(high), y + h), "semithick")
+                        with part("domains", "mixed_zones"):
+                            sk.segment((p + t0 * h, y + t0 * h), (p + t1 * h, y + t1 * h), f"{sk.color('help')}, very thin",
+                                       register=False)
+        with part("frames"):
+            sk.rect((x(low), y), (x(high), y + h), "semithick")
         for n, k in enumerate(pka, 1):
             if not low < k < high:
                 continue
-            sk.segment((x(k), y - 0.12), (x(k), y + h), "thick", register=False)
+            with part("limits", "pka_lines"):
+                sk.segment((x(k), y - 0.12), (x(k), y + h), "thick", register=False)
             symbol = pka_name(n, len(pka) > 1)
             text = f"${symbol}$" if st else sk.pk(symbol, k)
-            sk.place_text([((x(k), y - 0.16), "north"), ((x(k) + 0.05, y - 0.16), "north west"),
-                           ((x(k) - 0.05, y - 0.16), "north east")], text, "\\small")
+            with part("labels", "pka_labels"):
+                sk.place_text([((x(k), y - 0.16), "north"), ((x(k) + 0.05, y - 0.16), "north west"),
+                               ((x(k) - 0.05, y - 0.16), "north east")], text, "\\small")
         for k, (a, b) in enumerate(zip(cuts, cuts[1:])):
             text = f"${chem(forms[first + k])}$"
             if st and spec.asks(forms[first + k]):
                 text = "?"
             mid = (x(a) + x(b)) / 2
-            if label_size(text)[0] < x(b) - x(a) - 0.05:
-                sk.put_text((mid, y + h / 2), text, "center", "\\small", 0.0,
-                            f"fill={shades[(first + k) % 6]}, inner sep=1.5pt" if sc.transition else "fill=none")
-            else:                                # a narrow domain: its name above, with a line
-                sk.segment((mid, y + h * 0.6), (mid, y + h + 0.12), "thin", register=False)
-                sk.place_text([((mid, y + h + 0.14), "south"), ((x(a), y + h + 0.14), "south east"),
-                               ((x(b), y + h + 0.14), "south west")], text, "\\small")
+            with part("domains", side(first + k, len(pka)), f"domain_{first + k + 1}"):
+                ground = ground_color(shades[(first + k) % 6], current(kind="fills"))
+            names_ = ("domain_names", f"{side(first + k, len(pka))}_name", f"domain_{first + k + 1}_name")
+            with part(*names_):
+                size = current(kind="text").get("label_size")
+                if label_size(text)[0] * (size or 9.0) / 9.0 < x(b) - x(a) - 0.05:
+                    sk.put_text((mid, y + h / 2), text, "center", "\\small", 0.0, f"fill={ground}, inner sep=1.5pt" if mixed or sc.transition else "fill=none")
+                else:                                # a narrow domain: its name above, with a line
+                    sk.segment((mid, y + h * 0.6), (mid, y + h + 0.12), "thin", register=False)
+                    sk.place_text([((mid, y + h + 0.14), "south"), ((x(a), y + h + 0.14), "south east"),
+                                   ((x(b), y + h + 0.14), "south west")], text, "\\small")
         if name:
-            sk.write((left - 0.15, y + h / 2), name, "east")
+            with part("row_names"):
+                sk.write((left - 0.15, y + h / 2), name, "east")
         rows.append((y, y + h))
         y -= h + physical(1.0)
     for item, name in zip(sc.indicators, names[len(sc.acids):]):
         a, b = item.zone
         tints = ("black!3", "black!25") if sk.mono else item.tints
-        for c, d, tint in ((low, a, tints[0]), (b, high, tints[1])):
-            if tint != "white":
-                sk.raw(rf"\fill[{tint}] ({x(c):.3f},{y:.3f}) rectangle ({x(d):.3f},{y + h:.3f});")
-        sk.raw(rf"\fill[{'black!12' if sk.mono else item.middle}] ({x(a):.3f},{y:.3f}) rectangle ({x(b):.3f},{y + h:.3f});")
-        sk.rect((x(low), y), (x(high), y + h), "semithick")
+        own = (item.name,) if item.name else ()
+        for c, d, tint, name_ in ((low, a, tints[0], "indicator_acid"), (b, high, tints[1], "indicator_base"),
+                                  (a, b, "black!12" if sk.mono else item.middle, "indicator_change")):
+            with part("indicators", *own, name_):
+                fill = current(kind="fills")
+                tint = fill.get("fill", fill.get("color", tint)) if tint == "white" else tint
+                if tint not in ("white", "none"):
+                    sk.raw(rf"\fill[{tint}] ({x(c):.3f},{y:.3f}) rectangle ({x(d):.3f},{y + h:.3f});")
+        with part("frames"):
+            sk.rect((x(low), y), (x(high), y + h), "semithick")
         for k in (a, b):
-            sk.segment((x(k), y - 0.12), (x(k), y + h), "semithick", register=False)
+            with part("limits", "indicator_limits"):
+                sk.segment((x(k), y - 0.12), (x(k), y + h), "semithick", register=False)
         if not blank:
             one = x(b) - x(a) < 1.0
-            for k, side in ((a, "north east" if one else "north"), (b, "north west" if one else "north")):
-                sk.put_text((x(k), y - 0.16), f"${sk.fixed(k)}$", side, "\\small")
-        sk.write((left - 0.15, y + h / 2), name, "east")
+            for k, where in ((a, "north east" if one else "north"), (b, "north west" if one else "north")):
+                with part("labels", "indicator_limit_labels"):
+                    sk.put_text((x(k), y - 0.16), f"${sk.fixed(k)}$", where, "\\small")
+        with part("row_names"):
+            sk.write((left - 0.15, y + h / 2), name, "east")
         rows.append((y, y + h))
         y -= h + physical(1.0)
     # the axis
     y = rows[-1][0] - physical(1.05)
-    sk.arrow((x(low), y), (x(high) + 0.5, y), "semithick", TIP)
-    sk.write((x(high) + 0.55, y), "$\\mathrm{pH}$", "west")
+    with part("axes"):
+        sk.arrow((x(low), y), (x(high) + 0.5, y), "semithick", TIP)
+    with part("axis_names", "x_axis_name"):
+        sk.write((x(high) + 0.55, y), "$\\mathrm{pH}$", "west")
     if not blank:
         step = 1 if high - low > 3 else 0.5
         k = math.ceil(low / step) * step
@@ -119,15 +146,19 @@ def draw_predominance(spec: s.AcidBaseDiagramSpec) -> LabSketch:
             skip += 1
         n = 0
         while k <= high + 1e-9:
-            sk.segment((x(k), y - 0.06), (x(k), y + 0.06), "thin", register=False)
+            with part("ticks"):
+                sk.segment((x(k), y - 0.06), (x(k), y + 0.06), "thin", register=False)
             if round(k / step) % skip == 0:
-                sk.put_text((x(k), y - physical(0.1)), f"${sk.n(k)}$", "north", "\\footnotesize")
+                with part("ticks", "tick_labels"):
+                    sk.put_text((x(k), y - physical(0.1)), f"${sk.n(k)}$", "north", "\\footnotesize")
             k += step
             n += 1
     for k, ph in enumerate(sc.pH, 1):
         symbol = r"\mathrm{pH}" if len(sc.pH) == 1 else rf"\mathrm{{pH}}_{k}"
-        sk.segment_around_texts((x(ph), y), (x(ph), rows[0][1] + 0.25), f"{sk.color('path')}, thick, dashed")
-        sk.place_text([((x(ph), rows[0][1] + 0.28), "south")], sk.put(symbol, ph), "\\small", options=sk._text_color("path"))
+        with part("reading", "ph_lines"):
+            sk.segment_around_texts((x(ph), y), (x(ph), rows[0][1] + 0.25), f"{sk.color('path')}, thick, dashed")
+        with part("reading", "ph_labels"):
+            sk.place_text([((x(ph), rows[0][1] + 0.28), "south")], sk.put(symbol, ph), "\\small", options=sk._text_color("path"))
     return sk
 
 
@@ -158,8 +189,8 @@ def draw_distribution(spec: s.AcidBaseDiagramSpec) -> LabSketch:
     st = spec.statement
     w, h = spec.width - 2.2, min(0.6 * (spec.width - 2.2), 8.0)
     show = not spec.qualitative
-    wanted = None if sc.curves is None else {known_formula(c) for c in sc.curves}
-    if wanted is not None and not wanted & set(forms):
+    chosen = None if sc.curves is None else {known_formula(c) for c in sc.curves}
+    if chosen is not None and not chosen & set(forms):
         raise SpecError(f"'curves' names none of the forms {', '.join(forms)}")
     g = LabGraph(sk, (0.0, 0.0), (w, h), sc.ph_range, (0.0, 100.0), r"$\mathrm{pH}$", r"$\%$", 14 if w > 8 else 7, 5, sc.grid and show, show,
                  show, steps=(sc.x_step, sc.y_step))
@@ -167,11 +198,12 @@ def draw_distribution(spec: s.AcidBaseDiagramSpec) -> LabSketch:
     curves = percentages(forms, pka, phs)
     runs = []
     for k, (form, ys) in enumerate(zip(forms, curves)):
-        if wanted is not None and form not in wanted:
+        if chosen is not None and form not in chosen:
             continue
         style = sk.series(k) if k < 4 else f"{sk.color('force')}, very thick"
         pts = list(zip(phs.tolist(), ys.tolist()))
-        g.curve(pts, style)
+        with part("curves", f"curve_{k + 1}"):
+            g.curve(pts, style)
         runs.append((k, form, ys))
     for k, form, ys in runs:                    # the name of a form at the top of its curve
         top = np.flatnonzero(ys >= 0.995 * ys.max())
@@ -185,36 +217,44 @@ def draw_distribution(spec: s.AcidBaseDiagramSpec) -> LabSketch:
                 j = int(np.argmin(np.abs(ys - level * ys.max())))
                 q = g.at(float(phs[j]), float(ys[j]))
                 found.insert(0 if level == 0.8 else len(found), ((q[0] + side * 0.12, q[1]), "west" if side > 0 else "east"))
-        sk.place_text(found,
-                      f"${chem(form)}$" if not (st and spec.asks(form)) else "?", "\\small",
-                      options=sk._text_color(("path", "second", "third", "fourth", "force", "help")[k % 6]))
-    if sc.crossings and not st:
+        with part("curves", f"curve_{k + 1}", "curve_names", f"curve_{k + 1}_name"):
+            sk.place_text(found,
+                          f"${chem(form)}$" if not (st and spec.asks(form)) else "?", "\\small",
+                          options=sk._text_color(("path", "second", "third", "fourth", "force", "help")[k % 6]))
+    if not st and wanted("crossing_points", sc.crossings, "points"):
         for n, k in enumerate(pka, 1):
             if not sc.ph_range[0] < k < sc.ph_range[1]:
                 continue
             if sc.curves and not {formula_key(f) for f in forms[n - 1:n + 1]} & {formula_key(f) for f in sc.curves}:
                 continue
             y = float(percentages(forms, pka, k)[n - 1])
-            g.guide((k, 0), (k, y))
-            sk.point(g.at(k, y), 0.055)
-            sk.place_text([((g.x(k) + 0.28, g.y(y)), "west"), ((g.x(k) - 0.28, g.y(y)), "east"), ((g.x(k) + 0.08, 0.12), "south west"), ((g.x(k) - 0.08, 0.12), "south east"),
-                           ((g.x(k) + 0.08, 0.55), "south west")], sk.pk(pka_name(n, len(pka) > 1), k), "\\small")
+            with part("crossing_guides"):
+                g.guide((k, 0), (k, y))
+            with part("crossing_points"):
+                sk.point(g.at(k, y), 0.055)
+            with part("labels", "pka_labels"):
+                sk.place_text([((g.x(k) + 0.28, g.y(y)), "west"), ((g.x(k) - 0.28, g.y(y)), "east"), ((g.x(k) + 0.08, 0.12), "south west"), ((g.x(k) - 0.08, 0.12), "south east"),
+                               ((g.x(k) + 0.08, 0.55), "south west")], sk.pk(pka_name(n, len(pka) > 1), k), "\\small")
     for n, ph in enumerate(sc.pH, 1):
         symbol = r"\mathrm{pH}" if len(sc.pH) == 1 else rf"\mathrm{{pH}}_{n}"
-        sk.segment(g.at(ph, 0), g.at(ph, 100), f"{sk.color('force')}, semithick, dash dot", register=False)
-        sk.place_text([((g.x(ph), h + 0.42), "south"), ((g.x(ph) + 0.08, h + 0.42), "south west")], sk.put(symbol, ph), "\\small",
-                      options=sk._text_color("force"))
+        with part("reading", "ph_lines"):
+            sk.segment(g.at(ph, 0), g.at(ph, 100), f"{sk.color('force')}, semithick, dash dot", register=False)
+        with part("reading", "ph_labels"):
+            sk.place_text([((g.x(ph), h + 0.42), "south"), ((g.x(ph) + 0.08, h + 0.42), "south west")], sk.put(symbol, ph), "\\small",
+                          options=sk._text_color("force"))
         if st:
             continue
         for f, v in zip(forms, percentages(forms, pka, ph)):
             v = float(v)
-            if v < 2 or wanted is not None and f not in wanted:
+            if v < 2 or chosen is not None and f not in chosen:
                 continue
             p = g.at(ph, v)
-            sk.point(p, 0.055, "force")
-            sk.place_text([((p[0] + 0.1, p[1] + 0.03), "south west"), ((p[0] - 0.1, p[1] + 0.03), "south east"),
-                           ((p[0] + 0.1, p[1] - 0.03), "north west"), ((p[0] - 0.1, p[1] - 0.03), "north east")],
-                          f"${sk.n(v, 2)}\\,\\%$", "\\footnotesize", options=sk._text_color("force"))
+            with part("reading", "reading_points"):
+                sk.point(p, 0.055, "force")
+            with part("reading", "percentages"):
+                sk.place_text([((p[0] + 0.1, p[1] + 0.03), "south west"), ((p[0] - 0.1, p[1] + 0.03), "south east"),
+                               ((p[0] + 0.1, p[1] - 0.03), "north west"), ((p[0] - 0.1, p[1] - 0.03), "north east")],
+                              f"${sk.n(v, 2)}\\,\\%$", "\\footnotesize", options=sk._text_color("force"))
     return sk
 
 
@@ -268,9 +308,11 @@ def draw_pka_scale(spec: s.AcidBaseDiagramSpec) -> LabSketch:
     if r and not spec.statement:
         left = f"{chem(r['acid'][1])} + {chem(r['base'][2])}"
         right = f"{chem(r['acid'][2])} + {chem(r['base'][1])}"
-        yy = sk.below(f"${left} \\rightleftharpoons {right}$", yy)
+        with part("equation"):
+            yy = sk.below(f"${left} \\rightleftharpoons {right}$", yy)
         if not spec.qualitative:
-            sk.below(f"$K = 10^{{{sk.n(r['base'][0], 4)} - {sk.n(r['acid'][0], 4)}}} = {sk.n(10 ** r['log10_K'], 2)}$", yy)
+            with part("constant"):
+                sk.below(f"$K = 10^{{{sk.n(r['base'][0], 4)} - {sk.n(r['acid'][0], 4)}}} = {sk.n(10 ** r['log10_K'], 2)}$", yy)
     return sk
 
 

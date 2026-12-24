@@ -8,8 +8,10 @@ from typing import Any, Dict, List, Tuple
 
 import numpy as np
 
+from ...drafting.drawing import Box
 from ...drafting.scales import physical
 from ...registry import register
+from ...style import current, ground_color, part, wanted
 from .._base import BaseTool
 from .._chem import LabGraph, LabSketch, chem, cross
 from .._physics import Graph, clip_line, label_size
@@ -153,23 +155,28 @@ class Titration:
             if b <= a:
                 continue
             acid, base = item.tints
+            own = (item.name,) if item.name else ()
             if sk.mono:
                 acid = base = "black!9"
             middle = (a + b) / 2
-            for y0, y1, tint in ((a, middle, acid), (middle, b, base)):
-                if tint != "white":
-                    sk.raw(rf"\fill[{tint}] ({0.0:.3f},{y0:.3f}) rectangle ({self.w:.3f},{y1:.3f});")
-                    from ...drafting.drawing import Box
-
-                    sk.tints.append((Box(0.0, y0, self.w, y1), tint))
+            for y0, y1, tint, side in ((a, middle, acid, "indicator_acid"), (middle, b, base, "indicator_base")):
+                with part("indicators", *own, side):
+                    fill = current(kind="fills")
+                    tint = fill.get("fill", fill.get("color", tint)) if tint == "white" and fill.get("show") is not False else tint
+                    if tint not in ("white", "none"):
+                        sk.raw(rf"\fill[{tint}] ({0.0:.3f},{y0:.3f}) rectangle ({self.w:.3f},{y1:.3f});")
+                        if fill.get("show") is not False:
+                            sk.tints.append((Box(0.0, y0, self.w, y1), ground_color(tint, fill)))
             for y in (a, b):
-                sk.segment((0, y), (self.w, y), f"{sk.color('help')}, thin, densely dotted", register=False)
+                with part("indicators", *own, "indicator_limits"):
+                    sk.segment((0, y), (self.w, y), f"{sk.color('help')}, thin, densely dotted", register=False)
             name = sk.t(item.written(self.spec.language))
             place = middle                                       # the names beside the graph, one under the other when two zones meet
             while any(abs(place - other) < physical(0.36) for other in taken):
                 place -= 0.05
             taken.append(place)
-            sk.put_text((self.w + 0.12, place), name, "west", "\\footnotesize")
+            with part("indicators", *own, "indicator_names"):
+                sk.put_text((self.w + 0.12, place), name, "west", "\\footnotesize")
         # the zones go under the grid and the axes
         zones = sk.commands[start:]
         del sk.commands[start:]
@@ -180,9 +187,11 @@ class Titration:
         sk, spec, show = self.sk, self.spec, self.sc.show
         p = g.at(m.v, m.y)
         base = g.yr[0]
-        sk.segment(g.at(m.v, base), p, f"{sk.color('help')}, thin, dashed", register=False)
-        sk.segment(g.at(0, m.y), p, f"{sk.color('help')}, thin, dashed", register=False)
-        sk.point(p, 0.065)
+        with part("construction", "equivalence_guides", family=("guides",)):
+            sk.segment(g.at(m.v, base), p, f"{sk.color('help')}, thin, dashed", register=False)
+            sk.segment(g.at(0, m.y), p, f"{sk.color('help')}, thin, dashed", register=False)
+        with part("equivalence_point"):
+            sk.point(p, 0.065)
         name = f"E{tail}"
         gap = physical(0.09)
         up = self._rising(m.v)
@@ -193,7 +202,8 @@ class Titration:
         if self.kind == "conductivity":
             spots["above"] = ((p[0], p[1] + 1.4 * gap), "south")
             sides = ["above", "above left", "above right"]
-        sk.place_text([spots[x] for x in sides], f"${name}$", "\\small")
+        with part("labels", "equivalence_name"):
+            sk.place_text([spots[x] for x in sides], f"${name}$", "\\small")
         if not show.values:
             return
         sub = f"_{{E{tail.replace('_', '')}}}" if tail else "_E"
@@ -207,11 +217,14 @@ class Titration:
                        self.y_unit) if self.kind == "redox" else ""
         x0, y0 = g.x(m.v), g.y(base)
         up_a, up_b = physical(0.1), physical(0.5)
-        sk.place_text([((x0 + gap, y0 + up_a), "south west"), ((x0 - gap, y0 + up_a), "south east"),
-                       ((x0 + gap, y0 + up_b), "south west"), ((x0 - gap, y0 + up_b), "south east")], v, "\\small")
+        with part("labels", "volume_labels"):
+            low = [((x0, y0 - physical(0.5)), "north")] if current(kind="text").get("label_position") == "below" else []      # under the graduations
+            sk.place_text(low or [((x0 + gap, y0 + up_a), "south west"), ((x0 - gap, y0 + up_a), "south east"),
+                                  ((x0 + gap, y0 + up_b), "south west"), ((x0 - gap, y0 + up_b), "south east")], v, "\\small")
         if y:
-            sk.place_text([((g.x(0) + gap, p[1] + gap * 0.7), "south west"), ((g.x(0) + gap, p[1] - gap * 0.7), "north west")],
-                          y, "\\small")
+            with part("labels", "ph_labels" if self.kind == "acid_base" else "potential_labels"):
+                sk.place_text([((g.x(0) + gap, p[1] + gap * 0.7), "south west"), ((g.x(0) + gap, p[1] - gap * 0.7), "north west")],
+                              y, "\\small")
 
     def _rising(self, v: float) -> bool:
         f = self.o["f"]
@@ -228,15 +241,17 @@ class Titration:
         xs = [c["touch"][0][0], c["touch"][1][0], c["crossing"][0]]
         reach = 0.24 * self.w
         lines = []
-        for style, b, x in zip(styles, c["intercepts"], xs):
+        for style, b, x, name in zip(styles, c["intercepts"], xs, ("tangent_1", "tangent_2", "middle_parallel")):
             u = np.array([1.0, a * (self.h / (g.yr[1] - g.yr[0])) / (self.w / (g.xr[1] - g.xr[0]))])
             u = u / np.hypot(*u)
             p = np.array(g.at(x, a * x + b))
             for run in clip_line([tuple(p - u * reach), tuple(p + u * reach)], (0, 0), (self.w, self.h)):
-                sk.line(run, style, register=False)
+                with part("construction", "tangents", name):
+                    sk.line(run, style, register=False)
                 lines.append(run)
         for x, y in c["touch"]:
-            sk.point(g.at(x, y), 0.045, "second")
+            with part("construction", "contact_points"):
+                sk.point(g.at(x, y), 0.045, "second")
         # the common perpendicular, near the outer end of the first tangent
         if len(lines) == 3:
             u = np.array([1.0, a * (self.h / (g.yr[1] - g.yr[0])) / (self.w / (g.xr[1] - g.xr[0]))])
@@ -247,23 +262,28 @@ class Titration:
             t = float(np.dot(p2 - q, n))
             q2 = q + n * t
             if 0 <= q[0] and 0 <= q2[0] and max(q[1], q2[1]) <= self.h and min(q[1], q2[1]) >= 0:
-                sk.segment(tuple(q), tuple(q2), f"{sk.color('second')}, thin", register=False)
+                with part("construction", "perpendicular"):
+                    sk.segment(tuple(q), tuple(q2), f"{sk.color('second')}, thin", register=False)
                 m = (q + q2) / 2
                 for f in (0.25, 0.75):                         # the two halves are equal
                     k = q + (q2 - q) * f
                     d = 0.07 * (n * 0.5 + u)
-                    sk.segment(tuple(k - d), tuple(k + d), f"{sk.color('second')}, thin", register=False)
+                    with part("construction", "equal_marks"):
+                        sk.segment(tuple(k - d), tuple(k + d), f"{sk.color('second')}, thin", register=False)
                 mid = lines[2]
                 if mid[0][0] > m[0]:
-                    sk.segment(tuple(m), mid[0], styles[2], register=False)
+                    with part("construction", "tangents", "middle_parallel"):
+                        sk.segment(tuple(m), mid[0], styles[2], register=False)
 
     def half(self, g: Graph, v: float, y: float, pka: Any, tail: str) -> None:
         sk, spec = self.sk, self.spec
         p = g.at(v, y)
         style = f"{sk.color('help')}, thin, dash dot"
-        sk.segment(g.at(v, g.yr[0]), p, style, register=False)
-        sk.segment(g.at(0, y), p, style, register=False)
-        sk.point(p, 0.055)
+        with part("construction", "half_equivalence_guides", family=("guides",)):
+            sk.segment(g.at(v, g.yr[0]), p, style, register=False)
+            sk.segment(g.at(0, y), p, style, register=False)
+        with part("half_equivalence_point"):
+            sk.point(p, 0.055)
         gap = physical(0.09)
         if self.kind == "acid_base":
             name = "\\mathrm{p}K_a" if not tail else f"\\mathrm{{p}}K_{{a{tail.replace('_', '')}}}"
@@ -271,12 +291,14 @@ class Titration:
                 f"${name} = {sk.fixed(y, 1 if spec.digits <= 3 else 2)}$"
         else:
             text = sk.put("E_{1/2}", y, self.y_unit)
-        sk.place_text([((g.x(0) + gap, p[1] + 0.7 * gap), "south west"), ((g.x(0) + gap, p[1] - 0.7 * gap), "north west"),
-                       ((p[0] + gap, p[1] - gap), "north west")], text, "\\small")
+        with part("labels", "pka_labels" if self.kind == "acid_base" else "potential_labels"):
+            sk.place_text([((g.x(0) + gap, p[1] + 0.7 * gap), "south west"), ((g.x(0) + gap, p[1] - 0.7 * gap), "north west"),
+                           ((p[0] + gap, p[1] - gap), "north west")], text, "\\small")
         half = "V_E/2" if not tail else ""
         if half:
-            sk.place_text([((p[0] + gap, g.y(g.yr[0]) + 0.1), "south west"), ((p[0] - gap, g.y(g.yr[0]) + 0.1), "south east")],
-                          f"${half}$", "\\small")
+            with part("labels", "volume_labels", "half_volume_label"):
+                sk.place_text([((p[0] + gap, g.y(g.yr[0]) + 0.1), "south west"), ((p[0] - gap, g.y(g.yr[0]) + 0.1), "south east")],
+                              f"${half}$", "\\small")
 
     def bar(self, g: Graph) -> None:
         """The predominance bar at the right of the pH axis."""
@@ -294,13 +316,16 @@ class Titration:
         shades = ["black!4", "black!14", "black!4", "black!14"] if sk.mono else ["red!10", "blue!10", "green!12", "orange!14"]
         for k, (a, b, form) in enumerate(zip(cuts, cuts[1:], forms)):
             ya, yb = g.y(a), g.y(b)
-            sk.raw(rf"\filldraw[fill={shades[k % 4]}, draw=black, thin] ({x0:.3f},{ya:.3f}) rectangle ({x1:.3f},{yb:.3f});")
             text = f"${chem(form)}$"
             tall = label_size(text, "\\footnotesize")[0] > x1 - x0
-            sk.put_text(((x0 + x1) / 2, (ya + yb) / 2), text, "center", "\\footnotesize", 90.0 if tall else 0.0, "fill=none")
+            with part("species", "species_bar", f"species_{k + 1}"):
+                sk.raw(rf"\filldraw[fill={shades[k % 4]}, draw=black, thin] ({x0:.3f},{ya:.3f}) rectangle ({x1:.3f},{yb:.3f});")
+            with part("species", "species_names", f"species_{k + 1}_name"):
+                sk.put_text(((x0 + x1) / 2, (ya + yb) / 2), text, "center", "\\footnotesize", 90.0 if tall else 0.0, "fill=none")
         for k in cuts[1:-1]:
             free = not any(b.y0 - 0.03 < g.y(k) < b.y1 + 0.03 for b in names)
-            sk.segment((g.x(0), g.y(k)), (x0 if free else self.w, g.y(k)), f"{sk.color('help')}, very thin, densely dotted", register=False)
+            with part("species", "species_limits"):
+                sk.segment((g.x(0), g.y(k)), (x0 if free else self.w, g.y(k)), f"{sk.color('help')}, very thin, densely dotted", register=False)
         sk.reserve((x0, 0), (x1, self.h))
 
     def derivative(self) -> None:
@@ -321,11 +346,13 @@ class Titration:
         g = LabGraph(sk, (0.0, -h - 1.35), (self.w, h), (0.0, o["end"]), (min(0.0, 1.1 * low), max(0.0, 1.1 * high)),
                   self.x_name(), name, 8, 3, self.sc.show.grid and show, show, show, steps=(self.sc.x_step, None))
         ok = ~np.isnan(slope)
-        g.curve(list(zip(vs[ok].tolist(), slope[ok].tolist())), f"{sk.color('third')}, very thick")
+        with part("curves", "derivative_curve"):
+            g.curve(list(zip(vs[ok].tolist(), slope[ok].tolist())), f"{sk.color('third')}, very thick")
         for m in o["marks"]:
             if m.visible:
                 peak = float(np.interp(m.v, vs[ok], slope[ok]))
-                sk.segment(g.at(m.v, 0), g.at(m.v, peak), f"{sk.color('help')}, thin, dashed", register=False)
+                with part("construction", "equivalence_guides", family=("guides",)):
+                    sk.segment(g.at(m.v, 0), g.at(m.v, peak), f"{sk.color('help')}, thin, dashed", register=False)
 
     def x_name(self) -> str:
         letter = self.letters[1]
@@ -345,32 +372,37 @@ class Titration:
         if self.kind == "acid_base" and sc.indicators:
             self.indicators(g, first)
         names = []
-        if show.curve and self.kind != "conductivity":
+        shown = wanted("curve", show.curve, "curves")
+        if shown and self.kind != "conductivity":
             many = len(o["curves"]) > 1
             for k, (item, f, _) in enumerate(o["curves"]):
                 style = sk.series(k) if k < 4 else f"{sk.color('force')}, very thick"
-                g.curve(self.curve_points(f), style)
+                names_ = ("curves", f"curve_{k + 1}") if many else ("curves", "curve")
+                with part(*names_):
+                    g.curve(self.curve_points(f), style)
+                    sk.named_curve([g.at(*q) for q in self.curve_points(f)], style.split(",")[0])
                 if many:
                     source = item or sc.solutes[0]
-                    names.append((style, self._curve_name(source)))
-        if self.kind == "conductivity" and show.curve and o["f"] is not None and not sc.measurements:
-            g.curve(self.curve_points(o["f"]), sk.series(0))
-        if show.points:
+                    names.append((style, self._curve_name(source), *names_))
+        if self.kind == "conductivity" and shown and o["f"] is not None and not sc.measurements:
+            with part("curves", "curve"):
+                g.curve(self.curve_points(o["f"]), sk.series(0))
+        if sc.measurements and wanted("measurements", show.points, "points"):
             for v, y in sc.measurements:
                 x, yy = g.at(v, y)
                 if -0.01 <= x <= self.w + 0.01 and -0.01 <= yy <= self.h + 0.01:
                     cross(sk, (x, yy))
-        if not st and show.curve:
+        if not st and shown:
             self.solution(g)
         if names:
             rising = self._rising(o["marks"][0].v)
-            h = sum(label_size(n)[1] + 0.08 for _, n in names)
-            free = self.w - g.at(o["marks"][0].v, 0)[0] > max(label_size(n)[0] for _, n in names) + 1.1
+            h = sum(label_size(q[1])[1] + 0.08 for q in names)
+            free = self.w - g.at(o["marks"][0].v, 0)[0] > max(label_size(q[1])[0] for q in names) + 1.1
             top = self.h + physical(0.5) + h if not free else 0.35 + h if rising else self.h - 0.15      # above the graph when the curve is in the way
-            sk.legend(names, (self.w - 0.15, top))
-        if show.species and self.kind == "acid_base" and not st:
+            sk.legend(names, (self.w - 0.15, top), Box(0, 0, self.w, self.h))
+        if self.kind == "acid_base" and not st and wanted("species", show.species):
             self.bar(g)
-        if show.derivative and self.kind != "conductivity" and show.curve:
+        if self.kind != "conductivity" and shown and wanted("derivative_curve", show.derivative, "curves"):
             self.derivative()
         self.data()
         self.results()
@@ -397,22 +429,23 @@ class Titration:
     def solution(self, g: Graph) -> None:
         sc, sk, o = self.sc, self.sk, self.o
         show = sc.show
-        if self.kind == "conductivity" and show.tangents:
+        if self.kind == "conductivity" and wanted("regression_lines", show.tangents, "construction"):
             for k, line in enumerate(o["lines"]):
                 a, b = line["span"]
                 more = 0.12 * o["end"]
                 xs = (0.0 if a <= 0 else a - more, b + more if k + 1 < len(o["lines"]) else o["end"])
                 pts = [g.at(x, line["slope"] * x + line["intercept"]) for x in xs]
                 for run in clip_line(pts, (0, 0), (self.w, self.h)):
-                    sk.line(run, f"{sk.color('second')}, semithick" + (", dashed" if o["f"] is not None and not sc.measurements else ""))
-        elif show.tangents:
+                    with part("construction", "regression_lines", f"line_{k + 1}"):
+                        sk.line(run, f"{sk.color('second')}, semithick" + (", dashed" if o["f"] is not None and not sc.measurements else ""))
+        elif self.kind != "conductivity" and o["built"] and wanted("tangents", show.tangents, "construction"):
             for c in o["built"]:
                 self.tangents(g, c)
         if show.equivalence:
             seen = [m for m in o["marks"] if m.visible]
             for k, m in enumerate(seen, 1):
                 self.equivalence(g, m, f"_{k}" if len(seen) > 1 else "")
-        if show.half_equivalence:
+        if o.get("halves") and wanted("half_equivalence_point", show.half_equivalence, "points"):
             for k, (v, y, pka) in enumerate(o.get("halves", []), 1):
                 self.half(g, v, y, pka, f"_{k}" if len(o["halves"]) > 1 else "")
 

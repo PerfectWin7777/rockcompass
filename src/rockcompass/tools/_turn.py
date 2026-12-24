@@ -7,7 +7,10 @@ rectangles, nodes).
 """
 
 import re
-from typing import Any, Dict, List, Tuple
+from contextlib import contextmanager
+from typing import Any, Dict, Iterator, List, Tuple
+
+from ..style import _STYLING, Parts, Style
 
 #: Where a point (x, y) goes, as the matrix ((a, b), (c, d)).
 WAYS: Dict[str, Tuple[Tuple[int, int], Tuple[int, int]]] = {
@@ -92,12 +95,51 @@ def turned(tikz: str, way: str) -> str:
     return "\n".join(out)
 
 
+#: Where a side of the page is found before the figure is turned.
+_SIDES = {
+    "mirror": {"left": "right", "right": "left"},
+    "up": {"above": "below", "below": "above"},
+    "quarter": {"left": "above", "above": "left", "right": "below", "below": "right"},
+}
+
+
+@contextmanager
+def facing(way: str = "") -> Iterator[None]:
+    """Draw a figure that is going to be turned: the sides and the shifts of the style stay those of the page."""
+    active = _STYLING.get()
+    if active is None or not way or not active.style.looks:
+        yield
+        return
+    (a, b), (c, d) = WAYS[way]                          # each way undoes itself
+    kept, cache = active.style, active._cache
+    looks = {}
+    for name, look in kept.looks.items():
+        look = dict(look)
+        if "label_position" in look:
+            words = [_SIDES[way].get(w, w) for w in look["label_position"].split()]
+            look["label_position"] = " ".join(sorted(words, key=lambda w: w in ("left", "right")))
+        if "label_shift" in look:
+            x, y = look["label_shift"]
+            look["label_shift"] = (a * x + b * y, c * x + d * y)
+        looks[name] = look
+    active.style, active._cache = Style(looks), {}
+    active.style.asked, active.style.lists = kept.asked, kept.lists
+    try:
+        yield
+    finally:
+        active.style, active._cache = kept, cache
+
+
 def turn(sk: Any, way: str) -> None:
     """Turn what a sketch has drawn so far; what it draws next (data, results, title) keeps its place."""
     for action in sk._later:
         action()
     sk._later = []
-    sk.commands = turned("\n".join(sk.commands), way).split("\n")
+    lines, font = turned("\n".join(sk.commands), way).split("\n"), getattr(sk.commands, "font", "")
+    sk.commands = Parts()
+    sk.commands.font = font
+    for line in lines:
+        sk.commands.plain(line)                         # styled already
     (a, b), (c, d) = WAYS[way]
 
     def move(p: Tuple[float, float]) -> Tuple[float, float]:
@@ -111,13 +153,13 @@ def turn(sk: Any, way: str) -> None:
     sk.extent = [box(q) for q in sk.extent]
     sk.soft = [box(q) for q in sk.soft]
     sk.tints = [(box(q), tint) for q, tint in sk.tints]
-    sk.texts, sk.labels = [], []
+    sk.texts, sk.labels = type(sk.texts)(), []
     for line in sk.commands:
         node = _NODE.match(line)
         if not node:
             continue
         options, body = node.group(2), node.group(6).strip()[1:].rsplit("}", 1)[0]
-        anchor, font = _ANCHOR.search(options), re.search(r"font=(\\\w+)", options)
+        anchor, font = _ANCHOR.search(options), re.search(r"font=\{?((?:\\[A-Za-z]+|\{[\d.]+\})+)", options)
         place = sk._box((float(node.group(4)), float(node.group(5))), body, anchor.group(1).strip() if anchor else "center",
                         font.group(1) if font else "\\small", 90.0 if "rotate=90" in options else 0.0)
         sk.texts.append(place)
