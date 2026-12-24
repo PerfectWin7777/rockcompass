@@ -47,6 +47,8 @@ All notable changes to RockCompass are listed here. Versions follow
   voltage arrow. Versions 0.1.0 to 0.2.0 drew the battery of `circuit` the other way round.
 - Figures can be drawn from several threads: the first drawings of a server no longer race for the
   registry, and pdfium is used by one thread at a time.
+- Gallery: a page for each tool and a short table of the tools. As a single page it had grown past
+  what GitHub displays, and the last tools of the list were missing from it.
 - Print layout: a figure whose height was at its limit could stop above the width asked for.
 - Typst: a decimal comma written `{,}` in a formula is no longer followed by a space.
 
