@@ -416,7 +416,9 @@ def test_a_statement_does_not_give_the_answers(tool, name):
 
 @pytest.mark.parametrize("tool,name", CASES)
 def test_black_and_white_has_no_colour(tool, name):
-    tikz = rc.draw(tool, {**copy.deepcopy(rc.examples(tool)[name]), "monochrome": True}).tikz
+    spec = {**copy.deepcopy(rc.examples(tool)[name]), "monochrome": True}
+    spec.pop("style", None)                 # a colour asked for is kept
+    tikz = rc.draw(tool, spec).tikz
     drawn = [line for line in tikz.splitlines() if not line.lstrip().startswith("rc ") and "tikzset" not in line]
     assert not re.findall(r"\b(?:red|blue|green|teal|orange|violet|brown)\b", "\n".join(drawn))
 

@@ -10,6 +10,7 @@ import numpy as np
 
 from ...drafting import pt
 from ...registry import register
+from ...style import part, wanted
 from ...render.escape import safe_math
 from .._physics import PhysicsTool, Sketch, View, clip_line, toward, unit_vector
 from . import engine as e
@@ -31,40 +32,44 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
     radius = 0.19
     frame = [v(x0, y0), v(x1, y0), v(x1, y1), v(x0, y1)]
     names = e.names_of(sc)
-    if show.grid:
-        light = "black!15" if sk.mono else "gray!25"
-        for x in range(math.ceil(x0), math.floor(x1) + 1):
-            sk.segment(v(x, y0), v(x, y1), f"{light}, very thin", register=False)
-        for y in range(math.ceil(y0), math.floor(y1) + 1):
-            sk.segment(v(x0, y), v(x1, y), f"{light}, very thin", register=False)
+    if wanted("grid", show.grid):
+        with part("grid"):
+            light = "black!15" if sk.mono else "gray!25"
+            for x in range(math.ceil(x0), math.floor(x1) + 1):
+                sk.segment(v(x, y0), v(x, y1), f"{light}, very thin", register=False)
+            for y in range(math.ceil(y0), math.floor(y1) + 1):
+                sk.segment(v(x0, y), v(x1, y), f"{light}, very thin", register=False)
 
-    if show.equipotentials and not st:
+    if wanted("equipotentials", show.equipotentials) and not st:
         levels = sc.potential_levels or e.default_levels(field, box)
         labelled = set()
         for curve in e.equipotentials(field, box, levels):
             points = v.all(curve["points"])
             sk.path(points, "equi", "semithick", "dash pattern=on 3pt off 1.6pt")
-            if show.potentials and not q and len(points) > 12:
+            if wanted("potentials", show.potentials) and not q and len(points) > 12:
                 key = curve["level"]
                 if key in labelled and len(points) < 60:
                     continue
                 labelled.add(key)
-                sk.later(lambda points=points, key=key: _label_curve(sk, points, f"${sk.q(key, 'V')}$", "equi"))
-    if show.field_lines and not st:
+                with part("potentials"):
+                    sk.later(lambda points=points, key=key: _label_curve(sk, points, f"${sk.q(key, 'V')}$", "equi"))
+    if wanted("field_lines", show.field_lines) and not st:
         for line in e.field_lines(field, sc.lines_per_charge, box, 1.15 * radius / k):
             for run in clip_line(v.all(line["points"]), frame[0], frame[2]):
                 sk.path(run, "line", "semithick")
                 length = sum(math.dist(a, b) for a, b in zip(run, run[1:]))
                 if length > 0.9:
                     sk.flow(run, "line", 0.5 if line["to"] is not None else 0.62 if show.forces else 0.45, "Stealth[length=2mm, width=1.5mm]")
-    sk.line(frame, f"{sk.color('help')}, very thin", closed=True, register=False)
+    with part("frame"):
+        sk.line(frame, f"{sk.color('help')}, very thin", closed=True, register=False)
     sk.reserve(frame[0], frame[2])
 
-    for p, c in zip([v(*c.at) for c in sc.charges], sc.charges):
-        sk.charge(p, c.q > 0, radius)
+    for j, (p, c) in enumerate(zip([v(*c.at) for c in sc.charges], sc.charges), 1):
+        with part(f"charge_{j}"):
+            sk.charge(p, c.q > 0, radius)
 
     # forces between the charges
-    if show.forces and not st and len(sc.charges) > 1:
+    if wanted("force", show.forces, "vectors") and not st and len(sc.charges) > 1:
         forces = [c.q * field.E(*c.at, skip=i) for i, c in enumerate(sc.charges)]
         top = max(np.hypot(*f) for f in forces) or 1.0
         for name, f in zip(names, forces):
@@ -88,39 +93,44 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
         top = max([np.hypot(*t) for t in totals] + [np.hypot(*w) for ws in parts for w in ws if show.contributions]) or 1
         for i, (p, total, ws) in enumerate(zip(sc.probes, totals, parts)):
             at = v(*p.at)
-            sk.point(at, 0.06)
+            with part("points", p.label or f"P_{i + 1}"):
+                sk.point(at, 0.06)
             letter = p.label or f"P_{i + 1}"
-            if show.field_vectors and not st:
-                if show.contributions and len(ws) > 1:
-                    for j, w in enumerate(ws):
-                        size = 1.9 * float(np.hypot(*w)) / top
-                        if size > 0.15:
-                            sk.vector(at, w, size, rf"$\vec{{E}}_{{{_plain(names[j])}}}$", "E",
-                                      side="tip", width="semithick, densely dashed")
-                    if len(ws) == 2:      # the parallelogram
-                        tips = [(at[0] + 1.9 * w[0] / top, at[1] + 1.9 * w[1] / top) for w in ws]
-                        end = (at[0] + 1.9 * total[0] / top, at[1] + 1.9 * total[1] / top)
-                        for tip in tips:
-                            sk.stroke(tip, end, "help", "thin", "densely dotted")
+            if wanted("field_vectors", show.field_vectors) and not st:
+                with part("contributions"):
+                    if show.contributions and len(ws) > 1:
+                        for j, w in enumerate(ws):
+                            size = 1.9 * float(np.hypot(*w)) / top
+                            if size > 0.15:
+                                sk.vector(at, w, size, rf"$\vec{{E}}_{{{_plain(names[j])}}}$", "E",
+                                          side="tip", width="semithick, densely dashed")
+                        if len(ws) == 2:      # the parallelogram
+                            tips = [(at[0] + 1.9 * w[0] / top, at[1] + 1.9 * w[1] / top) for w in ws]
+                            end = (at[0] + 1.9 * total[0] / top, at[1] + 1.9 * total[1] / top)
+                            for tip in tips:
+                                sk.stroke(tip, end, "help", "thin", "densely dotted")
                 size = 1.9 * float(np.hypot(*total)) / top
                 if size > 0.12:
                     name = rf"$\vec{{E}}_{{{_plain(letter)}}}$" if len(sc.probes) > 1 or p.label else r"$\vec{E}$"
-                    sk.vector(at, total, size, name, "E")
+                    with part("field_vectors"):
+                        sk.vector(at, total, size, name, "E")
                     if p.charge:
                         w = total * math.copysign(1, p.charge)
                         sk.vector(at, w, 0.7 * size, r"$\vec{F}$", "force")
-            sk.tag(at, sk.name(letter), "below left")
+            with part("points", letter):
+                sk.tag(at, sk.name(letter), "below left")
             size = float(np.hypot(*total))
             sk.result(f"E_{{{_plain(letter)}}}", size, "V/m")
             sk.result(f"V_{{{_plain(letter)}}}", field.V(*p.at), "V")
-    if show.null_point and not st:
+    if wanted("null_point", show.null_point) and not st:
         for p in e.null_points(field, box):
             if x0 < p[0] < x1 and y0 < p[1] < y1:
                 c = v(*p)
                 r = 0.09
-                for sign in (1, -1):
-                    sk.stroke((c[0] - r, c[1] - sign * r), (c[0] + r, c[1] + sign * r), "black", "thick")
-                sk.tag(c, r"$\vec{E} = \vec{0}$", "below", font="\\footnotesize", distance=0.14)
+                with part("null_point"):
+                    for sign in (1, -1):
+                        sk.stroke((c[0] - r, c[1] - sign * r), (c[0] + r, c[1] + sign * r), "black", "thick")
+                    sk.tag(c, r"$\vec{E} = \vec{0}$", "below", font="\\footnotesize", distance=0.14)
     if (show.distances or st) and len(sc.charges) > 1:
         done = set()
         for i in range(len(sc.charges)):
@@ -131,15 +141,17 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
                 r = math.dist(a, b)
                 if (i, j) not in done:
                     done.add((i, j))
-                    sk.join(v(*a), v(*b), radius)
+                    with part("distances"):
+                        sk.join(v(*a), v(*b), radius)
                     text = f"${sk.n(r)}\\,\\mathrm{{{sc.length_unit}}}$" if not q else ("$d$" if len(sc.charges) == 2 else "")
                     m = v((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
                     centre = v(*np.mean([o.at for o in sc.charges], axis=0))
                     n = unit_vector(-(b[1] - a[1]), b[0] - a[0])
                     if (m[0] - centre[0]) * n[0] + (m[1] - centre[1]) * n[1] < -1e-9:
                         n = (-n[0], -n[1])
-                    sk.place_text([((m[0] + way * n[0] * 0.1, m[1] + way * n[1] * 0.1),
-                                    toward((way * n[0], way * n[1]))) for way in (1, -1)], text, "\\small")
+                    with part("distances"):
+                        sk.place_text([((m[0] + way * n[0] * 0.1, m[1] + way * n[1] * 0.1),
+                                        toward((way * n[0], way * n[1]))) for way in (1, -1)], text, "\\small")
     elif len(sc.charges) == 2 and not q and show.values:
         sk.given(f"$d = {sk.n(math.dist(sc.charges[0].at, sc.charges[1].at))}\\,\\mathrm{{{sc.length_unit}}}$")
     busy = (show.field_lines or show.equipotentials) and not st        # short names among the lines, values above
@@ -149,7 +161,8 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
             text = f"${safe_math(name)} = {sk.q(c.q, 'C')}$"
         centre = np.mean([o.at for o in sc.charges], axis=0)
         away = "below left" if c.at[0] <= centre[0] else "below right"
-        sk.tag(v(*c.at), text, away, distance=0.24)
+        with part("charge_names", f"charge_{i + 1}"):
+            sk.tag(v(*c.at), text, away, distance=0.24)
     if busy and show.values and not q:
         sk.data(*[f"${safe_math(name)} = {sk.q(c.q, 'C')}$" for c, name in zip(sc.charges, names) if "$" not in name])
     return sk
@@ -191,7 +204,8 @@ def draw_capacitor(spec: s.ElectricFieldSpec) -> Sketch:
 
     first_positive = sc.positive_plate in ("bottom", "left")
     if sc.dielectric or sc.relative_permittivity > 1:
-        sk.tint(at(0, 0), at(L, H), "fill")
+        with part("dielectric"):
+            sk.tint(at(0, 0), at(L, H), "fill")
     side = 1 if standing else -1
     sk.plate(at(0, 0), at(L, 0), first_positive, side, wired=sc.show.circuit)
     sk.plate(at(0, H), at(L, H), not first_positive, -side, wired=sc.show.circuit)
@@ -203,33 +217,38 @@ def draw_capacitor(spec: s.ElectricFieldSpec) -> Sketch:
 
     lines = max(4, int(L / 1.15))
     spots = [(i + 0.5) * L / lines for i in range(lines)]
-    if sc.show.field_lines:
+    if wanted("electric_field", sc.show.field_lines):
         for x in spots:
             a, b = (at(x, 0.02), at(x, H - 0.02)) if first_positive else (at(x, H - 0.02), at(x, 0.02))
-            sk.path([a, b], "E", "semithick")
-            sk.flow([a, b], "E", 0.42)
-        if sc.show.fringe:
+            with part("field_lines"):
+                sk.path([a, b], "E", "semithick")
+                sk.flow([a, b], "E", 0.42)
+        if wanted("fringe", sc.show.fringe):
             for end, way in ((0.0, -1), (L, 1)):
                 bulge = [at(end + way * (0.05 + 0.55 * math.sin(math.pi * t / 30)), H * (t / 30)) for t in range(31)]
                 if not first_positive:
                     bulge.reverse()
-                sk.path(bulge, "E", "semithick")
-                sk.flow(bulge, "E", 0.45)
+                with part("fringe"):
+                    sk.path(bulge, "E", "semithick")
+                    sk.flow(bulge, "E", 0.45)
         f = 0.875 if not first_positive else 0.125
-        sk.tag(at(spots[0], H * f), r"$\vec{E}$", "right" if not standing else "above", "E", distance=0.12)
-    if sc.show.equipotentials and not st:
+        with part("electric_field"):
+            sk.tag(at(spots[0], H * f), r"$\vec{E}$", "right" if not standing else "above", "E", distance=0.12)
+    if wanted("equipotentials", sc.show.equipotentials) and not st:
         for i in (1, 2, 3):
             h = i * H / 4
             sk.stroke(at(0, h), at(L, h), "equi", "semithick", "dash pattern=on 3pt off 1.6pt")
             if sc.voltage is not None and not q:
                 value = sc.voltage * (1 - i / 4 if first_positive else i / 4)
-                sk.tag(at(L, h), f"${sk.q(value, 'V')}$", "right" if not standing else "above", "equi")
+                with part("equipotentials", "potentials"):
+                    sk.tag(at(L, h), f"${sk.q(value, 'V')}$", "right" if not standing else "above", "equi")
     names = sc.plate_labels or ("P", "N") if (sc.plate_labels or standing) else ("P", "N")
     low, high = (names[0], names[1]) if first_positive else (names[1], names[0])
-    for text, h, way in ((low, 0.0, -1), (high, H, 1)):
-        p = at(L, h + way * 0.06)
-        sk.place_text([((p[0], p[1] + 0.12), "south"), ((p[0], p[1] - 0.12), "north")] if standing
-                      else [((p[0] + 0.12, p[1]), "west")], sk.name(text), "\\small")
+    with part("plate_names"):
+        for text, h, way in ((low, 0.0, -1), (high, H, 1)):
+            p = at(L, h + way * 0.06)
+            sk.place_text([((p[0], p[1] + 0.12), "south"), ((p[0], p[1] - 0.12), "north")] if standing
+                          else [((p[0] + 0.12, p[1]), "west")], sk.name(text), "\\small")
 
     # data: the gap and the voltage
     x = -0.55
@@ -237,29 +256,34 @@ def draw_capacitor(spec: s.ElectricFieldSpec) -> Sketch:
         sk.measure(at(-0.45, 0), at(-0.45, H), _length(sk, "d", sc.gap, sc.length_unit, q))
     else:
         sk.measure(at(x, 0), at(x, H), _length(sk, "d", sc.gap, sc.length_unit, q))
-    if sc.show.circuit:
+    if wanted("circuit", sc.show.circuit):
         out = 1.0
         a, b = (at(L / 2, -0.12), at(L / 2, H + 0.12))
         xr = L + 1.6
         if standing:
             top = L + 1.1
             low_p, high_p = (-out, L / 2), (H + out, L / 2)
-            sk.path([a, low_p, (-out, top), (H / 2 - 0.5, top)], "black", "thick")
-            sk.path([b, high_p, (H + out, top), (H / 2 + 0.5, top)], "black", "thick")
+            with part("circuit", "wires"):
+                sk.path([a, low_p, (-out, top), (H / 2 - 0.5, top)], "black", "thick")
+                sk.path([b, high_p, (H + out, top), (H / 2 + 0.5, top)], "black", "thick")
             ends = ((H / 2 - 0.5, top), (H / 2 + 0.5, top))
         else:
             low_p, high_p = (L / 2, -out), (L / 2, H + out)
-            sk.path([a, low_p, (xr, -out), (xr, H / 2 - 0.5)], "black", "thick")
-            sk.path([b, high_p, (xr, H + out), (xr, H / 2 + 0.5)], "black", "thick")
+            with part("circuit", "wires"):
+                sk.path([a, low_p, (xr, -out), (xr, H / 2 - 0.5)], "black", "thick")
+                sk.path([b, high_p, (xr, H + out), (xr, H / 2 + 0.5)], "black", "thick")
             ends = ((xr, H / 2 - 0.5), (xr, H / 2 + 0.5))
         plus, minus = ends if first_positive else ends[::-1]
-        sk.element("battery", plus, minus, sk.val("U", sc.voltage, "V"), "above" if standing else "right")
+        with part("circuit"):
+            sk.element("battery", plus, minus, sk.val("U", sc.voltage, "V"), "above" if standing else "right")
     else:
         text = sk.val("U", sc.voltage, "V")
         if standing:
-            sk.write((H / 2, L + 0.3), text, "south")
+            with part("voltage"):
+                sk.write((H / 2, L + 0.3), text, "south")
         else:
-            sk.write((L / 2, H + 0.42), text, "south")
+            with part("voltage"):
+                sk.write((L / 2, H + 0.42), text, "south")
     if sc.dielectric or sc.relative_permittivity > 1:
         parts = [sk.name(sc.dielectric) if sc.dielectric and "$" in sc.dielectric else
                  (sk.t(sc.dielectric) if sc.dielectric else "")]
@@ -267,14 +291,17 @@ def draw_capacitor(spec: s.ElectricFieldSpec) -> Sketch:
             parts.append(rf"$\varepsilon_r = {sk.n(sc.relative_permittivity)}$" if not q else r"$\varepsilon_r$")
         text = ", ".join(p for p in parts if p)
         if standing:
-            sk.write((H / 2, -0.75), text, "north")
+            with part("dielectric", "dielectric_name"):
+                sk.write((H / 2, -0.75), text, "north")
         else:
-            sk.write((L / 2, -0.45), text, "north")
+            with part("dielectric", "dielectric_name"):
+                sk.write((L / 2, -0.45), text, "north")
 
     for i, p in enumerate(sc.points):
         at_p = at(p.along * L, height(p.distance))
-        sk.point(at_p, 0.065)
-        sk.tag(at_p, sk.name(p.label or f"M_{i + 1}"), "above right")
+        with part("points", p.label or f"M_{i + 1}"):
+            sk.point(at_p, 0.065)
+            sk.tag(at_p, sk.name(p.label or f"M_{i + 1}"), "above right")
     sk.result("E = U/d", res.get("E"), "V/m")
     if "C" in res:
         sk.result("C", res["C"], "F")
@@ -293,13 +320,14 @@ def draw_capacitor(spec: s.ElectricFieldSpec) -> Sketch:
         near = min(spots, key=lambda x: abs(x - body.along * L))
         if abs(near - body.along * L) < 0.35:      # between two field lines
             c = at(near + 0.5 * L / lines, height(d))
-        sk.charge(c, body.q > 0, 0.16)
+        with part("body"):
+            sk.charge(c, body.q > 0, 0.16)
         text = sk.name(body.label or "q")
         if not q and text.startswith("$"):
             text = f"${safe_math(body.label or 'q')} = {sk.q(body.q, 'C')}$"
         direction = {"top": (0, 1), "bottom": (0, -1), "left": (-1, 0), "right": (1, 0)}[res["force_side"]]
         F, P = res.get("F"), res.get("P")
-        if sc.show.forces and not st:
+        if wanted("forces", sc.show.forces, "vectors") and not st:
             big = max(F or 1.0, P or 0.0)
             size = 1.15 * (F / big if F else 1.0)
             start = (c[0] + direction[0] * 0.16, c[1] + direction[1] * 0.16)
@@ -308,7 +336,8 @@ def draw_capacitor(spec: s.ElectricFieldSpec) -> Sketch:
                 same = direction == (0, -1)
                 start = (c[0] + (0.12 if same else 0), c[1] - 0.16)
                 sk.vector(start, (0, -1), max(1.15 * (P / big if P else 1.0), 0.35), r"$\vec{P}$", "weight")
-        sk.tag(c, text, "right", distance=0.24)
+        with part("body"):
+            sk.tag(c, text, "right", distance=0.24)
     return sk
 
 
@@ -353,67 +382,82 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
         y = first - i * step
         x0, x1 = (-half, half)
         a0, b0 = ((x0, y), (x1, y)) if rightwards else ((x1, y), (x0, y))
-        sk.stroke(a0, b0, "E", "thin")
-        sk.flow([a0, b0], "E", 0.93 if not plates else 0.9)
+        with part("field_lines"):
+            sk.stroke(a0, b0, "E", "thin")
+            sk.flow([a0, b0], "E", 0.93 if not plates else 0.9)
     corner = (half - 0.45, first) if rightwards else (-half + 0.45, first)
-    sk.tag(corner, r"$\vec{E}$", "above", "E")
+    with part("electric_field"):
+        sk.tag(corner, r"$\vec{E}$", "above", "E")
     if plates:
         sk.plate((-half, bottom + 0.4), (-half, top - 0.45), rightwards, 1)
         sk.plate((half, bottom + 0.4), (half, top - 0.45), not rightwards, -1)
         y = bottom + 0.1
         sk.measure((-half, y), (half, y), _length(sk, "d", sc.gap, sc.length_unit, spec.symbolic))
         if sc.voltage is not None:
-            sk.write((0, y - 0.42), sk.val("U", sc.voltage, "V"), "north")
+            with part("voltage"):
+                sk.write((0, y - 0.42), sk.val("U", sc.voltage, "V"), "north")
     # the ceiling, the vertical and the thread
-    sk.ground((0.7, 0), (-0.7, 0), -0.12)
-    sk.stroke(o, (0, -length - 0.2), "help", "thin", "dashed")
+    with part("support"):
+        sk.ground((0.7, 0), (-0.7, 0), -0.12)
+    with part("vertical"):
+        sk.stroke(o, (0, -length - 0.2), "help", "thin", "dashed")
     if sc.support == "rod":
         n = (math.cos(drawn) * 0.06, push * math.sin(drawn) * 0.06)
-        sk.raw(rf"\filldraw[fill={sk.color('metal')}, draw=black, semithick] {pt((o[0] - n[0], o[1] - n[1]))} -- "
-               rf"{pt((ball[0] - n[0], ball[1] - n[1]))} -- {pt((ball[0] + n[0], ball[1] + n[1]))} -- "
-               rf"{pt((o[0] + n[0], o[1] + n[1]))} -- cycle;")
-        sk._register([o, ball])
-        sk.point(o, 0.08)
+        with part("rod"):
+            sk.raw(rf"\filldraw[fill={sk.color('metal')}, draw=black, semithick] {pt((o[0] - n[0], o[1] - n[1]))} -- "
+                   rf"{pt((ball[0] - n[0], ball[1] - n[1]))} -- {pt((ball[0] + n[0], ball[1] + n[1]))} -- "
+                   rf"{pt((o[0] + n[0], o[1] + n[1]))} -- cycle;")
+            sk._register([o, ball])
+        with part("points", "O"):
+            sk.point(o, 0.08)
     else:
-        sk.stroke(o, ball, "black", "thick")
-        sk.point(o, 0.05)
-    sk.tag(o, "$O$", "above", distance=0.2)
-    sk.charge(ball, r["positive"], 0.2)
-    if spec.scene.show.angle:
+        with part("thread"):
+            sk.stroke(o, ball, "black", "thick")
+        with part("points", "O"):
+            sk.point(o, 0.05)
+    with part("points", "O"):
+        sk.tag(o, "$O$", "above", distance=0.2)
+    with part("ball"):
+        sk.charge(ball, r["positive"], 0.2)
+    if wanted("angle", spec.scene.show.angle):
         text = r"$\alpha$" if spec.symbolic or (st and "angle" in r["computed"]) or sc.angle is None and st else \
             rf"$\alpha = {sk.n(r['angle'])}^\circ$"
         sk.angle(o, -90, -90 + push * math.degrees(drawn), 1.25, text)
     if sc.length is not None and not spec.symbolic:
         m = (ball[0] / 2, ball[1] / 2)
         n = (-push * math.cos(drawn) * -1, math.sin(drawn))
-        sk.place_text([((m[0] + n[0] * 0.15, m[1] + n[1] * 0.15), toward(n)),
-                       ((m[0] + n[0] * 0.5, m[1] + n[1] * 0.5), toward(n))],
-                      _length(sk, "L", sc.length, sc.length_unit, False), "\\small")
-    if not st and sc.show.forces:
+        with part("length"):
+            sk.place_text([((m[0] + n[0] * 0.15, m[1] + n[1] * 0.15), toward(n)),
+                           ((m[0] + n[0] * 0.5, m[1] + n[1] * 0.5), toward(n))],
+                          _length(sk, "L", sc.length, sc.length_unit, False), "\\small")
+    if not st and wanted("forces", sc.show.forces, "vectors"):
         if sc.support == "thread":
             sk.vector(ball, (0, -1), P, r"$\vec{P}$", "weight", side="left" if push > 0 else "right")
             sk.vector(ball, (push, 0), F, r"$\vec{F}$", "force")
             sk.vector(ball, (-push * math.sin(drawn), math.cos(drawn)), math.hypot(P, F), r"$\vec{T}$", "velocity")
         else:
             g = (ball[0] / 2, ball[1] / 2)
-            sk.point(g)
+            with part("points", "G"):
+                sk.point(g)
             sk.tag(g, "$G$", "above right" if push > 0 else "above left")
             sk.vector(g, (0, -1), P, r"$\vec{P}$", "weight")
             sk.vector(ball, (push, 0), F, r"$\vec{F}$", "force")
             sk.vector(o, (-push * F, P), math.hypot(P, F) * 0.8, r"$\vec{R}$", "velocity")
-        if sc.show.force_triangle:
-            c = (half + 1.6, -1.6)
-            k_ = 1.25
-            p1 = (c[0], c[1] - P * k_)
-            p2 = (p1[0] + push * F * k_, p1[1])
-            sk.vector(c, (0, -1), P * k_, r"$\vec{P}$", "weight", side="left" if push > 0 else "right")
-            sk.vector(p1, (push, 0), F * k_, r"$\vec{F}$", "force", side="below")
-            back = (c[0] - p2[0], c[1] - p2[1])
-            sk.vector(p2, back, math.hypot(*back), r"$\vec{T}$" if sc.support == "thread" else r"$\vec{R}$", "velocity",
-                      side="right" if push > 0 else "left")
-            sk.angle(c, -90, -90 + push * math.degrees(math.atan2(F, P)), 0.55, r"$\alpha$")
+        if wanted("force_triangle", sc.show.force_triangle):
+            with part("force_triangle"):
+                c = (half + 1.6, -1.6)
+                k_ = 1.25
+                p1 = (c[0], c[1] - P * k_)
+                p2 = (p1[0] + push * F * k_, p1[1])
+                sk.vector(c, (0, -1), P * k_, r"$\vec{P}$", "weight", side="left" if push > 0 else "right")
+                sk.vector(p1, (push, 0), F * k_, r"$\vec{F}$", "force", side="below")
+                back = (c[0] - p2[0], c[1] - p2[1])
+                sk.vector(p2, back, math.hypot(*back), r"$\vec{T}$" if sc.support == "thread" else r"$\vec{R}$", "velocity",
+                          side="right" if push > 0 else "left")
+                sk.angle(c, -90, -90 + push * math.degrees(math.atan2(F, P)), 0.55, r"$\alpha$")
     text = sk.val("q", sc.charge, "C") if sc.charge is not None else "$q$"
-    sk.tag(ball, text, "below right" if push > 0 else "below left", distance=0.28)
+    with part("ball"):
+        sk.tag(ball, text, "below right" if push > 0 else "below left", distance=0.28)
     sk.result("E", r["E"], "V/m")
     sk.result("P", r.get("P"), "N")
     sk.result("F", r.get("F"), "N")
@@ -428,7 +472,8 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
         sk.given(f"$g = {sk.n(sc.g)}\\,\\mathrm{{N/kg}}$")
     y = sk.bounds().y1 - 0.2
     if data:
-        sk.write((-half if push > 0 else half, y), ", ".join(data), "south west" if push > 0 else "south east")
+        with part("data"):
+            sk.write((-half if push > 0 else half, y), ", ".join(data), "south west" if push > 0 else "south east")
     for name, symbol, x, unit in (("charge", "\\left|q\\right|", r["q"], "C"), ("electric_field", "E", r["E"], "V/m")):
         if name in r["computed"]:
             sk.result(symbol, x, unit)
@@ -461,11 +506,15 @@ def draw_dipole(spec: s.ElectricFieldSpec) -> Sketch:
     plus, minus = (half * u[0], half * u[1]), (-half * u[0], -half * u[1])
     ys = [-2.7, -1.62, -0.54, 0.54, 1.62, 2.7]
     for y in ys:
-        sk.stroke((-W, y), (W, y), "E", "thin")
-        sk.flow([(-W, y), (W, y)], "E", 0.94)
-    sk.tag((W - 0.3, 2.7), r"$\vec{E}$", "above", "E")
-    sk.stroke(minus, plus, "black", "very thick")
-    sk.stroke((0, 0), (2.4, 0), "help", "thin", "dashed")
+        with part("field_lines"):
+            sk.stroke((-W, y), (W, y), "E", "thin")
+            sk.flow([(-W, y), (W, y)], "E", 0.94)
+    with part("electric_field"):
+        sk.tag((W - 0.3, 2.7), r"$\vec{E}$", "above", "E")
+    with part("rod"):
+        sk.stroke(minus, plus, "black", "very thick")
+    with part("axis"):
+        sk.stroke((0, 0), (2.4, 0), "help", "thin", "dashed")
     for p, positive in ((plus, True), (minus, False)):
         sk.charge(p, positive, 0.2)
         if not st:
@@ -475,15 +524,17 @@ def draw_dipole(spec: s.ElectricFieldSpec) -> Sketch:
     n = (-u[1], u[0])
     offset = 0.32
     start = (-0.75 * u[0] - offset * n[0], -0.75 * u[1] - offset * n[1])
-    sk.vector(start, u, 1.5, r"$\vec{p}$", "velocity")
+    with part("moment"):
+        sk.vector(start, u, 1.5, r"$\vec{p}$", "velocity")
     text = r"$\theta$" if spec.symbolic else rf"$\theta = {sk.n(sc.angle)}^\circ$"
     if abs(sc.angle) > 1:
         sk.angle((0, 0), 0, sc.angle, 0.85, text)
     if not st and abs(math.sin(a)) > 1e-6:
         turn = -30 if sc.angle > 0 else 30
         for base in (sc.angle, sc.angle + 180):
-            sk.arc((0, 0), half + 0.5, base, base + turn, f"{sk.color('path')}, thick",
-                   arrow=True)
+            with part("rotation"):
+                sk.arc((0, 0), half + 0.5, base, base + turn, f"{sk.color('path')}, thick",
+                       arrow=True)
     for p, name, positive in ((plus, "+q", True), (minus, "-q", False)):
         up = p[1] >= 0
         value = f"= {sk.q(sc.charge if positive else -sc.charge, 'C')}" if sc.charge and not spec.symbolic and positive else ""

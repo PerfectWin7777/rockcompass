@@ -10,6 +10,7 @@ import numpy as np
 
 from ...drafting import pt
 from ...registry import register
+from ...style import part, symbol_name, wanted
 from .._physics import Graph, PhysicsTool, Sketch, prefix_for, signal_graph
 from . import engine as e
 from . import schema as s
@@ -38,7 +39,8 @@ def draw_signal(sk: Sketch, origin: Point, size: Tuple[float, float], points: Se
         g, fx, fy = signal_graph(sk, origin, size, span, -1.0, 1.0, ("t", "s"), (symbol, ""), y_ticks=0)
     else:
         g, fx, fy = signal_graph(sk, origin, size, span, min(ys), max(ys), ("t", "s"), (symbol, unit))
-        g.curve([(t / fx, y / fy) for t, y in points], f"{sk.color(role)}, very thick")
+        with part(f"curve_{symbol_name(symbol)}"):
+            g.curve([(t / fx, y / fy) for t, y in points], f"{sk.color(role)}, very thick")
     return g
 
 
@@ -54,40 +56,49 @@ def draw_moving_rod(spec: s.InductionSpec) -> Sketch:
     a, b = (0.9, -0.55), (W, H + 0.55)
     sk.tint(a, b)
     sk.field(a, b, sc.direction == "out")
-    for y in (0.0, H):
-        sk.stroke((0, y), (W - 0.2, y), "black", "line width=1.6pt")
+    with part("rails"):
+        for y in (0.0, H):
+            sk.stroke((0, y), (W - 0.2, y), "black", "line width=1.6pt")
     if sc.open_circuit:
-        sk.element("meter:V", (0, H), (0, 0))
-        if r["e"] is not None and not st:
-            sk.tag((0, H / 2), f"$U = {sk.q(r['e'], 'V')}$", "left", distance=0.4)
+        with part("voltmeter"):
+            sk.element("meter:V", (0, H), (0, 0))
+            if r["e"] is not None and not st:
+                sk.tag((0, H / 2), f"$U = {sk.q(r['e'], 'V')}$", "left", distance=0.4)
     else:
         label = f"$R = {sk.q(sc.resistance, chr(92) + 'Omega')}$" if sc.resistance and not spec.symbolic else "$R$"
         sk.element("resistor", (0, H), (0, 0), label, "left")
-    sk.raw(rf"\filldraw[fill={sk.color('metal')}, draw=black, thick] {pt((x_rod - 0.1, -0.3))} rectangle "
-           rf"{pt((x_rod + 0.1, H + 0.3))};")
-    sk._register([(x_rod, -0.3), (x_rod, H + 0.3)])
-    if sc.pulling_force is not None and sc.speed is None:
-        sk.vector((x_rod + 0.1 * r["way"], 0.5 * H), (r["way"], 0), 1.5, sk.val("F", sc.pulling_force, "N"), "weight",
-                  side="above")
-    else:
-        sk.vector((x_rod + 0.1 * r["way"], 0.5 * H), (r["way"], 0), 1.5, sk.val("v", sc.speed, "m/s"), "velocity",
-                  side="above")
+    with part("rod"):
+        sk.raw(rf"\filldraw[fill={sk.color('metal')}, draw=black, thick] {pt((x_rod - 0.1, -0.3))} rectangle "
+               rf"{pt((x_rod + 0.1, H + 0.3))};")
+        sk._register([(x_rod, -0.3), (x_rod, H + 0.3)])
+    with part("motion"):
+        if sc.pulling_force is not None and sc.speed is None:
+            sk.vector((x_rod + 0.1 * r["way"], 0.5 * H), (r["way"], 0), 1.5, sk.val("F", sc.pulling_force, "N"), "weight",
+                      side="above")
+        else:
+            sk.vector((x_rod + 0.1 * r["way"], 0.5 * H), (r["way"], 0), 1.5, sk.val("v", sc.speed, "m/s"), "velocity",
+                      side="above")
     if not st:
         up = r["rod"] > 0
         if not sc.open_circuit:
             for y, way in ((H, -1 if up else 1), (0.0, 1 if up else -1)):
-                line = [(0.2, y), (x_rod - 0.2, y)]
-                sk.flow(line if way > 0 else line[::-1], "current", 0.45)
-            sk.tag((0.45 * x_rod, H), sk.val("I", r["I"], "A"), "above", "current", distance=0.16)
+                with part("current", "current_arrows"):
+                    line = [(0.2, y), (x_rod - 0.2, y)]
+                    sk.flow(line if way > 0 else line[::-1], "current", 0.45)
+            with part("current"):
+                sk.tag((0.45 * x_rod, H), sk.val("I", r["I"], "A"), "above", "current", distance=0.16)
             f0, f1 = (0.1, 0.27) if up else (0.9, 0.73)
-            sk.raw(rf"\draw[-{{Stealth[length=2.4mm, width=1.9mm]}}, {sk.color('current')}, very thick] "
-                   rf"{pt((x_rod, f0 * H))} -- {pt((x_rod, f1 * H))};")
+            with part("current", "current_arrows"):
+                sk.raw(rf"\draw[-{{Stealth[length=2.4mm, width=1.9mm]}}, {sk.color('current')}, very thick] "
+                       rf"{pt((x_rod, f0 * H))} -- {pt((x_rod, f1 * H))};")
             sk.vector((x_rod - 0.1 * r["way"], 0.5 * H), (-r["way"], 0), 1.5, r"$\vec{F}_L$", "force", side="above")
         else:
             for y, sign in ((H, "+" if up else "-"), (0.0, "-" if up else "+")):
-                sk.tag((x_rod, y), f"${sign}$", "above right" if y else "below right",
-                       "plus" if sign == "+" else "minus", distance=0.36)
-    sk.write((W - 0.12, H + 0.1), field_text(sk, sc.field), "south east", "B")
+                with part("signs"):
+                    sk.tag((x_rod, y), f"${sign}$", "above right" if y else "below right",
+                           "plus" if sign == "+" else "minus", distance=0.36)
+    with part("magnetic_field"):
+        sk.write((W - 0.12, H + 0.1), field_text(sk, sc.field), "south east", "B")
     sk.measure((W + 0.25, 0), (W + 0.25, H), in_unit(sk, "L", sc.length, sc.length_unit), "right")
     if sc.mass is not None:
         sk.data(f"$m = {sk.n(sc.mass * 1000)}\\,\\mathrm{{g}}$" if sc.mass < 1
@@ -114,47 +125,58 @@ def draw_magnet_coil(spec: s.InductionSpec) -> Sketch:
     x0 = max(0.5 * spec.width - 0.6, m + 1.15)
     # the tube, its wires in front, the leads
     x1 = x0 + length
-    sk.raw(rf"\filldraw[fill={sk.color('core')}, draw=black, thin] {pt((x0 - 0.3, -H / 2 + 0.06))} rectangle "
-           rf"{pt((x1 + 0.3, H / 2 - 0.06))};")
-    sk._register([(x0 - 0.3, -H / 2), (x1 + 0.3, -H / 2), (x1 + 0.3, H / 2), (x0 - 0.3, H / 2)], closed=True)
+    with part("core"):
+        sk.raw(rf"\filldraw[fill={sk.color('core')}, draw=black, thin] {pt((x0 - 0.3, -H / 2 + 0.06))} rectangle "
+               rf"{pt((x1 + 0.3, H / 2 - 0.06))};")
+        sk._register([(x0 - 0.3, -H / 2), (x1 + 0.3, -H / 2), (x1 + 0.3, H / 2), (x0 - 0.3, H / 2)], closed=True)
     lead = -H / 2 - 1.35
     left, right = x0 + 0.13, x0 + length + 0.13
     for i in range(shown):
         x = x0 + i * 0.52 + 0.13
-        sk.stroke((x, -H / 2), (x + 0.26, H / 2), "wire", "line width=1.6pt")
+        with part("coil"):
+            sk.stroke((x, -H / 2), (x + 0.26, H / 2), "wire", "line width=1.6pt")
         if r["front"] and not st and i % 2 == (shown // 2) % 2:
             line = [(x, -H / 2), (x + 0.26, H / 2)]
-            sk.flow(line if r["front"] == "up" else line[::-1], "current", 0.55)
-    sk.path([(left, -H / 2), (left, lead)], "wire", "line width=1.2pt")
-    sk.path([(right, -H / 2 + 0.06), (right, lead)], "wire", "line width=1.2pt")
-    sk.element("meter:G", (left, lead), (right, lead))
+            with part("current", "current_arrows"):
+                sk.flow(line if r["front"] == "up" else line[::-1], "current", 0.55)
+    with part("circuit", "wires"):
+        sk.path([(left, -H / 2), (left, lead)], "wire", "line width=1.2pt")
+        sk.path([(right, -H / 2 + 0.06), (right, lead)], "wire", "line width=1.2pt")
+    with part("circuit", "galvanometer"):
+        sk.element("meter:G", (left, lead), (right, lead))
     if r["front"] and not st:
         # the current climbs the front: it enters by the left lead
         line = [(left, lead), (left, -H / 2)] if r["front"] == "up" else [(left, -H / 2), (left, lead)]
         back = [(right, -H / 2), (right, lead)] if r["front"] == "up" else [(right, lead), (right, -H / 2)]
-        sk.flow(line, "current", 0.5)
-        sk.flow(back, "current", 0.5)
-        sk.tag((left, (lead - H / 2) / 2), sk.val("i", r["I"], "A") if r["I"] else "$i$", "left", "current",
-               distance=0.16)
+        with part("current", "current_arrows"):
+            sk.flow(line, "current", 0.5)
+            sk.flow(back, "current", 0.5)
+        with part("current"):
+            sk.tag((left, (lead - H / 2) / 2), sk.val("i", r["I"], "A") if r["I"] else "$i$", "left", "current",
+                   distance=0.16)
     # the magnet
     c = (m / 2, 0.0)
     sk.magnet(c, 0.0 if sc.pole == "N" else 180.0, m, w)
     if sc.motion != "still":
         way = 1 if sc.motion == "towards" else -1
         at = (c[0] - 0.75 * way, w / 2 + 0.35)
-        sk.vector(at, (way, 0), 1.5, r"$\vec{v}$", "velocity", side="above")
+        with part("motion"):
+            sk.vector(at, (way, 0), 1.5, r"$\vec{v}$", "velocity", side="above")
     if not st and r["face"]:
         other = "S" if r["face"] == "N" else "N"
         for x, name, anchor in ((x0 - 0.42, r["face"], "east"), (x1 + 0.42, other, "west")):
-            sk.put_text((x, H / 2 - 0.25), rf"\textbf{{{name}}}", anchor, "\\normalsize", 0.0,
-                        sk._text_color("plus" if name == "N" else "minus"))
+            with part("faces"):
+                sk.put_text((x, H / 2 - 0.25), rf"\textbf{{{name}}}", anchor, "\\normalsize", 0.0,
+                            sk._text_color("plus" if name == "N" else "minus"))
         # the induced field inside
         way = -1 if r["face"] == "N" else 1
         y = H / 2 + 0.38
         mid = (x0 + x1) / 2
-        sk.vector((mid - 0.7 * way, y), (way, 0), 1.4, r"$\vec{B}_i$", "B", side="above")
+        with part("induced_field"):
+            sk.vector((mid - 0.7 * way, y), (way, 0), 1.4, r"$\vec{B}_i$", "B", side="above")
     if sc.turns and not spec.symbolic:
-        sk.write(((x0 + x1) / 2 + 0.13, -H / 2 - 0.12), f"$N = {sc.turns}$", "north")
+        with part("turns"):
+            sk.write(((x0 + x1) / 2 + 0.13, -H / 2 - 0.12), f"$N = {sc.turns}$", "north")
     if sc.flux_change is not None and sc.duration is not None:
         sk.given(rf"$\left|\Delta\varPhi\right| = {sk.q(abs(sc.flux_change), 'Wb')}$",
                  rf"$\Delta t = {sk.q(sc.duration, 's')}$")
@@ -179,8 +201,9 @@ def draw_moving_loop(spec: s.InductionSpec) -> Sketch:
     y0, y1 = -0.45, b + 0.45
     sk.tint((0, y0), (D, y1))
     sk.field((0, y0), (D, y1), sc.direction == "out", 0.75)
-    for x in (0, D):
-        sk.stroke((x, y0), (x, y1), "B", "thin", "dashed")
+    with part("field_edges"):
+        for x in (0, D):
+            sk.stroke((x, y0), (x, y1), "B", "thin", "dashed")
     places: List[Tuple[float, str]] = [(-1.25 * a, "out")] if st else [(-0.5 * a, "entering")]
     if not st:
         if D > 1.3 * a:
@@ -188,25 +211,30 @@ def draw_moving_loop(spec: s.InductionSpec) -> Sketch:
         if D > 2.5 * a:
             places.insert(1, ((D - a) / 2, "inside"))
     for x, where in places:
-        sk.raw(rf"\draw[line width=1.3pt, {sk.color('wire')}] {pt((x, 0))} rectangle {pt((x + a, b))};")
-        sk._register([(x, 0), (x + a, 0), (x + a, b), (x, b)], closed=True)
+        with part("loops", f"loop_{where}"):
+            sk.raw(rf"\draw[line width=1.3pt, {sk.color('wire')}] {pt((x, 0))} rectangle {pt((x + a, b))};")
+            sk._register([(x, 0), (x + a, 0), (x + a, b), (x, b)], closed=True)
         if where in ("entering", "leaving"):
             way = r["entering"] if where == "entering" else ("clockwise" if r["entering"] == "counterclockwise"
                                                              else "counterclockwise")
             loop = [(x, 0), (x + a, 0), (x + a, b), (x, b), (x, 0)]
             loop = loop if way == "counterclockwise" else loop[::-1]
-            for p, q in zip(loop, loop[1:]):
-                sk.flow([p, q], "current", 0.3)
-            sk.tag((x + a / 2, b), "$i$", "above", "current", distance=0.14)
+            with part("current", "current_arrows"):
+                for p, q in zip(loop, loop[1:]):
+                    sk.flow([p, q], "current", 0.3)
+            with part("current"):
+                sk.tag((x + a / 2, b), "$i$", "above", "current", distance=0.14)
             # the side in the field pulls backwards
             side = x + a if where == "entering" else x
             sk.vector((side, 0.42 * b), (-1, 0), min(1.1, 0.45 * a + 0.3), r"$\vec{F}$", "force", side="below")
         elif where == "inside":
-            sk.write((x + a / 2, b / 2), "$i = 0$", "center", "current")
+            with part("current"):
+                sk.write((x + a / 2, b / 2), "$i = 0$", "center", "current")
     x = places[0][0]
     sk.vector((x + a, 0.75 * b), (1, 0), 1.2, sk.val("v", sc.speed, "m/s") if st else r"$\vec{v}$", "velocity",
               side="above")
-    sk.write((D - 0.1, y1 + 0.08), field_text(sk, sc.field), "south east", "B")
+    with part("magnetic_field"):
+        sk.write((D - 0.1, y1 + 0.08), field_text(sk, sc.field), "south east", "B")
     sk.measure((x, y0 - 0.25), (x + a, y0 - 0.25), in_unit(sk, "a", sc.loop_width, sc.length_unit))
     sk.measure((x - 0.25, 0), (x - 0.25, b), in_unit(sk, "b", sc.loop_height, sc.length_unit), "left")
     y = y0 - 0.25 - (0.75 if x + a > 0 else 0.0)
@@ -223,7 +251,8 @@ def draw_moving_loop(spec: s.InductionSpec) -> Sketch:
             curves.append(("i", "A", [(t, u / sc.resistance) for t, u in r["emf"]], "current"))
         for symbol, unit, points, role in curves:
             y -= g_h + 1.0
-            draw_signal(sk, (x_g, y), (g_w, g_h), points, symbol, unit, role, st)
+            with part("graphs"):
+                draw_signal(sk, (x_g, y), (g_w, g_h), points, symbol, unit, role, st)
     sk.result("\\Phi_m", r["peak"], "Wb")
     sk.result(r"\left|e\right|", r["e"], "V")
     sk.result("I", r["I"], "A")
@@ -279,33 +308,42 @@ def draw_rotating_coil(spec: s.InductionSpec) -> Sketch:
     gap = 2.15
     for way, name, role in ((-1, "N", "north"), (1, "S", "south")):
         x0, x1 = sorted((way * gap, way * (gap + 0.85)))
-        sk.raw(rf"\filldraw[fill={sk.color(role)}, draw=black, thin] {pt((x0, -1.6))} rectangle {pt((x1, 1.6))};")
-        sk._register([(x0, -1.6), (x1, -1.6), (x1, 1.6), (x0, 1.6)], closed=True)
-        sk.put_text(((x0 + x1) / 2, 0), rf"\textbf{{{name}}}", "center", "\\normalsize", 0.0, "fill=none")
+        with part("magnet", f"{role}_pole"):
+            sk.raw(rf"\filldraw[fill={sk.color(role)}, draw=black, thin] {pt((x0, -1.6))} rectangle {pt((x1, 1.6))};")
+            sk._register([(x0, -1.6), (x1, -1.6), (x1, 1.6), (x0, 1.6)], closed=True)
+            sk.put_text(((x0 + x1) / 2, 0), rf"\textbf{{{name}}}", "center", "\\normalsize", 0.0, "fill=none")
     for y in np.linspace(-1.35, 1.35, 5):
-        sk.stroke((-gap, y), (gap, y), "B", "thin")
-        sk.flow([(-gap, y), (gap, y)], "B", 0.93, "Stealth[length=1.8mm, width=1.4mm]")
-    sk.tag((gap - 0.3, 1.35), r"$\vec{B}$", "above", "B")
+        with part("field_lines"):
+            sk.stroke((-gap, y), (gap, y), "B", "thin")
+            sk.flow([(-gap, y), (gap, y)], "B", 0.93, "Stealth[length=1.8mm, width=1.4mm]")
+    with part("magnetic_field"):
+        sk.tag((gap - 0.3, 1.35), r"$\vec{B}$", "above", "B")
     a = math.radians(sc.angle)
     n, t = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
     p, q = (reach * t[0], reach * t[1]), (-reach * t[0], -reach * t[1])
-    sk.stroke(p, q, "black", "line width=2pt")
+    with part("coil"):
+        sk.stroke(p, q, "black", "line width=2pt")
     # e = N B S w sin(a) > 0 drives the current around n: out at the end t (n x t = z)
     drive = math.sin(a)
     for end, sign in ((p, 1), (q, -1)):
-        if st or abs(drive) < 0.02:
-            sk.point(end, 0.09)
-        else:
-            sk.symbol(end, sign * drive > 0, "current", 0.17, "thick")
-    sk.point((0, 0), 0.07)
-    sk.vector((0, 0), n, 1.15, r"$\vec{n}$", "black", width="thick")
+        with part("conductors"):
+            if st or abs(drive) < 0.02:
+                sk.point(end, 0.09)
+            else:
+                sk.symbol(end, sign * drive > 0, "current", 0.17, "thick")
+    with part("axis"):
+        sk.point((0, 0), 0.07)
+    with part("normal"):
+        sk.vector((0, 0), n, 1.15, r"$\vec{n}$", "black", width="thick")
     if 1 < sc.angle < 359:
-        sk.stroke((0, 0), (1.6, 0), "help", "thin", "dashed", register=False)
+        with part("axis"):
+            sk.stroke((0, 0), (1.6, 0), "help", "thin", "dashed", register=False)
         sk.angle((0, 0), 0, sc.angle, 0.55, r"$\theta$")
     start = math.degrees(math.atan2(t[1], t[0]))
-    sk.arc((0, 0), reach + 0.38, start + 8, start + 40, f"{sk.color('path')}, thick", arrow=True)
-    b = math.radians(start + 24)
-    sk.tag(((reach + 0.38) * math.cos(b), (reach + 0.38) * math.sin(b)), r"$\omega$", "above left", "path")
+    with part("rotation"):
+        sk.arc((0, 0), reach + 0.38, start + 8, start + 40, f"{sk.color('path')}, thick", arrow=True)
+        b = math.radians(start + 24)
+        sk.tag(((reach + 0.38) * math.cos(b), (reach + 0.38) * math.sin(b)), r"$\omega$", "above left", "path")
     sk.data(*_alternator_data(sk, sc))
     if graphs:
         box = sk.bounds()
@@ -321,7 +359,8 @@ def draw_rotating_coil(spec: s.InductionSpec) -> Sketch:
             g_w, g_h = spec.width - 2.0, 1.8
             x_g, y, step = (box.x0 + box.x1) / 2 - g_w / 2, box.y0 - 2.7, -2.6
         for symbol, unit, points, role in curves:
-            draw_signal(sk, (x_g, y), (g_w, g_h), points, symbol, unit, role, st)
+            with part("graphs"):
+                draw_signal(sk, (x_g, y), (g_w, g_h), points, symbol, unit, role, st)
             y += step
     _alternator_results(sk, sc, r)
     return sk
@@ -387,8 +426,9 @@ def draw_transformer(spec: s.InductionSpec) -> Sketch:
     st = spec.statement
     W = min(4.6, 0.36 * spec.width)
     H, c = max(3.4, 0.95 * W), min(0.85, 0.2 * W)
-    sk.raw(rf"\filldraw[even odd rule, fill={sk.color('core')}, draw=black, thick] (0,0) rectangle {pt((W, H))} "
-           rf"{pt((c, c))} rectangle {pt((W - c, H - c))};")
+    with part("core"):
+        sk.raw(rf"\filldraw[even odd rule, fill={sk.color('core')}, draw=black, thick] (0,0) rectangle {pt((W, H))} "
+               rf"{pt((c, c))} rectangle {pt((W - c, H - c))};")
     for box in ((0, 0, W, H), (c, c, W - c, H - c)):
         x0, y0, x1, y1 = box
         sk._register([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], closed=True)
@@ -402,39 +442,48 @@ def draw_transformer(spec: s.InductionSpec) -> Sketch:
         low = H / 2 - gap * (n - 1) / 2
         for i in range(n):
             y = low + i * gap
-            sk.stroke((x - 0.06, y - 0.05), (x + c + 0.06, y + 0.05), "wire", "line width=1.5pt")
+            with part("coils", "primary" if way < 0 else "secondary"):
+                sk.stroke((x - 0.06, y - 0.05), (x + c + 0.06, y + 0.05), "wire", "line width=1.5pt")
         side = x if way < 0 else x + c
         out = side + way * margin
         for y, corner in ((low - 0.05, 0.75), (low + (n - 1) * gap + 0.05, H - 0.75)):
-            sk.path([(side + way * 0.06, y), (side + way * 0.45, y), (side + way * 0.45, corner), (out, corner)], "wire",
-                    "line width=1.2pt")
+            with part("wires", "primary_wires" if way < 0 else "secondary_wires"):
+                sk.path([(side + way * 0.06, y), (side + way * 0.45, y), (side + way * 0.45, corner), (out, corner)], "wire",
+                        "line width=1.2pt")
         ends.append((side, out))
     (s1, x1), (s2, x2) = ends
-    sk.element("source", (x1, H - 0.75), (x1, 0.75))
-    sk.element("resistor", (x2, H - 0.75), (x2, 0.75))
+    with part("generator"):
+        sk.element("source", (x1, H - 0.75), (x1, 0.75))
+    with part("load"):
+        sk.element("resistor", (x2, H - 0.75), (x2, 0.75))
 
     def known(symbol: str, x: Any, unit: str, given: Any) -> str:
         if x is None or spec.symbolic or (st and given is None):
             return f"${symbol}$"
         return f"${symbol} = {x}$" if not unit else f"${symbol} = {sk.q(x, unit)}$"
 
-    sk.tag((x1, H / 2), known("U_1", r["U1"], "V", sc.primary_voltage), "left", distance=0.36)
-    sk.tag((x2, H / 2), known("U_2", r["U2"], "V", sc.secondary_voltage), "right", distance=0.3)
-    sk.write((s1, H + 0.12), known("N_1", r["N1"], "", sc.primary_turns), "south" if W < 3.4 else "south west")
-    sk.write((s2, H + 0.12), known("N_2", r["N2"], "", sc.secondary_turns), "south" if W < 3.4 else "south east")
+    with part("voltages"):
+        sk.tag((x1, H / 2), known("U_1", r["U1"], "V", sc.primary_voltage), "left", distance=0.36)
+        sk.tag((x2, H / 2), known("U_2", r["U2"], "V", sc.secondary_voltage), "right", distance=0.3)
+    with part("turns"):
+        sk.write((s1, H + 0.12), known("N_1", r["N1"], "", sc.primary_turns), "south" if W < 3.4 else "south west")
+        sk.write((s2, H + 0.12), known("N_2", r["N2"], "", sc.secondary_turns), "south" if W < 3.4 else "south east")
     for (side, out), symbol, x, given, line in (
             ((s1, x1), "I_1", r["I1"], None, [(x1, H - 0.75), (s1 - 0.45, H - 0.75)]),
             ((s2, x2), "I_2", r["I2"], sc.secondary_current, [(s2 + 0.45, H - 0.75), (x2, H - 0.75)])):
-        sk.flow(line, "current", 0.5)
-        sk.tag(((line[0][0] + line[1][0]) / 2, H - 0.75), known(symbol, x, "A", given), "above", "current", distance=0.14)
+        with part("current", "current_arrows"):
+            sk.flow(line, "current", 0.5)
+        with part("current"):
+            sk.tag(((line[0][0] + line[1][0]) / 2, H - 0.75), known(symbol, x, "A", given), "above", "current", distance=0.14)
     # the flux in the core
     m = c / 2
     if not st:
-        sk.path([(m + 0.2 * W, H - m), (W - m - 0.2 * W, H - m)], "B", "thick", "dashed")
-        sk.flow([(m + 0.2 * W, H - m), (W - m - 0.2 * W, H - m)], "B", 0.97)
-        sk.path([(W - m - 0.2 * W, m), (m + 0.2 * W, m)], "B", "thick", "dashed")
-        sk.flow([(W - m - 0.2 * W, m), (m + 0.2 * W, m)], "B", 0.97)
-        sk.write((W / 2, H - c - 0.08), r"$\Phi$", "north", "B")
+        with part("flux"):
+            sk.path([(m + 0.2 * W, H - m), (W - m - 0.2 * W, H - m)], "B", "thick", "dashed")
+            sk.flow([(m + 0.2 * W, H - m), (W - m - 0.2 * W, H - m)], "B", 0.97)
+            sk.path([(W - m - 0.2 * W, m), (m + 0.2 * W, m)], "B", "thick", "dashed")
+            sk.flow([(W - m - 0.2 * W, m), (m + 0.2 * W, m)], "B", 0.97)
+            sk.write((W / 2, H - c - 0.08), r"$\Phi$", "north", "B")
     sk.data(f"$R = {sk.q(sc.load, chr(92) + 'Omega')}$" if sc.load else "",
            rf"$\eta = {sk.n(100 * sc.efficiency)}\,\%$" if sc.efficiency < 1 else "",
            rf"$\cos\varphi = {sk.n(sc.power_factor)}$" if sc.power_factor < 1 else "")

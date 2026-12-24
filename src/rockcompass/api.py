@@ -158,10 +158,13 @@ def _other_names(tool: str, spec: Any) -> Set[str]:
     """The names of the figure without its style (which may hide a group), and as an exercise or as its solution."""
     figure_tool = get_tool(tool)
     write = figure_tool.to_tikz if figure_tool.own_tikz() else figure_tool.to_scene
+    fields = type(spec).model_fields
     others = [spec]
-    if "statement" in type(spec).model_fields:
+    if "statement" in fields:
         others.append(spec.model_copy(update={"statement": not spec.statement}))
-    names: Set[str] = set()
+    full = {"statement": False, "qualitative": False, "results": True}
+    others.append(spec.model_copy(update={k: v for k, v in full.items() if k in fields and type(getattr(spec, k)) is bool}))
+    names: Set[str] = {"title"} | ({"results"} if "results" in fields else set())
     for other in others:
         try:
             names |= drawn(lambda other=other: write(other))[1].known()

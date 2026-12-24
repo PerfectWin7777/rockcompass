@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Literal, Mapping, Optional, Sequence, Set, Tuple, Union
 
-from pydantic import Field, ValidationError, field_validator, model_validator
+from pydantic import Field, ValidationError, field_validator
 
 from .errors import RockCompassWarning, SpecError
 from .render.colors import clean_color
@@ -135,30 +135,6 @@ def _looks() -> Any:
         label_angle: Optional[float] = Field(None, ge=-360, le=360, description="Turns the name, in degrees.")
         label_shift: Optional[Tuple[float, float]] = Field(None, description="Moves the name by [x, y] millimetres.")
 
-        @model_validator(mode="before")
-        @classmethod
-        def _short(cls, data: Any) -> Any:
-            if isinstance(data, bool):
-                return {"show": data}
-            if isinstance(data, str):
-                return {"color": data}
-            if isinstance(data, Mapping):
-                out: Dict[str, Any] = {}
-                for key, value in data.items():
-                    name = re.sub(r"[\s\-]+", "_", str(key).strip().lower()).replace("colour", "color")
-                    name = name if name in cls.model_fields else _LABEL_WORDS.get(name, name)
-                    if key == "text" and value in ("symbol", "value", "both", "blank", "none"):
-                        name = "write"
-                    if name == "hide":
-                        name, value = "show", not value
-                    if name in ("line", "label_position") and isinstance(value, str):
-                        value = value.strip().lower().replace("-", "_" if name == "line" else " ")
-                        value = value.replace(" ", "_") if name == "line" else value.replace("_", " ")
-                        value = {"top": "above", "bottom": "below", "under": "below", "over": "above"}.get(value, value)
-                    out[name] = value
-                return out
-            return data
-
         @field_validator("color", "fill", "label_color", "second_color", mode="before")
         @classmethod
         def _color(cls, value: Any, info: Any) -> Any:
@@ -205,6 +181,31 @@ def _looks() -> Any:
     return Look
 
 
+def _long_form(data: Any) -> Any:
+    """A look as an object with the names of its fields: ``"blue"``, ``false`` and ``{"text": "symbol"}`` are read."""
+    if isinstance(data, bool):
+        return {"show": data}
+    if isinstance(data, str):
+        return {"color": data}
+    if not isinstance(data, Mapping):
+        return data
+    fields = _looks().model_fields
+    out: Dict[str, Any] = {}
+    for key, value in data.items():
+        name = re.sub(r"[\s\-]+", "_", str(key).strip().lower()).replace("colour", "color")
+        if name in ("text", "label") and value in ("symbol", "value", "both", "blank", "none"):
+            name = "write"
+        name = name if name in fields else _LABEL_WORDS.get(name, name)
+        if name == "hide":
+            name, value = "show", not value
+        if name in ("line", "label_position") and isinstance(value, str):
+            value = value.strip().lower().replace("-", "_" if name == "line" else " ")
+            value = value.replace(" ", "_") if name == "line" else value.replace("_", " ")
+            value = {"top": "above", "bottom": "below", "under": "below", "over": "above"}.get(value, value)
+        out[name] = value
+    return out
+
+
 _LOOK: Any = None
 
 
@@ -218,6 +219,8 @@ def symbol_name(text: str) -> str:
     s = s.split(" = ")[0].split("=")[0].strip()
     s = re.sub(r"\\(?:vec|overrightarrow|bar|overline)\{((?:[^{}]|\{[^{}]*\})*)\}|\\vec\s*", lambda m: m[1] or "", s)
     s = re.sub(r"\\(?:mathrm|mathbf|text|textbf|mathit)\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\\(?:left|right)|\|", "", s)
+    s = re.sub(r"\\(" + "|".join(sorted(_GREEK, key=len, reverse=True)) + r")\s*(?=\\?[A-Za-z])", r"\1_", s)
     s = re.sub(r"[{}\s]|\\[,;:!]", "", s).replace("\\", "")
     m = re.fullmatch(r"([A-Za-z]+?)_?(\d+)", s)
     if m and (len(m[1]) == 1 or m[1] in _GREEK):
@@ -230,7 +233,7 @@ def _key(name: str) -> str:
     text = str(name).strip()
     plain = symbol_name(text)
     head = plain.split("_")[0].rstrip("'")
-    if len(head) <= 1 or head in _GREEK or text.startswith(("$", "\\")):
+    if len(head) <= 1 or head in _GREEK or text.startswith(("$", "\\")) or len(head) == 2 and head != head.lower():
         return plain
     if re.search(r"[^\w\s\-]", text):                       # e^-, O'
         return plain
@@ -289,7 +292,7 @@ class Style:
                 style.lists[key] = [_key(x) for x in raw]
                 continue
             try:
-                look = look_model.model_validate(raw).fields()
+                look = look_model.model_validate(_long_form(raw)).fields()
             except ValidationError as exc:
                 for item in exc.errors():
                     place = ".".join([str(name), *[str(p) for p in item.get("loc", ()) if not str(p).startswith("function")]])
@@ -619,15 +622,17 @@ def ordered(group: str, items: Sequence[str]) -> List[str]:
     active = _STYLING.get()
     if active is None:
         return list(items)
-    for item in items:
-        name = symbol_name(item)
-        if name:
-            active.elements.setdefault(name, Element(name, [group]))
-    wanted_names = active.style.lists.get(group)
-    if wanted_names is None:
+    found = {_key(symbol_name(item)): item for item in items if symbol_name(item)}
+    for name in found:
+        active.elements.setdefault(name, Element(name, [group]))
+    chosen = active.style.lists.get(group)
+    if chosen is None:
         return list(items)
-    found = {symbol_name(item): item for item in items}
-    return [found[name] for name in wanted_names if name in found]
+    missing = [name for name in chosen if name not in found]
+    if missing and group in active.style.asked:
+        raise SpecError(f"The {group} of this figure do not hold {', '.join(missing)}. They are: "
+                        + (", ".join(found) or "none") + ".")
+    return [found[name] for name in chosen if name in found]
 
 
 def is_number(text: str) -> bool:
@@ -642,7 +647,7 @@ def text_names(text: str) -> Tuple[str, ...]:
         return ()
     names = ["values"] if " = " in text or is_number(text) else []
     symbol = symbol_name(text) if text.startswith("$") and "\\quad" not in text and not is_number(text) else ""
-    if symbol and len(symbol) <= 24 and symbol not in active.stack:
+    if symbol and len(symbol) <= 24 and re.search(r"[A-Za-z]", symbol) and symbol not in active.stack:
         names.append(symbol)
     return tuple(names)
 
@@ -672,6 +677,8 @@ def write_label(text: str, look: Mapping[str, Any]) -> str:
             new = safe_text(label)
         elif math:
             body = safe_math(label)
+            if re.fullmatch(r"\$\\mathrm\{.*\}\$", text) and "\\mathrm" not in body and body:       # a formula stays upright
+                body = f"\\mathrm{{{body}}}"
             if text.startswith("$\\vec{") and "\\vec" not in body and re.fullmatch(r"(\\[A-Za-z]+|[A-Za-z])(_.+|'*)?", body):
                 head = re.match(r"\\[A-Za-z]+|[A-Za-z]", body)
                 body = f"\\vec{{{head[0]}}}{body[head.end():]}" if head else body
@@ -998,6 +1005,8 @@ def _statement(name: str, text: str, i: int, active: Styling, font: str) -> str:
     body = _inner_nodes(rest, active, font)
     if look.get("show") is False and kind:
         return "\\path" + body if _INNER_NODE.search(body) else ""
+    if name == "fill" and look.get("fill") == "none":
+        return ""
     if kind and look:
         closed = "cycle" in rest or "circle" in rest or "rectangle" in rest or "ellipse" in rest
         new = shape_options(options, look, name, closed)
@@ -1078,6 +1087,8 @@ def styled_item(item: Any) -> Any:
             if getattr(item, "labels", None):
                 item.command = "path"
                 return item
+            return None
+        if command == "fill" and look.get("fill") == "none":
             return None
         closed = any(op[0] in ("close", "circle", "ellipse", "rect") for op in getattr(item.path, "ops", ())) \
             if hasattr(item, "path") else False

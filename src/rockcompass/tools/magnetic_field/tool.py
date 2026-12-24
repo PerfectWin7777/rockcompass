@@ -11,6 +11,7 @@ import numpy as np
 
 from ...drafting import pt
 from ...registry import register
+from ...style import part, wanted
 from ...render.escape import safe_math
 from .._physics import Graph, PhysicsTool, Sketch, View, clip_line, unit_vector
 from . import engine as e
@@ -37,23 +38,27 @@ def _field_vectors(sk: Sketch, v: View, sc: Any, spec: Any, field: Any, parts: A
         at = v(*p.at)
         letter = p.label or f"P_{i + 1}"
         index = "" if "$" in letter else safe_math(letter)
-        sk.point(at, 0.06)
+        with part("points", letter):
+            sk.point(at, 0.06)
         if not st:
-            if len(ws) > 1:
-                for j, w in enumerate(ws):
-                    size = 1.9 * float(np.hypot(*w)) / top
-                    if size > 0.15:
-                        sk.vector(at, w, size, rf"$\vec{{B}}_{{{j + 1}}}$", "B", width="semithick, densely dashed")
-                if len(ws) == 2:
-                    end = (at[0] + 1.9 * total[0] / top, at[1] + 1.9 * total[1] / top)
-                    for w in ws:
-                        sk.stroke((at[0] + 1.9 * w[0] / top, at[1] + 1.9 * w[1] / top), end, "help", "thin",
-                                  "densely dotted")
+            with part("contributions"):
+                if len(ws) > 1:
+                    for j, w in enumerate(ws):
+                        size = 1.9 * float(np.hypot(*w)) / top
+                        if size > 0.15:
+                            sk.vector(at, w, size, rf"$\vec{{B}}_{{{j + 1}}}$", "B", width="semithick, densely dashed")
+                    with part("parallelogram"):
+                        if len(ws) == 2:
+                            end = (at[0] + 1.9 * total[0] / top, at[1] + 1.9 * total[1] / top)
+                            for w in ws:
+                                sk.stroke((at[0] + 1.9 * w[0] / top, at[1] + 1.9 * w[1] / top), end, "help", "thin",
+                                          "densely dotted")
             size = 1.9 * float(np.hypot(*total)) / top
             if size > 0.06:
                 name = r"$\vec{B}$" if len(sc.points) == 1 else rf"$\vec{{B}}_{{{index}}}$" if index else ""
                 sk.vector(at, total, max(size, 0.4), name, "B")
-        sk.tag(at, sk.name(letter), "below left")
+        with part("points", letter):
+            sk.tag(at, sk.name(letter), "below left")
         sk.result(f"B_{{{index}}}" if index else "B", float(np.hypot(*total)), "T")
 
 
@@ -69,20 +74,24 @@ def draw_wires(spec: s.MagneticFieldSpec) -> Sketch:
     k = min(spec.width / (x1 - x0), 0.85 * spec.width / (y1 - y0))
     v = View(k, (-k * x0, -k * y0))
     a, b = v(x0, y0), v(x1, y1)
-    if sc.show.field_lines and not st:
+    if wanted("field_lines", sc.show.field_lines) and not st:
         for line in e.wire_lines(field, box, sc.lines):
             points = v.all(line)
             closed = math.dist(points[0], points[-1]) < 0.02
-            sk.path(points, "B", "semithick")
+            with part("field_lines"):
+                sk.path(points, "B", "semithick")
             size = max(p[0] for p in points) - min(p[0] for p in points)
             if size > 0.9:
                 for f in ((0.12, 0.62) if closed and size > 2.4 else (0.45,)):
-                    sk.flow(points, "B", f, HEAD)
-        sk.line([a, (b[0], a[1]), b, (a[0], b[1])], f"{sk.color('help')}, very thin", closed=True, register=False)
+                    with part("field_lines"):
+                        sk.flow(points, "B", f, HEAD)
+        with part("frame"):
+            sk.line([a, (b[0], a[1]), b, (a[0], b[1])], f"{sk.color('help')}, very thin", closed=True, register=False)
         sk.reserve(a, b)
     for i, w in enumerate(sc.wires):
-        sk.symbol(v(*w.at), w.direction == "out", "current", 0.17, "thick")
-    if sc.show.forces and len(sc.wires) > 1 and not st:
+        with part("wires", f"wire_{i + 1}"):
+            sk.symbol(v(*w.at), w.direction == "out", "current", 0.17, "thick")
+    if wanted("force", sc.show.forces, "vectors") and len(sc.wires) > 1 and not st:
         forces = []
         for i in range(len(sc.wires)):
             b_ = field.B(*sc.wires[i].at, skip=i)
@@ -100,18 +109,21 @@ def draw_wires(spec: s.MagneticFieldSpec) -> Sketch:
                    (lambda at: [field.one(j, *at) for j in range(len(sc.wires))]) if sc.show.contributions else None)
     if st and len(sc.wires) > 1:
         for p, q in zip(sc.wires, sc.wires[1:]):
-            sk.join(v(*p.at), v(*q.at), 0.17)
+            with part("distances"):
+                sk.join(v(*p.at), v(*q.at), 0.17)
             m = v((p.at[0] + q.at[0]) / 2, (p.at[1] + q.at[1]) / 2)
             text = "$d$" if spec.symbolic else f"${sk.n(math.dist(p.at, q.at))}\\,\\mathrm{{{sc.length_unit}}}$"
-            sk.tag(m, text, "above")
+            with part("distances"):
+                sk.tag(m, text, "above")
     busy = sc.show.field_lines and not st                 # short names among the lines, values above
     data = []
-    for w, name in zip(sc.wires, r["names"]):
+    for j, (w, name) in enumerate(zip(sc.wires, r["names"]), 1):
         text = sk.name(name)
         if w.current is not None and sc.show.currents and not spec.symbolic and "$" not in name:
             data.append(f"{text[:-1]} = {sk.q(w.current, 'A')}$")
             text = text if busy else data[-1]
-        sk.tag(v(*w.at), text, "above", "current", distance=0.24)
+        with part("wire_names", f"wire_{j}"):
+            sk.tag(v(*w.at), text, "above", "current", distance=0.24)
     if busy:
         sk.data(*data)
         if len(sc.wires) == 2 and sc.show.currents and not spec.symbolic:
@@ -148,64 +160,72 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
         c = sc.coils[0]
         half = max(c.length / 2, 0.15 * c.radius)
         p, q = v(c.position - 1.06 * half, -0.86 * c.radius), v(c.position + 1.06 * half, 0.86 * c.radius)
-        sk.raw(rf"\filldraw[fill={sk.color('core')}, draw=black, thin] {pt(p)} rectangle {pt(q)};")
-    if show.field_lines and not st:
+        with part("core"):
+            sk.raw(rf"\filldraw[fill={sk.color('core')}, draw=black, thin] {pt(p)} rectangle {pt(q)};")
+    if wanted("field_lines", show.field_lines) and not st:
         long = sc.coils[0].length > 0
         # inside a solenoid the lines are a third of a centimetre apart at least, and their arrows are drawn outside
         count = min(sc.lines, max(2, int(sc.coils[0].radius * k / 0.32))) if long else sc.lines
         for line in e.coil_lines(field, sc, box, count):
-            for sign in (1, -1):
-                points = [v(p[0], sign * p[1]) for p in line]
-                for run in clip_line(points, a, b):
-                    sk.path(run, "B", "semithick")
-                    length = sum(math.dist(p, q) for p, q in zip(run, run[1:]))
-                    if long and length > 1.2:
-                        n = len(run) - 1
-                        spots = [f / 20 for f in range(2, 19) if _outside(run[int(f / 20 * n)], sc, k, v)]
-                        if spots:
-                            for f in {spots[len(spots) // 5], spots[-1 - len(spots) // 5]} if length > 5 else {spots[len(spots) // 2]}:
-                                q = int(f * n)
-                                sk.flow(run[max(q - 3, 0):q + 4], "B", 0.5, HEAD)
-                    elif length > 1.2:
-                        # an arrow outside, and one in the middle of the coil
-                        sk.flow(run, "B", 0.5 if length < 5 else 0.22, HEAD)
-                        if length > 5:
-                            sk.flow(run, "B", 0.72, HEAD)
+            with part("field_lines"):
+                for sign in (1, -1):
+                    points = [v(p[0], sign * p[1]) for p in line]
+                    for run in clip_line(points, a, b):
+                        sk.path(run, "B", "semithick")
+                        length = sum(math.dist(p, q) for p, q in zip(run, run[1:]))
+                        if long and length > 1.2:
+                            n = len(run) - 1
+                            spots = [f / 20 for f in range(2, 19) if _outside(run[int(f / 20 * n)], sc, k, v)]
+                            if spots:
+                                for f in {spots[len(spots) // 5], spots[-1 - len(spots) // 5]} if length > 5 else {spots[len(spots) // 2]}:
+                                    q = int(f * n)
+                                    sk.flow(run[max(q - 3, 0):q + 4], "B", 0.5, HEAD)
+                        elif length > 1.2:
+                            # an arrow outside, and one in the middle of the coil
+                            sk.flow(run, "B", 0.5 if length < 5 else 0.22, HEAD)
+                            if length > 5:
+                                sk.flow(run, "B", 0.72, HEAD)
         axis = [v(x0, 0), v(x1, 0)] if rightwards else [v(x1, 0), v(x0, 0)]
         same = len({c.top_current for c in sc.coils}) == 1
         if same:
-            sk.path(axis, "B", "semithick")
-            sk.flow(axis, "B", 0.08, HEAD)
-            sk.flow(axis, "B", 0.94, HEAD)
-        sk.line([a, (b[0], a[1]), b, (a[0], b[1])], f"{sk.color('help')}, very thin", closed=True, register=False)
+            with part("field_lines", "axis_line"):
+                sk.path(axis, "B", "semithick")
+                sk.flow(axis, "B", 0.08, HEAD)
+                sk.flow(axis, "B", 0.94, HEAD)
+        with part("frame"):
+            sk.line([a, (b[0], a[1]), b, (a[0], b[1])], f"{sk.color('help')}, very thin", closed=True, register=False)
         sk.reserve(a, b)
     else:
-        sk.stroke(v(x0, 0), v(x1, 0), "help", "thin", "dash dot")
-        sk.tag(v(x1, 0), "$x$", "above left")
-    for c in sc.coils:
+        with part("axis"):
+            sk.stroke(v(x0, 0), v(x1, 0), "help", "thin", "dash dot")
+            sk.tag(v(x1, 0), "$x$", "above left")
+    for j, c in enumerate(sc.coils, 1):
         shown = 1 if c.length == 0 else min(c.turns, max(4, int(c.length * k / 0.34)), 26)
         size = min(0.13, 0.42 * c.length * k / max(shown, 1)) if c.length else 0.14
-        for y, out in ((c.radius, c.top_current == "out"), (-c.radius, c.top_current != "out")):
-            for i in range(shown):
-                x = c.position + (0 if c.length == 0 else ((i + 0.5) / shown - 0.5) * c.length)
-                sk.symbol(v(x, y), out, "current", size, "semithick")
-        if show.faces and not st and len(sc.coils) == 1:
+        with part("coils", f"coil_{j}"):
+            for y, out in ((c.radius, c.top_current == "out"), (-c.radius, c.top_current != "out")):
+                for i in range(shown):
+                    x = c.position + (0 if c.length == 0 else ((i + 0.5) / shown - 0.5) * c.length)
+                    sk.symbol(v(x, y), out, "current", size, "semithick")
+        if wanted("faces", show.faces) and not st and len(sc.coils) == 1:
             right_n = c.top_current == "out"
             half = c.length / 2 * k + (0.32 if c.length else 0.42)
             p = v(c.position, 0)
             y = (0.55 if c.length else 0.62) * c.radius * k
-            for way in (1, -1):
-                n = (way > 0) == right_n
-                sk.place_text([((p[0] + way * (half + dx), y * f), "center") for dx in (0.0, 0.15) for f in (1, 0.8, 0.6, 1.25)],
-                              rf"\textbf{{{'N' if n else 'S'}}}", "\\small",
-                              options=sk._text_color("plus" if n else "minus"))
-    if show.axis_field and not st and not sc.points:
+            with part("faces"):
+                for way in (1, -1):
+                    n = (way > 0) == right_n
+                    sk.place_text([((p[0] + way * (half + dx), y * f), "center") for dx in (0.0, 0.15) for f in (1, 0.8, 0.6, 1.25)],
+                                  rf"\textbf{{{'N' if n else 'S'}}}", "\\small",
+                                  options=sk._text_color("plus" if n else "minus"))
+    if wanted("axis_field", show.axis_field) and not st and not sc.points:
         c = sc.coils[0]
         middle = c.position if len(sc.coils) == 1 else sum(c.position for c in sc.coils) / len(sc.coils)
         b_ = field.B(middle, 0)[0]
         if abs(b_) > 0:
-            sk.vector(v(middle, 0), (math.copysign(1, b_), 0), min(1.3, 0.4 * (hi - lo) * k + 0.8), r"$\vec{B}$", "B",
-                      centered=True, width="line width=1.6pt")
+            with part("axis_field"):
+                sk.vector(v(middle, 0), (math.copysign(1, b_), 0), min(1.3, 0.4 * (hi - lo) * k + 0.8), r"$\vec{B}$", "B",
+                          centered=True, width="line width=1.6pt")
             if len(sc.coils) > 1:
                 sk.result("B", abs(b_), "T")
             elif sc.field is None and c.current is not None:
@@ -220,7 +240,7 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
         sk.explain("N", f"{product} / ({mu} I)")
         sk.explain("I", f"{product} / ({mu} N)" if c.turns != 1 else f"{product} / {mu}")
     _field_vectors(sk, v, sc, spec, field)
-    if show.dimensions:
+    if wanted("dimensions", show.dimensions):
         for i, c in enumerate(sc.coils):
             half = c.length / 2 * k
             p = v(c.position, 0)
@@ -248,7 +268,8 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
                 data.append(f"$\\mu_r = {sk.n(sc.core_permeability)}$")
         if data:
             y = (top * k + 0.12) if not st else c.radius * k + 0.35
-            sk.write((v((x0 + x1) / 2, 0)[0], y), "\\quad ".join(data), "south")
+            with part("data"):
+                sk.write((v((x0 + x1) / 2, 0)[0], y), "\\quad ".join(data), "south")
         if len(sc.coils) == 2:
             p, q = (v(c.position, 0)[0] for c in sorted(sc.coils, key=lambda c: c.position))
             y = -top * k - 0.35 if not st else -big * k - 0.45
@@ -313,27 +334,32 @@ def draw_magnets(spec: s.MagneticFieldSpec) -> Sketch:
     k = min(spec.width / (x1 - x0), spec.width / (y1 - y0))
     v = View(k, (-k * x0, -k * y0))
     a, b = v(x0, y0), v(x1, y1)
-    if sc.show.field_lines and not spec.statement:
+    if wanted("field_lines", sc.show.field_lines) and not spec.statement:
         for line in e.magnet_lines(field, sc, box):
             for run in clip_line(v.all(line), a, b):
-                sk.path(run, "B", "semithick")
-                length = sum(math.dist(p, q) for p, q in zip(run, run[1:]))
-                if length > 0.8:
-                    sk.flow(run, "B", 0.5, HEAD)
-        sk.line([a, (b[0], a[1]), b, (a[0], b[1])], f"{sk.color('help')}, very thin", closed=True, register=False)
+                with part("field_lines"):
+                    sk.path(run, "B", "semithick")
+                    length = sum(math.dist(p, q) for p, q in zip(run, run[1:]))
+                    if length > 0.8:
+                        sk.flow(run, "B", 0.5, HEAD)
+        with part("frame"):
+            sk.line([a, (b[0], a[1]), b, (a[0], b[1])], f"{sk.color('help')}, very thin", closed=True, register=False)
         sk.reserve(a, b)
     names = ("N", "S") if sc.show.pole_names else ("", "")
-    for m in sc.magnets:
-        if m.kind == "bar":
-            sk.magnet(v(*m.at), m.angle, m.length * k, m.width * k, names)
-        else:
-            _horseshoe(sk, v, m, k, names)
+    for j, m in enumerate(sc.magnets, 1):
+        with part("magnets", f"magnet_{j}"):
+            if m.kind == "bar":
+                sk.magnet(v(*m.at), m.angle, m.length * k, m.width * k, names)
+            else:
+                _horseshoe(sk, v, m, k, names)
     for p in sc.needles:
         b_ = field.B(*p)
         c = v(*p)
-        sk.raw(rf"\filldraw[fill=white, draw={sk.color('help')}, very thin] {pt(c)} circle (0.3);")
+        with part("needles", "needle_circles"):
+            sk.raw(rf"\filldraw[fill=white, draw={sk.color('help')}, very thin] {pt(c)} circle (0.3);")
         if spec.statement:
-            sk.point(c, 0.04)
+            with part("needles"):
+                sk.point(c, 0.04)
             sk.reserve((c[0] - 0.3, c[1] - 0.3), (c[0] + 0.3, c[1] + 0.3))
         else:
             sk.needle(c, math.degrees(math.atan2(b_[1], b_[0])))
@@ -355,11 +381,12 @@ def _horseshoe(sk: Sketch, v: View, m: s.Magnet, k: float, names: tuple) -> None
         bend_out = [at(back - outer * math.sin(t), sign * outer * math.cos(t)) for t in np.linspace(0, math.pi / 2, 24)]
         bend_in = [at(back - inner * math.sin(t), sign * inner * math.cos(t)) for t in np.linspace(math.pi / 2, 0, 24)]
         shape = [at(end, sign * outer)] + bend_out + bend_in + [at(end, sign * inner)]
-        sk.raw(rf"\filldraw[fill={sk.color(role)}, draw=black, thin] " + " -- ".join(pt(p) for p in shape) + " -- cycle;")
-        sk._register(shape, closed=True)
-        if name:
-            sk.put_text(at(end - 0.6 * m.width, sign * (inner + outer) / 2), rf"\textbf{{{name}}}", "center", "\\small",
-                        0.0, "fill=none" + (", text=white" if sk.mono and role == "north" else ""))
+        with part(f"{role}_pole"):
+            sk.raw(rf"\filldraw[fill={sk.color(role)}, draw=black, thin] " + " -- ".join(pt(p) for p in shape) + " -- cycle;")
+            sk._register(shape, closed=True)
+            if name:
+                sk.put_text(at(end - 0.6 * m.width, sign * (inner + outer) / 2), rf"\textbf{{{name}}}", "center", "\\small",
+                            0.0, "fill=none" + (", text=white" if sk.mono and role == "north" else ""))
 
 
 # ============================================================================ compass
@@ -376,25 +403,28 @@ def draw_compass(spec: s.MagneticFieldSpec) -> Sketch:
     o = (0.0, 0.0)
     coil = sc.turns is not None or sc.radius is not None or sc.length is not None
     if coil:
-        if sc.length:                         # a solenoid seen from above, its axis east-west
-            half, high = min(3.4, 0.3 * spec.width), 1.0
-            sk.line([(-half, -high), (half, -high), (half, high), (-half, high)], f"{sk.color('current')}, thick", closed=True)
-            count = 17
-            for i in range(count + 1):
-                x = -half + 2 * half * i / count
-                if abs(x) > 1.0:
-                    sk.stroke((x, -high), (x, high), "current", "thin")
-        else:                                 # a flat coil seen from above: its plane north-south
-            for x in (-0.09, 0.0, 0.09):
-                sk.stroke((x, -2.6), (x, 2.6), "current", "semithick")
-    sk.raw(rf"\filldraw[fill=white, draw={sk.color('help')}, semithick] (0,0) circle (0.82);")
+        with part("coil"):
+            if sc.length:                         # a solenoid seen from above, its axis east-west
+                half, high = min(3.4, 0.3 * spec.width), 1.0
+                sk.line([(-half, -high), (half, -high), (half, high), (-half, high)], f"{sk.color('current')}, thick", closed=True)
+                count = 17
+                for i in range(count + 1):
+                    x = -half + 2 * half * i / count
+                    if abs(x) > 1.0:
+                        sk.stroke((x, -high), (x, high), "current", "thin")
+            else:                                 # a flat coil seen from above: its plane north-south
+                for x in (-0.09, 0.0, 0.09):
+                    sk.stroke((x, -2.6), (x, 2.6), "current", "semithick")
+    with part("compass"):
+        sk.raw(rf"\filldraw[fill=white, draw={sk.color('help')}, semithick] (0,0) circle (0.82);")
     if not st:
         sk.needle(o, 90 - way * r["angle"], 1.45, 0.26)
         sk.texts.pop()
         sk.vector(o, (0, 1), bh, r"$\vec{B}_H$", "minus", side="left" if way > 0 else "right")
         sk.vector(o, (way, 0), bc, r"$\vec{B}$", "current", side="below")
-        sk.stroke((0, bh), (way * bc, bh), "help", "thin", "densely dotted")
-        sk.stroke((way * bc, 0), (way * bc, bh), "help", "thin", "densely dotted")
+        with part("parallelogram"):
+            sk.stroke((0, bh), (way * bc, bh), "help", "thin", "densely dotted")
+            sk.stroke((way * bc, 0), (way * bc, bh), "help", "thin", "densely dotted")
         total = (way * bc, bh)
         sk.vector(o, total, math.hypot(*total), r"$\vec{B}_t$", "B")
         text = r"$\theta$" if spec.symbolic else rf"$\theta = {sk.n(r['angle'])}^\circ$"
@@ -403,8 +433,9 @@ def draw_compass(spec: s.MagneticFieldSpec) -> Sketch:
         sk.needle(o, 90, 1.45, 0.26)
     # the directions
     x = -way * min(2.7, 0.27 * spec.width)
-    sk.vector((x, 1.3), (0, 1), 1.0, "", "black", width="thick")
-    sk.write((x, 2.38), sk.t("magnetic north"), "south", "black", "\\footnotesize")
+    with part("north_arrow"):
+        sk.vector((x, 1.3), (0, 1), 1.0, "", "black", width="thick")
+        sk.write((x, 2.38), sk.t("magnetic north"), "south", "black", "\\footnotesize")
     data = []
     if not spec.symbolic:
         data.append(f"$B_H = {sk.q(sc.earth_field, 'T')}$")
@@ -418,7 +449,8 @@ def draw_compass(spec: s.MagneticFieldSpec) -> Sketch:
             if value is not None:
                 data.append(f"${symbol} = {sk.n(value)}\\,\\mathrm{{{sc.length_unit}}}$")
     if data:
-        sk.write((0, sk.bounds().y0 - 0.25), "\\quad ".join(data), "north")
+        with part("data"):
+            sk.write((0, sk.bounds().y0 - 0.25), "\\quad ".join(data), "north")
     sk.result("B", r["B"] if sc.coil_field is None else None, "T")
     if coil and sc.current is not None and sc.deviation is None:
         sk.explain("B", r"\mu_0 N I / " + ("L" if sc.length else "(2 R)"))

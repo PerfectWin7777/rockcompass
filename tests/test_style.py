@@ -210,7 +210,7 @@ def test_the_names_of_the_solution_serve_the_exercise():
 
 @pytest.mark.parametrize("text, name", [
     (r"$\vec{F}_{1}$", "F_1"), ("F1", "F_1"), (r"$d = 2\,\mathrm{cm}$", "d"), (r"$\alpha = 3^\circ$", "alpha"),
-    (r"$y_S = 1$", "y_S"), ("$O'$", "O'")])
+    (r"$y_S = 1$", "y_S"), ("$O'$", "O'"), (r"$\Delta t = 2$", "Delta_t"), (r"$\left|e\right| = 2$", "e")])
 def test_symbol_names(text, name):
     assert symbol_name(text) == name
 
@@ -328,3 +328,42 @@ def test_a_colour_code_is_defined_once_in_the_source():
     figure = rc.draw("laplace_force", dict(RAILS, colors={"force": "#0055CC", "F": "#05c!50"}), engine="latex")
     assert figure.tikz.count(r"\definecolor{rcx0055cc}{HTML}{0055CC}") == 1 and "rcx0055cc!50" in figure.tikz
     assert "definecolor" not in rc.draw("laplace_force", RAILS, engine="latex").tikz
+
+
+def test_text_says_what_to_write_or_the_words():
+    a = tikz("laplace_force", RAILS, x={"text": "symbol"})
+    assert a == tikz("laplace_force", RAILS, x={"write": "symbol"}) and "{$x$}" in a
+    assert r"{$d = 10\,\mathrm{cm}$}" in tikz("laplace_force", RAILS, x={"text": "d"})
+
+
+def test_results_are_named_as_they_are_written():
+    spec = {"scene": {"type": "acid_base", "analyte": {"species": "CH3COOH", "concentration": 0.1, "volume": 10},
+                      "titrant": {"species": "NaOH", "concentration": 0.1}}, "results": True}
+    out = rc.draw("titration", dict(spec, style={"results": ["pH_E", "V_E"]}), engine="latex").tikz
+    line = next(line for line in reversed(out.splitlines()) if r"\quad" in line)
+    assert 0 < line.index("pH") < line.index("V_E")
+
+
+def test_a_result_that_does_not_exist_is_refused():
+    with pytest.raises(rc.SpecError, match="do not hold W. They are: F, a, v"):
+        rc.draw("laplace_force", dict(RAILS, results=True, style={"results": ["F", "W"]}))
+
+
+def test_an_area_without_fill_is_not_drawn():
+    figure = rc.draw("laplace_force", dict(RAILS, style={"background": {"fill": "none"}}), engine="latex")
+    assert "rectangle" not in next((line for line in figure.tikz.splitlines() if line.lstrip().startswith(r"\fill[teal")), "")
+    from rockcompass.scene import Scene
+    from rockcompass.style import part, styling
+
+    with styling(Style.from_any({"zone": {"fill": "none"}})):
+        scene = Scene()
+        with part("zone"):
+            scene.rect((0, 0), (1, 1), "red!12", "fill")
+    assert not scene.items
+
+
+def test_a_chemical_formula_renamed_stays_upright():
+    from rockcompass.style import write_label
+
+    assert write_label(r"$\mathrm{CH_3COOH}$", {"label": "AH"}) == r"$\mathrm{AH}$"
+    assert write_label("$F$", {"label": "AH"}) == "$AH$"
