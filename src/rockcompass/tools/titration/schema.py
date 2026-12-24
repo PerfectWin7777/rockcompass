@@ -193,4 +193,24 @@ class TitrationSpec(LabSpec):
     @model_validator(mode="before")
     @classmethod
     def _flat(cls, data: Any) -> Any:
-        return flatten(cls, data, _KINDS, _guess)
+        data = flatten(cls, data, _KINDS, _guess)
+        scene = data.get("scene") if isinstance(data, dict) and data.get("qualitative") else None
+        if isinstance(scene, dict) and not scene.get("measurements"):          # only the shape: usual values, never written
+            scene = dict(scene)
+            for name, usual in (("analyte", {"concentration": 0.1, "volume": 20.0}), ("titrant", {"concentration": 0.1})):
+                part = scene.get(name)
+                if isinstance(part, str):
+                    part = {"species": part}
+                if isinstance(part, dict) and not {"concentration", "volume", "C", "c", "V", "v"} & set(part):
+                    scene[name] = {**part, **usual}
+            data = {**data, "scene": scene}
+        return data
+
+    @classmethod
+    def asked_as(cls, path: Tuple[str, ...]) -> str:
+        """The value of a solution keeps its solution: C_A or C_B is known once the titration is read."""
+        name = super().asked_as(path)
+        who = {"analyte": "analyte", "beaker": "analyte", "titrand": "analyte", "titrant": "titrant", "burette": "titrant"}
+        if name in ("C", "V") and len(path) > 1 and path[-2] in who:
+            return f"{who[path[-2]]}.{name}"
+        return name

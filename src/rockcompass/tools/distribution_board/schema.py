@@ -6,7 +6,7 @@ from pydantic import Field, field_validator, model_validator
 
 from ...errors import SpecError
 from .._chem import LabPart, aliases
-from .._installation import PER_RCD, SOURCES, TYPE_A, Circuit, HouseSpec, kind_of, standard_of
+from .._installation import IN_FULL, PER_RCD, RCD_RATINGS, SOURCES, TYPE_A, Circuit, HouseSpec, kind_of, standard_of
 
 Text = Annotated[str, Field(max_length=40)]
 
@@ -62,7 +62,7 @@ class Group(LabPart):
     units = {"rating": "A"}
 
     circuits: List[BoardCircuit] = Field(..., min_length=1, max_length=12)
-    rating: float = Field(40.0, gt=0, le=125, description="Rating of the residual current device, in A.")
+    rating: Optional[float] = Field(None, gt=0, le=125, description="Rating of the residual current device, in A; computed when omitted.")
     type: Literal["A", "AC", "F", "B"] = Field("AC", description="Its type.")
     sensitivity: float = Field(30.0, gt=0, le=1000, description="In mA.")
     name: Optional[Text] = None
@@ -81,6 +81,8 @@ class Group(LabPart):
 
 class DistributionBoardSpec(HouseSpec):
     """The board of a dwelling."""
+
+    units_of = {"main_rating": "A", "main_sensitivity": "mA", "voltage": "V"}
 
     groups: List[Group] = Field(default_factory=list, max_length=6, description="The residual current devices, each with its circuits.")
     circuits: List[BoardCircuit] = Field(default_factory=list, max_length=40, description=(
@@ -109,10 +111,6 @@ class DistributionBoardSpec(HouseSpec):
                 data["main_rating"] = inner.get("rating", 45)
                 if "sensitivity" in inner:
                     data.setdefault("main_sensitivity", inner["sensitivity"])
-            asked = data.get("unknown")
-            if isinstance(asked, (str, list)):
-                written = {"In": "I_n", "rating": "I_n", "ratings": "I_n", "section": "S", "sections": "S"}
-                data["unknown"] = [written.get(u, u) if isinstance(u, str) else u for u in ([asked] if isinstance(asked, str) else asked)]
             names = {"unifilaire": "single_line", "diagram": "single_line", "tableau": "panel", "front": "panel", "face": "panel", "board": "panel"}
             if isinstance(data.get("view"), str):
                 key = data["view"].strip().lower().replace("-", "_").replace(" ", "_")
@@ -152,6 +150,21 @@ class DistributionBoardSpec(HouseSpec):
             out[k].append(c)
         made = [(cs, t) for cs, t in zip(out, kinds) if cs]
         return [Group(circuits=cs, type=t) for cs, t in made]        # type: ignore[arg-type]
+
+    def needed(self, g: Group) -> float:
+        """The least rating of a residual current device: that of the main breaker, or the sum of the breakers after it if it is smaller.
+
+        In France half of the rating of a circuit counts, but heating, hot water and vehicles count in full."""
+        half = 0.5 if self.standard == "NF" else 1.0
+        total = sum((1.0 if c.kind in IN_FULL else half) * self.resolve(c).rating for c in g.circuits)
+        return min(total, self.main_rating) if self.main_rating else total
+
+    def rcd(self, g: Group) -> float:
+        """The rating given, or the first usual one that is enough."""
+        if g.rating:
+            return g.rating
+        need = self.needed(g)
+        return next((r for r in RCD_RATINGS if r >= need - 1e-9), RCD_RATINGS[-1])
 
     def resolve(self, c: BoardCircuit) -> Circuit:
         """The rating, the section and the limits of a circuit."""

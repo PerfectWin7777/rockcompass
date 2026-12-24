@@ -39,6 +39,9 @@ class Titration:
         self.letters = ("A", "B") if base_added else ("B", "A")
         if self.kind == "redox" or self.kind == "conductivity" and d is not None and not d.groups:
             self.letters = ("1", "2")
+        for who, letter in zip(("analyte", "titrant"), self.letters):
+            for quantity in "CV":
+                spec.means(f"{who}.{quantity}", f"{quantity}_{letter}")
         self.y_symbol, self.y_unit = {"acid_base": (r"\mathrm{pH}", ""), "redox": ("E", r"\mathrm{V}"),
                                       "conductivity": (r"\sigma", r"\mathrm{mS/cm}")}[self.kind]
         if self.kind == "conductivity" and getattr(self.sc, "quantity", "") == "conductance":
@@ -90,10 +93,10 @@ class Titration:
             solution(sc.titrant, b, "titrant")
         if sc.water:
             items.append(sk.put(r"V_{\mathrm{" + ("eau" if spec.language == "fr" else "water") + "}}", sc.water, spec.millilitre))
-        if self.kind == "redox" and sc.pH:
-            items.append(sk.put(r"\mathrm{pH}", sc.pH))
-        if sc.equivalence_volume and computed and not spec.statement:
-            pass
+        if self.kind == "redox" and any(c.h for c in o.get("couples", ())):      # the potential of these couples depends on it
+            items.append(f"$\\mathrm{{pH}} = {sk.n(sc.pH)}$" if not spec.asks(r"\mathrm{pH}") else "$\\mathrm{pH} = \\,?$")
+        if sc.equivalence_volume and (spec.statement or not (sc.show.equivalence and sc.show.values and sc.show.curve)):
+            items.append(sk.put("V_E", sc.equivalence_volume, spec.millilitre))
         sk.data(*items)
 
     def _formula(self, item: Any) -> str:

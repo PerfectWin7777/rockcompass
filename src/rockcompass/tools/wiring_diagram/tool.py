@@ -89,7 +89,7 @@ class Wiring:
         x = 2.7 * k
         spots = []
         for d in self.items:
-            if d.ref == "E1" and spec.circuit in ("two_way", "intermediate", "impulse_relay", "timer") and spec.show_conductors:
+            if d.ref == "E1" and spec.circuit in ("double_switch", "two_way", "intermediate", "impulse_relay", "timer") and spec.show_conductors:
                 x += 0.8 * k                                              # room for the name of the switched live
             w = WIDTH[d.kind] * k
             spots.append((d, x + w / 2))
@@ -177,9 +177,9 @@ class Wiring:
         elif d.kind == "push_button":
             box(y0 + 0.2)
             a, b = pin(d.nets[0], cx - g, top - 0.72), pin(d.nets[1], cx + g, top - 0.72)
-            sk.line([(a[0], a[1] + 0.17), (b[0], b[1] + 0.17)], "black, line width=1.1pt")
-            sk.line([(cx, a[1] + 0.17), (cx, a[1] + 0.42)], "black, line width=0.8pt")
-            sk.line([(cx - 0.12, a[1] + 0.34), (cx - 0.12, a[1] + 0.42), (cx + 0.12, a[1] + 0.42), (cx + 0.12, a[1] + 0.34)], "black, line width=0.8pt")
+            sk.line([(a[0], a[1] + 0.24), (b[0], b[1] + 0.24)], "black, line width=1.1pt")
+            sk.line([(cx, a[1] + 0.24), (cx, a[1] + 0.5)], "black, line width=0.8pt")
+            sk.line([(cx - 0.12, a[1] + 0.42), (cx - 0.12, a[1] + 0.5), (cx + 0.12, a[1] + 0.5), (cx + 0.12, a[1] + 0.42)], "black, line width=0.8pt")
             node(a), node(b)
             low = y0 + 0.2
         elif d.kind == "double_switch":
@@ -223,14 +223,14 @@ class Wiring:
             sk.line([(m - 0.25, top - 0.6), (cx - 0.1, top - 0.86), (cx - 1.7 * g, top - 0.86), (cx - 1.7 * g, top - 0.4 if not self.shown[0] else top - 0.55)],
                     "black, line width=0.5pt, densely dotted", register=False)
         elif d.kind == "lamp":
-            low = top - 1.0
+            low = top - (1.16 if spec.earth else 1.0)
             a, b = pin(d.nets[0], cx - 1.25 * g, top - 0.62), pin(d.nets[1], cx + 1.25 * g, top - 0.62)
             sk.line([a, (cx - 0.24, a[1])], self.style(d.nets[0]))
             sk.line([(cx + 0.24, b[1]), b], self.style(d.nets[1]))
             sk.lamp((cx, top - 0.62), 0.24, d.ref in self.on)
             if spec.earth:
-                p = pin("PE", cx + 2.0 * g, top - 0.95)
-                self.ground(p)
+                p = pin("PE", cx + 2.0 * g, top - 1.05)
+                sk.line([p, (cx, p[1]), (cx, top - 0.86)], self.style("PE"))
         else:                                                            # a socket, seen from the front
             low = top - 1.1
             r = 0.36
@@ -247,11 +247,6 @@ class Wiring:
                 sk.raw(rf"\fill[black] ({cx:.3f},{p[1]:.3f}) circle (0.055);")
         self.captions(cx, low - 0.08, d, 2 * half - 0.05)
         return low
-
-    def ground(self, p: Point) -> None:
-        """The earth sign."""
-        for i, w in enumerate((0.16, 0.1, 0.05)):
-            self.sk.line([(p[0] - w, p[1] - 0.06 * i), (p[0] + w, p[1] - 0.06 * i)], self.style("PE"), register=i == 0)
 
     # -- a single line ------------------------------------------------------------------------------
     def single_line(self) -> None:
@@ -418,13 +413,13 @@ class Wiring:
             for i, d in enumerate(buttons):
                 a, b = (x1, y), (x1 + 0.8, y)
                 sk.line([(0.0, y), a], self.style("L"))
-                sk.line([(a[0], y + 0.12), (b[0], y + 0.12)], "black, line width=1.1pt")
+                sk.line([(a[0], y + 0.2), (b[0], y + 0.2)], "black, line width=1.1pt")
                 m = (a[0] + b[0]) / 2
-                sk.line([(m, y + 0.12), (m, y + 0.34)], "black, line width=0.8pt")
-                sk.line([(m - 0.1, y + 0.34), (m + 0.1, y + 0.34)], "black, line width=0.8pt")
+                sk.line([(m, y + 0.2), (m, y + 0.42)], "black, line width=0.8pt")
+                sk.line([(m - 0.1, y + 0.42), (m + 0.1, y + 0.42)], "black, line width=0.8pt")
                 for q in (a, b):
                     sk.raw(rf"\draw[black, line width=0.8pt, fill=white] ({q[0]:.3f},{q[1]:.3f}) circle (0.05);")
-                label((m, y + 0.4), d.ref)
+                label((m, y + 0.48), d.ref)
                 sk.line([b, (fork, y)], self.style("C"))
                 if i:
                     sk.line([(fork, y + step), (fork, y)], self.style("C"))

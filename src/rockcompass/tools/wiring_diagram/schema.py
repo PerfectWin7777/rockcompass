@@ -32,6 +32,8 @@ def _word(value: Any, names: Dict[str, str]) -> Any:
 class WiringDiagramSpec(HouseSpec):
     """A circuit of a dwelling."""
 
+    units_of = {"rating": "A", "section": "mm2", "lamp_power": "W", "voltage": "V"}
+
     circuit: Literal["single_switch", "double_switch", "two_way", "intermediate", "impulse_relay", "timer", "sockets", "switched_sockets"] = Field(
         ..., description="single_switch; double_switch (two lamps, one switch with two keys); two_way (one lamp from two places); intermediate "
                          "(from three places or more); impulse_relay (push buttons); timer (push buttons, the light goes out by itself); sockets; "

@@ -9,8 +9,9 @@ qualified person.
 import math
 from typing import Any, Dict, List, Literal, NamedTuple, Optional, Sequence, Tuple
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
+from ..drafting.drawing import Box
 from ..drafting.scales import physical
 from ._chem import aliases
 from ._physics import PhysicsSpec, Point, Sketch, label_size
@@ -48,6 +49,11 @@ TABLES: Dict[str, Dict[str, Circuit]] = {"NF": NF, "BS": BS, "none": {}}
 SOURCES = {"NF": "NF C 15-100, table 10-1F", "BS": "BS 7671, usual domestic circuits", "none": "no standard: values given by the user"}
 #: At most eight breakers after one residual current device (NF C 15-100, as stated by Legrand).
 PER_RCD = 8
+#: Circuits counted in full for the rating of a residual current device; the others count for half (NF C 15-100, as printed by Legrand
+#: and by the French ministry of education, 'Choix des DDR').
+IN_FULL = ("heating", "water_heater", "ev_socket", "ev_charger")
+#: Usual ratings of a residual current device, in A.
+RCD_RATINGS = (40.0, 63.0, 80.0, 100.0, 125.0)
 #: Circuits put after a type A device in France: cooking and washing (Hager, NF C 15-100 edition 2024).
 TYPE_A = ("cooker", "washing_machine", "ev_socket", "ev_charger")
 
@@ -101,6 +107,16 @@ class HouseSpec(PhysicsSpec):
     standard: Standard = Field("NF", description="Where the ratings, sections and limits come from: 'NF' (France, NF C 15-100), 'BS' "
                                                  "(United Kingdom, BS 7671) or 'none' (only the values given).")
 
+    @model_validator(mode="before")
+    @classmethod
+    def _asked_names(cls, data: Any) -> Any:
+        """The names people give the unknowns: ``In``, ``rating``, ``section``."""
+        found = data.get("unknown") if isinstance(data, dict) else None
+        if isinstance(found, (str, list)):
+            names = {"In": "I_n", "rating": "I_n", "ratings": "I_n", "calibre": "I_n", "calibres": "I_n", "section": "S", "sections": "S"}
+            data = {**data, "unknown": [names.get(u, u) if isinstance(u, str) else u for u in ([found] if isinstance(found, str) else found)]}
+        return data
+
     @property
     def table(self) -> Dict[str, Circuit]:
         return TABLES[self.standard]
@@ -145,6 +161,7 @@ class HouseSketch(Sketch):
         ink = "black, line width=0.9pt"
 
         def circle(radius: float, fill: str = "white") -> None:
+            self.reserve((p[0] - radius, p[1] - radius), (p[0] + radius, p[1] + radius))
             self.raw(rf"\draw[{ink}, fill={fill}] ({p[0]:.3f},{p[1]:.3f}) circle ({radius:.3f});")
 
         def cross(radius: float) -> None:
@@ -154,6 +171,7 @@ class HouseSketch(Sketch):
 
         def letters(text: str, w: float = 0.42, h: float = 0.3) -> None:
             w, h = w * scale, h * scale
+            self.reserve((p[0] - w / 2, p[1] - h / 2), (p[0] + w / 2, p[1] + h / 2))
             self.raw(rf"\draw[{ink}, fill=white] ({p[0] - w / 2:.3f},{p[1] - h / 2:.3f}) rectangle ({p[0] + w / 2:.3f},{p[1] + h / 2:.3f});")
             self.put_text(p, text, "center", "\\tiny", 0.0, "fill=none")
 
@@ -186,6 +204,7 @@ class HouseSketch(Sketch):
                 b = math.radians(a)
                 self.line([(p[0] - 0.32 * scale * math.cos(b), p[1] - 0.32 * scale * math.sin(b)), p], ink, register=False)
             circle(0.19 * scale)
+            self.texts.append(Box(p[0] - 0.19 * scale, p[1] - 0.19 * scale, p[0] + 0.19 * scale, p[1] + 0.19 * scale))      # no text over it
             cross(0.19 * scale)
             return 0.26 * scale
         elif kind in ("socket", "double_socket", "socket_20", "cooker_socket"):
@@ -293,5 +312,5 @@ def standard_of(value: Any) -> Any:
     return value
 
 
-__all__ = ["BS", "COLOURS", "Circuit", "HouseSketch", "HouseSpec", "KINDS", "Measured", "NF", "PER_RCD", "SOURCES", "TABLES", "TYPE_A", "WORDS",
+__all__ = ["BS", "COLOURS", "Circuit", "IN_FULL", "RCD_RATINGS", "HouseSketch", "HouseSpec", "KINDS", "Measured", "NF", "PER_RCD", "SOURCES", "TABLES", "TYPE_A", "WORDS",
            "kind_of", "label_size", "physical", "spec_aliases", "standard_of", "List", "Sequence", "Tuple"]

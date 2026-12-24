@@ -70,7 +70,7 @@ class Kinetics:
                   + ([float(o["product"](ts)[0].max())] if o["product"] else [])
                   + ([o["final"]] if sc.final else []))
         both = o["product"] is not None or sc.product
-        y_name = (f"${name}$" if not both else sk.t("concentration")) + (f" (${unit}$)" if self.numbers else "")
+        y_name = (f"${name}$" if not both else sk.t("concentration")) + (f" (${unit}$)" if self.numbers and unit not in ("", r"\mathrm{}") else "")
         g = Graph(sk, (0.0, 0.0), (w, h), (0.0, o["end"]), (0.0, 1.1 * top), self.time_axis(), y_name, 8, 6,
                   show.grid and self.numbers, self.numbers, self.numbers)
         names = []
@@ -83,8 +83,12 @@ class Kinetics:
                 if len(o["curves"]) > 1:
                     names.append((style, self.run_name(c)))
             if o["product"]:
-                g.curve(list(zip(ts.tolist(), np.asarray(o["product"](ts)[0]).tolist())), sk.series(1))
-                names = [(sk.series(0), f"${name}$"), (sk.series(1), f"${self.y_symbol(sc.product)}$")]
+                g.curve(list(zip(ts.tolist(), np.asarray(o["product"](ts)[0]).tolist())), sk.series(1 if len(o["curves"]) == 1 else len(o["curves"])))
+                made = f"${self.y_symbol(sc.product)}$"
+                if len(o["curves"]) == 1:
+                    names = [(sk.series(0), f"${name}$"), (sk.series(1), made)]
+                else:                                      # every run of the reactant, then the product of the first one
+                    names = [(style, f"${name}$, {text}") for style, text in names] + [(sk.series(len(o["curves"])), made)]
         if show.points:
             for t, y in sc.measurements:
                 p = g.at(t, y)
@@ -92,7 +96,7 @@ class Kinetics:
                     cross(sk, p)
         if not st and show.curve:
             self.progress_answers(g, name, unit)
-        falling = o["final"] <= o["curves"][0]["initial"] and not o["product"]
+        falling = (o["final"] or 0.0) <= o["curves"][0]["initial"] and not o["product"] if o["final"] is not None else False
         if names:
             total = sum(label_size(n)[1] + 0.08 for _, n in names)
             sk.legend(names, (w - 0.1, h - 0.1) if falling else (w - 0.1, 0.55 * h + total / 2))
@@ -155,8 +159,8 @@ class Kinetics:
         show = sc.show
         c = o["curves"][0]
         gap = physical(0.09)
-        rising = o["final"] > c["initial"]
-        if show.limit and (rising or o["final"] > 0.02 * c["initial"]):
+        rising = o["final"] is not None and o["final"] > c["initial"]
+        if show.limit and o["final"] is not None and (rising or o["final"] > 0.02 * c["initial"]):
             g.guide((0, o["final"]), (o["end"], o["final"]))
             sk.place_text([((g.x(0.6 * o["end"]), g.y(o["final"]) + gap), "south"), ((g.x(0.3 * o["end"]), g.y(o["final"]) + gap), "south")],
                           sk.put(f"{name}_{{\\infty}}", o["final"], unit), "\\small")
@@ -171,7 +175,8 @@ class Kinetics:
                 if t > o["end"] * 1.0001:
                     break
                 p = g.at(t, level)
-                g.guide((0, level), (t, level))
+                if n < 4:                                    # the next ones would cross the names of the times
+                    g.guide((0, level), (t, level))
                 g.guide((t, 0), (t, level))
                 sk.point(p, 0.055)
                 mult = "" if n == 1 else str(n)

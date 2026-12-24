@@ -178,4 +178,30 @@ class AcidBaseDiagramSpec(LabSpec):
     @model_validator(mode="before")
     @classmethod
     def _flat(cls, data: Any) -> Any:
-        return flatten(cls, data, _KINDS, _guess)
+        data = flatten(cls, data, _KINDS, _guess)
+        scene = data.get("scene") if isinstance(data, dict) and data.get("qualitative") else None
+        if isinstance(scene, dict):                                            # forms without a pKa: spread on the axis, never written
+            scene = dict(scene)
+            for name in ("acids", "acid", "couples"):
+                found = scene.get(name)
+                if found is not None:
+                    rows = [_placed(a) for a in (found if isinstance(found, list) else [found])]
+                    scene[name] = rows if isinstance(found, list) else rows[0]
+            data = {**data, "scene": scene}
+        return data
+
+
+def _placed(acid: Any) -> Any:
+    """An acid of the user's, with pKa at even places when it has none."""
+    try:
+        AcidBase.model_validate(acid)
+        return acid
+    except ValueError:
+        pass
+    if isinstance(acid, str):
+        acid = {"forms": [p.strip() for p in acid.split("/")]} if "/" in acid else {"species": acid}
+    if isinstance(acid, dict) and not {"pKa", "pka"} & set(acid):
+        forms = acid.get("forms") or acid.get("couple") or ["", ""]
+        n = len(forms.split("/") if isinstance(forms, str) else forms)
+        return {**acid, "pKa": [14.0 * (k + 1) / n for k in range(n - 1)]}
+    return acid

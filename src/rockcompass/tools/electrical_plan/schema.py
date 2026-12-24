@@ -12,7 +12,7 @@ from .._installation import HouseSpec, standard_of
 Kind = Literal["light", "wall_light", "switch", "two_way_switch", "double_switch", "intermediate_switch", "two_pole_switch", "dimmer", "push_button",
                "socket", "double_socket", "cooker_socket", "data_socket", "television_socket", "board", "junction_box", "smoke_detector", "bell"]
 KINDS = {
-    "lamp": "light", "ceiling_light": "light", "dcl": "light", "point_lumineux": "light", "lights": "light", "luminaire": "light", "plafonnier": "light",
+    "lampe": "light", "lampes": "light", "lamps": "light", "lamp": "light", "ceiling_light": "light", "dcl": "light", "point_lumineux": "light", "lights": "light", "luminaire": "light", "plafonnier": "light",
     "applique": "wall_light", "interrupteur": "switch", "single_switch": "switch", "simple_switch": "switch", "va_et_vient": "two_way_switch",
     "two_way": "two_way_switch", "interrupteur_double": "double_switch", "double": "double_switch", "permutateur": "intermediate_switch",
     "intermediate": "intermediate_switch", "variateur": "dimmer", "bouton_poussoir": "push_button", "prise": "socket", "prises": "socket",

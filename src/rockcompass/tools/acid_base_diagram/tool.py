@@ -9,7 +9,7 @@ from ...drafting.scales import physical
 from ...errors import SpecError
 from ...registry import register
 from .._base import BaseTool
-from .._chem import LabSketch, Mixture, Substance, chem, couple_scale, known_formula
+from .._chem import LabSketch, Mixture, Substance, chem, couple_scale, formula_key, known_formula
 from .._physics import TIP, Graph, label_size, sig
 from . import schema as s
 
@@ -191,6 +191,8 @@ def draw_distribution(spec: s.AcidBaseDiagramSpec) -> LabSketch:
     if sc.crossings and not st:
         for n, k in enumerate(pka, 1):
             if not sc.ph_range[0] < k < sc.ph_range[1]:
+                continue
+            if sc.curves and not {formula_key(f) for f in forms[n - 1:n + 1]} & {formula_key(f) for f in sc.curves}:
                 continue
             y = float(percentages(forms, pka, k)[n - 1])
             g.guide((k, 0), (k, y))

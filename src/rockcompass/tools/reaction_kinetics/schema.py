@@ -167,11 +167,15 @@ class ProgressScene(LabPart):
                 raise ValueError("a curve needs at least three measurements")
         if self.rate_constant is None and self.half_life is None:
             if not self.measurements:
-                raise ValueError("give the 'rate_constant' or the 'half_life' and the 'initial' value, or 'measurements'")
+                raise ValueError("give the 'rate_constant' or the 'half_life' and the 'initial' value, or 'measurements'; for a curve "
+                                 "without values, set 'qualitative' to true")
         elif self.initial is None:
             raise ValueError("give the 'initial' value")
         if self.rate_constant is not None and self.half_life is not None:
-            raise ValueError("give the 'rate_constant' or the 'half_life', not both")
+            c = self.initial
+            half = {0: c / 2, 1: 0.6931471805599453, 2: 1 / c}[self.order] / (self.rate_constant * self.coefficient)
+            if abs(half - self.half_life) > 0.02 * self.half_life:
+                raise ValueError(f"the data disagree: with this 'rate_constant' the half-life is {half:.3g}, not {self.half_life:g}; give one of them")
         for run in self.others:
             if run.temperature is not None and run.rate_constant is None and (
                     self.temperature is None or self.activation_energy is None):
@@ -305,4 +309,9 @@ class ReactionKineticsSpec(LabSpec):
     @model_validator(mode="before")
     @classmethod
     def _flat(cls, data: Any) -> Any:
-        return flatten(cls, data, _KINDS, _guess)
+        data = flatten(cls, data, _KINDS, _guess)
+        scene = data.get("scene") if isinstance(data, dict) and data.get("qualitative") else None
+        if isinstance(scene, dict) and scene.get("type", "progress") == "progress" and not {
+                "rate_constant", "k", "half_life", "t_half", "initial", "C0", "c0", "measurements", "points", "data"} & set(scene):
+            data = {**data, "scene": {**scene, "rate_constant": 1.0, "initial": 1.0}}      # only the shape: never written
+        return data

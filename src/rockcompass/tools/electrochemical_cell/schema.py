@@ -3,7 +3,7 @@
 One ``scene``, chosen by its ``type``: ``galvanic``, ``electrolysis`` and ``potential_scale``.
 """
 
-from typing import Annotated, Any, Dict, List, Literal, Optional, Union
+from typing import Annotated, Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, field_validator, model_validator
 
@@ -66,7 +66,7 @@ class CellShow(Spec):
 class GalvanicScene(LabPart):
     """A cell that gives a current."""
 
-    units = {"current": "A", "duration": "s"}
+    units = {"current": "A", "duration": "s", "emf": "V"}
 
     type: Literal["galvanic"] = "galvanic"
     left: HalfCell
@@ -77,12 +77,13 @@ class GalvanicScene(LabPart):
     load: Literal["voltmeter", "resistor", "lamp", "motor", "ammeter"] = Field("voltmeter", description="What the wire holds.")
     current: Optional[float] = Field(None, gt=0, description="Current supplied, in A: with 'duration', the masses are computed.")
     duration: Optional[float] = Field(None, gt=0, description="In s.")
+    emf: Optional[float] = Field(None, gt=0, description="Voltage measured without current, in V: the concentration left out is computed from it.")
     show: CellShow = Field(default_factory=CellShow)
 
     @model_validator(mode="before")
     @classmethod
     def _names(cls, data: Any) -> Any:
-        data = aliases(data, {"I": "current", "t": "duration", "time": "duration", "salt_bridge": "bridge"})
+        data = aliases(data, {"E": "emf", "voltage": "emf", "fem": "emf", "I": "current", "t": "duration", "time": "duration", "salt_bridge": "bridge"})
         if isinstance(data, dict):
             cells = data.pop("half_cells", None) or data.pop("electrodes", None)
             if isinstance(cells, list) and len(cells) == 2:
@@ -171,3 +172,11 @@ class ElectrochemicalCellSpec(LabSpec):
     @classmethod
     def _flat(cls, data: Any) -> Any:
         return flatten(cls, data, _KINDS, _guess)
+
+    @classmethod
+    def asked_as(cls, path: Tuple[str, ...]) -> str:
+        """The concentration of a half-cell keeps its side: its name is known once the couple is read."""
+        sides = {"left": "left", "anode": "left", "right": "right", "cathode": "right", "0": "left", "1": "right"}
+        if path[-1] in ("concentration", "C", "c", "ion_concentration") and len(path) > 1 and path[-2] in sides:
+            return sides[path[-2]] + ".concentration"
+        return super().asked_as(path)

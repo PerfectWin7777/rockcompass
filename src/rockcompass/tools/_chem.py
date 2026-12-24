@@ -636,12 +636,13 @@ class Indicator(LabPart):
 # -- the specification and the sketch ------------------------------------------------------
 
 def _symbol(text: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", text.lower().replace("\\mathrm", "").replace("\\text", ""))
+    plain = re.sub(r"[^a-z0-9]", "", text.lower().replace("\\mathrm", "").replace("\\text", ""))
+    return plain + ("'" if "'" in text or "\\prime" in text else "")          # E_a' is not E_a
 
 
 #: The symbol of a field given as "?".
 _ASKED_AS = {
-    "concentration": "C", "C": "C", "c": "C", "volume": "V", "V": "V", "v": "V", "pKa": "pK_a", "pka": "pK_a", "equivalence_volume": "V_E",
+    "concentration": "C", "C": "C", "c": "C", "volume": "V", "V": "V", "v": "V", "pKa": "\\mathrm{p}K_a", "pka": "\\mathrm{p}K_a", "equivalence_volume": "V_E",
     "V_E": "V_E", "VE": "V_E", "Veq": "V_E", "enthalpy": "\\Delta H", "delta_H": "\\Delta H", "dH": "\\Delta H", "deltaH": "\\Delta H",
     "activation_energy": "E_a", "Ea": "E_a", "rate_constant": "k", "k": "k", "half_life": "t_{1/2}", "t_half": "t_{1/2}", "E0": "E^\\circ",
     "duration": "t", "time": "t", "current": "I", "temperature": "T", "initial": "C_0", "C0": "C_0", "stock": "C_0", "V0": "V_0",

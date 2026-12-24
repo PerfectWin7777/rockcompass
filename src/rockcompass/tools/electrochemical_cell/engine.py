@@ -32,10 +32,36 @@ def activity(cell: s.HalfCell, c: Couple) -> float:
     return c.potential(ox, red, ph)
 
 
+def measured(sc: s.GalvanicScene, couples: List[Couple]) -> Tuple[Tuple[s.HalfCell, s.HalfCell], Optional[int]]:
+    """The two half-cells, with the concentration that the measured voltage gives; the side computed."""
+    cells = [sc.left, sc.right]
+    if sc.emf is None:
+        return (cells[0], cells[1]), None
+    dissolved = [c.ox not in GASES and c.ox not in ("H^+", "H2O") for c in couples]
+    left_out = [k for k in (0, 1) if dissolved[k] and "concentration" not in cells[k].model_fields_set]
+    if not left_out:
+        found = abs(activity(cells[0], couples[0]) - activity(cells[1], couples[1]))
+        if abs(found - sc.emf) > 0.01:
+            raise SpecError(f"The data disagree: these concentrations give {found:.3g} V, not {sc.emf:g} V")
+        return (cells[0], cells[1]), None
+    if len(left_out) == 2:
+        raise SpecError("Missing data: give the concentration of one of the two half-cells, the voltage gives the other")
+    k = left_out[0]
+    other = activity(cells[1 - k], couples[1 - k])
+    one = activity(cells[k].model_copy(update={"concentration": 1.0}), couples[k])
+    slope = activity(cells[k].model_copy(update={"concentration": 10.0}), couples[k]) - one
+    way = 1 if couples[k].e0 > couples[1 - k].e0 else -1
+    c = 10 ** ((other + way * sc.emf - one) / slope) if abs((other + way * sc.emf - one) / slope) < 12 else 0.0
+    if not 1e-9 < c <= 20:
+        raise SpecError(f"no concentration of {couples[k].ox} gives {sc.emf:g} V with this couple")
+    cells[k] = cells[k].model_copy(update={"concentration": c})
+    return (cells[0], cells[1]), k
+
+
 def galvanic(spec: s.ElectrochemicalCellSpec) -> Dict[str, Any]:
     sc: s.GalvanicScene = spec.scene
-    cells = (sc.left, sc.right)
-    couples = [c.pair() for c in cells]
+    couples = [c.pair() for c in (sc.left, sc.right)]
+    cells, computed = measured(sc, couples)
     e = [activity(h, c) for h, c in zip(cells, couples)]
     if abs(e[0] - e[1]) < 1e-9:
         raise SpecError("the two half-cells have the same potential: this cell gives no current")
@@ -58,13 +84,15 @@ def galvanic(spec: s.ElectrochemicalCellSpec) -> Dict[str, Any]:
     }
     if standard > 0 and not same:
         facts["log10_K"] = sig(n * standard / NERNST)
+    if computed is not None:
+        facts[f"concentration_{couples[computed].ox}_mol_per_L"] = sig(cells[computed].concentration)
     moles = None
     if sc.current and sc.duration:
         moles = sc.current * sc.duration / FARADAY
         facts.update(faraday_C_per_mol=96485, charge_C=sig(sc.current * sc.duration), electrons_mol=sig(moles),
                      **{"changes": [r for r in (_change(anode, moles, "ox"), _change(cathode, moles, "red")) if r]})
     return {"couples": couples, "e": e, "plus": plus, "emf": emf, "same": same, "equation": (left, right), "facts": facts,
-            "moles": moles}
+            "moles": moles, "cells": cells, "computed": computed}
 
 
 def _change(c: Couple, electrons: float, way: str) -> Optional[Dict[str, Any]]:

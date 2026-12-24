@@ -47,8 +47,10 @@ class Barrier:
         self.levels, self.tops, self.names, self.states = levels, tops, names, states
 
 
-def written(sk: LabSketch, symbol: str, x: Optional[float], unit: str) -> str:
-    """An energy with four digits at least, so that the values printed add up."""
+def written(sk: LabSketch, symbol: str, x: Optional[float], unit: str, given: bool = True) -> str:
+    """An energy with four digits at least, so that the values printed add up; an exercise keeps what it does not give."""
+    if sk.spec.statement and not given and not sk.spec.asks(symbol):
+        return ""
     return sk.put(symbol, x, unit, max(4, sk.spec.digits))
 
 
@@ -71,7 +73,7 @@ def resolve(sc: s.ProfileScene, blank: bool) -> Dict[str, Any]:
                             "'qualitative' to true and 'exothermic' to true or false.")
         dh = -45.0 if sc.exothermic is not False else 45.0
     if sc.steps:
-        main = _path(sc.steps, dh)
+        main = _path(sc.steps, dh, blank)
         if ea is None:
             ea = main.tops[0]
     else:
@@ -85,7 +87,7 @@ def resolve(sc: s.ProfileScene, blank: bool) -> Dict[str, Any]:
     fast = None
     if sc.catalysed:
         if sc.catalysed.steps:
-            fast = _path(sc.catalysed.steps, dh)
+            fast = _path(sc.catalysed.steps, dh, blank, 0.6)
         else:
             low = sc.catalysed.activation_energy or max(dh, 0.0) + 0.5 * (ea - max(dh, 0.0))
             if low >= max(main.tops):
@@ -96,13 +98,17 @@ def resolve(sc: s.ProfileScene, blank: bool) -> Dict[str, Any]:
     return {"ea": ea, "dh": dh, "main": main, "fast": fast, "computed": computed}
 
 
-def _path(steps: List[s.Step], dh: float) -> Barrier:
+def _path(steps: List[s.Step], dh: float, blank: bool = False, size: float = 1.0) -> Barrier:
     levels, tops, names, states = [0.0], [], [None], []
     for k, step in enumerate(steps):
         last = k == len(steps) - 1
         here = levels[-1]
         top = step.transition if step.transition is not None else None if step.activation_energy is None else here + step.activation_energy
         after = dh if last else step.energy
+        if after is None and blank:                            # a drawing without values: an intermediate above both ends
+            after = max(0.0, dh) + 25.0 * size
+        if top is None and blank:
+            top = max(here, after) + (45.0 if k == 0 else 25.0) * size
         if top is None:
             raise SpecError(f"step {k + 1} needs its 'activation_energy' or its 'transition' energy")
         if after is None:
@@ -207,12 +213,14 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
         n0 = sk.t(sc.catalysed.label) if sc.catalysed.label else sk.t("with a catalyst")
         items = [(f"{sk.color('path')}, very thick", sk.t("without a catalyst")), (dashed, n0)]
         sk.legend(items, (w, h + 0.1))
-    if st:
+    if st and spec.qualitative:
         return sk
     help_ = f"{sk.color('help')}, thin, dashed"
     arrow = "Stealth[length=1.9mm,width=1.3mm]"
 
     def measure(x: float, a: float, b: float, text: str, side: str, role: str) -> None:
+        if not text:
+            return
         sk.raw(rf"\draw[{sk.color(role)}, semithick, -{{{arrow}}}] ({x:.3f},{a:.3f}) -- ({x:.3f},{b:.3f});")
         sk._register([(x, a), (x, b)])
         m = (a + b) / 2
@@ -221,7 +229,10 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
             q = a + f * (b - a)
             found += [((x - gap, q), "east"), ((x + gap, q), "west")]
         found += [((x, max(a, b) + physical(0.55)), "south"), ((x, min(a, b) - gap), "north")]
-        if abs(b - a) < physical(0.5):                          # too low for a text: written over the upper line
+        if abs(b - a) < physical(0.5) and role == "black":      # too low for a text: beside the arrow, clear of its lower line
+            found = [((x + 0.32, min(a, b) - gap), "north west"), ((x, min(a, b) - gap), "north"), *found]
+            side = "left"
+        elif abs(b - a) < physical(0.5):                        # or over the upper line
             found = [((x - 0.12, max(a, b) + gap), "south west"), ((x, max(a, b) + gap), "south"), *found]
             side = "left"
         sk.place_text(found if side == "left" else [found[1], found[0], *found[2:]], text, "\\small", options=sk._text_color(role))
@@ -233,12 +244,15 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
         for k, x in enumerate(at["tops"]):
             here, up = main.levels[k], main.tops[k]
             symbol = "E_a" if single else f"E_{{a{k + 1}}}"
+            text = written(sk, symbol, up - here if valued else None, KJ, sc.activation_energy is not None if single else True)
+            if not text:
+                continue
             if single and (fast or y(up) - y(here) < 2.0):       # a low hill: the arrow stands on its left
                 sk.segment((0.3, y(up)), (x, y(up)), help_, register=False)
-                measure(0.45, y(here), y(up), written(sk, symbol, up - here if valued else None, KJ), "right", "force")
+                measure(0.45, y(here), y(up), text, "right", "force")
                 continue
             sk.segment((at["levels"][k] - (0 if k else 0.2), y(here)), (x, y(here)), help_, register=False)
-            measure(x, y(here), y(up), written(sk, symbol, up - here if valued else None, KJ), "left" if single else "right", "force")
+            measure(x, y(here), y(up), text, "left" if single else "right", "force")
     if fast and show.activation_energy:
         n = len(fast.tops)
         for k, x in enumerate(f_at["tops"]):
@@ -255,12 +269,12 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
         x = x_top + (0.25 if not fast else 0.22) * w
         sk.segment((x_top, y(main.tops[0])), (x + 0.15, y(main.tops[0])), help_, register=False)
         sk.segment((x - 0.1, y(o["dh"])), (w - flat - 0.2, y(o["dh"])), help_, register=False)
-        measure(x, y(o["dh"]), y(main.tops[0]), written(sk, "E'_a", main.tops[0] - o["dh"] if valued else None, KJ), "right", "third")
+        measure(x, y(o["dh"]), y(main.tops[0]), written(sk, "E'_a", main.tops[0] - o["dh"] if valued else None, KJ, sc.reverse_activation_energy is not None), "right", "third")
     if show.enthalpy and abs(o["dh"]) > 1e-9:
         x = w - 0.62 * flat - 0.25
         sk.segment((flat * 0.9 if o["dh"] > 0 or not single else x_top, y(0.0)), (x + 0.2, y(0.0)), help_, register=False)
         name = {"energy": r"\Delta_r H", "enthalpy": r"\Delta_r H", "gibbs": r"\Delta_r G", "potential": r"\Delta E"}[sc.quantity]
-        measure(x, y(0.0), y(o["dh"]), written(sk, name, o["dh"] if valued else None, KJ), "right", "black")
+        measure(x, y(0.0), y(o["dh"]), written(sk, name, o["dh"] if valued else None, KJ, sc.enthalpy is not None), "right", "black")
     if o["computed"]:
         if "enthalpy" in o["computed"]:
             sk.answer(r"\Delta_r H", o["dh"], KJ, 4)

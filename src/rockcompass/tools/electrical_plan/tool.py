@@ -14,12 +14,17 @@ from .schema import LIGHTS, SOCKETS, ElectricalPlanSpec
 NAMES = {"light": "light point", "board": "distribution board", "cooker_socket": "cooker socket"}
 
 
+def circuit_name(text: str) -> str:
+    """``C2`` for the circuit 2; a name of the user's as it is."""
+    return f"C{text}" if text.isdigit() else text
+
+
 class Plan:
     """One figure being drawn."""
 
     def __init__(self, spec: ElectricalPlanSpec) -> None:
         self.spec = spec
-        self.sk = HouseSketch(spec, {"cooker socket": "prise 32 A (cuisson)", "two-pole switch": "interrupteur bipolaire"})
+        self.sk = HouseSketch(spec, {"cooker socket": "prise 32 A (cuisson)", "two-pole switch": "interrupteur bipolaire", "circuit of the board": "circuit du tableau"})
         self.plan = _Plan(spec.building())
         p = self.plan
         side = 1.5 if spec.dimensions else 0.0
@@ -83,7 +88,7 @@ class Plan:
             if spec.show_references and i.ref:
                 rows.append(i.ref)
             if i.circuit:
-                rows.append(f"({i.circuit})")
+                rows.append(circuit_name(i.circuit))
             if rows:
                 labels.append((i, p, keep, "~".join(rows)))
         # names after every symbol, so that each finds a free place
@@ -131,12 +136,19 @@ class Plan:
         cell = max(label_size(t, "\\footnotesize")[0] for t in texts) + 1.25
         columns = max(1, min(len(kinds), int((max(spec.width, box.x1 - box.x0) + 0.3) / cell)))
         row = max(physical(0.62), 0.72)
-        low = box.y0 - 0.7
+        plan = self.plan
+        foot = plan.P(0, plan.miny - spec.exterior_wall / 2)[1]
+        low = min(box.y0, foot) - 0.6
         for j, (k, t) in enumerate(zip(kinds, texts)):
             x, y = box.x0 + (j % columns) * cell + 0.35, low - (j // columns) * row
             at = (x, y - 0.24) if k in SOCKETS else (x + 0.2, y) if k == "wall_light" else (x, y)
             sk.plan_symbol(k, at, 0.0 if k == "wall_light" else 90.0, 0.9)
             sk.put_text((x + 0.5, y), t, "west", "\\footnotesize")
+        circuits = sorted({i.circuit for i in self.items if i.circuit}, key=lambda c: (len(c), c))
+        if circuits:
+            names = ", ".join(circuit_name(c) for c in circuits)
+            y = low - ((len(kinds) - 1) // columns + 1) * row
+            sk.put_text((box.x0 + 0.15, y), f"{names}{'~:' if spec.language == 'fr' else ':'} {sk.t('circuit of the board')}", "west", "\\footnotesize")
 
 
 @register

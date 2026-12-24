@@ -61,7 +61,10 @@ class Board:
         for g in self.groups:
             xs = [x + pitch * (i + 0.5) for i in range(len(g.circuits))]
             columns.append((g, xs))
-            x += pitch * len(g.circuits) + gap
+            here = pitch * len(g.circuits)
+            after = len(self.groups[len(columns)].circuits) * pitch / 2 if len(columns) < len(self.groups) else 0.0
+            room = max(0.0, 2.9 - gap - here / 2 - after) if after and not spec.qualitative else 0.0      # for the rating of the device
+            x += here + gap + room
         total = x - gap
         ybus, yrcd, yrow, yb, yend = 0.0, -1.35, -1.35, -2.75, -3.35
         centre = total / 2
@@ -91,7 +94,8 @@ class Board:
             sk.line([(foot, yrcd + 0.1), (foot, yrow)], INK)
             rows = [rf"\textbf{{F{k}}}" + (f" {sk.t(g.name)}" if g.name else "")]
             if not spec.qualitative:
-                rows += [f"{sk.ampere(g.rating)}, type {g.type}", f"{sk.n(g.sensitivity)}~mA"]
+                hidden = {f"F{k}", "F"} & {str(u).replace("_", "") for u in spec.unknown}
+                rows += [f"{'?~A' if hidden else sk.ampere(spec.rcd(g))}, type {g.type}", f"{sk.n(g.sensitivity)}~mA"]
             for i, row in enumerate(rows):
                 sk.put_text((foot + 0.3, -0.36 - i * physical(0.33)), row, "west", font)
             if len(xs) > 1:
@@ -172,7 +176,7 @@ class Board:
                     code = "Q0" if what == "main" else f"F{n}"
                     sk.put_text((m, y + 1.42), rf"\textbf{{{code}}}", "center", font, 0.0, "fill=none")
                     if not spec.qualitative:
-                        amps = spec.main_rating if what == "main" else item.rating
+                        amps = spec.main_rating if what == "main" else spec.rcd(item)
                         mA = self.main_mA if what == "main" else item.sensitivity
                         lines = [sk.ampere(amps)] + ([f"{sk.n(mA)}~mA"] if mA else []) + ([f"type {item.type}"] if what == "rcd" else [])
                         for i, text in enumerate(lines):
@@ -208,6 +212,9 @@ def facts(spec: DistributionBoardSpec) -> Dict[str, Any]:
     for k, g in enumerate(board.groups, 1):
         if len(g.circuits) > PER_RCD and spec.standard == "NF":
             remarks.append(f"F{k}: {len(g.circuits)} breakers after one residual current device; {PER_RCD} at most in NF C 15-100")
+        if spec.standard == "NF" and spec.rcd(g) < spec.needed(g) - 1e-9:
+            remarks.append(f"F{k}: {spec.rcd(g):g} A is too low; {spec.needed(g):g} A at least, from the main breaker or the breakers after it"
+                           + (": share the circuits between more devices" if not g.rating else ""))
         if g.sensitivity > 30 and spec.standard != "none":
             remarks.append(f"F{k}: {g.sensitivity:g} mA; 30 mA is the sensitivity that protects people")
         for c in g.circuits:
@@ -234,7 +241,7 @@ def facts(spec: DistributionBoardSpec) -> Dict[str, Any]:
                     remarks.append(f"Q{n}: {current:.3g} A is above the rating of the breaker, {r.rating:g} A")
             rows.append({a: b for a, b in row.items() if b is not None})
     out: Dict[str, Any] = {"standard": source, "main_A": spec.main_rating, "circuits": rows,
-                           "residual_current_devices": [{"ref": f"F{k}", "rating_A": g.rating, "type": g.type, "sensitivity_mA": g.sensitivity,
+                           "residual_current_devices": [{"ref": f"F{k}", "rating_A": spec.rcd(g), "needed_A": round(spec.needed(g), 1), "type": g.type, "sensitivity_mA": g.sensitivity,
                                                          "breakers": len(g.circuits)} for k, g in enumerate(board.groups, 1)]}
     used = sum(c.power or 0 for g in board.groups for c in g.circuits)
     if used:

@@ -75,21 +75,26 @@ def progress(spec: s.ReactionKineticsSpec) -> Dict[str, Any]:
         end = sc.duration or nice_end(ts[-1])
         first = ts[0]
         start = ys[0]
-        final = sc.final if sc.final is not None else ys[-1]
-        half_value = (start + final) / 2
+        # the end of the reaction: the value given, a plateau that is reached, or nothing left of a reactant
+        settled = len(ys) > 3 and abs(ys[-1] - ys[-2]) <= 0.03 * abs(ys[-1] - start)
+        final = sc.final if sc.final is not None else ys[-1] if settled else 0.0 if ys[-1] < start else None
+        half_value = start if final is None else (start + final) / 2
         th = None
         grid = np.linspace(ts[0], ts[-1], 6000)
-        gap = (f(grid)[0] - half_value) * (1 if final > start else -1)
+        gap = (f(grid)[0] - half_value) * (1 if final is None or final > start else -1)
         hit = np.flatnonzero(gap >= 0)
-        if len(hit) and final != start:
+        if len(hit) and final is not None and final != start:
             th = float(grid[hit[0]])
         curves.append({"f": f, "k": None, "initial": start, "half": th, "label": sc.label, "temperature": None, "last": ts[-1]})
         if th is not None:
             facts["half_reaction_time"] = sig(th)
         facts["time_unit"] = sc.time_unit
-        facts["final_value"] = sig(final)
+        if final is not None:
+            facts["final_value"] = sig(final)
         if sc.final is None:
-            facts["note"] = "the final value is taken as the last measurement"
+            facts["note"] = ("the last measurements do not change: their value is taken as the final one" if settled else
+                             "the reactant is taken as used up at the end" if final is not None else
+                             "the end of the reaction is not reached: give 'final' for the half-reaction time")
     tangents = []
     for t in sc.tangents:
         t = min(max(t, first), curves[0].get("last", end))

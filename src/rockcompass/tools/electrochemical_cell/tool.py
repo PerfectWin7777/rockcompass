@@ -71,7 +71,8 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
     bw = min(4.0, 0.31 * w)
     cl, cr = bw / 2 + 0.5, w - bw / 2 - 0.5
     bh, level = 3.1, 2.25
-    cells = (sc.left, sc.right)
+    cells = o["cells"]
+    asked = [f"{side}.concentration" in spec.unknown or st and o["computed"] == k for k, side in enumerate(("left", "right"))]
     plus = o["plus"]
     porous = sc.separator == "porous"
     tints = []
@@ -189,7 +190,8 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
         lines = []
         if not spec.qualitative:
             if c.ox not in e.GASES and c.ox not in ("H^+", "H2O"):
-                lines.append(sk.put(f"[{chem(c.ox)}]", h.concentration, spec.molar))
+                name = f"[{chem(c.ox)}]"
+                lines.append(f"${name} = \\,?$" if asked[k] and st or asked[k] and o["computed"] != k else sk.put(name, h.concentration, spec.molar))
             if not c.metal and c.red not in e.GASES and c.red != "H2O":
                 lines.append(sk.put(f"[{chem(c.red)}]", h.reduced_concentration, spec.molar))
             if c.h or c.ox == "H^+":
@@ -207,7 +209,11 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
         y = sk.below(f"${equation_math(left, right)}$", y, 0.12)
     if sc.current and not spec.qualitative:
         sk.data(sk.put("I", sc.current, r"\mathrm{A}"), sk.put("t", sc.duration, r"\mathrm{s}") if sc.duration else "")
-    if o["emf"] is not None and not spec.asks("E"):              # two decimals at least: 1.10 V
+    if sc.emf and not spec.qualitative:
+        sk.data(sk.put("E", sc.emf, VOLT, 4))
+        if o["computed"] is not None:
+            sk.answer(f"[{chem(o['couples'][o['computed']].ox)}]", cells[o["computed"]].concentration, spec.molar)
+    elif not any(asked) and not spec.asks("E"):              # two decimals at least: 1.10 V
         sk.results.append(f"$E = {sk.fixed(o['emf'], spec.digits - 1 if abs(o['emf']) >= 1 else spec.digits)}\\,{VOLT}$")
     for row in o["facts"].get("changes", []):
         if "mass_g" in row:
