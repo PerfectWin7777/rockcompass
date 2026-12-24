@@ -9,12 +9,14 @@ from pydantic import Field, field_validator, model_validator
 
 from ...errors import SpecError
 from .._base import Spec
-from .._chem import FAMILIES, Indicator, LabSpec, aliases, formula_key, known_formula, substance, _conjugate_base
+from .._chem import LabPart, FAMILIES, Indicator, LabSpec, aliases, formula_key, known_formula, substance, _conjugate_base
 from .._physics import flatten
 
 
-class AcidBase(Spec):
+class AcidBase(LabPart):
     """An acid with its conjugate base or bases."""
+
+    units = {"pKa": ""}
 
     species: Optional[str] = Field(None, max_length=60, description=(
         "Any of its forms, or its name: 'CH3COOH', 'NH3', 'phosphoric acid', 'glycine'... The other forms and the pKa are "
@@ -78,8 +80,10 @@ def _several(value: Any) -> Any:
     return value if isinstance(value, list) or value is None else [value]
 
 
-class PredominanceScene(Spec):
+class PredominanceScene(LabPart):
     """Which form dominates at each pH, on a pH axis."""
+
+    units = {"pH": ""}
 
     type: Literal["predominance"] = "predominance"
     acids: List[AcidBase] = Field(..., min_length=1, max_length=6, description="One diagram for each, one under the other.")
@@ -100,8 +104,10 @@ class PredominanceScene(Spec):
         return _several(value)
 
 
-class DistributionScene(Spec):
+class DistributionScene(LabPart):
     """Percentage of each form against the pH."""
+
+    units = {"pH": ""}
 
     type: Literal["distribution"] = "distribution"
     acid: AcidBase

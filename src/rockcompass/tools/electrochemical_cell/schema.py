@@ -9,13 +9,15 @@ from pydantic import Field, field_validator, model_validator
 
 from ...errors import SpecError
 from .._base import Spec
-from .._chem import LabSpec, aliases
+from .._chem import LabPart, LabSpec, aliases
 from .._physics import flatten
 from .._redox import Couple, custom_couple, find_couple
 
 
-class HalfCell(Spec):
+class HalfCell(LabPart):
     """An electrode in its solution."""
+
+    units = {"concentration": "mol/L", "reduced_concentration": "mol/L", "pH": "", "pressure": "bar", "E0": "V"}
 
     couple: str = Field(..., max_length=60, description="A metal ('Zn', 'copper') or a couple 'Ox/Red': 'Cu^2+/Cu', "
                                                         "'Fe^3+/Fe^2+', 'H+/H2'.")
@@ -61,8 +63,10 @@ class CellShow(Spec):
     potentials: bool = Field(True, description="The standard potentials used.")
 
 
-class GalvanicScene(Spec):
+class GalvanicScene(LabPart):
     """A cell that gives a current."""
+
+    units = {"current": "A", "duration": "s"}
 
     type: Literal["galvanic"] = "galvanic"
     left: HalfCell
@@ -90,8 +94,10 @@ class GalvanicScene(Spec):
         return data
 
 
-class ElectrolysisScene(Spec):
+class ElectrolysisScene(LabPart):
     """A generator that forces a reaction."""
+
+    units = {"current": "A", "duration": "s", "molar_volume": "L/mol"}
 
     type: Literal["electrolysis"] = "electrolysis"
     electrolyte: str = Field(..., max_length=40, description="What is dissolved (or molten): 'CuSO4', 'NaCl', 'H2SO4', 'CuCl2'...")

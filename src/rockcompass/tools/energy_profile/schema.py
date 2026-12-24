@@ -8,14 +8,16 @@ from typing import Annotated, Any, Dict, List, Literal, Optional, Union
 from pydantic import Field, field_validator, model_validator
 
 from .._base import Spec
-from .._chem import LabSpec, aliases
+from .._chem import LabPart, LabSpec, aliases
 from .._physics import flatten
 
 Text = Annotated[str, Field(max_length=80)]
 
 
-class Step(Spec):
+class Step(LabPart):
     """One elementary step: a barrier, then the species it leads to."""
+
+    units = {"activation_energy": "kJ/mol", "transition": "kJ/mol", "energy": "kJ/mol"}
 
     activation_energy: Optional[float] = Field(None, gt=0, le=5000, description="Barrier from the species before it, in kJ/mol.")
     transition: Optional[float] = Field(None, description="Or the energy of the transition state, on the same scale as 'reactants'.")
@@ -32,8 +34,10 @@ class Step(Spec):
         return aliases(data, {"Ea": "activation_energy", "ts": "transition", "intermediate": "energy"})
 
 
-class Path(Spec):
+class Path(LabPart):
     """Another path between the same reactants and products."""
+
+    units = {"activation_energy": "kJ/mol"}
 
     activation_energy: Optional[float] = Field(None, gt=0, le=5000)
     steps: List[Step] = Field(default_factory=list, max_length=4)
@@ -54,8 +58,10 @@ class ProfileShow(Spec):
     transition_state: bool = Field(True, description="The names of the transition states.")
 
 
-class ProfileScene(Spec):
+class ProfileScene(LabPart):
     """The energy along a reaction."""
+
+    units = {"enthalpy": "kJ/mol", "activation_energy": "kJ/mol", "reverse_activation_energy": "kJ/mol"}
 
     type: Literal["profile"] = "profile"
     reactants: Text = Field("", description="What is written on the first level: '2 HI', 'A + B'.")

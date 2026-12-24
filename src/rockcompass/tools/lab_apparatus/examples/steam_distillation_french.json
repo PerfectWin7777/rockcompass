@@ -1,0 +1,10 @@
+{
+ "language": "fr",
+ "width": 15,
+ "scene": {
+  "type": "distillation",
+  "column": false,
+  "contents": "eau + lavande",
+  "layers": true
+ }
+}

@@ -65,7 +65,7 @@ class Titration:
                     parts.append(sk.put(symbol, value, unit))
                 elif symbol[0] == "C" and f"{who}_concentration" in computed or symbol[0] == "V" and f"{who}_volume" in computed:
                     if spec.statement:
-                        parts.append(f"${symbol} = \\text{{?}}$")
+                        parts.append(f"${symbol} = \\,?$")
                 elif symbol[0] == "C" and spec.asks(symbol):
                     parts.append(sk.put(symbol, 0.0, unit))
             weak = None if self.kind == "redox" or not o.get("setup") else item.solute()
@@ -195,7 +195,7 @@ class Titration:
         v = sk.put(f"V{sub}", m.v, spec.millilitre)
         if self.kind == "acid_base":
             y_name = rf"\mathrm{{pH}}{sub}"
-            y = f"${y_name}$" if spec.qualitative else f"${y_name} = \\text{{?}}$" if spec.asks(y_name) else \
+            y = f"${y_name}$" if spec.qualitative else f"${y_name} = \\,?$" if spec.asks(y_name) else \
                 f"${y_name} = {sk.fixed(m.y, 1 if spec.digits <= 3 else 2)}$"
         else:
             y = sk.put(f"{'E' if self.kind == 'redox' else self.y_symbol}{sub if self.kind != 'redox' else '_{eq}'}", m.y,
@@ -262,7 +262,7 @@ class Titration:
         gap = physical(0.09)
         if self.kind == "acid_base":
             name = "\\mathrm{p}K_a" if not tail else f"\\mathrm{{p}}K_{{a{tail.replace('_', '')}}}"
-            text = f"${name}$" if spec.qualitative else f"${name} = \\text{{?}}$" if spec.asks("pKa" + tail) else \
+            text = f"${name}$" if spec.qualitative else f"${name} = \\,?$" if spec.asks("pKa" + tail) else \
                 f"${name} = {sk.fixed(y, 1 if spec.digits <= 3 else 2)}$"
         else:
             text = sk.put("E_{1/2}", y, self.y_unit)

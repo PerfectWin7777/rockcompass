@@ -4,13 +4,15 @@ One ``scene``, chosen by its ``type``: ``progress`` (a concentration against tim
 straight line that tells the order), ``arrhenius`` and ``boltzmann``.
 """
 
+import re
 from typing import Annotated, Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, field_validator, model_validator
 
 from .._base import Spec
-from .._chem import LabSpec, aliases, points_field
+from .._chem import LAB_UNITS, LabPart, LabSpec, aliases, lab_value, points_field, unit_key
 from .._physics import flatten
+from .._units import read_number
 
 Points = List[Tuple[float, float]]
 TimeUnit = Literal["s", "ms", "min", "h", "day", "year"]
@@ -23,8 +25,48 @@ def _time(value: Any) -> Any:
     return _TIMES.get(value.strip().lower(), value.strip()) if isinstance(value, str) else value
 
 
-class Run(Spec):
+_PER_TIME = re.compile(r"(?:^(?:1/)?|[/.]?)(s|sec|ms|min|mn|h|hours?|days?|d|jours?|years?|ans?)(?:-1)?$")
+
+
+def _timed(data: Any, unit: str) -> Any:
+    """Durations and rate constants given with their own unit, in the time unit of the axis."""
+    size = LAB_UNITS["s"]
+    out = dict(data)
+    for name in ("half_life", "duration", "tangents"):
+        value = out.get(name)
+        if isinstance(value, str) or isinstance(value, list) and any(isinstance(v, str) for v in value):
+            read = [v if not isinstance(v, str) else v if not (read_number(v) or ("", ""))[1] else lab_value(v, "s", name) / size[unit]
+                    for v in (value if isinstance(value, list) else [value])]
+            out[name] = read if isinstance(value, list) else read[0]
+    value = out.get("rate_constant")
+    if isinstance(value, str):
+        found = read_number(value)
+        if found is None:
+            raise ValueError(f"rate_constant: '{value}' is not a number")
+        out["rate_constant"] = found[0]
+        if found[1]:
+            m = _PER_TIME.search(unit_key(found[1]))
+            if m is None:
+                raise ValueError(f"rate_constant: '{value}' needs a unit per time, such as s^-1 or L/mol/min")
+            out["rate_constant"] = found[0] * size[unit] / size[m[1]]
+    return out
+
+
+def _time_of(data: Any) -> Optional[str]:
+    """The time unit written with the first duration, or with the rate constant."""
+    for name in ("duration", "half_life", "rate_constant"):
+        value = data.get(name)
+        found = read_number(value) if isinstance(value, str) else None
+        m = _PER_TIME.search(unit_key(found[1])) if found and found[1] else None
+        if m:
+            return str(_time(m[1]))
+    return None
+
+
+class Run(LabPart):
     """Another curve of the same reaction."""
+
+    units = {"temperature": "degC"}
 
     rate_constant: Optional[float] = Field(None, gt=0)
     initial: Optional[float] = Field(None, gt=0)
@@ -47,8 +89,10 @@ class ProgressShow(Spec):
     grid: bool = True
 
 
-class ProgressScene(Spec):
+class ProgressScene(LabPart):
     """A concentration (or an amount, a volume, a pressure) against time."""
+
+    units = {"temperature": "degC", "activation_energy": "kJ/mol"}
 
     type: Literal["progress"] = "progress"
     species: Optional[str] = Field(None, max_length=40, description="Formula of the species followed: 'H2O2' gives the axis [H2O2].")
@@ -79,9 +123,24 @@ class ProgressScene(Spec):
     @model_validator(mode="before")
     @classmethod
     def _names(cls, data: Any) -> Any:
-        return aliases(data, {"k": "rate_constant", "C0": "initial", "c0": "initial", "initial_concentration": "initial",
+        data = aliases(data, {"k": "rate_constant", "C0": "initial", "c0": "initial", "initial_concentration": "initial",
                               "points": "measurements", "data": "measurements", "t_half": "half_life", "T": "temperature",
                               "Ea": "activation_energy", "tangent": "tangents", "reactant": "species", "t_max": "duration"})
+        if not isinstance(data, dict):
+            return data
+        if isinstance(data.get("initial"), str):
+            found = read_number(data["initial"])
+            if found is None:
+                raise ValueError(f"initial: '{data['initial']}' is not a number")
+            data["initial"] = found[0]
+            if found[1]:
+                data.setdefault("unit", found[1])
+        unit = _time(data.get("time_unit")) if data.get("time_unit") else _time_of(data)
+        if unit in LAB_UNITS["s"]:
+            data = _timed(dict(data, time_unit=unit), unit)
+            if isinstance(data.get("others"), list):
+                data["others"] = [_timed(aliases(r, {"k": "rate_constant"}), unit) if isinstance(r, dict) else r for r in data["others"]]
+        return data
 
     @field_validator("measurements", mode="before")
     @classmethod
@@ -196,8 +255,10 @@ class ArrheniusScene(Spec):
         return self
 
 
-class BoltzmannScene(Spec):
+class BoltzmannScene(LabPart):
     """How many molecules have each energy, and the share above the activation energy."""
+
+    units = {"temperatures": "degC", "activation_energy": "kJ/mol", "catalysed_energy": "kJ/mol"}
 
     type: Literal["boltzmann"] = "boltzmann"
     temperatures: List[float] = Field(..., min_length=1, max_length=3, description="In degrees C.")

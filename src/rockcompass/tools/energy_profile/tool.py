@@ -49,7 +49,7 @@ class Barrier:
 
 def written(sk: LabSketch, symbol: str, x: Optional[float], unit: str) -> str:
     """An energy with four digits at least, so that the values printed add up."""
-    return written(sk, symbol, x, unit, max(4, sk.spec.digits))
+    return sk.put(symbol, x, unit, max(4, sk.spec.digits))
 
 
 def resolve(sc: s.ProfileScene, blank: bool) -> Dict[str, Any]:
@@ -355,7 +355,7 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
     def leg_text(leg: s.Leg, value: float, hidden: bool, index: int) -> str:
         symbol = sk.name(leg.symbol).strip("$") if leg.symbol else (r"\Delta_r H" if index < 0 else rf"\Delta H_{{{index + 1}}}")
         asked = hidden and st or spec.asks(leg.symbol or symbol)
-        value_text = f"${symbol} = \\text{{?}}$" if asked and not spec.qualitative else written(sk, symbol, value, unit)
+        value_text = f"${symbol} = \\,?$" if asked and not spec.qualitative else written(sk, symbol, value, unit)
         return value_text
 
     def arrow_between(x: float, a: float, b: float, leg: s.Leg, value: float, hidden: bool, index: int, side: str) -> None:

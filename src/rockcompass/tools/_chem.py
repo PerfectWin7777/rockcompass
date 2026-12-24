@@ -7,16 +7,17 @@ an equation and not a drawn S. Concentrations stand for activities.
 
 import math
 import re
-from typing import Any, Dict, List, Literal, NamedTuple, Optional, Sequence, Tuple, Union
+from typing import Any, ClassVar, Dict, List, Literal, Mapping, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 import numpy as np
-from pydantic import Field, model_validator
+from pydantic import Field, PrivateAttr, model_validator
 
 from ..drafting.scales import physical
 from ..errors import SpecError
 from ..render.escape import safe_math, safe_text
 from ._base import Spec
 from ._physics import SMALL_TIP, TIP, Graph, PhysicsSpec, Sketch, label_size, number
+from ._units import _plain as _spelled, read_number
 from .chemistry.formula import FormulaError, parse_species
 
 Point = Tuple[float, float]
@@ -302,13 +303,89 @@ def _salt(f: str) -> Optional[Substance]:
     return None
 
 
+# -- values with their unit --------------------------------------------------------------
+
+_MOLAR = {"mol/l": 1.0, "m": 1.0, "mol.l-1": 1.0, "mol/dm3": 1.0, "mol.dm-3": 1.0, "mmol/l": 1e-3, "mm": 1e-3, "mmol.l-1": 1e-3,
+          "mol/m3": 1e-3, "mol.m-3": 1e-3, "umol/l": 1e-6, "um": 1e-6, "umol.l-1": 1e-6}
+_SECONDS = {"s": 1.0, "ms": 1e-3, "min": 60.0, "mn": 60.0, "h": 3600.0, "day": 86400.0, "days": 86400.0, "d": 86400.0, "j": 86400.0,
+            "jours": 86400.0, "jour": 86400.0, "sec": 1.0, "seconds": 1.0, "secondes": 1.0, "minutes": 60.0, "minute": 60.0,
+            "hours": 3600.0, "hour": 3600.0, "heures": 3600.0, "heure": 3600.0, "year": 31557600.0, "years": 31557600.0, "an": 31557600.0,
+            "ans": 31557600.0}
+#: The units read for each kind of quantity, and what one of them is worth in the unit of the field.
+LAB_UNITS: Dict[str, Dict[str, float]] = {
+    "mol/L": _MOLAR,
+    "mL": {"ml": 1.0, "cm3": 1.0, "cc": 1.0, "cl": 10.0, "dl": 100.0, "l": 1000.0, "dm3": 1000.0, "ul": 1e-3, "mm3": 1e-3, "m3": 1e6},
+    "kJ/mol": {"kj/mol": 1.0, "kj.mol-1": 1.0, "kj": 1.0, "j/mol": 1e-3, "j.mol-1": 1e-3, "kcal/mol": 4.184, "kcal.mol-1": 4.184,
+               "ev": 96.48533212},
+    "s": _SECONDS,
+    "A": {"a": 1.0, "ma": 1e-3, "amperes": 1.0, "ka": 1e3},
+    "V": {"v": 1.0, "mv": 1e-3, "volts": 1.0},
+    "bar": {"bar": 1.0, "atm": 1.01325, "mbar": 1e-3, "hpa": 1e-3, "kpa": 1e-2, "pa": 1e-5, "mmhg": 1.33322e-3},
+    "g/mL": {"g/ml": 1.0, "g/cm3": 1.0, "g.ml-1": 1.0, "g.cm-3": 1.0, "kg/l": 1.0, "kg/m3": 1e-3, "g/l": 1e-3},
+    "L/mol": {"l/mol": 1.0, "l.mol-1": 1.0, "dm3/mol": 1.0, "dm3.mol-1": 1.0},
+    "degC": {"degc": 1.0, "c": 1.0, "deg": 1.0, "k": 1.0, "degf": 1.0},
+    "": {"": 1.0, "%": 0.01},
+}
+_ASKED = ("?", "??", "unknown", "inconnu", "inconnue")
+
+
+def unit_key(text: str) -> str:
+    """One spelling for a unit: ``mol·L⁻¹``, ``mol L^-1`` and ``mol.L-1`` are the same."""
+    s = _spelled(text).replace("^", "").replace(" per ", "/").replace(" par ", "/").replace("*", ".").strip().lower()
+    return re.sub(r"\s*/\s*", "/", re.sub(r"\s+", ".", s))
+
+
+def lab_value(text: str, unit: str, name: str) -> float:
+    """The number of a field in ``unit``, from a text with or without its own unit (``"25 mL"``, ``"0,1 mol/L"``)."""
+    found = read_number(text)
+    if found is None:
+        raise ValueError(f"{name}: '{text}' is not a number")
+    value, tail = found
+    if not tail:
+        return value
+    key = unit_key(tail)
+    if unit == "degC":
+        if key == "k":
+            return value - 273.15
+        if key == "degf":
+            return (value - 32) / 1.8
+    factor = LAB_UNITS[unit].get(key)
+    if factor is None:
+        raise ValueError(f"{name}: '{text}' does not have the right unit; " +
+                         (f"a value in {unit.replace('degC', 'degrees C')} is expected" if unit else "a plain number is expected"))
+    return float(f"{value * factor:.12g}")
+
+
+class LabPart(Spec):
+    """A part of a chemistry specification: its numbers may be texts with their unit."""
+
+    #: The unit of each number of the class (a key of :data:`LAB_UNITS`).
+    units: ClassVar[Dict[str, str]] = {}
+
+    @model_validator(mode="before")
+    @classmethod
+    def _quantities(cls, data: Any) -> Any:
+        if not isinstance(data, Mapping):
+            return data
+        out = dict(data)
+        for name, unit in cls.units.items():
+            value = out.get(name)
+            if isinstance(value, str):
+                out[name] = lab_value(value, unit, name)
+            elif isinstance(value, (list, tuple)):
+                out[name] = [lab_value(v, unit, name) if isinstance(v, str) else v for v in value]
+        return out
+
+
 # -- solutions --------------------------------------------------------------------------
 
 Numbers = Union[float, List[float]]
 
 
-class Solution(Spec):
+class Solution(LabPart):
     """A solution: what is dissolved, its concentration and its volume."""
+
+    units = {"concentration": "mol/L", "volume": "mL", "pKa": "", "pKb": "", "Ka": "", "Kb": ""}
 
     species: Optional[str] = Field(None, max_length=60, description=(
         "Formula or name of the solute: 'HCl', 'CH3COOH', 'NH3', 'NaOH', 'Na2CO3', 'acetic acid', 'soude'... Its pKa "
@@ -329,21 +406,10 @@ class Solution(Spec):
     def _forms(cls, data: Any) -> Any:
         if isinstance(data, str):
             return {"species": data}
-        data = aliases(data, {"C": "concentration", "c": "concentration", "V": "volume", "v": "volume",
+        return aliases(data, {"C": "concentration", "c": "concentration", "V": "volume", "v": "volume",
                               "formula": "species", "name": "species", "acid": "species", "base": "species",
                               "volume_mL": "volume", "type": "kind", "volume_ml": "volume", "pka": "pKa",
                               "pkb": "pKb", "ka": "Ka", "kb": "Kb"})
-        if isinstance(data, dict):
-            for field, units in (("volume", {"ml": 1, "cm3": 1, "cl": 10, "l": 1000, "dm3": 1000}),
-                                 ("concentration", {"mol/l": 1, "m": 1, "mol/dm3": 1, "mol.l-1": 1, "mol.dm-3": 1,
-                                                    "mmol/l": 1e-3, "mm": 1e-3, "mol/m3": 1e-3})):
-                value = data.get(field)
-                if isinstance(value, str):
-                    m = re.fullmatch(r"\s*([\d.,]+(?:[eE][+-]?\d+)?)\s*(\S*)\s*", value)
-                    unit = m and m.group(2).lower().replace("³", "3").replace("·", ".").replace("⁻¹", "-1").replace("^", "")
-                    if m and (not unit or unit in units):
-                        data[field] = float(m.group(1).replace(",", ".")) * (units[unit] if unit else 1)
-        return data
 
     @model_validator(mode="after")
     def _known(self) -> "Solution":
@@ -511,8 +577,10 @@ TINTS = {"red": "red!30", "yellow": "yellow!45", "blue": "blue!25", "violet": "v
          "colourless": "white", "green": "green!25", "orange": "orange!35", "pink": "magenta!20"}
 
 
-class Indicator(Spec):
+class Indicator(LabPart):
     """A coloured indicator: one of the table, or its own zone and colours."""
+
+    units = {"low": "", "high": ""}
 
     name: str = Field(..., max_length=40, description="'phenolphthalein', 'bromothymol_blue', 'methyl_orange'...")
     low: Optional[float] = Field(None, description="pH where the colour starts to change.")
@@ -571,18 +639,72 @@ def _symbol(text: str) -> str:
     return re.sub(r"[^a-z0-9]", "", text.lower().replace("\\mathrm", "").replace("\\text", ""))
 
 
+#: The symbol of a field given as "?".
+_ASKED_AS = {
+    "concentration": "C", "C": "C", "c": "C", "volume": "V", "V": "V", "v": "V", "pKa": "pK_a", "pka": "pK_a", "equivalence_volume": "V_E",
+    "V_E": "V_E", "VE": "V_E", "Veq": "V_E", "enthalpy": "\\Delta H", "delta_H": "\\Delta H", "dH": "\\Delta H", "deltaH": "\\Delta H",
+    "activation_energy": "E_a", "Ea": "E_a", "rate_constant": "k", "k": "k", "half_life": "t_{1/2}", "t_half": "t_{1/2}", "E0": "E^\\circ",
+    "duration": "t", "time": "t", "current": "I", "temperature": "T", "initial": "C_0", "C0": "C_0", "stock": "C_0", "V0": "V_0",
+    "pipette": "V_0", "pH": "\\mathrm{pH}", "ph": "\\mathrm{pH}", "reverse_activation_energy": "E_a'",
+}
+
+
 class LabSpec(PhysicsSpec):
     """Fields shared by the chemistry tools."""
 
-    unknowns: List[str] = Field(default_factory=list, max_length=20, description=(
-        "Symbols written with a question mark instead of their value: ['C_A', 'pK_a']. The figure of an exercise "
-        "that asks for them."))
     concentration_unit: Optional[Literal["mol/L", "mol.L-1", "mol/dm3", "mol.dm-3", "M"]] = Field(
         None, description="How concentrations are written; mol/L in English and mol.L-1 in French when omitted.")
     volume_unit: Literal["mL", "cm3"] = Field("mL", description="How volumes are written.")
 
+    #: Unknowns already written as "?" somewhere on the figure.
+    _met: Set[str] = PrivateAttr(default_factory=set)
+    #: What a field given as "?" is called on the figure: ``analyte.concentration`` is ``C_A``.
+    _means: Dict[str, str] = PrivateAttr(default_factory=dict)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _question_marks(cls, data: Any) -> Any:
+        """The fields given as "?" are the unknowns of the exercise; their values are left out."""
+        if not isinstance(data, dict):
+            return data
+        data = aliases(data, {"unknowns": "unknown"})
+        found: List[str] = []
+
+        def walk(node: Any, path: Tuple[str, ...]) -> Any:
+            if isinstance(node, dict):
+                out = {}
+                for key, value in node.items():
+                    if isinstance(value, str) and value.strip() in _ASKED:
+                        found.append(cls.asked_as(path + (str(key),)))
+                    else:
+                        out[key] = walk(value, path + (str(key),))
+                return out
+            if isinstance(node, list):
+                return [walk(v, path + (str(k),)) for k, v in enumerate(node)]
+            return node
+
+        data = {k: v if k in ("unknown", "labels", "title") else walk(v, () if k == "scene" else (str(k),)) for k, v in data.items()}
+        if found:
+            given = data.get("unknown") or []
+            data["unknown"] = [*([given] if isinstance(given, str) else given), *found]
+        return data
+
+    @classmethod
+    def asked_as(cls, path: Tuple[str, ...]) -> str:
+        """The symbol of a field given as "?", from the way that leads to it."""
+        return _ASKED_AS.get(path[-1], path[-1])
+
     def asks(self, symbol: str) -> bool:
-        return _symbol(symbol) in {_symbol(u) for u in self.unknowns}
+        """Whether the reader has to find ``symbol``."""
+        key = _symbol(symbol)
+        for name in self.unknown:
+            if self._means.get(_symbol(name), _symbol(name)) == key:
+                self._met.add(_symbol(name))
+                return True
+        return False
+
+    def means(self, field: str, symbol: str) -> None:
+        self._means[_symbol(field)] = _symbol(symbol)
 
     @property
     def molar(self) -> str:
@@ -602,11 +724,19 @@ class LabSketch(Sketch):
     def put(self, symbol: str, x: Optional[float], unit: str = "", digits: Optional[int] = None) -> str:
         """``$C_A = 0.1\\,\\mathrm{mol/L}$``; ``unit`` is math. ``?`` for an unknown, the symbol alone without numbers."""
         if self.spec.asks(symbol):
-            return f"${symbol} = \\text{{?}}$"
+            return f"${symbol} = \\,?$"
         if x is None or self.spec.qualitative:
             return f"${symbol}$"
         value = number(x, digits or self.spec.digits, self.spec.comma)
         return f"${symbol} = {value}{chr(92) + ',' + unit if unit else ''}$"
+
+    def _write_given(self) -> None:
+        """Only the unknowns that no part of the figure shows are written with the data."""
+        whole = self.spec
+        left = [u for u in whole.unknown if _symbol(u) not in whole._met and "." not in u]
+        self.spec = whole.model_copy(update={"unknown": left})
+        super()._write_given()
+        self.spec = whole
 
     def pk(self, symbol: str, x: float) -> str:
         """A pKa: two decimals at most, whatever its size."""

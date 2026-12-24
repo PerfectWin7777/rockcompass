@@ -9,7 +9,7 @@ from pydantic import Field, field_validator, model_validator
 
 from ...errors import SpecError
 from .._base import Spec
-from .._chem import Indicator, LabSpec, Solution, aliases, points_field
+from .._chem import LabPart, Indicator, LabSpec, Solution, aliases, points_field
 from .._physics import flatten
 from .._redox import Couple, _key, custom_couple, find_couple
 
@@ -28,7 +28,9 @@ class CurveShow(Spec):
     species: bool = Field(False, description="The species that dominates in each part of the curve.")
 
 
-class _Titration(Spec):
+class _Titration(LabPart):
+    units = {"equivalence_volume": "mL", "water": "mL", "volume_max": "mL"}
+
     analyte: Union[Solution, List[Solution], None] = Field(None, description=(
         "The solution titrated, in the beaker: {\"species\", \"concentration\", \"volume\"}. A list for a mixture of "
         "solutes (each with its own concentration, the volume given once)."))
@@ -105,8 +107,10 @@ class ConductivityScene(_Titration):
     show: CurveShow = Field(default_factory=lambda: CurveShow(tangents=True))
 
 
-class RedoxSolution(Spec):
+class RedoxSolution(LabPart):
     """An oxidant or a reductant in solution."""
+
+    units = {"concentration": "mol/L", "volume": "mL", "E0": "V"}
 
     species: str = Field(..., max_length=60, description=(
         "The ion or molecule dissolved: 'Fe^2+', 'MnO4^-', 'Ce^4+', 'I2', 'S2O3^2-', 'Cr2O7^2-', 'H2O2'... Its couple and "
