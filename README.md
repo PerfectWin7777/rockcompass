@@ -82,7 +82,7 @@ pixel by pixel.
 8. **Facts:** the computed values, returned as JSON with the figure.
 
 Steps 2 to 5 and 8 need no engine, so validation, facts and the TikZ source work on
-any machine. See [From a sentence to a figure](#from-a-sentence-to-a-figure) for four
+any machine. See [From a sentence to a figure](#from-a-sentence-to-a-figure) for eight
 requests followed through every step.
 
 <!-- change-anything: start -->
@@ -323,7 +323,7 @@ specification is made by you, or by an AI assistant connected through the
 tool's guide, writes the specification, and RockCompass validates it, draws the figure
 and returns the facts. The eight requests below are followed through every step. The `style` at the
 end of each specification sets its colours, and can say anything about the look of an element: leave
-it out and the same figure comes in black and white, as for a photocopied handout.
+it out and the same figure comes plain, almost all in black and white, as for a photocopied handout.
 
 ### 1. A beam for a mechanics exercise
 
