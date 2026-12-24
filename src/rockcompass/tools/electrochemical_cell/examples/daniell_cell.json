@@ -1,0 +1,16 @@
+{
+ "results": true,
+ "scene": {
+  "type": "galvanic",
+  "left": {
+   "couple": "Zn",
+   "concentration": 0.1,
+   "solution": "ZnSO4"
+  },
+  "right": {
+   "couple": "Cu",
+   "concentration": 0.1,
+   "solution": "CuSO4"
+  }
+ }
+}

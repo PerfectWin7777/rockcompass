@@ -1,0 +1,16 @@
+{
+ "results": true,
+ "scene": {
+  "type": "potential_scale",
+  "couples": [
+   "Zn",
+   "Fe^2+/Fe",
+   "H+/H2",
+   "Cu",
+   "Ag",
+   "Fe^3+/Fe^2+"
+  ],
+  "oxidant": "Cu^2+",
+  "reductant": "Zn"
+ }
+}

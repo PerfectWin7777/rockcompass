@@ -47,6 +47,11 @@ class Barrier:
         self.levels, self.tops, self.names, self.states = levels, tops, names, states
 
 
+def written(sk: LabSketch, symbol: str, x: Optional[float], unit: str) -> str:
+    """An energy with four digits at least, so that the values printed add up."""
+    return written(sk, symbol, x, unit, max(4, sk.spec.digits))
+
+
 def resolve(sc: s.ProfileScene, blank: bool) -> Dict[str, Any]:
     """The missing energies, and the paths."""
     ea, back, dh = sc.activation_energy, sc.reverse_activation_energy, sc.enthalpy
@@ -227,10 +232,10 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
             symbol = "E_a" if single else f"E_{{a{k + 1}}}"
             if single and (fast or y(up) - y(here) < 2.0):       # a low hill: the arrow stands on its left
                 sk.segment((0.3, y(up)), (x, y(up)), help_, register=False)
-                measure(0.45, y(here), y(up), sk.put(symbol, up - here if valued else None, KJ), "right", "force")
+                measure(0.45, y(here), y(up), written(sk, symbol, up - here if valued else None, KJ), "right", "force")
                 continue
             sk.segment((at["levels"][k] - (0 if k else 0.2), y(here)), (x, y(here)), help_, register=False)
-            measure(x, y(here), y(up), sk.put(symbol, up - here if valued else None, KJ), "left" if single else "right", "force")
+            measure(x, y(here), y(up), written(sk, symbol, up - here if valued else None, KJ), "left" if single else "right", "force")
     if fast and show.activation_energy:
         n = len(fast.tops)
         for k, x in enumerate(f_at["tops"]):
@@ -240,24 +245,24 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
                 xs = x + 0.29 * w
                 sk.segment((x_top, y(here)), (xs + 0.15, y(here)), help_, register=False)
                 sk.segment((x, y(up)), (xs + 0.15, y(up)), help_, register=False)
-                measure(xs, y(here), y(up), sk.put(symbol, up - here if valued else None, KJ), "right", "second")
+                measure(xs, y(here), y(up), written(sk, symbol, up - here if valued else None, KJ), "right", "second")
             else:
-                measure(x, y(here), y(up), sk.put(symbol, up - here if valued else None, KJ), "right", "second")
+                measure(x, y(here), y(up), written(sk, symbol, up - here if valued else None, KJ), "right", "second")
     if show.reverse and single:
         x = x_top + (0.25 if not fast else 0.22) * w
         sk.segment((x_top, y(main.tops[0])), (x + 0.15, y(main.tops[0])), help_, register=False)
         sk.segment((x - 0.1, y(o["dh"])), (w - flat - 0.2, y(o["dh"])), help_, register=False)
-        measure(x, y(o["dh"]), y(main.tops[0]), sk.put("E'_a", main.tops[0] - o["dh"] if valued else None, KJ), "right", "third")
+        measure(x, y(o["dh"]), y(main.tops[0]), written(sk, "E'_a", main.tops[0] - o["dh"] if valued else None, KJ), "right", "third")
     if show.enthalpy and abs(o["dh"]) > 1e-9:
         x = w - 0.62 * flat - 0.25
         sk.segment((flat * 0.9 if o["dh"] > 0 or not single else x_top, y(0.0)), (x + 0.2, y(0.0)), help_, register=False)
         name = {"energy": r"\Delta_r H", "enthalpy": r"\Delta_r H", "gibbs": r"\Delta_r G", "potential": r"\Delta E"}[sc.quantity]
-        measure(x, y(0.0), y(o["dh"]), sk.put(name, o["dh"] if valued else None, KJ), "right", "black")
+        measure(x, y(0.0), y(o["dh"]), written(sk, name, o["dh"] if valued else None, KJ), "right", "black")
     if o["computed"]:
         if "enthalpy" in o["computed"]:
-            sk.answer(r"\Delta_r H", o["dh"], KJ)
+            sk.answer(r"\Delta_r H", o["dh"], KJ, 4)
         else:
-            sk.answer("E_a", o["ea"], KJ)
+            sk.answer("E_a", o["ea"], KJ, 4)
     return sk
 
 
@@ -350,7 +355,7 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
     def leg_text(leg: s.Leg, value: float, hidden: bool, index: int) -> str:
         symbol = sk.name(leg.symbol).strip("$") if leg.symbol else (r"\Delta_r H" if index < 0 else rf"\Delta H_{{{index + 1}}}")
         asked = hidden and st or spec.asks(leg.symbol or symbol)
-        value_text = f"${symbol} = \\text{{?}}$" if asked and not spec.qualitative else sk.put(symbol, value, unit)
+        value_text = f"${symbol} = \\text{{?}}$" if asked and not spec.qualitative else written(sk, symbol, value, unit)
         return value_text
 
     def arrow_between(x: float, a: float, b: float, leg: s.Leg, value: float, hidden: bool, index: int, side: str) -> None:
@@ -394,7 +399,7 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
     if computed is not None:
         leg = sc.direct if computed == "direct" else sc.path[computed]
         symbol = sk.name(leg.symbol).strip("$") if leg.symbol else (r"\Delta_r H" if computed == "direct" else rf"\Delta H_{{{computed + 1}}}")
-        sk.answer(symbol, o["total"] if computed == "direct" else o["values"][computed], unit)
+        sk.answer(symbol, o["total"] if computed == "direct" else o["values"][computed], unit, 4)
     return sk
 
 

@@ -1,0 +1,12 @@
+{
+ "results": true,
+ "scene": {
+  "type": "electrolysis",
+  "electrolyte": "CuSO4",
+  "electrodes": [
+   "C"
+  ],
+  "current": 0.5,
+  "duration": 1930
+ }
+}

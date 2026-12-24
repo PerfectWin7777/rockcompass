@@ -9,8 +9,8 @@ from ...drafting.scales import physical
 from ...errors import SpecError
 from ...registry import register
 from .._base import BaseTool
-from .._chem import LabSketch, Mixture, Substance, chem, known_formula
-from .._physics import SMALL_TIP, TIP, Graph, label_size, sig
+from .._chem import LabSketch, Mixture, Substance, chem, couple_scale, known_formula
+from .._physics import TIP, Graph, label_size, sig
 from . import schema as s
 
 Point = Tuple[float, float]
@@ -260,74 +260,15 @@ def draw_pka_scale(spec: s.AcidBaseDiagramSpec) -> LabSketch:
     sc: s.PkaScaleScene = spec.scene
     sk = LabSketch(spec, WORDS)
     rows, r = _rows(sc), _reaction(sc)
-    low, high = min(0.0, rows[0][0]), max(14.0, rows[-1][0])
-    h = max(6.5, 0.62 * len(rows) * 1.2)
-    row = label_size("$\\mathrm{H_2^+}$")[1] + physical(0.12)
-
-    def y(k: float) -> float:
-        return (k - low) / (high - low) * h
-
-    # names spread out where two pKa are close
-    ys = [y(k) for k, _, _ in rows]
-    for _ in range(300):
-        moved = False
-        for i in range(len(ys) - 1):
-            gap = ys[i + 1] - ys[i]
-            if gap < row:
-                ys[i] -= (row - gap) / 2
-                ys[i + 1] += (row - gap) / 2
-                moved = moved or row - gap > 1e-3
-        if not moved:
-            break
-    lw = max(label_size(f"${chem(a)}$")[0] for _, a, _ in rows)
-    rw = max(label_size(f"${chem(b)}$")[0] for _, _, b in rows)
-    base_y, top_y = min(0.0, ys[0]) - 0.45, max(h, ys[-1]) + 0.5
-    sk.arrow((0, base_y), (0, top_y), "thick", TIP)
-    sk.write((0, top_y + 0.05), "$\\mathrm{p}K_a$", "south")
-    for (k, a, b), yy in zip(rows, ys):
-        sk.segment((-0.1, y(k)), (0.1, y(k)), "thick", register=False)
-        for side in (-1, 1):
-            sk.segment((side * 0.1, y(k)), (side * 0.45, yy), "thin", register=False)
-            sk.segment((side * 0.45, yy), (side * 0.6, yy), "thin", register=False)
-        hot = [r and (k, a, b) == r["acid"], r and (k, a, b) == r["base"]]
-        value = "" if spec.qualitative else "?" if spec.asks(a) or spec.asks("pKa") else sk.n(k, 4 if k >= 10 else None)
-        vw = label_size(f"${value}$", "\\footnotesize")[0] if value else 0.0
-        sk.write((-0.7, yy), f"${chem(a)}$", "east", "path" if hot[0] else "black")
-        sk.write((0.7, yy), f"${chem(b)}$", "west", "path" if hot[1] else "black")
-        if value:
-            sk.put_text((0.7 + rw + 0.35 + vw, yy), f"${value}$" if value != "?" else "?", "east", "\\footnotesize")
-    vmax = max([label_size(f"${sk.n(k, 4)}$", "\\footnotesize")[0] for k, _, _ in rows]) if not spec.qualitative else 0.0
-    sk.put_text((-0.7 - lw / 2, top_y + 0.05), rf"\textbf{{{sk.t('acids')}}}", "south", "\\small")
-    sk.put_text((0.7 + rw / 2, top_y + 0.05), rf"\textbf{{{sk.t('bases')}}}", "south", "\\small")
-    # the two arrows of strength
-    xl, xr = -0.7 - lw - 0.45, 0.7 + rw + 0.35 + vmax + 0.35
-    sk.arrow((xl, h * 0.85), (xl, h * 0.15), "semithick", SMALL_TIP)
-    sk.arrow((xr, h * 0.15), (xr, h * 0.85), "semithick", SMALL_TIP)
-    sk.put_text((xl - 0.08, h / 2), sk.t("stronger and stronger acid"), "south", "\\footnotesize", 90.0)
-    sk.put_text((xr + 0.08, h / 2), sk.t("stronger and stronger base"), "north", "\\footnotesize", 90.0)
+    pair = (r["acid"], r["base"]) if r else None
+    yy = couple_scale(sk, rows, pair, r"$\mathrm{p}K_a$", (0.0, 14.0), ("acids", "bases"),
+                      (("stronger and stronger acid", -1), ("stronger and stronger base", 1)), "pKa")
     if r and not spec.statement:
-        ya = ys[rows.index(r["acid"])]
-        yb = ys[rows.index(r["base"])]
-        style = f"{sk.color('path')}, very thick"
-        # the acid and the base that react, then their products
-        p0 = (0.62, yb)
-        p1 = (-0.62, ya)
-        sk.segment(p0, p1, style, register=False)
-        q, z = (-0.62, yb), (0.62, ya)
-        for a, b in ((p0, q), (p1, z)):
-            sk.raw(rf"\draw[{style}, -{{{TIP}}}] ({a[0]:.3f},{a[1]:.3f}) -- ({b[0]:.3f},{b[1]:.3f});")
-    if r:
         left = f"{chem(r['acid'][1])} + {chem(r['base'][2])}"
         right = f"{chem(r['acid'][2])} + {chem(r['base'][1])}"
-        box = sk.bounds()
-        yy = box.y0 - physical(0.25)
-        if not spec.statement:
-            text = f"${left} \\rightleftharpoons {right}$"
-            sk.put_text(((box.x0 + box.x1) / 2, yy), text, "north", "\\small")
-            if not spec.qualitative:
-                yy -= label_size(text)[1] + physical(0.14)
-                sk.put_text(((box.x0 + box.x1) / 2, yy), f"$K = 10^{{{sk.n(r['base'][0])} - {sk.n(r['acid'][0])}}} = "
-                            f"{sk.n(10 ** r['log10_K'], 2)}$", "north", "\\small")
+        yy = sk.below(f"${left} \\rightleftharpoons {right}$", yy)
+        if not spec.qualitative:
+            sk.below(f"$K = 10^{{{sk.n(r['base'][0], 4)} - {sk.n(r['acid'][0], 4)}}} = {sk.n(10 ** r['log10_K'], 2)}$", yy)
     return sk
 
 

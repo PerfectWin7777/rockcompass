@@ -1,0 +1,21 @@
+{
+ "language": "fr",
+ "results": true,
+ "scene": {
+  "type": "galvanic",
+  "left": {
+   "couple": "Fe^2+/Fe",
+   "concentration": 0.2,
+   "solution": "FeSO4"
+  },
+  "right": {
+   "couple": "Cu",
+   "concentration": 0.5,
+   "solution": "CuSO4"
+  },
+  "separator": "porous",
+  "load": "motor",
+  "current": 0.2,
+  "duration": 3600
+ }
+}

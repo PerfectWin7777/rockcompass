@@ -1,0 +1,13 @@
+{
+ "scene": {
+  "type": "galvanic",
+  "left": {
+   "couple": "H+/H2"
+  },
+  "right": {
+   "couple": "Ag",
+   "concentration": 0.01,
+   "solution": "AgNO3"
+  }
+ }
+}

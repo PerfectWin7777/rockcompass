@@ -1,0 +1,17 @@
+{
+ "language": "fr",
+ "scene": {
+  "type": "potential_scale",
+  "couples": [
+   "Mg",
+   "Al",
+   "Zn",
+   "Fe^2+/Fe",
+   "Pb",
+   "H+/H2",
+   "Cu",
+   "Ag",
+   "Au"
+  ]
+ }
+}

@@ -12,10 +12,11 @@ from typing import Any, Dict, List, Literal, NamedTuple, Optional, Sequence, Tup
 import numpy as np
 from pydantic import Field, model_validator
 
+from ..drafting.scales import physical
 from ..errors import SpecError
 from ..render.escape import safe_math, safe_text
 from ._base import Spec
-from ._physics import TIP, Graph, PhysicsSpec, Sketch, label_size, number
+from ._physics import SMALL_TIP, TIP, Graph, PhysicsSpec, Sketch, label_size, number
 from .chemistry.formula import FormulaError, parse_species
 
 Point = Tuple[float, float]
@@ -623,6 +624,12 @@ class LabSketch(Sketch):
         if x is not None and not self.spec.asks(symbol):
             self.results.append(self.put(symbol, x, unit, digits))
 
+    def below(self, text: str, y: float, gap: float = 0.2) -> float:
+        """A line of text centred under the figure; returns its bottom."""
+        box = self.bounds()
+        self.put_text(((box.x0 + box.x1) / 2, y - physical(gap)), text, "north", "\\small")
+        return y - physical(gap) - label_size(text)[1]
+
     def legend(self, items: Sequence[Tuple[str, str]], right: Point) -> float:
         """A key: styles and names, one under the other, its top right corner at ``right``. Returns its bottom."""
         x, y = right
@@ -666,6 +673,67 @@ def cross(sk: Sketch, p: Point, size: float = 0.075, style: str = "black, semith
     """A measured point."""
     for sign in (1, -1):
         sk.segment((p[0] - size, p[1] - size * sign), (p[0] + size, p[1] + size * sign), style)
+
+
+def couple_scale(sk: "LabSketch", rows: Sequence[Tuple[float, str, str]], pair: Optional[Tuple[Any, Any]], axis: str,
+                 ends: Tuple[float, float], titles: Tuple[str, str], strengths: Sequence[Tuple[str, int]], asked: str,
+                 written: Any = None) -> float:
+    """Couples ranked on a vertical axis, one form on each side, with the reaction of ``pair`` (the row whose left form
+    reacts, the row whose right form reacts). Returns the bottom of the figure."""
+    spec = sk.spec
+    written = written or (lambda v: sk.n(v, 4 if abs(v) >= 10 else None))
+    low, high = min(ends[0], rows[0][0]), max(ends[1], rows[-1][0])
+    h = max(6.5, 0.75 * len(rows))
+    row = label_size("$\\mathrm{H_2^+}$")[1] + physical(0.12)
+
+    def y(v: float) -> float:
+        return (v - low) / (high - low) * h
+
+    ys = [y(v) for v, _, _ in rows]                 # names spread out where two values are close
+    for _ in range(300):
+        moved = False
+        for i in range(len(ys) - 1):
+            gap = ys[i + 1] - ys[i]
+            if gap < row:
+                ys[i] -= (row - gap) / 2
+                ys[i + 1] += (row - gap) / 2
+                moved = moved or row - gap > 1e-3
+        if not moved:
+            break
+    lw = max(label_size(f"${chem(a)}$")[0] for _, a, _ in rows)
+    rw = max(label_size(f"${chem(b)}$")[0] for _, _, b in rows)
+    bottom, top = min(0.0, ys[0]) - 0.45, max(h, ys[-1]) + 0.5
+    sk.arrow((0, bottom), (0, top), "thick", TIP)
+    sk.write((0, top + 0.05), axis, "south")
+    texts = ["" if spec.qualitative else "?" if spec.asks(asked) or spec.asks(a) or spec.asks(b) else f"${written(v)}$"
+             for v, a, b in rows]
+    vmax = max(label_size(t, "\\footnotesize")[0] if t else 0.0 for t in texts)
+    for (v, a, b), yy, text in zip(rows, ys, texts):
+        sk.segment((-0.1, y(v)), (0.1, y(v)), "thick", register=False)
+        for side in (-1, 1):
+            sk.segment((side * 0.1, y(v)), (side * 0.45, yy), "thin", register=False)
+            sk.segment((side * 0.45, yy), (side * 0.6, yy), "thin", register=False)
+        sk.write((-0.7, yy), f"${chem(a)}$", "east", "path" if pair and (v, a, b) == pair[0] else "black")
+        sk.write((0.7, yy), f"${chem(b)}$", "west", "path" if pair and (v, a, b) == pair[1] else "black")
+        if text:
+            sk.put_text((0.7 + rw + 0.35 + vmax, yy), text, "east", "\\footnotesize")
+    middle = label_size(axis)[0] / 2 + physical(0.15)
+    for side, wide, word in ((-1, lw, titles[0]), (1, rw, titles[1])):
+        text = rf"\textbf{{{sk.t(word)}}}"
+        x = max(0.7 + wide / 2, middle + label_size(text)[0] / 2)
+        sk.put_text((side * x, top + 0.05), text, "south", "\\small")
+    xs = (-0.7 - lw - 0.45, 0.7 + rw + 0.35 + vmax + 0.35)
+    for (word, way), x, side in zip(strengths, xs, (-1, 1)):
+        a, b = (h * 0.15, h * 0.85) if way > 0 else (h * 0.85, h * 0.15)
+        sk.arrow((x, a), (x, b), "semithick", SMALL_TIP)
+        sk.put_text((x + side * 0.08, h / 2), sk.t(word), "south" if side < 0 else "north", "\\footnotesize", 90.0)
+    if pair and not spec.statement:                 # the two forms that react are joined, each gives the other of its couple
+        ya, yb = ys[list(rows).index(pair[0])], ys[list(rows).index(pair[1])]
+        style = f"{sk.color('path')}, very thick"
+        sk.segment((0.62, yb), (-0.62, ya), style, register=False)
+        for a, b in (((0.62, yb), (-0.62, yb)), ((-0.62, ya), (0.62, ya))):
+            sk.raw(rf"\draw[{style}, -{{{TIP}}}] ({a[0]:.3f},{a[1]:.3f}) -- ({b[0]:.3f},{b[1]:.3f});")
+    return sk.bounds().y0
 
 
 def smooth(xs: Sequence[float], ys: Sequence[float]) -> Any:

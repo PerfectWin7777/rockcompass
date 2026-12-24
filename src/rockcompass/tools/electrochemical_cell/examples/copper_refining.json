@@ -1,0 +1,10 @@
+{
+ "scene": {
+  "type": "electrolysis",
+  "electrolyte": "CuSO4",
+  "electrodes": [
+   "Cu",
+   "Cu"
+  ]
+ }
+}

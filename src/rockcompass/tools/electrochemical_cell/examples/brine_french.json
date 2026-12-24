@@ -1,0 +1,11 @@
+{
+ "language": "fr",
+ "scene": {
+  "type": "electrolysis",
+  "electrolyte": "NaCl",
+  "electrodes": [
+   "C",
+   "Fe"
+  ]
+ }
+}
