@@ -37,26 +37,28 @@ SYNONYMS = {
 _NUMBER = r"\d{1,3}(?:\.\d+)?"
 _EXPRESSION = re.compile(rf"^-?([a-z]+)((?:!{_NUMBER}![a-z]+)*)(!{_NUMBER})?$")
 _HEX = re.compile(r"^#?([0-9a-f]{6}|[0-9a-f]{3})$")
+#: A colour given by its code keeps it: ``#0055cc`` is the colour named ``rcx0055cc``, which a figure defines.
+_CODE = re.compile(r"\brcx([0-9a-f]{6})\b")
 
 
-def _shades():
-    for name, rgb in BASE_COLORS.items():
-        for percent in range(100, 9, -10):
-            mixed = tuple(percent / 100 * c + (1 - percent / 100) for c in rgb)
-            yield (name if percent == 100 else f"{name}!{percent}"), mixed
-        for percent in range(30, 100, 10):
-            yield f"{name}!{percent}!black", tuple(percent / 100 * c for c in rgb)
+def code_rgb(name: str) -> Optional[Tuple[float, float, float]]:
+    """The RGB values of a colour named by its code (``rcx0055cc``), or ``None`` for any other name."""
+    match = _CODE.fullmatch(name)
+    if match is None:
+        return None
+    digits = match.group(1)
+    return tuple(int(digits[i:i + 2], 16) / 255 for i in (0, 2, 4))  # type: ignore[return-value]
 
 
-_SHADES = list(_shades())
-
-
-def nearest_color(rgb: Tuple[float, float, float]) -> str:
-    """The xcolor expression closest to an RGB colour (components 0 to 1)."""
-    return min(_SHADES, key=lambda item: sum((a - b) ** 2 for a, b in zip(item[1], rgb)))[0]
+def with_definitions(tikz: str) -> str:
+    """The LaTeX of a figure, after the definition of the colours that it names by their code."""
+    codes = sorted(set(_CODE.findall(tikz)))
+    lines = [rf"\definecolor{{rcx{code}}}{{HTML}}{{{code.upper()}}}%" for code in codes]
+    return "\n".join([line for line in lines if line not in tikz] + [tikz])
 
 
 def _valid(expression: str) -> bool:
+    expression = _CODE.sub("red", expression)
     match = _EXPRESSION.match(expression)
     if not match:
         return False
@@ -70,14 +72,17 @@ def clean_color(value: Optional[str]) -> Optional[str]:
 
     Case, spaces, hyphens and underscores are ignored (``Dark Gray`` is
     ``darkgray``), a few common names are mapped (``grey``, ``navy``,
-    ``gold``...) and a hex code such as ``#1f77b4`` becomes the nearest shade
-    of an xcolor colour.
+    ``gold``...) and a hex code such as ``#1f77b4`` is kept exactly, under the
+    name ``rcx1f77b4`` that the figure defines.
     """
     if value is None:
         return None
     raw = str(value).strip().lower()
     sign = "-" if raw.startswith("-") else ""
     raw = raw[len(sign):]
+    if raw.startswith("#") and "!" in raw:                       # "#1f77b4!30", a tint of a code
+        code, _, rest = raw.partition("!")
+        raw = clean_color(code) + "!" + rest
     text = re.sub(r"\s+", "", raw) if "!" in raw else re.sub(r"[\s_\-]+", "", raw)
     text = SYNONYMS.get(text, text)
     hex_code = _HEX.match(text)
@@ -85,7 +90,7 @@ def clean_color(value: Optional[str]) -> Optional[str]:
         digits = hex_code.group(1)
         if len(digits) == 3:
             digits = "".join(c * 2 for c in digits)
-        return nearest_color(tuple(int(digits[i:i + 2], 16) / 255 for i in (0, 2, 4)))
+        return sign + "rcx" + digits
     if _valid(text):
         return sign + text
     raise ValueError(

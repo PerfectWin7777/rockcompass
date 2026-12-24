@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from . import __version__, texsetup
-from .api import describe_tools, draw, examples, guide, schema, validate
+from .api import describe_tools, draw, elements, examples, guide, schema, validate
 from .errors import RockCompassError
 from .render.vector import CONVERTERS, external_converters
 
@@ -54,7 +54,8 @@ def _layout_args(args: argparse.Namespace) -> dict:
 
 
 def _cmd_draw(args: argparse.Namespace) -> int:
-    figure = draw(args.tool, _read_spec(args.spec), engine=args.engine, **_layout_args(args))
+    style = _read_spec(args.style) if args.style else None
+    figure = draw(args.tool, _read_spec(args.spec), engine=args.engine, style=style, theme=args.theme, **_layout_args(args))
     output = Path(args.output or f"{figure.tool}.png")
     options = {"transparent": True} if args.transparent and output.suffix.lower() == ".png" else {}
     figure.save(output, dpi=args.dpi, svg_converter=args.svg_converter, **options)
@@ -62,6 +63,24 @@ def _cmd_draw(args: argparse.Namespace) -> int:
     print(f"Saved {output}", file=sys.stderr if args.facts else sys.stdout)
     if args.facts:
         print(json.dumps(figure.facts, indent=2, ensure_ascii=False))
+    return 0
+
+
+def _cmd_elements(args: argparse.Namespace) -> int:
+    found = elements(args.tool, _read_spec(args.spec) if args.spec else next(iter(examples(args.tool).values())))
+    if args.json:
+        print(json.dumps([{"name": e.name, "groups": e.groups, "texts": e.texts, "drawn": e.drawn} for e in found],
+                         indent=2, ensure_ascii=False))
+        return 0
+    width = max([len(e.name) for e in found] or [0])
+    for e in found:
+        notes = [f"in {', '.join(e.groups)}"] if e.groups else []
+        if e.texts:
+            notes.append("writes " + ", ".join(e.texts[:3]) + ("..." if len(e.texts) > 3 else ""))
+        if not e.drawn:
+            notes.append(f'not drawn; {{"{e.name}": true}} draws it')
+        print(f"{e.name:<{width}}  {'; '.join(notes)}".rstrip())
+    print("\nGroups for every figure: all, lines, fills, text, values.")
     return 0
 
 
@@ -286,7 +305,19 @@ def build_parser() -> argparse.ArgumentParser:
                         help="reach the width even if labels start to overlap")
     layout.add_argument("--layout", metavar="FILE",
                         help="layout profile: a JSON file with print_width, font_size... (a book's settings)")
+    look = p.add_argument_group("appearance", "Colours, sizes, texts and visibility of each element, by name "
+                                "(rockcompass elements TOOL SPEC lists the names).")
+    look.add_argument("--style", metavar="JSON", help="a style, as a JSON file or text: '{\"force\": \"blue\", \"text\": false}'; "
+                      "it wins over the specification's \"style\"")
+    look.add_argument("--theme", metavar="NAME", help="a style for all your figures: a JSON file, or mono, mute, symbols, blanks")
     p.set_defaults(func=_cmd_draw)
+
+    p = sub.add_parser("elements", help="list the elements of a figure that a style can name")
+    p.add_argument("tool")
+    p.add_argument("spec", nargs="?", help="JSON file, '-' for standard input, or the JSON text itself (default: the "
+                   "tool's first example)")
+    p.add_argument("--json", action="store_true", help="print as JSON")
+    p.set_defaults(func=_cmd_elements)
 
     p = sub.add_parser("validate", help="check a specification without rendering it")
     p.add_argument("tool")

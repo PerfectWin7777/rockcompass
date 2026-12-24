@@ -13,7 +13,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 
-from ..render.colors import BASE_COLORS
+from ..render.colors import BASE_COLORS, code_rgb
 
 RGB = Tuple[float, float, float]
 
@@ -92,6 +92,9 @@ def mix(expression: str, defined: Optional[Dict[str, RGB]] = None) -> RGB:
             return defined[name]
         if name in BASE_COLORS:
             return tuple(float(c) for c in BASE_COLORS[name])  # type: ignore[return-value]
+        code = code_rgb(name)
+        if code is not None:
+            return code
         if name in ("none", "."):
             return (0.0, 0.0, 0.0)
         raise ValueError(f"unknown colour {name!r}")

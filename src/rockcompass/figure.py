@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Union
 
 from .errors import LatexNotFoundError, OutputFormatError
 from .render.latex import compile_pdf
+from .render.colors import with_definitions
 from .render.escape import has_arabic
 from .render.preamble import PREAMBLE, build_document
 from .render.raster import pdf_to_png
@@ -45,7 +46,7 @@ class Figure:
     ) -> None:
         self.tool = tool
         self.spec = spec
-        self.tikz = tikz
+        self.tikz = with_definitions(tikz)
         self.facts = dict(facts or {})
         self.engine = engine
         self._scene = scene

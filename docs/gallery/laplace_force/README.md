@@ -4,7 +4,7 @@ The force of a magnetic field on a current: rod on horizontal or inclined rails,
 
 [All the tools](../README.md) · [Guide of `laplace_force`](../../../src/rockcompass/tools/laplace_force/guide.md)
 
-[Barlow wheel](#barlow-wheel) · [Cotton balance](#cotton-balance) · [Cotton balance statement](#cotton-balance-statement) · [Couple on a coil](#couple-on-a-coil) · [Hanging rod](#hanging-rod) · [Inclined rails french](#inclined-rails-french) · [Moving coil meter](#moving-coil-meter) · [Parallel conductors](#parallel-conductors) · [Pivoted rod mercury](#pivoted-rod-mercury) · [Rod on rails](#rod-on-rails)
+[Barlow wheel](#barlow-wheel) · [Complete](#complete) · [Cotton balance](#cotton-balance) · [Cotton balance statement](#cotton-balance-statement) · [Couple on a coil](#couple-on-a-coil) · [Hanging rod](#hanging-rod) · [Inclined rails french](#inclined-rails-french) · [Moving coil meter](#moving-coil-meter) · [Parallel conductors](#parallel-conductors) · [Pivoted rod mercury](#pivoted-rod-mercury) · [Rod on rails](#rod-on-rails)
 
 ## Barlow wheel
 
@@ -44,6 +44,120 @@ The force of a magnetic field on a current: rod on horizontal or inclined rails,
   "moment_N_m": 0.003,
   "power_W": 0.02827,
   "back_emf_V": 0.002356
+}
+```
+
+</details>
+
+## Complete
+
+![laplace_force / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "A rod pushed along two rails",
+  "scene": {
+    "type": "rails",
+    "current": "5 A",
+    "field": "0.2 T",
+    "length": 20,
+    "distance": 10,
+    "length_unit": "cm",
+    "mass": "20 g",
+    "friction": "0.05 N",
+    "direction": "out",
+    "force_direction": "right",
+    "orientation": "horizontal",
+    "generator_side": "left",
+    "rod_position": "middle"
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "force": {
+      "color": "blue",
+      "width": 2,
+      "length": 2,
+      "head": 1.2,
+      "position": "above"
+    },
+    "F": {
+      "label": "F_L"
+    },
+    "friction": {
+      "color": "brown",
+      "length": 0.9
+    },
+    "current": {
+      "color": "red!80!black"
+    },
+    "magnetic_field": {
+      "color": "teal"
+    },
+    "field_symbols": {
+      "show": true,
+      "spacing": 0.85,
+      "size": 1
+    },
+    "background": {
+      "fill": "teal!6"
+    },
+    "rod": {
+      "fill": "orange!45",
+      "width": 0.8
+    },
+    "rails": {
+      "color": "black",
+      "width": 1.6
+    },
+    "generator": true,
+    "final_position": {
+      "color": "gray",
+      "line": "dashed"
+    },
+    "dimensions": {
+      "color": "gray!60!black",
+      "write": "both"
+    },
+    "text": {
+      "size": 9,
+      "font": "serif"
+    },
+    "results": [
+      "F",
+      "a",
+      "v"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rails",
+  "force_direction": "right",
+  "formulas": {
+    "force": "F = I L B",
+    "motion": "m a = F - f",
+    "speed": "v = sqrt(2 a x)",
+    "work": "W = F x"
+  },
+  "current_A": 5.0,
+  "force_N": 0.2,
+  "work_J": 0.02,
+  "moves": true,
+  "acceleration_m_per_s2": 7.5,
+  "final_speed_m_per_s": 1.225,
+  "time_s": 0.1633
 }
 ```
 

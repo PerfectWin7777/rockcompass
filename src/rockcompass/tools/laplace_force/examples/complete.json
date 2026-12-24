@@ -1,0 +1,39 @@
+{
+  "title": "A rod pushed along two rails",
+  "scene": {
+    "type": "rails",
+    "current": "5 A",
+    "field": "0.2 T",
+    "length": 20,
+    "distance": 10,
+    "length_unit": "cm",
+    "mass": "20 g",
+    "friction": "0.05 N",
+    "direction": "out",
+    "force_direction": "right",
+    "orientation": "horizontal",
+    "generator_side": "left",
+    "rod_position": "middle"
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "force": {"color": "blue", "width": 2, "length": 2, "head": 1.2, "position": "above"},
+    "F": {"label": "F_L"},
+    "friction": {"color": "brown", "length": 0.9},
+    "current": {"color": "red!80!black"},
+    "magnetic_field": {"color": "teal"},
+    "field_symbols": {"show": true, "spacing": 0.85, "size": 1},
+    "background": {"fill": "teal!6"},
+    "rod": {"fill": "orange!45", "width": 0.8},
+    "rails": {"color": "black", "width": 1.6},
+    "generator": true,
+    "final_position": {"color": "gray", "line": "dashed"},
+    "dimensions": {"color": "gray!60!black", "write": "both"},
+    "text": {"size": 9, "font": "serif"},
+    "results": ["F", "a", "v"]
+  }
+}

@@ -17,7 +17,7 @@ README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encodi
 # "<!-- tool: name -->" marker before it (used in the worked examples)
 SECTIONS = sorted(
     [(m.start(), m.group(1)) for m in re.finditer(r"^### `(\w+)`", README, re.M)]
-    + [(m.start(), m.group(1)) for m in re.finditer(r"^<!-- tool: (\w+) -->$", README, re.M)]
+    + [(m.start(), m.group(1)) for m in re.finditer(r"^<!-- tool(?:-of)?: (\w+) -->$", README, re.M)]
 )
 
 
@@ -75,3 +75,34 @@ def test_readme_lists_every_tool():
     for name in rc.list_tools():
         assert f"| `{name}` |" in README, f"the tools table of the README has no row for {name}"
         assert f"### `{name}`" in README, f"the README has no section for {name}"
+
+
+GALLERY = Path(__file__).resolve().parent.parent / "docs" / "gallery"
+#: The tools whose section shows the complete example: every main field, the style, and the figure it draws.
+COMPLETE = [t for t in rc.list_tools() if "complete" in rc.examples(t)]
+
+
+def _section(tool):
+    return re.search(rf"^### `{tool}`.*?(?=^#{{2,3}} )", README, re.M | re.S).group(0)
+
+
+@pytest.mark.parametrize("tool", COMPLETE)
+def test_a_section_shows_the_figure_of_its_json(tool):
+    """The JSON of a section is the complete example, and its first image is the one drawn from it."""
+    section = _section(tool)
+    assert json.loads(re.search(r"```json\n(.*?)```", section, re.S).group(1)) == rc.examples(tool)["complete"]
+    assert re.search(r'<img src="([^"]+)"', section).group(1) == f"docs/gallery/{tool}/complete.png"
+    assert (GALLERY / tool / "complete.png").exists()
+
+
+@pytest.mark.parametrize("tool", COMPLETE)
+def test_a_section_says_what_is_required(tool):
+    assert "**Required:**" in _section(tool)
+
+
+@pytest.mark.parametrize("tool", COMPLETE)
+def test_a_complete_example_sets_the_look(tool):
+    spec = rc.examples(tool)["complete"]
+    assert len(spec["style"]) >= 5
+    figure = rc.draw(tool, spec, engine="latex")
+    assert figure.tikz != rc.draw(tool, {k: v for k, v in spec.items() if k != "style"}, engine="latex").tikz

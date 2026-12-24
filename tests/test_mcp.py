@@ -54,7 +54,7 @@ def test_tools_guide_examples_and_validation(tmp_path):
         ("validate_figure", {"tool": "geometry3d", "spec": {"steps": [{"type": "cube", "id": "c"}]}}),
         ("get_latex", {"tool": "geometry3d", "spec": json.dumps(CUBE)}),
     ], tmp_path)
-    assert set(tools) == {"list_figure_tools", "get_guide", "get_examples", "get_schema", "validate_figure",
+    assert set(tools) == {"list_figure_tools", "get_guide", "get_examples", "get_schema", "validate_figure", "list_elements",
                           "get_latex", "draw_figure"}
     assert "geometry3d" in "".join(texts(listing))
     assert texts(guide)[0].startswith("# `geometry3d`")

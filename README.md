@@ -992,7 +992,7 @@ guessed; anything else is reported as unknown, with the closest correct name.
 
 Colours are the xcolor base names and their mixes (`red`, `blue!30`, `red!50!black`).
 Case, spaces and common names are forgiven (`Dark Gray`, `grey`, `navy`), and a hex code
-(`#1f77b4`) becomes the closest mix, so the figure compiles on every engine.
+(`#1f77b4`) is drawn exactly, with both engines.
 
 ## Command line
 
@@ -1083,6 +1083,7 @@ The server offers seven tools:
 | `get_examples` | Ready-made specifications of one tool. | No |
 | `get_schema` | The JSON Schema of one tool's specification. | No |
 | `validate_figure` | Check a specification and return the facts. | No |
+| `list_elements` | The elements of a figure that its `style` can name, with their groups. | No |
 | `get_latex` | The TikZ source, or a complete standalone document. | No |
 | `draw_figure` | Render to PNG, PDF, SVG, TEX or TikZ: returns a preview image, the facts and the path of the saved file. | Yes |
 
@@ -1173,6 +1174,55 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `electrochemical_cell` | `galvanic_cell`, `voltaic_cell`, `daniell_cell`, `electrolysis`, `electrolytic_cell`, `redox_scale`, `potential_scale` | chemistry | Galvanic cells with their emf, electrolysis with its masses and gases, scales of standard potentials | [guide](src/rockcompass/tools/electrochemical_cell/guide.md) |
 | `lab_apparatus` | `laboratory_setup`, `lab_setup`, `glassware`, `titration_setup`, `reflux_setup`, `distillation`, `montage` | chemistry | Titration, reflux, distillation, filtrations, separating funnel, gas over water, dilution: parts named, numbered or bare | [guide](src/rockcompass/tools/lab_apparatus/guide.md) |
 | `stereochemistry` | `stereo`, `cram`, `fischer_projection`, `newman_projection`, `enantiomers`, `chair_conformation`, `stereoisomers` | chemistry | Wedges and mirror images, Fischer and Newman projections, energy of a rotation, Z and E isomers, chairs, with R, S, Z and E computed | [guide](src/rockcompass/tools/stereochemistry/guide.md) |
+
+### Style: the look of every element
+
+Every figure takes a `style`: its keys name the elements of the figure, its values say how they look.
+
+<!-- tool-of: laplace_force -->
+```json
+{
+  "scene": {
+    "type": "rails", "current": 5, "field": 0.2, "length": 20, "distance": 10, "force_direction": "left"
+  },
+  "style": {
+    "force": {"color": "blue", "width": 2, "length": 2.5, "position": "below"},
+    "rod": {"fill": "orange!50"},
+    "current": "green!50!black",
+    "generator": false,
+    "x": {"label": "d", "write": "symbol"},
+    "vectors": {"head": 1.3},
+    "text": {"size": 11}
+  }
+}
+```
+
+- **Names:** a word (`rod`, `screen`, `trajectory`) or the symbol written on the figure (`F`, `v_0`, `y_S`).
+  `rockcompass elements TOOL SPEC.json` (or `rc.elements(tool, spec)`) lists those of a figure; a name that does not exist
+  is refused, with the closest ones.
+- **Groups:** `all`, `lines`, `fills`, `text` and `values` in every figure, then `vectors`, `dimensions`, `points`,
+  `angles`, `axes`, `ticks`, `grid`, `curves`, `title`, `data`, `results`... The most precise name wins.
+- **Short forms:** `"force": "blue"` is its colour, `"force": false` hides it, `"axes": true` draws what is off by default,
+  `"colors": {"force": "blue", "rod": "gray"}` only sets colours, `"results": ["a", "F"]` chooses and orders the results.
+
+| Setting | Values | What it does |
+| --- | --- | --- |
+| `show` | `true`, `false` | Draws or hides the element; the texts around it move into the room it leaves. |
+| `color`, `fill` | a colour, `none` | Colour of its lines and of its name; inside of its closed shapes. |
+| `width`, `line` | pt or `thin`, `thick`...; `solid`, `dashed`, `dotted`, `dash_dot` | Its lines. |
+| `opacity` | 0 to 1 | How much it covers. |
+| `size` | factor, or pt for a text | A particle twice as large, a 12 pt title. |
+| `head`, `heads` | factor; `none`, `start`, `end`, `both` | Its arrow heads. |
+| `length` | cm | Length of a vector. |
+| `count`, `spacing` | number; cm | How many field lines or signs; how far apart the symbols of a field. |
+| `label` | text, `false` | Another name (`"F_e"`, `"fluorescent screen"`), or none. |
+| `write` | `both`, `symbol`, `value`, `blank` | `d = 2 cm`, `d`, `2 cm`, or `d = .....` to fill in. |
+| `position`, `shift`, `rotate` | `above`, `below right`...; `[x, y]` in mm; degrees | Where its name goes; the others keep out of it. |
+| `label_color`, `label_size`, `bold`, `italic`, `font` | | How its name is written. |
+
+A style kept for a whole book goes in a file: `rc.draw(tool, spec, theme="book.json")`, or `--theme book.json`. Four are
+built in: `mono`, `mute` (no text), `symbols` (no values) and `blanks` (dotted lines to fill in). A style never touches
+the physics: which way a force points is a field of the tool, and everything is computed again from it.
 
 ### `mechanics`: mechanics diagrams
 
@@ -1504,25 +1554,69 @@ question and its answer:
 ### `charged_particle`: motion of a charged particle in electric and magnetic fields
 
 <p align="center">
-  <img src="docs/gallery/charged_particle/electron_screen.png" alt="Electron deflected by two plates, up to a screen" height="170">
-  <img src="docs/gallery/charged_particle/potassium_isotopes.png" alt="Two isotopes in a mass spectrograph" height="170">
+  <img src="docs/gallery/charged_particle/complete.png" alt="Electron accelerated, deflected by two plates, up to a fluorescent screen" height="230">
 </p>
 
 ```json
 {
+  "title": "An electron between two plates",
   "scene": {
-    "type": "deflection", "particle": "electron", "accelerating_voltage": 1000,
-    "voltage": 80, "gap": 2, "length": 6, "screen_distance": 15
+    "type": "deflection",
+    "particle": "electron",
+    "accelerating_voltage": "1 kV",
+    "voltage": "80 V",
+    "gap": 2,
+    "length": 6,
+    "screen_distance": 12,
+    "length_unit": "cm",
+    "deviation": "up",
+    "enters_from": "left",
+    "gun": true,
+    "show": {"trajectory": true, "field": true, "force": true, "exit_angle": true,
+             "deflections": true, "axes": false}
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "particle": {"color": "blue!80!black", "size": 1.2, "label": "e^-"},
+    "trajectory": {"color": "red!80!black", "width": 1.4, "line": "solid"},
+    "velocity": {"color": "blue", "length": 0.95, "position": "above"},
+    "force": {"color": "violet", "width": 1.4, "length": 0.8},
+    "field_lines": {"color": "orange", "count": 4},
+    "plates": {"fill": "gray!40"},
+    "signs": {"size": 1.2},
+    "tangent": {"color": "gray", "line": "dashed"},
+    "screen": {"color": "black", "width": 1.6},
+    "screen_name": {"label": "fluorescent screen", "italic": true},
+    "S": {"position": "above", "shift": [0, 1]},
+    "dimensions": {"color": "gray!60!black", "write": "both"},
+    "text": {"size": 9},
+    "results": ["E", "v_0", "v_S"]
   }
 }
 ```
 
-- Scenes: `deflection`, `magnetic`, `spectrograph`, `velocity_selector`, `cyclotron`, `hall`.
-- A particle is a name (`electron`, `proton`, `alpha`...) or a charge and a mass. Paths, forces and velocities are
-  the computed ones, with the sign of the charge taken into account.
-- A particle that meets a plate stops there; a speed above a tenth of that of light is reported.
+**Required:** the `scene` with its `type` and the data of the exercise (here a voltage, a gap, a length and the speed or
+the accelerating voltage). Everything else has a default: write only what you want to change.
+
+- **Direction:** `deviation` sends the particle `up` or `down` and the signs of the plates follow, `enters_from` draws the
+  figure from the right. The physics is computed again, never mirrored.
+- **Show or hide:** `false` on any name hides it (`"gun": false`, `"dimensions": false`, `"text": false`), `true` draws what
+  is off by default (`"axes": true`).
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`, `length`, `label`, `write`, `position`,
+  `shift`... See [Style](#style-the-look-of-every-element).
+- **Names in this scene:** `particle`, `gun`, `trajectory`, `velocity`, `force`, `electric_field`, `field_lines`, `plates`,
+  `signs`, `axis`, `tangent`, `exit_angle`, `exit_deflection`, `screen`, `screen_name`, `impact`, `dimensions`,
+  `extension_lines`, `axes`, and every symbol written: `F`, `E`, `S`, `O`, `d`, `L`, `D`, `Y`, `y_S`, `alpha`, `U`, `U_0`.
+- **Scenes:** `deflection`, `magnetic`, `spectrograph`, `velocity_selector`, `cyclotron`, `hall`. A particle is a name
+  (`electron`, `proton`, `alpha`...) or a charge and a mass.
+- **Checked:** a particle that meets a plate stops there; a speed above a tenth of that of light is reported.
 - **Facts:** speed, energy, acceleration, deflections, angles, radius, period, impacts of isotopes, selected speed,
   cyclotron frequency and energy, Hall voltage and carrier density.
+
 
 ### `magnetic_field`: magnetic fields of currents and magnets
 
@@ -1550,23 +1644,68 @@ question and its answer:
 ### `laplace_force`: the force of a magnetic field on a current
 
 <p align="center">
-  <img src="docs/gallery/laplace_force/rod_on_rails.png" alt="Rod pushed along two rails by the Laplace force" height="170">
-  <img src="docs/gallery/laplace_force/moving_coil_meter.png" alt="Moving coil meter" height="170">
+  <img src="docs/gallery/laplace_force/complete.png" alt="Rod pushed along two rails by the Laplace force, with a friction force" height="230">
 </p>
 
 ```json
 {
+  "title": "A rod pushed along two rails",
   "scene": {
-    "type": "rails", "current": 5, "field": 0.2, "length": 20, "mass": 0.02,
-    "direction": "out", "current_direction": "up", "distance": 10
+    "type": "rails",
+    "current": "5 A",
+    "field": "0.2 T",
+    "length": 20,
+    "distance": 10,
+    "length_unit": "cm",
+    "mass": "20 g",
+    "friction": "0.05 N",
+    "direction": "out",
+    "force_direction": "right",
+    "orientation": "horizontal",
+    "generator_side": "left",
+    "rod_position": "middle"
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "force": {"color": "blue", "width": 2, "length": 2, "head": 1.2, "position": "above"},
+    "F": {"label": "F_L"},
+    "friction": {"color": "brown", "length": 0.9},
+    "current": {"color": "red!80!black"},
+    "magnetic_field": {"color": "teal"},
+    "field_symbols": {"show": true, "spacing": 0.85, "size": 1},
+    "background": {"fill": "teal!6"},
+    "rod": {"fill": "orange!45", "width": 0.8},
+    "rails": {"color": "black", "width": 1.6},
+    "generator": true,
+    "final_position": {"color": "gray", "line": "dashed"},
+    "dimensions": {"color": "gray!60!black", "write": "both"},
+    "text": {"size": 9, "font": "serif"},
+    "results": ["F", "a", "v"]
   }
 }
 ```
 
-- Scenes: `rails`, `inclined_rails`, `hanging_rod`, `pivoted_rod`, `barlow_wheel`, `coil`, `balance`,
+**Required:** the `scene` with its `type` and the data of the exercise (here the current, the field and the length).
+Everything else has a default: write only what you want to change.
+
+- **Direction:** give `force_direction` and the current follows, or `current_direction` and the force follows, for a field
+  `out` or `in`. `orientation` stands the rails upright, `generator_side` and `rod_position` place the rest.
+- **Show or hide:** `false` on any name hides it (`"generator": false`, `"current": false`, `"text": false`).
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`, `length`, `label`, `write`, `position`,
+  `shift`... See [Style](#style-the-look-of-every-element).
+- **Names in this scene:** `rails`, `rod`, `generator`, `current`, `current_arrows`, `force`, `friction`, `magnetic_field`,
+  `field_symbols`, `background`, `application_point`, `final_position`, `dimensions`, and every symbol written: `F`, `f`,
+  `I`, `B`, `E`, `L`, `x`, `m`.
+- **Scenes:** `rails`, `inclined_rails`, `hanging_rod`, `pivoted_rod`, `barlow_wheel`, `coil`, `balance`,
   `parallel_conductors`. Directions follow from I L x B.
-- In an equilibrium, leave out the datum to find: it is computed. When all are given and disagree, an error says so.
+- **Checked:** in an equilibrium, leave out the datum to find: it is computed. When all are given and disagree, an error
+  says so.
 - **Facts:** force and direction, acceleration, speed, work, angle, reaction, tension, moments, power, deviation.
+
 
 ### `induction`: electromagnetic induction
 

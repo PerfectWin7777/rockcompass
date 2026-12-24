@@ -4,7 +4,152 @@ Charged particles in electric and magnetic fields: deflection between plates and
 
 [All the tools](../README.md) · [Guide of `charged_particle`](../../../src/rockcompass/tools/charged_particle/guide.md)
 
-[Cyclotron proton](#cyclotron-proton) · [Electron full circle](#electron-full-circle) · [Electron screen](#electron-screen) · [Electron strip screen](#electron-strip-screen) · [Hall effect copper](#hall-effect-copper) · [Particle hits the plate](#particle-hits-the-plate) · [Potassium isotopes](#potassium-isotopes) · [Proton half circle](#proton-half-circle) · [Proton statement french](#proton-statement-french) · [Wien filter](#wien-filter) · [Wien filter principle](#wien-filter-principle)
+[Complete](#complete) · [Cyclotron proton](#cyclotron-proton) · [Electron full circle](#electron-full-circle) · [Electron screen](#electron-screen) · [Electron strip screen](#electron-strip-screen) · [Hall effect copper](#hall-effect-copper) · [Particle hits the plate](#particle-hits-the-plate) · [Potassium isotopes](#potassium-isotopes) · [Proton half circle](#proton-half-circle) · [Proton statement french](#proton-statement-french) · [Wien filter](#wien-filter) · [Wien filter principle](#wien-filter-principle)
+
+## Complete
+
+![charged_particle / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "An electron between two plates",
+  "scene": {
+    "type": "deflection",
+    "particle": "electron",
+    "accelerating_voltage": "1 kV",
+    "voltage": "80 V",
+    "gap": 2,
+    "length": 6,
+    "screen_distance": 12,
+    "length_unit": "cm",
+    "deviation": "up",
+    "enters_from": "left",
+    "gun": true,
+    "show": {
+      "trajectory": true,
+      "field": true,
+      "force": true,
+      "exit_angle": true,
+      "deflections": true,
+      "axes": false
+    }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "particle": {
+      "color": "blue!80!black",
+      "size": 1.2,
+      "label": "e^-"
+    },
+    "trajectory": {
+      "color": "red!80!black",
+      "width": 1.4,
+      "line": "solid"
+    },
+    "velocity": {
+      "color": "blue",
+      "length": 0.95,
+      "position": "above"
+    },
+    "force": {
+      "color": "violet",
+      "width": 1.4,
+      "length": 0.8
+    },
+    "field_lines": {
+      "color": "orange",
+      "count": 4
+    },
+    "plates": {
+      "fill": "gray!40"
+    },
+    "signs": {
+      "size": 1.2
+    },
+    "tangent": {
+      "color": "gray",
+      "line": "dashed"
+    },
+    "screen": {
+      "color": "black",
+      "width": 1.6
+    },
+    "screen_name": {
+      "label": "fluorescent screen",
+      "italic": true
+    },
+    "S": {
+      "position": "above",
+      "shift": [
+        0,
+        1
+      ]
+    },
+    "dimensions": {
+      "color": "gray!60!black",
+      "write": "both"
+    },
+    "text": {
+      "size": 9
+    },
+    "results": [
+      "E",
+      "v_0",
+      "v_S"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "deflection",
+  "length_unit": "cm",
+  "force_towards": "top plate",
+  "path": "parabola between the plates, straight line after",
+  "formulas": {
+    "field": "E = U / d",
+    "acceleration": "a = |q| U / (m d)",
+    "trajectory": "y = |q| U x^2 / (2 m d v0^2)",
+    "exit_deflection": "y_S = |q| U L^2 / (2 m d v0^2)",
+    "exit_angle": "tan(alpha) = |q| U L / (m d v0^2)",
+    "screen_deflection": "Y = |q| U L (L/2 + D) / (m d v0^2)",
+    "speed": "v0 = sqrt(2 |q| U0 / m)"
+  },
+  "particle": "e^-",
+  "charge_C": -1.602e-19,
+  "mass_kg": 9.109e-31,
+  "speed_m_per_s": 18760000.0,
+  "kinetic_energy_J": 1.602e-16,
+  "kinetic_energy_eV": 1000.0,
+  "field_V_per_m": 4000.0,
+  "force_N": 6.409e-16,
+  "acceleration_m_per_s2": 703500000000000.0,
+  "force_to_weight": 71720000000000.0,
+  "hits_plate": false,
+  "time_between_plates_s": 3.199e-09,
+  "exit_deflection": 0.36,
+  "exit_angle_deg": 6.843,
+  "exit_vy_m_per_s": 2251000.0,
+  "exit_speed_m_per_s": 18890000.0,
+  "energy_gained_J": 2.307e-18,
+  "largest_voltage_to_get_out_V": 222.2,
+  "screen_deflection": 1.8,
+  "deflection_per_volt": 0.0225
+}
+```
+
+</details>
 
 ## Cyclotron proton
 

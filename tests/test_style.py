@@ -306,3 +306,25 @@ def test_an_empty_style_changes_nothing():
     for tool, spec in FIGURES:
         assert rc.draw(tool, dict(spec, style={}), engine="latex").tikz == rc.draw(tool, spec, engine="latex").tikz
     assert not Style.from_any({})
+
+
+# -- a colour given by its code is that colour --------------------------------------------------------------------
+
+@pytest.mark.parametrize("engine", [pytest.param("latex", marks=needs_latex), "typst"])
+def test_a_colour_code_is_kept_exactly(engine):
+    if engine == "typst":
+        pytest.importorskip("typst")
+    from io import BytesIO
+
+    from PIL import Image
+
+    spec = dict(RAILS, style={"rod": {"fill": "#0055cc"}, "background": {"fill": "#fa7"}})
+    image = Image.open(BytesIO(rc.draw("laplace_force", spec, engine=engine).png(dpi=150))).convert("RGB")
+    colors = {color for count, color in image.getcolors(1 << 24) if count > 300}
+    assert (0, 85, 204) in colors and (255, 170, 119) in colors
+
+
+def test_a_colour_code_is_defined_once_in_the_source():
+    figure = rc.draw("laplace_force", dict(RAILS, colors={"force": "#0055CC", "F": "#05c!50"}), engine="latex")
+    assert figure.tikz.count(r"\definecolor{rcx0055cc}{HTML}{0055CC}") == 1 and "rcx0055cc!50" in figure.tikz
+    assert "definecolor" not in rc.draw("laplace_force", RAILS, engine="latex").tikz

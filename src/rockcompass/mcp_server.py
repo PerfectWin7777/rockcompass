@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
 from . import __version__
-from .api import describe_tools, draw, examples, guide, schema
+from .api import describe_tools, draw, elements, examples, guide, schema
 from .errors import CompileError, LatexNotFoundError, RockCompassError, SpecError
 from .layout import split_spec
 
@@ -168,6 +168,19 @@ def validate_figure(tool: str, spec: Union[Dict[str, Any], str]) -> str:
     except RockCompassError as exc:
         raise _fail(exc) from exc
     return "Valid.\nFacts:\n" + _facts_text(figure.facts)
+
+
+@server.tool()
+def list_elements(tool: str, spec: Union[Dict[str, Any], str]) -> List[Dict[str, Any]]:
+    """The elements of a figure that its "style" can name: colours, widths, sizes, texts, position, shown or hidden.
+    Call it when someone wants the look of a figure changed ("the force in blue", "no text", "hide the dimensions"), then
+    draw with e.g. "style": {"force": "blue", "dimensions": false, "text": {"size": 9}}. Every figure also has the groups
+    all, lines, fills, text and values."""
+    try:
+        return [{"name": e.name, "groups": e.groups, "writes": e.texts[:4], **({} if e.drawn else {"drawn": False})}
+                for e in elements(tool, spec)]
+    except RockCompassError as exc:
+        raise _fail(exc) from exc
 
 
 @server.tool()

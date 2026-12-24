@@ -80,16 +80,11 @@ def test_output_and_schema_keep_the_canonical_names():
 
 @pytest.mark.parametrize("given, expected", [
     ("Red", "red"), ("Dark Gray", "darkgray"), ("grey", "gray"), ("-red", "-red"),
-    ("blue!30", "blue!30"), ("red!50!black", "red!50!black"), ("#ffffff", "white"),
-    ("#fff", "white"),
+    ("blue!30", "blue!30"), ("red!50!black", "red!50!black"), ("#1F77B4", "rcx1f77b4"),
+    ("#05c", "rcx0055cc"), ("0055cc", "rcx0055cc"), ("#1f77b4!30", "rcx1f77b4!30"),
 ])
 def test_clean_color(given, expected):
     assert clean_color(given) == expected
-
-
-def test_clean_color_maps_any_hex_to_a_base_mix():
-    out = clean_color("#1f77b4")
-    assert out.split("!")[0] in {"teal", "blue", "cyan"}
 
 
 @pytest.mark.parametrize("bad", ["foo", "red}", "red!200", "red!30!30", "\\relax", "red,draw=none"])
