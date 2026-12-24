@@ -86,7 +86,7 @@ requests followed through every step.
 
 ## Gallery
 
-Every image here was drawn by RockCompass from one of the 258 JSON examples that ship
+Every image here was drawn by RockCompass from one of the 310 JSON examples that ship
 with it. Click an image to see its JSON and the facts computed from it.
 
 <table>
@@ -95,9 +95,11 @@ with it. Click an image to see its JSON and the facts computed from it.
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#steel_frame-roof-truss-forces"><img src="docs/gallery/steel_frame/roof_truss_forces.png" alt="steel_frame: roof_truss_forces" height="160"></a><br><sub><code>steel_frame</code> · roof truss forces</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#building_plan-two-bedroom-house"><img src="docs/gallery/building_plan/two_bedroom_house.png" alt="building_plan: two_bedroom_house" height="160"></a><br><sub><code>building_plan</code> · floor plan</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#mechanical_drawing-support-with-boss"><img src="docs/gallery/mechanical_drawing/support_with_boss.png" alt="mechanical_drawing: support_with_boss" height="160"></a><br><sub><code>mechanical_drawing</code> · three views with hidden edges</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#cross_section-section-from-map"><img src="docs/gallery/cross_section/section_from_map.png" alt="cross_section: section_from_map" height="160"></a><br><sub><code>cross_section</code> · section built from a DEM and a map</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#stereonet-fold-pi-diagram"><img src="docs/gallery/stereonet/fold_pi_diagram.png" alt="stereonet: fold_pi_diagram" height="160"></a><br><sub><code>stereonet</code> · pi diagram with contours and fold axis</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#school_map-cameroon-regions-statement"><img src="docs/gallery/school_map/cameroon_regions_statement.png" alt="school_map: cameroon_regions_statement" height="160"></a><br><sub><code>school_map</code> · regions of Cameroon to name</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#grain_size-sandy-soil-sieve-masses"><img src="docs/gallery/grain_size/sandy_soil_sieve_masses.png" alt="grain_size: sandy_soil_sieve_masses" height="160"></a><br><sub><code>grain_size</code> · sieve analysis, Casagrande chart, USCS and GTR</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-gantt-solution"><img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="project_schedule: site_gantt_solution" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#electric_field-dipole-field"><img src="docs/gallery/electric_field/dipole_field.png" alt="electric_field: dipole_field" height="160"></a><br><sub><code>electric_field</code> · field lines and equipotentials</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#charged_particle-potassium-isotopes"><img src="docs/gallery/charged_particle/potassium_isotopes.png" alt="charged_particle: potassium_isotopes" height="160"></a><br><sub><code>charged_particle</code> · two isotopes in a mass spectrograph</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#magnetic_field-helmholtz-coils"><img src="docs/gallery/magnetic_field/helmholtz_coils.png" alt="magnetic_field: helmholtz_coils" height="160"></a><br><sub><code>magnetic_field</code> · Helmholtz coils and the field on their axis</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#laplace_force-moving-coil-meter"><img src="docs/gallery/laplace_force/moving_coil_meter.png" alt="laplace_force: moving_coil_meter" height="160"></a><br><sub><code>laplace_force</code> · moving coil meter</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#induction-loop-through-a-field"><img src="docs/gallery/induction/loop_through_a_field.png" alt="induction: loop_through_a_field" height="160"></a><br><sub><code>induction</code> · flux, emf and current of a moving frame</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#induction-transformer"><img src="docs/gallery/induction/transformer.png" alt="induction: transformer" height="160"></a><br><sub><code>induction</code> · transformer with its load</sub></td></tr>
 </table>
 
-The [full gallery](docs/gallery/README.md) shows all 258 examples with their JSON and
+The [full gallery](docs/gallery/README.md) shows all 310 examples with their JSON and
 their facts; the PNG and SVG files are in [`docs/gallery/`](docs/gallery).
 
 ## LaTeX or Typst
@@ -175,7 +177,7 @@ speed, or on a machine without TeX. To install either or both, see
 - [How it works](#how-it-works) and the [Gallery](#gallery)
 - [LaTeX or Typst](#latex-or-typst): figures drawn by both engines, side by side, and the measurements
 - [Quick start](#quick-start)
-- [From a sentence to a figure](#from-a-sentence-to-a-figure): four requests followed
+- [From a sentence to a figure](#from-a-sentence-to-a-figure): five requests followed
   from the sentence to the JSON, the LaTeX and the figure
 - [Installation](#installation)
   - [Which command to use](#which-command-to-use)
@@ -241,7 +243,7 @@ RockCompass does not read sentences itself. The step from a sentence to the JSON
 specification is made by you, or by an AI assistant connected through the
 [MCP server](#mcp-server) or the [agent skill](#agent-skill): the assistant reads the
 tool's guide, writes the specification, and RockCompass validates it, draws the figure
-and returns the facts. The four requests below are followed through every step.
+and returns the facts. The five requests below are followed through every step.
 
 ### 1. A beam for a mechanics exercise
 
@@ -439,6 +441,56 @@ diorite, gabbro and anorthosite field, S1 is a syenite, and N1, which holds
 feldspathoids, falls in the lower triangle as a foid monzosyenite. Each point also comes with
 its normalised composition and its P / (A + P) ratio.
 
+### 5. A frame that crosses a magnetic field
+
+**The request**
+
+> A rectangular frame, 4 cm wide and 5 cm high, of resistance 0.05 Ω, crosses at 0.2 m/s a
+> region 12 cm wide where a field of 0.4 T points into the page. Show the current as it goes
+> in and out, and draw the flux, the emf and the current against time.
+
+**The JSON specification** for the `induction` tool
+
+<!-- tool: induction -->
+```json
+{
+  "scene": {
+    "type": "moving_loop",
+    "field": 0.4,
+    "loop_width": 4,
+    "loop_height": 5,
+    "region": 12,
+    "speed": 0.2,
+    "resistance": 0.05,
+    "direction": "in"
+  },
+  "results": true
+}
+```
+
+<details>
+<summary><b>The LaTeX</b> it becomes (first lines of the TikZ)</summary>
+
+```latex
+\fill[teal!7] (0,-0.45) rectangle (6.321,3.084);
+\draw[teal!75!black, thin, dashed] (0,-0.45) -- (0,3.084);
+\draw[teal!75!black, thin, dashed] (6.321,-0.45) -- (6.321,3.084);
+\draw[line width=1.3pt, black] (-1.054,0) rectangle (1.054,2.634);
+% ... the frame inside and leaving, the current, the forces and the three graphs
+```
+
+</details>
+
+**The figure**
+
+<p align="center"><img src="docs/gallery/induction/loop_through_a_field.png" alt="Frame entering, inside and leaving a magnetic field, with its flux, emf and current" width="620"></p>
+
+**The facts**: the flux reaches 0.8 mWb, the emf is 4 mV and the current 80 mA while the
+frame goes in (counterclockwise, for 0.2 s) and while it goes out (clockwise, from 0.6 s to
+0.8 s), nothing flows while it is wholly inside, and the force that holds it back is 1.6 mN.
+With `"statement": true` the same specification draws the exercise: the frame, its data and
+empty axes.
+
 ## Installation
 
 RockCompass needs Python 3.9 or newer. Its Python dependencies are `pydantic`,
@@ -491,7 +543,7 @@ rockcompass setup --install             # or add LaTeX by downloading Tectonic
 Linux (x86-64 and ARM64). On any other system `pip install rockcompass` installs the
 library alone, and `rockcompass setup --install` adds LaTeX.
 
-All 258 examples of the gallery compile with these files and the network cut, on the
+All 258 examples of version 0.2.0 compile with these files and the network cut, on the
 five systems, and every release is installed and tested that way before it is
 published. If a figure ever needs a LaTeX file that
 is not in the package, Tectonic downloads it once and keeps it.
@@ -546,7 +598,7 @@ so the SVG looks the same everywhere without the fonts; hatching is written as r
 lines clipped by the hatched shape, so it stays editable in Illustrator or Inkscape;
 gradients, clipping and transparency are kept.
 
-On the 258 tool examples, the SVG and the PDF drawn side by side differ by less than 1 %
+On the 258 examples of version 0.2.0, the SVG and the PDF drawn side by side differ by less than 1 %
 of the inked pixels for every example, with pdfLaTeX, LuaLaTeX, dvipdfmx and Tectonic.
 `scripts/svg_bench.py` runs this check, and the `svg` job of the CI runs it with pdfLaTeX
 and with Tectonic.
@@ -598,7 +650,7 @@ variable, then `pdflatex` or `lualatex` from a TeX distribution, then Tectonic: 
 installed by `pip install rockcompass`, the one installed by `rockcompass setup --install`,
 then one on the PATH. A TeX distribution that lacks some of the packages RockCompass needs
 is passed over when RockCompass has its own Tectonic. pdfLaTeX, LuaLaTeX and Tectonic draw
-every one of the 258 examples the same way: `scripts/engine_bench.py` compiles each example
+every example the same way: `scripts/engine_bench.py` compiles each example
 with two engines and compares the pages, and the CI runs it for Tectonic and LuaLaTeX
 against pdfLaTeX. Non-ASCII characters (the multiplication sign of a steel angle, the
 degree sign of a roof slope) are written as LaTeX commands, so every engine prints them.
@@ -2227,7 +2279,7 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
 
 ### Examples
 
-Every tool ships with ready-made specifications, 258 in all, written to be used as they
+Every tool ships with ready-made specifications, 310 in all, written to be used as they
 are or as a starting point. They live next to each tool, in
 `src/rockcompass/tools/<tool>/examples/`, and are reached from anywhere:
 
@@ -2277,7 +2329,7 @@ Four workflows check RockCompass on GitHub:
 | --- | --- | --- |
 | [`ci.yml`](.github/workflows/ci.yml) | every push and pull request | the whole suite on Python 3.9 to 3.13 |
 | [`release.yml`](.github/workflows/release.yml) | every push to `second` and `main`, and before publishing | builds the three packages, installs `rockcompass[mcp]` in a fresh Python on Windows, macOS (Intel and Apple silicon) and Linux (x86-64 and ARM64), cuts the network and draws every tool |
-| [`tex-bundle.yml`](.github/workflows/tex-bundle.yml) | when the LaTeX preamble changes | compiles all 258 examples with Tectonic, then again with the network cut on the five systems |
+| [`tex-bundle.yml`](.github/workflows/tex-bundle.yml) | when the LaTeX preamble changes | compiles all the examples with Tectonic, then again with the network cut on the five systems |
 | [`install-check.yml`](.github/workflows/install-check.yml) | when the rendering code changes | measures the time and size of an installation on each system |
 ## Writing your own tool
 

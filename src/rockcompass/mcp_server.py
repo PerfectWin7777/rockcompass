@@ -42,7 +42,8 @@ PREVIEW_DPI = 150
 INSTRUCTIONS = """\
 RockCompass draws exact scientific figures (sign and variation tables,
 function plots, charts, graphs, circuits, plane and space geometry, mechanics,
-optics, chemistry, beam diagrams, steel sections, trusses, reinforced
+optics, electric and magnetic fields, charged particles, Laplace force,
+induction, chemistry, beam diagrams, steel sections, trusses, reinforced
 concrete, building plans, foundations, floors and roofs, sheet metal
 developments, machined parts, project schedules, history timelines, school
 maps, stereonets, rose diagrams, ternary diagrams, stratigraphic logs,
