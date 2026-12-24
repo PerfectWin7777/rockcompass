@@ -1,0 +1,130 @@
+{
+ "language": "fr",
+ "width": 16,
+ "rooms": [
+  {
+   "name": "Séjour",
+   "x0": 0,
+   "y0": 0,
+   "x1": 5,
+   "y1": 4.2,
+   "lights": 2,
+   "sockets": 5,
+   "switch": "double_switch"
+  },
+  {
+   "name": "Cuisine",
+   "x0": 5,
+   "y0": 0,
+   "x1": 8,
+   "y1": 2.5,
+   "lights": 1,
+   "sockets": 4
+  },
+  {
+   "name": "Douche",
+   "x0": 5,
+   "y0": 2.5,
+   "x1": 8,
+   "y1": 4.2,
+   "lights": 1,
+   "sockets": 1
+  },
+  {
+   "name": "Chambre",
+   "x0": 0,
+   "y0": 4.2,
+   "x1": 3.6,
+   "y1": 7.5,
+   "lights": 1,
+   "sockets": 3,
+   "switch": "two_way_switch"
+  },
+  {
+   "name": "Chambre 2",
+   "x0": 3.6,
+   "y0": 4.2,
+   "x1": 8,
+   "y1": 7.5,
+   "lights": 1,
+   "sockets": 3
+  }
+ ],
+ "openings": [
+  {
+   "room": "Séjour",
+   "side": "south",
+   "position": 2.0,
+   "width": 0.9
+  },
+  {
+   "room": "Séjour",
+   "side": "west",
+   "position": 1.2,
+   "width": 1.6,
+   "type": "window"
+  },
+  {
+   "room": "Séjour",
+   "side": "east",
+   "position": 0.8,
+   "width": 0.8
+  },
+  {
+   "room": "Séjour",
+   "side": "north",
+   "position": 1.2,
+   "width": 0.8,
+   "opens_inside": false
+  },
+  {
+   "room": "Séjour",
+   "side": "north",
+   "position": 3.9,
+   "width": 0.8,
+   "opens_inside": false
+  },
+  {
+   "room": "Douche",
+   "side": "west",
+   "position": 0.4,
+   "width": 0.7,
+   "opens_inside": true
+  },
+  {
+   "room": "Chambre",
+   "side": "north",
+   "position": 1.0,
+   "width": 1.4,
+   "type": "window"
+  },
+  {
+   "room": "Cuisine",
+   "side": "east",
+   "position": 0.7,
+   "width": 1.0,
+   "type": "window"
+  },
+  {
+   "room": "Chambre 2",
+   "side": "east",
+   "position": 1.2,
+   "width": 1.2,
+   "type": "window"
+  }
+ ],
+ "devices": [
+  {
+   "kind": "board",
+   "room": "Séjour"
+  },
+  {
+   "kind": "smoke_detector",
+   "room": "Séjour"
+  },
+  {
+   "kind": "cooker_socket",
+   "room": "Cuisine"
+  }
+ ]
+}

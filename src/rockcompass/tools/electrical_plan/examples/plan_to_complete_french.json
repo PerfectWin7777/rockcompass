@@ -1,0 +1,42 @@
+{
+ "language": "fr",
+ "width": 10,
+ "dimensions": true,
+ "rooms": [
+  {
+   "name": "Chambre",
+   "x0": 0,
+   "y0": 0,
+   "x1": 4,
+   "y1": 3
+  },
+  {
+   "name": "Entrée",
+   "x0": 4,
+   "y0": 0,
+   "x1": 6,
+   "y1": 3
+  }
+ ],
+ "openings": [
+  {
+   "room": "Chambre",
+   "side": "east",
+   "position": 1.0,
+   "width": 0.8
+  },
+  {
+   "room": "Entrée",
+   "side": "south",
+   "position": 0.5,
+   "width": 0.9
+  }
+ ],
+ "legend": [
+  "light",
+  "switch",
+  "two_way_switch",
+  "socket",
+  "board"
+ ]
+}

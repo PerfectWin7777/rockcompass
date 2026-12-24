@@ -1,0 +1,8 @@
+{
+ "circuit": "two_way",
+ "state": [
+  1,
+  1
+ ],
+ "standard": "BS"
+}

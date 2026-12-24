@@ -1,0 +1,6 @@
+{
+ "language": "fr",
+ "circuit": "impulse_relay",
+ "switches": 3,
+ "view": "developed"
+}

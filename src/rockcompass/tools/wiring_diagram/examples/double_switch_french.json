@@ -1,0 +1,8 @@
+{
+ "language": "fr",
+ "circuit": "double_switch",
+ "lamps": [
+  1,
+  2
+ ]
+}

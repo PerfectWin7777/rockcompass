@@ -1,0 +1,36 @@
+{
+ "standard": "BS",
+ "main_rating": 100,
+ "groups": [
+  {
+   "rating": 63,
+   "type": "A",
+   "circuits": [
+    {
+     "kind": "ring",
+     "name": "Sockets downstairs"
+    },
+    {
+     "kind": "lighting",
+     "name": "Lights upstairs"
+    },
+    "cooker"
+   ]
+  },
+  {
+   "rating": 63,
+   "type": "A",
+   "circuits": [
+    {
+     "kind": "ring",
+     "name": "Sockets upstairs"
+    },
+    {
+     "kind": "lighting",
+     "name": "Lights downstairs"
+    },
+    "shower"
+   ]
+  }
+ ]
+}
