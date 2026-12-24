@@ -285,7 +285,8 @@ class Titration:
         family = next((sub for sub, _ in d.solutes if sub.forms), None) if d else None
         if family is None:
             return
-        x0 = self.w + 0.65 + label_size(self.x_name())[0]
+        names = [b for b in sk.texts if b.x0 > self.w + 0.05 and b.y0 > 0.1]      # the indicators, beside the graph
+        x0 = max([self.w + 0.65 + label_size(self.x_name())[0]] + [b.x1 + 0.3 for b in names])
         x1 = x0 + 1.15
         low, high = g.yr
         cuts = [low] + [k for k in family.pka if low < k < high] + [high]
@@ -298,8 +299,8 @@ class Titration:
             tall = label_size(text, "\\footnotesize")[0] > x1 - x0
             sk.put_text(((x0 + x1) / 2, (ya + yb) / 2), text, "center", "\\footnotesize", 90.0 if tall else 0.0, "fill=none")
         for k in cuts[1:-1]:
-            sk.segment((self.w * 0 + g.x(0), g.y(k)), (x0, g.y(k)), f"{sk.color('help')}, very thin, densely dotted",
-                       register=False)
+            free = not any(b.y0 - 0.03 < g.y(k) < b.y1 + 0.03 for b in names)
+            sk.segment((g.x(0), g.y(k)), (x0 if free else self.w, g.y(k)), f"{sk.color('help')}, very thin, densely dotted", register=False)
         sk.reserve((x0, 0), (x1, self.h))
 
     def derivative(self) -> None:

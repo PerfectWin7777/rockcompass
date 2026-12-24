@@ -1,5 +1,6 @@
 """The ``electrochemical_cell`` tool: galvanic cells, electrolysis, the scale of potentials."""
 
+import itertools
 from typing import Any, Dict, List, Tuple
 
 from ...drafting.scales import physical
@@ -205,7 +206,7 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
             for n, ion in enumerate(names):
                 sk.put_text(((near + wall) / 2, 1.05 - 0.45 * n), ion, "center", "\\small", 0.0, "fill=none")
     # under each beaker: concentrations, potentials, half-equations
-    ends = []
+    ends, columns = [], []
     for k, (h, c, x) in enumerate(zip(cells, o["couples"], (cl, cr))):
         lines = []
         if not spec.qualitative:
@@ -220,6 +221,10 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
                 lines.append(sk.put(rf"E^\circ({chem(c.ox)}/{chem(c.red)})", c.e0, VOLT, 4))
         if show.equations and not st:
             lines.append(f"${half_equation(c, 'red' if k == plus else 'ox')}$")
+        columns.append(lines)
+    need = max([(label_size(a)[0] + label_size(b)[0]) / 2 for a, b in itertools.zip_longest(*columns, fillvalue="")] + [0.0]) + 0.3
+    spread = max(0.0, need - (cr - cl)) / 2                  # two long lines side by side
+    for x, lines in ((cl - spread, columns[0]), (cr + spread, columns[1])):
         ends.append(sk.column(x, -0.2 - (0.45 if porous else 0.0), lines))
     y = min(ends)
     if show.notation and not st:

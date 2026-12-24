@@ -198,7 +198,8 @@ class Kinetics:
                 sk.later(lambda c=spots, v=text: sk.place_text(c, v, "\\small"))
                 apart = g.y(c["initial"] / 2 ** n) - g.y(c["initial"] / 2 ** (n + 1))
                 if c["k"] is not None and n < 4 and (n == 1 or apart > physical(0.32)):
-                    sk.place_text([((gap, p[1] + 0.6 * gap), "south west"), ((gap, p[1] - 0.6 * gap), "north west")],
+                    sk.place_text([((gap, p[1] + 0.6 * gap), "south west"), ((gap, p[1] - 0.6 * gap), "north west"),
+                                   ((p[0] + gap, p[1] + 0.6 * gap), "south west")],
                                   f"${name}_0/{2 ** n}$", "\\small")
         for k, q in enumerate(o["tangents"], 1):
             self.tangent(g, q, k)
@@ -365,14 +366,16 @@ class Kinetics:
             names.append((sk.series(k), text))
         beside = max((g.x(x) for x in place.values()), default=0.0) + physical(1.5) < w - 1.0 - max(label_size(n)[0] for _, n in names)
         sk.legend(names, (w - 0.1, h - 0.1 if beside else h + physical(0.5) + sum(label_size(n)[1] + 0.08 for _, n in names)))
+        marks = {symbol: sk.put(symbol, sc.activation_energy if symbol == "E_a" else sc.catalysed_energy, r"\mathrm{kJ/mol}") for symbol in place}
+        ends = sorted(g.x(x) for x in place.values())
+        near = len(ends) == 2 and ends[1] - ends[0] < label_size(list(marks.values())[1])[0] / 2      # two names side by side: the left one above
         for symbol, x in place.items():
             p = g.x(x)
-            top_ = 0.62 * h if symbol == "E_a" or len(place) == 1 else 0.62 * h - physical(0.75)
+            top_ = 0.62 * h if len(place) == 1 or (symbol == "E_a") is not near else 0.62 * h - physical(0.75)
             sk.segment((p, 0), (p, top_), f"{sk.color('help')}, semithick, dashed")
-            value = sc.activation_energy if symbol == "E_a" else sc.catalysed_energy
-            sk.place_text([((p, top_ + 0.06), "south"), ((p + 0.05, top_ + 0.06), "south west"), ((p - 0.05, top_ + 0.06), "south east"), ((p - 0.08, top_ - 0.1), "north east"),
+            sk.place_text([((p, top_ + 0.06), "south")] * (not near) + [((p + 0.05, top_ + 0.06), "south west"), ((p - 0.05, top_ + 0.06), "south east"), ((p - 0.08, top_ - 0.1), "north east"),
                            ((p + 0.08, top_ - 0.1), "north west")],
-                          sk.put(symbol, value, r"\mathrm{kJ/mol}"), "\\small")
+                          marks[symbol], "\\small")
         if not drawn and place:            # the cut of the axis
             x = 0.5 * (g.x(max(place.values())) + g.x(min(6.4 * max(rts), 0.9 * end)))
             x = g.x(0.66 * end) if len(place) == 1 else x

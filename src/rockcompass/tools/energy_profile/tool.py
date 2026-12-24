@@ -264,6 +264,8 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
         elif abs(b - a) < physical(0.5):                        # or over the upper line
             found = [((x - 0.12, max(a, b) + gap), "south west"), ((x, max(a, b) + gap), "south"), *found]
             side = "left"
+        if x < 1.0 and role == "force":                         # beside the axis: over the dashed line rather than across the axis
+            found = [found[0], found[1], ((0.12, max(a, b) + gap), "south west"), *found[2:]]
         sk.place_text(found if side == "left" else [found[1], found[0], *found[2:]], text, "\\small", options=sk._text_color(role))
 
     valued = not spec.qualitative
@@ -295,13 +297,16 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
                 measure(xs, y(here), y(up), written(sk, symbol, up - here if known_cat else None, KJ), "right", "second")
             else:
                 measure(x, y(here), y(up), written(sk, symbol, up - here if known_cat else None, KJ), "right", "second")
+    x_dh = w - 0.62 * flat - 0.25
     if show.reverse and single:
+        if show.enthalpy and abs(o["dh"]) > 1e-9:                # its value stays clear of the arrow of the enthalpy, drawn after it
+            sk._register([(x_dh, y(0.0)), (x_dh, y(o["dh"]))])
         x = x_top + (0.25 if not fast else 0.22) * w
         sk.segment((x_top, y(main.tops[0])), (x + 0.15, y(main.tops[0])), help_, register=False)
         sk.segment((x - 0.1, y(o["dh"])), (w - flat - 0.2, y(o["dh"])), help_, register=False)
         measure(x, y(o["dh"]), y(main.tops[0]), written(sk, "E'_a", main.tops[0] - o["dh"] if known_dh and known_ea else None, KJ, sc.reverse_activation_energy is not None), "right", "third")
     if show.enthalpy and abs(o["dh"]) > 1e-9:
-        x = w - 0.62 * flat - 0.25
+        x = x_dh
         sk.segment((flat * 0.9 if o["dh"] > 0 or not single else x_top, y(0.0)), (x + 0.2, y(0.0)), help_, register=False)
         name = {"energy": r"\Delta_r H", "enthalpy": r"\Delta_r H", "gibbs": r"\Delta_r G", "potential": r"\Delta E"}[sc.quantity]
         measure(x, y(0.0), y(o["dh"]), written(sk, name, o["dh"] if known_dh else None, KJ, sc.enthalpy is not None), "right", "black")

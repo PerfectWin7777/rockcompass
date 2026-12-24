@@ -247,3 +247,59 @@ def test_a_symbol_with_dollars_stays_one_formula(symbol):
             assert line.replace("\\$", "").count("$") % 2 == 0 and "$$" not in line
             for formula in re.findall(r"\$([^$]*)\$", re.sub(r"\\[${}]", "", line)):
                 assert formula.count("{") == formula.count("}")
+
+
+# ------------------------------------------------------------------ several options together
+
+@pytest.mark.parametrize("indicator", ["phenolphthalein", "methyl_orange", "bromocresol_green", "bromothymol_blue"])
+def test_the_species_stand_clear_of_the_names_of_the_indicators(indicator, monkeypatch):
+    boxes = []
+    done = _physics.Sketch.done
+
+    def record(self):
+        source = done(self)
+        boxes[:] = self.texts + self.extent
+        return source
+
+    monkeypatch.setattr(_physics.Sketch, "done", record)
+    source = tikz("titration", {"type": "acid_base", "analyte": {"species": "CH3COOH", "concentration": 0.1, "volume": 10},
+                                "titrant": {"species": "NaOH", "concentration": 0.1}, "indicators": [indicator], "show": {"species": True}})
+    left = min(float(x) for x in re.findall(r"\\filldraw\[fill=(?:red|blue)!10, draw=black, thin\] \(([\d.]+),", source))
+    names = [b for b in boxes if b.y0 > 0.1 and b.x0 > 5 and b.x1 > left - 2.5 and b.x0 < left - 0.2]
+    assert names and all(b.x1 < left for b in names)
+
+
+def switched_on(model):
+    """Every yes-or-no option of a specification set to yes, except those that change the subject."""
+    subject = {"statement", "qualitative", "monochrome", "legend", "opens_inside", "mirror", "corrected", "molten", "flip", "all_isomers", "column"}
+    for name in type(model).model_fields:
+        value = getattr(model, name)
+        if hasattr(type(value), "model_fields"):
+            switched_on(value)
+        elif isinstance(value, bool) and name not in subject:
+            object.__setattr__(model, name, True)
+    return model
+
+
+@pytest.mark.parametrize("width", [None, 9], ids=["usual", "narrow"])
+@pytest.mark.parametrize("tool,name", CASES)
+def test_all_the_options_together(tool, name, width, monkeypatch):
+    seen = {}
+    done = _physics.Sketch.done
+
+    def record(self):
+        source = done(self)
+        seen.update(crossed=self.crossed, boxes=[(text, box.grow(-0.04)) for text, box in self.labels])
+        return source
+
+    monkeypatch.setattr(_physics.Sketch, "done", record)
+    spec = copy.deepcopy(rc.examples(tool)[name])
+    if width:
+        spec["width"] = width
+    get_tool(tool).to_tikz(switched_on(rc.validate(tool, spec)))
+    boxes = seen["boxes"]
+    assert [(a, b) for i, (a, p) in enumerate(boxes) for b, q in boxes[i + 1:]
+            if p.x0 < q.x1 and q.x0 < p.x1 and p.y0 < q.y1 and q.y0 < p.y1] == []
+    if width is None:
+        allowed = ON_A_LINE.get(tool, r"^\$0\$$")                      # the zero of an axis touches the dashed line of the equivalence
+        assert [c for c in seen["crossed"] if not re.search(allowed, c)] == []

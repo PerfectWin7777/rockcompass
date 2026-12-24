@@ -164,7 +164,8 @@ def frame(spec: s.TitrationSpec) -> Tuple[float, float]:
     w -= max([label_size(n, "\\footnotesize")[0] - 1.0 for n in names] + [0.0])
     solutes = getattr(spec.scene, "solutes", [])
     several = isinstance(spec.scene, s.AcidBaseScene) and any(q.species and len(q.solute().pka) > 1 for q in solutes)
-    w = max(w, physical(6.8 if several and not spec.statement else 3.5))       # the labels need this room, whatever the width asked for
+    built = show.tangents or show.half_equivalence and show.equivalence
+    w = max(w, physical(3.5 if spec.statement else 6.8 if several else 6.0 if built else 3.5))       # the labels need this room, whatever the width asked for
     return w, min(0.72 * w, 9.5)
 
 
