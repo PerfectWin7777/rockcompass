@@ -55,63 +55,72 @@ def render(pdf, size=None):
     return image
 
 
-def aligned_score(reference, drawn, reach=3):
-    """The difference of two renderings, cropped to their ink, at the best small offset."""
-    from PIL import Image, ImageChops
+def placed_together(reference, drawn, reach=3, far=16):
+    """The two renderings on sheets of the same size: the reference, and the drawing at offsets worth trying.
+
+    Cropping puts the corners of the ink together, but the widest line of text
+    is a few pixels longer in one engine and would shift the whole figure: the
+    offset where the two pictures agree best is looked for first, up to ``far``
+    pixels, then ``reach`` pixels around it.
+    """
+    import numpy as np
+    from PIL import Image
 
     from rockcompass.render.raster import crop_to_content
 
     a = crop_to_content(reference.convert("RGB")).convert("L")
     b = crop_to_content(drawn.convert("RGB")).convert("L")
-    width, height = max(a.width, b.width) + 2 * reach, max(a.height, b.height) + 2 * reach
-    base = Image.new("L", (width, height), 255)
-    base.paste(a, (reach, reach))
-    best = None
-    for dx in range(-reach, reach + 1):
-        for dy in range(-reach, reach + 1):
-            other = Image.new("L", (width, height), 255)
-            other.paste(b, (reach + dx, reach + dy))
-            value = score(base, other)
-            best = value if best is None else min(best, value)
-    return best
+    margin = reach + far
+    size = (max(a.width, b.width) + 2 * margin, max(a.height, b.height) + 2 * margin)
+
+    def placed(image, dx=0, dy=0):
+        sheet = Image.new("L", size, 255)
+        sheet.paste(image, (margin + dx, margin + dy))
+        return sheet
+
+    base = placed(a)
+    ink = [255.0 - np.asarray(sheet, dtype=float) for sheet in (base, placed(b))]
+    match = np.fft.irfft2(np.fft.rfft2(ink[0]) * np.conj(np.fft.rfft2(ink[1])), ink[0].shape)
+    steps = range(-far, far + 1)
+    y, x = max(((dy, dx) for dy in steps for dx in steps), key=lambda p: match[p[0], p[1]])
+    near = range(-reach, reach + 1)
+    offsets = {(dx, dy) for dx in near for dy in near} | {(x + dx, y + dy) for dx in near for dy in near
+                                                          if abs(x + dx) <= margin and abs(y + dy) <= margin}
+    return base, [placed(b, dx, dy) for dx, dy in sorted(offsets)]
 
 
-def ink_score(reference, drawn, reach=3, near=2):
+def aligned_score(reference, drawn):
+    """The difference of two renderings at the offset where they agree best."""
+    base, others = placed_together(reference, drawn)
+    return min(score(base, other) for other in others)
+
+
+def ink_score(reference, drawn, near=2):
     """The share of ink (percent) that one rendering has and the other lacks within ``near`` pixels.
 
     The blurred difference hardly sees a missing hairline or hatching: this
-    counts dark pixels of either picture with no dark pixel of the other close
-    by, at the best small offset, and gives the larger of the two shares.
+    counts dark pixels of either picture with nothing drawn close by in the
+    other, at the offset where they agree best, and gives the larger of the two
+    shares. A hairline is dark on one pixel or grey on two, depending on where
+    it falls: grey counts as drawn, white does not.
     """
     import numpy as np
-    from PIL import Image, ImageFilter
+    from PIL import ImageFilter
 
-    from rockcompass.render.raster import crop_to_content
-
-    a = crop_to_content(reference.convert("RGB")).convert("L")
-    b = crop_to_content(drawn.convert("RGB")).convert("L")
-    width, height = max(a.width, b.width) + 2 * reach, max(a.height, b.height) + 2 * reach
-
-    def placed(image, dx, dy):
-        sheet = Image.new("L", (width, height), 255)
-        sheet.paste(image, (reach + dx, reach + dy))
-        return sheet
+    base, others = placed_together(reference, drawn)
 
     def grown(image):
-        return np.asarray(image.filter(ImageFilter.MinFilter(2 * near + 1))) < 160
+        return np.asarray(image.filter(ImageFilter.MinFilter(2 * near + 1))) < 225
 
-    base = placed(a, 0, 0)
     ink_a, wide_a = np.asarray(base) < 160, grown(base)
     best = None
-    for dx in range(-reach, reach + 1):
-        for dy in range(-reach, reach + 1):
-            other = placed(b, dx, dy)
-            ink_b, wide_b = np.asarray(other) < 160, grown(other)
-            missing = (ink_a & ~wide_b).sum() / max(1, ink_a.sum())
-            extra = (ink_b & ~wide_a).sum() / max(1, ink_b.sum())
-            value = 100.0 * max(missing, extra)
-            best = value if best is None else min(best, value)
-    return round(best, 2)
+    for other in others:
+        ink_b, wide_b = np.asarray(other) < 160, grown(other)
+        missing = (ink_a & ~wide_b).sum() / max(1, ink_a.sum())
+        extra = (ink_b & ~wide_a).sum() / max(1, ink_b.sum())
+        value = 100.0 * max(missing, extra)
+        best = value if best is None else min(best, value)
+    return round(float(best), 2)
 
 
 def side_by_side(images, path):

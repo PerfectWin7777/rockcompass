@@ -10,48 +10,48 @@
   "typst_py": "0.15.2"
  },
  "summary": {
-  "examples": 258,
+  "examples": 445,
   "errors": 0,
   "drawn_with_latex_only": [
    "chemistry/chemfig_passthrough"
   ],
-  "compared": 257,
+  "compared": 444,
   "jobs": 4,
-  "diff_median": 0.04,
-  "diff_under_0_1": 148,
-  "diff_under_1": 206,
+  "diff_median": 0.09,
+  "diff_under_0_1": 224,
+  "diff_under_1": 311,
   "diff_worst": {
-   "example": "truth_table/from_minterms",
-   "diff": 10.45
+   "example": "titration/iron_permanganate",
+   "diff": 10.84
   },
-  "ink_median": 0.08,
-  "ink_worst": 12.09,
-  "pdflatex_median_s": 1.227,
-  "pdflatex_total_s": 352.6,
-  "tectonic_median_s": 2.788,
-  "tectonic_total_s": 791.8,
-  "typst_median_s": 0.056,
-  "typst_total_s": 20.2,
-  "latex_pdf_median_kb": 76.8,
-  "latex_svg_median_kb": 41.4,
-  "latex_png_median_kb": 53.4,
-  "typst_pdf_median_kb": 17.2,
-  "typst_svg_median_kb": 73.6,
-  "typst_png_median_kb": 54.4
+  "ink_median": 0.02,
+  "ink_worst": 6.93,
+  "pdflatex_median_s": 0.926,
+  "pdflatex_total_s": 440.1,
+  "tectonic_median_s": 2.091,
+  "tectonic_total_s": 990.8,
+  "typst_median_s": 0.044,
+  "typst_total_s": 25.1,
+  "latex_pdf_median_kb": 70.6,
+  "latex_svg_median_kb": 33.2,
+  "latex_png_median_kb": 48.3,
+  "typst_pdf_median_kb": 16.0,
+  "typst_svg_median_kb": 64.3,
+  "typst_png_median_kb": 48.1
  },
  "pictures": [
   {
    "tool": "plot",
    "example": "tangent_and_area",
    "diff": 1.3,
-   "ink": 1.06,
+   "ink": 0.26,
    "worst": false
   },
   {
    "tool": "mechanics",
    "example": "incline_pulley",
    "diff": 0.0,
-   "ink": 0.04,
+   "ink": 0.0,
    "worst": false
   },
   {
@@ -79,57 +79,399 @@
    "tool": "stereonet",
    "example": "fold_pi_diagram",
    "diff": 3.14,
-   "ink": 0.31,
+   "ink": 0.2,
    "worst": false
   },
   {
    "tool": "variation",
    "example": "logarithm",
    "diff": 0.35,
-   "ink": 0.22,
+   "ink": 0.01,
    "worst": false
   },
   {
    "tool": "cross_section",
    "example": "section_from_map",
    "diff": 0.43,
-   "ink": 0.75,
+   "ink": 0.46,
    "worst": false
+  },
+  {
+   "tool": "titration",
+   "example": "iron_permanganate",
+   "diff": 10.84,
+   "ink": 6.15,
+   "worst": true
   },
   {
    "tool": "truth_table",
    "example": "from_minterms",
    "diff": 10.45,
-   "ink": 6.29,
-   "worst": true
-  },
-  {
-   "tool": "punnett_square",
-   "example": "haemophilia_carrier",
-   "diff": 7.25,
-   "ink": 3.3,
+   "ink": 5.01,
    "worst": true
   },
   {
    "tool": "grain_size",
-   "example": "clay_hydrometer_and_gravel",
-   "diff": 5.93,
-   "ink": 12.09,
+   "example": "road_materials_astm",
+   "diff": 6.13,
+   "ink": 6.93,
    "worst": true
   }
  ],
  "examples": [
   {
+   "tool": "ac_circuit",
+   "example": "impedance_triangle_french",
+   "pdflatex_s": 0.927,
+   "latex_bytes": {
+    "pdf": 39810,
+    "svg": 21219,
+    "png": 43434
+   },
+   "tectonic_s": 1.813,
+   "typst_s": 0.041,
+   "typst_bytes": {
+    "pdf": 12874,
+    "svg": 50591,
+    "png": 44243
+   },
+   "diff": 4.55,
+   "ink": 1.17
+  },
+  {
+   "tool": "ac_circuit",
+   "example": "instantaneous_power",
+   "pdflatex_s": 0.809,
+   "latex_bytes": {
+    "pdf": 70653,
+    "svg": 34545,
+    "png": 96184
+   },
+   "tectonic_s": 2.19,
+   "typst_s": 0.052,
+   "typst_bytes": {
+    "pdf": 18744,
+    "svg": 69073,
+    "png": 95496
+   },
+   "diff": 0.94,
+   "ink": 0.5
+  },
+  {
+   "tool": "ac_circuit",
+   "example": "parallel_rlc_phasors",
+   "pdflatex_s": 0.916,
+   "latex_bytes": {
+    "pdf": 44018,
+    "svg": 25450,
+    "png": 43660
+   },
+   "tectonic_s": 1.857,
+   "typst_s": 0.051,
+   "typst_bytes": {
+    "pdf": 14424,
+    "svg": 61641,
+    "png": 43340
+   },
+   "diff": 6.16,
+   "ink": 2.01
+  },
+  {
+   "tool": "ac_circuit",
+   "example": "phase_shift_signals",
+   "pdflatex_s": 0.84,
+   "latex_bytes": {
+    "pdf": 70459,
+    "svg": 32454,
+    "png": 69909
+   },
+   "tectonic_s": 1.996,
+   "typst_s": 0.057,
+   "typst_bytes": {
+    "pdf": 17969,
+    "svg": 71412,
+    "png": 69261
+   },
+   "diff": 5.57,
+   "ink": 1.72
+  },
+  {
+   "tool": "ac_circuit",
+   "example": "power_factor_correction",
+   "pdflatex_s": 0.713,
+   "latex_bytes": {
+    "pdf": 45917,
+    "svg": 29947,
+    "png": 58502
+   },
+   "tectonic_s": 1.628,
+   "typst_s": 0.026,
+   "typst_bytes": {
+    "pdf": 17274,
+    "svg": 70728,
+    "png": 58835
+   },
+   "diff": 2.74,
+   "ink": 0.84
+  },
+  {
+   "tool": "ac_circuit",
+   "example": "resonance_curve",
+   "pdflatex_s": 0.915,
+   "latex_bytes": {
+    "pdf": 80937,
+    "svg": 28940,
+    "png": 53739
+   },
+   "tectonic_s": 1.869,
+   "typst_s": 0.028,
+   "typst_bytes": {
+    "pdf": 16400,
+    "svg": 68277,
+    "png": 54802
+   },
+   "diff": 7.02,
+   "ink": 2.46
+  },
+  {
+   "tool": "ac_circuit",
+   "example": "resonance_two_resistances",
+   "pdflatex_s": 0.776,
+   "latex_bytes": {
+    "pdf": 88912,
+    "svg": 29504,
+    "png": 59935
+   },
+   "tectonic_s": 1.847,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 16716,
+    "svg": 67828,
+    "png": 60865
+   },
+   "diff": 1.19,
+   "ink": 0.28
+  },
+  {
+   "tool": "ac_circuit",
+   "example": "series_rlc_phasors",
+   "pdflatex_s": 0.875,
+   "latex_bytes": {
+    "pdf": 44001,
+    "svg": 25436,
+    "png": 40521
+   },
+   "tectonic_s": 1.874,
+   "typst_s": 0.035,
+   "typst_bytes": {
+    "pdf": 14414,
+    "svg": 61672,
+    "png": 40100
+   },
+   "diff": 5.47,
+   "ink": 2.11
+  },
+  {
+   "tool": "ac_circuit",
+   "example": "three_phase_star",
+   "pdflatex_s": 0.814,
+   "latex_bytes": {
+    "pdf": 88813,
+    "svg": 36344,
+    "png": 87569
+   },
+   "tectonic_s": 2.156,
+   "typst_s": 0.043,
+   "typst_bytes": {
+    "pdf": 19394,
+    "svg": 79654,
+    "png": 88686
+   },
+   "diff": 2.2,
+   "ink": 0.86
+  },
+  {
+   "tool": "ac_circuit",
+   "example": "workshop_powers_french",
+   "pdflatex_s": 0.733,
+   "latex_bytes": {
+    "pdf": 58337,
+    "svg": 27371,
+    "png": 62620
+   },
+   "tectonic_s": 1.644,
+   "typst_s": 0.028,
+   "typst_bytes": {
+    "pdf": 16136,
+    "svg": 62488,
+    "png": 61896
+   },
+   "diff": 4.73,
+   "ink": 1.6
+  },
+  {
+   "tool": "acid_base_diagram",
+   "example": "bromothymol_blue_french",
+   "pdflatex_s": 0.728,
+   "latex_bytes": {
+    "pdf": 66663,
+    "svg": 24906,
+    "png": 21486
+   },
+   "tectonic_s": 2.105,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 14495,
+    "svg": 56958,
+    "png": 23109
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "acid_base_diagram",
+   "example": "ethanoic_acid_domains",
+   "pdflatex_s": 0.754,
+   "latex_bytes": {
+    "pdf": 78701,
+    "svg": 17819,
+    "png": 20271
+   },
+   "tectonic_s": 2.057,
+   "typst_s": 0.028,
+   "typst_bytes": {
+    "pdf": 11370,
+    "svg": 43485,
+    "png": 20071
+   },
+   "diff": 0.0,
+   "ink": 0.09
+  },
+  {
+   "tool": "acid_base_diagram",
+   "example": "glycine_distribution_french",
+   "pdflatex_s": 0.755,
+   "latex_bytes": {
+    "pdf": 88172,
+    "svg": 32700,
+    "png": 68685
+   },
+   "tectonic_s": 1.693,
+   "typst_s": 0.043,
+   "typst_bytes": {
+    "pdf": 15212,
+    "svg": 69686,
+    "png": 71652
+   },
+   "diff": 1.08,
+   "ink": 0.7
+  },
+  {
+   "tool": "acid_base_diagram",
+   "example": "phosphoric_distribution",
+   "pdflatex_s": 0.768,
+   "latex_bytes": {
+    "pdf": 85361,
+    "svg": 35078,
+    "png": 86951
+   },
+   "tectonic_s": 1.935,
+   "typst_s": 0.048,
+   "typst_bytes": {
+    "pdf": 16351,
+    "svg": 72515,
+    "png": 87337
+   },
+   "diff": 0.14,
+   "ink": 0.01
+  },
+  {
+   "tool": "acid_base_diagram",
+   "example": "phosphoric_domains_statement",
+   "pdflatex_s": 0.951,
+   "latex_bytes": {
+    "pdf": 81190,
+    "svg": 17819,
+    "png": 18796
+   },
+   "tectonic_s": 2.125,
+   "typst_s": 0.036,
+   "typst_bytes": {
+    "pdf": 13578,
+    "svg": 42779,
+    "png": 18500
+   },
+   "diff": 0.04,
+   "ink": 0.0
+  },
+  {
+   "tool": "acid_base_diagram",
+   "example": "pka_scale_french",
+   "pdflatex_s": 0.93,
+   "latex_bytes": {
+    "pdf": 111238,
+    "svg": 40078,
+    "png": 59765
+   },
+   "tectonic_s": 2.361,
+   "typst_s": 0.068,
+   "typst_bytes": {
+    "pdf": 19923,
+    "svg": 85406,
+    "png": 58515
+   },
+   "diff": 1.6,
+   "ink": 0.14
+  },
+  {
+   "tool": "acid_base_diagram",
+   "example": "pka_scale_gamma",
+   "pdflatex_s": 0.812,
+   "latex_bytes": {
+    "pdf": 129367,
+    "svg": 42816,
+    "png": 57779
+   },
+   "tectonic_s": 2.11,
+   "typst_s": 0.042,
+   "typst_bytes": {
+    "pdf": 20557,
+    "svg": 94913,
+    "png": 58107
+   },
+   "diff": 3.97,
+   "ink": 0.93
+  },
+  {
+   "tool": "acid_base_diagram",
+   "example": "three_couples_french",
+   "pdflatex_s": 0.982,
+   "latex_bytes": {
+    "pdf": 88803,
+    "svg": 47437,
+    "png": 58254
+   },
+   "tectonic_s": 1.763,
+   "typst_s": 0.048,
+   "typst_bytes": {
+    "pdf": 18434,
+    "svg": 98116,
+    "png": 52316
+   },
+   "diff": 0.02,
+   "ink": 0.13
+  },
+  {
    "tool": "age_pyramid",
    "example": "cameroon_expansive",
-   "pdflatex_s": 0.972,
+   "pdflatex_s": 0.856,
    "latex_bytes": {
     "pdf": 152294,
     "svg": 65291,
     "png": 73661
    },
-   "tectonic_s": 2.025,
-   "typst_s": 0.195,
+   "tectonic_s": 2.172,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 25537,
     "svg": 124451,
@@ -141,14 +483,14 @@
   {
    "tool": "age_pyramid",
    "example": "country_in_thousands",
-   "pdflatex_s": 1.108,
+   "pdflatex_s": 0.99,
    "latex_bytes": {
     "pdf": 155656,
     "svg": 97485,
     "png": 136869
    },
-   "tectonic_s": 2.75,
-   "typst_s": 0.184,
+   "tectonic_s": 2.182,
+   "typst_s": 0.142,
    "typst_bytes": {
     "pdf": 28697,
     "svg": 172421,
@@ -160,111 +502,111 @@
   {
    "tool": "age_pyramid",
    "example": "japan_constrictive",
-   "pdflatex_s": 0.957,
+   "pdflatex_s": 0.975,
    "latex_bytes": {
     "pdf": 151884,
     "svg": 63579,
     "png": 72953
    },
-   "tectonic_s": 2.288,
-   "typst_s": 0.055,
+   "tectonic_s": 2.171,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 25255,
     "svg": 121172,
     "png": 72612
    },
    "diff": 0.0,
-   "ink": 1.94
+   "ink": 0.0
   },
   {
    "tool": "age_pyramid",
    "example": "pyramid_statement",
-   "pdflatex_s": 0.959,
+   "pdflatex_s": 0.919,
    "latex_bytes": {
     "pdf": 147608,
     "svg": 50201,
     "png": 65231
    },
-   "tectonic_s": 3.168,
-   "typst_s": 0.079,
+   "tectonic_s": 1.955,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 23706,
     "svg": 99600,
     "png": 64319
    },
    "diff": 0.04,
-   "ink": 0.09
+   "ink": 0.0
   },
   {
    "tool": "age_pyramid",
    "example": "town_comparison",
-   "pdflatex_s": 1.194,
+   "pdflatex_s": 0.995,
    "latex_bytes": {
     "pdf": 174805,
     "svg": 70247,
     "png": 78937
    },
-   "tectonic_s": 2.581,
-   "typst_s": 0.048,
+   "tectonic_s": 2.156,
+   "typst_s": 0.047,
    "typst_bytes": {
     "pdf": 28902,
     "svg": 135911,
     "png": 78248
    },
    "diff": 0.01,
-   "ink": 0.02
+   "ink": 0.01
   },
   {
    "tool": "beam",
    "example": "cantilever_triangular",
-   "pdflatex_s": 0.977,
+   "pdflatex_s": 0.803,
    "latex_bytes": {
-    "pdf": 86052,
+    "pdf": 86060,
     "svg": 39204,
     "png": 56145
    },
-   "tectonic_s": 3.089,
-   "typst_s": 0.074,
+   "tectonic_s": 1.919,
+   "typst_s": 0.043,
    "typst_bytes": {
-    "pdf": 18368,
+    "pdf": 18362,
     "svg": 65867,
     "png": 54415
    },
-   "diff": 3.95,
-   "ink": 0.9
+   "diff": 1.1,
+   "ink": 0.45
   },
   {
    "tool": "beam",
    "example": "continuous_beam",
-   "pdflatex_s": 1.764,
+   "pdflatex_s": 1.104,
    "latex_bytes": {
-    "pdf": 136725,
+    "pdf": 136733,
     "svg": 76653,
     "png": 128603
    },
-   "tectonic_s": 3.049,
-   "typst_s": 0.064,
+   "tectonic_s": 2.056,
+   "typst_s": 0.051,
    "typst_bytes": {
-    "pdf": 27547,
+    "pdf": 27544,
     "svg": 129450,
     "png": 126744
    },
    "diff": 1.62,
-   "ink": 1.67
+   "ink": 0.96
   },
   {
    "tool": "beam",
    "example": "exercise_statement",
-   "pdflatex_s": 1.345,
+   "pdflatex_s": 0.952,
    "latex_bytes": {
-    "pdf": 60606,
+    "pdf": 60604,
     "svg": 28626,
     "png": 28157
    },
-   "tectonic_s": 2.255,
-   "typst_s": 0.04,
+   "tectonic_s": 2.183,
+   "typst_s": 0.036,
    "typst_bytes": {
-    "pdf": 13871,
+    "pdf": 13862,
     "svg": 47120,
     "png": 26978
    },
@@ -274,90 +616,90 @@
   {
    "tool": "beam",
    "example": "fixed_both_ends_comma",
-   "pdflatex_s": 1.022,
+   "pdflatex_s": 1.016,
    "latex_bytes": {
-    "pdf": 87460,
+    "pdf": 87471,
     "svg": 40726,
     "png": 72267
    },
-   "tectonic_s": 2.566,
-   "typst_s": 0.064,
+   "tectonic_s": 2.27,
+   "typst_s": 0.044,
    "typst_bytes": {
-    "pdf": 19938,
+    "pdf": 19946,
     "svg": 72734,
-    "png": 67256
+    "png": 69262
    },
-   "diff": 2.66,
-   "ink": 1.32
+   "diff": 1.86,
+   "ink": 0.71
   },
   {
    "tool": "beam",
    "example": "overhang_couple",
-   "pdflatex_s": 1.085,
+   "pdflatex_s": 1.021,
    "latex_bytes": {
-    "pdf": 110022,
-    "svg": 49893,
-    "png": 75022
+    "pdf": 110044,
+    "svg": 50060,
+    "png": 75032
    },
-   "tectonic_s": 2.561,
-   "typst_s": 0.054,
+   "tectonic_s": 2.216,
+   "typst_s": 0.038,
    "typst_bytes": {
-    "pdf": 20072,
-    "svg": 86647,
-    "png": 74902
+    "pdf": 20078,
+    "svg": 86850,
+    "png": 74892
    },
    "diff": 1.42,
-   "ink": 0.87
+   "ink": 0.63
   },
   {
    "tool": "beam",
    "example": "propped_cantilever",
-   "pdflatex_s": 1.165,
+   "pdflatex_s": 1.089,
    "latex_bytes": {
-    "pdf": 132624,
+    "pdf": 132619,
     "svg": 68014,
     "png": 107355
    },
-   "tectonic_s": 3.445,
-   "typst_s": 0.052,
+   "tectonic_s": 2.232,
+   "typst_s": 0.058,
    "typst_bytes": {
-    "pdf": 24980,
+    "pdf": 24964,
     "svg": 115431,
     "png": 104151
    },
-   "diff": 3.6,
-   "ink": 1.75
+   "diff": 1.74,
+   "ink": 0.97
   },
   {
    "tool": "beam",
    "example": "simply_supported",
-   "pdflatex_s": 1.094,
+   "pdflatex_s": 1.047,
    "latex_bytes": {
-    "pdf": 126599,
+    "pdf": 126590,
     "svg": 62940,
     "png": 93526
    },
-   "tectonic_s": 3.402,
-   "typst_s": 0.051,
+   "tectonic_s": 1.95,
+   "typst_s": 0.044,
    "typst_bytes": {
-    "pdf": 23171,
+    "pdf": 23161,
     "svg": 109977,
     "png": 92461
    },
    "diff": 1.35,
-   "ink": 1.59
+   "ink": 0.89
   },
   {
    "tool": "building_plan",
    "example": "foundation_plan",
-   "pdflatex_s": 1.651,
+   "pdflatex_s": 0.965,
    "latex_bytes": {
     "pdf": 88268,
     "svg": 54838,
     "png": 75097
    },
-   "tectonic_s": 3.675,
-   "typst_s": 0.05,
+   "tectonic_s": 2.035,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 19987,
     "svg": 103436,
@@ -369,14 +711,14 @@
   {
    "tool": "building_plan",
    "example": "l_shaped_statement_comma",
-   "pdflatex_s": 1.159,
+   "pdflatex_s": 0.915,
    "latex_bytes": {
     "pdf": 105899,
     "svg": 56689,
     "png": 60952
    },
-   "tectonic_s": 3.112,
-   "typst_s": 0.04,
+   "tectonic_s": 1.899,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 19759,
     "svg": 101912,
@@ -388,14 +730,14 @@
   {
    "tool": "building_plan",
    "example": "two_bedroom_house",
-   "pdflatex_s": 1.237,
+   "pdflatex_s": 0.946,
    "latex_bytes": {
     "pdf": 97888,
     "svg": 52995,
     "png": 57327
    },
-   "tectonic_s": 2.651,
-   "typst_s": 0.084,
+   "tectonic_s": 2.176,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 19725,
     "svg": 95298,
@@ -407,166 +749,375 @@
   {
    "tool": "building_section",
    "example": "accessible_flat_roof",
-   "pdflatex_s": 1.277,
+   "pdflatex_s": 0.759,
    "latex_bytes": {
     "pdf": 79543,
     "svg": 98919,
     "png": 85451
    },
-   "tectonic_s": 2.945,
-   "typst_s": 0.031,
+   "tectonic_s": 1.798,
+   "typst_s": 0.032,
    "typst_bytes": {
     "pdf": 16260,
     "svg": 67849,
     "png": 83393
    },
    "diff": 0.0,
-   "ink": 0.01
+   "ink": 0.0
   },
   {
    "tool": "building_section",
    "example": "flat_roof_statement",
-   "pdflatex_s": 1.215,
+   "pdflatex_s": 0.77,
    "latex_bytes": {
     "pdf": 47866,
     "svg": 109990,
     "png": 48615
    },
-   "tectonic_s": 2.819,
-   "typst_s": 0.027,
+   "tectonic_s": 2.005,
+   "typst_s": 0.026,
    "typst_bytes": {
     "pdf": 10927,
     "svg": 26309,
     "png": 46682
    },
    "diff": 0.0,
-   "ink": 0.24
+   "ink": 0.0
   },
   {
    "tool": "building_section",
    "example": "rib_and_block_numbers",
-   "pdflatex_s": 1.556,
+   "pdflatex_s": 0.892,
    "latex_bytes": {
     "pdf": 72115,
     "svg": 41258,
     "png": 40049
    },
-   "tectonic_s": 3.366,
-   "typst_s": 0.036,
+   "tectonic_s": 1.839,
+   "typst_s": 0.032,
    "typst_bytes": {
     "pdf": 13831,
     "svg": 37978,
     "png": 38009
    },
    "diff": 0.0,
-   "ink": 0.06
+   "ink": 0.0
   },
   {
    "tool": "building_section",
    "example": "solid_slab_names",
-   "pdflatex_s": 1.097,
+   "pdflatex_s": 0.849,
    "latex_bytes": {
     "pdf": 75960,
     "svg": 99485,
     "png": 49396
    },
-   "tectonic_s": 2.898,
-   "typst_s": 0.039,
+   "tectonic_s": 1.763,
+   "typst_s": 0.024,
    "typst_bytes": {
     "pdf": 15408,
     "svg": 56954,
     "png": 46467
    },
    "diff": 0.02,
-   "ink": 7.9
+   "ink": 0.0
   },
   {
    "tool": "building_section",
    "example": "timber_floor_insulated",
-   "pdflatex_s": 1.384,
+   "pdflatex_s": 0.865,
    "latex_bytes": {
     "pdf": 51925,
     "svg": 92185,
     "png": 38086
    },
-   "tectonic_s": 2.881,
-   "typst_s": 0.029,
+   "tectonic_s": 2.172,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 11471,
     "svg": 36177,
     "png": 36262
    },
    "diff": 0.08,
-   "ink": 10.6
+   "ink": 0.0
   },
   {
    "tool": "building_section",
    "example": "timber_truss_names",
-   "pdflatex_s": 1.236,
+   "pdflatex_s": 0.909,
    "latex_bytes": {
     "pdf": 52129,
     "svg": 41429,
     "png": 76224
    },
-   "tectonic_s": 3.174,
-   "typst_s": 0.038,
+   "tectonic_s": 1.74,
+   "typst_s": 0.026,
    "typst_bytes": {
     "pdf": 12003,
     "svg": 44066,
     "png": 77182
    },
    "diff": 0.0,
-   "ink": 0.15
+   "ink": 0.0
+  },
+  {
+   "tool": "charged_particle",
+   "example": "cyclotron_proton",
+   "pdflatex_s": 1.021,
+   "latex_bytes": {
+    "pdf": 62717,
+    "svg": 38432,
+    "png": 105127
+   },
+   "tectonic_s": 2.094,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 16196,
+    "svg": 73412,
+    "png": 107660
+   },
+   "diff": 2.96,
+   "ink": 1.35
+  },
+  {
+   "tool": "charged_particle",
+   "example": "electron_full_circle",
+   "pdflatex_s": 1.035,
+   "latex_bytes": {
+    "pdf": 15791,
+    "svg": 19264,
+    "png": 52783
+   },
+   "tectonic_s": 2.414,
+   "typst_s": 0.032,
+   "typst_bytes": {
+    "pdf": 10298,
+    "svg": 25883,
+    "png": 53228
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "charged_particle",
+   "example": "electron_screen",
+   "pdflatex_s": 0.985,
+   "latex_bytes": {
+    "pdf": 75212,
+    "svg": 46944,
+    "png": 58057
+   },
+   "tectonic_s": 1.809,
+   "typst_s": 0.056,
+   "typst_bytes": {
+    "pdf": 21269,
+    "svg": 101757,
+    "png": 58774
+   },
+   "diff": 5.8,
+   "ink": 3.29
+  },
+  {
+   "tool": "charged_particle",
+   "example": "electron_strip_screen",
+   "pdflatex_s": 0.863,
+   "latex_bytes": {
+    "pdf": 62473,
+    "svg": 29732,
+    "png": 53093
+   },
+   "tectonic_s": 2.051,
+   "typst_s": 0.039,
+   "typst_bytes": {
+    "pdf": 16321,
+    "svg": 64330,
+    "png": 53396
+   },
+   "diff": 0.55,
+   "ink": 0.11
+  },
+  {
+   "tool": "charged_particle",
+   "example": "hall_effect_copper",
+   "pdflatex_s": 0.956,
+   "latex_bytes": {
+    "pdf": 79994,
+    "svg": 34136,
+    "png": 36894
+   },
+   "tectonic_s": 1.718,
+   "typst_s": 0.039,
+   "typst_bytes": {
+    "pdf": 18623,
+    "svg": 79537,
+    "png": 37415
+   },
+   "diff": 2.45,
+   "ink": 1.23
+  },
+  {
+   "tool": "charged_particle",
+   "example": "particle_hits_the_plate",
+   "pdflatex_s": 0.745,
+   "latex_bytes": {
+    "pdf": 58543,
+    "svg": 27388,
+    "png": 29508
+   },
+   "tectonic_s": 2.036,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 12496,
+    "svg": 54681,
+    "png": 29605
+   },
+   "diff": 0.03,
+   "ink": 0.1
+  },
+  {
+   "tool": "charged_particle",
+   "example": "potassium_isotopes",
+   "pdflatex_s": 1.014,
+   "latex_bytes": {
+    "pdf": 92055,
+    "svg": 49462,
+    "png": 85773
+   },
+   "tectonic_s": 2.253,
+   "typst_s": 0.052,
+   "typst_bytes": {
+    "pdf": 23447,
+    "svg": 98468,
+    "png": 83776
+   },
+   "diff": 0.99,
+   "ink": 0.52
+  },
+  {
+   "tool": "charged_particle",
+   "example": "proton_half_circle",
+   "pdflatex_s": 0.976,
+   "latex_bytes": {
+    "pdf": 71511,
+    "svg": 51142,
+    "png": 60525
+   },
+   "tectonic_s": 1.869,
+   "typst_s": 0.043,
+   "typst_bytes": {
+    "pdf": 19029,
+    "svg": 79788,
+    "png": 60839
+   },
+   "diff": 2.39,
+   "ink": 0.82
+  },
+  {
+   "tool": "charged_particle",
+   "example": "proton_statement_french",
+   "pdflatex_s": 0.742,
+   "latex_bytes": {
+    "pdf": 56061,
+    "svg": 21790,
+    "png": 21279
+   },
+   "tectonic_s": 1.923,
+   "typst_s": 0.033,
+   "typst_bytes": {
+    "pdf": 10782,
+    "svg": 43625,
+    "png": 21089
+   },
+   "diff": 0.04,
+   "ink": 0.06
+  },
+  {
+   "tool": "charged_particle",
+   "example": "wien_filter",
+   "pdflatex_s": 0.762,
+   "latex_bytes": {
+    "pdf": 64485,
+    "svg": 35874,
+    "png": 43823
+   },
+   "tectonic_s": 1.718,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 15771,
+    "svg": 67346,
+    "png": 44238
+   },
+   "diff": 0.25,
+   "ink": 0.25
+  },
+  {
+   "tool": "charged_particle",
+   "example": "wien_filter_principle",
+   "pdflatex_s": 0.972,
+   "latex_bytes": {
+    "pdf": 40820,
+    "svg": 27421,
+    "png": 34720
+   },
+   "tectonic_s": 2.198,
+   "typst_s": 0.035,
+   "typst_bytes": {
+    "pdf": 11833,
+    "svg": 39730,
+    "png": 34764
+   },
+   "diff": 0.0,
+   "ink": 0.0
   },
   {
    "tool": "chart",
    "example": "boxplots",
-   "pdflatex_s": 1.287,
+   "pdflatex_s": 0.957,
    "latex_bytes": {
     "pdf": 59140,
     "svg": 22343,
     "png": 25754
    },
-   "tectonic_s": 2.774,
-   "typst_s": 0.038,
+   "tectonic_s": 1.982,
+   "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 14204,
     "svg": 44348,
     "png": 26252
    },
    "diff": 1.17,
-   "ink": 1.11
+   "ink": 0.91
   },
   {
    "tool": "chart",
    "example": "damped_oscillation",
-   "pdflatex_s": 2.001,
+   "pdflatex_s": 1.367,
    "latex_bytes": {
     "pdf": 74810,
     "svg": 32366,
     "png": 54067
    },
-   "tectonic_s": 3.872,
-   "typst_s": 0.056,
+   "tectonic_s": 2.988,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 19650,
     "svg": 61848,
     "png": 55103
    },
    "diff": 1.29,
-   "ink": 1.33
+   "ink": 0.3
   },
   {
    "tool": "chart",
    "example": "donut_energy",
-   "pdflatex_s": 1.363,
+   "pdflatex_s": 0.914,
    "latex_bytes": {
     "pdf": 59373,
     "svg": 20377,
     "png": 40308
    },
-   "tectonic_s": 2.961,
-   "typst_s": 0.039,
+   "tectonic_s": 1.732,
+   "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 15257,
     "svg": 48561,
@@ -578,223 +1129,223 @@
   {
    "tool": "chart",
    "example": "grouped_bars",
-   "pdflatex_s": 1.497,
+   "pdflatex_s": 0.764,
    "latex_bytes": {
     "pdf": 85868,
     "svg": 35812,
     "png": 41246
    },
-   "tectonic_s": 3.212,
-   "typst_s": 0.063,
+   "tectonic_s": 1.984,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 18033,
     "svg": 77937,
     "png": 40966
    },
    "diff": 0.32,
-   "ink": 0.19
+   "ink": 0.12
   },
   {
    "tool": "chart",
    "example": "histogram_unequal_classes",
-   "pdflatex_s": 1.345,
+   "pdflatex_s": 0.763,
    "latex_bytes": {
     "pdf": 81392,
     "svg": 28202,
     "png": 32714
    },
-   "tectonic_s": 3.03,
-   "typst_s": 0.044,
+   "tectonic_s": 1.871,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 13428,
     "svg": 56690,
     "png": 32707
    },
    "diff": 0.25,
-   "ink": 0.22
+   "ink": 0.14
   },
   {
    "tool": "chart",
    "example": "histogram_with_polygon",
-   "pdflatex_s": 1.583,
+   "pdflatex_s": 0.831,
    "latex_bytes": {
     "pdf": 81180,
     "svg": 29399,
     "png": 40429
    },
-   "tectonic_s": 3.599,
-   "typst_s": 0.057,
+   "tectonic_s": 1.945,
+   "typst_s": 0.04,
    "typst_bytes": {
     "pdf": 14315,
     "svg": 57450,
     "png": 43479
    },
    "diff": 0.54,
-   "ink": 0.5
+   "ink": 0.3
   },
   {
    "tool": "chart",
    "example": "horizontal_bars",
-   "pdflatex_s": 1.606,
+   "pdflatex_s": 0.768,
    "latex_bytes": {
     "pdf": 85707,
     "svg": 36630,
     "png": 42700
    },
-   "tectonic_s": 3.085,
-   "typst_s": 0.056,
+   "tectonic_s": 2.139,
+   "typst_s": 0.034,
    "typst_bytes": {
-    "pdf": 18223,
+    "pdf": 18213,
     "svg": 83201,
-    "png": 43104
+    "png": 43352
    },
-   "diff": 0.02,
-   "ink": 0.06
+   "diff": 0.0,
+   "ink": 0.0
   },
   {
    "tool": "chart",
    "example": "pie_budget",
-   "pdflatex_s": 0.993,
+   "pdflatex_s": 0.926,
    "latex_bytes": {
     "pdf": 61375,
     "svg": 29916,
     "png": 65193
    },
-   "tectonic_s": 2.976,
-   "typst_s": 0.039,
+   "tectonic_s": 2.058,
+   "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 16658,
     "svg": 66078,
     "png": 65297
    },
    "diff": 0.0,
-   "ink": 0.03
+   "ink": 0.0
   },
   {
    "tool": "chart",
    "example": "rlc_phase_shift",
-   "pdflatex_s": 1.681,
+   "pdflatex_s": 1.267,
    "latex_bytes": {
     "pdf": 77243,
     "svg": 37477,
     "png": 77362
    },
-   "tectonic_s": 4.47,
-   "typst_s": 0.058,
+   "tectonic_s": 2.748,
+   "typst_s": 0.048,
    "typst_bytes": {
     "pdf": 20164,
     "svg": 74569,
     "png": 76963
    },
-   "diff": 4.47,
-   "ink": 4.83
+   "diff": 3.19,
+   "ink": 2.87
   },
   {
    "tool": "chart",
    "example": "scatter_regression",
-   "pdflatex_s": 1.716,
+   "pdflatex_s": 0.895,
    "latex_bytes": {
     "pdf": 64040,
     "svg": 34079,
     "png": 49738
    },
-   "tectonic_s": 3.166,
-   "typst_s": 0.072,
+   "tectonic_s": 1.967,
+   "typst_s": 0.047,
    "typst_bytes": {
     "pdf": 17886,
     "svg": 73557,
     "png": 49672
    },
    "diff": 4.01,
-   "ink": 3.0
+   "ink": 1.8
   },
   {
    "tool": "chart",
    "example": "square_and_triangle",
-   "pdflatex_s": 1.545,
+   "pdflatex_s": 0.922,
    "latex_bytes": {
     "pdf": 68424,
     "svg": 27368,
     "png": 47731
    },
-   "tectonic_s": 2.662,
-   "typst_s": 0.074,
+   "tectonic_s": 2.105,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 16432,
     "svg": 61948,
     "png": 48170
    },
    "diff": 0.97,
-   "ink": 0.77
+   "ink": 0.26
   },
   {
    "tool": "chart",
    "example": "stacked_bars",
-   "pdflatex_s": 1.214,
+   "pdflatex_s": 0.951,
    "latex_bytes": {
     "pdf": 103357,
     "svg": 32968,
     "png": 35809
    },
-   "tectonic_s": 3.193,
-   "typst_s": 0.05,
+   "tectonic_s": 2.198,
+   "typst_s": 0.048,
    "typst_bytes": {
     "pdf": 17142,
     "svg": 70820,
     "png": 35681
    },
    "diff": 0.05,
-   "ink": 0.36
+   "ink": 0.27
   },
   {
    "tool": "chart",
    "example": "stem_children",
-   "pdflatex_s": 1.19,
+   "pdflatex_s": 0.844,
    "latex_bytes": {
     "pdf": 81024,
     "svg": 28696,
     "png": 33075
    },
-   "tectonic_s": 2.881,
-   "typst_s": 0.054,
+   "tectonic_s": 1.881,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 12973,
     "svg": 50660,
     "png": 34394
    },
    "diff": 1.58,
-   "ink": 1.59
+   "ink": 1.34
   },
   {
    "tool": "chart",
    "example": "temperature_lines",
-   "pdflatex_s": 1.432,
+   "pdflatex_s": 0.838,
    "latex_bytes": {
     "pdf": 64027,
     "svg": 34742,
     "png": 47276
    },
-   "tectonic_s": 2.964,
-   "typst_s": 0.076,
+   "tectonic_s": 1.824,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 17791,
     "svg": 68491,
     "png": 47772
    },
    "diff": 1.72,
-   "ink": 1.2
+   "ink": 0.9
   },
   {
    "tool": "chemistry",
    "example": "aromatic_circles",
-   "pdflatex_s": 1.106,
+   "pdflatex_s": 0.72,
    "latex_bytes": {
     "pdf": 43967,
     "svg": 15882,
     "png": 30820
    },
-   "tectonic_s": 2.778,
-   "typst_s": 0.038,
+   "tectonic_s": 1.758,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 9174,
     "svg": 26412,
@@ -806,26 +1357,26 @@
   {
    "tool": "chemistry",
    "example": "chemfig_passthrough",
-   "pdflatex_s": 1.377,
+   "pdflatex_s": 1.121,
    "latex_bytes": {
     "pdf": 48080,
     "svg": 15160,
     "png": 21704
    },
-   "tectonic_s": 1.119,
+   "tectonic_s": 0.97,
    "latex_only": true
   },
   {
    "tool": "chemistry",
    "example": "combustion_balanced",
-   "pdflatex_s": 1.181,
+   "pdflatex_s": 1.007,
    "latex_bytes": {
     "pdf": 50965,
     "svg": 9262,
     "png": 15204
    },
-   "tectonic_s": 3.133,
-   "typst_s": 0.033,
+   "tectonic_s": 2.065,
+   "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 10319,
     "svg": 20140,
@@ -837,14 +1388,14 @@
   {
    "tool": "chemistry",
    "example": "condensed_formulas",
-   "pdflatex_s": 1.146,
+   "pdflatex_s": 0.863,
    "latex_bytes": {
     "pdf": 61794,
     "svg": 20397,
     "png": 37580
    },
-   "tectonic_s": 3.061,
-   "typst_s": 0.074,
+   "tectonic_s": 2.062,
+   "typst_s": 0.087,
    "typst_bytes": {
     "pdf": 11850,
     "svg": 38729,
@@ -856,14 +1407,14 @@
   {
    "tool": "chemistry",
    "example": "developed_formulas",
-   "pdflatex_s": 1.532,
+   "pdflatex_s": 0.998,
    "latex_bytes": {
     "pdf": 46146,
     "svg": 18511,
     "png": 23270
    },
-   "tectonic_s": 3.227,
-   "typst_s": 0.138,
+   "tectonic_s": 1.992,
+   "typst_s": 0.098,
    "typst_bytes": {
     "pdf": 9388,
     "svg": 34658,
@@ -875,14 +1426,14 @@
   {
    "tool": "chemistry",
    "example": "drugs",
-   "pdflatex_s": 1.469,
+   "pdflatex_s": 0.872,
    "latex_bytes": {
     "pdf": 49666,
     "svg": 37741,
     "png": 91756
    },
-   "tectonic_s": 4.006,
-   "typst_s": 0.178,
+   "tectonic_s": 2.029,
+   "typst_s": 0.113,
    "typst_bytes": {
     "pdf": 11596,
     "svg": 59602,
@@ -894,14 +1445,14 @@
   {
    "tool": "chemistry",
    "example": "equilibrium",
-   "pdflatex_s": 1.598,
+   "pdflatex_s": 1.264,
    "latex_bytes": {
     "pdf": 60717,
     "svg": 13781,
     "png": 14660
    },
-   "tectonic_s": 4.059,
-   "typst_s": 0.038,
+   "tectonic_s": 2.81,
+   "typst_s": 0.029,
    "typst_bytes": {
     "pdf": 13107,
     "svg": 27550,
@@ -913,14 +1464,14 @@
   {
    "tool": "chemistry",
    "example": "esterification",
-   "pdflatex_s": 1.535,
+   "pdflatex_s": 0.956,
    "latex_bytes": {
     "pdf": 79356,
     "svg": 16248,
     "png": 21852
    },
-   "tectonic_s": 3.62,
-   "typst_s": 0.056,
+   "tectonic_s": 1.781,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 15193,
     "svg": 32934,
@@ -932,14 +1483,14 @@
   {
    "tool": "chemistry",
    "example": "functional_groups",
-   "pdflatex_s": 1.734,
+   "pdflatex_s": 1.187,
    "latex_bytes": {
     "pdf": 86394,
     "svg": 30626,
     "png": 60049
    },
-   "tectonic_s": 4.237,
-   "typst_s": 0.086,
+   "tectonic_s": 2.744,
+   "typst_s": 0.068,
    "typst_bytes": {
     "pdf": 15814,
     "svg": 59028,
@@ -951,14 +1502,14 @@
   {
    "tool": "chemistry",
    "example": "ions_and_salts",
-   "pdflatex_s": 1.242,
+   "pdflatex_s": 0.801,
    "latex_bytes": {
     "pdf": 66887,
     "svg": 15938,
     "png": 20528
    },
-   "tectonic_s": 2.79,
-   "typst_s": 0.06,
+   "tectonic_s": 2.03,
+   "typst_s": 0.061,
    "typst_bytes": {
     "pdf": 14022,
     "svg": 34261,
@@ -970,14 +1521,14 @@
   {
    "tool": "chemistry",
    "example": "redox_permanganate",
-   "pdflatex_s": 1.359,
+   "pdflatex_s": 0.902,
    "latex_bytes": {
     "pdf": 51723,
     "svg": 8774,
     "png": 13560
    },
-   "tectonic_s": 2.806,
-   "typst_s": 0.024,
+   "tectonic_s": 2.259,
+   "typst_s": 0.022,
    "typst_bytes": {
     "pdf": 10318,
     "svg": 19495,
@@ -989,56 +1540,170 @@
   {
    "tool": "chemistry",
    "example": "two_step_synthesis",
-   "pdflatex_s": 1.487,
+   "pdflatex_s": 0.863,
    "latex_bytes": {
     "pdf": 88272,
     "svg": 22258,
     "png": 33232
    },
-   "tectonic_s": 3.332,
-   "typst_s": 0.048,
+   "tectonic_s": 2.089,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 16360,
     "svg": 42325,
     "png": 33322
    },
    "diff": 1.95,
-   "ink": 3.65
+   "ink": 0.87
+  },
+  {
+   "tool": "circuit",
+   "example": "ac_rlc_solved",
+   "pdflatex_s": 1.06,
+   "latex_bytes": {
+    "pdf": 40821,
+    "svg": 23356,
+    "png": 39116
+   },
+   "tectonic_s": 2.133,
+   "typst_s": 0.031,
+   "typst_bytes": {
+    "pdf": 12961,
+    "svg": 54673,
+    "png": 40725
+   },
+   "diff": 0.34,
+   "ink": 0.0
+  },
+  {
+   "tool": "circuit",
+   "example": "american_symbols_unknown",
+   "pdflatex_s": 0.948,
+   "latex_bytes": {
+    "pdf": 80551,
+    "svg": 16315,
+    "png": 24713
+   },
+   "tectonic_s": 2.167,
+   "typst_s": 0.031,
+   "typst_bytes": {
+    "pdf": 13475,
+    "svg": 38993,
+    "png": 25189
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "circuit",
+   "example": "led_and_resistor",
+   "pdflatex_s": 0.915,
+   "latex_bytes": {
+    "pdf": 39339,
+    "svg": 17920,
+    "png": 24104
+   },
+   "tectonic_s": 2.0,
+   "typst_s": 0.029,
+   "typst_bytes": {
+    "pdf": 11174,
+    "svg": 43674,
+    "png": 24807
+   },
+   "diff": 0.02,
+   "ink": 0.0
+  },
+  {
+   "tool": "circuit",
+   "example": "meters_and_lamps",
+   "pdflatex_s": 0.908,
+   "latex_bytes": {
+    "pdf": 54323,
+    "svg": 17122,
+    "png": 28078
+   },
+   "tectonic_s": 2.259,
+   "typst_s": 0.033,
+   "typst_bytes": {
+    "pdf": 11969,
+    "svg": 38338,
+    "png": 28594
+   },
+   "diff": 1.87,
+   "ink": 0.0
+  },
+  {
+   "tool": "circuit",
+   "example": "mixed_circuit_no_coordinates",
+   "pdflatex_s": 0.93,
+   "latex_bytes": {
+    "pdf": 53476,
+    "svg": 18379,
+    "png": 32773
+   },
+   "tectonic_s": 1.832,
+   "typst_s": 0.037,
+   "typst_bytes": {
+    "pdf": 11040,
+    "svg": 40996,
+    "png": 33564
+   },
+   "diff": 0.0,
+   "ink": 0.0
   },
   {
    "tool": "circuit",
    "example": "parallel_motor",
-   "pdflatex_s": 1.232,
+   "pdflatex_s": 0.944,
    "latex_bytes": {
-    "pdf": 55663,
+    "pdf": 55661,
     "svg": 14791,
-    "png": 19859
+    "png": 19816
    },
-   "tectonic_s": 3.778,
-   "typst_s": 0.043,
+   "tectonic_s": 2.242,
+   "typst_s": 0.03,
    "typst_bytes": {
-    "pdf": 11316,
-    "svg": 34470,
-    "png": 19409
+    "pdf": 11314,
+    "svg": 34471,
+    "png": 19406
    },
    "diff": 0.11,
    "ink": 0.0
   },
   {
    "tool": "circuit",
-   "example": "rc_charging",
-   "pdflatex_s": 1.275,
+   "example": "potentiometer_divider",
+   "pdflatex_s": 1.048,
    "latex_bytes": {
-    "pdf": 31149,
-    "svg": 10600,
-    "png": 10483
+    "pdf": 37088,
+    "svg": 16336,
+    "png": 22501
    },
-   "tectonic_s": 3.314,
-   "typst_s": 0.04,
+   "tectonic_s": 2.118,
+   "typst_s": 0.03,
    "typst_bytes": {
-    "pdf": 8609,
-    "svg": 25721,
-    "png": 10751
+    "pdf": 10271,
+    "svg": 37758,
+    "png": 23682
+   },
+   "diff": 0.07,
+   "ink": 0.0
+  },
+  {
+   "tool": "circuit",
+   "example": "rc_charging",
+   "pdflatex_s": 1.04,
+   "latex_bytes": {
+    "pdf": 31146,
+    "svg": 10600,
+    "png": 10484
+   },
+   "tectonic_s": 2.109,
+   "typst_s": 0.033,
+   "typst_bytes": {
+    "pdf": 8608,
+    "svg": 25722,
+    "png": 10775
    },
    "diff": 0.0,
    "ink": 0.0
@@ -1046,14 +1711,14 @@
   {
    "tool": "circuit",
    "example": "rlc_oscilloscope",
-   "pdflatex_s": 1.285,
+   "pdflatex_s": 0.97,
    "latex_bytes": {
     "pdf": 81188,
     "svg": 23977,
     "png": 28394
    },
-   "tectonic_s": 3.33,
-   "typst_s": 0.039,
+   "tectonic_s": 2.218,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 16104,
     "svg": 57353,
@@ -1065,356 +1730,1249 @@
   {
    "tool": "circuit",
    "example": "series_lamp",
-   "pdflatex_s": 1.504,
+   "pdflatex_s": 0.939,
    "latex_bytes": {
-    "pdf": 30180,
+    "pdf": 30175,
     "svg": 10092,
-    "png": 13411
+    "png": 13414
    },
-   "tectonic_s": 3.078,
-   "typst_s": 0.042,
+   "tectonic_s": 1.842,
+   "typst_s": 0.039,
    "typst_bytes": {
-    "pdf": 8352,
-    "svg": 24280,
-    "png": 12797
+    "pdf": 8348,
+    "svg": 24281,
+    "png": 12871
    },
    "diff": 0.0,
    "ink": 0.0
   },
   {
+   "tool": "circuit",
+   "example": "two_meshes_solved",
+   "pdflatex_s": 1.053,
+   "latex_bytes": {
+    "pdf": 59655,
+    "svg": 23866,
+    "png": 34780
+   },
+   "tectonic_s": 1.923,
+   "typst_s": 0.041,
+   "typst_bytes": {
+    "pdf": 13009,
+    "svg": 54876,
+    "png": 36899
+   },
+   "diff": 1.27,
+   "ink": 0.17
+  },
+  {
+   "tool": "circuit",
+   "example": "wheatstone_bridge",
+   "pdflatex_s": 0.79,
+   "latex_bytes": {
+    "pdf": 63071,
+    "svg": 21628,
+    "png": 55826
+   },
+   "tectonic_s": 1.903,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 13772,
+    "svg": 48836,
+    "png": 56647
+   },
+   "diff": 0.14,
+   "ink": 0.03
+  },
+  {
    "tool": "climate_chart",
    "example": "cairo_desert",
-   "pdflatex_s": 1.604,
+   "pdflatex_s": 0.983,
    "latex_bytes": {
     "pdf": 125508,
     "svg": 79988,
     "png": 92016
    },
-   "tectonic_s": 3.391,
-   "typst_s": 0.099,
+   "tectonic_s": 1.979,
+   "typst_s": 0.086,
    "typst_bytes": {
     "pdf": 28675,
     "svg": 155792,
     "png": 91464
    },
    "diff": 0.73,
-   "ink": 0.64
+   "ink": 0.41
   },
   {
    "tool": "climate_chart",
    "example": "climate_statement",
-   "pdflatex_s": 1.498,
+   "pdflatex_s": 0.812,
    "latex_bytes": {
     "pdf": 114690,
     "svg": 56582,
     "png": 68306
    },
-   "tectonic_s": 2.743,
-   "typst_s": 0.082,
+   "tectonic_s": 1.974,
+   "typst_s": 0.068,
    "typst_bytes": {
     "pdf": 23837,
     "svg": 115909,
     "png": 69382
    },
    "diff": 0.26,
-   "ink": 0.23
+   "ink": 0.09
   },
   {
    "tool": "climate_chart",
    "example": "douala_monsoon",
-   "pdflatex_s": 1.275,
+   "pdflatex_s": 0.836,
    "latex_bytes": {
     "pdf": 125594,
     "svg": 88246,
     "png": 100244
    },
-   "tectonic_s": 3.435,
-   "typst_s": 0.152,
+   "tectonic_s": 2.012,
+   "typst_s": 0.088,
    "typst_bytes": {
     "pdf": 28970,
     "svg": 167500,
     "png": 100745
    },
    "diff": 0.23,
-   "ink": 0.17
+   "ink": 0.13
   },
   {
    "tool": "climate_chart",
    "example": "maroua_gaussen",
-   "pdflatex_s": 1.354,
+   "pdflatex_s": 0.83,
    "latex_bytes": {
     "pdf": 125190,
     "svg": 80976,
     "png": 103675
    },
-   "tectonic_s": 2.878,
-   "typst_s": 0.135,
+   "tectonic_s": 2.036,
+   "typst_s": 0.082,
    "typst_bytes": {
     "pdf": 28655,
     "svg": 153862,
     "png": 104115
    },
    "diff": 0.42,
-   "ink": 0.66
+   "ink": 0.4
   },
   {
    "tool": "climate_chart",
    "example": "moscow_continental",
-   "pdflatex_s": 1.257,
+   "pdflatex_s": 0.987,
    "latex_bytes": {
     "pdf": 122272,
     "svg": 79621,
     "png": 95027
    },
-   "tectonic_s": 2.564,
-   "typst_s": 0.098,
+   "tectonic_s": 2.169,
+   "typst_s": 0.073,
    "typst_bytes": {
     "pdf": 28311,
     "svg": 155385,
     "png": 94458
    },
    "diff": 0.03,
-   "ink": 0.22
+   "ink": 0.02
   },
   {
    "tool": "climate_chart",
    "example": "paris_oceanic",
-   "pdflatex_s": 1.311,
+   "pdflatex_s": 0.977,
    "latex_bytes": {
     "pdf": 121808,
     "svg": 86116,
     "png": 129171
    },
-   "tectonic_s": 2.71,
-   "typst_s": 0.144,
+   "tectonic_s": 1.8,
+   "typst_s": 0.102,
    "typst_bytes": {
     "pdf": 28943,
     "svg": 159843,
     "png": 127796
    },
    "diff": 0.1,
-   "ink": 0.28
+   "ink": 0.13
   },
   {
    "tool": "climate_chart",
    "example": "sydney_southern",
-   "pdflatex_s": 1.115,
+   "pdflatex_s": 0.929,
    "latex_bytes": {
     "pdf": 121836,
     "svg": 78633,
     "png": 88943
    },
-   "tectonic_s": 2.608,
-   "typst_s": 0.115,
+   "tectonic_s": 2.14,
+   "typst_s": 0.075,
    "typst_bytes": {
     "pdf": 28005,
     "svg": 153373,
     "png": 88434
    },
    "diff": 0.02,
-   "ink": 0.03
+   "ink": 0.01
   },
   {
    "tool": "climate_chart",
    "example": "yaounde_savanna",
-   "pdflatex_s": 1.422,
+   "pdflatex_s": 1.025,
    "latex_bytes": {
     "pdf": 149623,
     "svg": 98538,
     "png": 107246
    },
-   "tectonic_s": 3.011,
-   "typst_s": 0.119,
+   "tectonic_s": 2.051,
+   "typst_s": 0.085,
    "typst_bytes": {
     "pdf": 32960,
     "svg": 189545,
     "png": 109382
    },
    "diff": 0.24,
-   "ink": 0.49
+   "ink": 0.27
   },
   {
    "tool": "cross_section",
    "example": "folded_section",
-   "pdflatex_s": 2.7,
+   "pdflatex_s": 1.785,
    "latex_bytes": {
     "pdf": 288132,
     "svg": 499236,
     "png": 161865
    },
-   "tectonic_s": 6.818,
-   "typst_s": 0.227,
+   "tectonic_s": 3.818,
+   "typst_s": 0.159,
    "typst_bytes": {
     "pdf": 129840,
     "svg": 423082,
     "png": 165532
    },
    "diff": 0.16,
-   "ink": 0.62
+   "ink": 0.41
   },
   {
    "tool": "cross_section",
    "example": "folded_section_french",
-   "pdflatex_s": 3.389,
+   "pdflatex_s": 1.865,
    "latex_bytes": {
     "pdf": 329155,
     "svg": 637566,
     "png": 175034
    },
-   "tectonic_s": 5.652,
-   "typst_s": 0.346,
+   "tectonic_s": 4.262,
+   "typst_s": 0.216,
    "typst_bytes": {
     "pdf": 160421,
     "svg": 514000,
     "png": 176352
    },
    "diff": 0.15,
-   "ink": 0.43
+   "ink": 0.28
   },
   {
    "tool": "cross_section",
    "example": "graben_normal_faults",
-   "pdflatex_s": 4.94,
+   "pdflatex_s": 3.677,
    "latex_bytes": {
     "pdf": 533391,
     "svg": 1437226,
     "png": 171172
    },
-   "tectonic_s": 11.267,
-   "typst_s": 0.539,
+   "tectonic_s": 7.127,
+   "typst_s": 0.403,
    "typst_bytes": {
     "pdf": 344098,
     "svg": 972682,
     "png": 169272
    },
    "diff": 0.07,
-   "ink": 0.77
+   "ink": 0.57
   },
   {
    "tool": "cross_section",
    "example": "section_from_map",
-   "pdflatex_s": 4.125,
+   "pdflatex_s": 3.153,
    "latex_bytes": {
     "pdf": 495825,
     "svg": 1221292,
     "png": 241984
    },
-   "tectonic_s": 8.999,
-   "typst_s": 0.609,
+   "tectonic_s": 6.325,
+   "typst_s": 0.373,
    "typst_bytes": {
     "pdf": 287757,
     "svg": 888469,
     "png": 241945
    },
    "diff": 0.43,
-   "ink": 0.75
+   "ink": 0.46
   },
   {
    "tool": "cross_section",
    "example": "statement_draw_section",
-   "pdflatex_s": 1.662,
+   "pdflatex_s": 0.818,
    "latex_bytes": {
     "pdf": 193227,
     "svg": 97028,
     "png": 96293
    },
-   "tectonic_s": 3.19,
-   "typst_s": 0.077,
+   "tectonic_s": 2.272,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 39139,
     "svg": 179871,
     "png": 95858
    },
    "diff": 0.58,
-   "ink": 1.28
+   "ink": 0.65
   },
   {
    "tool": "cross_section",
    "example": "topographic_profile_map",
-   "pdflatex_s": 1.067,
+   "pdflatex_s": 0.973,
    "latex_bytes": {
     "pdf": 131373,
     "svg": 65570,
     "png": 70909
    },
-   "tectonic_s": 2.949,
-   "typst_s": 0.083,
+   "tectonic_s": 1.893,
+   "typst_s": 0.051,
    "typst_bytes": {
     "pdf": 27030,
     "svg": 121946,
     "png": 72554
    },
    "diff": 0.18,
-   "ink": 2.19
+   "ink": 1.13
   },
   {
    "tool": "cross_section",
    "example": "topographic_profile_statement",
-   "pdflatex_s": 1.231,
+   "pdflatex_s": 0.988,
    "latex_bytes": {
     "pdf": 128677,
     "svg": 53559,
     "png": 52693
    },
-   "tectonic_s": 2.398,
-   "typst_s": 0.052,
+   "tectonic_s": 2.048,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 24532,
     "svg": 107871,
     "png": 55301
    },
    "diff": 0.29,
-   "ink": 2.43
+   "ink": 1.35
   },
   {
    "tool": "cross_section",
    "example": "unconformity_pluton_dyke",
-   "pdflatex_s": 3.209,
+   "pdflatex_s": 1.83,
    "latex_bytes": {
     "pdf": 281607,
     "svg": 501205,
     "png": 259398
    },
-   "tectonic_s": 5.618,
-   "typst_s": 0.298,
+   "tectonic_s": 4.11,
+   "typst_s": 0.155,
    "typst_bytes": {
     "pdf": 133281,
     "svg": 459083,
     "png": 273361
    },
    "diff": 0.13,
-   "ink": 0.57
+   "ink": 0.3
+  },
+  {
+   "tool": "dipole_characteristic",
+   "example": "battery_and_resistor",
+   "pdflatex_s": 0.954,
+   "latex_bytes": {
+    "pdf": 61920,
+    "svg": 19678,
+    "png": 39303
+   },
+   "tectonic_s": 2.067,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 13443,
+    "svg": 44877,
+    "png": 30292
+   },
+   "diff": 1.1,
+   "ink": 0.32
+  },
+  {
+   "tool": "dipole_characteristic",
+   "example": "diode_threshold",
+   "pdflatex_s": 0.881,
+   "latex_bytes": {
+    "pdf": 62980,
+    "svg": 15644,
+    "png": 31640
+   },
+   "tectonic_s": 1.994,
+   "typst_s": 0.037,
+   "typst_bytes": {
+    "pdf": 11958,
+    "svg": 33910,
+    "png": 32180
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "dipole_characteristic",
+   "example": "lamp_operating_point_french",
+   "pdflatex_s": 0.935,
+   "latex_bytes": {
+    "pdf": 67258,
+    "svg": 26206,
+    "png": 39733
+   },
+   "tectonic_s": 2.123,
+   "typst_s": 0.045,
+   "typst_bytes": {
+    "pdf": 14970,
+    "svg": 53288,
+    "png": 37429
+   },
+   "diff": 1.53,
+   "ink": 0.41
+  },
+  {
+   "tool": "dipole_characteristic",
+   "example": "led_with_its_resistor",
+   "pdflatex_s": 0.931,
+   "latex_bytes": {
+    "pdf": 64848,
+    "svg": 28630,
+    "png": 51321
+   },
+   "tectonic_s": 2.133,
+   "typst_s": 0.045,
+   "typst_bytes": {
+    "pdf": 16713,
+    "svg": 58455,
+    "png": 52422
+   },
+   "diff": 1.27,
+   "ink": 0.35
+  },
+  {
+   "tool": "dipole_characteristic",
+   "example": "measured_generator_fit",
+   "pdflatex_s": 0.882,
+   "latex_bytes": {
+    "pdf": 57662,
+    "svg": 19122,
+    "png": 22708
+   },
+   "tectonic_s": 1.89,
+   "typst_s": 0.033,
+   "typst_bytes": {
+    "pdf": 12435,
+    "svg": 41517,
+    "png": 23194
+   },
+   "diff": 0.74,
+   "ink": 0.07
+  },
+  {
+   "tool": "dipole_characteristic",
+   "example": "motor_and_generator_statement",
+   "pdflatex_s": 0.739,
+   "latex_bytes": {
+    "pdf": 59970,
+    "svg": 17147,
+    "png": 22634
+   },
+   "tectonic_s": 1.838,
+   "typst_s": 0.041,
+   "typst_bytes": {
+    "pdf": 12401,
+    "svg": 39243,
+    "png": 22817
+   },
+   "diff": 0.11,
+   "ink": 0.0
+  },
+  {
+   "tool": "dipole_characteristic",
+   "example": "resistor_measured_french",
+   "pdflatex_s": 0.742,
+   "latex_bytes": {
+    "pdf": 55605,
+    "svg": 14825,
+    "png": 27517
+   },
+   "tectonic_s": 2.073,
+   "typst_s": 0.033,
+   "typst_bytes": {
+    "pdf": 11237,
+    "svg": 31425,
+    "png": 26897
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "dipole_characteristic",
+   "example": "zener_diode",
+   "pdflatex_s": 0.729,
+   "latex_bytes": {
+    "pdf": 58713,
+    "svg": 12833,
+    "png": 18314
+   },
+   "tectonic_s": 1.973,
+   "typst_s": 0.034,
+   "typst_bytes": {
+    "pdf": 11006,
+    "svg": 27807,
+    "png": 17893
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "distribution_board",
+   "example": "flat_french",
+   "pdflatex_s": 0.84,
+   "latex_bytes": {
+    "pdf": 129972,
+    "svg": 79865,
+    "png": 83656
+   },
+   "tectonic_s": 1.993,
+   "typst_s": 0.075,
+   "typst_bytes": {
+    "pdf": 27284,
+    "svg": 148863,
+    "png": 80471
+   },
+   "diff": 0.0,
+   "ink": 0.43
+  },
+  {
+   "tool": "distribution_board",
+   "example": "flat_panel_french",
+   "pdflatex_s": 0.983,
+   "latex_bytes": {
+    "pdf": 83621,
+    "svg": 59772,
+    "png": 57083
+   },
+   "tectonic_s": 1.969,
+   "typst_s": 0.057,
+   "typst_bytes": {
+    "pdf": 22598,
+    "svg": 111235,
+    "png": 56674
+   },
+   "diff": 0.26,
+   "ink": 1.02
+  },
+  {
+   "tool": "distribution_board",
+   "example": "small_board_with_powers",
+   "pdflatex_s": 0.759,
+   "latex_bytes": {
+    "pdf": 144071,
+    "svg": 48862,
+    "png": 51057
+   },
+   "tectonic_s": 2.042,
+   "typst_s": 0.046,
+   "typst_bytes": {
+    "pdf": 24061,
+    "svg": 107526,
+    "png": 51095
+   },
+   "diff": 5.98,
+   "ink": 2.67
+  },
+  {
+   "tool": "distribution_board",
+   "example": "statement_french",
+   "pdflatex_s": 0.88,
+   "latex_bytes": {
+    "pdf": 127601,
+    "svg": 53410,
+    "png": 53596
+   },
+   "tectonic_s": 1.933,
+   "typst_s": 0.053,
+   "typst_bytes": {
+    "pdf": 22872,
+    "svg": 105411,
+    "png": 53574
+   },
+   "diff": 0.02,
+   "ink": 0.07
+  },
+  {
+   "tool": "distribution_board",
+   "example": "uk_consumer_unit",
+   "pdflatex_s": 0.901,
+   "latex_bytes": {
+    "pdf": 121151,
+    "svg": 52714,
+    "png": 56415
+   },
+   "tectonic_s": 2.25,
+   "typst_s": 0.055,
+   "typst_bytes": {
+    "pdf": 22273,
+    "svg": 101714,
+    "png": 56603
+   },
+   "diff": 0.02,
+   "ink": 0.3
+  },
+  {
+   "tool": "electric_field",
+   "example": "capacitor_gap_to_find_french",
+   "pdflatex_s": 0.849,
+   "latex_bytes": {
+    "pdf": 48133,
+    "svg": 17632,
+    "png": 17129
+   },
+   "tectonic_s": 1.968,
+   "typst_s": 0.035,
+   "typst_bytes": {
+    "pdf": 9178,
+    "svg": 33147,
+    "png": 16694
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "electric_field",
+   "example": "capacitor_potentials",
+   "pdflatex_s": 0.82,
+   "latex_bytes": {
+    "pdf": 52451,
+    "svg": 31410,
+    "png": 40491
+   },
+   "tectonic_s": 1.863,
+   "typst_s": 0.043,
+   "typst_bytes": {
+    "pdf": 13960,
+    "svg": 66184,
+    "png": 43891
+   },
+   "diff": 4.26,
+   "ink": 1.87
+  },
+  {
+   "tool": "electric_field",
+   "example": "charged_pendulum",
+   "pdflatex_s": 0.829,
+   "latex_bytes": {
+    "pdf": 41843,
+    "svg": 29546,
+    "png": 39880
+   },
+   "tectonic_s": 2.119,
+   "typst_s": 0.044,
+   "typst_bytes": {
+    "pdf": 14047,
+    "svg": 63008,
+    "png": 40046
+   },
+   "diff": 0.0,
+   "ink": 0.07
+  },
+  {
+   "tool": "electric_field",
+   "example": "dipole_couple",
+   "pdflatex_s": 0.946,
+   "latex_bytes": {
+    "pdf": 66427,
+    "svg": 22865,
+    "png": 31457
+   },
+   "tectonic_s": 1.802,
+   "typst_s": 0.034,
+   "typst_bytes": {
+    "pdf": 13267,
+    "svg": 48063,
+    "png": 31959
+   },
+   "diff": 1.35,
+   "ink": 0.67
+  },
+  {
+   "tool": "electric_field",
+   "example": "dipole_field",
+   "pdflatex_s": 0.809,
+   "latex_bytes": {
+    "pdf": 106348,
+    "svg": 47511,
+    "png": 165959
+   },
+   "tectonic_s": 2.281,
+   "typst_s": 0.049,
+   "typst_bytes": {
+    "pdf": 19566,
+    "svg": 74776,
+    "png": 167758
+   },
+   "diff": 0.01,
+   "ink": 0.02
+  },
+  {
+   "tool": "electric_field",
+   "example": "field_at_a_point",
+   "pdflatex_s": 0.811,
+   "latex_bytes": {
+    "pdf": 57799,
+    "svg": 23006,
+    "png": 34784
+   },
+   "tectonic_s": 2.04,
+   "typst_s": 0.034,
+   "typst_bytes": {
+    "pdf": 11640,
+    "svg": 49159,
+    "png": 34671
+   },
+   "diff": 1.84,
+   "ink": 1.16
+  },
+  {
+   "tool": "electric_field",
+   "example": "millikan_drop",
+   "pdflatex_s": 0.93,
+   "latex_bytes": {
+    "pdf": 66621,
+    "svg": 30330,
+    "png": 27337
+   },
+   "tectonic_s": 1.901,
+   "typst_s": 0.037,
+   "typst_bytes": {
+    "pdf": 13575,
+    "svg": 65433,
+    "png": 26099
+   },
+   "diff": 1.8,
+   "ink": 1.01
+  },
+  {
+   "tool": "electric_field",
+   "example": "quadrupole",
+   "pdflatex_s": 0.828,
+   "latex_bytes": {
+    "pdf": 49950,
+    "svg": 32234,
+    "png": 129599
+   },
+   "tectonic_s": 1.874,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 11708,
+    "svg": 40289,
+    "png": 129900
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "electric_field",
+   "example": "rod_statement_french",
+   "pdflatex_s": 0.771,
+   "latex_bytes": {
+    "pdf": 41855,
+    "svg": 15651,
+    "png": 26119
+   },
+   "tectonic_s": 1.849,
+   "typst_s": 0.031,
+   "typst_bytes": {
+    "pdf": 10099,
+    "svg": 35917,
+    "png": 26182
+   },
+   "diff": 0.08,
+   "ink": 0.09
+  },
+  {
+   "tool": "electric_field",
+   "example": "triangle_statement",
+   "pdflatex_s": 0.704,
+   "latex_bytes": {
+    "pdf": 38812,
+    "svg": 10993,
+    "png": 28393
+   },
+   "tectonic_s": 1.699,
+   "typst_s": 0.029,
+   "typst_bytes": {
+    "pdf": 8633,
+    "svg": 24992,
+    "png": 26427
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "electric_field",
+   "example": "two_like_charges",
+   "pdflatex_s": 0.74,
+   "latex_bytes": {
+    "pdf": 57780,
+    "svg": 24232,
+    "png": 77158
+   },
+   "tectonic_s": 2.009,
+   "typst_s": 0.036,
+   "typst_bytes": {
+    "pdf": 11106,
+    "svg": 43240,
+    "png": 78622
+   },
+   "diff": 0.07,
+   "ink": 0.02
+  },
+  {
+   "tool": "electrical_plan",
+   "example": "bedroom_two_way",
+   "pdflatex_s": 0.942,
+   "latex_bytes": {
+    "pdf": 99396,
+    "svg": 39067,
+    "png": 49160
+   },
+   "tectonic_s": 1.98,
+   "typst_s": 0.031,
+   "typst_bytes": {
+    "pdf": 18249,
+    "svg": 69307,
+    "png": 49160
+   },
+   "diff": 0.03,
+   "ink": 0.0
+  },
+  {
+   "tool": "electrical_plan",
+   "example": "corridor_three_switches",
+   "pdflatex_s": 0.817,
+   "latex_bytes": {
+    "pdf": 74350,
+    "svg": 31139,
+    "png": 41553
+   },
+   "tectonic_s": 2.03,
+   "typst_s": 0.033,
+   "typst_bytes": {
+    "pdf": 14574,
+    "svg": 50875,
+    "png": 41969
+   },
+   "diff": 0.04,
+   "ink": 0.0
+  },
+  {
+   "tool": "electrical_plan",
+   "example": "flat_french",
+   "pdflatex_s": 1.078,
+   "latex_bytes": {
+    "pdf": 110411,
+    "svg": 88594,
+    "png": 124780
+   },
+   "tectonic_s": 2.416,
+   "typst_s": 0.055,
+   "typst_bytes": {
+    "pdf": 26624,
+    "svg": 138646,
+    "png": 125386
+   },
+   "diff": 0.09,
+   "ink": 0.0
+  },
+  {
+   "tool": "electrical_plan",
+   "example": "plan_to_complete_french",
+   "pdflatex_s": 0.822,
+   "latex_bytes": {
+    "pdf": 55965,
+    "svg": 32536,
+    "png": 36176
+   },
+   "tectonic_s": 1.862,
+   "typst_s": 0.036,
+   "typst_bytes": {
+    "pdf": 12586,
+    "svg": 58295,
+    "png": 36201
+   },
+   "diff": 0.2,
+   "ink": 0.0
+  },
+  {
+   "tool": "electrochemical_cell",
+   "example": "brine_french",
+   "pdflatex_s": 0.836,
+   "latex_bytes": {
+    "pdf": 56440,
+    "svg": 26020,
+    "png": 32880
+   },
+   "tectonic_s": 1.792,
+   "typst_s": 0.047,
+   "typst_bytes": {
+    "pdf": 13894,
+    "svg": 47093,
+    "png": 33775
+   },
+   "diff": 3.03,
+   "ink": 0.92
+  },
+  {
+   "tool": "electrochemical_cell",
+   "example": "copper_refining",
+   "pdflatex_s": 0.804,
+   "latex_bytes": {
+    "pdf": 54888,
+    "svg": 17019,
+    "png": 24770
+   },
+   "tectonic_s": 2.033,
+   "typst_s": 0.034,
+   "typst_bytes": {
+    "pdf": 11937,
+    "svg": 34929,
+    "png": 24655
+   },
+   "diff": 0.49,
+   "ink": 0.06
+  },
+  {
+   "tool": "electrochemical_cell",
+   "example": "copper_sulfate_electrolysis",
+   "pdflatex_s": 0.918,
+   "latex_bytes": {
+    "pdf": 66791,
+    "svg": 37212,
+    "png": 48580
+   },
+   "tectonic_s": 2.096,
+   "typst_s": 0.047,
+   "typst_bytes": {
+    "pdf": 18279,
+    "svg": 81162,
+    "png": 47923
+   },
+   "diff": 5.09,
+   "ink": 1.36
+  },
+  {
+   "tool": "electrochemical_cell",
+   "example": "daniell_cell",
+   "pdflatex_s": 0.851,
+   "latex_bytes": {
+    "pdf": 66159,
+    "svg": 44015,
+    "png": 66725
+   },
+   "tectonic_s": 1.812,
+   "typst_s": 0.047,
+   "typst_bytes": {
+    "pdf": 20595,
+    "svg": 96151,
+    "png": 66772
+   },
+   "diff": 2.17,
+   "ink": 1.18
+  },
+  {
+   "tool": "electrochemical_cell",
+   "example": "daniell_statement_french",
+   "pdflatex_s": 0.792,
+   "latex_bytes": {
+    "pdf": 62535,
+    "svg": 28583,
+    "png": 36476
+   },
+   "tectonic_s": 1.945,
+   "typst_s": 0.032,
+   "typst_bytes": {
+    "pdf": 15979,
+    "svg": 66577,
+    "png": 37294
+   },
+   "diff": 1.21,
+   "ink": 0.73
+  },
+  {
+   "tool": "electrochemical_cell",
+   "example": "gamma_rule",
+   "pdflatex_s": 0.883,
+   "latex_bytes": {
+    "pdf": 120956,
+    "svg": 48909,
+    "png": 63499
+   },
+   "tectonic_s": 1.979,
+   "typst_s": 0.052,
+   "typst_bytes": {
+    "pdf": 23260,
+    "svg": 107137,
+    "png": 66747
+   },
+   "diff": 2.49,
+   "ink": 0.76
+  },
+  {
+   "tool": "electrochemical_cell",
+   "example": "hydrogen_electrode",
+   "pdflatex_s": 0.903,
+   "latex_bytes": {
+    "pdf": 90286,
+    "svg": 48007,
+    "png": 69138
+   },
+   "tectonic_s": 1.787,
+   "typst_s": 0.054,
+   "typst_bytes": {
+    "pdf": 23234,
+    "svg": 105803,
+    "png": 69971
+   },
+   "diff": 4.09,
+   "ink": 1.69
+  },
+  {
+   "tool": "electrochemical_cell",
+   "example": "porous_wall_french",
+   "pdflatex_s": 0.752,
+   "latex_bytes": {
+    "pdf": 72346,
+    "svg": 48770,
+    "png": 71781
+   },
+   "tectonic_s": 2.097,
+   "typst_s": 0.058,
+   "typst_bytes": {
+    "pdf": 22529,
+    "svg": 109743,
+    "png": 75158
+   },
+   "diff": 1.94,
+   "ink": 0.8
+  },
+  {
+   "tool": "electrochemical_cell",
+   "example": "potential_scale_french",
+   "pdflatex_s": 0.932,
+   "latex_bytes": {
+    "pdf": 116182,
+    "svg": 45727,
+    "png": 55998
+   },
+   "tectonic_s": 2.174,
+   "typst_s": 0.045,
+   "typst_bytes": {
+    "pdf": 23312,
+    "svg": 99079,
+    "png": 55960
+   },
+   "diff": 0.13,
+   "ink": 0.0
+  },
+  {
+   "tool": "electrochemical_cell",
+   "example": "water_electrolyser_french",
+   "pdflatex_s": 0.958,
+   "latex_bytes": {
+    "pdf": 65461,
+    "svg": 39431,
+    "png": 47598
+   },
+   "tectonic_s": 1.964,
+   "typst_s": 0.039,
+   "typst_bytes": {
+    "pdf": 17962,
+    "svg": 78644,
+    "png": 45296
+   },
+   "diff": 5.54,
+   "ink": 1.71
+  },
+  {
+   "tool": "energy_profile",
+   "example": "bond_energies_french",
+   "pdflatex_s": 0.716,
+   "latex_bytes": {
+    "pdf": 59762,
+    "svg": 25789,
+    "png": 38709
+   },
+   "tectonic_s": 1.634,
+   "typst_s": 0.035,
+   "typst_bytes": {
+    "pdf": 14051,
+    "svg": 58644,
+    "png": 38373
+   },
+   "diff": 0.59,
+   "ink": 0.14
+  },
+  {
+   "tool": "energy_profile",
+   "example": "born_haber_sodium_chloride",
+   "pdflatex_s": 1.041,
+   "latex_bytes": {
+    "pdf": 68145,
+    "svg": 50537,
+    "png": 80876
+   },
+   "tectonic_s": 1.673,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 20952,
+    "svg": 111490,
+    "png": 81085
+   },
+   "diff": 1.91,
+   "ink": 0.71
+  },
+  {
+   "tool": "energy_profile",
+   "example": "catalysed_french",
+   "pdflatex_s": 0.903,
+   "latex_bytes": {
+    "pdf": 70236,
+    "svg": 36193,
+    "png": 60328
+   },
+   "tectonic_s": 1.794,
+   "typst_s": 0.029,
+   "typst_bytes": {
+    "pdf": 16515,
+    "svg": 73726,
+    "png": 60837
+   },
+   "diff": 0.59,
+   "ink": 0.47
+  },
+  {
+   "tool": "energy_profile",
+   "example": "endothermic_without_values_french",
+   "pdflatex_s": 0.895,
+   "latex_bytes": {
+    "pdf": 42692,
+    "svg": 20341,
+    "png": 39114
+   },
+   "tectonic_s": 1.93,
+   "typst_s": 0.028,
+   "typst_bytes": {
+    "pdf": 11647,
+    "svg": 37601,
+    "png": 40108
+   },
+   "diff": 0.02,
+   "ink": 0.0
+  },
+  {
+   "tool": "energy_profile",
+   "example": "hess_carbon_monoxide_french",
+   "pdflatex_s": 0.9,
+   "latex_bytes": {
+    "pdf": 57387,
+    "svg": 21323,
+    "png": 39324
+   },
+   "tectonic_s": 1.8,
+   "typst_s": 0.033,
+   "typst_bytes": {
+    "pdf": 11864,
+    "svg": 49861,
+    "png": 39466
+   },
+   "diff": 1.5,
+   "ink": 0.25
+  },
+  {
+   "tool": "energy_profile",
+   "example": "hydrogen_iodide",
+   "pdflatex_s": 0.717,
+   "latex_bytes": {
+    "pdf": 64493,
+    "svg": 27560,
+    "png": 45901
+   },
+   "tectonic_s": 1.939,
+   "typst_s": 0.034,
+   "typst_bytes": {
+    "pdf": 14831,
+    "svg": 59355,
+    "png": 46353
+   },
+   "diff": 0.63,
+   "ink": 0.33
+  },
+  {
+   "tool": "energy_profile",
+   "example": "two_steps",
+   "pdflatex_s": 0.919,
+   "latex_bytes": {
+    "pdf": 69365,
+    "svg": 33470,
+    "png": 52401
+   },
+   "tectonic_s": 1.911,
+   "typst_s": 0.037,
+   "typst_bytes": {
+    "pdf": 17552,
+    "svg": 72855,
+    "png": 51752
+   },
+   "diff": 3.79,
+   "ink": 1.52
   },
   {
    "tool": "foundation_section",
    "example": "block_wall_quantities",
-   "pdflatex_s": 1.365,
+   "pdflatex_s": 0.807,
    "latex_bytes": {
     "pdf": 64872,
     "svg": 65593,
     "png": 69049
    },
-   "tectonic_s": 2.705,
-   "typst_s": 0.056,
+   "tectonic_s": 1.961,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 20436,
     "svg": 97603,
     "png": 72556
    },
    "diff": 0.0,
-   "ink": 0.01
+   "ink": 0.0
   },
   {
    "tool": "foundation_section",
    "example": "concrete_wall_slab_comma",
-   "pdflatex_s": 1.663,
+   "pdflatex_s": 1.111,
    "latex_bytes": {
     "pdf": 74825,
     "svg": 112464,
     "png": 133393
    },
-   "tectonic_s": 3.512,
-   "typst_s": 0.076,
+   "tectonic_s": 2.457,
+   "typst_s": 0.066,
    "typst_bytes": {
     "pdf": 27950,
     "svg": 142586,
@@ -1426,14 +2984,14 @@
   {
    "tool": "foundation_section",
    "example": "numbered_statement",
-   "pdflatex_s": 1.751,
+   "pdflatex_s": 0.862,
    "latex_bytes": {
     "pdf": 91392,
     "svg": 88089,
     "png": 84719
    },
-   "tectonic_s": 3.126,
-   "typst_s": 0.072,
+   "tectonic_s": 2.114,
+   "typst_s": 0.064,
    "typst_bytes": {
     "pdf": 26229,
     "svg": 108553,
@@ -1445,71 +3003,71 @@
   {
    "tool": "foundation_section",
    "example": "rubble_wall_flat_footing",
-   "pdflatex_s": 1.31,
+   "pdflatex_s": 0.814,
    "latex_bytes": {
     "pdf": 65534,
     "svg": 64375,
     "png": 81159
    },
-   "tectonic_s": 2.853,
-   "typst_s": 0.05,
+   "tectonic_s": 1.918,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 20501,
     "svg": 94682,
     "png": 87118
    },
    "diff": 0.0,
-   "ink": 0.01
+   "ink": 0.0
   },
   {
    "tool": "geometry2d",
    "example": "circumcircle",
-   "pdflatex_s": 1.071,
+   "pdflatex_s": 0.76,
    "latex_bytes": {
     "pdf": 16528,
     "svg": 9496,
     "png": 42429
    },
-   "tectonic_s": 2.392,
-   "typst_s": 0.034,
+   "tectonic_s": 1.98,
+   "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 8318,
     "svg": 18527,
     "png": 43083
    },
    "diff": 0.0,
-   "ink": 0.04
+   "ink": 0.02
   },
   {
    "tool": "geometry2d",
    "example": "hexagon_and_sector",
-   "pdflatex_s": 1.079,
+   "pdflatex_s": 0.936,
    "latex_bytes": {
     "pdf": 36681,
     "svg": 12556,
     "png": 39946
    },
-   "tectonic_s": 2.842,
-   "typst_s": 0.053,
+   "tectonic_s": 2.051,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 9259,
     "svg": 26887,
     "png": 40514
    },
    "diff": 0.0,
-   "ink": 0.32
+   "ink": 0.0
   },
   {
    "tool": "geometry2d",
    "example": "incircle_and_bisectors",
-   "pdflatex_s": 1.386,
+   "pdflatex_s": 0.906,
    "latex_bytes": {
     "pdf": 12798,
     "svg": 8225,
     "png": 35694
    },
-   "tectonic_s": 2.104,
-   "typst_s": 0.038,
+   "tectonic_s": 1.763,
+   "typst_s": 0.033,
    "typst_bytes": {
     "pdf": 7678,
     "svg": 15900,
@@ -1521,14 +3079,14 @@
   {
    "tool": "geometry2d",
    "example": "pythagoras",
-   "pdflatex_s": 1.059,
+   "pdflatex_s": 0.895,
    "latex_bytes": {
     "pdf": 52481,
     "svg": 10965,
     "png": 18376
    },
-   "tectonic_s": 2.553,
-   "typst_s": 0.056,
+   "tectonic_s": 1.864,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 8965,
     "svg": 27508,
@@ -1540,52 +3098,52 @@
   {
    "tool": "geometry2d",
    "example": "rotation",
-   "pdflatex_s": 1.086,
+   "pdflatex_s": 0.751,
    "latex_bytes": {
     "pdf": 62856,
     "svg": 18028,
     "png": 25638
    },
-   "tectonic_s": 2.888,
-   "typst_s": 0.051,
+   "tectonic_s": 1.987,
+   "typst_s": 0.049,
    "typst_bytes": {
     "pdf": 11912,
     "svg": 35256,
     "png": 25182
    },
    "diff": 0.09,
-   "ink": 7.14
+   "ink": 0.21
   },
   {
    "tool": "geometry2d",
    "example": "tangents_from_a_point",
-   "pdflatex_s": 1.432,
+   "pdflatex_s": 0.727,
    "latex_bytes": {
     "pdf": 61196,
     "svg": 10563,
     "png": 34861
    },
-   "tectonic_s": 3.134,
-   "typst_s": 0.031,
+   "tectonic_s": 2.002,
+   "typst_s": 0.028,
    "typst_bytes": {
     "pdf": 8932,
     "svg": 23276,
     "png": 35039
    },
    "diff": 0.22,
-   "ink": 0.03
+   "ink": 0.0
   },
   {
    "tool": "geometry2d",
    "example": "vectors_parallelogram",
-   "pdflatex_s": 1.507,
+   "pdflatex_s": 0.708,
    "latex_bytes": {
     "pdf": 28536,
     "svg": 8481,
     "png": 20319
    },
-   "tectonic_s": 2.685,
-   "typst_s": 0.036,
+   "tectonic_s": 1.909,
+   "typst_s": 0.026,
    "typst_bytes": {
     "pdf": 7994,
     "svg": 16536,
@@ -1597,14 +3155,14 @@
   {
    "tool": "geometry3d",
    "example": "axes_plane",
-   "pdflatex_s": 1.157,
+   "pdflatex_s": 0.897,
    "latex_bytes": {
     "pdf": 9887,
     "svg": 8931,
     "png": 22039
    },
-   "tectonic_s": 2.613,
-   "typst_s": 0.041,
+   "tectonic_s": 2.001,
+   "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 8197,
     "svg": 19211,
@@ -1616,14 +3174,14 @@
   {
    "tool": "geometry3d",
    "example": "cone_section",
-   "pdflatex_s": 1.436,
+   "pdflatex_s": 0.948,
    "latex_bytes": {
     "pdf": 10334,
     "svg": 13056,
     "png": 28007
    },
-   "tectonic_s": 2.704,
-   "typst_s": 0.046,
+   "tectonic_s": 1.911,
+   "typst_s": 0.024,
    "typst_bytes": {
     "pdf": 8511,
     "svg": 17050,
@@ -1635,14 +3193,14 @@
   {
    "tool": "geometry3d",
    "example": "cube_diagonal",
-   "pdflatex_s": 0.889,
+   "pdflatex_s": 0.703,
    "latex_bytes": {
     "pdf": 9796,
     "svg": 10355,
     "png": 26956
    },
-   "tectonic_s": 4.078,
-   "typst_s": 0.031,
+   "tectonic_s": 1.967,
+   "typst_s": 0.026,
    "typst_bytes": {
     "pdf": 8302,
     "svg": 23453,
@@ -1654,14 +3212,14 @@
   {
    "tool": "geometry3d",
    "example": "cube_section",
-   "pdflatex_s": 1.16,
+   "pdflatex_s": 0.72,
    "latex_bytes": {
     "pdf": 11376,
     "svg": 15121,
     "png": 25946
    },
-   "tectonic_s": 3.159,
-   "typst_s": 0.044,
+   "tectonic_s": 1.759,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 9823,
     "svg": 33572,
@@ -1673,14 +3231,14 @@
   {
    "tool": "geometry3d",
    "example": "cylinder",
-   "pdflatex_s": 1.082,
+   "pdflatex_s": 0.928,
    "latex_bytes": {
     "pdf": 13000,
     "svg": 10167,
     "png": 16768
    },
-   "tectonic_s": 2.694,
-   "typst_s": 0.029,
+   "tectonic_s": 2.086,
+   "typst_s": 0.022,
    "typst_bytes": {
     "pdf": 8024,
     "svg": 11518,
@@ -1692,14 +3250,14 @@
   {
    "tool": "geometry3d",
    "example": "frustum",
-   "pdflatex_s": 1.073,
+   "pdflatex_s": 0.892,
    "latex_bytes": {
     "pdf": 12878,
     "svg": 8611,
     "png": 22606
    },
-   "tectonic_s": 2.567,
-   "typst_s": 0.029,
+   "tectonic_s": 1.737,
+   "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 7783,
     "svg": 10369,
@@ -1711,14 +3269,14 @@
   {
    "tool": "geometry3d",
    "example": "prism",
-   "pdflatex_s": 1.116,
+   "pdflatex_s": 0.907,
    "latex_bytes": {
     "pdf": 12419,
     "svg": 9302,
     "png": 22696
    },
-   "tectonic_s": 2.52,
-   "typst_s": 0.048,
+   "tectonic_s": 2.074,
+   "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 8180,
     "svg": 19163,
@@ -1730,14 +3288,14 @@
   {
    "tool": "geometry3d",
    "example": "pyramid",
-   "pdflatex_s": 1.061,
+   "pdflatex_s": 0.898,
    "latex_bytes": {
     "pdf": 8835,
     "svg": 6953,
     "png": 31281
    },
-   "tectonic_s": 2.779,
-   "typst_s": 0.029,
+   "tectonic_s": 2.007,
+   "typst_s": 0.024,
    "typst_bytes": {
     "pdf": 7171,
     "svg": 15414,
@@ -1749,14 +3307,14 @@
   {
    "tool": "geometry3d",
    "example": "sphere",
-   "pdflatex_s": 1.445,
+   "pdflatex_s": 0.789,
    "latex_bytes": {
     "pdf": 10530,
     "svg": 14802,
     "png": 34363
    },
-   "tectonic_s": 3.094,
-   "typst_s": 0.027,
+   "tectonic_s": 2.058,
+   "typst_s": 0.028,
    "typst_bytes": {
     "pdf": 8692,
     "svg": 14738,
@@ -1768,14 +3326,14 @@
   {
    "tool": "geometry3d",
    "example": "tetrahedron",
-   "pdflatex_s": 1.127,
+   "pdflatex_s": 0.865,
    "latex_bytes": {
     "pdf": 8353,
     "svg": 5016,
     "png": 18946
    },
-   "tectonic_s": 2.378,
-   "typst_s": 0.033,
+   "tectonic_s": 1.986,
+   "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 6757,
     "svg": 11318,
@@ -1787,14 +3345,14 @@
   {
    "tool": "geometry3d",
    "example": "vectors",
-   "pdflatex_s": 1.072,
+   "pdflatex_s": 0.751,
    "latex_bytes": {
     "pdf": 12623,
     "svg": 7698,
     "png": 15554
    },
-   "tectonic_s": 2.889,
-   "typst_s": 0.031,
+   "tectonic_s": 1.999,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 7606,
     "svg": 15487,
@@ -1806,147 +3364,147 @@
   {
    "tool": "grain_size",
    "example": "beach_sand_folk_ward",
-   "pdflatex_s": 1.412,
+   "pdflatex_s": 1.058,
    "latex_bytes": {
     "pdf": 124840,
     "svg": 108800,
     "png": 132094
    },
-   "tectonic_s": 3.446,
-   "typst_s": 0.081,
+   "tectonic_s": 2.242,
+   "typst_s": 0.073,
    "typst_bytes": {
     "pdf": 36951,
     "svg": 218078,
     "png": 125568
    },
    "diff": 2.03,
-   "ink": 10.01
+   "ink": 4.84
   },
   {
    "tool": "grain_size",
    "example": "clay_hydrometer_and_gravel",
-   "pdflatex_s": 1.626,
+   "pdflatex_s": 0.888,
    "latex_bytes": {
     "pdf": 136637,
     "svg": 161938,
     "png": 237840
    },
-   "tectonic_s": 3.891,
-   "typst_s": 0.128,
+   "tectonic_s": 2.461,
+   "typst_s": 0.108,
    "typst_bytes": {
     "pdf": 46448,
     "svg": 299553,
     "png": 235940
    },
    "diff": 5.93,
-   "ink": 12.09
+   "ink": 6.78
   },
   {
    "tool": "grain_size",
    "example": "fine_soils_french_chart",
-   "pdflatex_s": 1.199,
+   "pdflatex_s": 0.973,
    "latex_bytes": {
     "pdf": 120213,
     "svg": 74764,
     "png": 97474
    },
-   "tectonic_s": 3.196,
-   "typst_s": 0.077,
+   "tectonic_s": 2.066,
+   "typst_s": 0.069,
    "typst_bytes": {
     "pdf": 30120,
     "svg": 154488,
     "png": 98140
    },
    "diff": 6.28,
-   "ink": 5.87
+   "ink": 4.24
   },
   {
    "tool": "grain_size",
    "example": "lateritic_gravel_gtr",
-   "pdflatex_s": 1.493,
+   "pdflatex_s": 1.106,
    "latex_bytes": {
     "pdf": 157813,
     "svg": 154985,
     "png": 212839
    },
-   "tectonic_s": 3.973,
-   "typst_s": 0.133,
+   "tectonic_s": 2.293,
+   "typst_s": 0.114,
    "typst_bytes": {
     "pdf": 45676,
     "svg": 304294,
     "png": 215043
    },
    "diff": 4.1,
-   "ink": 7.12
+   "ink": 4.15
   },
   {
    "tool": "grain_size",
    "example": "road_materials_astm",
-   "pdflatex_s": 1.438,
+   "pdflatex_s": 1.065,
    "latex_bytes": {
     "pdf": 135009,
     "svg": 162766,
     "png": 256928
    },
-   "tectonic_s": 3.408,
-   "typst_s": 0.12,
+   "tectonic_s": 2.367,
+   "typst_s": 0.093,
    "typst_bytes": {
     "pdf": 45710,
     "svg": 294677,
     "png": 256570
    },
    "diff": 6.13,
-   "ink": 10.03
+   "ink": 6.93
   },
   {
    "tool": "grain_size",
    "example": "sandy_soil_sieve_masses",
-   "pdflatex_s": 1.353,
+   "pdflatex_s": 1.051,
    "latex_bytes": {
     "pdf": 155896,
     "svg": 154555,
     "png": 219283
    },
-   "tectonic_s": 2.814,
-   "typst_s": 0.118,
+   "tectonic_s": 2.089,
+   "typst_s": 0.092,
    "typst_bytes": {
     "pdf": 44036,
     "svg": 295718,
     "png": 222855
    },
    "diff": 2.64,
-   "ink": 9.93
+   "ink": 4.47
   },
   {
    "tool": "grain_size",
    "example": "statement_sieve_analysis",
-   "pdflatex_s": 1.262,
+   "pdflatex_s": 1.101,
    "latex_bytes": {
     "pdf": 137435,
     "svg": 100087,
     "png": 147194
    },
-   "tectonic_s": 2.831,
-   "typst_s": 0.098,
+   "tectonic_s": 2.465,
+   "typst_s": 0.089,
    "typst_bytes": {
     "pdf": 32868,
     "svg": 195546,
     "png": 148110
    },
    "diff": 2.14,
-   "ink": 8.73
+   "ink": 1.67
   },
   {
    "tool": "graph",
    "example": "directed_cycle",
-   "pdflatex_s": 1.339,
+   "pdflatex_s": 0.843,
    "latex_bytes": {
     "pdf": 7859,
     "svg": 4318,
     "png": 14312
    },
-   "tectonic_s": 3.158,
-   "typst_s": 0.029,
+   "tectonic_s": 2.031,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 6562,
     "svg": 8628,
@@ -1958,14 +3516,14 @@
   {
    "tool": "graph",
    "example": "undirected_k4",
-   "pdflatex_s": 1.158,
+   "pdflatex_s": 0.79,
    "latex_bytes": {
     "pdf": 27326,
     "svg": 17909,
     "png": 22743
    },
-   "tectonic_s": 2.673,
-   "typst_s": 0.028,
+   "tectonic_s": 2.068,
+   "typst_s": 0.029,
    "typst_bytes": {
     "pdf": 12669,
     "svg": 13216,
@@ -1977,14 +3535,14 @@
   {
    "tool": "graph",
    "example": "weighted_digraph",
-   "pdflatex_s": 1.177,
+   "pdflatex_s": 0.985,
    "latex_bytes": {
     "pdf": 33653,
     "svg": 18158,
     "png": 30425
    },
-   "tectonic_s": 2.516,
-   "typst_s": 0.061,
+   "tectonic_s": 2.169,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 11437,
     "svg": 34557,
@@ -1994,92 +3552,301 @@
    "ink": 0.0
   },
   {
+   "tool": "induction",
+   "example": "alternator",
+   "pdflatex_s": 0.872,
+   "latex_bytes": {
+    "pdf": 108984,
+    "svg": 46473,
+    "png": 76888
+   },
+   "tectonic_s": 2.14,
+   "typst_s": 0.055,
+   "typst_bytes": {
+    "pdf": 23630,
+    "svg": 99721,
+    "png": 76754
+   },
+   "diff": 2.08,
+   "ink": 0.62
+  },
+  {
+   "tool": "induction",
+   "example": "changing_field",
+   "pdflatex_s": 0.854,
+   "latex_bytes": {
+    "pdf": 78872,
+    "svg": 29654,
+    "png": 50539
+   },
+   "tectonic_s": 2.078,
+   "typst_s": 0.06,
+   "typst_bytes": {
+    "pdf": 17450,
+    "svg": 64821,
+    "png": 48179
+   },
+   "diff": 0.41,
+   "ink": 0.05
+  },
+  {
+   "tool": "induction",
+   "example": "lenz_magnet_away",
+   "pdflatex_s": 0.848,
+   "latex_bytes": {
+    "pdf": 81126,
+    "svg": 25869,
+    "png": 33941
+   },
+   "tectonic_s": 1.922,
+   "typst_s": 0.042,
+   "typst_bytes": {
+    "pdf": 17878,
+    "svg": 56806,
+    "png": 34788
+   },
+   "diff": 0.81,
+   "ink": 0.4
+  },
+  {
+   "tool": "induction",
+   "example": "lenz_magnet_towards",
+   "pdflatex_s": 0.935,
+   "latex_bytes": {
+    "pdf": 64806,
+    "svg": 11570,
+    "png": 16528
+   },
+   "tectonic_s": 1.744,
+   "typst_s": 0.028,
+   "typst_bytes": {
+    "pdf": 13106,
+    "svg": 22039,
+    "png": 16544
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "induction",
+   "example": "limit_speed_french",
+   "pdflatex_s": 0.858,
+   "latex_bytes": {
+    "pdf": 47169,
+    "svg": 41927,
+    "png": 43139
+   },
+   "tectonic_s": 2.067,
+   "typst_s": 0.041,
+   "typst_bytes": {
+    "pdf": 16807,
+    "svg": 70373,
+    "png": 44271
+   },
+   "diff": 3.27,
+   "ink": 1.61
+  },
+  {
+   "tool": "induction",
+   "example": "loop_statement_french",
+   "pdflatex_s": 0.992,
+   "latex_bytes": {
+    "pdf": 62240,
+    "svg": 38613,
+    "png": 43676
+   },
+   "tectonic_s": 1.992,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 17361,
+    "svg": 60115,
+    "png": 43729
+   },
+   "diff": 0.0,
+   "ink": 0.06
+  },
+  {
+   "tool": "induction",
+   "example": "loop_through_a_field",
+   "pdflatex_s": 0.813,
+   "latex_bytes": {
+    "pdf": 78440,
+    "svg": 51424,
+    "png": 87157
+   },
+   "tectonic_s": 1.805,
+   "typst_s": 0.064,
+   "typst_bytes": {
+    "pdf": 22838,
+    "svg": 102823,
+    "png": 86387
+   },
+   "diff": 1.16,
+   "ink": 0.37
+  },
+  {
+   "tool": "induction",
+   "example": "moving_rod",
+   "pdflatex_s": 0.927,
+   "latex_bytes": {
+    "pdf": 42556,
+    "svg": 24041,
+    "png": 34292
+   },
+   "tectonic_s": 2.083,
+   "typst_s": 0.034,
+   "typst_bytes": {
+    "pdf": 12594,
+    "svg": 51338,
+    "png": 36223
+   },
+   "diff": 2.68,
+   "ink": 1.14
+  },
+  {
+   "tool": "induction",
+   "example": "self_induction_french",
+   "pdflatex_s": 0.781,
+   "latex_bytes": {
+    "pdf": 64917,
+    "svg": 22319,
+    "png": 45073
+   },
+   "tectonic_s": 1.976,
+   "typst_s": 0.045,
+   "typst_bytes": {
+    "pdf": 14534,
+    "svg": 48102,
+    "png": 43932
+   },
+   "diff": 0.03,
+   "ink": 0.0
+  },
+  {
+   "tool": "induction",
+   "example": "transformer",
+   "pdflatex_s": 0.921,
+   "latex_bytes": {
+    "pdf": 51813,
+    "svg": 25303,
+    "png": 39108
+   },
+   "tectonic_s": 1.92,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 12716,
+    "svg": 55119,
+    "png": 40243
+   },
+   "diff": 3.13,
+   "ink": 1.44
+  },
+  {
+   "tool": "induction",
+   "example": "triangular_flux",
+   "pdflatex_s": 0.949,
+   "latex_bytes": {
+    "pdf": 63769,
+    "svg": 21585,
+    "png": 38209
+   },
+   "tectonic_s": 1.817,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 13691,
+    "svg": 45723,
+    "png": 37084
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
    "tool": "karnaugh_map",
    "example": "four_variable_wrap",
-   "pdflatex_s": 1.095,
+   "pdflatex_s": 0.868,
    "latex_bytes": {
     "pdf": 73794,
     "svg": 19839,
     "png": 29329
    },
-   "tectonic_s": 2.05,
-   "typst_s": 0.042,
+   "tectonic_s": 2.077,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 15134,
     "svg": 40667,
     "png": 30104
    },
    "diff": 0.22,
-   "ink": 0.02
+   "ink": 0.01
   },
   {
    "tool": "karnaugh_map",
    "example": "karnaugh_statement",
-   "pdflatex_s": 1.258,
+   "pdflatex_s": 0.75,
    "latex_bytes": {
     "pdf": 49209,
     "svg": 14005,
     "png": 18579
    },
-   "tectonic_s": 2.409,
-   "typst_s": 0.032,
+   "tectonic_s": 1.888,
+   "typst_s": 0.029,
    "typst_bytes": {
     "pdf": 12058,
     "svg": 31081,
     "png": 19391
    },
    "diff": 0.01,
-   "ink": 4.14
+   "ink": 0.0
   },
   {
    "tool": "karnaugh_map",
    "example": "product_of_sums",
-   "pdflatex_s": 1.136,
+   "pdflatex_s": 0.91,
    "latex_bytes": {
     "pdf": 77826,
     "svg": 22830,
     "png": 39190
    },
-   "tectonic_s": 2.553,
-   "typst_s": 0.056,
+   "tectonic_s": 1.91,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 15912,
     "svg": 47844,
     "png": 37331
    },
    "diff": 0.6,
-   "ink": 0.8
+   "ink": 0.04
   },
   {
    "tool": "karnaugh_map",
    "example": "seven_segment_a",
-   "pdflatex_s": 1.379,
+   "pdflatex_s": 0.874,
    "latex_bytes": {
     "pdf": 78325,
     "svg": 23489,
     "png": 39063
    },
-   "tectonic_s": 2.331,
-   "typst_s": 0.043,
+   "tectonic_s": 1.787,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 16538,
     "svg": 47242,
     "png": 36844
    },
    "diff": 0.73,
-   "ink": 0.76
+   "ink": 0.16
   },
   {
    "tool": "karnaugh_map",
    "example": "three_variables",
-   "pdflatex_s": 1.075,
+   "pdflatex_s": 0.993,
    "latex_bytes": {
     "pdf": 48934,
     "svg": 8844,
     "png": 14746
    },
-   "tectonic_s": 3.203,
-   "typst_s": 0.045,
+   "tectonic_s": 1.941,
+   "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 11086,
     "svg": 19356,
@@ -2091,71 +3858,470 @@
   {
    "tool": "karnaugh_map",
    "example": "with_dont_cares",
-   "pdflatex_s": 1.069,
+   "pdflatex_s": 0.925,
    "latex_bytes": {
     "pdf": 100899,
     "svg": 26011,
     "png": 34709
    },
-   "tectonic_s": 2.346,
-   "typst_s": 0.05,
+   "tectonic_s": 2.1,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 19019,
     "svg": 58340,
     "png": 34344
    },
    "diff": 0.06,
-   "ink": 0.08
+   "ink": 0.01
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "buchner_french",
+   "pdflatex_s": 0.801,
+   "latex_bytes": {
+    "pdf": 32348,
+    "svg": 29229,
+    "png": 44652
+   },
+   "tectonic_s": 2.022,
+   "typst_s": 0.031,
+   "typst_bytes": {
+    "pdf": 9976,
+    "svg": 45825,
+    "png": 45024
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "dilution_french",
+   "pdflatex_s": 0.941,
+   "latex_bytes": {
+    "pdf": 109205,
+    "svg": 43383,
+    "png": 64128
+   },
+   "tectonic_s": 2.015,
+   "typst_s": 0.041,
+   "typst_bytes": {
+    "pdf": 20652,
+    "svg": 83850,
+    "png": 66576
+   },
+   "diff": 3.24,
+   "ink": 1.99
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "filtration",
+   "pdflatex_s": 0.92,
+   "latex_bytes": {
+    "pdf": 47739,
+    "svg": 22276,
+    "png": 51727
+   },
+   "tectonic_s": 1.808,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 12064,
+    "svg": 41825,
+    "png": 52085
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "fractional_distillation",
+   "pdflatex_s": 0.926,
+   "latex_bytes": {
+    "pdf": 44414,
+    "svg": 45867,
+    "png": 107010
+   },
+   "tectonic_s": 2.106,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 15294,
+    "svg": 69494,
+    "png": 107283
+   },
+   "diff": 0.08,
+   "ink": 0.02
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "hydrogen_over_water",
+   "pdflatex_s": 0.982,
+   "latex_bytes": {
+    "pdf": 73801,
+    "svg": 45512,
+    "png": 58485
+   },
+   "tectonic_s": 2.013,
+   "typst_s": 0.049,
+   "typst_bytes": {
+    "pdf": 16160,
+    "svg": 75268,
+    "png": 59139
+   },
+   "diff": 0.0,
+   "ink": 0.01
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "indicator_titration_french",
+   "pdflatex_s": 0.888,
+   "latex_bytes": {
+    "pdf": 68866,
+    "svg": 35160,
+    "png": 45086
+   },
+   "tectonic_s": 2.006,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 14496,
+    "svg": 64933,
+    "png": 43742
+   },
+   "diff": 0.01,
+   "ink": 0.11
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "ph_titration",
+   "pdflatex_s": 0.905,
+   "latex_bytes": {
+    "pdf": 72136,
+    "svg": 41244,
+    "png": 50689
+   },
+   "tectonic_s": 2.16,
+   "typst_s": 0.05,
+   "typst_bytes": {
+    "pdf": 15552,
+    "svg": 72225,
+    "png": 50485
+   },
+   "diff": 0.0,
+   "ink": 0.06
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "reflux_french",
+   "pdflatex_s": 0.945,
+   "latex_bytes": {
+    "pdf": 54663,
+    "svg": 42503,
+    "png": 78432
+   },
+   "tectonic_s": 2.097,
+   "typst_s": 0.036,
+   "typst_bytes": {
+    "pdf": 15069,
+    "svg": 64958,
+    "png": 79428
+   },
+   "diff": 0.1,
+   "ink": 0.0
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "reflux_numbered",
+   "pdflatex_s": 0.966,
+   "latex_bytes": {
+    "pdf": 59416,
+    "svg": 44982,
+    "png": 85999
+   },
+   "tectonic_s": 1.991,
+   "typst_s": 0.033,
+   "typst_bytes": {
+    "pdf": 15535,
+    "svg": 68143,
+    "png": 85958
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "separating_funnel_french",
+   "pdflatex_s": 0.932,
+   "latex_bytes": {
+    "pdf": 52327,
+    "svg": 29555,
+    "png": 46264
+   },
+   "tectonic_s": 2.1,
+   "typst_s": 0.035,
+   "typst_bytes": {
+    "pdf": 13036,
+    "svg": 50307,
+    "png": 46894
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "lab_apparatus",
+   "example": "steam_distillation_french",
+   "pdflatex_s": 0.972,
+   "latex_bytes": {
+    "pdf": 35144,
+    "svg": 45029,
+    "png": 97053
+   },
+   "tectonic_s": 2.035,
+   "typst_s": 0.034,
+   "typst_bytes": {
+    "pdf": 12226,
+    "svg": 65382,
+    "png": 97151
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "laplace_force",
+   "example": "barlow_wheel",
+   "pdflatex_s": 0.887,
+   "latex_bytes": {
+    "pdf": 43281,
+    "svg": 52266,
+    "png": 62621
+   },
+   "tectonic_s": 2.109,
+   "typst_s": 0.042,
+   "typst_bytes": {
+    "pdf": 19322,
+    "svg": 75965,
+    "png": 63279
+   },
+   "diff": 1.12,
+   "ink": 0.3
+  },
+  {
+   "tool": "laplace_force",
+   "example": "cotton_balance",
+   "pdflatex_s": 0.96,
+   "latex_bytes": {
+    "pdf": 53904,
+    "svg": 30301,
+    "png": 32674
+   },
+   "tectonic_s": 2.108,
+   "typst_s": 0.044,
+   "typst_bytes": {
+    "pdf": 14137,
+    "svg": 59768,
+    "png": 32005
+   },
+   "diff": 2.25,
+   "ink": 0.67
+  },
+  {
+   "tool": "laplace_force",
+   "example": "cotton_balance_statement",
+   "pdflatex_s": 0.902,
+   "latex_bytes": {
+    "pdf": 52002,
+    "svg": 23845,
+    "png": 24706
+   },
+   "tectonic_s": 1.943,
+   "typst_s": 0.035,
+   "typst_bytes": {
+    "pdf": 11809,
+    "svg": 45293,
+    "png": 24946
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "laplace_force",
+   "example": "couple_on_a_coil",
+   "pdflatex_s": 0.739,
+   "latex_bytes": {
+    "pdf": 59899,
+    "svg": 26180,
+    "png": 39175
+   },
+   "tectonic_s": 1.746,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 13281,
+    "svg": 56594,
+    "png": 38883
+   },
+   "diff": 2.54,
+   "ink": 1.27
+  },
+  {
+   "tool": "laplace_force",
+   "example": "hanging_rod",
+   "pdflatex_s": 0.735,
+   "latex_bytes": {
+    "pdf": 41097,
+    "svg": 26201,
+    "png": 35092
+   },
+   "tectonic_s": 2.113,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 13259,
+    "svg": 58093,
+    "png": 34953
+   },
+   "diff": 0.2,
+   "ink": 0.11
+  },
+  {
+   "tool": "laplace_force",
+   "example": "inclined_rails_french",
+   "pdflatex_s": 0.834,
+   "latex_bytes": {
+    "pdf": 40976,
+    "svg": 24842,
+    "png": 38850
+   },
+   "tectonic_s": 2.134,
+   "typst_s": 0.037,
+   "typst_bytes": {
+    "pdf": 13418,
+    "svg": 57468,
+    "png": 39406
+   },
+   "diff": 1.78,
+   "ink": 0.63
+  },
+  {
+   "tool": "laplace_force",
+   "example": "moving_coil_meter",
+   "pdflatex_s": 0.875,
+   "latex_bytes": {
+    "pdf": 83807,
+    "svg": 34365,
+    "png": 64278
+   },
+   "tectonic_s": 2.202,
+   "typst_s": 0.039,
+   "typst_bytes": {
+    "pdf": 16288,
+    "svg": 69117,
+    "png": 62621
+   },
+   "diff": 1.25,
+   "ink": 0.48
+  },
+  {
+   "tool": "laplace_force",
+   "example": "parallel_conductors",
+   "pdflatex_s": 0.946,
+   "latex_bytes": {
+    "pdf": 53592,
+    "svg": 18172,
+    "png": 24862
+   },
+   "tectonic_s": 1.945,
+   "typst_s": 0.036,
+   "typst_bytes": {
+    "pdf": 10997,
+    "svg": 39949,
+    "png": 24451
+   },
+   "diff": 0.99,
+   "ink": 0.3
+  },
+  {
+   "tool": "laplace_force",
+   "example": "pivoted_rod_mercury",
+   "pdflatex_s": 0.854,
+   "latex_bytes": {
+    "pdf": 44211,
+    "svg": 33204,
+    "png": 44882
+   },
+   "tectonic_s": 2.12,
+   "typst_s": 0.043,
+   "typst_bytes": {
+    "pdf": 17388,
+    "svg": 71648,
+    "png": 44364
+   },
+   "diff": 0.92,
+   "ink": 0.81
+  },
+  {
+   "tool": "laplace_force",
+   "example": "rod_on_rails",
+   "pdflatex_s": 0.924,
+   "latex_bytes": {
+    "pdf": 54713,
+    "svg": 39576,
+    "png": 42044
+   },
+   "tectonic_s": 1.862,
+   "typst_s": 0.036,
+   "typst_bytes": {
+    "pdf": 15711,
+    "svg": 62557,
+    "png": 42435
+   },
+   "diff": 1.28,
+   "ink": 0.55
   },
   {
    "tool": "logic_diagram",
    "example": "full_adder",
-   "pdflatex_s": 1.125,
+   "pdflatex_s": 0.945,
    "latex_bytes": {
     "pdf": 115749,
     "svg": 27756,
     "png": 32679
    },
-   "tectonic_s": 2.313,
-   "typst_s": 0.042,
+   "tectonic_s": 2.083,
+   "typst_s": 0.033,
    "typst_bytes": {
     "pdf": 13799,
     "svg": 58253,
     "png": 33847
    },
    "diff": 1.42,
-   "ink": 0.99
+   "ink": 0.58
   },
   {
    "tool": "logic_diagram",
    "example": "ieee_terminals",
-   "pdflatex_s": 1.014,
+   "pdflatex_s": 0.829,
    "latex_bytes": {
     "pdf": 32707,
     "svg": 7298,
     "png": 12534
    },
-   "tectonic_s": 2.376,
-   "typst_s": 0.029,
+   "tectonic_s": 2.125,
+   "typst_s": 0.028,
    "typst_bytes": {
     "pdf": 7201,
     "svg": 13970,
     "png": 12570
    },
    "diff": 1.21,
-   "ink": 0.36
+   "ink": 0.05
   },
   {
    "tool": "logic_diagram",
    "example": "logic_statement",
-   "pdflatex_s": 0.964,
+   "pdflatex_s": 0.852,
    "latex_bytes": {
     "pdf": 55179,
     "svg": 16882,
     "png": 23281
    },
-   "tectonic_s": 2.89,
-   "typst_s": 0.031,
+   "tectonic_s": 1.946,
+   "typst_s": 0.029,
    "typst_bytes": {
     "pdf": 10901,
     "svg": 31642,
@@ -2167,90 +4333,299 @@
   {
    "tool": "logic_diagram",
    "example": "nand_only",
-   "pdflatex_s": 0.889,
+   "pdflatex_s": 0.939,
    "latex_bytes": {
     "pdf": 58378,
     "svg": 20504,
     "png": 26473
    },
-   "tectonic_s": 2.91,
-   "typst_s": 0.034,
+   "tectonic_s": 1.77,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 12057,
     "svg": 40188,
     "png": 26786
    },
    "diff": 1.01,
-   "ink": 0.1
+   "ink": 0.0
   },
   {
    "tool": "logic_diagram",
    "example": "nor_only_xor",
-   "pdflatex_s": 1.095,
+   "pdflatex_s": 0.955,
    "latex_bytes": {
     "pdf": 55958,
     "svg": 24479,
     "png": 39056
    },
-   "tectonic_s": 2.664,
-   "typst_s": 0.052,
+   "tectonic_s": 2.107,
+   "typst_s": 0.033,
    "typst_bytes": {
     "pdf": 12806,
     "svg": 44453,
     "png": 38177
    },
    "diff": 5.99,
-   "ink": 1.02
+   "ink": 0.71
   },
   {
    "tool": "logic_diagram",
    "example": "sum_of_products",
-   "pdflatex_s": 1.513,
+   "pdflatex_s": 0.74,
    "latex_bytes": {
     "pdf": 33264,
     "svg": 15279,
     "png": 28096
    },
-   "tectonic_s": 2.428,
-   "typst_s": 0.038,
+   "tectonic_s": 1.908,
+   "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 8417,
     "svg": 23129,
     "png": 28453
    },
    "diff": 2.29,
-   "ink": 1.29
+   "ink": 0.86
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "bar_magnet_needles",
+   "pdflatex_s": 0.87,
+   "latex_bytes": {
+    "pdf": 25620,
+    "svg": 23890,
+    "png": 110951
+   },
+   "tectonic_s": 1.747,
+   "typst_s": 0.033,
+   "typst_bytes": {
+    "pdf": 10489,
+    "svg": 24636,
+    "png": 112233
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "compass_in_a_solenoid",
+   "pdflatex_s": 1.012,
+   "latex_bytes": {
+    "pdf": 83535,
+    "svg": 27943,
+    "png": 40176
+   },
+   "tectonic_s": 1.992,
+   "typst_s": 0.03,
+   "typst_bytes": {
+    "pdf": 14965,
+    "svg": 62482,
+    "png": 40807
+   },
+   "diff": 4.87,
+   "ink": 1.7
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "current_loop",
+   "pdflatex_s": 1.037,
+   "latex_bytes": {
+    "pdf": 69935,
+    "svg": 35461,
+    "png": 94741
+   },
+   "tectonic_s": 2.058,
+   "typst_s": 0.036,
+   "typst_bytes": {
+    "pdf": 14911,
+    "svg": 52514,
+    "png": 94462
+   },
+   "diff": 0.13,
+   "ink": 0.0
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "helmholtz_coils",
+   "pdflatex_s": 1.005,
+   "latex_bytes": {
+    "pdf": 90852,
+    "svg": 51957,
+    "png": 133686
+   },
+   "tectonic_s": 2.438,
+   "typst_s": 0.049,
+   "typst_bytes": {
+    "pdf": 20776,
+    "svg": 79953,
+    "png": 132205
+   },
+   "diff": 0.08,
+   "ink": 0.03
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "horseshoe_magnet",
+   "pdflatex_s": 0.958,
+   "latex_bytes": {
+    "pdf": 24785,
+    "svg": 18675,
+    "png": 88972
+   },
+   "tectonic_s": 1.871,
+   "typst_s": 0.025,
+   "typst_bytes": {
+    "pdf": 9779,
+    "svg": 19265,
+    "png": 89713
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "opposite_wires_field",
+   "pdflatex_s": 0.802,
+   "latex_bytes": {
+    "pdf": 52346,
+    "svg": 12832,
+    "png": 18673
+   },
+   "tectonic_s": 1.882,
+   "typst_s": 0.029,
+   "typst_bytes": {
+    "pdf": 9225,
+    "svg": 27721,
+    "png": 19518
+   },
+   "diff": 0.0,
+   "ink": 0.61
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "parallel_wires_same_current",
+   "pdflatex_s": 0.85,
+   "latex_bytes": {
+    "pdf": 62363,
+    "svg": 35263,
+    "png": 115058
+   },
+   "tectonic_s": 2.088,
+   "typst_s": 0.037,
+   "typst_bytes": {
+    "pdf": 15346,
+    "svg": 52581,
+    "png": 113317
+   },
+   "diff": 2.9,
+   "ink": 1.6
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "solenoid",
+   "pdflatex_s": 0.872,
+   "latex_bytes": {
+    "pdf": 77129,
+    "svg": 60448,
+    "png": 94184
+   },
+   "tectonic_s": 2.379,
+   "typst_s": 0.045,
+   "typst_bytes": {
+    "pdf": 18688,
+    "svg": 79814,
+    "png": 93674
+   },
+   "diff": 0.54,
+   "ink": 0.07
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "solenoid_statement",
+   "pdflatex_s": 0.996,
+   "latex_bytes": {
+    "pdf": 37491,
+    "svg": 41711,
+    "png": 44099
+   },
+   "tectonic_s": 2.107,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 12854,
+    "svg": 52606,
+    "png": 42218
+   },
+   "diff": 0.32,
+   "ink": 0.07
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "straight_wire",
+   "pdflatex_s": 0.888,
+   "latex_bytes": {
+    "pdf": 38435,
+    "svg": 24652,
+    "png": 105361
+   },
+   "tectonic_s": 2.11,
+   "typst_s": 0.031,
+   "typst_bytes": {
+    "pdf": 12157,
+    "svg": 32845,
+    "png": 105824
+   },
+   "diff": 0.04,
+   "ink": 0.0
+  },
+  {
+   "tool": "magnetic_field",
+   "example": "two_magnets_repel",
+   "pdflatex_s": 0.922,
+   "latex_bytes": {
+    "pdf": 27333,
+    "svg": 38954,
+    "png": 123460
+   },
+   "tectonic_s": 2.332,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 12220,
+    "svg": 34258,
+    "png": 124819
+   },
+   "diff": 0.0,
+   "ink": 0.0
   },
   {
    "tool": "mechanical_drawing",
    "example": "bracket_statement",
-   "pdflatex_s": 1.4,
+   "pdflatex_s": 0.875,
    "latex_bytes": {
     "pdf": 89311,
     "svg": 66744,
     "png": 58439
    },
-   "tectonic_s": 4.021,
-   "typst_s": 0.067,
+   "tectonic_s": 2.262,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 21579,
     "svg": 94955,
     "png": 57040
    },
    "diff": 0.0,
-   "ink": 0.01
+   "ink": 0.0
   },
   {
    "tool": "mechanical_drawing",
    "example": "cover_counterbored_circle",
-   "pdflatex_s": 2.406,
+   "pdflatex_s": 2.041,
    "latex_bytes": {
     "pdf": 142992,
     "svg": 268185,
     "png": 88293
    },
-   "tectonic_s": 6.444,
-   "typst_s": 0.123,
+   "tectonic_s": 4.468,
+   "typst_s": 0.115,
    "typst_bytes": {
     "pdf": 54381,
     "svg": 251626,
@@ -2262,14 +4637,14 @@
   {
    "tool": "mechanical_drawing",
    "example": "flange_section",
-   "pdflatex_s": 1.892,
+   "pdflatex_s": 1.617,
    "latex_bytes": {
     "pdf": 123845,
     "svg": 141344,
     "png": 109249
    },
-   "tectonic_s": 4.77,
-   "typst_s": 0.08,
+   "tectonic_s": 3.687,
+   "typst_s": 0.068,
    "typst_bytes": {
     "pdf": 37103,
     "svg": 144482,
@@ -2281,14 +4656,14 @@
   {
    "tool": "mechanical_drawing",
    "example": "guide_plate_iso_comma",
-   "pdflatex_s": 2.082,
+   "pdflatex_s": 1.525,
    "latex_bytes": {
     "pdf": 132410,
     "svg": 192214,
     "png": 118539
    },
-   "tectonic_s": 4.643,
-   "typst_s": 0.151,
+   "tectonic_s": 3.491,
+   "typst_s": 0.093,
    "typst_bytes": {
     "pdf": 41827,
     "svg": 203583,
@@ -2300,52 +4675,52 @@
   {
    "tool": "mechanical_drawing",
    "example": "shaft_with_keyway",
-   "pdflatex_s": 1.329,
+   "pdflatex_s": 1.279,
    "latex_bytes": {
     "pdf": 104739,
     "svg": 107041,
     "png": 67454
    },
-   "tectonic_s": 3.561,
-   "typst_s": 0.092,
+   "tectonic_s": 2.66,
+   "typst_s": 0.068,
    "typst_bytes": {
     "pdf": 31293,
     "svg": 121894,
     "png": 67027
    },
    "diff": 0.0,
-   "ink": 0.03
+   "ink": 0.0
   },
   {
    "tool": "mechanical_drawing",
    "example": "spindle_grooves",
-   "pdflatex_s": 1.982,
+   "pdflatex_s": 1.584,
    "latex_bytes": {
     "pdf": 117838,
     "svg": 160139,
     "png": 91857
    },
-   "tectonic_s": 4.679,
-   "typst_s": 0.108,
+   "tectonic_s": 3.432,
+   "typst_s": 0.078,
    "typst_bytes": {
     "pdf": 42530,
     "svg": 174676,
     "png": 90692
    },
    "diff": 0.0,
-   "ink": 0.04
+   "ink": 0.0
   },
   {
    "tool": "mechanical_drawing",
    "example": "support_with_boss",
-   "pdflatex_s": 1.773,
+   "pdflatex_s": 1.038,
    "latex_bytes": {
     "pdf": 90819,
     "svg": 82883,
     "png": 53187
    },
-   "tectonic_s": 3.708,
-   "typst_s": 0.063,
+   "tectonic_s": 2.463,
+   "typst_s": 0.056,
    "typst_bytes": {
     "pdf": 23211,
     "svg": 103261,
@@ -2357,51 +4732,51 @@
   {
    "tool": "mechanics",
    "example": "atwood_machine",
-   "pdflatex_s": 1.041,
+   "pdflatex_s": 0.941,
    "latex_bytes": {
     "pdf": 13105,
     "svg": 10876,
     "png": 17368
    },
-   "tectonic_s": 2.264,
-   "typst_s": 0.041,
+   "tectonic_s": 1.973,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 8005,
     "svg": 18327,
     "png": 17574
    },
    "diff": 0.0,
-   "ink": 0.03
+   "ink": 0.0
   },
   {
    "tool": "mechanics",
    "example": "cantilever",
-   "pdflatex_s": 0.997,
+   "pdflatex_s": 0.878,
    "latex_bytes": {
     "pdf": 35325,
     "svg": 10221,
     "png": 12479
    },
-   "tectonic_s": 2.897,
-   "typst_s": 0.035,
+   "tectonic_s": 2.116,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 9806,
     "svg": 21028,
     "png": 12575
    },
    "diff": 0.0,
-   "ink": 0.23
+   "ink": 0.0
   },
   {
    "tool": "mechanics",
    "example": "floating_block",
-   "pdflatex_s": 1.311,
+   "pdflatex_s": 0.838,
    "latex_bytes": {
     "pdf": 54676,
     "svg": 10429,
     "png": 9685
    },
-   "tectonic_s": 2.577,
+   "tectonic_s": 2.064,
    "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 9499,
@@ -2414,52 +4789,52 @@
   {
    "tool": "mechanics",
    "example": "free_body_incline",
-   "pdflatex_s": 1.008,
+   "pdflatex_s": 0.918,
    "latex_bytes": {
     "pdf": 19034,
     "svg": 14905,
     "png": 28594
    },
-   "tectonic_s": 3.097,
-   "typst_s": 0.037,
+   "tectonic_s": 2.095,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 9743,
     "svg": 30464,
     "png": 28429
    },
    "diff": 0.0,
-   "ink": 0.05
+   "ink": 0.0
   },
   {
    "tool": "mechanics",
    "example": "incline_pulley",
-   "pdflatex_s": 0.968,
+   "pdflatex_s": 0.921,
    "latex_bytes": {
     "pdf": 36835,
     "svg": 13912,
     "png": 28622
    },
-   "tectonic_s": 2.314,
-   "typst_s": 0.034,
+   "tectonic_s": 1.897,
+   "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 9365,
     "svg": 25289,
     "png": 32310
    },
    "diff": 0.0,
-   "ink": 0.04
+   "ink": 0.0
   },
   {
    "tool": "mechanics",
    "example": "pendulum",
-   "pdflatex_s": 1.171,
+   "pdflatex_s": 0.895,
    "latex_bytes": {
     "pdf": 12712,
     "svg": 8540,
     "png": 14950
    },
-   "tectonic_s": 3.05,
-   "typst_s": 0.031,
+   "tectonic_s": 2.001,
+   "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 7753,
     "svg": 15548,
@@ -2471,14 +4846,14 @@
   {
    "tool": "mechanics",
    "example": "projectile",
-   "pdflatex_s": 1.355,
+   "pdflatex_s": 0.933,
    "latex_bytes": {
     "pdf": 30281,
     "svg": 13500,
     "png": 27130
    },
-   "tectonic_s": 2.543,
-   "typst_s": 0.046,
+   "tectonic_s": 1.988,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 9765,
     "svg": 25183,
@@ -2490,90 +4865,90 @@
   {
    "tool": "mechanics",
    "example": "satellite",
-   "pdflatex_s": 0.935,
+   "pdflatex_s": 0.889,
    "latex_bytes": {
     "pdf": 34443,
     "svg": 9460,
     "png": 26302
    },
-   "tectonic_s": 3.098,
-   "typst_s": 0.041,
+   "tectonic_s": 1.954,
+   "typst_s": 0.029,
    "typst_bytes": {
     "pdf": 9712,
     "svg": 18824,
     "png": 26497
    },
    "diff": 0.0,
-   "ink": 1.01
+   "ink": 0.0
   },
   {
    "tool": "mechanics",
    "example": "simply_supported_beam",
-   "pdflatex_s": 1.126,
+   "pdflatex_s": 0.895,
    "latex_bytes": {
     "pdf": 56870,
     "svg": 20174,
     "png": 21560
    },
-   "tectonic_s": 3.582,
-   "typst_s": 0.041,
+   "tectonic_s": 2.104,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 13302,
     "svg": 36126,
     "png": 23051
    },
    "diff": 0.0,
-   "ink": 0.95
+   "ink": 0.0
   },
   {
    "tool": "mechanics",
    "example": "spring_oscillator",
-   "pdflatex_s": 1.619,
+   "pdflatex_s": 1.088,
    "latex_bytes": {
     "pdf": 13563,
     "svg": 11040,
     "png": 18527
    },
-   "tectonic_s": 2.657,
-   "typst_s": 0.04,
+   "tectonic_s": 2.068,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 8359,
     "svg": 19848,
     "png": 17396
    },
    "diff": 0.0,
-   "ink": 0.05
+   "ink": 0.0
   },
   {
    "tool": "optics",
    "example": "astronomical_telescope",
-   "pdflatex_s": 1.477,
+   "pdflatex_s": 0.887,
    "latex_bytes": {
     "pdf": 71639,
     "svg": 12350,
     "png": 46285
    },
-   "tectonic_s": 2.099,
-   "typst_s": 0.04,
+   "tectonic_s": 1.941,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 8716,
     "svg": 23918,
     "png": 46996
    },
    "diff": 1.62,
-   "ink": 0.48
+   "ink": 0.44
   },
   {
    "tool": "optics",
    "example": "concave_mirror",
-   "pdflatex_s": 1.115,
+   "pdflatex_s": 0.887,
    "latex_bytes": {
     "pdf": 16406,
     "svg": 13072,
     "png": 21281
    },
-   "tectonic_s": 2.47,
-   "typst_s": 0.035,
+   "tectonic_s": 2.17,
+   "typst_s": 0.033,
    "typst_bytes": {
     "pdf": 8021,
     "svg": 22127,
@@ -2585,14 +4960,14 @@
   {
    "tool": "optics",
    "example": "converging_real_image",
-   "pdflatex_s": 1.468,
+   "pdflatex_s": 0.903,
    "latex_bytes": {
     "pdf": 38782,
     "svg": 11340,
     "png": 36522
    },
-   "tectonic_s": 2.567,
-   "typst_s": 0.039,
+   "tectonic_s": 2.12,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 8634,
     "svg": 21766,
@@ -2604,14 +4979,14 @@
   {
    "tool": "optics",
    "example": "convex_mirror",
-   "pdflatex_s": 1.438,
+   "pdflatex_s": 0.818,
    "latex_bytes": {
     "pdf": 19456,
     "svg": 11973,
     "png": 20216
    },
-   "tectonic_s": 2.673,
-   "typst_s": 0.033,
+   "tectonic_s": 1.934,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 7922,
     "svg": 19979,
@@ -2623,14 +4998,14 @@
   {
    "tool": "optics",
    "example": "diverging_lens",
-   "pdflatex_s": 0.795,
+   "pdflatex_s": 0.952,
    "latex_bytes": {
     "pdf": 19004,
     "svg": 8216,
     "png": 17114
    },
-   "tectonic_s": 2.581,
-   "typst_s": 0.043,
+   "tectonic_s": 2.073,
+   "typst_s": 0.032,
    "typst_bytes": {
     "pdf": 7559,
     "svg": 14487,
@@ -2642,14 +5017,14 @@
   {
    "tool": "optics",
    "example": "exercise_blank",
-   "pdflatex_s": 0.814,
+   "pdflatex_s": 0.899,
    "latex_bytes": {
     "pdf": 15456,
     "svg": 5942,
     "png": 9083
    },
-   "tectonic_s": 2.435,
-   "typst_s": 0.04,
+   "tectonic_s": 2.018,
+   "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 7016,
     "svg": 10842,
@@ -2661,14 +5036,14 @@
   {
    "tool": "optics",
    "example": "magnifier",
-   "pdflatex_s": 1.222,
+   "pdflatex_s": 0.86,
    "latex_bytes": {
     "pdf": 18989,
     "svg": 8243,
     "png": 32429
    },
-   "tectonic_s": 2.463,
-   "typst_s": 0.037,
+   "tectonic_s": 1.725,
+   "typst_s": 0.025,
    "typst_bytes": {
     "pdf": 7549,
     "svg": 14516,
@@ -2680,33 +5055,33 @@
   {
    "tool": "optics",
    "example": "microscope",
-   "pdflatex_s": 1.176,
+   "pdflatex_s": 0.965,
    "latex_bytes": {
     "pdf": 52223,
     "svg": 13082,
     "png": 40645
    },
-   "tectonic_s": 2.338,
-   "typst_s": 0.039,
+   "tectonic_s": 2.081,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 9119,
     "svg": 25705,
     "png": 41667
    },
    "diff": 0.08,
-   "ink": 0.37
+   "ink": 0.33
   },
   {
    "tool": "optics",
    "example": "plane_mirror",
-   "pdflatex_s": 0.87,
+   "pdflatex_s": 0.893,
    "latex_bytes": {
     "pdf": 18089,
     "svg": 10461,
     "png": 24625
    },
-   "tectonic_s": 3.082,
-   "typst_s": 0.029,
+   "tectonic_s": 1.931,
+   "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 7135,
     "svg": 16110,
@@ -2718,14 +5093,14 @@
   {
    "tool": "optics",
    "example": "prism",
-   "pdflatex_s": 1.373,
+   "pdflatex_s": 0.895,
    "latex_bytes": {
     "pdf": 14399,
     "svg": 5117,
     "png": 44507
    },
-   "tectonic_s": 2.322,
-   "typst_s": 0.03,
+   "tectonic_s": 1.897,
+   "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 6644,
     "svg": 9372,
@@ -2737,14 +5112,14 @@
   {
    "tool": "optics",
    "example": "prism_dispersion",
-   "pdflatex_s": 1.014,
+   "pdflatex_s": 0.939,
    "latex_bytes": {
     "pdf": 29762,
     "svg": 7207,
     "png": 45850
    },
-   "tectonic_s": 3.062,
-   "typst_s": 0.027,
+   "tectonic_s": 2.092,
+   "typst_s": 0.022,
    "typst_bytes": {
     "pdf": 8422,
     "svg": 13735,
@@ -2756,14 +5131,14 @@
   {
    "tool": "optics",
    "example": "refraction_air_water",
-   "pdflatex_s": 1.029,
+   "pdflatex_s": 0.779,
    "latex_bytes": {
     "pdf": 53147,
     "svg": 12122,
     "png": 30379
    },
-   "tectonic_s": 2.315,
-   "typst_s": 0.037,
+   "tectonic_s": 1.894,
+   "typst_s": 0.033,
    "typst_bytes": {
     "pdf": 10595,
     "svg": 26207,
@@ -2775,14 +5150,14 @@
   {
    "tool": "optics",
    "example": "total_internal_reflection",
-   "pdflatex_s": 0.993,
+   "pdflatex_s": 0.804,
    "latex_bytes": {
     "pdf": 53195,
     "svg": 11576,
     "png": 26024
    },
-   "tectonic_s": 2.369,
-   "typst_s": 0.027,
+   "tectonic_s": 1.934,
+   "typst_s": 0.026,
    "typst_bytes": {
     "pdf": 10424,
     "svg": 25890,
@@ -2792,16 +5167,168 @@
    "ink": 0.0
   },
   {
+   "tool": "oscilloscope",
+   "example": "half_rectified_french",
+   "pdflatex_s": 0.896,
+   "latex_bytes": {
+    "pdf": 57572,
+    "svg": 41010,
+    "png": 57480
+   },
+   "tectonic_s": 2.265,
+   "typst_s": 0.044,
+   "typst_bytes": {
+    "pdf": 15849,
+    "svg": 72818,
+    "png": 60975
+   },
+   "diff": 2.0,
+   "ink": 1.06
+  },
+  {
+   "tool": "oscilloscope",
+   "example": "lissajous_ellipse",
+   "pdflatex_s": 0.999,
+   "latex_bytes": {
+    "pdf": 33892,
+    "svg": 27949,
+    "png": 34490
+   },
+   "tectonic_s": 2.206,
+   "typst_s": 0.034,
+   "typst_bytes": {
+    "pdf": 11142,
+    "svg": 43512,
+    "png": 36501
+   },
+   "diff": 2.21,
+   "ink": 0.81
+  },
+  {
+   "tool": "oscilloscope",
+   "example": "lissajous_three_two",
+   "pdflatex_s": 0.836,
+   "latex_bytes": {
+    "pdf": 39225,
+    "svg": 33534,
+    "png": 67120
+   },
+   "tectonic_s": 2.165,
+   "typst_s": 0.035,
+   "typst_bytes": {
+    "pdf": 12927,
+    "svg": 54366,
+    "png": 69025
+   },
+   "diff": 2.64,
+   "ink": 1.16
+  },
+  {
+   "tool": "oscilloscope",
+   "example": "phase_shift_rc",
+   "pdflatex_s": 1.003,
+   "latex_bytes": {
+    "pdf": 62080,
+    "svg": 41802,
+    "png": 66515
+   },
+   "tectonic_s": 2.157,
+   "typst_s": 0.046,
+   "typst_bytes": {
+    "pdf": 16347,
+    "svg": 76436,
+    "png": 66508
+   },
+   "diff": 3.65,
+   "ink": 1.88
+  },
+  {
+   "tool": "oscilloscope",
+   "example": "rectified_and_dc",
+   "pdflatex_s": 0.841,
+   "latex_bytes": {
+    "pdf": 56024,
+    "svg": 36501,
+    "png": 46412
+   },
+   "tectonic_s": 2.158,
+   "typst_s": 0.042,
+   "typst_bytes": {
+    "pdf": 14320,
+    "svg": 64858,
+    "png": 48060
+   },
+   "diff": 2.39,
+   "ink": 1.22
+  },
+  {
+   "tool": "oscilloscope",
+   "example": "sine_readings",
+   "pdflatex_s": 1.001,
+   "latex_bytes": {
+    "pdf": 38188,
+    "svg": 33012,
+    "png": 46247
+   },
+   "tectonic_s": 2.251,
+   "typst_s": 0.037,
+   "typst_bytes": {
+    "pdf": 11099,
+    "svg": 54795,
+    "png": 46606
+   },
+   "diff": 0.88,
+   "ink": 0.39
+  },
+  {
+   "tool": "oscilloscope",
+   "example": "square_and_triangle",
+   "pdflatex_s": 0.927,
+   "latex_bytes": {
+    "pdf": 50048,
+    "svg": 29137,
+    "png": 40015
+   },
+   "tectonic_s": 2.129,
+   "typst_s": 0.036,
+   "typst_bytes": {
+    "pdf": 11265,
+    "svg": 46484,
+    "png": 37708
+   },
+   "diff": 1.01,
+   "ink": 0.47
+  },
+  {
+   "tool": "oscilloscope",
+   "example": "statement_french",
+   "pdflatex_s": 0.807,
+   "latex_bytes": {
+    "pdf": 32033,
+    "svg": 25670,
+    "png": 35485
+   },
+   "tectonic_s": 2.436,
+   "typst_s": 0.034,
+   "typst_bytes": {
+    "pdf": 8544,
+    "svg": 37508,
+    "png": 36009
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
    "tool": "pedigree",
    "example": "albinism_analysis",
-   "pdflatex_s": 0.982,
+   "pdflatex_s": 0.795,
    "latex_bytes": {
     "pdf": 49559,
     "svg": 68520,
     "png": 99541
    },
-   "tectonic_s": 3.064,
-   "typst_s": 0.07,
+   "tectonic_s": 1.962,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 14290,
     "svg": 121746,
@@ -2813,109 +5340,109 @@
   {
    "tool": "pedigree",
    "example": "albinism_genotypes",
-   "pdflatex_s": 1.419,
+   "pdflatex_s": 0.984,
    "latex_bytes": {
     "pdf": 58553,
     "svg": 41655,
     "png": 61922
    },
-   "tectonic_s": 2.416,
-   "typst_s": 0.067,
+   "tectonic_s": 2.131,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 18912,
     "svg": 74174,
     "png": 60984
    },
    "diff": 1.83,
-   "ink": 0.51
+   "ink": 0.16
   },
   {
    "tool": "pedigree",
    "example": "cousin_marriage",
-   "pdflatex_s": 1.109,
+   "pdflatex_s": 0.95,
    "latex_bytes": {
     "pdf": 58488,
     "svg": 41690,
     "png": 60225
    },
-   "tectonic_s": 2.38,
-   "typst_s": 0.048,
+   "tectonic_s": 2.129,
+   "typst_s": 0.04,
    "typst_bytes": {
     "pdf": 18998,
     "svg": 74814,
     "png": 60767
    },
    "diff": 1.23,
-   "ink": 0.71
+   "ink": 0.32
   },
   {
    "tool": "pedigree",
    "example": "haemophilia_x_linked",
-   "pdflatex_s": 1.031,
+   "pdflatex_s": 0.799,
    "latex_bytes": {
     "pdf": 81673,
     "svg": 45225,
     "png": 66303
    },
-   "tectonic_s": 2.434,
-   "typst_s": 0.052,
+   "tectonic_s": 2.103,
+   "typst_s": 0.053,
    "typst_bytes": {
     "pdf": 21521,
     "svg": 81557,
     "png": 67819
    },
    "diff": 1.55,
-   "ink": 0.7
+   "ink": 0.24
   },
   {
    "tool": "pedigree",
    "example": "huntington_dominant",
-   "pdflatex_s": 1.049,
+   "pdflatex_s": 0.954,
    "latex_bytes": {
     "pdf": 54913,
     "svg": 44791,
     "png": 69557
    },
-   "tectonic_s": 2.314,
-   "typst_s": 0.044,
+   "tectonic_s": 2.062,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 17193,
     "svg": 76868,
     "png": 69369
    },
    "diff": 0.76,
-   "ink": 0.39
+   "ink": 0.14
   },
   {
    "tool": "pedigree",
    "example": "mitochondrial_leber",
-   "pdflatex_s": 0.973,
+   "pdflatex_s": 0.797,
    "latex_bytes": {
     "pdf": 46198,
     "svg": 34034,
     "png": 49668
    },
-   "tectonic_s": 2.447,
-   "typst_s": 0.047,
+   "tectonic_s": 2.059,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 11893,
     "svg": 58411,
     "png": 49860
    },
    "diff": 0.23,
-   "ink": 0.07
+   "ink": 0.0
   },
   {
    "tool": "pedigree",
    "example": "pedigree_statement",
-   "pdflatex_s": 1.205,
+   "pdflatex_s": 0.949,
    "latex_bytes": {
     "pdf": 45717,
     "svg": 30913,
     "png": 42842
    },
-   "tectonic_s": 2.314,
-   "typst_s": 0.032,
+   "tectonic_s": 1.942,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 11840,
     "svg": 55016,
@@ -2927,147 +5454,147 @@
   {
    "tool": "plot",
    "example": "area_between_curves",
-   "pdflatex_s": 1.201,
+   "pdflatex_s": 1.189,
    "latex_bytes": {
     "pdf": 83523,
     "svg": 34191,
     "png": 22842
    },
-   "tectonic_s": 2.97,
-   "typst_s": 0.058,
+   "tectonic_s": 2.712,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 18975,
     "svg": 46470,
     "png": 23146
    },
    "diff": 1.58,
-   "ink": 1.3
+   "ink": 0.65
   },
   {
    "tool": "plot",
    "example": "exponential_logarithm",
-   "pdflatex_s": 1.328,
+   "pdflatex_s": 1.286,
    "latex_bytes": {
     "pdf": 73860,
     "svg": 40900,
     "png": 26854
    },
-   "tectonic_s": 2.768,
-   "typst_s": 0.054,
+   "tectonic_s": 2.631,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 21802,
     "svg": 55985,
     "png": 27475
    },
    "diff": 1.35,
-   "ink": 1.58
+   "ink": 0.49
   },
   {
    "tool": "plot",
    "example": "polynomial_study",
-   "pdflatex_s": 1.201,
+   "pdflatex_s": 1.044,
    "latex_bytes": {
     "pdf": 88801,
     "svg": 29664,
     "png": 38900
    },
-   "tectonic_s": 2.582,
-   "typst_s": 0.049,
+   "tectonic_s": 2.22,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 16438,
     "svg": 55771,
     "png": 39536
    },
    "diff": 0.82,
-   "ink": 0.89
+   "ink": 0.27
   },
   {
    "tool": "plot",
    "example": "rational_asymptotes",
-   "pdflatex_s": 2.223,
+   "pdflatex_s": 1.298,
    "latex_bytes": {
     "pdf": 72504,
     "svg": 34972,
     "png": 34589
    },
-   "tectonic_s": 3.026,
-   "typst_s": 0.051,
+   "tectonic_s": 2.543,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 19506,
     "svg": 54155,
     "png": 34845
    },
    "diff": 1.08,
-   "ink": 1.52
+   "ink": 0.37
   },
   {
    "tool": "plot",
    "example": "tangent_and_area",
-   "pdflatex_s": 1.11,
+   "pdflatex_s": 1.15,
    "latex_bytes": {
     "pdf": 68108,
     "svg": 74942,
     "png": 32625
    },
-   "tectonic_s": 2.678,
-   "typst_s": 0.043,
+   "tectonic_s": 2.56,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 17056,
     "svg": 49833,
     "png": 32185
    },
    "diff": 1.3,
-   "ink": 1.06
+   "ink": 0.26
   },
   {
    "tool": "plot",
    "example": "trigonometric",
-   "pdflatex_s": 1.148,
+   "pdflatex_s": 1.151,
    "latex_bytes": {
     "pdf": 92664,
     "svg": 34876,
     "png": 39395
    },
-   "tectonic_s": 2.599,
-   "typst_s": 0.053,
+   "tectonic_s": 2.467,
+   "typst_s": 0.055,
    "typst_bytes": {
     "pdf": 18507,
     "svg": 53434,
     "png": 39534
    },
    "diff": 1.95,
-   "ink": 5.21
+   "ink": 3.88
   },
   {
    "tool": "project_schedule",
    "example": "house_mpm_weeks_comma",
-   "pdflatex_s": 1.056,
+   "pdflatex_s": 1.007,
    "latex_bytes": {
     "pdf": 81665,
     "svg": 42080,
     "png": 55483
    },
-   "tectonic_s": 2.563,
-   "typst_s": 0.061,
+   "tectonic_s": 2.228,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 16494,
     "svg": 80891,
     "png": 55986
    },
    "diff": 0.27,
-   "ink": 0.03
+   "ink": 0.0
   },
   {
    "tool": "project_schedule",
    "example": "site_gantt_blank_calendar",
-   "pdflatex_s": 1.108,
+   "pdflatex_s": 0.992,
    "latex_bytes": {
     "pdf": 124568,
     "svg": 46634,
     "png": 52573
    },
-   "tectonic_s": 2.626,
-   "typst_s": 0.046,
+   "tectonic_s": 2.194,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 21891,
     "svg": 97462,
@@ -3079,52 +5606,52 @@
   {
    "tool": "project_schedule",
    "example": "site_gantt_solution",
-   "pdflatex_s": 1.237,
+   "pdflatex_s": 0.971,
    "latex_bytes": {
     "pdf": 126661,
     "svg": 57074,
     "png": 61087
    },
-   "tectonic_s": 2.473,
-   "typst_s": 0.056,
+   "tectonic_s": 2.193,
+   "typst_s": 0.059,
    "typst_bytes": {
     "pdf": 23325,
     "svg": 112510,
     "png": 61993
    },
    "diff": 0.08,
-   "ink": 0.11
+   "ink": 0.09
   },
   {
    "tool": "project_schedule",
    "example": "site_pert_solution",
-   "pdflatex_s": 1.044,
+   "pdflatex_s": 1.008,
    "latex_bytes": {
     "pdf": 104678,
     "svg": 46679,
     "png": 70910
    },
-   "tectonic_s": 2.531,
-   "typst_s": 0.056,
+   "tectonic_s": 2.272,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 19470,
     "svg": 89665,
     "png": 72342
    },
    "diff": 1.1,
-   "ink": 0.41
+   "ink": 0.32
   },
   {
    "tool": "project_schedule",
    "example": "site_pert_statement",
-   "pdflatex_s": 0.804,
+   "pdflatex_s": 0.931,
    "latex_bytes": {
     "pdf": 78368,
     "svg": 28858,
     "png": 57347
    },
-   "tectonic_s": 2.597,
-   "typst_s": 0.038,
+   "tectonic_s": 2.025,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 14428,
     "svg": 54332,
@@ -3136,14 +5663,14 @@
   {
    "tool": "project_schedule",
    "example": "site_precedence_table",
-   "pdflatex_s": 1.405,
+   "pdflatex_s": 0.801,
    "latex_bytes": {
     "pdf": 59542,
     "svg": 49511,
     "png": 71530
    },
-   "tectonic_s": 3.151,
-   "typst_s": 0.122,
+   "tectonic_s": 1.803,
+   "typst_s": 0.073,
    "typst_bytes": {
     "pdf": 14716,
     "svg": 84502,
@@ -3155,14 +5682,14 @@
   {
    "tool": "project_schedule",
    "example": "site_ranks_solution",
-   "pdflatex_s": 1.343,
+   "pdflatex_s": 0.845,
    "latex_bytes": {
     "pdf": 72570,
     "svg": 16481,
     "png": 14131
    },
-   "tectonic_s": 2.579,
-   "typst_s": 0.044,
+   "tectonic_s": 2.107,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 11900,
     "svg": 34677,
@@ -3174,242 +5701,413 @@
   {
    "tool": "project_schedule",
    "example": "site_workload_latest",
-   "pdflatex_s": 1.123,
+   "pdflatex_s": 0.919,
    "latex_bytes": {
     "pdf": 52330,
     "svg": 23107,
     "png": 22463
    },
-   "tectonic_s": 3.252,
-   "typst_s": 0.068,
+   "tectonic_s": 1.876,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 11168,
     "svg": 42668,
     "png": 20922
    },
    "diff": 0.0,
-   "ink": 0.17
+   "ink": 0.0
   },
   {
    "tool": "punnett_square",
    "example": "abo_blood_groups",
-   "pdflatex_s": 1.614,
+   "pdflatex_s": 0.958,
    "latex_bytes": {
     "pdf": 149648,
     "svg": 45504,
     "png": 69345
    },
-   "tectonic_s": 3.359,
-   "typst_s": 0.093,
+   "tectonic_s": 2.0,
+   "typst_s": 0.063,
    "typst_bytes": {
     "pdf": 26750,
     "svg": 106884,
     "png": 69913
    },
    "diff": 5.85,
-   "ink": 0.28
+   "ink": 0.1
   },
   {
    "tool": "punnett_square",
    "example": "dihybrid_peas",
-   "pdflatex_s": 1.514,
+   "pdflatex_s": 1.029,
    "latex_bytes": {
     "pdf": 141663,
     "svg": 87276,
     "png": 146760
    },
-   "tectonic_s": 3.345,
-   "typst_s": 0.133,
+   "tectonic_s": 2.338,
+   "typst_s": 0.109,
    "typst_bytes": {
     "pdf": 29790,
     "svg": 178822,
     "png": 145610
    },
    "diff": 0.0,
-   "ink": 0.25
+   "ink": 0.16
   },
   {
    "tool": "punnett_square",
    "example": "dihybrid_statement",
-   "pdflatex_s": 1.234,
+   "pdflatex_s": 0.943,
    "latex_bytes": {
     "pdf": 100508,
     "svg": 42047,
     "png": 61712
    },
-   "tectonic_s": 2.739,
-   "typst_s": 0.055,
+   "tectonic_s": 2.126,
+   "typst_s": 0.058,
    "typst_bytes": {
     "pdf": 19317,
     "svg": 95542,
     "png": 62272
    },
    "diff": 0.04,
-   "ink": 2.81
+   "ink": 0.01
   },
   {
    "tool": "punnett_square",
    "example": "drosophila_eye_colour",
-   "pdflatex_s": 1.448,
+   "pdflatex_s": 0.838,
    "latex_bytes": {
     "pdf": 151697,
     "svg": 54866,
     "png": 87948
    },
-   "tectonic_s": 2.529,
-   "typst_s": 0.071,
+   "tectonic_s": 2.184,
+   "typst_s": 0.079,
    "typst_bytes": {
     "pdf": 26906,
     "svg": 124965,
     "png": 89176
    },
    "diff": 0.22,
-   "ink": 0.33
+   "ink": 0.14
   },
   {
    "tool": "punnett_square",
    "example": "haemophilia_carrier",
-   "pdflatex_s": 1.071,
+   "pdflatex_s": 0.957,
    "latex_bytes": {
     "pdf": 155810,
     "svg": 52123,
     "png": 82188
    },
-   "tectonic_s": 2.246,
-   "typst_s": 0.075,
+   "tectonic_s": 1.851,
+   "typst_s": 0.068,
    "typst_bytes": {
     "pdf": 26178,
     "svg": 119114,
     "png": 82786
    },
    "diff": 7.25,
-   "ink": 3.3
+   "ink": 1.15
   },
   {
    "tool": "punnett_square",
    "example": "monohybrid_cross",
-   "pdflatex_s": 1.39,
+   "pdflatex_s": 0.856,
    "latex_bytes": {
     "pdf": 148083,
     "svg": 46253,
     "png": 70313
    },
-   "tectonic_s": 2.4,
-   "typst_s": 0.063,
+   "tectonic_s": 2.095,
+   "typst_s": 0.074,
    "typst_bytes": {
     "pdf": 24298,
     "svg": 111306,
     "png": 69151
    },
    "diff": 0.14,
-   "ink": 0.45
+   "ink": 0.08
   },
   {
    "tool": "punnett_square",
    "example": "snapdragon_incomplete_dominance",
-   "pdflatex_s": 0.986,
+   "pdflatex_s": 1.093,
    "latex_bytes": {
     "pdf": 139246,
     "svg": 44093,
     "png": 65916
    },
-   "tectonic_s": 2.406,
-   "typst_s": 0.073,
+   "tectonic_s": 1.992,
+   "typst_s": 0.07,
    "typst_bytes": {
     "pdf": 23943,
     "svg": 105933,
     "png": 66435
    },
    "diff": 0.07,
-   "ink": 0.19
+   "ink": 0.07
   },
   {
    "tool": "punnett_square",
    "example": "testcross",
-   "pdflatex_s": 1.02,
+   "pdflatex_s": 0.963,
    "latex_bytes": {
     "pdf": 132743,
     "svg": 56211,
     "png": 91002
    },
-   "tectonic_s": 2.348,
-   "typst_s": 0.065,
+   "tectonic_s": 2.114,
+   "typst_s": 0.08,
    "typst_bytes": {
     "pdf": 25487,
     "svg": 127580,
     "png": 90917
    },
    "diff": 0.03,
-   "ink": 0.49
+   "ink": 0.27
+  },
+  {
+   "tool": "reaction_kinetics",
+   "example": "arrhenius_line",
+   "pdflatex_s": 0.914,
+   "latex_bytes": {
+    "pdf": 94748,
+    "svg": 28022,
+    "png": 46123
+   },
+   "tectonic_s": 2.125,
+   "typst_s": 0.046,
+   "typst_bytes": {
+    "pdf": 15058,
+    "svg": 65062,
+    "png": 46469
+   },
+   "diff": 2.84,
+   "ink": 1.49
+  },
+  {
+   "tool": "reaction_kinetics",
+   "example": "energy_distribution",
+   "pdflatex_s": 0.984,
+   "latex_bytes": {
+    "pdf": 95245,
+    "svg": 43004,
+    "png": 61571
+   },
+   "tectonic_s": 2.192,
+   "typst_s": 0.051,
+   "typst_bytes": {
+    "pdf": 20250,
+    "svg": 81383,
+    "png": 62028
+   },
+   "diff": 2.99,
+   "ink": 1.54
+  },
+  {
+   "tool": "reaction_kinetics",
+   "example": "first_order_half_lives",
+   "pdflatex_s": 0.979,
+   "latex_bytes": {
+    "pdf": 88190,
+    "svg": 34458,
+    "png": 62640
+   },
+   "tectonic_s": 1.868,
+   "typst_s": 0.055,
+   "typst_bytes": {
+    "pdf": 17448,
+    "svg": 73796,
+    "png": 62502
+   },
+   "diff": 2.26,
+   "ink": 1.48
+  },
+  {
+   "tool": "reaction_kinetics",
+   "example": "first_order_line_french",
+   "pdflatex_s": 0.916,
+   "latex_bytes": {
+    "pdf": 89585,
+    "svg": 28511,
+    "png": 47968
+   },
+   "tectonic_s": 2.143,
+   "typst_s": 0.044,
+   "typst_bytes": {
+    "pdf": 15078,
+    "svg": 64177,
+    "png": 49090
+   },
+   "diff": 3.58,
+   "ink": 1.93
+  },
+  {
+   "tool": "reaction_kinetics",
+   "example": "hydrogen_peroxide_french",
+   "pdflatex_s": 0.9,
+   "latex_bytes": {
+    "pdf": 85644,
+    "svg": 33196,
+    "png": 70648
+   },
+   "tectonic_s": 2.172,
+   "typst_s": 0.054,
+   "typst_bytes": {
+    "pdf": 16596,
+    "svg": 67913,
+    "png": 71620
+   },
+   "diff": 4.57,
+   "ink": 3.22
+  },
+  {
+   "tool": "reaction_kinetics",
+   "example": "iodine_statement_french",
+   "pdflatex_s": 0.753,
+   "latex_bytes": {
+    "pdf": 71889,
+    "svg": 18387,
+    "png": 29009
+   },
+   "tectonic_s": 1.74,
+   "typst_s": 0.043,
+   "typst_bytes": {
+    "pdf": 12241,
+    "svg": 37504,
+    "png": 28860
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "reaction_kinetics",
+   "example": "reactant_and_product",
+   "pdflatex_s": 0.749,
+   "latex_bytes": {
+    "pdf": 82483,
+    "svg": 26553,
+    "png": 50848
+   },
+   "tectonic_s": 2.121,
+   "typst_s": 0.048,
+   "typst_bytes": {
+    "pdf": 14895,
+    "svg": 57070,
+    "png": 52390
+   },
+   "diff": 1.05,
+   "ink": 0.5
+  },
+  {
+   "tool": "reaction_kinetics",
+   "example": "three_temperatures_french",
+   "pdflatex_s": 0.831,
+   "latex_bytes": {
+    "pdf": 97688,
+    "svg": 35869,
+    "png": 77764
+   },
+   "tectonic_s": 1.863,
+   "typst_s": 0.055,
+   "typst_bytes": {
+    "pdf": 17947,
+    "svg": 81580,
+    "png": 77822
+   },
+   "diff": 3.69,
+   "ink": 2.24
+  },
+  {
+   "tool": "reaction_kinetics",
+   "example": "which_order",
+   "pdflatex_s": 1.019,
+   "latex_bytes": {
+    "pdf": 115918,
+    "svg": 51171,
+    "png": 74304
+   },
+   "tectonic_s": 2.129,
+   "typst_s": 0.058,
+   "typst_bytes": {
+    "pdf": 22513,
+    "svg": 102307,
+    "png": 74703
+   },
+   "diff": 1.25,
+   "ink": 0.9
   },
   {
    "tool": "reinforced_concrete",
    "example": "beam_section_elevation",
-   "pdflatex_s": 1.109,
+   "pdflatex_s": 0.894,
    "latex_bytes": {
     "pdf": 87299,
     "svg": 56480,
     "png": 88472
    },
-   "tectonic_s": 2.885,
-   "typst_s": 0.064,
+   "tectonic_s": 1.995,
+   "typst_s": 0.051,
    "typst_bytes": {
     "pdf": 18535,
     "svg": 92804,
     "png": 87458
    },
    "diff": 0.0,
-   "ink": 1.51
+   "ink": 0.0
   },
   {
    "tool": "reinforced_concrete",
    "example": "beam_two_layers_ha",
-   "pdflatex_s": 1.112,
+   "pdflatex_s": 0.992,
    "latex_bytes": {
     "pdf": 112142,
     "svg": 77411,
     "png": 111775
    },
-   "tectonic_s": 2.504,
-   "typst_s": 0.061,
+   "tectonic_s": 2.25,
+   "typst_s": 0.054,
    "typst_bytes": {
-    "pdf": 23371,
+    "pdf": 23369,
     "svg": 129163,
-    "png": 110583
+    "png": 110588
    },
-   "diff": 0.01,
-   "ink": 1.33
+   "diff": 0.09,
+   "ink": 0.04
   },
   {
    "tool": "reinforced_concrete",
    "example": "circular_column",
-   "pdflatex_s": 0.974,
+   "pdflatex_s": 0.876,
    "latex_bytes": {
     "pdf": 76576,
     "svg": 20889,
     "png": 37395
    },
-   "tectonic_s": 2.201,
-   "typst_s": 0.034,
+   "tectonic_s": 1.98,
+   "typst_s": 0.029,
    "typst_bytes": {
     "pdf": 14068,
     "svg": 43605,
     "png": 37924
    },
    "diff": 0.38,
-   "ink": 0.23
+   "ink": 0.2
   },
   {
    "tool": "reinforced_concrete",
    "example": "column_eight_bars_uk",
-   "pdflatex_s": 1.267,
+   "pdflatex_s": 0.793,
    "latex_bytes": {
     "pdf": 62821,
     "svg": 45387,
     "png": 52687
    },
-   "tectonic_s": 3.633,
-   "typst_s": 0.043,
+   "tectonic_s": 2.125,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 14927,
     "svg": 66689,
@@ -3421,14 +6119,14 @@
   {
    "tool": "reinforced_concrete",
    "example": "column_section_elevation",
-   "pdflatex_s": 0.829,
+   "pdflatex_s": 0.945,
    "latex_bytes": {
     "pdf": 62778,
     "svg": 43907,
     "png": 53277
    },
-   "tectonic_s": 2.3,
-   "typst_s": 0.037,
+   "tectonic_s": 2.207,
+   "typst_s": 0.055,
    "typst_bytes": {
     "pdf": 14785,
     "svg": 66207,
@@ -3440,14 +6138,14 @@
   {
    "tool": "reinforced_concrete",
    "example": "footing_plan_statement",
-   "pdflatex_s": 0.765,
+   "pdflatex_s": 0.942,
    "latex_bytes": {
     "pdf": 81934,
     "svg": 40700,
     "png": 48678
    },
-   "tectonic_s": 2.354,
-   "typst_s": 0.039,
+   "tectonic_s": 2.163,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 16841,
     "svg": 70994,
@@ -3459,14 +6157,14 @@
   {
    "tool": "reinforced_concrete",
    "example": "footing_section_plan",
-   "pdflatex_s": 1.327,
+   "pdflatex_s": 0.953,
    "latex_bytes": {
     "pdf": 61170,
     "svg": 53304,
     "png": 69351
    },
-   "tectonic_s": 1.989,
-   "typst_s": 0.046,
+   "tectonic_s": 2.111,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 16240,
     "svg": 81613,
@@ -3478,14 +6176,14 @@
   {
    "tool": "rose_diagram",
    "example": "palaeocurrents",
-   "pdflatex_s": 1.54,
+   "pdflatex_s": 0.93,
    "latex_bytes": {
     "pdf": 92574,
     "svg": 49117,
     "png": 135959
    },
-   "tectonic_s": 2.355,
-   "typst_s": 0.062,
+   "tectonic_s": 2.171,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 18831,
     "svg": 100412,
@@ -3497,14 +6195,14 @@
   {
    "tool": "rose_diagram",
    "example": "quarry_joints",
-   "pdflatex_s": 0.87,
+   "pdflatex_s": 0.941,
    "latex_bytes": {
     "pdf": 95018,
     "svg": 53169,
     "png": 155465
    },
-   "tectonic_s": 2.456,
-   "typst_s": 0.077,
+   "tectonic_s": 2.11,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 19525,
     "svg": 104782,
@@ -3516,32 +6214,32 @@
   {
    "tool": "rose_diagram",
    "example": "quarry_joints_statement",
-   "pdflatex_s": 0.965,
+   "pdflatex_s": 0.906,
    "latex_bytes": {
     "pdf": 67607,
     "svg": 51859,
     "png": 125538
    },
-   "tectonic_s": 2.11,
-   "typst_s": 0.069,
+   "tectonic_s": 2.101,
+   "typst_s": 0.053,
    "typst_bytes": {
     "pdf": 18087,
     "svg": 99175,
     "png": 130789
    },
    "diff": 2.17,
-   "ink": 0.16
+   "ink": 0.1
   },
   {
    "tool": "school_map",
    "example": "africa_countries_solution",
-   "pdflatex_s": 2.676,
+   "pdflatex_s": 1.804,
    "latex_bytes": {
     "pdf": 131983,
     "svg": 304775,
     "png": 268074
    },
-   "tectonic_s": 4.175,
+   "tectonic_s": 3.828,
    "typst_s": 0.151,
    "typst_bytes": {
     "pdf": 72610,
@@ -3549,208 +6247,208 @@
     "png": 270581
    },
    "diff": 0.0,
-   "ink": 0.03
+   "ink": 0.0
   },
   {
    "tool": "school_map",
    "example": "africa_countries_statement",
-   "pdflatex_s": 1.508,
+   "pdflatex_s": 1.772,
    "latex_bytes": {
     "pdf": 112038,
     "svg": 288395,
     "png": 237392
    },
-   "tectonic_s": 5.233,
-   "typst_s": 0.142,
+   "tectonic_s": 3.704,
+   "typst_s": 0.136,
    "typst_bytes": {
     "pdf": 67508,
     "svg": 252968,
     "png": 240927
    },
    "diff": 0.0,
-   "ink": 0.03
+   "ink": 0.0
   },
   {
    "tool": "school_map",
    "example": "africa_rivers_lakes",
-   "pdflatex_s": 2.303,
+   "pdflatex_s": 1.667,
    "latex_bytes": {
     "pdf": 125453,
     "svg": 282546,
     "png": 342944
    },
-   "tectonic_s": 4.42,
-   "typst_s": 0.15,
+   "tectonic_s": 3.862,
+   "typst_s": 0.146,
    "typst_bytes": {
     "pdf": 66939,
     "svg": 277745,
     "png": 345213
    },
    "diff": 0.0,
-   "ink": 0.18
+   "ink": 0.01
   },
   {
    "tool": "school_map",
    "example": "cameroon_cities_rivers",
-   "pdflatex_s": 1.52,
+   "pdflatex_s": 1.373,
    "latex_bytes": {
     "pdf": 84593,
     "svg": 164039,
     "png": 188568
    },
-   "tectonic_s": 3.381,
-   "typst_s": 0.125,
+   "tectonic_s": 3.127,
+   "typst_s": 0.103,
    "typst_bytes": {
     "pdf": 38137,
     "svg": 167502,
     "png": 191978
    },
    "diff": 0.0,
-   "ink": 0.32
+   "ink": 0.0
   },
   {
    "tool": "school_map",
    "example": "cameroon_regions_solution",
-   "pdflatex_s": 1.8,
+   "pdflatex_s": 1.431,
    "latex_bytes": {
     "pdf": 95024,
     "svg": 153408,
     "png": 162205
    },
-   "tectonic_s": 4.016,
-   "typst_s": 0.114,
+   "tectonic_s": 3.006,
+   "typst_s": 0.075,
    "typst_bytes": {
     "pdf": 31117,
     "svg": 162796,
     "png": 163620
    },
    "diff": 0.0,
-   "ink": 0.04
+   "ink": 0.0
   },
   {
    "tool": "school_map",
    "example": "cameroon_regions_statement",
-   "pdflatex_s": 1.261,
+   "pdflatex_s": 1.3,
    "latex_bytes": {
     "pdf": 77604,
     "svg": 144716,
     "png": 149199
    },
-   "tectonic_s": 4.696,
-   "typst_s": 0.122,
+   "tectonic_s": 2.558,
+   "typst_s": 0.082,
    "typst_bytes": {
     "pdf": 27421,
     "svg": 145105,
     "png": 151213
    },
    "diff": 0.0,
-   "ink": 0.04
+   "ink": 0.0
   },
   {
    "tool": "school_map",
    "example": "world_capitals",
-   "pdflatex_s": 4.805,
+   "pdflatex_s": 2.378,
    "latex_bytes": {
     "pdf": 171082,
     "svg": 572617,
     "png": 298273
    },
-   "tectonic_s": 6.917,
-   "typst_s": 0.314,
+   "tectonic_s": 6.338,
+   "typst_s": 0.26,
    "typst_bytes": {
     "pdf": 116075,
     "svg": 492153,
     "png": 300450
    },
    "diff": 0.01,
-   "ink": 0.06
+   "ink": 0.0
   },
   {
    "tool": "sheet_metal",
    "example": "bent_part_comma",
-   "pdflatex_s": 1.028,
+   "pdflatex_s": 0.819,
    "latex_bytes": {
     "pdf": 90443,
     "svg": 43033,
     "png": 47873
    },
-   "tectonic_s": 3.156,
-   "typst_s": 0.041,
+   "tectonic_s": 2.196,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 19517,
     "svg": 82776,
     "png": 46168
    },
    "diff": 0.33,
-   "ink": 0.2
+   "ink": 0.11
   },
   {
    "tool": "sheet_metal",
    "example": "branch_pipe",
-   "pdflatex_s": 1.059,
+   "pdflatex_s": 1.003,
    "latex_bytes": {
     "pdf": 95660,
     "svg": 53683,
     "png": 79306
    },
-   "tectonic_s": 2.284,
-   "typst_s": 0.049,
+   "tectonic_s": 1.905,
+   "typst_s": 0.064,
    "typst_bytes": {
     "pdf": 21264,
     "svg": 104754,
     "png": 78526
    },
    "diff": 0.17,
-   "ink": 0.15
+   "ink": 0.1
   },
   {
    "tool": "sheet_metal",
    "example": "cylinder_inside_diameter",
-   "pdflatex_s": 1.485,
+   "pdflatex_s": 0.983,
    "latex_bytes": {
     "pdf": 85105,
     "svg": 23236,
     "png": 21123
    },
-   "tectonic_s": 2.31,
-   "typst_s": 0.039,
+   "tectonic_s": 2.168,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 15692,
     "svg": 49987,
     "png": 20712
    },
    "diff": 0.12,
-   "ink": 0.2
+   "ink": 0.12
   },
   {
    "tool": "sheet_metal",
    "example": "elbow_three_elements",
-   "pdflatex_s": 1.008,
+   "pdflatex_s": 0.952,
    "latex_bytes": {
     "pdf": 97336,
     "svg": 44408,
     "png": 62430
    },
-   "tectonic_s": 2.392,
-   "typst_s": 0.069,
+   "tectonic_s": 2.089,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 19963,
     "svg": 87484,
     "png": 62208
    },
    "diff": 0.34,
-   "ink": 0.47
+   "ink": 0.27
   },
   {
    "tool": "sheet_metal",
    "example": "frustum_outside_diameters",
-   "pdflatex_s": 1.057,
+   "pdflatex_s": 0.991,
    "latex_bytes": {
     "pdf": 94367,
     "svg": 46887,
     "png": 88441
    },
-   "tectonic_s": 2.506,
+   "tectonic_s": 3.216,
    "typst_s": 0.052,
    "typst_bytes": {
     "pdf": 20510,
@@ -3758,19 +6456,19 @@
     "png": 86426
    },
    "diff": 0.1,
-   "ink": 0.08
+   "ink": 0.06
   },
   {
    "tool": "sheet_metal",
    "example": "frustum_statement",
-   "pdflatex_s": 1.031,
+   "pdflatex_s": 0.94,
    "latex_bytes": {
     "pdf": 111056,
     "svg": 44546,
     "png": 81433
    },
-   "tectonic_s": 2.448,
-   "typst_s": 0.071,
+   "tectonic_s": 1.958,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 21403,
     "svg": 86713,
@@ -3782,203 +6480,203 @@
   {
    "tool": "sheet_metal",
    "example": "oblique_cylinder_table",
-   "pdflatex_s": 1.087,
+   "pdflatex_s": 0.874,
    "latex_bytes": {
     "pdf": 100292,
     "svg": 54173,
     "png": 62360
    },
-   "tectonic_s": 2.42,
-   "typst_s": 0.059,
+   "tectonic_s": 2.091,
+   "typst_s": 0.061,
    "typst_bytes": {
     "pdf": 21782,
     "svg": 107841,
     "png": 62545
    },
    "diff": 0.18,
-   "ink": 0.37
+   "ink": 0.24
   },
   {
    "tool": "sign",
    "example": "hatched_domain",
-   "pdflatex_s": 1.481,
+   "pdflatex_s": 0.818,
    "latex_bytes": {
     "pdf": 46511,
     "svg": 23336,
     "png": 12351
    },
-   "tectonic_s": 2.805,
-   "typst_s": 0.053,
+   "tectonic_s": 1.786,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 8905,
     "svg": 17135,
     "png": 12709
    },
    "diff": 0.0,
-   "ink": 0.13
+   "ink": 0.0
   },
   {
    "tool": "sign",
    "example": "quadratic_product",
-   "pdflatex_s": 1.602,
+   "pdflatex_s": 0.897,
    "latex_bytes": {
     "pdf": 34101,
     "svg": 9180,
     "png": 16673
    },
-   "tectonic_s": 2.313,
-   "typst_s": 0.043,
+   "tectonic_s": 2.051,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 9307,
     "svg": 21072,
     "png": 17234
    },
    "diff": 0.54,
-   "ink": 0.8
+   "ink": 0.16
   },
   {
    "tool": "sign",
    "example": "rational_function",
-   "pdflatex_s": 1.204,
+   "pdflatex_s": 0.867,
    "latex_bytes": {
     "pdf": 57537,
     "svg": 9744,
     "png": 13369
    },
-   "tectonic_s": 2.483,
-   "typst_s": 0.057,
+   "tectonic_s": 2.127,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 9439,
     "svg": 22892,
     "png": 13728
    },
    "diff": 0.0,
-   "ink": 0.08
+   "ink": 0.0
   },
   {
    "tool": "steel_frame",
    "example": "howe_statement",
-   "pdflatex_s": 1.678,
+   "pdflatex_s": 0.873,
    "latex_bytes": {
     "pdf": 118775,
     "svg": 71359,
     "png": 95275
    },
-   "tectonic_s": 3.298,
-   "typst_s": 0.072,
+   "tectonic_s": 2.155,
+   "typst_s": 0.075,
    "typst_bytes": {
     "pdf": 24512,
     "svg": 124241,
     "png": 102307
    },
    "diff": 0.22,
-   "ink": 0.16
+   "ink": 0.09
   },
   {
    "tool": "steel_frame",
    "example": "portal_frame_rafters",
-   "pdflatex_s": 1.501,
+   "pdflatex_s": 0.948,
    "latex_bytes": {
     "pdf": 62609,
     "svg": 35767,
     "png": 41428
    },
-   "tectonic_s": 2.906,
-   "typst_s": 0.036,
+   "tectonic_s": 2.049,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 13994,
     "svg": 60134,
     "png": 43749
    },
    "diff": 0.0,
-   "ink": 0.01
+   "ink": 0.0
   },
   {
    "tool": "steel_frame",
    "example": "portal_frame_truss",
-   "pdflatex_s": 0.886,
+   "pdflatex_s": 0.934,
    "latex_bytes": {
     "pdf": 69555,
     "svg": 60870,
     "png": 86761
    },
-   "tectonic_s": 3.346,
-   "typst_s": 0.07,
+   "tectonic_s": 2.351,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 19541,
     "svg": 93581,
     "png": 83748
    },
    "diff": 0.0,
-   "ink": 0.04
+   "ink": 0.0
   },
   {
    "tool": "steel_frame",
    "example": "pratt_girder_comma",
-   "pdflatex_s": 1.14,
+   "pdflatex_s": 1.051,
    "latex_bytes": {
     "pdf": 92324,
     "svg": 71194,
     "png": 91186
    },
-   "tectonic_s": 3.387,
-   "typst_s": 0.072,
+   "tectonic_s": 2.212,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 23226,
     "svg": 120393,
     "png": 101647
    },
    "diff": 0.0,
-   "ink": 0.12
+   "ink": 0.0
   },
   {
    "tool": "steel_frame",
    "example": "roof_truss_forces",
-   "pdflatex_s": 1.585,
+   "pdflatex_s": 1.038,
    "latex_bytes": {
     "pdf": 118789,
     "svg": 72650,
     "png": 110626
    },
-   "tectonic_s": 2.725,
-   "typst_s": 0.071,
+   "tectonic_s": 2.47,
+   "typst_s": 0.074,
    "typst_bytes": {
     "pdf": 26268,
     "svg": 126635,
     "png": 108741
    },
    "diff": 0.0,
-   "ink": 0.07
+   "ink": 0.0
   },
   {
    "tool": "steel_frame",
    "example": "warren_method_of_joints",
-   "pdflatex_s": 2.091,
+   "pdflatex_s": 0.872,
    "latex_bytes": {
     "pdf": 103286,
     "svg": 47997,
     "png": 56470
    },
-   "tectonic_s": 1.989,
-   "typst_s": 0.054,
+   "tectonic_s": 2.189,
+   "typst_s": 0.064,
    "typst_bytes": {
     "pdf": 19140,
     "svg": 84960,
     "png": 58542
    },
    "diff": 0.0,
-   "ink": 0.03
+   "ink": 0.0
   },
   {
    "tool": "steel_profile",
    "example": "angles",
-   "pdflatex_s": 1.479,
+   "pdflatex_s": 0.927,
    "latex_bytes": {
     "pdf": 67967,
     "svg": 49322,
     "png": 59814
    },
-   "tectonic_s": 3.381,
+   "tectonic_s": 2.459,
    "typst_s": 0.063,
    "typst_bytes": {
     "pdf": 22355,
@@ -3986,38 +6684,38 @@
     "png": 60814
    },
    "diff": 0.0,
-   "ink": 0.01
+   "ink": 0.0
   },
   {
    "tool": "steel_profile",
    "example": "catalogue_extract",
-   "pdflatex_s": 1.629,
+   "pdflatex_s": 1.042,
    "latex_bytes": {
     "pdf": 98062,
     "svg": 83250,
     "png": 116339
    },
-   "tectonic_s": 2.591,
-   "typst_s": 0.072,
+   "tectonic_s": 2.424,
+   "typst_s": 0.08,
    "typst_bytes": {
-    "pdf": 32788,
+    "pdf": 32803,
     "svg": 158175,
-    "png": 114189
+    "png": 114410
    },
-   "diff": 1.61,
-   "ink": 1.45
+   "diff": 2.65,
+   "ink": 1.76
   },
   {
    "tool": "steel_profile",
    "example": "channel_blank",
-   "pdflatex_s": 1.269,
+   "pdflatex_s": 0.979,
    "latex_bytes": {
     "pdf": 56944,
     "svg": 24962,
     "png": 30128
    },
-   "tectonic_s": 2.326,
-   "typst_s": 0.028,
+   "tectonic_s": 2.166,
+   "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 12936,
     "svg": 45984,
@@ -4029,90 +6727,318 @@
   {
    "tool": "steel_profile",
    "example": "comparison",
-   "pdflatex_s": 1.135,
+   "pdflatex_s": 1.614,
    "latex_bytes": {
     "pdf": 76478,
     "svg": 62259,
     "png": 74648
    },
-   "tectonic_s": 3.068,
-   "typst_s": 0.076,
+   "tectonic_s": 2.22,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 23981,
     "svg": 103164,
     "png": 74051
    },
    "diff": 0.05,
-   "ink": 0.03
+   "ink": 0.0
   },
   {
    "tool": "steel_profile",
    "example": "hea_heb",
-   "pdflatex_s": 1.125,
+   "pdflatex_s": 1.176,
    "latex_bytes": {
     "pdf": 91292,
     "svg": 63399,
     "png": 103185
    },
-   "tectonic_s": 2.59,
-   "typst_s": 0.073,
+   "tectonic_s": 2.025,
+   "typst_s": 0.056,
    "typst_bytes": {
     "pdf": 26832,
     "svg": 123453,
     "png": 96211
    },
    "diff": 1.46,
-   "ink": 1.17
+   "ink": 0.85
   },
   {
    "tool": "steel_profile",
    "example": "ipe_properties",
-   "pdflatex_s": 1.098,
+   "pdflatex_s": 0.868,
    "latex_bytes": {
     "pdf": 84868,
     "svg": 40089,
     "png": 41701
    },
-   "tectonic_s": 2.089,
-   "typst_s": 0.051,
+   "tectonic_s": 2.118,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 20430,
     "svg": 87277,
     "png": 39968
    },
    "diff": 2.74,
-   "ink": 2.22
+   "ink": 1.77
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "axial_equatorial",
+   "pdflatex_s": 0.825,
+   "latex_bytes": {
+    "pdf": 66647,
+    "svg": 13422,
+    "png": 22569
+   },
+   "tectonic_s": 2.116,
+   "typst_s": 0.031,
+   "typst_bytes": {
+    "pdf": 11540,
+    "svg": 27582,
+    "png": 23278
+   },
+   "diff": 0.0,
+   "ink": 0.03
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "but_2_ene_isomers",
+   "pdflatex_s": 0.808,
+   "latex_bytes": {
+    "pdf": 45884,
+    "svg": 11047,
+    "png": 22503
+   },
+   "tectonic_s": 2.215,
+   "typst_s": 0.041,
+   "typst_bytes": {
+    "pdf": 10211,
+    "svg": 22879,
+    "png": 23598
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "butane_newman_french",
+   "pdflatex_s": 0.892,
+   "latex_bytes": {
+    "pdf": 48106,
+    "svg": 20159,
+    "png": 40285
+   },
+   "tectonic_s": 2.357,
+   "typst_s": 0.045,
+   "typst_bytes": {
+    "pdf": 12777,
+    "svg": 38560,
+    "png": 38719
+   },
+   "diff": 0.0,
+   "ink": 0.04
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "butane_rotation_energy",
+   "pdflatex_s": 0.991,
+   "latex_bytes": {
+    "pdf": 88048,
+    "svg": 45155,
+    "png": 84036
+   },
+   "tectonic_s": 2.362,
+   "typst_s": 0.049,
+   "typst_bytes": {
+    "pdf": 19622,
+    "svg": 79818,
+    "png": 84036
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "d_glucose",
+   "pdflatex_s": 0.951,
+   "latex_bytes": {
+    "pdf": 67668,
+    "svg": 12723,
+    "png": 18133
+   },
+   "tectonic_s": 2.027,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 13336,
+    "svg": 30853,
+    "png": 18335
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "fructose_mirror",
+   "pdflatex_s": 0.988,
+   "latex_bytes": {
+    "pdf": 73343,
+    "svg": 22877,
+    "png": 36174
+   },
+   "tectonic_s": 2.103,
+   "typst_s": 0.071,
+   "typst_bytes": {
+    "pdf": 16201,
+    "svg": 49564,
+    "png": 34952
+   },
+   "diff": 0.05,
+   "ink": 0.15
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "l_alanine_french",
+   "pdflatex_s": 1.005,
+   "latex_bytes": {
+    "pdf": 48658,
+    "svg": 7393,
+    "png": 7154
+   },
+   "tectonic_s": 2.174,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 9504,
+    "svg": 19390,
+    "png": 7933
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "lactic_acid_pair_french",
+   "pdflatex_s": 0.977,
+   "latex_bytes": {
+    "pdf": 69512,
+    "svg": 16803,
+    "png": 24706
+   },
+   "tectonic_s": 2.122,
+   "typst_s": 0.031,
+   "typst_bytes": {
+    "pdf": 12871,
+    "svg": 34767,
+    "png": 24629
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "methylcyclohexane_flip_french",
+   "pdflatex_s": 0.917,
+   "latex_bytes": {
+    "pdf": 47113,
+    "svg": 12331,
+    "png": 24391
+   },
+   "tectonic_s": 2.364,
+   "typst_s": 0.042,
+   "typst_bytes": {
+    "pdf": 10141,
+    "svg": 26848,
+    "png": 24539
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "priorities_and_rotation",
+   "pdflatex_s": 1.022,
+   "latex_bytes": {
+    "pdf": 65959,
+    "svg": 11352,
+    "png": 18258
+   },
+   "tectonic_s": 1.934,
+   "typst_s": 0.031,
+   "typst_bytes": {
+    "pdf": 12021,
+    "svg": 24266,
+    "png": 18536
+   },
+   "diff": 0.57,
+   "ink": 0.23
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "tartaric_acid_isomers_french",
+   "pdflatex_s": 1.086,
+   "latex_bytes": {
+    "pdf": 56933,
+    "svg": 18212,
+    "png": 28735
+   },
+   "tectonic_s": 2.104,
+   "typst_s": 0.046,
+   "typst_bytes": {
+    "pdf": 14993,
+    "svg": 40669,
+    "png": 27979
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "stereochemistry",
+   "example": "z_e_priorities",
+   "pdflatex_s": 0.892,
+   "latex_bytes": {
+    "pdf": 63647,
+    "svg": 8460,
+    "png": 15891
+   },
+   "tectonic_s": 2.148,
+   "typst_s": 0.037,
+   "typst_bytes": {
+    "pdf": 11281,
+    "svg": 18670,
+    "png": 16444
+   },
+   "diff": 0.0,
+   "ink": 0.0
   },
   {
    "tool": "stereonet",
    "example": "faults_intersections",
-   "pdflatex_s": 1.575,
+   "pdflatex_s": 1.397,
    "latex_bytes": {
     "pdf": 91100,
     "svg": 116582,
     "png": 252165
    },
-   "tectonic_s": 4.991,
-   "typst_s": 0.126,
+   "tectonic_s": 3.321,
+   "typst_s": 0.086,
    "typst_bytes": {
     "pdf": 34718,
     "svg": 163370,
     "png": 258819
    },
    "diff": 0.43,
-   "ink": 0.1
+   "ink": 0.03
   },
   {
    "tool": "stereonet",
    "example": "faults_statement",
-   "pdflatex_s": 1.595,
+   "pdflatex_s": 1.359,
    "latex_bytes": {
     "pdf": 82394,
     "svg": 104519,
     "png": 210705
    },
-   "tectonic_s": 4.25,
-   "typst_s": 0.091,
+   "tectonic_s": 4.011,
+   "typst_s": 0.082,
    "typst_bytes": {
     "pdf": 30544,
     "svg": 143437,
@@ -4124,32 +7050,32 @@
   {
    "tool": "stereonet",
    "example": "fold_pi_diagram",
-   "pdflatex_s": 2.286,
+   "pdflatex_s": 1.75,
    "latex_bytes": {
     "pdf": 100329,
     "svg": 133003,
     "png": 260535
    },
-   "tectonic_s": 4.21,
-   "typst_s": 0.192,
+   "tectonic_s": 3.603,
+   "typst_s": 0.104,
    "typst_bytes": {
     "pdf": 39634,
     "svg": 159315,
     "png": 265001
    },
    "diff": 3.14,
-   "ink": 0.31
+   "ink": 0.2
   },
   {
    "tool": "stereonet",
    "example": "joint_sets_contours",
-   "pdflatex_s": 2.019,
+   "pdflatex_s": 1.542,
    "latex_bytes": {
     "pdf": 101917,
     "svg": 150325,
     "png": 277391
    },
-   "tectonic_s": 4.815,
+   "tectonic_s": 3.354,
    "typst_s": 0.126,
    "typst_bytes": {
     "pdf": 42844,
@@ -4157,114 +7083,114 @@
     "png": 281106
    },
    "diff": 0.92,
-   "ink": 0.22
+   "ink": 0.01
   },
   {
    "tool": "stereonet",
    "example": "lineation_mean_cone",
-   "pdflatex_s": 2.021,
+   "pdflatex_s": 1.464,
    "latex_bytes": {
     "pdf": 135047,
     "svg": 104953,
     "png": 219663
    },
-   "tectonic_s": 4.058,
-   "typst_s": 0.07,
+   "tectonic_s": 3.202,
+   "typst_s": 0.079,
    "typst_bytes": {
     "pdf": 32965,
     "svg": 148048,
     "png": 223279
    },
    "diff": 1.3,
-   "ink": 0.15
+   "ink": 0.07
   },
   {
    "tool": "stratigraphic_log",
    "example": "carbonate_well_french",
-   "pdflatex_s": 2.31,
+   "pdflatex_s": 1.562,
    "latex_bytes": {
     "pdf": 192140,
     "svg": 375093,
     "png": 376578
    },
-   "tectonic_s": 4.885,
-   "typst_s": 0.19,
+   "tectonic_s": 3.734,
+   "typst_s": 0.2,
    "typst_bytes": {
     "pdf": 84786,
     "svg": 465081,
     "png": 381515
    },
    "diff": 0.14,
-   "ink": 0.3
+   "ink": 0.12
   },
   {
    "tool": "stratigraphic_log",
    "example": "deltaic_coarsening_upward",
-   "pdflatex_s": 2.563,
+   "pdflatex_s": 1.693,
    "latex_bytes": {
     "pdf": 218528,
     "svg": 445696,
     "png": 290598
    },
-   "tectonic_s": 3.884,
-   "typst_s": 0.233,
+   "tectonic_s": 3.415,
+   "typst_s": 0.165,
    "typst_bytes": {
     "pdf": 94123,
     "svg": 435416,
     "png": 292477
    },
    "diff": 0.15,
-   "ink": 0.38
+   "ink": 0.16
   },
   {
    "tool": "stratigraphic_log",
    "example": "field_log_unconformities",
-   "pdflatex_s": 2.595,
+   "pdflatex_s": 1.934,
    "latex_bytes": {
     "pdf": 306551,
     "svg": 681685,
     "png": 372574
    },
-   "tectonic_s": 6.354,
-   "typst_s": 0.287,
+   "tectonic_s": 4.112,
+   "typst_s": 0.312,
    "typst_bytes": {
     "pdf": 161605,
     "svg": 588173,
     "png": 375216
    },
    "diff": 0.07,
-   "ink": 0.26
+   "ink": 0.11
   },
   {
    "tool": "stratigraphic_log",
    "example": "fluvial_fining_upward",
-   "pdflatex_s": 2.934,
+   "pdflatex_s": 3.0,
    "latex_bytes": {
     "pdf": 305179,
     "svg": 721227,
     "png": 310649
    },
-   "tectonic_s": 5.452,
-   "typst_s": 0.261,
+   "tectonic_s": 4.219,
+   "typst_s": 0.247,
    "typst_bytes": {
     "pdf": 161955,
     "svg": 581706,
     "png": 312021
    },
    "diff": 0.11,
-   "ink": 0.11
+   "ink": 0.08
   },
   {
    "tool": "stratigraphic_log",
    "example": "lithology_catalogue_french",
-   "pdflatex_s": 2.242,
+   "pdflatex_s": 2.059,
    "latex_bytes": {
     "pdf": 232891,
     "svg": 643708,
     "png": 362373
    },
-   "tectonic_s": 4.859,
-   "typst_s": 0.316,
+   "tectonic_s": 4.871,
+   "typst_s": 0.296,
    "typst_bytes": {
     "pdf": 137575,
     "svg": 521641,
@@ -4276,14 +7202,14 @@
   {
    "tool": "stratigraphic_log",
    "example": "lithology_catalogue_usgs",
-   "pdflatex_s": 2.297,
+   "pdflatex_s": 2.24,
    "latex_bytes": {
     "pdf": 218003,
     "svg": 597890,
     "png": 362329
    },
-   "tectonic_s": 6.1,
-   "typst_s": 0.268,
+   "tectonic_s": 4.323,
+   "typst_s": 0.276,
    "typst_bytes": {
     "pdf": 126809,
     "svg": 495884,
@@ -4295,90 +7221,90 @@
   {
    "tool": "stratigraphic_log",
    "example": "statement_draw_the_log",
-   "pdflatex_s": 1.102,
+   "pdflatex_s": 0.98,
    "latex_bytes": {
     "pdf": 149983,
     "svg": 121604,
     "png": 176704
    },
-   "tectonic_s": 2.789,
-   "typst_s": 0.08,
+   "tectonic_s": 2.272,
+   "typst_s": 0.165,
    "typst_bytes": {
     "pdf": 32713,
     "svg": 204797,
     "png": 177374
    },
    "diff": 0.0,
-   "ink": 0.02
+   "ink": 0.0
   },
   {
    "tool": "stratigraphic_log",
    "example": "statement_interpret",
-   "pdflatex_s": 2.088,
+   "pdflatex_s": 2.875,
    "latex_bytes": {
     "pdf": 285351,
     "svg": 620300,
     "png": 276834
    },
-   "tectonic_s": 4.205,
-   "typst_s": 0.448,
+   "tectonic_s": 4.406,
+   "typst_s": 0.392,
    "typst_bytes": {
     "pdf": 152942,
     "svg": 507460,
     "png": 279782
    },
    "diff": 0.04,
-   "ink": 0.25
+   "ink": 0.06
   },
   {
    "tool": "stratigraphic_log",
    "example": "stratigraphic_column",
-   "pdflatex_s": 2.312,
+   "pdflatex_s": 1.897,
    "latex_bytes": {
     "pdf": 265766,
     "svg": 605787,
     "png": 255918
    },
-   "tectonic_s": 4.814,
-   "typst_s": 0.247,
+   "tectonic_s": 4.272,
+   "typst_s": 0.235,
    "typst_bytes": {
     "pdf": 157239,
     "svg": 532009,
     "png": 255337
    },
    "diff": 0.08,
-   "ink": 0.1
+   "ink": 0.09
   },
   {
    "tool": "stratigraphic_log",
    "example": "volcanic_sequence_paleosols",
-   "pdflatex_s": 1.266,
+   "pdflatex_s": 1.495,
    "latex_bytes": {
     "pdf": 195963,
     "svg": 300246,
     "png": 294377
    },
-   "tectonic_s": 3.532,
-   "typst_s": 0.162,
+   "tectonic_s": 3.419,
+   "typst_s": 0.15,
    "typst_bytes": {
     "pdf": 71123,
     "svg": 355074,
     "png": 294648
    },
    "diff": 0.0,
-   "ink": 0.26
+   "ink": 0.0
   },
   {
    "tool": "table",
    "example": "grade_distribution",
-   "pdflatex_s": 0.837,
+   "pdflatex_s": 0.757,
    "latex_bytes": {
     "pdf": 55941,
     "svg": 28312,
     "png": 41090
    },
-   "tectonic_s": 2.118,
-   "typst_s": 0.045,
+   "tectonic_s": 1.963,
+   "typst_s": 0.056,
    "typst_bytes": {
     "pdf": 12229,
     "svg": 57682,
@@ -4390,14 +7316,14 @@
   {
    "tool": "table",
    "example": "material_properties",
-   "pdflatex_s": 0.911,
+   "pdflatex_s": 0.938,
    "latex_bytes": {
     "pdf": 78938,
     "svg": 36100,
     "png": 55073
    },
-   "tectonic_s": 2.126,
-   "typst_s": 0.057,
+   "tectonic_s": 2.006,
+   "typst_s": 0.077,
    "typst_bytes": {
     "pdf": 15584,
     "svg": 73686,
@@ -4409,14 +7335,14 @@
   {
    "tool": "table",
    "example": "values_of_a_function",
-   "pdflatex_s": 0.926,
+   "pdflatex_s": 0.896,
    "latex_bytes": {
     "pdf": 49067,
     "svg": 9773,
     "png": 9732
    },
-   "tectonic_s": 2.088,
-   "typst_s": 0.044,
+   "tectonic_s": 2.106,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 8214,
     "svg": 20507,
@@ -4428,14 +7354,14 @@
   {
    "tool": "ternary",
    "example": "cas_system",
-   "pdflatex_s": 0.997,
+   "pdflatex_s": 1.048,
    "latex_bytes": {
     "pdf": 49713,
     "svg": 50818,
     "png": 137016
    },
-   "tectonic_s": 2.349,
-   "typst_s": 0.073,
+   "tectonic_s": 2.374,
+   "typst_s": 0.076,
    "typst_bytes": {
     "pdf": 14707,
     "svg": 112263,
@@ -4447,71 +7373,71 @@
   {
    "tool": "ternary",
    "example": "folk_sandstones",
-   "pdflatex_s": 0.981,
+   "pdflatex_s": 1.117,
    "latex_bytes": {
     "pdf": 72395,
     "svg": 61302,
     "png": 119362
    },
-   "tectonic_s": 2.308,
-   "typst_s": 0.08,
+   "tectonic_s": 4.069,
+   "typst_s": 0.084,
    "typst_bytes": {
     "pdf": 19008,
     "svg": 120531,
     "png": 119327
    },
    "diff": 0.0,
-   "ink": 0.02
+   "ink": 0.0
   },
   {
    "tool": "ternary",
    "example": "qapf_granitoids",
-   "pdflatex_s": 0.895,
+   "pdflatex_s": 1.129,
    "latex_bytes": {
     "pdf": 84313,
     "svg": 145893,
     "png": 278688
    },
-   "tectonic_s": 2.379,
-   "typst_s": 0.195,
+   "tectonic_s": 2.203,
+   "typst_s": 0.185,
    "typst_bytes": {
     "pdf": 27787,
     "svg": 261024,
     "png": 278381
    },
    "diff": 0.3,
-   "ink": 0.07
+   "ink": 0.01
   },
   {
    "tool": "ternary",
    "example": "qapf_statement",
-   "pdflatex_s": 1.093,
+   "pdflatex_s": 1.033,
    "latex_bytes": {
     "pdf": 77281,
     "svg": 120388,
     "png": 229909
    },
-   "tectonic_s": 2.394,
-   "typst_s": 0.133,
+   "tectonic_s": 2.628,
+   "typst_s": 0.147,
    "typst_bytes": {
     "pdf": 24853,
     "svg": 208939,
     "png": 231326
    },
    "diff": 0.77,
-   "ink": 0.16
+   "ink": 0.0
   },
   {
    "tool": "ternary",
    "example": "qapf_volcanic_series",
-   "pdflatex_s": 1.165,
+   "pdflatex_s": 1.888,
    "latex_bytes": {
     "pdf": 76835,
     "svg": 107735,
     "png": 206254
    },
-   "tectonic_s": 2.383,
-   "typst_s": 0.165,
+   "tectonic_s": 3.411,
+   "typst_s": 0.145,
    "typst_bytes": {
     "pdf": 23615,
     "svg": 196682,
@@ -4523,14 +7449,14 @@
   {
    "tool": "ternary",
    "example": "shepard_estuary",
-   "pdflatex_s": 1.234,
+   "pdflatex_s": 1.107,
    "latex_bytes": {
     "pdf": 69417,
     "svg": 56341,
     "png": 125494
    },
-   "tectonic_s": 2.359,
-   "typst_s": 0.079,
+   "tectonic_s": 3.388,
+   "typst_s": 0.103,
    "typst_bytes": {
     "pdf": 17098,
     "svg": 106426,
@@ -4542,89 +7468,89 @@
   {
    "tool": "ternary",
    "example": "usda_soil_statement",
-   "pdflatex_s": 1.07,
+   "pdflatex_s": 1.136,
    "latex_bytes": {
     "pdf": 62909,
     "svg": 50656,
     "png": 155979
    },
-   "tectonic_s": 2.387,
-   "typst_s": 0.078,
+   "tectonic_s": 2.587,
+   "typst_s": 0.089,
    "typst_bytes": {
     "pdf": 16159,
     "svg": 107451,
     "png": 157323
    },
    "diff": 0.18,
-   "ink": 0.22
+   "ink": 0.01
   },
   {
    "tool": "ternary",
    "example": "usda_soil_textures",
-   "pdflatex_s": 0.939,
+   "pdflatex_s": 1.254,
    "latex_bytes": {
     "pdf": 86100,
     "svg": 69081,
     "png": 189077
    },
-   "tectonic_s": 2.52,
-   "typst_s": 0.098,
+   "tectonic_s": 2.967,
+   "typst_s": 0.096,
    "typst_bytes": {
     "pdf": 21228,
     "svg": 143261,
     "png": 188762
    },
    "diff": 0.0,
-   "ink": 0.19
+   "ink": 0.01
   },
   {
    "tool": "timeline",
    "example": "african_independence_name_events",
-   "pdflatex_s": 1.018,
+   "pdflatex_s": 0.936,
    "latex_bytes": {
     "pdf": 32627,
     "svg": 37640,
     "png": 53387
    },
-   "tectonic_s": 2.22,
-   "typst_s": 0.052,
+   "tectonic_s": 2.586,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 10562,
     "svg": 77250,
     "png": 55110
    },
    "diff": 0.0,
-   "ink": 0.02
+   "ink": 0.0
   },
   {
    "tool": "timeline",
    "example": "ancient_rome_bc",
-   "pdflatex_s": 0.984,
+   "pdflatex_s": 1.054,
    "latex_bytes": {
     "pdf": 71378,
     "svg": 55065,
     "png": 78498
    },
-   "tectonic_s": 3.338,
-   "typst_s": 0.05,
+   "tectonic_s": 2.453,
+   "typst_s": 0.059,
    "typst_bytes": {
     "pdf": 18041,
     "svg": 113874,
     "png": 78500
    },
    "diff": 1.44,
-   "ink": 0.53
+   "ink": 0.51
   },
   {
    "tool": "timeline",
    "example": "ancient_rome_statement",
-   "pdflatex_s": 1.017,
+   "pdflatex_s": 1.57,
    "latex_bytes": {
     "pdf": 30786,
     "svg": 24875,
     "png": 30124
    },
-   "tectonic_s": 2.307,
+   "tectonic_s": 2.843,
    "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 9383,
@@ -4637,128 +7563,128 @@
   {
    "tool": "timeline",
    "example": "cold_war_dates",
-   "pdflatex_s": 1.393,
+   "pdflatex_s": 0.971,
    "latex_bytes": {
     "pdf": 72597,
     "svg": 72084,
     "png": 109108
    },
-   "tectonic_s": 3.148,
-   "typst_s": 0.074,
+   "tectonic_s": 2.665,
+   "typst_s": 0.058,
    "typst_bytes": {
     "pdf": 20256,
     "svg": 148871,
     "png": 108486
    },
-   "diff": 2.04,
-   "ink": 0.43
+   "diff": 2.0,
+   "ink": 0.41
   },
   {
    "tool": "timeline",
    "example": "french_revolution_days",
-   "pdflatex_s": 1.126,
+   "pdflatex_s": 0.771,
    "latex_bytes": {
     "pdf": 52941,
     "svg": 60066,
     "png": 86435
    },
-   "tectonic_s": 3.283,
-   "typst_s": 0.064,
+   "tectonic_s": 2.134,
+   "typst_s": 0.049,
    "typst_bytes": {
     "pdf": 16224,
     "svg": 130726,
     "png": 86881
    },
    "diff": 1.27,
-   "ink": 0.51
+   "ink": 0.47
   },
   {
    "tool": "timeline",
    "example": "great_periods_bce_ce",
-   "pdflatex_s": 1.172,
+   "pdflatex_s": 0.82,
    "latex_bytes": {
     "pdf": 53543,
     "svg": 58707,
     "png": 76752
    },
-   "tectonic_s": 2.842,
-   "typst_s": 0.062,
+   "tectonic_s": 2.045,
+   "typst_s": 0.06,
    "typst_bytes": {
     "pdf": 16630,
     "svg": 127791,
     "png": 77843
    },
    "diff": 1.42,
-   "ink": 0.42
+   "ink": 0.37
   },
   {
    "tool": "timing_diagram",
    "example": "counter_t_flip_flops",
-   "pdflatex_s": 0.974,
+   "pdflatex_s": 0.861,
    "latex_bytes": {
     "pdf": 56899,
     "svg": 18406,
     "png": 22002
    },
-   "tectonic_s": 2.429,
-   "typst_s": 0.041,
+   "tectonic_s": 1.986,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 11208,
     "svg": 35726,
     "png": 22347
    },
    "diff": 0.22,
-   "ink": 0.03
+   "ink": 0.02
   },
   {
    "tool": "timing_diagram",
    "example": "d_flip_flop",
-   "pdflatex_s": 1.364,
+   "pdflatex_s": 0.876,
    "latex_bytes": {
     "pdf": 40765,
     "svg": 19971,
     "png": 16626
    },
-   "tectonic_s": 2.216,
-   "typst_s": 0.035,
+   "tectonic_s": 2.038,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 10740,
     "svg": 28754,
     "png": 16751
    },
    "diff": 0.11,
-   "ink": 0.03
+   "ink": 0.02
   },
   {
    "tool": "timing_diagram",
    "example": "gates_half_adder",
-   "pdflatex_s": 1.036,
+   "pdflatex_s": 0.984,
    "latex_bytes": {
     "pdf": 56103,
     "svg": 18283,
     "png": 20209
    },
-   "tectonic_s": 3.245,
-   "typst_s": 0.051,
+   "tectonic_s": 2.172,
+   "typst_s": 0.071,
    "typst_bytes": {
     "pdf": 13348,
     "svg": 40382,
     "png": 20291
    },
    "diff": 0.04,
-   "ink": 0.08
+   "ink": 0.0
   },
   {
    "tool": "timing_diagram",
    "example": "jk_falling_edge",
-   "pdflatex_s": 0.925,
+   "pdflatex_s": 0.86,
    "latex_bytes": {
     "pdf": 33263,
     "svg": 16071,
     "png": 18667
    },
-   "tectonic_s": 2.305,
-   "typst_s": 0.044,
+   "tectonic_s": 2.041,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 10498,
     "svg": 30489,
@@ -4770,33 +7696,33 @@
   {
    "tool": "timing_diagram",
    "example": "ripple_divider",
-   "pdflatex_s": 1.129,
+   "pdflatex_s": 1.107,
    "latex_bytes": {
     "pdf": 57594,
     "svg": 20707,
     "png": 22515
    },
-   "tectonic_s": 2.783,
-   "typst_s": 0.034,
+   "tectonic_s": 2.575,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 11486,
     "svg": 39945,
     "png": 23921
    },
    "diff": 0.27,
-   "ink": 0.05
+   "ink": 0.02
   },
   {
    "tool": "timing_diagram",
    "example": "timing_statement",
-   "pdflatex_s": 0.948,
+   "pdflatex_s": 0.802,
    "latex_bytes": {
     "pdf": 42264,
     "svg": 18519,
     "png": 21905
    },
-   "tectonic_s": 2.447,
-   "typst_s": 0.047,
+   "tectonic_s": 2.697,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 11364,
     "svg": 38024,
@@ -4806,35 +7732,434 @@
    "ink": 0.03
   },
   {
+   "tool": "titration",
+   "example": "ammonia_concentration_french",
+   "pdflatex_s": 0.93,
+   "latex_bytes": {
+    "pdf": 90087,
+    "svg": 35627,
+    "png": 56185
+   },
+   "tectonic_s": 2.504,
+   "typst_s": 0.049,
+   "typst_bytes": {
+    "pdf": 18315,
+    "svg": 80924,
+    "png": 57441
+   },
+   "diff": 9.87,
+   "ink": 4.06
+  },
+  {
+   "tool": "titration",
+   "example": "chloride_silver_nitrate_french",
+   "pdflatex_s": 0.973,
+   "latex_bytes": {
+    "pdf": 95868,
+    "svg": 32559,
+    "png": 53715
+   },
+   "tectonic_s": 2.111,
+   "typst_s": 0.059,
+   "typst_bytes": {
+    "pdf": 17588,
+    "svg": 75750,
+    "png": 54382
+   },
+   "diff": 10.71,
+   "ink": 4.5
+  },
+  {
+   "tool": "titration",
+   "example": "conductivity_hydrochloric_acid",
+   "pdflatex_s": 1.037,
+   "latex_bytes": {
+    "pdf": 89112,
+    "svg": 31917,
+    "png": 61602
+   },
+   "tectonic_s": 1.943,
+   "typst_s": 0.057,
+   "typst_bytes": {
+    "pdf": 17224,
+    "svg": 72460,
+    "png": 62145
+   },
+   "diff": 9.39,
+   "ink": 4.15
+  },
+  {
+   "tool": "titration",
+   "example": "iron_permanganate",
+   "pdflatex_s": 0.781,
+   "latex_bytes": {
+    "pdf": 90020,
+    "svg": 38388,
+    "png": 57886
+   },
+   "tectonic_s": 1.88,
+   "typst_s": 0.065,
+   "typst_bytes": {
+    "pdf": 19303,
+    "svg": 87569,
+    "png": 59942
+   },
+   "diff": 10.84,
+   "ink": 6.15
+  },
+  {
+   "tool": "titration",
+   "example": "phosphoric_acid",
+   "pdflatex_s": 0.819,
+   "latex_bytes": {
+    "pdf": 90614,
+    "svg": 54813,
+    "png": 91802
+   },
+   "tectonic_s": 2.265,
+   "typst_s": 0.072,
+   "typst_bytes": {
+    "pdf": 24292,
+    "svg": 120098,
+    "png": 93970
+   },
+   "diff": 6.5,
+   "ink": 2.59
+  },
+  {
+   "tool": "titration",
+   "example": "strong_acid_indicators_french",
+   "pdflatex_s": 0.905,
+   "latex_bytes": {
+    "pdf": 91001,
+    "svg": 41240,
+    "png": 57948
+   },
+   "tectonic_s": 2.113,
+   "typst_s": 0.066,
+   "typst_bytes": {
+    "pdf": 20488,
+    "svg": 89161,
+    "png": 60458
+   },
+   "diff": 3.17,
+   "ink": 3.0
+  },
+  {
+   "tool": "titration",
+   "example": "three_acids_compared",
+   "pdflatex_s": 0.863,
+   "latex_bytes": {
+    "pdf": 83104,
+    "svg": 34888,
+    "png": 61239
+   },
+   "tectonic_s": 2.143,
+   "typst_s": 0.049,
+   "typst_bytes": {
+    "pdf": 18239,
+    "svg": 76851,
+    "png": 59650
+   },
+   "diff": 7.61,
+   "ink": 2.38
+  },
+  {
+   "tool": "titration",
+   "example": "vinegar_measured_french",
+   "pdflatex_s": 0.994,
+   "latex_bytes": {
+    "pdf": 93932,
+    "svg": 49500,
+    "png": 78954
+   },
+   "tectonic_s": 3.03,
+   "typst_s": 0.069,
+   "typst_bytes": {
+    "pdf": 20751,
+    "svg": 102494,
+    "png": 78798
+   },
+   "diff": 9.02,
+   "ink": 3.97
+  },
+  {
+   "tool": "titration",
+   "example": "vinegar_statement",
+   "pdflatex_s": 0.952,
+   "latex_bytes": {
+    "pdf": 83251,
+    "svg": 31764,
+    "png": 42812
+   },
+   "tectonic_s": 2.268,
+   "typst_s": 0.054,
+   "typst_bytes": {
+    "pdf": 16171,
+    "svg": 65811,
+    "png": 40250
+   },
+   "diff": 6.97,
+   "ink": 2.94
+  },
+  {
+   "tool": "titration",
+   "example": "weak_acid_tangents",
+   "pdflatex_s": 0.993,
+   "latex_bytes": {
+    "pdf": 85675,
+    "svg": 38294,
+    "png": 66918
+   },
+   "tectonic_s": 1.937,
+   "typst_s": 0.048,
+   "typst_bytes": {
+    "pdf": 18851,
+    "svg": 82812,
+    "png": 67760
+   },
+   "diff": 7.01,
+   "ink": 2.91
+  },
+  {
+   "tool": "transient",
+   "example": "lc_energies_french",
+   "pdflatex_s": 1.033,
+   "latex_bytes": {
+    "pdf": 88911,
+    "svg": 46539,
+    "png": 102073
+   },
+   "tectonic_s": 1.982,
+   "typst_s": 0.061,
+   "typst_bytes": {
+    "pdf": 22332,
+    "svg": 90275,
+    "png": 101816
+   },
+   "diff": 1.21,
+   "ink": 0.58
+  },
+  {
+   "tool": "transient",
+   "example": "rc_capacitance_to_find",
+   "pdflatex_s": 0.847,
+   "latex_bytes": {
+    "pdf": 61430,
+    "svg": 19636,
+    "png": 24851
+   },
+   "tectonic_s": 2.111,
+   "typst_s": 0.041,
+   "typst_bytes": {
+    "pdf": 12980,
+    "svg": 44150,
+    "png": 25015
+   },
+   "diff": 0.53,
+   "ink": 0.19
+  },
+  {
+   "tool": "transient",
+   "example": "rc_charge",
+   "pdflatex_s": 0.963,
+   "latex_bytes": {
+    "pdf": 84121,
+    "svg": 32365,
+    "png": 47110
+   },
+   "tectonic_s": 2.237,
+   "typst_s": 0.073,
+   "typst_bytes": {
+    "pdf": 17735,
+    "svg": 71846,
+    "png": 47935
+   },
+   "diff": 1.58,
+   "ink": 0.53
+  },
+  {
+   "tool": "transient",
+   "example": "rc_discharge_french",
+   "pdflatex_s": 0.957,
+   "latex_bytes": {
+    "pdf": 81574,
+    "svg": 31096,
+    "png": 40573
+   },
+   "tectonic_s": 2.182,
+   "typst_s": 0.046,
+   "typst_bytes": {
+    "pdf": 17004,
+    "svg": 71998,
+    "png": 41398
+   },
+   "diff": 2.26,
+   "ink": 0.91
+  },
+  {
+   "tool": "transient",
+   "example": "rc_square_wave",
+   "pdflatex_s": 0.865,
+   "latex_bytes": {
+    "pdf": 85396,
+    "svg": 33109,
+    "png": 48954
+   },
+   "tectonic_s": 1.829,
+   "typst_s": 0.044,
+   "typst_bytes": {
+    "pdf": 17994,
+    "svg": 73718,
+    "png": 48904
+   },
+   "diff": 1.53,
+   "ink": 0.44
+  },
+  {
+   "tool": "transient",
+   "example": "rc_statement",
+   "pdflatex_s": 0.767,
+   "latex_bytes": {
+    "pdf": 62395,
+    "svg": 23742,
+    "png": 25259
+   },
+   "tectonic_s": 1.98,
+   "typst_s": 0.047,
+   "typst_bytes": {
+    "pdf": 14691,
+    "svg": 54226,
+    "png": 25194
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "transient",
+   "example": "rc_three_resistances_french",
+   "pdflatex_s": 0.776,
+   "latex_bytes": {
+    "pdf": 81168,
+    "svg": 26915,
+    "png": 42198
+   },
+   "tectonic_s": 2.367,
+   "typst_s": 0.056,
+   "typst_bytes": {
+    "pdf": 15530,
+    "svg": 60389,
+    "png": 41726
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "transient",
+   "example": "rl_current_settles",
+   "pdflatex_s": 1.134,
+   "latex_bytes": {
+    "pdf": 64984,
+    "svg": 33670,
+    "png": 54988
+   },
+   "tectonic_s": 2.194,
+   "typst_s": 0.055,
+   "typst_bytes": {
+    "pdf": 18044,
+    "svg": 72586,
+    "png": 53046
+   },
+   "diff": 1.11,
+   "ink": 0.34
+  },
+  {
+   "tool": "transient",
+   "example": "rl_on_and_off_french",
+   "pdflatex_s": 0.747,
+   "latex_bytes": {
+    "pdf": 60913,
+    "svg": 27020,
+    "png": 41803
+   },
+   "tectonic_s": 2.033,
+   "typst_s": 0.042,
+   "typst_bytes": {
+    "pdf": 15328,
+    "svg": 60038,
+    "png": 42133
+   },
+   "diff": 1.4,
+   "ink": 0.46
+  },
+  {
+   "tool": "transient",
+   "example": "rlc_damped",
+   "pdflatex_s": 0.857,
+   "latex_bytes": {
+    "pdf": 86502,
+    "svg": 34243,
+    "png": 54714
+   },
+   "tectonic_s": 2.124,
+   "typst_s": 0.051,
+   "typst_bytes": {
+    "pdf": 17897,
+    "svg": 75003,
+    "png": 55685
+   },
+   "diff": 3.3,
+   "ink": 1.49
+  },
+  {
+   "tool": "transient",
+   "example": "rlc_three_regimes",
+   "pdflatex_s": 0.795,
+   "latex_bytes": {
+    "pdf": 82603,
+    "svg": 29182,
+    "png": 47879
+   },
+   "tectonic_s": 2.078,
+   "typst_s": 0.049,
+   "typst_bytes": {
+    "pdf": 16458,
+    "svg": 66651,
+    "png": 48796
+   },
+   "diff": 0.17,
+   "ink": 0.15
+  },
+  {
    "tool": "truth_table",
    "example": "alarm_true_false",
-   "pdflatex_s": 1.409,
+   "pdflatex_s": 0.909,
    "latex_bytes": {
     "pdf": 134939,
     "svg": 35992,
     "png": 34623
    },
-   "tectonic_s": 2.301,
-   "typst_s": 0.077,
+   "tectonic_s": 1.987,
+   "typst_s": 0.079,
    "typst_bytes": {
     "pdf": 18973,
     "svg": 73792,
     "png": 34209
    },
    "diff": 1.01,
-   "ink": 0.09
+   "ink": 0.03
   },
   {
    "tool": "truth_table",
    "example": "de_morgan",
-   "pdflatex_s": 1.126,
+   "pdflatex_s": 0.997,
    "latex_bytes": {
     "pdf": 118389,
     "svg": 27586,
     "png": 33849
    },
-   "tectonic_s": 2.738,
-   "typst_s": 0.068,
+   "tectonic_s": 2.407,
+   "typst_s": 0.064,
    "typst_bytes": {
     "pdf": 18372,
     "svg": 59111,
@@ -4846,71 +8171,71 @@
   {
    "tool": "truth_table",
    "example": "from_minterms",
-   "pdflatex_s": 0.972,
+   "pdflatex_s": 0.927,
    "latex_bytes": {
     "pdf": 132348,
     "svg": 50143,
     "png": 55887
    },
-   "tectonic_s": 2.786,
-   "typst_s": 0.076,
+   "tectonic_s": 2.389,
+   "typst_s": 0.077,
    "typst_bytes": {
     "pdf": 25496,
     "svg": 104660,
     "png": 55802
    },
    "diff": 10.45,
-   "ink": 6.29
+   "ink": 5.01
   },
   {
    "tool": "truth_table",
    "example": "full_adder",
-   "pdflatex_s": 1.0,
+   "pdflatex_s": 1.601,
    "latex_bytes": {
     "pdf": 144188,
     "svg": 42530,
     "png": 55871
    },
-   "tectonic_s": 2.245,
-   "typst_s": 0.093,
+   "tectonic_s": 2.635,
+   "typst_s": 0.079,
    "typst_bytes": {
     "pdf": 22653,
     "svg": 85941,
     "png": 58771
    },
-   "diff": 3.35,
-   "ink": 2.23
+   "diff": 3.08,
+   "ink": 0.92
   },
   {
    "tool": "truth_table",
    "example": "majority_vote",
-   "pdflatex_s": 0.931,
+   "pdflatex_s": 0.926,
    "latex_bytes": {
     "pdf": 117385,
     "svg": 31197,
     "png": 36672
    },
-   "tectonic_s": 2.255,
-   "typst_s": 0.091,
+   "tectonic_s": 2.094,
+   "typst_s": 0.084,
    "typst_bytes": {
     "pdf": 17997,
     "svg": 56581,
     "png": 39739
    },
    "diff": 0.64,
-   "ink": 4.18
+   "ink": 0.12
   },
   {
    "tool": "truth_table",
    "example": "truth_statement",
-   "pdflatex_s": 0.953,
+   "pdflatex_s": 0.936,
    "latex_bytes": {
     "pdf": 66363,
     "svg": 20027,
     "png": 24764
    },
-   "tectonic_s": 2.165,
-   "typst_s": 0.071,
+   "tectonic_s": 2.621,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 14742,
     "svg": 38688,
@@ -4922,97 +8247,325 @@
   {
    "tool": "variation",
    "example": "cubic_inflection",
-   "pdflatex_s": 1.13,
+   "pdflatex_s": 0.998,
    "latex_bytes": {
     "pdf": 34390,
     "svg": 8132,
     "png": 13522
    },
-   "tectonic_s": 2.586,
-   "typst_s": 0.045,
+   "tectonic_s": 2.266,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 8361,
     "svg": 17197,
     "png": 14466
    },
    "diff": 0.0,
-   "ink": 0.35
+   "ink": 0.04
   },
   {
    "tool": "variation",
    "example": "intermediate_value_theorem",
-   "pdflatex_s": 1.302,
+   "pdflatex_s": 0.974,
    "latex_bytes": {
     "pdf": 58648,
     "svg": 13798,
     "png": 19988
    },
-   "tectonic_s": 2.369,
-   "typst_s": 0.073,
+   "tectonic_s": 2.378,
+   "typst_s": 0.048,
    "typst_bytes": {
     "pdf": 10565,
     "svg": 31091,
     "png": 21001
    },
    "diff": 0.59,
-   "ink": 0.23
+   "ink": 0.1
   },
   {
    "tool": "variation",
    "example": "logarithm",
-   "pdflatex_s": 0.983,
+   "pdflatex_s": 0.961,
    "latex_bytes": {
     "pdf": 37368,
     "svg": 10478,
     "png": 17671
    },
-   "tectonic_s": 2.336,
-   "typst_s": 0.04,
+   "tectonic_s": 2.189,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 9159,
     "svg": 22654,
     "png": 18266
    },
    "diff": 0.35,
-   "ink": 0.22
+   "ink": 0.01
   },
   {
    "tool": "variation",
    "example": "rational_asymptote",
-   "pdflatex_s": 1.02,
+   "pdflatex_s": 1.167,
    "latex_bytes": {
     "pdf": 38522,
     "svg": 13403,
     "png": 25650
    },
-   "tectonic_s": 2.298,
-   "typst_s": 0.049,
+   "tectonic_s": 2.024,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 10763,
     "svg": 28126,
     "png": 27131
    },
    "diff": 0.08,
-   "ink": 0.11
+   "ink": 0.01
   },
   {
    "tool": "variation",
    "example": "square_without_derivative",
-   "pdflatex_s": 1.115,
+   "pdflatex_s": 0.917,
    "latex_bytes": {
     "pdf": 50127,
     "svg": 7978,
     "png": 13273
    },
-   "tectonic_s": 2.24,
-   "typst_s": 0.038,
+   "tectonic_s": 1.926,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 8280,
     "svg": 17945,
     "png": 14013
    },
    "diff": 0.0,
-   "ink": 0.04
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "double_switch_french",
+   "pdflatex_s": 0.758,
+   "latex_bytes": {
+    "pdf": 96580,
+    "svg": 29190,
+    "png": 35622
+   },
+   "tectonic_s": 2.014,
+   "typst_s": 0.048,
+   "typst_bytes": {
+    "pdf": 15972,
+    "svg": 52114,
+    "png": 34743
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "four_places_principle",
+   "pdflatex_s": 0.891,
+   "latex_bytes": {
+    "pdf": 72073,
+    "svg": 18145,
+    "png": 20456
+   },
+   "tectonic_s": 1.935,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 12395,
+    "svg": 31971,
+    "png": 20395
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "impulse_relay_french",
+   "pdflatex_s": 0.951,
+   "latex_bytes": {
+    "pdf": 98298,
+    "svg": 37416,
+    "png": 45193
+   },
+   "tectonic_s": 2.253,
+   "typst_s": 0.049,
+   "typst_bytes": {
+    "pdf": 17090,
+    "svg": 64540,
+    "png": 45009
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "impulse_relay_principle_french",
+   "pdflatex_s": 0.852,
+   "latex_bytes": {
+    "pdf": 72259,
+    "svg": 19794,
+    "png": 22975
+   },
+   "tectonic_s": 2.03,
+   "typst_s": 0.035,
+   "typst_bytes": {
+    "pdf": 12623,
+    "svg": 34420,
+    "png": 22533
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "single_switch",
+   "pdflatex_s": 0.925,
+   "latex_bytes": {
+    "pdf": 90878,
+    "svg": 18889,
+    "png": 20575
+   },
+   "tectonic_s": 2.113,
+   "typst_s": 0.037,
+   "typst_bytes": {
+    "pdf": 14691,
+    "svg": 37985,
+    "png": 20457
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "sockets_french",
+   "pdflatex_s": 0.967,
+   "latex_bytes": {
+    "pdf": 74077,
+    "svg": 26742,
+    "png": 29262
+   },
+   "tectonic_s": 2.17,
+   "typst_s": 0.036,
+   "typst_bytes": {
+    "pdf": 13883,
+    "svg": 40797,
+    "png": 27989
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "sockets_single_line",
+   "pdflatex_s": 0.77,
+   "latex_bytes": {
+    "pdf": 71875,
+    "svg": 20269,
+    "png": 19418
+   },
+   "tectonic_s": 1.856,
+   "typst_s": 0.04,
+   "typst_bytes": {
+    "pdf": 12326,
+    "svg": 34247,
+    "png": 20436
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "three_places",
+   "pdflatex_s": 1.049,
+   "latex_bytes": {
+    "pdf": 97587,
+    "svg": 33704,
+    "png": 39740
+   },
+   "tectonic_s": 2.172,
+   "typst_s": 0.038,
+   "typst_bytes": {
+    "pdf": 16539,
+    "svg": 59696,
+    "png": 39702
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "two_way_french",
+   "pdflatex_s": 0.954,
+   "latex_bytes": {
+    "pdf": 92126,
+    "svg": 25814,
+    "png": 28595
+   },
+   "tectonic_s": 2.111,
+   "typst_s": 0.042,
+   "typst_bytes": {
+    "pdf": 15544,
+    "svg": 48173,
+    "png": 29645
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "two_way_lit",
+   "pdflatex_s": 0.923,
+   "latex_bytes": {
+    "pdf": 92464,
+    "svg": 25521,
+    "png": 29870
+   },
+   "tectonic_s": 2.039,
+   "typst_s": 0.055,
+   "typst_bytes": {
+    "pdf": 15668,
+    "svg": 48076,
+    "png": 28853
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "two_way_principle_french",
+   "pdflatex_s": 0.884,
+   "latex_bytes": {
+    "pdf": 67192,
+    "svg": 12828,
+    "png": 15323
+   },
+   "tectonic_s": 1.966,
+   "typst_s": 0.033,
+   "typst_bytes": {
+    "pdf": 11644,
+    "svg": 25204,
+    "png": 15128
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "two_way_single_line_french",
+   "pdflatex_s": 0.858,
+   "latex_bytes": {
+    "pdf": 89562,
+    "svg": 21397,
+    "png": 25883
+   },
+   "tectonic_s": 1.999,
+   "typst_s": 0.042,
+   "typst_bytes": {
+    "pdf": 14225,
+    "svg": 37420,
+    "png": 25004
+   },
+   "diff": 0.0,
+   "ink": 0.0
   }
  ]
 }
