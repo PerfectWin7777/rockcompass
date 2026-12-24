@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from ...registry import register
 from .._base import BaseTool
 from .._chem import exact_digits
-from .._installation import PER_RCD, SOURCES, TYPE_A, HouseSketch, label_size, physical
+from .._installation import PER_RCD, SOURCES, TYPE_A, HouseSketch, label_size, physical, words_of
 from .._physics import quantity
 from .schema import BoardCircuit, DistributionBoardSpec, Group
 
@@ -21,7 +21,7 @@ def title_of(sk: HouseSketch, c: BoardCircuit) -> str:
 def wrap(text: str, width: float, font: str, rows: int = 3) -> List[str]:
     """A text on several lines, cut between words."""
     lines: List[str] = []
-    for word in text.replace("-", "- ").split(" "):
+    for word in words_of(text):
         joint = "" if lines and lines[-1].endswith("-") else " "
         if lines and label_size(lines[-1] + joint + word, font)[0] <= width:
             lines[-1] += joint + word
@@ -119,7 +119,7 @@ class Board:
                 y -= physical(0.34) if spec.show_sections and not spec.qualitative else 0
                 name = title_of(sk, c)
                 if name:
-                    if label_size(name, font)[0] <= pitch - 0.08 or max(label_size(w, font)[0] for w in name.replace("-", "- ").split(" ")) <= pitch - 0.08:
+                    if label_size(name, font)[0] <= pitch - 0.08 or max(label_size(w, font)[0] for w in words_of(name)) <= pitch - 0.08:
                         for row in wrap(name, pitch - 0.2, font):
                             sk.put_text((cx, y), row, "north", font)
                             y -= physical(0.3)

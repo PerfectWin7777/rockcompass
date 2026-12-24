@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
 from .._base import BaseTool
-from .._installation import HouseSketch, label_size, physical
+from .._installation import HouseSketch, label_size, physical, words_of
 from . import engine as e
 from .schema import WiringDiagramSpec
 
@@ -59,7 +59,7 @@ class Wiring:
         self.sk.put_text((x, y), rf"\textbf{{{d.ref}}}", "north", "\\small")
         text = self.name(d)
         if text:
-            words = text.replace("-", "- ").split(" ")
+            words = words_of(text)
             rows = [text] if label_size(text, "\\scriptsize")[0] < room or len(words) == 1 else \
                 [words[0], " ".join(words[1:]).replace("- ", "-")] if not words[0].endswith("two-") else [words[0] + words[1], " ".join(words[2:])]
             for i, row in enumerate(rows):

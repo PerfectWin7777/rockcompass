@@ -101,6 +101,32 @@ COLOURS["none"] = COLOURS["NF"]
 _MONO = {"L": "", "N": "dashed", "PE": "dash dot", "R": "", "T": "", "C": "densely dotted"}
 
 
+def words_of(text: str) -> List[str]:
+    """The words of a LaTeX text, cut at its spaces and after its hyphens; a formula or a group stays whole.
+
+    Arabic text is a group: ``\\foreignlanguage{arabic}{...}``.
+    """
+    found, word, depth, math, k = [], "", 0, False, 0
+    while k < len(text):
+        c = text[k]
+        if c == "\\" and k + 1 < len(text):
+            word += text[k:k + 2]
+            k += 2
+            continue
+        depth += (c == "{") - (c == "}")
+        math ^= c == "$"
+        if depth <= 0 and not math and c == " ":
+            found.append(word)
+            word = ""
+        else:
+            word += c
+            if depth <= 0 and not math and c == "-":
+                found.append(word)
+                word = ""
+        k += 1
+    return [w for w in [*found, word] if w]
+
+
 class HouseSpec(PhysicsSpec):
     """Fields shared by the household tools."""
 

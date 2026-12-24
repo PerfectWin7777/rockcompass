@@ -173,3 +173,19 @@ def test_no_figure_claims_to_be_compliant():
         assert "teaching diagram" in rc.guide(tool)
         for spec in rc.examples(tool).values():
             assert "teaching diagram" in facts(tool, **spec)["note"]
+
+
+def test_the_words_of_a_latex_text():
+    from rockcompass.tools._installation import words_of
+
+    assert words_of("chauffe-eau du haut") == ["chauffe-", "eau", "du", "haut"]
+    assert words_of(r"pompe $a - b = 2 \%$ nord") == ["pompe", r"$a - b = 2 \%$", "nord"]
+    assert words_of(r"\foreignlanguage{arabic}{a b-c {d e}} f") == [r"\foreignlanguage{arabic}{a b-c {d e}}", "f"]
+
+
+@pytest.mark.parametrize("name", ["مساحة بين منحنيين AB", "الدالة $f(x)=x^2$ متزايدة على [0 ; 1]"])
+def test_arabic_names_stay_in_one_group(name):
+    for spec in rc.examples("distribution_board").values():
+        spec = {**spec, "circuits": [{"kind": "lighting", "name": name}] * 11, "groups": None}
+        for line in rc.draw("distribution_board", {k: v for k, v in spec.items() if v is not None}, engine="latex").tikz.splitlines():
+            assert line.count("{") == line.count("}")
