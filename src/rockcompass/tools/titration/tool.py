@@ -79,7 +79,7 @@ class Titration:
                 sk.t(item.label) if item.label else (f"${chem(self._formula(item))}$" if item.species else "")
             text = "\\; ".join(parts)
             if name and text:
-                items.append(f"{name}: {text}")
+                items.append(f"{name}{sk.colon} {text}")
             elif name or text:
                 items.append(name or text)
 
@@ -137,7 +137,7 @@ class Titration:
     def indicators(self, g: Graph, first: int) -> None:
         """The colour change zones, behind the curve."""
         sk = self.sk
-        taken: List[Tuple[float, float]] = []
+        taken: List[float] = []
         start = len(sk.commands)
         for item in self.sc.indicators:
             low, high = item.zone
@@ -157,14 +157,11 @@ class Titration:
             for y in (a, b):
                 sk.segment((0, y), (self.w, y), f"{sk.color('help')}, thin, densely dotted", register=False)
             name = sk.t(item.written(self.spec.language))
-            overlap = sum(1 for lo, hi in taken if min(hi, high) > max(lo, low))
-            taken.append((low, high))
-            step = overlap * 3.4
-            found = []
-            for dy, side in ((0.0, "east"), (b + 0.05 - middle, "south east"), (a - 0.05 - middle, "north east")):
-                found += [((self.w - 0.1 - step, middle + dy), side)]
-            left = [((0.12 + step, middle), "west")]
-            sk.later(lambda n=name, c=found + left: sk.place_text(c, n, "\\footnotesize"))
+            place = middle                                       # the names beside the graph, one under the other when two zones meet
+            while any(abs(place - other) < physical(0.36) for other in taken):
+                place -= 0.05
+            taken.append(place)
+            sk.put_text((self.w + 0.12, place), name, "west", "\\footnotesize")
         # the zones go under the grid and the axes
         zones = sk.commands[start:]
         del sk.commands[start:]

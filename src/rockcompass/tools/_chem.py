@@ -732,6 +732,11 @@ class LabSpec(PhysicsSpec):
 class LabSketch(Sketch):
     """The physics sketch with formulas, unknown values and units written in full."""
 
+    @property
+    def colon(self) -> str:
+        """French puts a space before a colon."""
+        return "~:" if self.spec.language == "fr" else ":"
+
     def put(self, symbol: str, x: Optional[float], unit: str = "", digits: Optional[int] = None) -> str:
         """``$C_A = 0.1\\,\\mathrm{mol/L}$``; ``unit`` is math. ``?`` for an unknown, the symbol alone without numbers."""
         if self.spec.asks(symbol):

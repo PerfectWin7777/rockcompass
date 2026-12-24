@@ -207,7 +207,8 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
         y = sk.below(f"${equation_math(left, right)}$", y, 0.12)
     if sc.current and not spec.qualitative:
         sk.data(sk.put("I", sc.current, r"\mathrm{A}"), sk.put("t", sc.duration, r"\mathrm{s}") if sc.duration else "")
-    sk.answer("E", o["emf"], VOLT)
+    if o["emf"] is not None and not spec.asks("E"):              # two decimals at least: 1.10 V
+        sk.results.append(f"$E = {sk.fixed(o['emf'], spec.digits - 1 if abs(o['emf']) >= 1 else spec.digits)}\\,{VOLT}$")
     for row in o["facts"].get("changes", []):
         if "mass_g" in row:
             sk.answer(rf"\Delta m_{{\mathrm{{{row['species']}}}}}", row["mass_g"], r"\mathrm{g}")
@@ -322,7 +323,7 @@ def draw_electrolysis(spec: s.ElectrochemicalCellSpec) -> CellBench:
             text = f"${half_equation(c, way)}$"
             wide = label_size(text)[0]
             if wide > 0.5 * w:                          # one under the other
-                yy = sk.column(x0, yy, [f"{sk.t('anode' if k == 0 else 'cathode')}: {text}"])
+                yy = sk.column(x0, yy, [f"{sk.t('anode' if k == 0 else 'cathode')}{sk.colon} {text}"])
             else:
                 last = sk.column(x, yy, [text])
                 yy = last if k else yy

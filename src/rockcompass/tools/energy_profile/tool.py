@@ -221,6 +221,9 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
             q = a + f * (b - a)
             found += [((x - gap, q), "east"), ((x + gap, q), "west")]
         found += [((x, max(a, b) + physical(0.55)), "south"), ((x, min(a, b) - gap), "north")]
+        if abs(b - a) < physical(0.5):                          # too low for a text: written over the upper line
+            found = [((x - 0.12, max(a, b) + gap), "south west"), ((x, max(a, b) + gap), "south"), *found]
+            side = "left"
         sk.place_text(found if side == "left" else [found[1], found[0], *found[2:]], text, "\\small", options=sk._text_color(role))
 
     valued = not spec.qualitative

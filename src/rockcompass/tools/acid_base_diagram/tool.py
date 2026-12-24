@@ -195,7 +195,7 @@ def draw_distribution(spec: s.AcidBaseDiagramSpec) -> LabSketch:
             y = float(percentages(forms, pka, k)[n - 1])
             g.guide((k, 0), (k, y))
             sk.point(g.at(k, y), 0.055)
-            sk.place_text([((g.x(k) + 0.08, 0.12), "south west"), ((g.x(k) - 0.08, 0.12), "south east"),
+            sk.place_text([((g.x(k) + 0.28, g.y(y)), "west"), ((g.x(k) - 0.28, g.y(y)), "east"), ((g.x(k) + 0.08, 0.12), "south west"), ((g.x(k) - 0.08, 0.12), "south east"),
                            ((g.x(k) + 0.08, 0.55), "south west")], sk.pk(pka_name(n, len(pka) > 1), k), "\\small")
     for n, ph in enumerate(sc.pH, 1):
         symbol = r"\mathrm{pH}" if len(sc.pH) == 1 else rf"\mathrm{{pH}}_{n}"

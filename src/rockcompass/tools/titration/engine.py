@@ -8,7 +8,7 @@ import numpy as np
 from ...errors import SpecError
 from .._chem import (CONDUCTIVITY, NERNST, PRECIPITATES, Mixture, Solution, Substance, formula_key, line_fit, smooth,
                      substance)
-from .._physics import sig
+from .._physics import label_size, sig
 from .._redox import Couple, cell_equation, equation_text, shares
 from . import schema as s
 
@@ -159,6 +159,8 @@ def frame(spec: s.TitrationSpec) -> Tuple[float, float]:
     """Size of the graph on the paper, in cm."""
     show = getattr(spec.scene, "show")
     w = spec.width - 2.3 - (2.9 if show.species and isinstance(spec.scene, s.AcidBaseScene) else 0.0)
+    names = [item.written(spec.language) for item in getattr(spec.scene, "indicators", [])]      # written beside the graph
+    w -= max([label_size(n, "\\footnotesize")[0] - 1.0 for n in names] + [0.0])
     return w, min(0.72 * w, 9.5)
 
 

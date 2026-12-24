@@ -179,8 +179,9 @@ class Kinetics:
                 text = sk.put(x_name, t, rf"\mathrm{{{self.time}}}") if n == 1 else f"${x_name}$"
                 if show.half_lives > 1:
                     text = f"${x_name}$"                 # the value goes with the results
-                sk.place_text([((p[0] + gap, 0.09), "south west"), ((p[0] - gap, 0.09), "south east"),
-                               ((p[0] + gap, 0.5), "south west")], text, "\\small")
+                spots = [((p[0] + gap, 0.09), "south west"), ((p[0] - gap, 0.09), "south east"), ((p[0] + gap, 0.5), "south west"),
+                         ((p[0] - gap, 0.5), "south east"), ((p[0] + gap, 1.0), "south west"), ((p[0] - gap, 1.0), "south east")]
+                sk.later(lambda c=spots, v=text: sk.place_text(c, v, "\\small"))
                 if c["k"] is not None and n < 4:
                     sk.place_text([((gap, p[1] + 0.6 * gap), "south west"), ((gap, p[1] - 0.6 * gap), "north west")],
                                   f"${name}_0/{2 ** n}$", "\\small")
@@ -346,9 +347,11 @@ class Kinetics:
         sk.legend(names, (w - 0.1, h - 0.1))
         for symbol, x in place.items():
             p = g.x(x)
-            sk.segment((p, 0), (p, 0.62 * h), f"{sk.color('help')}, semithick, dashed")
+            top_ = 0.62 * h if symbol == "E_a" or len(place) == 1 else 0.62 * h - physical(0.75)
+            sk.segment((p, 0), (p, top_), f"{sk.color('help')}, semithick, dashed")
             value = sc.activation_energy if symbol == "E_a" else sc.catalysed_energy
-            sk.place_text([((p, 0.63 * h), "south"), ((p + 0.08, 0.57 * h), "west"), ((p + 0.05, 0.63 * h), "south west"), ((p - 0.05, 0.7 * h), "south east")],
+            sk.place_text([((p, top_ + 0.06), "south"), ((p + 0.05, top_ + 0.06), "south west"), ((p - 0.05, top_ + 0.06), "south east"), ((p - 0.08, top_ - 0.1), "north east"),
+                           ((p + 0.08, top_ - 0.1), "north west")],
                           sk.put(symbol, value, r"\mathrm{kJ/mol}"), "\\small")
         if not drawn and place:            # the cut of the axis
             x = 0.5 * (g.x(max(place.values())) + g.x(min(6.4 * max(rts), 0.9 * end)))
