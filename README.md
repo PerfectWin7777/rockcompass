@@ -1557,6 +1557,9 @@ question and its answer:
   <img src="docs/gallery/charged_particle/complete.png" alt="Electron accelerated, deflected by two plates, up to a fluorescent screen" height="230">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
 ```json
 {
   "title": "An electron between two plates",
@@ -1598,6 +1601,8 @@ question and its answer:
   }
 }
 ```
+
+</details>
 
 **Required:** the `scene` with its `type` and the data of the exercise (here a voltage, a gap, a length and the speed or
 the accelerating voltage). Everything else has a default: write only what you want to change.
@@ -1647,6 +1652,9 @@ the accelerating voltage). Everything else has a default: write only what you wa
   <img src="docs/gallery/laplace_force/complete.png" alt="Rod pushed along two rails by the Laplace force, with a friction force" height="230">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
 ```json
 {
   "title": "A rod pushed along two rails",
@@ -1688,6 +1696,8 @@ the accelerating voltage). Everything else has a default: write only what you wa
   }
 }
 ```
+
+</details>
 
 **Required:** the `scene` with its `type` and the data of the exercise (here the current, the field and the length).
 Everything else has a default: write only what you want to change.

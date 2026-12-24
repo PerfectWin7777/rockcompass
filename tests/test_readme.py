@@ -91,6 +91,8 @@ def test_a_section_shows_the_figure_of_its_json(tool):
     """The JSON of a section is the complete example, and its first image is the one drawn from it."""
     section = _section(tool)
     assert json.loads(re.search(r"```json\n(.*?)```", section, re.S).group(1)) == rc.examples(tool)["complete"]
+    # folded under the figure, with the blank lines GitHub needs to colour the block
+    assert "<details>\n<summary>Full JSON</summary>\n\n```json\n" in section and "```\n\n</details>\n" in section
     assert re.search(r'<img src="([^"]+)"', section).group(1) == f"docs/gallery/{tool}/complete.png"
     assert (GALLERY / tool / "complete.png").exists()
 
