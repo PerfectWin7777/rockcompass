@@ -1,0 +1,8 @@
+{
+ "language": "fr",
+ "scene": {
+  "type": "fischer",
+  "molecule": "tartaric acid",
+  "all_isomers": true
+ }
+}

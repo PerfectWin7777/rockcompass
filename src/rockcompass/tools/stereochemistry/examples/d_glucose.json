@@ -1,0 +1,9 @@
+{
+ "width": 7,
+ "scene": {
+  "type": "fischer",
+  "molecule": "D-glucose",
+  "show_numbers": true,
+  "show_series": true
+ }
+}

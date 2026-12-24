@@ -1,0 +1,14 @@
+{
+ "scene": {
+  "type": "center",
+  "groups": [
+   "H",
+   "Br",
+   "C2H5",
+   "CH3"
+  ],
+  "configuration": "S",
+  "show_priorities": true,
+  "show_rotation": true
+ }
+}

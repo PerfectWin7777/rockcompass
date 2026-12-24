@@ -1,0 +1,14 @@
+{
+ "language": "fr",
+ "width": 14,
+ "scene": {
+  "type": "newman",
+  "molecule": "butane",
+  "angles": [
+   0,
+   60,
+   120,
+   180
+  ]
+ }
+}

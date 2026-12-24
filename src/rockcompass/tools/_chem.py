@@ -15,7 +15,7 @@ from pydantic import Field, PrivateAttr, model_validator
 from ..drafting.scales import physical
 from ..errors import SpecError
 from ..render.escape import safe_math, safe_text
-from ._base import Spec
+from ._base import Spec, _rename_keys
 from ._physics import SMALL_TIP, TIP, Graph, PhysicsSpec, Sketch, label_size, number
 from ._units import _plain as _spelled, read_number
 from .chemistry.formula import FormulaError, parse_species
@@ -660,6 +660,17 @@ class LabSpec(PhysicsSpec):
     _met: Set[str] = PrivateAttr(default_factory=set)
     #: What a field given as "?" is called on the figure: ``analyte.concentration`` is ``C_A``.
     _means: Dict[str, str] = PrivateAttr(default_factory=dict)
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _tolerant_names(cls, data: Any, handler: Any) -> Any:
+        """A ``label`` beside the scene is the scene's name, not the table of ``labels``."""
+        if isinstance(data, Mapping):
+            text = data.get("label")
+            data = _rename_keys(cls, {k: v for k, v in data.items() if k != "label" or not isinstance(v, str)})
+            if isinstance(text, str):
+                data["label"] = text
+        return handler(data)
 
     @model_validator(mode="before")
     @classmethod
