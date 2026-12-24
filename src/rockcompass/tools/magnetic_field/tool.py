@@ -102,11 +102,16 @@ def draw_wires(spec: s.MagneticFieldSpec) -> Sketch:
             m = v((p.at[0] + q.at[0]) / 2, (p.at[1] + q.at[1]) / 2)
             text = "$d$" if spec.qualitative else f"${sk.n(math.dist(p.at, q.at))}\\,\\mathrm{{{sc.length_unit}}}$"
             sk.tag(m, text, "above")
+    busy = sc.show.field_lines and not st                 # short names among the lines, values above
+    data = []
     for w, name in zip(sc.wires, r["names"]):
         text = sk.name(name)
         if w.current is not None and sc.show.currents and not spec.qualitative and "$" not in name:
-            text = f"{text[:-1]} = {sk.q(w.current, 'A')}$"
+            data.append(f"{text[:-1]} = {sk.q(w.current, 'A')}$")
+            text = text if busy else data[-1]
         sk.tag(v(*w.at), text, "above", "current", distance=0.24)
+    if busy:
+        sk.data(*data)
     return sk
 
 
@@ -139,13 +144,23 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
         p, q = v(c.position - 1.06 * half, -0.86 * c.radius), v(c.position + 1.06 * half, 0.86 * c.radius)
         sk.raw(rf"\filldraw[fill={sk.color('core')}, draw=black, thin] {pt(p)} rectangle {pt(q)};")
     if show.field_lines and not st:
-        for line in e.coil_lines(field, sc, box, sc.lines):
+        long = sc.coils[0].length > 0
+        # inside a solenoid the lines are a third of a centimetre apart at least, and their arrows are drawn outside
+        count = min(sc.lines, max(2, int(sc.coils[0].radius * k / 0.32))) if long else sc.lines
+        for line in e.coil_lines(field, sc, box, count):
             for sign in (1, -1):
                 points = [v(p[0], sign * p[1]) for p in line]
                 for run in clip_line(points, a, b):
                     sk.path(run, "B", "semithick")
                     length = sum(math.dist(p, q) for p, q in zip(run, run[1:]))
-                    if length > 1.2:
+                    if long and length > 1.2:
+                        n = len(run) - 1
+                        spots = [f / 20 for f in range(2, 19) if _outside(run[int(f / 20 * n)], sc, k, v)]
+                        if spots:
+                            for f in {spots[len(spots) // 5], spots[-1 - len(spots) // 5]} if length > 5 else {spots[len(spots) // 2]}:
+                                q = int(f * n)
+                                sk.flow(run[max(q - 3, 0):q + 4], "B", 0.5, HEAD)
+                    elif length > 1.2:
                         # an arrow outside, and one in the middle of the coil
                         sk.flow(run, "B", 0.5 if length < 5 else 0.22, HEAD)
                         if length > 5:
@@ -175,8 +190,9 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
             y = (0.55 if c.length else 0.62) * c.radius * k
             for way in (1, -1):
                 n = (way > 0) == right_n
-                sk.put_text((p[0] + way * half, y), rf"\textbf{{{'N' if n else 'S'}}}", "center", "\\small", 0.0,
-                            sk._text_color("plus" if n else "minus"))
+                sk.place_text([((p[0] + way * (half + dx), y * f), "center") for dx in (0.0, 0.15) for f in (1, 0.8, 0.6, 1.25)],
+                              rf"\textbf{{{'N' if n else 'S'}}}", "\\small",
+                              options=sk._text_color("plus" if n else "minus"))
     if show.axis_field and not st and not sc.points:
         c = sc.coils[0]
         middle = c.position if len(sc.coils) == 1 else sum(c.position for c in sc.coils) / len(sc.coils)
@@ -199,7 +215,7 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
             if c.length > 0:
                 sk.measure((p[0] - half, y), (p[0] + half, y), text("L", c.length))
             elif len(sc.coils) == 1:
-                sk.measure((p[0], 0), (p[0], -c.radius * k + 0.14), text("R", c.radius), "right")
+                sk.measure((p[0], 0), (p[0], -c.radius * k + 0.14), "$R$", "right")
         data = []
         c = sc.coils[0]
         if not spec.qualitative:
@@ -207,7 +223,7 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
                 data.append(f"$N = {c.turns}$")
             if c.current is not None:
                 data.append(f"$I = {sk.q(c.current, 'A')}$")
-            if c.length > 0 or len(sc.coils) > 1:
+            if c.radius:
                 data.append(f"$R = {sk.n(c.radius)}\\,\\mathrm{{{sc.length_unit}}}$")
             if sc.core_permeability:
                 data.append(f"$\\mu_r = {sk.n(sc.core_permeability)}$")
@@ -236,6 +252,13 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
                   y_labels=not spec.qualitative)
         g.curve([(x, b_ / factor) for x, b_ in zip(xs, values)], f"{sk.color('B')}, very thick")
     return sk
+
+
+def _outside(p: tuple, sc: s.CoilsScene, k: float, v: View) -> bool:
+    """A point of the figure clear of the first coil."""
+    c = sc.coils[0]
+    middle = v(c.position, 0)
+    return abs(p[0] - middle[0]) > c.length / 2 * k + 0.4 or abs(p[1] - middle[1]) > c.radius * k + 0.4
 
 
 def _prefix(x: float) -> tuple:

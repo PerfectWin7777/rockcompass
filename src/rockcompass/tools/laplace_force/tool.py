@@ -83,7 +83,9 @@ def draw_rails(spec: s.LaplaceForceSpec) -> Sketch:
             x2 = x_rod + r["way"] * 0.32 * W
             sk.stroke((x2, -0.3), (x2, H + 0.3), "help", "semithick", "dashed")
             sk.measure((x_rod, -0.8), (x2, -0.8), in_unit(sk, "x", sc.distance, sc.length_unit))
-    sk.write((W - 0.12, H + 0.1), field_text(sk, sc.field), "south east", "B")
+    text = field_text(sk, sc.field)
+    sk.place_text([((W - 0.12, H + 0.1), "south east"), ((W - 0.12, H - 0.1), "north east"),
+                   ((W - 0.12, H + 0.6), "south east")], text, "\\small", options=sk._text_color("B"))
     sk.measure((W + 0.25, 0), (W + 0.25, H), in_unit(sk, "L", sc.length, sc.length_unit), "right")
     sk.data(mass_text(sk, sc.mass) if sc.mass is not None else "",
            f"$f = {sk.q(sc.friction, 'N')}$" if sc.friction else "",
@@ -467,10 +469,8 @@ def draw_balance(spec: s.LaplaceForceSpec) -> Sketch:
         sk.stroke((x, 0.12), (x, 0.75), "help", "very thin", register=False)
         sk.measure((0, 0.62), (x, 0.62), f"${name}$")
     sk.stroke((0, 0.35), (0, 0.75), "help", "very thin", register=False)
-    y = -drop - 0.7 - 0.25
+    y = -drop + 0.95                          # between the two sides, above the field
     if sc.length is not None or spec.qualitative:
-        for x in (a[0] - half, a[0] + half):
-            sk.stroke((x, -drop - 0.06), (x, y - 0.1), "help", "very thin", register=False)
         sk.measure((a[0] - half, y), (a[0] + half, y), in_unit(sk, "L", sc.length, sc.length_unit))
     units = {"current": ("I", "A"), "field": ("B", "T"), "mass": ("m", "kg"), "length": ("L", "m")}
     if r["computed"]:

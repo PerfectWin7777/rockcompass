@@ -9,7 +9,7 @@ from typing import Any, Dict
 from ...drafting import pt, text_factor
 from ...registry import register
 from .._base import BaseTool
-from .._physics import Sketch, View, toward, unit_vector
+from .._physics import Sketch, View, label_size, toward, unit_vector
 from . import engine as e
 from . import schema as s
 
@@ -121,9 +121,6 @@ def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
                 sk.flow(tail, "path", 0.6)
         if r["hits"]:
             sk.point(exit_p, 0.07, "path")
-            text = length_label(sk, "x_I", end, sc.length_unit)
-            sk.stroke(exit_p, v(end, 0), "help", "thin", "dashed")
-            sk.measure(v(0, 0), v(end, 0), text)
             sk.tag(exit_p, "$I$", "above right" if r["up"] < 0 else "below right")
         if show.force:
             x = 0.42 * end
@@ -162,14 +159,24 @@ def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
         sk.vector(v(0, 0), (0, 1), 0.7, "$y$", "black", side="left", width="semithick")
     # data
     y_top = v(0, d / 2)[1] + 0.42
+    low = min(-d * ky / 2 - 0.42, -1.1 if gun else 0) - 0.22
+    if r["hits"] and not st:                      # the point of impact, beyond the plate it is on
+        side = 1 if r["up"] > 0 else -1
+        y = y_top + 0.12 if side > 0 else low
+        for x in (0, end):
+            sk.stroke((v(x, 0)[0], side * (d * ky / 2 + 0.16)), (v(x, 0)[0], y + side * 0.1), "help", "very thin")
+        sk.measure((v(0, 0)[0], y), (v(end, 0)[0], y), length_label(sk, "x_I", end, sc.length_unit))
+        if side > 0:
+            y_top += 0.7
+        else:
+            low -= 0.62
     sk.place_text([((v(L / 2, 0)[0], y_top), "south"), ((v(L * 0.3, 0)[0], y_top), "south")],
                   sk.val("U", sc.voltage, "V"), "\\small")
-    low = min(-d * ky / 2 - 0.42, -1.1 if gun else 0) - 0.22
     if D is not None:
         low = min(low, -max(reach * ky + 0.5, d * ky / 2 + 0.3) - 0.3)
-    sk.measure((v(0, 0)[0], low), (v(L, 0)[0], low), length_label(sk, "L", sc.length, sc.length_unit))
     for x in (0, L):
-        sk.stroke((v(x, 0)[0], -d * ky / 2 - 0.36), (v(x, 0)[0], low - 0.1), "help", "very thin", register=False)
+        sk.stroke((v(x, 0)[0], -d * ky / 2 - 0.36), (v(x, 0)[0], low - 0.1), "help", "very thin")
+    sk.measure((v(0, 0)[0], low), (v(L, 0)[0], low), length_label(sk, "L", sc.length, sc.length_unit))
     if D is not None:
         sk.measure((v(L, 0)[0], low), (right, low), length_label(sk, "D", sc.screen_distance, sc.length_unit))
     x = v(0, 0)[0] - 0.32
@@ -238,7 +245,11 @@ def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
             sk.measure((0, b[1] + 0.3), (b[0], b[1] + 0.3), length_label(sk, "\\ell", sc.strip_width, sc.length_unit))
     text = r"$\vec{B}$" if spec.qualitative or sc.field is None else rf"$B = {sk.q(sc.field, 'T')}$"
     corner_y = a[1] + 0.12 if turn > 0 or sc.region == "plane" else b[1] - 0.12
-    sk.write((b[0] - 0.12, corner_y), text, "south east" if corner_y == a[1] + 0.12 else "north east", "B")
+    low = corner_y == a[1] + 0.12
+    if strip and label_size(text)[0] > b[0] - a[0] - 0.2:          # a thin strip: beside it
+        sk.write((b[0] + 0.12, corner_y), text, "south west" if low else "north west", "B")
+    else:
+        sk.write((b[0] - 0.12, corner_y), text, "south east" if low else "north east", "B")
     path = [v(*on(total * i / 120)) for i in range(121)]
     start = (0.0, 0.0)
     if sc.region == "plane":
@@ -272,6 +283,9 @@ def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
         sk.point(centre, 0.05)
         sk.tag(centre, "$C$", "left" if sc.region != "plane" else "right")
     label = "$R$" if spec.qualitative else length_label(sk, "R", R, sc.length_unit)
+    if strip and spec.results and label_size(label)[0] > k * sc.strip_width:
+        label = "$R$"                                    # its value goes with the results
+        sk.results.append(length_label(sk, "R", R, sc.length_unit))
     if show.radius and visible:
         where = v(*on(0.42 * total if not strip else total)) if sc.region != "plane" else v(*on(2.4))
         sk.stroke(centre, where, "help", "semithick", "dashed")
@@ -584,7 +598,7 @@ def draw_cyclotron(spec: s.ChargedParticleSpec) -> Sketch:
         a = math.radians(-50)
         tip = (-(g + R * math.cos(a)), R * math.sin(a))
         sk.stroke((-g, 0), tip, "help", "semithick", "dashed")
-        sk.tag(((tip[0] - g) / 2, tip[1] / 2), length_label(sk, "R", sc.radius, sc.length_unit), "above left")
+        sk.tag(tip, length_label(sk, "R", sc.radius, sc.length_unit), "below left", distance=0.06)
     sk.result("f", r.get("f"), "Hz")
     sk.result("v_{\\max}", r.get("v"), "m/s")
     if r.get("energy"):
@@ -617,7 +631,8 @@ def draw_hall(spec: s.ChargedParticleSpec) -> Sketch:
     for p, q in ((a, b), (a2, b2)):
         p, q = (p, q) if ix > 0 else (q, p)
         sk.flow([p, q], "current", 0.5)
-    sk.write((x0 - 0.1, 0.12) if narrow else (left + 0.8, 0.12), sk.val("I", sc.current, "A"), "south east" if narrow else "south", "current")
+    sk.write((x1 + 0.08, 0.12) if narrow else (left + 0.8, 0.12), sk.val("I", sc.current, "A"),
+             "south west" if narrow else "south", "current")
     if sc.material:
         sk.write((x0 + 0.12, -H / 2 - 0.08), sk.name(sc.material), "north west")
     # edges and voltmeter

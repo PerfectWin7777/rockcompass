@@ -68,11 +68,11 @@
 <path transform="matrix(1 0 0 1 102.559 29.955)" d="M3.4792 -9.9215 L129.1837 -9.9215" fill="none" stroke="#000000" stroke-width="0.2192" stroke-miterlimit="10"/>
 <path transform="matrix(-1 0 0 -1 107.9449 20.0334)" d="M4.8199 0 L0.5763 0.8393 L1.9615 0 L0.5763 -0.8393 Z" fill="#000000" stroke="#000000" stroke-width="0.2192" stroke-miterlimit="10"/>
 <path transform="matrix(1 0 0 1 229.836 20.0334)" d="M4.8199 0 L0.5763 0.8393 L1.9615 0 L0.5763 -0.8393 Z" fill="#000000" stroke="#000000" stroke-width="0.2192" stroke-miterlimit="10"/>
-<use xlink:href="#g1-100" transform="matrix(0.009 0 0 0.009 151.38 22.079)" fill="#000000"/>
-<use xlink:href="#g3-61" transform="matrix(0.009 0 0 0.009 158.715 22.079)" fill="#000000"/>
-<use xlink:href="#g3-53" transform="matrix(0.009 0 0 0.009 168.4382 22.079)" fill="#000000"/>
-<use xlink:href="#g3-99" transform="matrix(0.009 0 0 0.009 174.5882 22.079)" fill="#000000"/>
-<use xlink:href="#g3-109" transform="matrix(0.009 0 0 0.009 178.6841 22.079)" fill="#000000"/>
+<use xlink:href="#g1-100" transform="matrix(0.009 0 0 0.009 151.38 22.363)" fill="#000000"/>
+<use xlink:href="#g3-61" transform="matrix(0.009 0 0 0.009 158.715 22.363)" fill="#000000"/>
+<use xlink:href="#g3-53" transform="matrix(0.009 0 0 0.009 168.4382 22.363)" fill="#000000"/>
+<use xlink:href="#g3-99" transform="matrix(0.009 0 0 0.009 174.5882 22.363)" fill="#000000"/>
+<use xlink:href="#g3-109" transform="matrix(0.009 0 0 0.009 178.6841 22.363)" fill="#000000"/>
 <path transform="matrix(1 0 0 1 102.559 29.955)" d="M-53.8588 3.4792 L-53.8588 138.2549" fill="none" stroke="#000000" stroke-width="0.2192" stroke-miterlimit="10"/>
 <path transform="matrix(0 -1 1 0 48.7002 35.3409)" d="M4.8199 0 L0.5763 0.8393 L1.9615 0 L0.5763 -0.8393 Z" fill="#000000" stroke="#000000" stroke-width="0.2192" stroke-miterlimit="10"/>
 <path transform="matrix(0 1 -1 0 48.7002 166.3032)" d="M4.8199 0 L0.5763 0.8393 L1.9615 0 L0.5763 -0.8393 Z" fill="#000000" stroke="#000000" stroke-width="0.2192" stroke-miterlimit="10"/>

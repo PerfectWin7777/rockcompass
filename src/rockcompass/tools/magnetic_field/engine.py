@@ -230,7 +230,10 @@ def coil_lines(field: CoilField, sc: s.CoilsScene, box, count: int) -> List[List
     top = max(y1, 1e-9)
     ys = np.unique(np.concatenate([np.linspace(1e-4 * top, top, 200), top + 2 * pad * np.linspace(0, 1, 40) ** 2]))
     F = field.flux(*np.meshgrid(xs, ys))
-    radii = [c.radius * 0.97 * (j + 0.5) / count * (1 if count == 1 else 1.0) for j in range(count)]
+    if c.length > 0:                       # the axis is drawn too, and the turns are left free
+        radii = [c.radius * 0.72 * (j + 1) / count for j in range(count)]
+    else:
+        radii = [c.radius * 0.97 * (j + 0.5) / count for j in range(count)]
     levels = [float(field.flux(np.array([c.position]), np.array([r]))[0]) for r in radii]
     lines = []
     for level in sorted(set(levels), key=abs):

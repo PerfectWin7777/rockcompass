@@ -95,7 +95,7 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
                         size = 1.9 * float(np.hypot(*w)) / top
                         if size > 0.15:
                             sk.vector(at, w, size, rf"$\vec{{E}}_{{{_plain(names[j])}}}$", "E",
-                                      width="semithick, densely dashed")
+                                      side="tip", width="semithick, densely dashed")
                     if len(ws) == 2:      # the parallelogram
                         tips = [(at[0] + 1.9 * w[0] / top, at[1] + 1.9 * w[1] / top) for w in ws]
                         end = (at[0] + 1.9 * total[0] / top, at[1] + 1.9 * total[1] / top)
@@ -139,13 +139,16 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
                         n = (-n[0], -n[1])
                     sk.place_text([((m[0] + way * n[0] * 0.1, m[1] + way * n[1] * 0.1),
                                     toward((way * n[0], way * n[1]))) for way in (1, -1)], text, "\\small")
+    busy = (show.field_lines or show.equipotentials) and not st        # short names among the lines, values above
     for i, (c, name) in enumerate(zip(sc.charges, names)):
         text = sk.name(name)
-        if show.values and not q and "$" == text[:1]:
+        if show.values and not q and not busy and "$" == text[:1]:
             text = f"${safe_math(name)} = {sk.q(c.q, 'C')}$"
         centre = np.mean([o.at for o in sc.charges], axis=0)
         away = "below left" if c.at[0] <= centre[0] else "below right"
         sk.tag(v(*c.at), text, away, distance=0.24)
+    if busy and show.values and not q:
+        sk.data(*[f"${safe_math(name)} = {sk.q(c.q, 'C')}$" for c, name in zip(sc.charges, names) if "$" not in name])
     return sk
 
 
@@ -187,8 +190,8 @@ def draw_capacitor(spec: s.ElectricFieldSpec) -> Sketch:
     if sc.dielectric or sc.relative_permittivity > 1:
         sk.tint(at(0, 0), at(L, H), "fill")
     side = 1 if standing else -1
-    sk.plate(at(0, 0), at(L, 0), first_positive, side)
-    sk.plate(at(0, H), at(L, H), not first_positive, -side)
+    sk.plate(at(0, 0), at(L, 0), first_positive, side, wired=sc.show.circuit)
+    sk.plate(at(0, H), at(L, H), not first_positive, -side, wired=sc.show.circuit)
 
     def height(distance: float) -> float:
         """Height on the figure of a point at ``distance`` from the negative plate."""
@@ -209,8 +212,7 @@ def draw_capacitor(spec: s.ElectricFieldSpec) -> Sketch:
                     bulge.reverse()
                 sk.path(bulge, "E", "semithick")
                 sk.flow(bulge, "E", 0.45)
-        x = (spots[0] + spots[1]) / 2 if lines > 1 else 0.3
-        f = 0.75 if not first_positive else 0.25
+        f = 0.875 if not first_positive else 0.125
         sk.tag(at(spots[0], H * f), r"$\vec{E}$", "right" if not standing else "above", "E", distance=0.12)
     if sc.show.equipotentials and not st:
         for i in (1, 2, 3):
@@ -322,22 +324,31 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
     if spec.qualitative:
         a = math.radians(min(max(r["angle"], 20.0), 40.0))
     drawn = min(max(a, math.radians(8)), math.radians(70))
+    # the weight and the force, in centimetres
+    ratio = math.tan(a)
+    P = max(1.5 if ratio <= 1 else 1.5 / ratio, 0.6)
+    F = max(0.35, P * ratio * (1.0 if sc.support == "thread" else 0.5))
+    half = 0.32 * spec.width
     length = 4.2
+    if sc.voltage is not None or sc.gap is not None:      # the ball and its force stay between the plates
+        room = half - 0.35 - (F if sc.show.forces and not st else 0.3)
+        length = min(length, max(room / math.sin(drawn), 2.2))
     o = (0.0, 0.0)
     ball = (push * length * math.sin(drawn), -length * math.cos(drawn))
-    half = 0.32 * spec.width
     top, bottom = 0.0, -length - 1.9
     plates = sc.voltage is not None or sc.gap is not None
     rightwards = sc.field_direction == "right"
     # the field
-    rows = 4
+    step = max((length + 0.6) / 3, 0.95)
+    first = ball[1] + (math.floor((-0.75 - ball[1]) / step - 0.5) + 0.5) * step      # the ball lies between two lines
+    rows = 1 + int((first + length + 1.75) / step)
     for i in range(rows):
-        y = -0.9 - i * (length + 0.6) / (rows - 1)
+        y = first - i * step
         x0, x1 = (-half, half)
         a0, b0 = ((x0, y), (x1, y)) if rightwards else ((x1, y), (x0, y))
         sk.stroke(a0, b0, "E", "thin")
         sk.flow([a0, b0], "E", 0.93 if not plates else 0.9)
-    corner = (half - 0.45, -0.9) if rightwards else (-half + 0.45, -0.9)
+    corner = (half - 0.45, first) if rightwards else (-half + 0.45, first)
     sk.tag(corner, r"$\vec{E}$", "above", "E")
     if plates:
         sk.plate((-half, bottom + 0.4), (-half, top - 0.45), rightwards, 1)
@@ -372,13 +383,8 @@ def draw_pendulum(spec: s.ElectricFieldSpec) -> Sketch:
                        ((m[0] + n[0] * 0.5, m[1] + n[1] * 0.5), toward(n))],
                       _length(sk, "L", sc.length, sc.length_unit, False), "\\small")
     if not st and sc.show.forces:
-        ratio = math.tan(a)
-        P = 1.5 if ratio <= 1 else 1.5 / ratio
-        P = max(P, 0.6)
-        k = 1.0 if sc.support == "thread" else 0.5
-        F = max(0.35, P * ratio * k)
         if sc.support == "thread":
-            sk.vector(ball, (0, -1), P, r"$\vec{P}$", "weight")
+            sk.vector(ball, (0, -1), P, r"$\vec{P}$", "weight", side="left" if push > 0 else "right")
             sk.vector(ball, (push, 0), F, r"$\vec{F}$", "force")
             sk.vector(ball, (-push * math.sin(drawn), math.cos(drawn)), math.hypot(P, F), r"$\vec{T}$", "velocity")
         else:

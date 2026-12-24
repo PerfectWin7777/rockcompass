@@ -531,10 +531,34 @@ class Fitter:
             return found
         # Not reached (a bound, or a width that does not follow): keep the closest
         # figure that fits, else the narrowest one.
-        fitting = [(abs(w - target), p) for p, (_, w) in self.cache.items() if w <= target + TOLERANCE_MM]
+        if target < self.natural_width and not self._fitting(target):
+            self._descend(target)
+        fitting = self._fitting(target)
         if fitting:
             return min(fitting)[1]
         return min((w, p) for p, (_, w) in self.cache.items())[1]
+
+    @property
+    def natural_width(self) -> float:
+        return self.width(self.natural)
+
+    def _fitting(self, target: float) -> List[Tuple[float, float]]:
+        return [(abs(w - target), p) for p, (_, w) in self.cache.items() if w <= target + TOLERANCE_MM]
+
+    def _descend(self, target: float) -> None:
+        """Past a range where the width does not change (a height at its limit): smaller, until it fits."""
+        above = min(self.cache)
+        while above > self.low:
+            below = max(self.low, 0.8 * above)
+            if self.width(below) <= target + TOLERANCE_MM:
+                for _ in range(4):
+                    middle = (above + below) / 2
+                    if self.width(middle) <= target + TOLERANCE_MM:
+                        below = middle
+                    else:
+                        above = middle
+                return
+            above = below
 
     def _search(self, target: float) -> float:
         p0, w0 = self.natural, self.width(self.natural)

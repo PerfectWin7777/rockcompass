@@ -462,7 +462,27 @@ def clip_line(points: Sequence[Point], low: Point, high: Point) -> List[List[Poi
     runs: List[List[Point]] = []
     run: List[Point] = []
     last: Optional[Tuple[Point, bool]] = None
+
+    def inside(q: Point) -> bool:
+        return low[0] <= q[0] <= high[0] and low[1] <= q[1] <= high[1]
+
+    # a segment whose two ends are outside may still go through: give it a point inside
+    full: List[Point] = []
     for p in points:
+        if full and not inside(p) and not inside(full[-1]):
+            a, (dx, dy), t0, t1 = full[-1], (p[0] - full[-1][0], p[1] - full[-1][1]), 0.0, 1.0
+            for c, d in ((0, dx), (1, dy)):
+                if abs(d) < 1e-300:
+                    if not low[c] <= a[c] <= high[c]:
+                        t1 = -1.0
+                    continue
+                u, v = sorted(((low[c] - a[c]) / d, (high[c] - a[c]) / d))
+                t0, t1 = max(t0, u), min(t1, v)
+            if t1 - t0 > 1e-9:
+                m = (t0 + t1) / 2
+                full.append((a[0] + m * dx, a[1] + m * dy))
+        full.append((p[0], p[1]))
+    for p in full:
         here = low[0] <= p[0] <= high[0] and low[1] <= p[1] <= high[1]
         if last is not None and here != last[1]:
             a, b = (p, last[0]) if here else (last[0], p)      # a inside, b outside
@@ -526,6 +546,8 @@ class Sketch(Drawing):
         self._later: List[Callable[[], None]] = []
         self.results: List[str] = []
         self.extent: List[Box] = []
+        self.labels: List[Tuple[str, Box]] = []
+        self.crossed: List[str] = []
 
     def result(self, symbol: str, x: Optional[float], unit: str) -> None:
         """A computed value, written under the figure when the specification asks for the results."""
@@ -548,7 +570,7 @@ class Sketch(Drawing):
             return
         box = self.bounds()
         y = box.y1 + 0.2
-        for line in reversed(self._rows(texts, max(box.x1 - box.x0, 0.95 * self.spec.width))):
+        for line in reversed(self._rows(texts, max(box.x1 - box.x0, 0.62 * self.spec.width))):
             self.write(((box.x0 + box.x1) / 2, y), line, "south")
             y += label_size(line)[1] + physical(0.1)
 
@@ -557,7 +579,7 @@ class Sketch(Drawing):
             return
         box = self.bounds()
         y = box.y0 - physical(0.25)
-        for line in self._rows(self.results, max(box.x1 - box.x0, 0.9 * self.spec.width)):
+        for line in self._rows(self.results, max(box.x1 - box.x0, 0.62 * self.spec.width)):
             self.put_text(((box.x0 + box.x1) / 2, y), line, "north", "\\small")
             y -= label_size(line)[1] + physical(0.12)
 
@@ -633,6 +655,8 @@ class Sketch(Drawing):
 
         if "fill=" not in options and any(_segment_hits_box(a, b, inner) for a, b in self.segments):
             options = (options + ", " if options else "") + f"fill={self._ground(box)}"
+        if "fill=" not in options or "none" not in options:
+            self.labels.append((text, inner))
         super().put_text(p, text, anchor, font, rotate, options)
 
     def write(self, p: Point, text: str, anchor: str = "center", role: str = "black", font: str = "\\small",
@@ -711,6 +735,7 @@ class Sketch(Drawing):
         tip = (at[0] + u[0] * length, at[1] + u[1] * length)
         self.raw(rf"\draw[-{{Latex[length=2.6mm, width=2mm]}}, {width}, {self.color(role)}] {pt(at)} -- {pt(tip)};")
         self._register([at, tip])
+        self._register([at, tip])            # twice: a text on a vector is worse than on a thin line
         if label:
             self.name_vector(at, tip, label, role, side)
         return tip
@@ -792,6 +817,9 @@ class Sketch(Drawing):
 
     def measure(self, a: Point, b: Point, label: str, side: str = "") -> None:
         """A dimension line from a to b. The name of a vertical one is written level, on the ``side`` asked for."""
+        if abs(b[1] - a[1]) < 1e-9 * max(1.0, abs(b[0] - a[0])):
+            self._level_measure(a, b, label)
+            return
         if abs(b[0] - a[0]) > 0.02 * abs(b[1] - a[1]):
             self.dimension(a, b, 0.0, label, font="\\small", extension_lines=False)
             return
@@ -812,6 +840,30 @@ class Sketch(Drawing):
             y = lo + f * height
             pair = [((x - g, y), "east"), ((x + g, y), "west")]
             found += pair[::-1] if side == "right" else pair
+        found += [((x, hi + g), "south"), ((x + g, hi + g), "south east"), ((x, lo - g), "north"),
+                  ((x + g, lo - g), "north east")]
+        self.place_text(found, label, "\\small")
+
+    def _level_measure(self, a: Point, b: Point, label: str) -> None:
+        """A horizontal dimension line: its name above it, or clear of its ends when it is too short."""
+        x0, x1 = sorted((a[0], b[0]))
+        y, length = a[1], x1 - x0
+        if length < 0.55:
+            for x, way in ((x0, -1), (x1, 1)):
+                self.arrow((x + way * 0.4, y), (x, y), "rc thin", "Stealth[length=1.9mm,width=0.75mm]")
+            self.segment((x0, y), (x1, y), "rc thin")
+        else:
+            self.raw(rf"\draw[rc dim] {pt((x0, y))} -- {pt((x1, y))};")
+            self._register([(x0, y), (x1, y)])
+        if not label:
+            return
+        m, w = (x0 + x1) / 2, label_size(label)[0]
+        found = [((m, y + 0.04), "south")]
+        if length > w + 0.4:
+            found += [((m + t * (length - w) / 2, y + 0.04), "south") for t in (0.6, -0.6)]
+        found.append(((m, y - 0.06), "north"))
+        end = 0.45 if length < 0.55 else physical(0.1)
+        found += [((m, y - 0.22), "north"), ((x1 + end, y), "west"), ((x0 - end, y), "east"), ((m, y + 0.24), "south")]
         self.place_text(found, label, "\\small")
 
     # -- fields -------------------------------------------------------------------------
@@ -858,8 +910,12 @@ class Sketch(Drawing):
                 self.raw(rf"\fill[{color}] " + " ".join(dots[k:k + 40]) + ";")
 
     # -- objects ------------------------------------------------------------------------
-    def plate(self, a: Point, b: Point, positive: Optional[bool], side: int, thickness: float = 0.12) -> None:
-        """A charged plate from a to b; its thickness and its signs lie on the ``side`` (left of a -> b: 1)."""
+    def plate(self, a: Point, b: Point, positive: Optional[bool], side: int, thickness: float = 0.12,
+              wired: bool = False) -> None:
+        """A charged plate from a to b; its thickness and its signs lie on the ``side`` (left of a -> b: 1).
+
+        ``wired``: a wire reaches its middle, which is kept free of signs.
+        """
         u = unit_vector(b[0] - a[0], b[1] - a[1])
         n = (-u[1] * side, u[0] * side)
         c = (b[0] + n[0] * thickness, b[1] + n[1] * thickness)
@@ -871,6 +927,8 @@ class Sketch(Drawing):
             return
         length = math.hypot(b[0] - a[0], b[1] - a[1])
         count = max(2, int(length / 0.75))
+        if wired and count % 2:
+            count += 1
         s = 0.07
         role = self.color("plus" if positive else "minus")
         off = thickness + 0.14
@@ -1008,6 +1066,10 @@ class Sketch(Drawing):
         self._draw_fields()
         self._fields = []
         self._write_results()
+        from ..drafting.drawing import _segment_hits_box
+
+        #: the labels a line runs through, for the tests
+        self.crossed = [t for t, box in self.labels if any(_segment_hits_box(a, b, box) for a, b in self.segments)]
         if self.spec.title:
             box = self.bounds()
             self.put_text(((box.x0 + box.x1) / 2, box.y1 + physical(0.18)),

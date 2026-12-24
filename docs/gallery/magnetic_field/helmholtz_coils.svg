@@ -160,13 +160,13 @@
 <path transform="matrix(1 0 0 1 5.292 255.481)" d="M128.5168 -148.1122 L187.3514 -148.1122" fill="none" stroke="#000000" stroke-width="0.2192" stroke-miterlimit="10"/>
 <path transform="matrix(-1 0 0 -1 135.7155 107.3688)" d="M4.8199 0 L0.5763 0.8393 L1.9615 0 L0.5763 -0.8393 Z" fill="#000000" stroke="#000000" stroke-width="0.2192" stroke-miterlimit="10"/>
 <path transform="matrix(1 0 0 1 190.7367 107.3688)" d="M4.8199 0 L0.5763 0.8393 L1.9615 0 L0.5763 -0.8393 Z" fill="#000000" stroke="#000000" stroke-width="0.2192" stroke-miterlimit="10"/>
-<use xlink:href="#g1-100" transform="matrix(0.009 0 0 0.009 142.117 109.417)" fill="#000000"/>
-<use xlink:href="#g2-61" transform="matrix(0.009 0 0 0.009 149.451 109.417)" fill="#000000"/>
-<use xlink:href="#g2-54" transform="matrix(0.009 0 0 0.009 159.1831 109.417)" fill="#000000"/>
-<use xlink:href="#g1-58" transform="matrix(0.009 0 0 0.009 163.786 109.417)" fill="#000000"/>
-<use xlink:href="#g2-53" transform="matrix(0.009 0 0 0.009 166.346 109.417)" fill="#000000"/>
-<use xlink:href="#g2-99" transform="matrix(0.009 0 0 0.009 172.4871 109.417)" fill="#000000"/>
-<use xlink:href="#g2-109" transform="matrix(0.009 0 0 0.009 176.5829 109.417)" fill="#000000"/>
+<use xlink:href="#g1-100" transform="matrix(0.009 0 0 0.009 142.117 109.7)" fill="#000000"/>
+<use xlink:href="#g2-61" transform="matrix(0.009 0 0 0.009 149.451 109.7)" fill="#000000"/>
+<use xlink:href="#g2-54" transform="matrix(0.009 0 0 0.009 159.1831 109.7)" fill="#000000"/>
+<use xlink:href="#g1-58" transform="matrix(0.009 0 0 0.009 163.786 109.7)" fill="#000000"/>
+<use xlink:href="#g2-53" transform="matrix(0.009 0 0 0.009 166.346 109.7)" fill="#000000"/>
+<use xlink:href="#g2-99" transform="matrix(0.009 0 0 0.009 172.4871 109.7)" fill="#000000"/>
+<use xlink:href="#g2-109" transform="matrix(0.009 0 0 0.009 176.5829 109.7)" fill="#000000"/>
 <path transform="matrix(1 0 0 1 5.292 255.481)" d="M0 -241.6564 L320.4142 -241.6564" fill="none" stroke="#000000" stroke-width="0.5978" stroke-miterlimit="10"/>
 <path transform="matrix(1 0 0 1 323.4281 13.8246)" d="M5.3617 0 L0.9845 1.6012 L2.4276 0 L0.9845 -1.6012 Z" fill="#000000" stroke="#000000" stroke-width="0.5978" stroke-miterlimit="10"/>
 <path transform="matrix(1 0 0 1 5.292 255.481)" d="M157.92 -241.6564 L157.92 -169.0782" fill="none" stroke="#000000" stroke-width="0.5978" stroke-miterlimit="10"/>
