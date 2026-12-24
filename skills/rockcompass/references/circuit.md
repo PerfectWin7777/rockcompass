@@ -48,7 +48,7 @@ component or a plain wire.
 | `variable_resistor` | variable resistor (rheostat) |
 | `capacitor` | capacitor |
 | `inductor` | inductor (coil) |
-| `battery` | DC source (cell) |
+| `battery` | DC source (cell); its + pole, the long plate, is at `to_node` |
 | `ac_generator` | AC source or signal generator |
 | `switch_open`, `switch_closed` | switch |
 | `lamp` | lamp |

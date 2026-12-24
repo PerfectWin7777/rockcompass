@@ -3,6 +3,21 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
+## 0.2.1
+
+### Fixed
+
+- `circuit`: batteries were drawn with their poles reversed, with LaTeX and with Typst, in every
+  version up to 0.2.0. The long thin plate, the + pole, is now at `to_node`, in agreement with
+  the voltage arrow and with the current that leaves the battery.
+  **Your figures change:** every `battery` is turned round. A description that goes from the -
+  pole to the + pole, like the examples of the guide, is now drawn right with no change. If you
+  had swapped `from_node` and `to_node` to get the right picture, swap them back; a `forward`
+  `current` or `voltage` on the battery then points to its + pole.
+- `circuit`, LaTeX only: a `forward` current on a `battery` or an `ac_generator` was drawn towards
+  `from_node`. It now goes from `from_node` to `to_node`, as the guide says and as Typst already
+  drew it. `backward` is unchanged.
+
 ## 0.2.0
 
 ### Added
