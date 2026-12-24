@@ -659,9 +659,16 @@ class Section:
         if height < 1.2:
             raise SpecError("the section would be too flat to read; give a larger 'vertical_exaggeration' or "
                             "'height'")
-        self.ve, self.height, self.W, self.L = ve, height, W, L
         self.sx = W / L
         self.sy = height / (top - bottom)
+        # the names of the faults, the dips and the rocks of a statement are written above the ground: the frame leaves them their room (cm)
+        written = [fl.z0 + 0.62 / self.sy for fl in self.faults if fl.z0 is not None] + [
+            c.z + 0.36 / self.sy for c in self.contacts if c.z is not None and c.dip is not None] + (
+            [self.zmax + 0.62 / self.sy] if spec.statement and self.contacts else [])            # the rocks named on the ground
+        if spec.height is None and written and max(written) > top:
+            top = self.top = max(written)
+            height = self.sy * (top - bottom)
+        self.ve, self.height, self.W, self.L = ve, height, W, L
         self.hscale = L * self.zm * 100 / W  # 1 : hscale
         self.vscale = (top - bottom) * self.zm * 100 / height
         if self.geology and ve > 1.05:

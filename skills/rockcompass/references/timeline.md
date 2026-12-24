@@ -118,7 +118,7 @@ default.
     "kingdom": {"fill": "brown!35"},
     "republic": {"fill": "blue!25"},
     "empire": {"fill": "violet!30"},
-    "period_labels": {"bold": true},
+    "period_labels": {"bold": true, "color": "black"},
     "events": {"color": "gray!50!black"},
     "event_4": {"color": "red!80!black"},
     "event_years": {"bold": true}, "stems": {"line": "dotted"}, "time_arrow": {"width": 1.6},

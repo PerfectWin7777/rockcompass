@@ -78,6 +78,7 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Fixed
 
+- `cross_section`: the names of the faults, the dips and the rocks no longer cross the top of the frame.
 - `karnaugh_map` wrote `F = 0` when its groups were hidden (`"show": {"groups": false}`).
 - `fill=none` on a filled outline was drawn black by the Typst engine.
 - Figures can be drawn from several threads: the first drawings of a server no longer race for the

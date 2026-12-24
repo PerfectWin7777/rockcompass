@@ -818,7 +818,8 @@ History timelines: periods as coloured bands and dated events placed to scale, l
       "fill": "violet!30"
     },
     "period_labels": {
-      "bold": true
+      "bold": true,
+      "color": "black"
     },
     "events": {
       "color": "gray!50!black"

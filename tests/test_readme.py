@@ -117,13 +117,20 @@ def _bullet(section, title):
 
 @pytest.mark.parametrize("tool", COMPLETE)
 def test_the_names_of_a_section_exist(tool):
-    """Every name that a section lists, or tells to hide, is one of the elements of its figure."""
-    section, spec = _section(tool), rc.examples(tool)["complete"]
-    names = re.findall(r"`([^`\s\"]+)`", _bullet(section, "Names").split("... `rockcompass")[0])
+    """Every name that a section lists, or tells to hide, is one of the elements of the figures of its tool."""
+    section, examples = _section(tool), rc.examples(tool)
+    names = re.findall(r"`([^`\s\"]+)`", (_bullet(section, "Names") or _bullet(section, "Names in this scene")).split("... `rockcompass")[0])
     hidden = re.findall(r'"([^"]+)": false', _bullet(section, "Show or hide"))
-    assert names and hidden
-    known = {"text", "values", "all"} | {n for e in rc.elements(tool, spec) for n in (e.name, *e.groups)} | set(rc.get_tool(tool).spec_model.model_fields)
-    assert [n for n in names + hidden if n not in known] == []
-    for name in hidden:                                             # each of them can be hidden alone
-        if name in known and name not in rc.get_tool(tool).spec_model.model_fields:
-            rc.draw(tool, {**spec, "style": {**spec["style"], name: False}}, engine="latex")
+    assert names
+    fields = {"text", "values", "all"} | set(rc.get_tool(tool).spec_model.model_fields)
+    left = {n for n in names + hidden if n not in fields}
+    for spec in [examples["complete"], *examples.values()]:         # the complete figure first, then the other scenes
+        for name in sorted(left):
+            try:                                                    # a name that the figure does not have is refused
+                rc.draw(tool, {**spec, "style": {**(spec.get("style") or {}), name: False}}, engine="latex")
+            except rc.RockCompassError:
+                continue
+            left.discard(name)
+        if not left:
+            break
+    assert left == set()

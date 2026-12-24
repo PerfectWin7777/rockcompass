@@ -411,7 +411,13 @@ Mechanics diagrams: inclines, blocks, pulleys and ropes, springs, beams and supp
     "R_n": {
       "color": "green!50!black",
       "width": 2,
-      "position": "right"
+      "position": "left"
+    },
+    "P_x": {
+      "position": "above left"
+    },
+    "P_y": {
+      "position": "left"
     },
     "f": {
       "color": "red!80!black",

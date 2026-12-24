@@ -249,3 +249,65 @@ formulas used.
 - `proton_statement_french`: a proton between two plates, statement in French
 - `wien_filter`: three speeds in crossed fields
 - `wien_filter_principle`: the velocity selector, qualitative
+
+## Complete example and appearance
+
+**Required:** the `scene` with its `type` and the data of the exercise (here a voltage,
+a gap, a length and the speed or the accelerating voltage). Everything else has a
+default: write only what you want to change.
+
+```json
+{
+  "title": "An electron between two plates",
+  "scene": {
+    "type": "deflection",
+    "particle": "electron",
+    "accelerating_voltage": "1 kV",
+    "voltage": "80 V",
+    "gap": 2,
+    "length": 6,
+    "screen_distance": 12,
+    "length_unit": "cm",
+    "deviation": "up",
+    "enters_from": "left",
+    "gun": true,
+    "show": {"trajectory": true, "field": true, "force": true, "exit_angle": true,
+             "deflections": true, "axes": false}
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "particle": {"color": "blue!80!black", "size": 1.2, "label": "e^-"},
+    "trajectory": {"color": "red!80!black", "width": 1.4, "line": "solid"},
+    "velocity": {"color": "blue", "length": 0.95, "position": "above"},
+    "force": {"color": "violet", "width": 1.4, "length": 0.8},
+    "field_lines": {"color": "orange", "count": 4},
+    "plates": {"fill": "gray!40"},
+    "signs": {"size": 1.2},
+    "tangent": {"color": "gray", "line": "dashed"},
+    "screen": {"color": "black", "width": 1.6},
+    "screen_name": {"label": "fluorescent screen", "italic": true},
+    "S": {"position": "above", "shift": [0, 1]},
+    "dimensions": {"color": "gray!60!black", "write": "both"},
+    "text": {"size": 9},
+    "results": ["E", "v_0", "v_S"]
+  }
+}
+```
+
+- **Direction:** `deviation` sends the particle `up` or `down` and the signs of the
+  plates follow, `enters_from` draws the figure from the right. The physics is computed
+  again, never mirrored.
+- **Show or hide:** `false` on any name hides it (`"gun": false`, `"dimensions": false`,
+  `"text": false`), `true` draws what is off by default (`"axes": true`).
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`,
+  `length`, `label`, `write`, `position`, `shift`...
+  `rc.elements("charged_particle", spec)` lists the names of a figure.
+- **Names in this scene:** `particle`, `gun`, `trajectory`, `velocity`, `force`,
+  `electric_field`, `field_lines`, `plates`, `signs`, `axis`, `tangent`, `exit_angle`,
+  `exit_deflection`, `screen`, `screen_name`, `impact`, `dimensions`, `extension_lines`,
+  `axes`, and every symbol written: `F`, `E`, `S`, `O`, `d`, `L`, `D`, `Y`, `y_S`,
+  `alpha`, `U`, `U_0`.

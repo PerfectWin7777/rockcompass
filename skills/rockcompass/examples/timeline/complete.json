@@ -75,7 +75,8 @@
       "fill": "violet!30"
     },
     "period_labels": {
-      "bold": true
+      "bold": true,
+      "color": "black"
     },
     "events": {
       "color": "gray!50!black"

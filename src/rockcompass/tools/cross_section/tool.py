@@ -495,6 +495,9 @@ class _Draw:
                 if v is None or (b - a) * s.sx < 0.45:
                     continue
                 xm = (a + b) / 2
+                near = [fl.x for fl in s.faults if abs(fl.x - xm) * s.sx < 0.45]
+                if near:                                                    # beside the name of the fault, not under it
+                    xm = near[0] + (0.45 if xm > near[0] or b - near[0] > near[0] - a else -0.45) / s.sx
                 X, Y = self.XY(xm, float(s.topo(xm)))
                 with part("labels", f"label_{v}"):
                     out.append(rf"\node[font=\tiny\bfseries, anchor=south, inner sep=1pt] at {_p((X, Y + 0.32))} "

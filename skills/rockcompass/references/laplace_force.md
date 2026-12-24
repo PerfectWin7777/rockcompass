@@ -219,3 +219,64 @@ each conductor on the other, and the formulas used.
 - `parallel_conductors`: two opposite currents that repel each other
 - `pivoted_rod_mercury`: a pivoted rod dipping in mercury, in French
 - `rod_on_rails`: a rod pushed along two rails, with friction
+
+## Complete example and appearance
+
+**Required:** the `scene` with its `type` and the data of the exercise (here the
+current, the field and the length). Everything else has a default: write only what you
+want to change.
+
+```json
+{
+  "title": "A rod pushed along two rails",
+  "scene": {
+    "type": "rails",
+    "current": "5 A",
+    "field": "0.2 T",
+    "length": 20,
+    "distance": 10,
+    "length_unit": "cm",
+    "mass": "20 g",
+    "friction": "0.05 N",
+    "direction": "out",
+    "force_direction": "right",
+    "orientation": "horizontal",
+    "generator_side": "left",
+    "rod_position": "middle"
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "force": {"color": "blue", "width": 2, "length": 2, "head": 1.2, "position": "above"},
+    "F": {"label": "F_L"},
+    "friction": {"color": "brown", "length": 0.9},
+    "current": {"color": "red!80!black"},
+    "magnetic_field": {"color": "teal"},
+    "field_symbols": {"show": true, "spacing": 0.85, "size": 1},
+    "background": {"fill": "teal!6"},
+    "rod": {"fill": "orange!45", "width": 0.8},
+    "rails": {"color": "black", "width": 1.6},
+    "generator": true,
+    "final_position": {"color": "gray", "line": "dashed"},
+    "dimensions": {"color": "gray!60!black", "write": "both"},
+    "text": {"size": 9, "font": "serif"},
+    "results": ["F", "a", "v"]
+  }
+}
+```
+
+- **Direction:** give `force_direction` and the current follows, or `current_direction`
+  and the force follows, for a field `out` or `in`. `orientation` stands the rails
+  upright, `generator_side` and `rod_position` place the rest.
+- **Show or hide:** `false` on any name hides it (`"generator": false`,
+  `"current": false`, `"text": false`).
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`,
+  `length`, `label`, `write`, `position`, `shift`...
+  `rc.elements("laplace_force", spec)` lists the names of a figure.
+- **Names in this scene:** `rails`, `rod`, `generator`, `current`, `current_arrows`,
+  `force`, `friction`, `magnetic_field`, `field_symbols`, `background`,
+  `application_point`, `final_position`, `dimensions`, and every symbol written: `F`,
+  `f`, `I`, `B`, `E`, `L`, `x`, `m`.
