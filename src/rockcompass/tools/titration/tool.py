@@ -74,7 +74,7 @@ class Titration:
                     parts.append(sk.pk(r"\mathrm{p}K_{a" + (str(n) if len(weak.pka) > 1 else "") + "}", k))
             if self.kind == "redox" and "couples" in o and not self.spec.statement:
                 c = o["couples"][0 if who == "analyte" else 1]
-                parts.append(sk.put(rf"E^\circ({chem(c.ox)}/{chem(c.red)})", c.e0, self.y_unit))
+                parts.append(sk.put(rf"E^\circ({chem(c.ox)}/{chem(c.red)})", c.e0, self.y_unit, max(4, spec.digits)))
             name = sk.name(item.label) if item.label and "$" in item.label else \
                 sk.t(item.label) if item.label else (f"${chem(self._formula(item))}$" if item.species else "")
             text = "\\; ".join(parts)

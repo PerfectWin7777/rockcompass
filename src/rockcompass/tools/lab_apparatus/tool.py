@@ -409,7 +409,7 @@ def reflux(sk: Apparatus, sc: s.RefluxSetup) -> None:
         sk.name_part("hot plate", x + 1.35, 0.4, "right")
     else:
         sk.name_part("heating mantle", x + r + 0.42, yc - 1.0, "right")
-        sk.name_part("lab jack", x + 0.95, 0.8, "right")
+        sk.name_part("lab jack", x + 0.9, 1.49, "right")
     sk.name_part("stand", sx, 3.4 if not bath else 2.4, "left")
     sk.name_part("clamp", sx + 0.9, y0 + 2.0, "left")
 
@@ -492,7 +492,7 @@ def distillation(sk: Apparatus, sc: s.DistillationSetup) -> None:
     sk.name_part("mixture", x - 0.4, yc - 0.3, "left", content(sk, sc.contents) if sc.contents else "")
     sk.name_part("boiling chips", x - 0.2, yc - r + 0.12, "left")
     sk.name_part("heating mantle", x - r - 0.42, yc - 1.2, "left")
-    sk.name_part("lab jack", x - 0.95, 0.9, "left")
+    sk.name_part("lab jack", x - 0.9, 1.44, "left")
     sk.name_part("adapter", rx + 0.11, e1[1] - 0.6, "right")
     sk.name_part("receiver", rx + 0.45, ry + 1.0, "right")
     if sc.layers:
@@ -637,9 +637,14 @@ def gas_collection(sk: Apparatus, sc: s.GasCollectionSetup) -> None:
     x = 2.2
     color = tint(sk, sc.contents_color, sc.contents, "cyan!12")
     sk.cone(x, 0.0, 2.2, 2.7, 0.7, color, neck=0.9)
-    for i in range(9):
-        a, b = x - 0.7 + 1.4 * ((i * 5) % 9) / 8, 0.15 + 0.45 * ((i * 4) % 9) / 8
-        sk.ball(a, b, 0.04, "white", "black!70, very thin")
+    for i, (a, b, turn) in enumerate(((-0.72, 0.09, 8), (-0.42, 0.1, -14), (-0.12, 0.08, 20), (0.2, 0.1, -6), (0.5, 0.08, 15), (0.76, 0.1, -10),
+                                      (-0.55, 0.24, 25), (0.05, 0.24, -20), (0.38, 0.23, 5))):       # the pieces of the solid
+        c_, s_ = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        sk.solid([(x + a + u * c_ - v * s_, b + u * s_ + v * c_) for u, v in ((-0.13, -0.05), (0.12, -0.06), (0.14, 0.04), (-0.1, 0.06))],
+                 sk.tone("gray!55", "black!45"))
+    for a, b, r in ((-0.6, 0.42, 0.04), (-0.35, 0.33, 0.03), (-0.28, 0.58, 0.045), (0.02, 0.4, 0.035), (0.14, 0.62, 0.04), (0.42, 0.37, 0.03),
+                    (0.36, 0.55, 0.045), (0.62, 0.45, 0.035), (-0.48, 0.63, 0.03)):
+        sk.ball(x + a, b, r, "white", "black!70, very thin")
     rubber = sk.tone("gray!75", "black!60")
     sk.solid([(x - 0.53, 2.85), (x + 0.53, 2.85), (x + 0.4, 2.5), (x - 0.4, 2.5)], rubber)
     exit_x = x + (0.22 if sc.funnel else 0.0)

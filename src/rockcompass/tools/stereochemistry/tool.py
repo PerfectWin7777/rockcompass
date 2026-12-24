@@ -415,10 +415,12 @@ def newman(sk: Shape, c: Point, r: float, front: Sequence[e.Group], back: Sequen
                 word = f"${chem(g.name)}$"
                 w, h = label_size(word)
                 spots = []
-                for out, more in ((0.0, 0.0), (0.0, 12.0), (0.12, 8.0), (0.12, 18.0), (0.25, 20.0), (0.3, 30.0), (0.45, 34.0)):
-                    v = unit(a - math.copysign(more, shift))
-                    d = physical(0.09) + out + abs(v[0]) * w / 2 + abs(v[1]) * h / 2
-                    spots.append(((c[0] + reach * v[0] + d * v[0], c[1] + reach * v[1] + d * v[1]), "center"))
+                side = math.copysign(1.0, shift)
+                t = (side * u[1], -side * u[0])                  # along the circle, away from the front bond
+                off = physical(0.06) + abs(t[0]) * w / 2 + abs(t[1]) * h / 2
+                for out in (0.0, 0.1, 0.2, -0.12, 0.3):
+                    for more in (0.0, 0.1):
+                        spots.append(((q[0] + t[0] * (off + more) + u[0] * out, q[1] + t[1] * (off + more) + u[1] * out), "center"))
                 backs.append((spots, word, role))
             elif text:
                 sk.group(q, a, g, role=role)
