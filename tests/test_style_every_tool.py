@@ -22,10 +22,6 @@ def _examples(tool):
     return [(n, {k: v for k, v in examples[n].items() if k != "style" or isinstance(v, str)}) for n in names[:2]]
 
 
-#: Tools whose elements are being named: they leave this list one by one.
-NOT_YET = {"distribution_board", "electrical_plan", "electrochemical_cell", "reaction_kinetics", "stereochemistry", "wiring_diagram"}
-
-
 def _draw(tool, spec, engine=None, **style):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -33,10 +29,10 @@ def _draw(tool, spec, engine=None, **style):
 
 
 CASES = [pytest.param(t, spec, id=f"{t}-{name}") for t in TOOLS for name, spec in _examples(t)]
-FIRST = [pytest.param(t, _examples(t)[0][1], id=t) for t in TOOLS if t not in NOT_YET]
+FIRST = [pytest.param(t, _examples(t)[0][1], id=t) for t in TOOLS]
 
 
-@pytest.mark.parametrize("tool, spec", [pytest.param(t, s, id=f"{t}-{n}") for t in TOOLS if t not in NOT_YET
+@pytest.mark.parametrize("tool, spec", [pytest.param(t, s, id=f"{t}-{n}") for t in TOOLS
                                         for n, s in rc.examples(t).items()])
 def test_every_element_has_a_name(tool, spec, monkeypatch):
     unnamed = []

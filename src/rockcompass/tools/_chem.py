@@ -828,11 +828,12 @@ class LabSketch(Sketch):
             outside = [n for n in stack() if n != "legend"]
         color = look.get("label_color") or look.get("color")
         with restored(outside):
-            for style, text, names, w, h in rows:
+            for number, (style, text, names, w, h) in enumerate(rows, 1):
                 y -= h / 2
                 with part(*names):
                     self.segment((x - w - 0.75, y), (x - w - 0.1, y), style, register=False)
-                self.put_text((x, y), Ready(text), "east", font, 0.0, f"text={color}" if color else "")
+                with part("legend", f"legend_{number}"):
+                    self.put_text((x, y), Ready(text), "east", font, 0.0, f"text={color}" if color else "")
                 y -= h / 2 + 0.08
         return y
 

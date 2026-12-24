@@ -223,7 +223,7 @@ def symbol_name(text: str) -> str:
         s = s[1:].split("$")[0]
     s = s.split(" = ")[0].split("=")[0].strip()
     s = re.sub(r"\\(?:vec|overrightarrow|bar|overline)\{((?:[^{}]|\{[^{}]*\})*)\}|\\vec\s*", lambda m: m[1] or "", s)
-    s = re.sub(r"\\(?:mathrm|mathbf|text|textbf|mathit|mathcal|mathbb)\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\\(?:mathrm|mathbf|text|textbf|mathit|mathcal|mathbb)\{((?:[^{}]|\{[^{}]*\})*)\}", r"\1", s)
     s = re.sub(r"\\(?:left|right)|\|", "", s)
     s = re.sub(r"\\(" + "|".join(sorted(_GREEK, key=len, reverse=True)) + r")\s*(?=\\?[A-Za-z])", r"\1_", s)
     s = re.sub(r"[{}\s]|\\[,;:!]", "", s).replace("\\", "")

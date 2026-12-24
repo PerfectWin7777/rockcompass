@@ -11,7 +11,8 @@ TOOLS = [t for t in rc.list_tools() if "language" in rc.get_tool(t).spec_model.m
 
 def written(tool, spec):
     """The texts of the figure, without the lengths and scales of the TikZ code."""
-    nodes = re.findall(r"node[^;{]*\{(.*)\};$", rc.draw(tool, spec).tikz, re.M)
+    tikz = re.sub(r"\\fontsize\{[^}]*\}\{[^}]*\}", "", rc.draw(tool, spec).tikz)
+    nodes = re.findall(r"node[^;{]*\{(.*)\};$", tikz, re.M)
     return re.sub(r"\\scalebox\{[^}]*\}|\d+\.\d+(?:cm|mm|pt|em)\b", "", "\n".join(nodes))
 
 

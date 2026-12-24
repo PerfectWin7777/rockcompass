@@ -452,7 +452,8 @@ def draw_scale(spec: s.ElectrochemicalCellSpec) -> Bench:
                      ("oxidants", "reductants"), (("stronger and stronger oxidant", 1), ("stronger and stronger reductant", -1)), "E0",
                      lambda v: sk.fixed(v, 2 if spec.digits <= 3 else 3), spec.scene.direction == "down")
     if o["pair"] and not spec.statement:
-        y = sk.below(f"${equation_math(*o['equation'])}$", y)
+        with part("equation"):
+            y = sk.below(f"${equation_math(*o['equation'])}$", y)
         if not spec.qualitative:
             a, b = (sk.fixed(p[0], 2 if spec.digits <= 3 else 3) for p in o["pair"])
             gap = round(o["pair"][0][0], 2) - round(o["pair"][1][0], 2) if spec.digits <= 3 else o["gap"]
