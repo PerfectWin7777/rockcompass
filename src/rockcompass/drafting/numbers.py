@@ -37,6 +37,16 @@ class NumberFormat:
         return self._sign(f"{value:.{decimals}f}", math_mode)
 
 
+def signed(text: str, spec) -> str:
+    """A number already written with a point, with the decimal sign of a figure.
+
+    ``decimal_sign`` when the specification gives one, else a comma in French
+    and a point in English. The comma is ``{,}``, right in text and in math.
+    """
+    sign = getattr(spec, "decimal_sign", None) or ("," if getattr(spec, "language", "en") == "fr" else ".")
+    return text.replace(".", "{,}") if sign == "," else text
+
+
 def tikz(value: float) -> str:
     """A compact TikZ coordinate (paper centimetres)."""
     if abs(value) < 1e-9:

@@ -72,6 +72,7 @@ be plotted by hand. The facts give the answers.
 | `style` | `smooth` (curved boundaries) or `kink` (straight segments, chevron folds) | `smooth` |
 | `symbols` | `usgs` or `french` patterns | `usgs` |
 | `language` | `en` or `fr` for the axes, the notes and the legend | `en` |
+| `decimal_sign` | `.` or `,` for the numbers written | a comma in French, a point in English |
 | `colors` | tint the units | `true` |
 | `statement` | an exercise | `false` |
 | `blank` | what a statement leaves out: `topography`, `geology`, `depth`, `faults`, `legend`, `labels`, `dips`, `wells` | `depth` with geology, `topography` without |

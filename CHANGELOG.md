@@ -68,6 +68,8 @@ All notable changes to RockCompass are listed here. Versions follow
   registry, and pdfium is used by one thread at a time.
 - Gallery: a page for each tool and a short table of the tools. As a single page it had grown past
   what GitHub displays, and the last tools of the list were missing from it.
+- `grain_size`, `stratigraphic_log` and `cross_section` write decimal commas in French figures;
+  `decimal_sign` chooses the other sign.
 - Print layout: a figure whose height was at its limit could stop above the width asked for.
 - Typst: a decimal comma written `{,}` in a formula is no longer followed by a space.
 

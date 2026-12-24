@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from ...drafting.numbers import signed
 from ...registry import register
 from ...render.escape import safe_text
 from .._base import BaseTool
@@ -95,6 +96,9 @@ class _Draw:
         self.map_colors: Dict[str, str] = {}
 
     # -- coordinates ---------------------------------------------------------
+    def fmt(self, v: float) -> str:
+        return signed(_fmt(v), self.spec)
+
     def XY(self, x, z) -> Tuple[float, float]:
         return self.s.XY(x, z)
 
@@ -426,7 +430,7 @@ class _Draw:
                 ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
                 mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
                 out.append(rf"\node[font=\tiny, rotate={_f(ang)}, anchor=south, inner sep=1.5pt, "
-                           rf"text=black!70] at {_p(mid)} {{{pct:+.1f}\,\%}};")
+                           rf"text=black!70] at {_p(mid)} {{{signed(f'{pct:+.1f}', self.spec)}\,\%}};")
 
     def paper_strip(self) -> None:
         """The points of the profile on a strip along the distance axis, to plot the profile by hand."""
@@ -435,7 +439,7 @@ class _Draw:
         for x, z in zip(s.px, s.pz):
             X = self.XY(x, z)[0]
             ticks.append(f"{_p((X, 0))} -- {_p((X, 0.14))}")
-            out.append(rf"\node[font=\tiny, rotate=90, anchor=west, inner sep=1pt] at {_p((X, 0.15))} {{{_fmt(z)}}};")
+            out.append(rf"\node[font=\tiny, rotate=90, anchor=west, inner sep=1pt] at {_p((X, 0.15))} {{{self.fmt(z)}}};")
         out.append(r"\draw[line width=0.4pt, black!80] " + " ".join(ticks) + ";")
 
     def surface_marks(self, show_geo: bool) -> None:
@@ -455,7 +459,7 @@ class _Draw:
                     out.append(rf"\draw[line width=0.5pt, densely dotted] {_p((X, Y))} -- {_p((X + dx, Y + dy))};")
                 if c.dip is not None:
                     out.append(rf"\node[font=\tiny, anchor=south, inner sep=1pt] at {_p((X, Y + 0.08))} "
-                               rf"{{{_fmt(round(c.dip))}\textdegree}};")
+                               rf"{{{self.fmt(round(c.dip))}\textdegree}};")
             elif not show_geo:
                 out.append(rf"\draw[line width=0.6pt] {_p((X, Y + 0.08))} -- {_p((X, Y - 0.12))};")
         if not show_geo and spec.show.labels and "labels" not in self.blank and "geology" not in self.blank:
@@ -515,7 +519,7 @@ class _Draw:
                 _, Y = self.XY(x, t["elevation"])
                 out.append(rf"\draw[line width=0.5pt] {_p((X - 0.1, Y))} -- {_p((X + 0.1, Y))};")
                 out.append(rf"\node[font=\tiny, anchor=west, fill=white, fill opacity=0.75, text opacity=1, "
-                           rf"inner sep=0.5pt] at {_p((X + 0.12, Y))} {{{_fmt(round(t['depth']))}}};")
+                           rf"inner sep=0.5pt] at {_p((X + 0.12, Y))} {{{self.fmt(round(t['depth']))}}};")
 
     def frame(self) -> None:
         s, spec, out = self.s, self.spec, self.out
@@ -527,10 +531,10 @@ class _Draw:
         while z <= s.top + 1e-9:
             y = self.XY(s.x0, z)[1]
             ticks.append(f"{_p((0, y))} -- {_p((-0.1, y))}")
-            out.append(rf"\node[font=\tiny, anchor=east] at {_p((-0.12, y))} {{{_fmt(z)}}};")
+            out.append(rf"\node[font=\tiny, anchor=east] at {_p((-0.12, y))} {{{self.fmt(z)}}};")
             if spec.show.right_axis:
                 ticks.append(f"{_p((W, y))} -- {_p((W + 0.1, y))}")
-                out.append(rf"\node[font=\tiny, anchor=west] at {_p((W + 0.12, y))} {{{_fmt(z)}}};")
+                out.append(rf"\node[font=\tiny, anchor=west] at {_p((W + 0.12, y))} {{{self.fmt(z)}}};")
             z += s.zstep
         dstep, conv = self.dist_step()
         unit = self.dist_unit()[0]
@@ -538,7 +542,7 @@ class _Draw:
         while d <= s.L * conv + 1e-9:
             x = d / conv * s.sx
             ticks.append(f"{_p((x, 0))} -- {_p((x, -0.1))}")
-            out.append(rf"\node[font=\tiny, anchor=north] at {_p((x, -0.12))} {{{_fmt(round(d, 6))}}};")
+            out.append(rf"\node[font=\tiny, anchor=north] at {_p((x, -0.12))} {{{self.fmt(round(d, 6))}}};")
             d += dstep
         out.append(r"\draw[line width=0.5pt] " + " ".join(ticks) + ";")
         out.append(rf"\node[font=\scriptsize, rotate=90, anchor=south] at {_p((-0.85, H / 2))} "
@@ -562,9 +566,9 @@ class _Draw:
         y = -0.95
         parts = []
         if spec.show.exaggeration:
-            parts.append(rf"{self.w['ve']} $\times${_fmt(round(s.ve, 2))}")
-            parts.append(rf"{self.w['hscale']} 1:{_fmt(nice(s.hscale) if abs(nice(s.hscale) - s.hscale) < 0.005 * s.hscale else round(s.hscale))}, "
-                         rf"{self.w['vscale']} 1:{_fmt(round(s.vscale))}")
+            parts.append(rf"{self.w['ve']} $\times${self.fmt(round(s.ve, 2))}")
+            parts.append(rf"{self.w['hscale']} 1:{self.fmt(nice(s.hscale) if abs(nice(s.hscale) - s.hscale) < 0.005 * s.hscale else round(s.hscale))}, "
+                         rf"{self.w['vscale']} 1:{self.fmt(round(s.vscale))}")
         if spec.show.scale_bar:
             unit, conv = self.dist_unit()
             target = s.L * conv / 4
@@ -574,7 +578,7 @@ class _Draw:
             out.append(rf"\fill {_p((x0, y))} rectangle {_p((x0 + cm / 2, y - 0.08))};")
             out.append(rf"\draw[line width=0.4pt] {_p((x0, y))} rectangle {_p((x0 + cm, y - 0.08))};")
             out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0, y - 0.1))} {{0}};")
-            out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0 + cm, y - 0.1))} {{{_fmt(length)} {unit}}};")
+            out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0 + cm, y - 0.1))} {{{self.fmt(length)} {unit}}};")
             if parts:
                 out.append(rf"\node[font=\tiny, anchor=west] at {_p((x0 + cm + 0.6, y - 0.04))} "
                            rf"{{{'; '.join(parts)}}};")

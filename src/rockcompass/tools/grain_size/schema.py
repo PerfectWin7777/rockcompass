@@ -215,6 +215,8 @@ class GrainSizeSpec(Spec):
     width: float = Field(15.0, ge=8, le=30)
     height: float = Field(8.0, ge=4, le=20)
     language: Literal["en", "fr"] = "en"
+    decimal_sign: Optional[Literal[".", ","]] = Field(
+        None, description="Decimal sign; a comma in French and a point in English when omitted.")
     statement: bool = Field(False, description="An exercise: see 'blank'.")
     blank: Optional[List[str]] = Field(None, description="What a statement leaves to the student: curve, points, "
                                                          "d_values, results, table (its percentage columns), plasticity.")

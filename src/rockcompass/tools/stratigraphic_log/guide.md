@@ -41,6 +41,7 @@ default (choose with `blank`), and the facts give the answers.
 | `origin` | value of the scale at the base (height) or at the top (depth), e.g. 1200 for a well section starting at 1200 m | 0 |
 | `symbols` | `usgs` or `french` patterns | `usgs` |
 | `language` | `en` or `fr` for the headers and the legend | `en` |
+| `decimal_sign` | `.` or `,` for the numbers written | a comma in French, a point in English |
 | `colors` | tint the lithologies | `true` |
 | `grain_scale` | grain-size scale under the column: `auto`, `clastic`, `carbonate` (Dunham), `both` or `none` (a plain stratigraphic column, all layers the same width) | `auto` |
 | `curves` | up to 4 measured curves (see below) | none |

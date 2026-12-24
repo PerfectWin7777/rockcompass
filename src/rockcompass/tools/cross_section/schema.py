@@ -330,6 +330,8 @@ class CrossSectionSpec(Spec):
                                                                    "exaggeration if absent.")
     symbols: Literal["usgs", "french"] = "usgs"
     language: Literal["en", "fr"] = "en"
+    decimal_sign: Optional[Literal[".", ","]] = Field(
+        None, description="Decimal sign; a comma in French and a point in English when omitted.")
     colors: bool = True
     statement: bool = Field(False, description="An exercise: see 'blank'.")
     blank: Optional[List[str]] = Field(None, description="What a statement leaves to the student: topography, "

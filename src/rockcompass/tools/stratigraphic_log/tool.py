@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from ...drafting.numbers import signed
 from ...drafting.scales import text_factor
 from ...registry import register
 from ...render.escape import safe_text
@@ -192,6 +193,9 @@ class _Log:
         self.out: List[str] = []
 
     # -- geometry ----------------------------------------------------------
+    def num(self, v: float) -> str:
+        return signed(_num(v), self.spec)
+
     def grain_scale(self) -> str:
         if "grain" in self.blank:
             return "none"
@@ -556,7 +560,7 @@ class _Log:
             out.append(rf"\draw[line width=0.3pt] {_p((x0 + w - 0.12, y))} -- {_p((x0 + w, y))};")
             if abs(yy - y) > 0.02:
                 out.append(rf"\draw[black!50, line width=0.25pt] {_p((x0 + w - 0.12, y))} -- {_p((x0 + w - 0.2, yy))};")
-            out.append(rf"\node[anchor=east, font=\tiny, inner sep=1pt] at {_p((x0 + w - 0.18, yy))} {{{_num(v)}}};")
+            out.append(rf"\node[anchor=east, font=\tiny, inner sep=1pt] at {_p((x0 + w - 0.18, yy))} {{{self.num(v)}}};")
 
     def marks(self, x0: float, w: float) -> None:
         out, sec = self.out, self.sec
@@ -597,7 +601,7 @@ class _Log:
         for v, h in ticks:
             y = sec.y(h)
             out.append(rf"\draw[line width=0.4pt] {_p((xa, y))} -- {_p((xa - 0.12, y))} "
-                       rf"node[left, font=\scriptsize, inner sep=1.5pt] {{{_num(v)}}};")
+                       rf"node[left, font=\scriptsize, inner sep=1.5pt] {{{self.num(v)}}};")
         # minor ticks
         v = math.ceil(lo / (step / 2) - 1e-9) * (step / 2)
         while v <= hi + 1e-9:
@@ -687,7 +691,7 @@ class _Log:
         for i, v in enumerate(values):
             out.append(rf"\draw[black!15, line width=0.3pt] {_p((X(v), 0))} -- {_p((X(v), self.H))};")
             if i % every == 0:
-                out.append(rf"\node[font=\tiny, anchor=north] at {_p((X(v), -0.02))} {{{_num(v)}}};")
+                out.append(rf"\node[font=\tiny, anchor=north] at {_p((X(v), -0.02))} {{{self.num(v)}}};")
         pts = sorted(c.points)
         path = [(X(max(lo, min(hi, val))), sec.y(h)) for h, val in pts]
         if c.style == "bars":
@@ -722,7 +726,7 @@ class _Log:
             if lay.color and spec.show.color:
                 parts.append(r"\textit{" + safe_text(lay.color, 40) + "}")
             if spec.show.thickness:
-                parts.append(f"({_num(bed.thickness)} {spec.unit})")
+                parts.append(f"({self.num(bed.thickness)} {spec.unit})")
             if lay.lithology == "covered" and not lay.description:
                 parts.insert(0, r"\textit{" + self.words["covered"] + "}")
             if not parts:
@@ -733,7 +737,7 @@ class _Log:
             if lay.label:
                 text += ": " + safe_text(lay.label, 80)
             if lay.age_base is not None and lay.age_top is not None:
-                text += f" ({_num(lay.age_base - lay.age_top)} {self.words['missing']})"
+                text += f" ({self.num(lay.age_base - lay.age_top)} {self.words['missing']})"
             items.append((sec.y(h), text, True))
         if not items:
             return

@@ -6,6 +6,7 @@ import math
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from ...drafting.numbers import signed
 from ...registry import register
 from ...render.escape import safe_text
 from .._base import BaseTool
@@ -107,6 +108,12 @@ class _Draw:
         self.plasticity = show_pc if show_pc is not None else any(s.has_plasticity for s in spec.samples)
 
     # -- coordinates ---------------------------------------------------------------
+    def mm(self, d: Optional[float]) -> str:
+        return signed(mm(d), self.spec)
+
+    def num(self, v: Optional[float], dec: int = 1) -> str:
+        return signed(num(v, dec), self.spec)
+
     def X(self, d: float) -> float:
         t = (math.log10(d) - math.log10(self.lo)) / (math.log10(self.hi) - math.log10(self.lo))
         if self.spec.direction == "decreasing":
@@ -265,7 +272,7 @@ class _Draw:
             out.append(rf"\draw[{c}, dashed, line width=0.45pt] {_p((x_axis, y))} -- {_p((x, y))} -- "
                        rf"{_p((x, 0))};")
             out.append(rf"\fill[{c}] {_p((x, y))} circle (0.035);")
-            label = rf"$D_{{{p}}}={mm(d)}$"
+            label = rf"$D_{{{p}}}={self.mm(d)}$"
             anchor = "south west" if left else "south east"
             dy = 0.02 + 0.3 * i
             out.append(rf"\node[font=\tiny, text={c}, anchor={anchor}, inner sep=1pt, fill=white, "
@@ -281,7 +288,7 @@ class _Draw:
             if self.lo * (1 - 1e-9) <= d:
                 x = self.X(d)
                 out.append(rf"\draw[line width=0.5pt] {_p((x, 0))} -- {_p((x, -0.1))};")
-                out.append(rf"\node[font=\tiny, anchor=north] at {_p((x, -0.12))} {{{mm(d)}}};")
+                out.append(rf"\node[font=\tiny, anchor=north] at {_p((x, -0.12))} {{{self.mm(d)}}};")
             e += 1
         for p in range(0, 101, 10):
             y = self.Y(p)
@@ -357,7 +364,7 @@ class _Draw:
         while v <= ymax + 1e-9:
             y = base + h * v / ymax
             out.append(rf"\draw[line width=0.4pt] {_p((0, y))} -- {_p((-0.1, y))};")
-            out.append(rf"\node[font=\tiny, anchor=east] at {_p((-0.12, y))} {{{num(v, 0)}}};")
+            out.append(rf"\node[font=\tiny, anchor=east] at {_p((-0.12, y))} {{{self.num(v, 0)}}};")
             v += step
         out.append(rf"\node[font=\scriptsize, rotate=90, anchor=south] at {_p((-0.6, base + h / 2))} "
                    rf"{{{self.w['freq']}}};")
@@ -445,10 +452,10 @@ class _Draw:
             return self.w["classes"][text]
         for key, fr in (("finer than ", "passant \\`a "),):
             if text.startswith(key):
-                return fr + text[len(key):]
+                return fr + signed(text[len(key):], self.spec)
         if " down to " in text:
             head, tail = text.split(" down to ", 1)
-            return f"{self.tr(head)} jusqu'\\`a {tail}"
+            return f"{self.tr(head)} jusqu'\\`a {signed(tail, self.spec)}"
         return text
 
     def results(self, top: float) -> float:
@@ -461,24 +468,24 @@ class _Draw:
             parts = []
             pct = f.get("percentiles_mm", {})
             if a.curve is not None:
-                ds = [f"$D_{{{k}}}={mm(pct.get(f'D{k}'))}$" for k in (10, 30, 50, 60) if pct.get(f"D{k}")]
+                ds = [f"$D_{{{k}}}={self.mm(pct.get(f'D{k}'))}$" for k in (10, 30, 50, 60) if pct.get(f"D{k}")]
                 if f.get("dmax_mm"):
-                    ds.insert(0, f"$D_{{max}}={mm(f['dmax_mm'])}$")
+                    ds.insert(0, f"$D_{{max}}={self.mm(f['dmax_mm'])}$")
                 if ds:
                     parts.append(", ".join(ds) + " mm")
                 if f.get("cu") is not None:
-                    parts.append(rf"$C_u={num(f['cu'], 2)}$, $C_c={num(f['cc'], 2)}$"
+                    parts.append(rf"$C_u={self.num(f['cu'], 2)}$, $C_c={self.num(f['cc'], 2)}$"
                                  + (f" ({self.tr(f['grading'])})" if f.get("grading") else ""))
                 elif f.get("cu_note"):
                     parts.append(r"$C_u$, $C_c$ " + (r"non d\'efinis ($D_{10}$ non atteint)" if fr
                                                     else r"undefined ($D_{10}$ not reached)"))
                 fracs = f.get("fractions_percent", {})
-                shown = [f"{self.tr(k)} {num(v, 1)}\\,\\%" for k, v in fracs.items() if v is not None and v > 0.05]
+                shown = [f"{self.tr(k)} {self.num(v, 1)}\\,\\%" for k, v in fracs.items() if v is not None and v > 0.05]
                 if shown:
                     parts.append(", ".join(shown))
             pl = f.get("plasticity")
             if pl and pl.get("liquid_limit") is not None:
-                parts.append(rf"{ll_txt} $={num(pl['liquid_limit'])}$, {pi_txt} $={num(pl['plasticity_index'])}$")
+                parts.append(rf"{ll_txt} $={self.num(pl['liquid_limit'])}$, {pi_txt} $={self.num(pl['plasticity_index'])}$")
             elif pl and pl.get("non_plastic"):
                 parts.append("NP")
             classes = []
@@ -510,13 +517,13 @@ class _Draw:
             if self.spec.standard == "wentworth" or self.spec.folk_ward:
                 bits = []
                 if "mean_phi" in fw:
-                    bits.append(rf"$M_z={num(fw['mean_phi'], 2)}\,\phi$ ({self.tr(fw['mean_class'])})")
+                    bits.append(rf"$M_z={self.num(fw['mean_phi'], 2)}\,\phi$ ({self.tr(fw['mean_class'])})")
                 if "sorting" in fw:
-                    bits.append(rf"$\sigma_I={num(fw['sorting'], 2)}$ ({self.tr(fw['sorting_class'])})")
+                    bits.append(rf"$\sigma_I={self.num(fw['sorting'], 2)}$ ({self.tr(fw['sorting_class'])})")
                 if "skewness" in fw:
-                    bits.append(rf"$Sk_I={num(fw['skewness'], 2)}$ ({self.tr(fw['skewness_class'])})")
+                    bits.append(rf"$Sk_I={self.num(fw['skewness'], 2)}$ ({self.tr(fw['skewness_class'])})")
                 if "kurtosis" in fw:
-                    bits.append(rf"$K_G={num(fw['kurtosis'], 2)}$ ({self.tr(fw['kurtosis_class'])})")
+                    bits.append(rf"$K_G={self.num(fw['kurtosis'], 2)}$ ({self.tr(fw['kurtosis_class'])})")
                 if bits:
                     parts.append("Folk--Ward: " + ", ".join(bits))
             if not parts:
@@ -560,21 +567,21 @@ class _Draw:
                        rf"{_p((x, yy - rh))} -- {_p((x + sum(widths), yy - rh))};")
             yy -= rh
             for r in a.rows:
-                cells = [self.w["pan"] if r["size"] == 0 else mm(r["size"])]
+                cells = [self.w["pan"] if r["size"] == 0 else self.mm(r["size"])]
                 if mass:
-                    cells.append(num(r["retained"], 2))
+                    cells.append(self.num(r["retained"], 2))
                 if hide:
                     cells += ["", "", ""]
                 else:
-                    cells += [num(r["retained_percent"], 1), num(r["cumulative_retained_percent"], 1),
-                              num(r["passing"], 1)]
+                    cells += [self.num(r["retained_percent"], 1), self.num(r["cumulative_retained_percent"], 1),
+                              self.num(r["passing"], 1)]
                 cx = x
                 for cell, wd in zip(cells, widths):
                     out.append(rf"\node[font=\tiny, anchor=north] at {_p((cx + wd / 2, yy - 0.06))} {{{cell}}};")
                     cx += wd
                 yy -= rh
             if mass:
-                cells = [self.w["total"], num(a.total, 2)]
+                cells = [self.w["total"], self.num(a.total, 2)]
                 cx = x
                 for cell, wd in zip(cells, widths):
                     out.append(rf"\node[font=\tiny\bfseries, anchor=north] at {_p((cx + wd / 2, yy - 0.06))} "
@@ -585,7 +592,7 @@ class _Draw:
             out.append(rf"\draw[black!50, line width=0.3pt] {_p((x, y))} rectangle {_p((x + sum(widths), yy))};")
             if hide and s.has_plasticity:
                 out.append(rf"\node[font=\tiny, anchor=north west] at {_p((x, yy - 0.08))} "
-                           rf"{{LL $={num(s.liquid_limit)}$\,\%, PI $={num(s.plasticity_index)}$\,\%}};")
+                           rf"{{LL $={self.num(s.liquid_limit)}$\,\%, PI $={self.num(s.plasticity_index)}$\,\%}};")
             x += sum(widths) + 0.5
         return y
 

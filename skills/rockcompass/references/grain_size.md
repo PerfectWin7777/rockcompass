@@ -54,6 +54,7 @@ facts give the answers.
 | `x_range` | sizes shown, in mm, e.g. `[0.001, 100]` | from the data |
 | `width`, `height` | size of the chart in cm | 15, 8 |
 | `language` | `en` or `fr` for the labels, the results box and the chart zones (LCPC names Ap, At, Lp, Lt in French) | `en` |
+| `decimal_sign` | `.` or `,` for the numbers written | a comma in French, a point in English |
 | `statement` | an exercise | `false` |
 | `blank` | what a statement leaves blank: `curve`, `points`, `d_values`, `results`, `table` (its percentage columns), `plasticity` | `curve`, `d_values`, `results`, `table`, `plasticity` |
 | `show` | `points`, `d_values`, `fractions` (class band), `results`, `table`, `plasticity_chart`, `histogram` (% retained per interval), `sieve_numbers` (ASTM numbers over the chart), `grid` | all but `table`, `histogram`, `sieve_numbers`; the chart when limits are given |

@@ -441,6 +441,8 @@ class StratigraphicLogSpec(Spec):
                                                                    "after the conventions of francophone courses.")
     colors: bool = Field(True, description="Tint the lithologies.")
     language: Literal["en", "fr"] = Field("en", description="Language of the headers and of the legend.")
+    decimal_sign: Optional[Literal[".", ","]] = Field(
+        None, description="Decimal sign; a comma in French and a point in English when omitted.")
     grain_scale: Literal["auto", "clastic", "carbonate", "both", "none"] = Field(
         "auto", description="Rows of the grain-size axis; 'auto' adds the Dunham row when a carbonate texture is "
                             "used. 'none' gives every layer the same width (a stratigraphic column).")
