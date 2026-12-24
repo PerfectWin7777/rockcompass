@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Tuple
 
 from ...drafting import Box, Drawing, NumberFormat, choose_scale, paper_factor, scale_fraction
 from ...registry import register
+from ...style import part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import Model, ViewLines, build, compute_section, compute_view, facts, section_plane
@@ -114,24 +115,29 @@ class _Sheet:
     def draw_views(self) -> None:
         d, spec = self.d, self.spec
         for view, lines in self.views.items():
-            x0, y0, x1, y1 = self.boxes[view]
-            section = view == "front" and spec.section
-            if view in spec.blank_views:
-                a, b = self.V(view, (x0, y0)), self.V(view, (x1, y1))
-                d.rect((a[0] - 0.3, a[1] - 0.3), (b[0] + 0.3, b[1] + 0.3), "rc thin")
-            else:
-                if section and self.cells:
-                    self.hatch_cells(view)
-                for line in lines.visible:
-                    d.line([self.V(view, p) for p in line], "rc thick")
-                if spec.show.hidden_edges and not section and view != "iso":
-                    for line in lines.hidden:
-                        d.line([self.V(view, p) for p in line], "rc hidden", register=False)
-            top = self.V(view, (x0, y1))[1]
-            cx = (self.V(view, (x0, 0))[0] + self.V(view, (x1, 0))[0]) / 2
-            title = "Section A-A" if section else TITLES[view]
-            lift = 0.85 if view in ("front", "bottom") and spec.show.dimensions and self.shown(view) else 0.4
-            d.put_text((cx, top + lift), rf"\textbf{{{title}}}", "south", r"\footnotesize")
+            with part(f"{view}_view"):
+                x0, y0, x1, y1 = self.boxes[view]
+                section = view == "front" and spec.section
+                if view in spec.blank_views:
+                    a, b = self.V(view, (x0, y0)), self.V(view, (x1, y1))
+                    with part("blank_view"):
+                        d.rect((a[0] - 0.3, a[1] - 0.3), (b[0] + 0.3, b[1] + 0.3), "rc thin")
+                else:
+                    if section and self.cells:
+                        self.hatch_cells(view)
+                    with part("outlines"):
+                        for line in lines.visible:
+                            d.line([self.V(view, p) for p in line], "rc thick")
+                    if wanted("hidden_edges", spec.show.hidden_edges) and not section and view != "iso":
+                        with part("hidden_edges"):
+                            for line in lines.hidden:
+                                d.line([self.V(view, p) for p in line], "rc hidden", register=False)
+                top = self.V(view, (x0, y1))[1]
+                cx = (self.V(view, (x0, 0))[0] + self.V(view, (x1, 0))[0]) / 2
+                title = "Section A-A" if section else TITLES[view]
+                lift = 0.85 if view in ("front", "bottom") and spec.show.dimensions and self.shown(view) else 0.4
+                with part("view_names"):
+                    d.put_text((cx, top + lift), rf"\textbf{{{title}}}", "south", r"\footnotesize")
 
     def hatch_cells(self, view: str) -> None:
         d = self.d
@@ -144,7 +150,8 @@ class _Sheet:
             ys += [a[1], b[1]]
         d.raw(r"\begin{scope}\clip " + " ".join(rects) + ";")
         box = Box(min(xs), min(ys), max(xs), max(ys))
-        d._hatch_lines(box, 45, 0.1)
+        with part("hatching"):
+            d._hatch_lines(box, 45, 0.1)
         d.raw(r"\end{scope}")
         d.soft.append(box)
 
@@ -226,8 +233,9 @@ class _Sheet:
         pts = [(x0 + m * self.k, y_dim) for m in marks]
         for m in marks:
             seg = spec.segment_at(min(max(m, 1e-6), L - 1e-6))
-            d.segment((x0 + m * self.k, self.P("front", 0, r, r - seg.diameter / 2)[1] - 0.05),
-                      (x0 + m * self.k, y_dim - 0.12), "rc thin", register=False)
+            with part("extension_lines"):
+                d.segment((x0 + m * self.k, self.P("front", 0, r, r - seg.diameter / 2)[1] - 0.05),
+                          (x0 + m * self.k, y_dim - 0.12), "rc thin", register=False)
         d.chain_dimensions(pts, 0, [self.mm(s.length) for s in b.segments])
         d.dimension((pts[0][0], y_dim - 0.65), (pts[-1][0], y_dim - 0.65), 0, self.mm(L), extension_lines=False)
         top_y = self.P("front", 0, 0, W)[1]
@@ -242,8 +250,9 @@ class _Sheet:
                 d.leader(target, f"keyway {self.mm(f.width)} $\\times$ {self.mm(f.depth)}, length "
                                  f"{self.mm(f.length)}", (target[0] - 0.5, top_y + 0.95))
         if b.chamfer:
-            d.put_text((pts[0][0], y_dim - 1.25), f"chamfers {self.mm(b.chamfer)} $\\times$ 45$^\\circ$",
-                       "north west", r"\footnotesize")
+            with part("chamfers"):
+                d.put_text((pts[0][0], y_dim - 1.25), f"chamfers {self.mm(b.chamfer)} $\\times$ 45$^\\circ$",
+                           "north west", r"\footnotesize")
 
     def plate_dimensions(self) -> None:
         d, spec = self.d, self.spec
@@ -284,18 +293,21 @@ class _Sheet:
             marks = [0.0] + xs
             pts = [(self.P("top", m, 0, 0)[0], y_dim) for m in marks]
             for m in xs:
-                d.segment((self.P("top", m, 0, 0)[0], self.P("top", 0, 0, 0)[1] - 0.05),
-                          (self.P("top", m, 0, 0)[0], y_dim - 0.12), "rc thin", register=False)
+                with part("extension_lines"):
+                    d.segment((self.P("top", m, 0, 0)[0], self.P("top", 0, 0, 0)[1] - 0.05),
+                              (self.P("top", m, 0, 0)[0], y_dim - 0.12), "rc thin", register=False)
             d.chain_dimensions(pts, 0, [self.mm(bb - aa) for aa, bb in zip(marks, marks[1:])])
             x_dim = self.P("top", 0, 0, 0)[0] - far
             ymarks = [0.0] + ys
             ypts = [(x_dim, self.P("top", 0, m, 0)[1]) for m in ymarks]
             for m in ys:
                 left_hole = min(f.x for f in located if abs(f.y - m) < 1e-6)
-                d.segment((self.P("top", left_hole, m, 0)[0] - 0.3, self.P("top", 0, m, 0)[1]),
-                          (x_dim - 0.12, self.P("top", 0, m, 0)[1]), "rc thin", register=False)
-            d.segment((self.P("top", 0, 0, 0)[0] - 0.05, self.P("top", 0, 0, 0)[1]),
-                      (x_dim - 0.12, self.P("top", 0, 0, 0)[1]), "rc thin", register=False)
+                with part("extension_lines"):
+                    d.segment((self.P("top", left_hole, m, 0)[0] - 0.3, self.P("top", 0, m, 0)[1]),
+                              (x_dim - 0.12, self.P("top", 0, m, 0)[1]), "rc thin", register=False)
+            with part("extension_lines"):
+                d.segment((self.P("top", 0, 0, 0)[0] - 0.05, self.P("top", 0, 0, 0)[1]),
+                          (x_dim - 0.12, self.P("top", 0, 0, 0)[1]), "rc thin", register=False)
             for (p, q), (ya, yb) in zip(zip(ypts, ypts[1:]), zip(ymarks, ymarks[1:])):
                 d.dimension(q, p, 0, self.mm(yb - ya), extension_lines=False)
         left_x = self.P("top", 0, 0, 0)[0] - (far + 0.9 if located and b.type == "block" else 0.8)
@@ -367,7 +379,7 @@ class _Sheet:
         self.d.section_marks((a[0] - 0.5, a[1]), (b[0] + 0.5, b[1]), "A", (0, 1))
 
     def title_block(self) -> None:
-        if not self.spec.show.title_block:
+        if not wanted("title_block", self.spec.show.title_block):
             return
         info = facts(self.spec, self.model)
         xs = [bx.x1 for bx in self.d.texts] + [p[0] for seg in self.d.segments for p in seg]
@@ -379,10 +391,10 @@ class _Sheet:
 
     def draw(self) -> str:
         self.draw_views()
-        if self.spec.show.axes:
+        if wanted("center_lines", self.spec.show.axes):
             self.draw_axes()
         self.section_marks()
-        if self.spec.show.dimensions:
+        if wanted("dimensions", self.spec.show.dimensions):
             self.draw_dimensions()
         self.title_block()
         return self.d.to_tikz()

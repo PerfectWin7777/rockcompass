@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Tuple
 
 from ...drafting import Drawing, NumberFormat, choose_scale, paper_factor, pt, scale_fraction
 from ...registry import register
+from ...style import part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import angles, bent_part, bent_profile, cone, cut_angle, facts, generatrix_heights, generatrix_label
@@ -43,21 +44,25 @@ class _Sheet:
         return self.nf.num(value, decimals, math_mode=True)
 
     def heading(self, x: float, y: float, text: str) -> None:
-        self.d.put_text((x, y + 0.45), rf"\textbf{{{text}}}", "south", r"\small")
+        with part("view_names"):
+            self.d.put_text((x, y + 0.45), rf"\textbf{{{text}}}", "south", r"\small")
 
     # ------------------------------------------------------------------ cylindrical parts
     def half_plan(self, r: float, k: float, cx: float, cy: float) -> None:
         """Half plan view under the elevation (first-angle projection), with the numbered generatrices."""
         d, spec, n = self.d, self.spec, self.spec.generatrices
-        d.raw(rf"\draw[rc thick] {pt((cx + r * k, cy))} arc[start angle=0, end angle=-180, radius={r * k:.3f}];")
+        with part("plan_view"):
+            d.raw(rf"\draw[rc thick] {pt((cx + r * k, cy))} arc[start angle=0, end angle=-180, radius={r * k:.3f}];")
         d.axis((cx - r * k - 0.2, cy), (cx + r * k + 0.2, cy), 0.05)
         for i in range(n // 2 + 1):
             a = math.pi * i / (n // 2)
             p = (cx - r * k * math.cos(a), cy - r * k * math.sin(a))
-            if spec.show.generatrices:
-                d.segment((cx, cy), p, "rc thin", register=False)
-                d.label(p, generatrix_label(i, n), "below" if 0 < i < n // 2 else ("left" if i == 0 else "right"),
-                        font=r"\scriptsize", distance=0.08)
+            if wanted("generatrices", spec.show.generatrices):
+                with part("generatrices"):
+                    d.segment((cx, cy), p, "rc thin", register=False)
+                with part("generatrix_numbers"):
+                    d.label(p, generatrix_label(i, n), "below" if 0 < i < n // 2 else ("left" if i == 0 else "right"),
+                            font=r"\scriptsize", distance=0.08)
 
     def cylinder_part(self, k: float, ox: float) -> Tuple[float, float]:
         """Elevation and half plan view; returns the right and top edges in paper cm."""
@@ -74,20 +79,23 @@ class _Sheet:
         if spec.part == "branch":
             return self.branch_part(k, ox, r, X)
         h_left, h_right = hs[0], hs[n // 2]
-        d.polygon([(X(-r), 0), (X(r), 0), (X(r), h_right * k), (X(-r), h_left * k)], "rc thick")
-        if spec.show.generatrices:
-            for i in range(1, n // 2):
-                d.segment((X(xs[i]), 0), (X(xs[i]), hs[i] * k), "rc thin")
+        with part("elevation"):
+            d.polygon([(X(-r), 0), (X(r), 0), (X(r), h_right * k), (X(-r), h_left * k)], "rc thick")
+        if wanted("generatrices", spec.show.generatrices):
+            with part("generatrices"):
+                for i in range(1, n // 2):
+                    d.segment((X(xs[i]), 0), (X(xs[i]), hs[i] * k), "rc thin")
         d.axis((X(0), -0.2), (X(0), max(hs) * k + 0.2), 0.05)
-        if spec.show.dimensions:
+        if wanted("dimensions", spec.show.dimensions):
             d.dimension((X(-r), 0), (X(r), 0), -0.5, rf"$\varnothing${self.mm(2 * r)}")
             d.dimension((X(-r), h_left * k), (X(-r), 0), -0.5, self.mm(h_left))
             if spec.part == "oblique_cylinder":
                 d.dimension((X(r), 0), (X(r), h_right * k), -0.5, self.mm(h_right))
-                d.segment((X(r), h_right * k), (X(r) - 1.4, h_right * k), "rc thin", register=False)
-                d.arc((X(r), h_right * k), 1.1, 180, 180 + spec.cut_angle, "rc thin")
-                d.label((X(r) - 1.15, h_right * k - 0.25), rf"${self.deg(spec.cut_angle, 1)}^\circ$", "left",
-                        font=r"\footnotesize")
+                with part("cut_angle"):
+                    d.segment((X(r), h_right * k), (X(r) - 1.4, h_right * k), "rc thin", register=False)
+                    d.arc((X(r), h_right * k), 1.1, 180, 180 + spec.cut_angle, "rc thin")
+                    d.label((X(r) - 1.15, h_right * k - 0.25), rf"${self.deg(spec.cut_angle, 1)}^\circ$", "left",
+                            font=r"\footnotesize")
         self.half_plan(r, k, X(0), -r * k - 0.8)
         return X(r), max(hs) * k
 
@@ -95,18 +103,21 @@ class _Sheet:
         spec, d, n = self.spec, self.d, self.spec.generatrices
         rc = spec.mean(spec.main_diameter) / 2
         H = spec.height
-        d.circle((X(0), 0), rc * k, "rc thick")
+        with part("main_pipe"):
+            d.circle((X(0), 0), rc * k, "rc thick")
         d.center_mark((X(0), 0), rc * k + 0.2)
         foot = math.sqrt(rc * rc - r * r) * k
-        d.segment((X(-r), foot), (X(-r), H * k), "rc thick")
-        d.segment((X(r), foot), (X(r), H * k), "rc thick")
-        d.segment((X(-r), H * k), (X(r), H * k), "rc thick")
+        with part("branch"):
+            d.segment((X(-r), foot), (X(-r), H * k), "rc thick")
+            d.segment((X(r), foot), (X(r), H * k), "rc thick")
+            d.segment((X(-r), H * k), (X(r), H * k), "rc thick")
         for i in range(1, n // 2):
             x = -r * math.cos(math.pi * i / (n // 2))
-            if spec.show.generatrices:
-                d.segment((X(x), math.sqrt(rc * rc - x * x) * k), (X(x), H * k), "rc thin")
+            if wanted("generatrices", spec.show.generatrices):
+                with part("generatrices"):
+                    d.segment((X(x), math.sqrt(rc * rc - x * x) * k), (X(x), H * k), "rc thin")
         d.axis((X(0), rc * k), (X(0), H * k + 0.2), 0.05)
-        if spec.show.dimensions:
+        if wanted("dimensions", spec.show.dimensions):
             d.dimension((X(-r), H * k), (X(r), H * k), 0.45, rf"$\varnothing${self.mm(2 * r)}")
             d.dimension((X(-rc), -rc * k), (X(rc), -rc * k), -0.5, rf"$\varnothing${self.mm(2 * rc)}")
             d.dimension((X(r) + (rc - r) * k + 0.1, 0), (X(r) + (rc - r) * k + 0.1, H * k), -0.6, self.mm(H))
@@ -129,19 +140,22 @@ class _Sheet:
             return rho if end else rho / math.cos(beta)
 
         for a, b in zip(planes, planes[1:]):
-            d.polygon([P(a, radius(a, Rc - r)), P(a, radius(a, Rc + r)), P(b, radius(b, Rc + r)),
-                       P(b, radius(b, Rc - r))], "rc thick")
+            with part("elevation"):
+                d.polygon([P(a, radius(a, Rc - r)), P(a, radius(a, Rc + r)), P(b, radius(b, Rc + r)),
+                           P(b, radius(b, Rc - r))], "rc thick")
         axis_pts = [P(t, radius(t, Rc)) for t in planes]
         for p, q in zip(axis_pts, axis_pts[1:]):
             d.axis(p, q, 0.0)
-        d.dot((ox, 0), 0.04)
-        d.label((ox, 0), "O", "below left", font=r"\footnotesize")
-        if spec.show.dimensions:
+        with part("points", "O"):
+            d.dot((ox, 0), 0.04)
+            d.label((ox, 0), "O", "below left", font=r"\footnotesize")
+        if wanted("dimensions", spec.show.dimensions):
             d.dimension((ox, -0.4), (ox + Rc * k, -0.4), 0, f"R = {self.mm(Rc)}", extension_lines=False)
             d.dimension(P(0, Rc - r), P(0, Rc + r), -0.5, rf"$\varnothing${self.mm(2 * r)}")
-            d.segment((ox, 0), P(beta, (Rc - r) / math.cos(beta)), "rc thin", register=False)
-            d.label(P(beta, (Rc - r) * 0.55), rf"$\beta = {self.deg(math.degrees(beta))}^\circ$", "right",
-                    font=r"\footnotesize")
+            with part("beta"):
+                d.segment((ox, 0), P(beta, (Rc - r) / math.cos(beta)), "rc thin", register=False)
+                d.label(P(beta, (Rc - r) * 0.55), rf"$\beta = {self.deg(math.degrees(beta))}^\circ$", "right",
+                        font=r"\footnotesize")
         xs = [P(t, rad)[0] for t in planes for rad in (Rc - r, Rc + r)]
         ys = [P(t, rad)[1] for t in planes for rad in (Rc - r, Rc + r)]
         self.half_plan(r, k, P(0, Rc)[0], -0.9 - r * k)
@@ -157,25 +171,29 @@ class _Sheet:
         def X(i: int) -> float:
             return ox + L * i / n * k
 
-        for sign in ((1, -1) if elbow else (1,)):
-            pts = [(X(i), sign * hs[i] * k) for i in range(n + 1)]
-            if spec.part == "cylinder":
-                d.line(pts, "rc thick")
-            else:
-                d.raw(r"\draw[rc thick] plot[smooth] coordinates {" + " ".join(pt(p) for p in pts) + "};")
-                d._register(pts)
+        with part("development"):
+            for sign in ((1, -1) if elbow else (1,)):
+                pts = [(X(i), sign * hs[i] * k) for i in range(n + 1)]
+                if spec.part == "cylinder":
+                    d.line(pts, "rc thick")
+                else:
+                    d.raw(r"\draw[rc thick] plot[smooth] coordinates {" + " ".join(pt(p) for p in pts) + "};")
+                    d._register(pts)
         if not elbow:
-            d.segment((X(0), 0), (X(n), 0), "rc thick")
+            with part("development"):
+                d.segment((X(0), 0), (X(n), 0), "rc thick")
         for i in range(n + 1):
             top, bottom = hs[i] * k, (-hs[i] * k if elbow else 0)
-            if spec.show.generatrices or i in (0, n):
-                d.segment((X(i), bottom), (X(i), top), "rc thick" if i in (0, n) else "rc thin")
-            if spec.show.generatrices:
-                d.put_text((X(i), bottom - 0.08), generatrix_label(i, n), "north", r"\scriptsize")
+            if wanted("generatrices", spec.show.generatrices) or i in (0, n):
+                with part("development" if i in (0, n) else "generatrices"):
+                    d.segment((X(i), bottom), (X(i), top), "rc thick" if i in (0, n) else "rc thin")
+            if wanted("generatrices", spec.show.generatrices):
+                with part("generatrix_numbers"):
+                    d.put_text((X(i), bottom - 0.08), generatrix_label(i, n), "north", r"\scriptsize")
         if elbow:
             d.axis((X(0) - 0.2, 0), (X(n) + 0.2, 0), 0.0)
         low = (min(-h * k for h in hs) if elbow else 0) - 0.45
-        if spec.show.dimensions:
+        if wanted("dimensions", spec.show.dimensions):
             lab = rf"$\pi D_m = {self.nf.num(L, 1, math_mode=True)}$" if spec.show.values else r"$\pi D_m$"
             d.dimension((X(0), low), (X(n), low), -0.15, lab, extension_lines=False)
             if spec.part == "cylinder":
@@ -187,8 +205,9 @@ class _Sheet:
                             self.mm(hs[half] * factor))
         self.heading((X(0) + X(n)) / 2, max(hs) * k + 0.4,
                      "Development of a full element" if elbow else "Development")
-        if spec.show.table:
-            self.table(hs, X(0), low - 1.0, factor)
+        if wanted("table", spec.show.table):
+            with part("table"):
+                self.table(hs, X(0), low - 1.0, factor)
         return X(n), max(hs) * k
 
     def table(self, hs: List[float], x0: float, y0: float, factor: int) -> None:
@@ -217,30 +236,35 @@ class _Sheet:
         def X(x: float) -> float:
             return ox + (x + R) * k
 
-        d.polygon([(X(-R), 0), (X(R), 0), (X(r), H * k), (X(-r), H * k)], "rc thick")
+        with part("elevation"):
+            d.polygon([(X(-R), 0), (X(R), 0), (X(r), H * k), (X(-r), H * k)], "rc thick")
         d.axis((X(0), -0.2), (X(0), H * k + 0.2), 0.05)
-        if spec.show.generatrices:
-            for i in range(1, n // 2):
-                a = math.pi * i / (n // 2)
-                d.segment((X(-R * math.cos(a)), 0), (X(-r * math.cos(a)), H * k), "rc thin")
-        if spec.show.dimensions:
+        if wanted("generatrices", spec.show.generatrices):
+            with part("generatrices"):
+                for i in range(1, n // 2):
+                    a = math.pi * i / (n // 2)
+                    d.segment((X(-R * math.cos(a)), 0), (X(-r * math.cos(a)), H * k), "rc thin")
+        if wanted("dimensions", spec.show.dimensions):
             d.dimension((X(-R), 0), (X(R), 0), -0.5, rf"$\varnothing${self.mm(2 * R)}")
             d.dimension((X(-r), H * k), (X(r), H * k), 0.45, rf"$\varnothing${self.mm(2 * r)}")
             d.dimension((X(R), 0), (X(R), H * k), -0.7, self.mm(H))
         cy = -R * k - 0.8
         for rad in (R, r):
             if rad > 0:
-                d.raw(rf"\draw[rc thick] {pt((X(0) + rad * k, cy))} arc[start angle=0, end angle=-180, "
-                      rf"radius={rad * k:.3f}];")
+                with part("plan_view"):
+                    d.raw(rf"\draw[rc thick] {pt((X(0) + rad * k, cy))} arc[start angle=0, end angle=-180, "
+                          rf"radius={rad * k:.3f}];")
         d.axis((X(-R) - 0.2, cy), (X(R) + 0.2, cy), 0.05)
-        if spec.show.generatrices:
+        if wanted("generatrices", spec.show.generatrices):
             for i in range(n // 2 + 1):
                 a = math.pi * i / (n // 2)
                 p = (X(0) - R * k * math.cos(a), cy - R * k * math.sin(a))
                 q = (X(0) - r * k * math.cos(a), cy - r * k * math.sin(a))
-                d.segment(q, p, "rc thin", register=False)
-                d.label(p, generatrix_label(i, n), "below" if 0 < i < n // 2 else ("left" if i == 0 else "right"),
-                        font=r"\scriptsize", distance=0.08)
+                with part("generatrices"):
+                    d.segment(q, p, "rc thin", register=False)
+                with part("generatrix_numbers"):
+                    d.label(p, generatrix_label(i, n), "below" if 0 < i < n // 2 else ("left" if i == 0 else "right"),
+                            font=r"\scriptsize", distance=0.08)
         return X(R), H * k
 
     def cone_development(self, k: float, ox: float) -> Tuple[float, float]:
@@ -261,32 +285,40 @@ class _Sheet:
 
         for rad in (Rg, rg):
             if rad > 0:
-                d.raw(rf"\draw[rc thick] {pt(pol(rad, a0))} arc[start angle={a0:.3f}, end angle={a0 - theta:.3f}, "
-                      rf"radius={rad * k:.3f}];")
-                d._register([pol(rad, a0 - theta * i / 24) for i in range(25)])
-        d.segment(pol(rg, a0), pol(Rg, a0), "rc thick")
-        d.segment(pol(rg, a0 - theta), pol(Rg, a0 - theta), "rc thick")
+                with part("development"):
+                    d.raw(rf"\draw[rc thick] {pt(pol(rad, a0))} arc[start angle={a0:.3f}, end angle={a0 - theta:.3f}, "
+                          rf"radius={rad * k:.3f}];")
+                    d._register([pol(rad, a0 - theta * i / 24) for i in range(25)])
+        with part("development"):
+            d.segment(pol(rg, a0), pol(Rg, a0), "rc thick")
+            d.segment(pol(rg, a0 - theta), pol(Rg, a0 - theta), "rc thick")
         for i in range(n + 1):
             a = a0 - theta * i / n
-            if spec.show.generatrices:
+            if wanted("generatrices", spec.show.generatrices):
                 if 0 < i < n:
-                    d.segment(pol(rg, a), pol(Rg, a), "rc thin")
-                d.put_text(pol(Rg + 0.25 / k, a), generatrix_label(i, n), "center", r"\scriptsize")
+                    with part("generatrices"):
+                        d.segment(pol(rg, a), pol(Rg, a), "rc thin")
+                with part("generatrix_numbers"):
+                    d.put_text(pol(Rg + 0.25 / k, a), generatrix_label(i, n), "center", r"\scriptsize")
         for a in (a0, a0 - theta):
-            d.segment((cx, cy), pol(rg, a), "rc thin", register=False)
-        d.dot((cx, cy), 0.035)
-        d.put_text((cx - 0.06, cy + 0.04), "S", "south east", r"\footnotesize")
-        if spec.show.dimensions:
+            with part("construction_lines"):
+                d.segment((cx, cy), pol(rg, a), "rc thin", register=False)
+        with part("points", "S"):
+            d.dot((cx, cy), 0.035)
+            d.put_text((cx - 0.06, cy + 0.04), "S", "south east", r"\footnotesize")
+        if wanted("dimensions", spec.show.dimensions):
             values = spec.show.values
             d.dimension((cx, cy), pol(Rg, a0 - theta), -0.4, f"R = {self.mm(Rg)}" if values else "R")
             if rg > 0:
                 d.dimension((cx, cy), pol(rg, a0), 0.3, f"r = {self.mm(rg)}" if values else "r")
             ar = max(rg, Rg * 0.3) * k * 0.45
-            d.arc((cx, cy), ar, a0 - theta, a0, "rc thin")
+            with part("sector_angle"):
+                d.arc((cx, cy), ar, a0 - theta, a0, "rc thin")
             d.put_text((cx, cy + ar + 0.06), r"$\theta$", "south", r"\footnotesize")
             if values:
                 low = min(cy, pol(rg, a0)[1], pol(Rg, a0 - theta)[1])
-                d.put_text((cx, low - 0.85), rf"$\theta = {self.deg(theta)}^\circ$", "north", r"\footnotesize")
+                with part("sector_angle"):
+                    d.put_text((cx, low - 0.85), rf"$\theta = {self.deg(theta)}^\circ$", "north", r"\footnotesize")
         top = cy + Rg * k
         self.heading(cx, top + 0.45, "Development (mean diameters)")
         xs = [pol(rad, a0 - theta * t / 20)[0] for rad in (rg, Rg) for t in range(21)]
@@ -305,21 +337,24 @@ class _Sheet:
         e = spec.thickness
         inner = [T(p) for p in _offset(mid, e / 2)]
         outer = [T(p) for p in _offset(mid, -e / 2)]
-        d.polygon(inner + list(reversed(outer)), "rc thick", fill="black!25")
-        if spec.show.dimensions:
+        with part("sheet"):
+            d.polygon(inner + list(reversed(outer)), "rc thick", fill="black!25")
+        if wanted("dimensions", spec.show.dimensions):
             for i, length in enumerate(spec.straight_lengths):
                 a, b = mid[starts[i]], mid[starts[i] + 1]
                 d.dimension(T(a), T(b), -0.45 - e / 2 * k, self.mm(length))
-            d.put_text((ox, -0.6), rf"$e = {self.nf.num(e, 1, math_mode=True)}$, "
-                                   rf"$R_i = {self.nf.num(spec.inner_radius, 1, math_mode=True)}$",
-                       "north west", r"\footnotesize")
+            with part("data"):
+                d.put_text((ox, -0.6), rf"$e = {self.nf.num(e, 1, math_mode=True)}$, "
+                                       rf"$R_i = {self.nf.num(spec.inner_radius, 1, math_mode=True)}$",
+                           "north west", r"\footnotesize")
         return ox + (max(xs) - minx) * k, (max(ys) - miny) * k
 
     def bent_development(self, k: float, ox: float) -> Tuple[float, float]:
         spec, d = self.spec, self.d
         b = bent_part(spec)
         L, W = b["length"], spec.width
-        d.rect((ox, 0), (ox + L * k, W * k), "rc thick")
+        with part("development"):
+            d.rect((ox, 0), (ox + L * k, W * k), "rc thick")
         x = 0.0
         marks = [0.0]
         for i, length in enumerate(spec.straight_lengths):
@@ -327,10 +362,11 @@ class _Sheet:
             marks.append(x)
             if i < len(b["arcs"]):
                 bend = ox + (x + b["arcs"][i] / 2) * k        # bend line: middle of the bend allowance
-                d.segment((bend, -0.15), (bend, W * k + 0.15), "rc axis", register=False)
+                with part("bend_lines"):
+                    d.segment((bend, -0.15), (bend, W * k + 0.15), "rc axis", register=False)
                 x += b["arcs"][i]
                 marks.append(x)
-        if spec.show.dimensions:
+        if wanted("dimensions", spec.show.dimensions):
             labels = []
             for i, length in enumerate(spec.straight_lengths):
                 labels.append(self.mm(length))
@@ -396,8 +432,10 @@ class _Sheet:
         y_top = max([b.y1 for b in d.texts] + [top]) + 0.3
         center = (min(xs) + max(xs)) / 2 if xs else 0
         if spec.title:
-            d.put_text((center, y_top + 0.45), rf"\textbf{{{safe_text(spec.title, 80)}}}", "south", r"\normalsize")
-        d.put_text((center, y_top), f"Scale {scale_fraction(scale)}, dimensions in mm", "south", r"\footnotesize")
+            with part("title"):
+                d.put_text((center, y_top + 0.45), rf"\textbf{{{safe_text(spec.title, 80)}}}", "south", r"\normalsize")
+        with part("scale"):
+            d.put_text((center, y_top), f"Scale {scale_fraction(scale)}, dimensions in mm", "south", r"\footnotesize")
         return d.to_tikz()
 
 

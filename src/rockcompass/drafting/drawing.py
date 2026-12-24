@@ -177,6 +177,7 @@ class Drawing:
 
     def __init__(self) -> None:
         self.commands: Parts = Parts()
+        self.dimension_count = 0       # the dimensions drawn so far: they are named by their rank
         self.segments: List[Tuple[Point, Point]] = []
         self.texts: List[Box] = _Shown()
         self.soft: List[Box] = []      # hatched areas: a text is readable there but better elsewhere
@@ -485,6 +486,11 @@ class Drawing:
         return self.place_text(candidates, text, font, raw=raw)
 
     # ------------------------------------------------------------------ dimensions
+    def _dimension_name(self, label: str) -> str:
+        """The symbol of a dimension (``$L = 3$``), else its rank: ``dimension_3``."""
+        self.dimension_count += 1
+        return symbol_name(label) if re.match(r"\$\\?[A-Za-z]", label) else f"dimension_{self.dimension_count}"
+
     def dimension(self, a: Point, b: Point, offset: float, label: str, style: str = "arrows",
                   font: str = r"\footnotesize", gap: float = 0.1, extension: float = 0.15,
                   extension_lines: bool = True) -> None:
@@ -494,7 +500,7 @@ class Drawing:
         drawing, oblique strokes). The text goes above the middle, else along
         the line, else outside.
         """
-        with part(symbol_name(label) if label.startswith("$") else "", family=("dimensions",)):
+        with part(self._dimension_name(label), family=("dimensions",)):
             d = (b[0] - a[0], b[1] - a[1])
             length = math.hypot(*d)
             if length < 1e-9:
@@ -554,7 +560,7 @@ class Drawing:
 
     def diameter(self, c: Point, r: float, label: str, angle: float = 45.0) -> None:
         """Diameter dimension with a leader line, the text outside the circle."""
-        with part(family=("dimensions",)):
+        with part(self._dimension_name(label), family=("dimensions",)):
             a = math.radians(angle)
             p = (c[0] + r * math.cos(a), c[1] + r * math.sin(a))
             q = (c[0] + (r + 0.6) * math.cos(a), c[1] + (r + 0.6) * math.sin(a))

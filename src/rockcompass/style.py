@@ -235,7 +235,7 @@ def _key(name: str) -> str:
     head = plain.split("_")[0].rstrip("'")
     if len(head) <= 1 or head in _GREEK or text.startswith(("$", "\\")) or len(head) == 2 and head != head.lower():
         return plain
-    if re.fullmatch(r"[A-Z][A-Z0-9']{2,}", plain):            # the triangle ABC
+    if re.fullmatch(r"[A-Z][A-Z0-9']{2,}(?:_[0-9.]+)?", plain):            # the triangle ABC
         return plain
     if re.search(r"[^\w\s\-]", text):                       # e^-, O'
         return plain
@@ -653,7 +653,15 @@ def text_names(text: str) -> Tuple[str, ...]:
     symbol = symbol_name(text) if text.startswith("$") and "\\quad" not in text and not is_number(text) else ""
     if symbol and len(symbol) <= 24 and re.search(r"[A-Za-z]", symbol) and symbol not in active.stack:
         names.append(symbol)
+    if not names and (not active.stack or active.stack[-1] in _LISTS_OF_TEXTS):               # a word, by itself
+        word = _plain_cell(text).strip()
+        if re.fullmatch(r"[^\W\d_][\w' \-]{1,30}", word):
+            names.append(word)
     return tuple(names)
+
+
+#: Groups whose texts have no other name than the words they write.
+_LISTS_OF_TEXTS = {"labels", "leaders", "legend", "notes", "text"}
 
 
 # -- texts ----------------------------------------------------------------------------------------
@@ -670,6 +678,14 @@ def write_label(text: str, look: Mapping[str, Any]) -> str:
         return Ready("")
     if look.get("numbers") is False and is_number(text):
         return Ready("")
+    whole = re.fullmatch(r"\\(textbf|textit|shortstack)\{(.*)\}", text, re.S)
+    if whole and _group(text, text.index("{"), "{", "}") == len(text):
+        inner = whole[2]
+        if whole[1] == "shortstack":                      # a name over its value: the name is what changes
+            first, *others = inner.split(r"\\")
+            return Ready("\\shortstack{" + r"\\".join([str(write_label(first, look)), *others]) + "}")
+        new = str(write_label(inner, look))
+        return Ready(rf"\{whole[1]}{{{new}}}" if new else "")
     math = text.startswith("$") and text.endswith("$") and text.count("$") == 2
     label, write = look.get("label"), look.get("write")
     if isinstance(label, str):
@@ -813,6 +829,14 @@ def shape_options(options: str, look: Mapping[str, Any], command: str = "draw", 
     if not keys:
         return options
     pairs = _pairs(options)
+    if any(key == "pattern" for key, _ in pairs):                 # a hatched area: its lines take the colour
+        if look.get("fill"):
+            pairs = [p for p in pairs if not p[0].startswith("pattern")] + [("fill", look["fill"])]
+        elif "color" in look:
+            pairs = [p for p in pairs if p[0] != "pattern color"] + [("pattern color", look["color"])]
+        if "opacity" in look:
+            pairs.append(("opacity", f"{look['opacity']:g}"))
+        return _joined(pairs)
     stroke = fill = None
     for key, value in pairs:
         if value is None and _bare_color(key):

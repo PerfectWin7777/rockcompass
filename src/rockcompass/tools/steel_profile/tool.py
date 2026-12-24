@@ -10,6 +10,7 @@ from typing import Any, Dict, Optional, Tuple
 
 from ...drafting import Drawing, NumberFormat, choose_scale, paper_factor, pt, scale_fraction
 from ...registry import register
+from ...style import part, symbol_name, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .catalog import FAMILY_NAMES, Profile, parse
@@ -37,43 +38,51 @@ class _Sheet:
         """Draw one section with the lower left corner of its bounding box at (ox, 0); return the width used."""
         d, show = self.d, self.spec.show
         pts = [(ox + x * k, y * k) for x, y in p.outline]
-        d.hatch(pts, "steel", spacing=0.09)
-        d.polygon(pts, "rc thick")
+        with part("sections", p.designation.replace(" ", "_")):
+            d.hatch(pts, "steel", spacing=0.09)
+            d.polygon(pts, "rc thick")
         props = p.properties()
         W, H = p.width * k, p.height * k
         xg, yg = ox + props["xg_mm"] * k, props["yg_mm"] * k
-        if show.axes:
-            d.axis((ox - 0.3, yg), (ox + W + 0.3, yg), 0.1)
-            d.axis((xg, -0.3), (xg, H + 0.3), 0.1)
-            d.put_text((ox + W + 0.45, yg), "$y$", "west", r"\footnotesize")
-            d.put_text((xg, H + 0.45), "$z$", "south", r"\footnotesize")
-        if show.principal_axes and p.family == "L":
-            self.principal_axes(p, props, (xg, yg), W)
-        if show.dimensions:
+        if wanted("axes", show.axes):
+            with part("axes"):
+                d.axis((ox - 0.3, yg), (ox + W + 0.3, yg), 0.1)
+                d.axis((xg, -0.3), (xg, H + 0.3), 0.1)
+                d.put_text((ox + W + 0.45, yg), "$y$", "west", r"\footnotesize")
+                d.put_text((xg, H + 0.45), "$z$", "south", r"\footnotesize")
+        if wanted("principal_axes", show.principal_axes, "axes") and p.family == "L":
+            with part("principal_axes"):
+                self.principal_axes(p, props, (xg, yg), W)
+        if wanted("dimensions", show.dimensions):
             self.dimensions(p, k, ox, W, H)
-        if show.centroid and p.family in ("U", "L"):
+        if wanted("centroid", show.centroid) and p.family in ("U", "L"):
             # Distance from the back of the web (or of the vertical leg) to the centroid G.
-            d.dot((xg, yg), 0.035)
+            with part("centroid"):
+                d.dot((xg, yg), 0.035)
             name = "e_y" if p.family == "U" else "e"
-            d.dimension((ox, 0), (xg, 0), -1.05 if show.dimensions else -0.55,
-                        rf"${name} = {self.val(props['xg_mm'])}$")
+            with part("centroid"):
+                d.dimension((ox, 0), (xg, 0), -1.05 if show.dimensions else -0.55,
+                            rf"${name} = {self.val(props['xg_mm'])}$")
         width = max(W, 2.6 if show.properties else 2.2)
         y = name_y
-        d.put_text((ox + W / 2, y), rf"\textbf{{{safe_text(p.designation, 40)}}}", "north", r"\small")
+        with part("names", f"name_{p.designation.replace(' ', '_')}"):
+            d.put_text((ox + W / 2, y), rf"\textbf{{{safe_text(p.designation, 40)}}}", "north", r"\small")
         y -= 0.5
         if own_scale:
-            d.put_text((ox + W / 2, y), f"(scale {scale_fraction(own_scale)})", "north", r"\footnotesize")
+            with part("scale"):
+                d.put_text((ox + W / 2, y), f"(scale {scale_fraction(own_scale)})", "north", r"\footnotesize")
             y -= 0.42
-        if show.properties:
+        if wanted("properties", show.properties):
             u = r"\,"
             lines = [rf"$A = {self.val(props['A_mm2'] / 100)}{u}\mathrm{{cm^2}}$",
                      rf"$m = {self.val(props['mass_kg_m'])}{u}\mathrm{{kg/m}}$",
                      rf"$I_y = {self.val(props['Iy_mm4'] / 1e4)}{u}\mathrm{{cm^4}}$",
                      rf"$I_z = {self.val(props['Iz_mm4'] / 1e4)}{u}\mathrm{{cm^4}}$",
                      rf"$W_{{el,y}} = {self.val(props['Wel_y_mm3'] / 1e3)}{u}\mathrm{{cm^3}}$"]
-            for line in lines:
-                d.put_text((ox + W / 2, y), line, "north", r"\footnotesize")
-                y -= 0.4
+            with part("properties"):
+                for line in lines:
+                    d.put_text((ox + W / 2, y), line, "north", r"\footnotesize")
+                    y -= 0.4
         return width
 
     def dimensions(self, p: Profile, k: float, ox: float, W: float, H: float) -> None:
@@ -90,7 +99,7 @@ class _Sheet:
                 d.dimension((x_t, H), (x_t, H - tf * k), 0.0, self.mm(tf), extension_lines=False)
                 web_x = ox
             d.dimension((web_x, H * 0.3), (web_x + dims["tw"] * k, H * 0.3), 0, self.mm(dims["tw"]))
-            if show.radii:
+            if wanted("radii", show.radii):
                 r = dims.get("r", dims.get("r1"))
                 if p.family == "I":
                     corner = (web_x + dims["tw"] * k, H - tf * k)
@@ -107,7 +116,7 @@ class _Sheet:
             d.dimension((ox, 0), (ox + W, 0), -0.55, self.mm(a))
             d.dimension((ox, H), (ox, 0), -0.55, self.mm(a))
             d.dimension((ox + W, 0), (ox + W, t * k), -0.35, self.mm(t))
-            if show.radii:
+            if wanted("radii", show.radii):
                 target = self.radius_point((ox + t * k, t * k), dims["r1"] * k, (1, 1))
                 self.radius(target, (ox + 0.55 * W, t * k + 0.25), "r_1", dims["r1"], fixed=True)   # above the horizontal leg
 
@@ -120,12 +129,13 @@ class _Sheet:
     def radius(self, target: Tuple[float, float], toward: Tuple[float, float], name: str, value: float,
                fixed: bool = False) -> None:
         label = rf"${name} = {self.nf.num(value, 1, math_mode=True)}$"
-        if not fixed:
-            self.d.leader(target, label, toward)
-            return
-        # Inside a section the hatching would push the label away: it stays where it was put.
-        self.d.raw(rf"\draw[rc thin, {{Circle[length=0.8mm]}}-] {pt(target)} -- {pt(toward)};")
-        self.d.put_text(toward, label, "west", r"\footnotesize")
+        with part("radii", symbol_name(label)):
+            if not fixed:
+                self.d.leader(target, label, toward)
+                return
+            # Inside a section the hatching would push the label away: it stays where it was put.
+            self.d.raw(rf"\draw[rc thin, {{Circle[length=0.8mm]}}-] {pt(target)} -- {pt(toward)};")
+            self.d.put_text(toward, label, "west", r"\footnotesize")
 
     def principal_axes(self, p: Profile, props: Dict[str, float], g: Tuple[float, float], W: float) -> None:
         """u-u along the line of symmetry of an equal angle, v-v across it."""
@@ -175,8 +185,10 @@ class SteelProfileTool(BaseTool):
             title = "Cross-sections, dimensions in mm" if spec.show.dimensions else "Cross-sections"
         center = (x - GAP) / 2
         top = max_h * k + 1.0
-        sheet.d.put_text((center, top + 0.45), rf"\textbf{{{title}}}", "south", r"\small")
-        sheet.d.put_text((center, top), f"Scale {scale_fraction(scale)}", "south", r"\footnotesize")
+        with part("title"):
+            sheet.d.put_text((center, top + 0.45), rf"\textbf{{{title}}}", "south", r"\small")
+        with part("scale"):
+            sheet.d.put_text((center, top), f"Scale {scale_fraction(scale)}", "south", r"\footnotesize")
         return sheet.d.to_tikz()
 
     def facts(self, spec: SteelProfileSpec) -> Dict[str, Any]:

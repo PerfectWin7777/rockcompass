@@ -10,6 +10,7 @@ from typing import Any, Dict, Tuple
 
 from ...drafting import Box, Drawing, NumberFormat, choose_scale, paper_factor, pt, scale_fraction
 from ...registry import register
+from ...style import part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import facts, is_exterior, opening_geometry, room_inner, walls
@@ -80,19 +81,20 @@ class _Plan:
     # ------------------------------------------------------------------ walls
     def footings(self) -> None:
         """Outline of the strip footings: the edges of every footing that no other footing covers."""
-        fw, P = self.spec.footing_width, self.P
-        rects = []
-        for w in self.ws:
-            a, b = w.a - fw / 2, w.b + fw / 2
-            lo, hi = w.c - fw / 2, w.c + fw / 2
-            rects.append((a, lo, b, hi) if w.orient == "h" else (lo, a, hi, b))
-        for i, (x0, y0, x1, y1) in enumerate(rects):
-            others = [r if j != i else (0.0, 0.0, 0.0, 0.0) for j, r in enumerate(rects)]
-            for horizontal, c, out, a, b in ((True, y0, -1, x0, x1), (True, y1, 1, x0, x1),
-                                             (False, x0, -1, y0, y1), (False, x1, 1, y0, y1)):
-                for u, v in _uncovered(horizontal, c, out, a, b, others, range(i)):
-                    p, q = ((u, c), (v, c)) if horizontal else ((c, u), (c, v))
-                    self.d.segment(P(*p), P(*q), "rc hidden")
+        with part("footings"):
+            fw, P = self.spec.footing_width, self.P
+            rects = []
+            for w in self.ws:
+                a, b = w.a - fw / 2, w.b + fw / 2
+                lo, hi = w.c - fw / 2, w.c + fw / 2
+                rects.append((a, lo, b, hi) if w.orient == "h" else (lo, a, hi, b))
+            for i, (x0, y0, x1, y1) in enumerate(rects):
+                others = [r if j != i else (0.0, 0.0, 0.0, 0.0) for j, r in enumerate(rects)]
+                for horizontal, c, out, a, b in ((True, y0, -1, x0, x1), (True, y1, 1, x0, x1),
+                                                 (False, x0, -1, y0, y1), (False, x1, 1, y0, y1)):
+                    for u, v in _uncovered(horizontal, c, out, a, b, others, range(i)):
+                        p, q = ((u, c), (v, c)) if horizontal else ((c, u), (c, v))
+                        self.d.segment(P(*p), P(*q), "rc hidden")
 
     def walls(self) -> None:
         spec, P = self.spec, self.P
@@ -104,14 +106,19 @@ class _Plan:
                 p, q = P(a, w.c - t / 2), P(b, w.c + t / 2)
             else:
                 p, q = P(w.c - t / 2, a), P(w.c + t / 2, b)
-            self.d.raw(rf"\fill[{fill}] {pt(p)} rectangle {pt(q)};")
+            with part("walls", "exterior_walls" if w.exterior else "interior_walls"):
+                self.d.raw(rf"\fill[{fill}] {pt(p)} rectangle {pt(q)};")
             self.d.soft.append(_box(p, q))
 
     # ------------------------------------------------------------------ openings
     def openings(self) -> None:
         spec, d, P = self.spec, self.d, self.P
         rooms = {r.name: r for r in spec.rooms}
+        count: Dict[str, int] = {}
         for o in spec.openings:
+            count[o.type] = count.get(o.type, 0) + 1
+            names = ("openings", {"window": "windows", "door": "doors"}.get(o.type, "french_windows"),
+                     f"{o.type}_{count[o.type]}")
             room = rooms[o.room]
             orient, c, a, b = opening_geometry(room, o)
             t = spec.exterior_wall if is_exterior(self.ws, orient, c, a, b) else spec.interior_wall
@@ -122,24 +129,26 @@ class _Plan:
                 p, q = P(c - t / 2 - 0.01, a), P(c + t / 2 + 0.01, b)
                 jambs = [(P(c - t / 2, a), P(c + t / 2, a)), (P(c - t / 2, b), P(c + t / 2, b))]
             d.raw(rf"\fill[white] {pt(p)} rectangle {pt(q)};")
-            for u, v in jambs:
-                d.segment(u, v, "rc thin")
-            if o.type in ("window", "french_window"):
-                for off in (-t / 2, 0.0, t / 2):
+            with part(*names):
+                for u, v in jambs:
+                    d.segment(u, v, "rc thin")
+                if o.type in ("window", "french_window"):
+                    for off in (-t / 2, 0.0, t / 2):
+                        if orient == "h":
+                            d.segment(P(a, c + off), P(b, c + off), "rc thin")
+                        else:
+                            d.segment(P(c + off, a), P(c + off, b), "rc thin")
+                if o.type in ("door", "french_window"):
+                    self.door(o, orient, c, a, b, t)
+            if wanted("opening_widths", spec.show.opening_widths):
+                with part("opening_widths", f"width_{names[-1]}"):
+                    text = self.m(o.width)
                     if orient == "h":
-                        d.segment(P(a, c + off), P(b, c + off), "rc thin")
+                        d.label(P((a + b) / 2, c), text, "below" if o.side == "south" else "above",
+                                distance=t / 2 * self.k + 0.12, font=r"\scriptsize")
                     else:
-                        d.segment(P(c + off, a), P(c + off, b), "rc thin")
-            if o.type in ("door", "french_window"):
-                self.door(o, orient, c, a, b, t)
-            if spec.show.opening_widths:
-                text = self.m(o.width)
-                if orient == "h":
-                    d.label(P((a + b) / 2, c), text, "below" if o.side == "south" else "above",
-                            distance=t / 2 * self.k + 0.12, font=r"\scriptsize")
-                else:
-                    d.label(P(c, (a + b) / 2), text, "left" if o.side == "west" else "right",
-                            distance=t / 2 * self.k + 0.12, font=r"\scriptsize")
+                        d.label(P(c, (a + b) / 2), text, "left" if o.side == "west" else "right",
+                                distance=t / 2 * self.k + 0.12, font=r"\scriptsize")
 
     def door(self, o, orient: str, c: float, a: float, b: float, t: float) -> None:
         """Door leaves with their swing; a wide opening gets two leaves."""
@@ -160,7 +169,8 @@ class _Plan:
                 leaf, closed = (0 if inward > 0 else 180), (90 if other > hinge else -90)
             self.d.segment(h, tip, "rc thick")
             a0, a1 = _swing(leaf, closed)
-            self.d.arc(h, width * self.k, a0, a1, "rc thin, densely dashed")
+            with part("swing"):
+                self.d.arc(h, width * self.k, a0, a1, "rc thin, densely dashed")
 
     # ------------------------------------------------------------------ texts
     def rooms(self) -> None:
@@ -168,40 +178,46 @@ class _Plan:
         for r in spec.rooms:
             x0, y0, x1, y1 = room_inner(spec, r, self.ws)
             lines = []
-            if spec.show.room_names:
+            if wanted("room_names", spec.show.room_names):
                 lines.append(rf"\textbf{{{safe_text(r.name, 24)}}}")
-            if spec.show.areas:
+            if wanted("areas", spec.show.areas):
                 lines.append(rf"{self.m((x1 - x0) * (y1 - y0))} m$^2$")
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
             qx, qy = (x1 - x0) / 4, (y1 - y0) / 4
             spots = [(cx, cy), (cx, cy + qy), (cx, cy - qy), (cx - qx, cy), (cx + qx, cy),
                      (cx - qx, cy + qy), (cx + qx, cy - qy), (cx - qx, cy - qy), (cx + qx, cy + qy)]
+            if not lines:
+                continue
             text = lines[0] if len(lines) == 1 else r"\shortstack{" + r"\\".join(lines) + "}"
-            self.d.place_text([(self.P(x, y), "center") for x, y in spots], text, r"\footnotesize")
+            with part("rooms", r.name):
+                self.d.place_text([(self.P(x, y), "center") for x, y in spots], text, r"\footnotesize")
 
     def dimensions(self) -> None:
         d, P, te, k = self.d, self.P, self.spec.exterior_wall, self.k
         y_dim = -te / 2 * k - 0.7
         x_dim = -te / 2 * k - 0.7
-        for x in self.xs:
-            d.segment((P(x, 0)[0], -te / 2 * k - 0.08), (P(x, 0)[0], y_dim - 0.12), "rc thin", register=False)
-        for y in self.ys:
-            d.segment((-te / 2 * k - 0.08, P(0, y)[1]), (x_dim - 0.12, P(0, y)[1]), "rc thin", register=False)
+        with part("extension_lines"):
+            for x in self.xs:
+                d.segment((P(x, 0)[0], -te / 2 * k - 0.08), (P(x, 0)[0], y_dim - 0.12), "rc thin", register=False)
+            for y in self.ys:
+                d.segment((-te / 2 * k - 0.08, P(0, y)[1]), (x_dim - 0.12, P(0, y)[1]), "rc thin", register=False)
         pts = [(P(x, self.miny)[0], y_dim) for x in self.xs]
         for (p, q), (xa, xb) in zip(zip(pts, pts[1:]), zip(self.xs, self.xs[1:])):
             d.dimension(p, q, 0, self.m(xb - xa), "ticks")
         overall_y = y_dim - 0.6
         left, right = P(self.minx - te / 2, 0)[0], P(self.maxx + te / 2, 0)[0]
-        for x in (left, right):
-            d.segment((x, -te / 2 * k - 0.08), (x, overall_y - 0.12), "rc thin", register=False)
+        with part("extension_lines"):
+            for x in (left, right):
+                d.segment((x, -te / 2 * k - 0.08), (x, overall_y - 0.12), "rc thin", register=False)
         d.dimension((left, overall_y), (right, overall_y), 0, self.m(self.maxx - self.minx + te), "ticks")
         pts = [(x_dim, P(self.minx, y)[1]) for y in self.ys]
         for (p, q), (ya, yb) in zip(zip(pts, pts[1:]), zip(self.ys, self.ys[1:])):
             d.dimension(q, p, 0, self.m(yb - ya), "ticks")
         overall_x = x_dim - 0.6
         bottom, top = P(0, self.miny - te / 2)[1], P(0, self.maxy + te / 2)[1]
-        for y in (bottom, top):
-            d.segment((-te / 2 * k - 0.08, y), (overall_x - 0.12, y), "rc thin", register=False)
+        with part("extension_lines"):
+            for y in (bottom, top):
+                d.segment((-te / 2 * k - 0.08, y), (overall_x - 0.12, y), "rc thin", register=False)
         d.dimension((overall_x, top), (overall_x, bottom), 0, self.m(self.maxy - self.miny + te), "ticks")
 
     def footing_label(self) -> None:
@@ -213,12 +229,14 @@ class _Plan:
         else:
             target = P(w0.c + fw / 2, (w0.a + w0.b) / 2)
         text = f"Strip footing {self.m(fw)} $\\times$ {self.m(spec.footing_depth)}"
-        self.d.leader(target, text, (P(self.maxx, 0)[0] + 1.0, target[1] + 0.4), dot=False)
+        with part("footing_label"):
+            self.d.leader(target, text, (P(self.maxx, 0)[0] + 1.0, target[1] + 0.4), dot=False)
 
     def north(self) -> None:
-        nx, ny = self.P(self.maxx, self.maxy)[0] + 1.2, self.P(self.maxx, self.maxy)[1]
-        self.d.arrow((nx, ny - 0.9), (nx, ny), "line width=0.9pt")
-        self.d.put_text((nx, ny + 0.05), r"\textbf{N}", "south", r"\small")
+        with part("north"):
+            nx, ny = self.P(self.maxx, self.maxy)[0] + 1.2, self.P(self.maxx, self.maxy)[1]
+            self.d.arrow((nx, ny - 0.9), (nx, ny), "line width=0.9pt")
+            self.d.put_text((nx, ny + 0.05), r"\textbf{N}", "south", r"\small")
 
     # ------------------------------------------------------------------ sheet
     def draw(self) -> str:
@@ -228,21 +246,22 @@ class _Plan:
         self.walls()
         if not self.foundations:
             self.openings()
-        if spec.show.room_names or spec.show.areas:
-            self.rooms()
-        if spec.show.dimensions:
+        self.rooms()
+        if wanted("dimensions", spec.show.dimensions):
             self.dimensions()
         if self.foundations:
             self.footing_label()
-        if spec.show.north:
+        if wanted("north", spec.show.north):
             self.north()
         title = spec.title or ("Foundation plan" if self.foundations else "Floor plan")
         te = spec.exterior_wall
         top = self.P(0, self.maxy + te / 2)[1] + (spec.footing_width / 2 * self.k if self.foundations else 0) + 0.5
         cx = self.P((self.minx + self.maxx) / 2, 0)[0]
-        d.put_text((cx, top + 0.45), rf"\textbf{{{safe_text(title, 80)}}}", "south", r"\small")
-        d.put_text((cx, top), f"Scale {scale_fraction(self.scale)}, dimensions in m at the wall axes", "south",
-                   r"\footnotesize")
+        with part("title"):
+            d.put_text((cx, top + 0.45), rf"\textbf{{{safe_text(title, 80)}}}", "south", r"\small")
+        with part("scale"):
+            d.put_text((cx, top), f"Scale {scale_fraction(self.scale)}, dimensions in m at the wall axes", "south",
+                       r"\footnotesize")
         return d.to_tikz()
 
 

@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Tuple
 
 from ...drafting import Drawing, NumberFormat, choose_scale, paper_factor, pt, scale_fraction
 from ...registry import register
+from ...style import part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import facts, levels, outlines, part_names, widths
@@ -80,7 +81,8 @@ class _Figure:
         d.ground((hi, g), (far if self.m > 0 else hi + 0.6, g))
         if self.m < 0:
             d.ground((-far, g), (lo - GROUND_OUT, g))
-        d.line(self.Ps([(-tr, lv.ground), (-tr, 0), (tr, 0), (tr, lv.ground)]), "rc medium")
+        with part("trench"):
+            d.line(self.Ps([(-tr, lv.ground), (-tr, 0), (tr, 0), (tr, lv.ground)]), "rc medium")
         self.ngl = (lo - GROUND_OUT, g) if self.m > 0 else (hi + GROUND_OUT, g)
 
     def backfill(self) -> None:
@@ -97,30 +99,35 @@ class _Figure:
                 x = f + (t - f) * (lv.ground - lv.footing_top) / s.sloped_top_height
                 poly += [(side * x, lv.ground)]
             poly += [(side * tr, lv.ground)]
-            self.d.hatch(self.Ps(poly), "earth", spacing=0.13)
+            with part("backfill"):
+                self.d.hatch(self.Ps(poly), "earth", spacing=0.13)
 
     def concrete(self) -> None:
         d, s, lv = self.d, self.spec, self.lv
         if "lean" in self.parts:
-            d.polygon(self.Ps(self.parts["lean"]), "rc medium", fill="gray!15")
+            with part("lean"):
+                d.polygon(self.Ps(self.parts["lean"]), "rc medium", fill="gray!15")
         t, f = s.wall_thickness / 2, s.footing_width / 2
         footing = [(-f, lv.lean_top), (f, lv.lean_top), (f, lv.footing_top)]
         footing += [(t, lv.sloped_top), (-t, lv.sloped_top)] if s.sloped_top_height > 0 else []
         footing += [(-f, lv.footing_top)]
         pts = self.Ps(footing)
-        d.hatch(pts, "concrete")
-        d.polygon(pts, "rc thick")
+        with part("footing"):
+            d.hatch(pts, "concrete")
+            d.polygon(pts, "rc thick")
 
     def wall(self) -> None:
         d, s, lv = self.d, self.spec, self.lv
         t = s.wall_thickness / 2
         wall = self.Ps([(-t, lv.sloped_top), (t, lv.sloped_top), (t, self.wall_top), (-t, self.wall_top)])
-        d.hatch(wall, "concrete" if s.wall_material == "concrete" else "masonry", spacing=0.12)
-        d.polygon(wall, "rc thick")
+        with part("wall"):
+            d.hatch(wall, "concrete" if s.wall_material == "concrete" else "masonry", spacing=0.12)
+            d.polygon(wall, "rc thick")
         if s.ring_beam_height > 0:
             ring = self.Ps([(-t, self.wall_top), (t, self.wall_top), (t, self.ring_top), (-t, self.ring_top)])
-            d.hatch(ring, "concrete")
-            d.polygon(ring, "rc thick")
+            with part("ring_beam"):
+                d.hatch(ring, "concrete")
+                d.polygon(ring, "rc thick")
         if self.broken:
             xl, xr = sorted((self.P(-t, 0)[0], self.P(t, 0)[0]))
             yb = self.P(0, self.break_y)[1]
@@ -131,9 +138,10 @@ class _Figure:
                 return [(xl - e, y), (xm - a, y), (xm, y + h), (xm + a, y - h), (xm + a * 1.6, y), (xr + e, y)]
 
             lower, upper = zig(yb - gap / 2), zig(yb + gap / 2)
-            d.raw(r"\fill[white] " + " -- ".join(pt(p) for p in lower + upper[::-1]) + " -- cycle;")
-            d.line(lower, "rc thin")
-            d.line(upper, "rc thin")
+            with part("break_mark"):
+                d.raw(r"\fill[white] " + " -- ".join(pt(p) for p in lower + upper[::-1]) + " -- cycle;")
+                d.line(lower, "rc thin")
+                d.line(upper, "rc thin")
 
     def slab(self) -> None:
         s = self.spec.slab
@@ -144,21 +152,23 @@ class _Figure:
         yh = lv.ground + s.hardcore
         ys = yh + s.thickness
         if s.hardcore > 0:
-            core = self.Ps([(a, lv.ground), (b, lv.ground), (b, yh), (a, yh)])
-            d.polygon(core, "rc medium", fill="gray!20")
-            xs, yv = sorted(p[0] for p in core), sorted(p[1] for p in core)
-            rng = random.Random(7)
-            r0 = min(0.07, (yv[-1] - yv[0]) / 3.2)
-            x = xs[0] + r0 * 1.3
-            while x < xs[-1] - r0 * 1.2:
-                for row in (0.32, 0.72):
-                    y = yv[0] + (yv[-1] - yv[0]) * row
-                    r = r0 * rng.uniform(0.6, 1.0)
-                    d.raw(rf"\draw[rc thin] {pt((x + rng.uniform(-0.03, 0.03), y))} circle ({r:.3f});")
-                x += r0 * 2.6
+            with part("hardcore"):
+                core = self.Ps([(a, lv.ground), (b, lv.ground), (b, yh), (a, yh)])
+                d.polygon(core, "rc medium", fill="gray!20")
+                xs, yv = sorted(p[0] for p in core), sorted(p[1] for p in core)
+                rng = random.Random(7)
+                r0 = min(0.07, (yv[-1] - yv[0]) / 3.2)
+                x = xs[0] + r0 * 1.3
+                while x < xs[-1] - r0 * 1.2:
+                    for row in (0.32, 0.72):
+                        y = yv[0] + (yv[-1] - yv[0]) * row
+                        r = r0 * rng.uniform(0.6, 1.0)
+                        d.raw(rf"\draw[rc thin] {pt((x + rng.uniform(-0.03, 0.03), y))} circle ({r:.3f});")
+                    x += r0 * 2.6
         slab = self.Ps([(a, yh), (b, yh), (b, ys), (a, ys)])
-        d.hatch(slab, "concrete")
-        d.polygon(slab, "rc thick")
+        with part("slab"):
+            d.hatch(slab, "concrete")
+            d.polygon(slab, "rc thick")
 
     # ---------------------------------------------------------------- labels
     def targets(self) -> Dict[str, Point]:
@@ -207,19 +217,21 @@ class _Figure:
                 if key not in ("hardcore", "slab", "backfill"):
                     x = -x
                 y = y if key in ("wall", "ring_beam") else self.wall_y(y)
-                d.put_text(self.P(x, y), str(i), "center", r"\scriptsize",
-                           options="circle, draw, fill=white, inner sep=0.7pt")
+                with part("labels", f"label_{key}"):
+                    d.put_text(self.P(x, y), str(i), "center", r"\scriptsize",
+                               options="circle, draw, fill=white, inner sep=0.7pt")
             return
         column = abs(self.P(self.right_real, 0)[0]) + 0.7
         for key, name in names:
             x, y = targets[key]
             p = self.P(x, y if key in ("wall", "ring_beam") else self.wall_y(y))
-            d.leader(p, name, (self.m * column, p[1]), FONT)
+            with part("labels", f"label_{key}"):
+                d.leader(p, name, (self.m * column, p[1]), FONT)
 
     # ---------------------------------------------------------------- dimensions
     def dimensions(self) -> None:
         s, d, lv, w = self.spec, self.d, self.lv, self.w
-        if not s.dimensions:
+        if not wanted("dimensions", s.dimensions):
             return
         t, f, l, tr = s.wall_thickness / 2, w["footing"] / 2, w["lean"] / 2, w["trench"] / 2
 
@@ -249,9 +261,10 @@ class _Figure:
             marks.setdefault(ya, half if ya != 0.0 else l)
             marks[yb] = half if yb > lv.footing_top else f
         marks[0.0] = l if s.lean_thickness > 0 else f
-        for y, half in marks.items():
-            py = self.P(0, self.wall_y(y))[1]
-            d.segment((side * (abs(self.P(half, 0)[0]) + 0.08), py), (x_chain + side * 0.15, py), "rc thin")
+        with part("extension_lines"):
+            for y, half in marks.items():
+                py = self.P(0, self.wall_y(y))[1]
+                d.segment((side * (abs(self.P(half, 0)[0]) + 0.08), py), (x_chain + side * 0.15, py), "rc thin")
         for ya, yb, v, _ in kept:
             a, b = (x_chain, self.P(0, self.wall_y(ya))[1]), (x_chain, self.P(0, self.wall_y(yb))[1])
             if self.broken and ya == lv.sloped_top:
@@ -279,16 +292,19 @@ class _Figure:
         self.dimensions()
         x, g = self.ngl
         sgn = -self.m
-        self.d.place_text([((x, g + 0.06), "south west" if sgn < 0 else "south east"),
-                           ((x + sgn * 0.5, g + 0.06), "south"), ((x + sgn * 0.9, g + 0.06), "south"),
-                           ((x, g + 0.4), "south west" if sgn < 0 else "south east")], "NGL", FONT)
+        with part("ground_name"):
+            self.d.place_text([((x, g + 0.06), "south west" if sgn < 0 else "south east"),
+                               ((x + sgn * 0.5, g + 0.06), "south"), ((x + sgn * 0.9, g + 0.06), "south"),
+                               ((x, g + 0.4), "south west" if sgn < 0 else "south east")], "NGL", FONT)
         d = self.d
         xs = [p for seg in d.segments for p in (seg[0][0], seg[1][0])] + [b.x0 for b in d.texts] + [b.x1 for b in d.texts]
         ys = [p for seg in d.segments for p in (seg[0][1], seg[1][1])] + [b.y0 for b in d.texts]
         cx, bottom = (min(xs) + max(xs)) / 2, min(ys) - 0.25
         title = safe_text(self.spec.title, 80) if self.spec.title else "Section through the wall foundation"
-        d.put_text((cx, bottom), rf"\textbf{{{title}}}", "north", r"\small")
-        d.put_text((cx, bottom - 0.45), f"Scale {scale_fraction(self.scale)}, dimensions in cm", "north", FONT)
+        with part("title"):
+            d.put_text((cx, bottom), rf"\textbf{{{title}}}", "north", r"\small")
+        with part("scale"):
+            d.put_text((cx, bottom - 0.45), f"Scale {scale_fraction(self.scale)}, dimensions in cm", "north", FONT)
         return d.to_tikz()
 
 

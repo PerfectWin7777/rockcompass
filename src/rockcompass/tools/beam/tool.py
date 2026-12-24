@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Tuple
 from ...drafting import Drawing, NumberFormat, physical
 from ...errors import SpecError
 from ...registry import register
+from ...style import part, symbol_name, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import BeamError, BeamResult, facts, solve
@@ -54,26 +55,29 @@ class _BeamFigure:
     def beam(self) -> None:
         d, spec = self.d, self.spec
         L = self.X(spec.length)
-        d.rect((0, -BEAM_HALF), (L, BEAM_HALF), "rc thick", fill="black!8")
+        with part("beam"):
+            d.rect((0, -BEAM_HALF), (L, BEAM_HALF), "rc thick", fill="black!8")
         ground = -BEAM_HALF
         for s in spec.supports:
-            p = (self.X(s.x), -BEAM_HALF)
-            if s.type == "pin":
-                ground = min(ground, d.support_pin(p))
-            elif s.type == "roller":
-                ground = min(ground, d.support_roller(p))
-            else:
-                side = -1 if s.x < spec.length / 2 else 1
-                d.support_fixed((self.X(s.x), 0), height=1.0, side=side)
-                ground = min(ground, -0.5)
+            with part("supports", f"support_{s.name}"):
+                p = (self.X(s.x), -BEAM_HALF)
+                if s.type == "pin":
+                    ground = min(ground, d.support_pin(p))
+                elif s.type == "roller":
+                    ground = min(ground, d.support_roller(p))
+                else:
+                    side = -1 if s.x < spec.length / 2 else 1
+                    d.support_fixed((self.X(s.x), 0), height=1.0, side=side)
+                    ground = min(ground, -0.5)
         self.bottom = ground
         self._point_loads()       # arrows first: the text of a distributed load avoids them
         self._distributed()
         self._couples()
         self._support_names()
-        if spec.show.reactions != "none":
-            self._reactions()
-        if spec.show.dimensions:
+        if spec.show.reactions != "none" and wanted("reactions"):
+            with part("reactions"):
+                self._reactions()
+        if wanted("dimensions", spec.show.dimensions):
             self._dimensions()
 
     def _support_names(self) -> None:
@@ -87,7 +91,8 @@ class _BeamFigure:
             else:
                 side = max(0.45, physical(0.2))
                 cands = [((px - side, -0.3), "east"), ((px + side, -0.3), "west"), ((px, 0.35), "south")]
-            d.place_text(cands, rf"\textbf{{{s.name}}}", r"\small")
+            with part("support_names", s.name):
+                d.place_text(cands, rf"\textbf{{{s.name}}}", r"\small")
 
     def _distributed(self) -> None:
         d, spec = self.d, self.spec
@@ -97,32 +102,34 @@ class _BeamFigure:
         top = BEAM_HALF
         many = len(spec.distributed_loads) > 1
         for i, l in enumerate(spec.distributed_loads, 1):
+            name = l.name or (f"q_{i}" if many else "q")
             h1 = LOAD_HEIGHT * abs(l.q_start) / qmax
             h2 = LOAD_HEIGHT * abs(l.q_end) / qmax
             x1, x2 = self.X(l.x_start), self.X(l.x_end)
             down = l.q_start > 0 or l.q_end > 0
-            d.line([(x1, top), (x1, top + h1), (x2, top + h2), (x2, top)], "rc thin")
-            count = max(2, int((x2 - x1) / 0.42))
-            for j in range(count + 1):
-                x = x1 + (x2 - x1) * j / count
-                h = h1 + (h2 - h1) * j / count
-                if h > 0.12:
-                    a, b = ((x, top + h), (x, top + 0.01)) if down else ((x, top + 0.01), (x, top + h))
-                    d.arrow(a, b, "rc thin", "Stealth[length=1.5mm,width=0.9mm]")
+            with part("loads", "distributed_loads", symbol_name(f"${name}$")):
+                d.line([(x1, top), (x1, top + h1), (x2, top + h2), (x2, top)], "rc thin")
+                count = max(2, int((x2 - x1) / 0.42))
+                for j in range(count + 1):
+                    x = x1 + (x2 - x1) * j / count
+                    h = h1 + (h2 - h1) * j / count
+                    if h > 0.12:
+                        a, b = ((x, top + h), (x, top + 0.01)) if down else ((x, top + 0.01), (x, top + h))
+                        d.arrow(a, b, "rc thin", "Stealth[length=1.5mm,width=0.9mm]")
             self.top = max(self.top, top + max(h1, h2))
-            name = l.name or (f"q_{i}" if many else "q")
-            uniform = abs(l.q_start - l.q_end) < 1e-9
-            if uniform or not spec.show.load_values:
-                text = (rf"${name} = {self.n(abs(l.q_start))}$ {self.qu}" if spec.show.load_values
-                        else rf"${name}$")
-                anchor_pt = ((x1 + x2) / 2, top + max(h1, h2) + 0.08)
-                d.place_text([(anchor_pt, "south"), ((x1 + (x2 - x1) * 0.75, anchor_pt[1]), "south"),
-                              ((x1 + (x2 - x1) * 0.25, anchor_pt[1]), "south"),
-                              ((anchor_pt[0], anchor_pt[1] + 0.35), "south")], text)
-            else:
-                for x, q, h in ((x1, l.q_start, h1), (x2, l.q_end, h2)):
-                    if abs(q) > 1e-9:
-                        d.label((x, top + h), rf"${self.n(abs(q))}$ {self.qu}", "above")
+            with part("loads", "distributed_loads", symbol_name(f"${name}$")):
+                uniform = abs(l.q_start - l.q_end) < 1e-9
+                if uniform or not spec.show.load_values:
+                    text = (rf"${name} = {self.n(abs(l.q_start))}$ {self.qu}" if spec.show.load_values
+                            else rf"${name}$")
+                    anchor_pt = ((x1 + x2) / 2, top + max(h1, h2) + 0.08)
+                    d.place_text([(anchor_pt, "south"), ((x1 + (x2 - x1) * 0.75, anchor_pt[1]), "south"),
+                                  ((x1 + (x2 - x1) * 0.25, anchor_pt[1]), "south"),
+                                  ((anchor_pt[0], anchor_pt[1] + 0.35), "south")], text)
+                else:
+                    for x, q, h in ((x1, l.q_start, h1), (x2, l.q_end, h2)):
+                        if abs(q) > 1e-9:
+                            d.label((x, top + h), rf"${self.n(abs(q))}$ {self.qu}", "above")
 
     def _point_loads(self) -> None:
         d, spec = self.d, self.spec
@@ -132,20 +139,21 @@ class _BeamFigure:
             x = self.X(p.x)
             name = p.name or (f"F_{i}" if many else "F")
             label = rf"${name} = {self.n(abs(p.value))}$ {self.fu}" if spec.show.load_values else f"${name}$"
-            if p.value > 0:      # downward, above the beam
-                tail = (x, top + _arrow_length())
-                d.arrow(tail, (x, BEAM_HALF + 0.01), "line width=1pt", "Stealth[length=2.6mm,width=1.6mm]")
-                g = physical(0.12)
-                d.place_text([((x, tail[1] + physical(0.05)), "south"), ((x + g, tail[1] - 0.2), "west"),
-                              ((x - g, tail[1] - 0.2), "east")], label)
-                self.top = max(self.top, tail[1] + 0.35)
-            else:                # upward, below the beam
-                tail = (x, self.bottom - _arrow_length())
-                d.arrow(tail, (x, -BEAM_HALF - 0.01), "line width=1pt", "Stealth[length=2.6mm,width=1.6mm]")
-                g = physical(0.12)
-                d.place_text([((x + g, tail[1] + 0.2), "west"), ((x - g, tail[1] + 0.2), "east"),
-                              ((x, tail[1] - physical(0.05)), "north")], label)
-                self.bottom = min(self.bottom, tail[1] - 0.35)
+            with part("loads", "point_loads", symbol_name(f"${name}$")):
+                if p.value > 0:      # downward, above the beam
+                    tail = (x, top + _arrow_length())
+                    d.arrow(tail, (x, BEAM_HALF + 0.01), "line width=1pt", "Stealth[length=2.6mm,width=1.6mm]")
+                    g = physical(0.12)
+                    d.place_text([((x, tail[1] + physical(0.05)), "south"), ((x + g, tail[1] - 0.2), "west"),
+                                  ((x - g, tail[1] - 0.2), "east")], label)
+                    self.top = max(self.top, tail[1] + 0.35)
+                else:                # upward, below the beam
+                    tail = (x, self.bottom - _arrow_length())
+                    d.arrow(tail, (x, -BEAM_HALF - 0.01), "line width=1pt", "Stealth[length=2.6mm,width=1.6mm]")
+                    g = physical(0.12)
+                    d.place_text([((x + g, tail[1] + 0.2), "west"), ((x - g, tail[1] + 0.2), "east"),
+                                  ((x, tail[1] - physical(0.05)), "north")], label)
+                    self.bottom = min(self.bottom, tail[1] - 0.35)
 
     def _couples(self) -> None:
         d, spec = self.d, self.spec
@@ -153,14 +161,16 @@ class _BeamFigure:
         for i, c in enumerate(spec.couples, 1):
             x = self.X(c.x)
             a0, a1 = (-60, 240) if c.value > 0 else (240, -60)
-            d.arc((x, 0), 0.42, a0, a1, "line width=0.9pt", arrow=True)
             name = c.name or (f"C_{i}" if many else "C")
             label = rf"${name} = {self.n(abs(c.value))}$ {self.mu}" if spec.show.load_values else f"${name}$"
+            with part("loads", "couples", symbol_name(f"${name}$")):
+                d.arc((x, 0), 0.42, a0, a1, "line width=0.9pt", arrow=True)
             loaded = any(l.x_start - 1e-9 <= c.x <= l.x_end + 1e-9 for l in spec.distributed_loads)
-            if loaded:
-                d.label((x, -0.42), label, "below", distance=0.1)
-            else:
-                d.label((x, 0.42), label, "above", distance=0.1)
+            with part("loads", "couples"):
+                if loaded:
+                    d.label((x, -0.42), label, "below", distance=0.1)
+                else:
+                    d.label((x, 0.42), label, "above", distance=0.1)
 
     def _reactions(self) -> None:
         d, spec, res = self.d, self.spec, self.res
@@ -180,7 +190,8 @@ class _BeamFigure:
                 if s.x > spec.length / 2:
                     a0, a1 = 180 - a0, 180 - a1
                 r_arc = max(0.32, physical(0.24))   # still an arc, not a blot, in a narrow print layout
-                d.arc((xw, 0), r_arc, a0, a1, "line width=0.9pt", arrow=True)
+                with part(f"M_{s.name}"):
+                    d.arc((xw, 0), r_arc, a0, a1, "line width=0.9pt", arrow=True)
                 mtext = (rf"$M_{{{s.name}}}$" if spec.show.reactions == "unknown"
                          else rf"$M_{{{s.name}}} = {self.n(abs(r['M']))}$ {self.mu}")
                 out = -1 if s.x < spec.length / 2 else 1     # the side of the wall
@@ -190,7 +201,8 @@ class _BeamFigure:
             up = r["V"] >= 0
             a, b = ((x, tail), (x, top)) if up else ((x, top), (x, tail))
             if abs(r["V"]) > 1e-9 or spec.show.reactions == "unknown":
-                d.arrow(a, b, "line width=1pt", "Stealth[length=2.6mm,width=1.6mm]")
+                with part(f"R_{s.name}"):
+                    d.arrow(a, b, "line width=1pt", "Stealth[length=2.6mm,width=1.6mm]")
                 name = rf"\vec{{R}}_{{{s.name}}}"
                 text = (rf"${name}$" if spec.show.reactions == "unknown"
                         else rf"$R_{{{s.name}}} = {self.n(abs(r['V']))}$ {self.fu}")
@@ -213,14 +225,16 @@ class _BeamFigure:
                                                 *[v for l in spec.distributed_loads for v in (l.x_start, l.x_end)])})
         y = self.bottom - 0.45
         pts = [(self.X(x), y) for x in marks]
-        for x in marks:
-            d.segment_around_texts((self.X(x), -BEAM_HALF - 0.05), (self.X(x), y - 0.12))
+        with part("extension_lines"):
+            for x in marks:
+                d.segment_around_texts((self.X(x), -BEAM_HALF - 0.05), (self.X(x), y - 0.12))
         if len(marks) > 2:
             for (a, b), (xa, xb) in zip(zip(pts, pts[1:]), zip(marks, marks[1:])):
                 d.dimension(a, b, 0, self.length_text(xb - xa), extension_lines=False)
             y -= 0.65
-            d.segment((0, y + 0.65), (0, y - 0.12), "rc thin", register=False)
-            d.segment((self.X(spec.length), y + 0.65), (self.X(spec.length), y - 0.12), "rc thin", register=False)
+            with part("extension_lines"):
+                d.segment((0, y + 0.65), (0, y - 0.12), "rc thin", register=False)
+                d.segment((self.X(spec.length), y + 0.65), (self.X(spec.length), y - 0.12), "rc thin", register=False)
         d.dimension((0, y), (self.X(spec.length), y), 0, self.length_text(spec.length), extension_lines=False)
         self.bottom = y - 0.4
 
@@ -228,12 +242,15 @@ class _BeamFigure:
     def _frame(self, title: str, y0: float, up: float, down: float) -> None:
         d, res = self.d, self.res
         L = self.X(self.spec.length)
-        d.arrow((-0.2, y0), (L + 0.6, y0), "rc thin", "Stealth[length=1.6mm]")
-        d.put_text((L + 0.65, y0), "$x$", "west")
-        d.put_text((-0.35, y0 + 0.25), title, "east")
-        for x in res.key_x:        # reference lines up to the beam (values avoid them)
-            d.segment((self.X(x), y0 + max(up, 0.25)), (self.X(x), y0 + min(down, -0.25)),
-                      "rc thin, densely dotted")
+        with part("axis"):
+            d.arrow((-0.2, y0), (L + 0.6, y0), "rc thin", "Stealth[length=1.6mm]")
+            d.put_text((L + 0.65, y0), "$x$", "west")
+        with part("diagram_names"):
+            d.put_text((-0.35, y0 + 0.25), title, "east")
+        with part("reference_lines"):
+            for x in res.key_x:        # reference lines up to the beam (values avoid them)
+                d.segment((self.X(x), y0 + max(up, 0.25)), (self.X(x), y0 + min(down, -0.25)),
+                          "rc thin, densely dotted")
 
     def diagram(self, kind: str, mode: str) -> None:
         d, spec, res = self.d, self.spec, self.res
@@ -274,34 +291,39 @@ class _BeamFigure:
                 if abs(v) > 0.03:
                     lines.append(f"({xp:.3f},{y0:.3f}) -- ({xp:.3f},{y0 + v:.3f})")
             if lines:
-                d.raw(r"\draw[rc thin] " + " ".join(lines) + ";")
-            d.line(pts, "rc thick")
-            if spec.show.values:
-                skip = res.max_moment[0] if (is_m and spec.show.max_moment) else None
-                self._diagram_values(fn, scale, y0, skip)
-            if is_m and spec.show.max_moment:
-                xm, mm = res.max_moment
-                on_key = any(abs(xm - k) < 1e-6 for k in res.key_x)
-                p = (self.X(xm), y0 + mm * scale)
-                d.dot(p, 0.035)
-                below = (mm * scale) < 0
-                text = rf"$M_{{\max}} = {self.n(mm)}$ {self.mu}"
-                if not on_key:
-                    text += rf" ($x = {self.n(xm)}$ {spec.length_unit})"
-                    d.segment((p[0], y0), p, "rc thin, densely dotted", register=False)
-                d.label(p, text, "below" if below else "above", distance=0.12)
-                for xo in res.shear_zeros:     # the other local extremes of M
-                    mo = res.moment(xo)
-                    if abs(xo - xm) < 1e-6 or abs(mo) < 1e-9:
-                        continue
-                    q = (self.X(xo), y0 + mo * scale)
-                    d.dot(q, 0.03)
-                    d.segment((q[0], y0), q, "rc thin, densely dotted", register=False)
-                    d.label(q, rf"${self.n(mo)}$ ($x = {self.n(xo)}$)", "below" if mo * scale < 0 else "above",
-                            distance=0.12)
+                with part("diagram_hatching"):
+                    d.raw(r"\draw[rc thin] " + " ".join(lines) + ";")
+            with part("curve"):
+                d.line(pts, "rc thick")
+            if wanted("diagram_values", spec.show.values):
+                with part("diagram_values"):
+                    skip = res.max_moment[0] if (is_m and spec.show.max_moment) else None
+                    self._diagram_values(fn, scale, y0, skip)
+            if is_m and wanted("maximum", spec.show.max_moment):
+                with part("maximum"):
+                    xm, mm = res.max_moment
+                    on_key = any(abs(xm - k) < 1e-6 for k in res.key_x)
+                    p = (self.X(xm), y0 + mm * scale)
+                    d.dot(p, 0.035)
+                    below = (mm * scale) < 0
+                    text = rf"$M_{{\max}} = {self.n(mm)}$ {self.mu}"
+                    if not on_key:
+                        text += rf" ($x = {self.n(xm)}$ {spec.length_unit})"
+                        d.segment((p[0], y0), p, "rc thin, densely dotted", register=False)
+                    d.label(p, text, "below" if below else "above", distance=0.12)
+                    for xo in res.shear_zeros:     # the other local extremes of M
+                        mo = res.moment(xo)
+                        if abs(xo - xm) < 1e-6 or abs(mo) < 1e-9:
+                            continue
+                        q = (self.X(xo), y0 + mo * scale)
+                        d.dot(q, 0.03)
+                        d.segment((q[0], y0), q, "rc thin, densely dotted", register=False)
+                        d.label(q, rf"${self.n(mo)}$ ($x = {self.n(xo)}$)", "below" if mo * scale < 0 else "above",
+                                distance=0.12)
             if not is_m and spec.show.max_moment:
-                for z in res.shear_zeros:
-                    d.label((self.X(z), y0), rf"$x_0 = {self.n(z)}$", "above right", font=r"\scriptsize")
+                with part("shear_zeros"):
+                    for z in res.shear_zeros:
+                        d.label((self.X(z), y0), rf"$x_0 = {self.n(z)}$", "above right", font=r"\scriptsize")
         lowest = min([y0 + min(down, -0.25)] + [b.y0 for b in d.texts[first_text:]])
         self.bottom = lowest - 0.25
 
@@ -345,21 +367,25 @@ class _BeamFigure:
         y0 = self.bottom - 0.5 - up
         first_text = len(d.texts)
         self._frame("$v(x)$" + (f" ({spec.length_unit})" if spec.EI else ""), y0, up, down)
-        for s in spec.supports:
-            d.dot((self.X(s.x), y0), 0.04)
-        d.line([(self.X(x), y0 + v) for x, v in samples], "rc thick")
+        with part("supports"):
+            for s in spec.supports:
+                d.dot((self.X(s.x), y0), 0.04)
+        with part("curve"):
+            d.line([(self.X(x), y0 + v) for x, v in samples], "rc thick")
         p = (self.X(xm), y0 + vm * scale)
-        d.dot(p, 0.035)
-        if spec.EI:
-            value = vm / spec.EI
-            text = rf"$v_{{\max}} = {self.nf.num(value, 6, math_mode=True)}$ {spec.length_unit}"
-        else:
-            text = rf"$EI\,v_{{\max}} = {self.n(vm)}$"
-        on_key = any(abs(xm - k) < 1e-6 for k in res.key_x)
-        if not on_key:
-            text += rf" ($x = {self.n(xm)}$ {spec.length_unit})"
-            d.segment((p[0], y0), p, "rc thin, densely dotted", register=False)
-        d.label(p, text, "below" if vm < 0 else "above", distance=0.12)
+        with part("maximum"):
+            d.dot(p, 0.035)
+        with part("maximum"):
+            if spec.EI:
+                value = vm / spec.EI
+                text = rf"$v_{{\max}} = {self.nf.num(value, 6, math_mode=True)}$ {spec.length_unit}"
+            else:
+                text = rf"$EI\,v_{{\max}} = {self.n(vm)}$"
+            on_key = any(abs(xm - k) < 1e-6 for k in res.key_x)
+            if not on_key:
+                text += rf" ($x = {self.n(xm)}$ {spec.length_unit})"
+                d.segment((p[0], y0), p, "rc thin, densely dotted", register=False)
+            d.label(p, text, "below" if vm < 0 else "above", distance=0.12)
         lowest = min([y0 + min(down, -0.25)] + [b.y0 for b in d.texts[first_text:]])
         self.bottom = lowest - 0.25
 
@@ -385,14 +411,18 @@ class BeamTool(BaseTool):
         fig.beam()
         if spec.title:
             highest = max([fig.top + 0.5] + [b.y1 + physical(0.12) for b in fig.d.texts])
-            fig.d.put_text((fig.X(spec.length) / 2, highest), rf"\textbf{{{safe_text(spec.title, 80)}}}",
-                           "south", r"\small")
+            with part("title"):
+                fig.d.put_text((fig.X(spec.length) / 2, highest), rf"\textbf{{{safe_text(spec.title, 80)}}}",
+                               "south", r"\small")
         if spec.show.shear != "none":
-            fig.diagram("V", spec.show.shear)
+            with part("diagrams", "shear"):
+                fig.diagram("V", spec.show.shear)
         if spec.show.moment != "none":
-            fig.diagram("M", spec.show.moment)
+            with part("diagrams", "moment"):
+                fig.diagram("M", spec.show.moment)
         if spec.show.deflection != "none":
-            fig.deflection()
+            with part("diagrams", "deflection"):
+                fig.deflection()
         return fig.d.to_tikz()
 
     def facts(self, spec: BeamSpec) -> Dict[str, Any]:

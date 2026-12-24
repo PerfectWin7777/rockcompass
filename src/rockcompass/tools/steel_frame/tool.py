@@ -10,6 +10,7 @@ from typing import Any, Dict, Tuple
 from ...drafting import Drawing, NumberFormat, choose_scale, paper_factor, scale_fraction
 from ...errors import SpecError
 from ...registry import register
+from ...style import part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import Frame, FrameError, Statics, build_frame, facts, solve
@@ -50,12 +51,14 @@ class _Figure:
         for mem in self.f.members:
             if mem.family == "columns":
                 continue
-            d.segment(self.P(mem.a), self.P(mem.b), STYLE[mem.family])
+            with part("members", mem.family, f"b{self.f.members.index(mem) + 1}"):
+                d.segment(self.P(mem.a), self.P(mem.b), STYLE[mem.family])
         if spec.truss != "none":
             feet = set(self.f.supports) if self.portal else set()
-            for j in range(len(self.f.nodes)):
-                if j not in feet:
-                    d.dot(self.P(j), 0.05)
+            with part("nodes"):
+                for j in range(len(self.f.nodes)):
+                    if j not in feet:
+                        d.dot(self.P(j), 0.05)
 
     def columns(self) -> float:
         """Columns, bases and footings of a portal frame; returns the lowest height drawn."""
@@ -63,21 +66,25 @@ class _Figure:
         cw = max(COLUMN_WIDTH_M * k, 0.12)
         H = spec.column_height * k
         for x in (0.0, spec.span * k):
-            for dx in (-cw / 2, cw / 2):
-                d.segment((x + dx, 0), (x + dx, H), "rc thick")
+            with part("members", "columns"):
+                for dx in (-cw / 2, cw / 2):
+                    d.segment((x + dx, 0), (x + dx, H), "rc thick")
             d.axis((x, -0.3), (x, H + 0.3), 0.0)
-            foot = [(x - 0.55, -0.12), (x + 0.55, -0.12), (x + 0.55, -0.6), (x - 0.55, -0.6)]
-            d.polygon(foot, "rc thick")
-            d.hatch(foot, "concrete")
-            if spec.base == "fixed":
-                d.segment((x - cw * 1.4, 0), (x + cw * 1.4, 0), "line width=1.3pt")
-                d.segment((x - cw * 1.4, 0), (x - cw * 1.4, -0.12), "rc medium")
-                d.segment((x + cw * 1.4, 0), (x + cw * 1.4, -0.12), "rc medium")
-            else:
-                d.circle((x, 0.07), 0.065, "rc medium", fill="white")
-            if spec.show.profiles and spec.profiles.columns:
-                d.put_text((x + (0.32 if x == 0 else -0.32), H / 2), safe_text(spec.profiles.columns, 24),
-                           "center", r"\footnotesize", rotate=90)
+            with part("footings"):
+                foot = [(x - 0.55, -0.12), (x + 0.55, -0.12), (x + 0.55, -0.6), (x - 0.55, -0.6)]
+                d.polygon(foot, "rc thick")
+                d.hatch(foot, "concrete")
+            with part("base_plates"):
+                if spec.base == "fixed":
+                    d.segment((x - cw * 1.4, 0), (x + cw * 1.4, 0), "line width=1.3pt")
+                    d.segment((x - cw * 1.4, 0), (x - cw * 1.4, -0.12), "rc medium")
+                    d.segment((x + cw * 1.4, 0), (x + cw * 1.4, -0.12), "rc medium")
+                else:
+                    d.circle((x, 0.07), 0.065, "rc medium", fill="white")
+            if wanted("profiles", spec.show.profiles) and spec.profiles.columns:
+                with part("profiles"):
+                    d.put_text((x + (0.32 if x == 0 else -0.32), H / 2), safe_text(spec.profiles.columns, 24),
+                               "center", r"\footnotesize", rotate=90)
         d.ground((-1.1, -0.12), (spec.span * k + 1.1, -0.12))
         return -0.6
 
@@ -101,7 +108,8 @@ class _Figure:
                 prefer = "below right" if not right_end else "below left"
             else:
                 prefer = "above right" if right_end else "above left"
-            self.d.label(self.P(j), rf"\textbf{{{j + 1}}}", prefer, 0.1, r"\scriptsize")
+            with part("node_numbers", f"node_{j + 1}"):
+                self.d.label(self.P(j), rf"\textbf{{{j + 1}}}", prefer, 0.1, r"\scriptsize")
 
     @staticmethod
     def _candidates(a: Point, b: Point, offsets, ts=(0.5, 0.35, 0.65)):
@@ -121,7 +129,8 @@ class _Figure:
 
     def member_labels(self) -> None:
         for k, mem in enumerate(self.f.members):
-            self._along(self.P(mem.a), self.P(mem.b), f"b{k + 1}", (0.13, -0.13))
+            with part("member_names", f"b{k + 1}"):
+                self._along(self.P(mem.a), self.P(mem.b), f"b{k + 1}", (0.13, -0.13))
 
     def forces(self) -> None:
         for mem, v in zip(self.f.members, self.st.forces):
@@ -129,19 +138,21 @@ class _Figure:
                 text = "0"
             else:
                 text = ("+" if v > 0 else "$-$") + self.nf.num(abs(v), 1)
-            self._along(self.P(mem.a), self.P(mem.b), text, (0.15, -0.15, 0.32, -0.32))
+            with part("member_forces", f"force_b{self.f.members.index(mem) + 1}"):
+                self._along(self.P(mem.a), self.P(mem.b), text, (0.15, -0.15, 0.32, -0.32))
 
     def loads(self, ground_y: float) -> None:
         d = self.d
         for j, (fx, fy) in sorted(self.st.loads.items()):
-            p = self.P(j)
-            mag = math.hypot(fx, fy)
-            ux, uy = fx / mag, fy / mag
-            tail = (p[0] - ux * LOAD_ARROW, p[1] - uy * LOAD_ARROW)
-            d.arrow(tail, (p[0] - ux * 0.06, p[1] - uy * 0.06), "line width=0.6pt")
-            side = "south" if uy < -0.5 else ("north" if uy > 0.5 else ("east" if ux > 0 else "west"))
-            d.place_text([(tail, side), ((tail[0] + 0.1, tail[1]), "south west"), ((tail[0] - 0.1, tail[1]), "south east")],
-                         self.kn(mag), r"\scriptsize")
+            with part("loads", f"load_{j + 1}"):
+                p = self.P(j)
+                mag = math.hypot(fx, fy)
+                ux, uy = fx / mag, fy / mag
+                tail = (p[0] - ux * LOAD_ARROW, p[1] - uy * LOAD_ARROW)
+                d.arrow(tail, (p[0] - ux * 0.06, p[1] - uy * 0.06), "line width=0.6pt")
+                side = "south" if uy < -0.5 else ("north" if uy > 0.5 else ("east" if ux > 0 else "west"))
+                d.place_text([(tail, side), ((tail[0] + 0.1, tail[1]), "south west"), ((tail[0] - 0.1, tail[1]), "south east")],
+                             self.kn(mag), r"\scriptsize")
 
     def reactions(self, ground_y: float) -> None:
         d, unknown = self.d, self.spec.show.reactions == "unknown"
@@ -153,17 +164,19 @@ class _Figure:
             x, _ = self.P(j)
             top = ground_y - 0.08
             if abs(ry) > 1e-9:
-                a, b = (x, top - LOAD_ARROW), (x, top)
-                d.arrow(a if ry > 0 else b, b if ry > 0 else a, "line width=0.6pt")
-                d.place_text([((x + 0.08, top - LOAD_ARROW / 2), "west"), ((x - 0.08, top - LOAD_ARROW / 2), "east")],
-                             f"$V_{letter}$" if unknown else self.kn(ry), r"\scriptsize")
+                with part(f"V_{letter}"):
+                    a, b = (x, top - LOAD_ARROW), (x, top)
+                    d.arrow(a if ry > 0 else b, b if ry > 0 else a, "line width=0.6pt")
+                    d.place_text([((x + 0.08, top - LOAD_ARROW / 2), "west"), ((x - 0.08, top - LOAD_ARROW / 2), "east")],
+                                 f"$V_{letter}$" if unknown else self.kn(ry), r"\scriptsize")
             if abs(rx) > 1e-9:
-                y = self.P(j)[1] - 0.2
-                start = x - 0.55 - LOAD_ARROW if rx > 0 else x - 0.55
-                end = x - 0.55 if rx > 0 else x - 0.55 - LOAD_ARROW
-                d.arrow((start, y), (end, y), "line width=0.6pt")
-                d.place_text([((min(start, end), y), "east"), (((start + end) / 2, y + 0.06), "south")],
-                             f"$H_{letter}$" if unknown else self.kn(rx), r"\scriptsize")
+                with part(f"H_{letter}"):
+                    y = self.P(j)[1] - 0.2
+                    start = x - 0.55 - LOAD_ARROW if rx > 0 else x - 0.55
+                    end = x - 0.55 if rx > 0 else x - 0.55 - LOAD_ARROW
+                    d.arrow((start, y), (end, y), "line width=0.6pt")
+                    d.place_text([((min(start, end), y), "east"), (((start + end) / 2, y + 0.06), "south")],
+                                 f"$H_{letter}$" if unknown else self.kn(rx), r"\scriptsize")
 
     def chord_names(self) -> None:
         spec, d, f = self.spec, self.d, self.f
@@ -175,7 +188,8 @@ class _Figure:
             cands = []
             for m in tops:
                 cands += self._candidates(self.P(m.a), self.P(m.b), (0.3, 0.5), (0.5,))
-            d.place_text(cands, safe_text(name, 24), r"\footnotesize")
+            with part("profiles"):
+                d.place_text(cands, safe_text(name, 24), r"\footnotesize")
         bottoms = [m for m in f.members if m.family == "bottom_chord"]
         if bottoms and pr.bottom_chord:
             order = sorted(bottoms, key=lambda m: abs(self.P(m.a)[0] + self.P(m.b)[0] - L))
@@ -186,15 +200,17 @@ class _Figure:
                     for m in group:
                         a, b = self.P(m.a), self.P(m.b)
                         cands.append((((a[0] + b[0]) / 2, a[1] + off), anchor))
-            d.place_text(cands, safe_text(pr.bottom_chord, 24))
+            with part("profiles"):
+                d.place_text(cands, safe_text(pr.bottom_chord, 24))
 
     def web_names(self, bottom_y: float) -> float:
         pr = self.spec.profiles
-        web = [part for part in (f"verticals {pr.verticals}" if pr.verticals else "",
-                                 f"diagonals {pr.diagonals}" if pr.diagonals else "") if part]
+        web = [text for text in (f"verticals {pr.verticals}" if pr.verticals else "",
+                                 f"diagonals {pr.diagonals}" if pr.diagonals else "") if text]
         if not web:
             return bottom_y
-        self.d.put_text((self.spec.span * self.k / 2, bottom_y), safe_text("; ".join(web), 60), "north")
+        with part("profiles"):
+            self.d.put_text((self.spec.span * self.k / 2, bottom_y), safe_text("; ".join(web), 60), "north")
         return bottom_y - 0.5
 
     # ------------------------------------------------------------------ dimensions
@@ -207,15 +223,17 @@ class _Figure:
         if spec.truss != "none" and len(xs) > 2:
             if self.portal:
                 y_chain = eaves - 0.6
-                for x in xs:
-                    d.segment((x * k, eaves - 0.08), (x * k, y_chain - 0.12), "rc thin, densely dotted", register=False)
+                with part("extension_lines"):
+                    for x in xs:
+                        d.segment((x * k, eaves - 0.08), (x * k, y_chain - 0.12), "rc thin, densely dotted", register=False)
             else:
                 y_chain = y_dim
                 y_dim -= 0.6
             d.chain_dimensions([(x * k, y_chain) for x in xs], 0, [self.m(b - a) for a, b in zip(xs, xs[1:])])
         d.dimension((0, y_dim), (L, y_dim), 0, self.m(spec.span), extension_lines=False)
-        for x in (0.0, L):
-            d.segment((x, (eaves if not self.portal else -0.6) - 0.1), (x, y_dim - 0.12), "rc thin", register=False)
+        with part("extension_lines"):
+            for x in (0.0, L):
+                d.segment((x, (eaves if not self.portal else -0.6) - 0.1), (x, y_dim - 0.12), "rc thin", register=False)
         x_right = L + 1.2
         if self.portal:
             d.dimension((L, 0), (L, eaves), -1.2, self.m(spec.column_height))
@@ -229,7 +247,8 @@ class _Figure:
             a, b = (L / 2, eaves + f.rise * k), (L, eaves)
             cands = self._candidates(a, b, (0.55, 0.8, 1.05), (0.6, 0.75, 0.45, 0.88))
             cands += self._candidates((0, eaves), a, (0.55, 0.8), (0.4, 0.55, 0.25))
-            self.d.place_text(cands, f"slope {self.nf.num(slope, 1)}°", r"\footnotesize")
+            with part("slope"):
+                self.d.place_text(cands, f"slope {self.nf.num(slope, 1)}°", r"\footnotesize")
         return y_dim - 0.45
 
     # ------------------------------------------------------------------ sheet
@@ -237,35 +256,38 @@ class _Figure:
         spec, d = self.spec, self.d
         self.members()
         low = self.columns() if self.portal else self.truss_supports()
-        if self.st and spec.show.loads:
+        if self.st and wanted("loads", spec.show.loads):
             self.loads(low)
         if self.st and spec.show.reactions != "none":
             self.reactions(low)
-        if self.st and (spec.show.loads or spec.show.reactions != "none"):
+        if self.st and (wanted("loads", spec.show.loads) or spec.show.reactions != "none"):
             low -= LOAD_ARROW + 0.2
-        if spec.show.node_numbers:
+        if wanted("node_numbers", spec.show.node_numbers):
             self.node_numbers()
-        if self.st and spec.show.forces:
+        if self.st and wanted("forces", spec.show.forces):
             self.forces()
-        if spec.show.member_labels:
+        if wanted("member_labels", spec.show.member_labels):
             self.member_labels()
-        if spec.show.dimensions:
+        if wanted("dimensions", spec.show.dimensions):
             low = self.dimensions(low)
-        if spec.show.profiles:
+        if wanted("profiles", spec.show.profiles):
             self.chord_names()
             low = self.web_names(low)
-        if self.st and spec.show.forces:
-            d.put_text((spec.span * self.k / 2, low), "Member forces in kN: + tension, $-$ compression",
-                       "north", r"\footnotesize")
+        if self.st and wanted("forces", spec.show.forces):
+            with part("forces", "forces_note"):
+                d.put_text((spec.span * self.k / 2, low), "Member forces in kN: + tension, $-$ compression",
+                           "north", r"\footnotesize")
         top = max(b.y1 for b in d.texts) if d.texts else 0
         top = max(top, max(self.P(j)[1] for j in range(len(self.f.nodes))))
         default = "Portal frame, cross-section" if self.portal else "Roof truss" if spec.shape == "pitched" \
             else "Lattice girder"
         title = safe_text(spec.title, 80) if spec.title else default
         cx = spec.span * self.k / 2
-        d.put_text((cx, top + 0.75), rf"\textbf{{{title}}}", "south", r"\small")
-        d.put_text((cx, top + 0.3), f"Scale {scale_fraction(self.scale)}, dimensions in m", "south",
-                   r"\footnotesize")
+        with part("title"):
+            d.put_text((cx, top + 0.75), rf"\textbf{{{title}}}", "south", r"\small")
+        with part("scale"):
+            d.put_text((cx, top + 0.3), f"Scale {scale_fraction(self.scale)}, dimensions in m", "south",
+                       r"\footnotesize")
         return d.to_tikz()
 
 

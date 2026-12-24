@@ -11,6 +11,7 @@ from typing import Callable, Dict, List, Tuple
 
 from ...drafting import NumberFormat
 from ...registry import register
+from ...style import Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import facts, has_upstand, parts
@@ -46,7 +47,7 @@ class _Fig:
     def __init__(self, spec: BuildingSectionSpec) -> None:
         self.spec = spec
         self.nf = NumberFormat(spec.decimal_sign)
-        self.cmds: List[str] = []
+        self.cmds: List[str] = Parts()
         self.marks: Dict[str, Tuple[Pt, Pt, str]] = {}
 
     def c(self, value: float, decimals: int = 1) -> str:
@@ -59,13 +60,16 @@ class _Fig:
         self.marks[key] = (target, pos, anchor)
 
     def dim_v(self, x: float, y0: float, y1: float, text: str) -> None:
-        self.add(rf"\draw[<->, thin] ({x:.3f},{y0:.3f}) -- ({x:.3f},{y1:.3f}) node[midway, right] {{{text}}};")
+        with part("dimensions"):
+            self.add(rf"\draw[<->, thin] ({x:.3f},{y0:.3f}) -- ({x:.3f},{y1:.3f}) node[midway, right] {{{text}}};")
 
     def dim_h(self, y: float, x0: float, x1: float, text: str, where: str = "below") -> None:
-        self.add(rf"\draw[<->, thin] ({x0:.3f},{y:.3f}) -- ({x1:.3f},{y:.3f}) node[midway, {where}] {{{text}}};")
+        with part("dimensions"):
+            self.add(rf"\draw[<->, thin] ({x0:.3f},{y:.3f}) -- ({x1:.3f},{y:.3f}) node[midway, {where}] {{{text}}};")
 
     def units_note(self, x: float) -> None:
-        self.add(rf"\node[anchor=north west, font=\normalsize] at ({x:.3f},-0.15) {{dimensions in cm}};")
+        with part("units"):
+            self.add(rf"\node[anchor=north west, font=\normalsize] at ({x:.3f},-0.15) {{dimensions in cm}};")
 
     def _layout(self, items: List[Tuple[str, Pt, Pt, str]]) -> List[Tuple[str, Pt, Pt, str]]:
         """Written names: the labels above (and below) are stepped, each leader goes straight up (or down)
@@ -85,19 +89,25 @@ class _Fig:
         return out
 
     def tikz(self) -> str:
-        out = list(self.cmds)
+        out = Parts()
+        for line in self.cmds:
+            out.plain(line)
         if self.spec.labels != "none":
-            items = [(name, *self.marks[key]) for key, name in parts(self.spec)]
+            found = parts(self.spec)
+            items = [(name, *self.marks[key]) for key, name in found]
             for i, (name, t, p, anchor) in enumerate(self._layout(items), 1):
-                out.append(rf"\draw[thick] {_p(t)} -- {_p(p)};")
-                if self.spec.labels == "numbers":
-                    out.append(rf"\node[num] at {_p(p)} {{{i}}};")
-                else:
-                    out.append(rf"\fill {_p(p)} circle (0.03); \node[name, anchor={anchor}] at {_p(p)} "
-                               rf"{{{safe_text(name, 60)}}};")
+                with part("labels", f"label_{found[i - 1][0]}"):
+                    with part("leaders"):
+                        out.append(rf"\draw[thick] {_p(t)} -- {_p(p)};")
+                    if self.spec.labels == "numbers":
+                        out.append(rf"\node[num] at {_p(p)} {{{i}}};")
+                    else:
+                        out.append(rf"\fill {_p(p)} circle (0.03); \node[name, anchor={anchor}] at {_p(p)} "
+                                   rf"{{{safe_text(name, 60)}}};")
         if self.spec.title:
-            out.append(rf"\node[anchor=north, font=\small\bfseries] at (current bounding box.south) "
-                       rf"{{\rule{{0pt}}{{14pt}}{safe_text(self.spec.title, 80)}}};")
+            with part("title"):
+                out.append(rf"\node[anchor=north, font=\small\bfseries] at (current bounding box.south) "
+                           rf"{{\rule{{0pt}}{{14pt}}{safe_text(self.spec.title, 80)}}};")
         return HEADER + "\n" + "\n".join(out) + "\n\\end{tikzpicture}"
 
     def bottom_labels_depth(self, n: int, first: float = -1.1) -> float:
@@ -107,8 +117,9 @@ class _Fig:
 
 # ----------------------------------------------------------------------------- floors
 def _wall(f: _Fig, x0: float, x1: float, top: float, bottom: float) -> None:
-    f.add(rf"\fill[pattern=crosshatch, pattern color=gray!70] ({x0},{bottom}) rectangle ({x1},{top});"
-          rf" \draw[thick] ({x0},{bottom}) -- ({x0},{top}) -- ({x1},{top}) -- ({x1},{bottom});")
+    with part("wall"):
+        f.add(rf"\fill[pattern=crosshatch, pattern color=gray!70] ({x0},{bottom}) rectangle ({x1},{top});"
+              rf" \draw[thick] ({x0},{bottom}) -- ({x0},{top}) -- ({x1},{top}) -- ({x1},{bottom});")
 
 
 def _rib_and_block(d: BuildingSectionSpec, f: _Fig) -> None:
@@ -119,40 +130,48 @@ def _rib_and_block(d: BuildingSectionSpec, f: _Fig) -> None:
     xr = x0 + 6.6
     if d.show_wall:
         _wall(f, 0, 1.0, 0, -2.2)
-        f.add(rf"\fill[gray!25] (0,0) rectangle (1.0,{H + S}); \draw[thick] (0,0) rectangle (1.0,{H});")
-        f.add(rf"\draw[thick] (0.15,0.15) rectangle (0.85,{H - 0.15:.3f});" +
-              "".join(rf"\fill ({x},{y:.3f}) circle (0.07);" for x in (0.27, 0.73) for y in (0.27, H - 0.27)))
+        with part("ring_beam"):
+            f.add(rf"\fill[gray!25] (0,0) rectangle (1.0,{H + S}); \draw[thick] (0,0) rectangle (1.0,{H});")
+            f.add(rf"\draw[thick] (0.15,0.15) rectangle (0.85,{H - 0.15:.3f});" +
+                  "".join(rf"\fill ({x},{y:.3f}) circle (0.07);" for x in (0.27, 0.73) for y in (0.27, H - 0.27)))
     for c in cs:
-        pts = [(c - .3, 0), (c + .3, 0), (c + .3, .25), (c + .1, .25), (c + .1, H), (c - .1, H), (c - .1, .25),
-               (c - .3, .25)]
-        f.add(rf"\filldraw[fill=gray!45, thick] {_poly(pts)}; \fill ({c},0.12) circle (0.06);")
+        with part("joist"):
+            pts = [(c - .3, 0), (c + .3, 0), (c + .3, .25), (c + .1, .25), (c + .1, H), (c - .1, H), (c - .1, .25),
+                   (c - .3, .25)]
+            f.add(rf"\filldraw[fill=gray!45, thick] {_poly(pts)}; \fill ({c},0.12) circle (0.06);")
     spans = [(x0, cs[0])] + list(zip(cs, cs[1:])) + [(cs[-1], xr)]
     for i, (a, z) in enumerate(spans):
-        first, last = i == 0, i == len(spans) - 1
-        left = a if first else a + 0.3
-        right = z if last else z - 0.3
-        lo = left if first else left - 0.2
-        ro = right if last else right + 0.2
-        pts = [(left, 0), (right, 0), (right, .25), (ro, .25), (ro, H), (lo, H), (lo, .25), (left, .25)]
-        f.add(rf"\filldraw[fill=white, thick] {_poly(pts)};")
-        w = right - left
-        for k in range(2):
-            xa = left + 0.12 * w + k * 0.44 * w
-            f.add(rf"\draw[thick, rounded corners=2pt] ({xa:.3f},0.35) rectangle ({xa + 0.32 * w:.3f},{H - 0.15:.3f});")
-    f.add(rf"\fill[gray!25] (0,{H:.3f}) rectangle ({xr},{H + S:.3f}); \draw[thick] (0,{H + S:.3f}) -- ({xr},{H + S:.3f});")
-    if d.show_mesh:
-        ym = H + S / 2
-        f.add(rf"\draw[thick, dashed] (0.1,{ym:.3f}) -- ({xr - 0.1},{ym:.3f});" +
-              "".join(rf"\fill ({x:.2f},{ym:.3f}) circle (0.045);" for x in [0.3 + 0.7 * i for i in range(12)]
-                      if x < xr - 0.15))
-    f.add(rf"\draw[{ZIGZAG}] ({xr},-0.1) -- ({xr},{H + S + 0.1:.3f});")
+        with part("blocks"):
+            first, last = i == 0, i == len(spans) - 1
+            left = a if first else a + 0.3
+            right = z if last else z - 0.3
+            lo = left if first else left - 0.2
+            ro = right if last else right + 0.2
+            pts = [(left, 0), (right, 0), (right, .25), (ro, .25), (ro, H), (lo, H), (lo, .25), (left, .25)]
+            f.add(rf"\filldraw[fill=white, thick] {_poly(pts)};")
+            w = right - left
+            for k in range(2):
+                xa = left + 0.12 * w + k * 0.44 * w
+                f.add(rf"\draw[thick, rounded corners=2pt] ({xa:.3f},0.35) rectangle ({xa + 0.32 * w:.3f},{H - 0.15:.3f});")
+    with part("topping"):
+        f.add(rf"\fill[gray!25] (0,{H:.3f}) rectangle ({xr},{H + S:.3f}); \draw[thick] (0,{H + S:.3f}) -- ({xr},{H + S:.3f});")
+    if wanted("mesh", d.show_mesh):
+        with part("mesh"):
+            ym = H + S / 2
+            f.add(rf"\draw[thick, dashed] (0.1,{ym:.3f}) -- ({xr - 0.1},{ym:.3f});" +
+                  "".join(rf"\fill ({x:.2f},{ym:.3f}) circle (0.045);" for x in [0.3 + 0.7 * i for i in range(12)]
+                          if x < xr - 0.15))
+    with part("break_line"):
+        f.add(rf"\draw[{ZIGZAG}] ({xr},-0.1) -- ({xr},{H + S + 0.1:.3f});")
     if not d.show_wall:
-        f.add(rf"\draw[{ZIGZAG}] (0,-0.1) -- (0,{H + S + 0.1:.3f});")
-    if d.dimensions:
+        with part("break_line"):
+            f.add(rf"\draw[{ZIGZAG}] (0,-0.1) -- (0,{H + S + 0.1:.3f});")
+    if wanted("dimensions", d.dimensions):
         f.dim_v(xr + 0.4, 0, H, f.c(d.block_height))
         f.dim_v(xr + 0.4, H, H + S, f.c(d.topping))
         f.dim_h(-0.45, cs[0], cs[1], f.c(d.joist_spacing))
-        f.add(rf"\draw[densely dotted] ({cs[0]},0) -- ({cs[0]},-0.6) ({cs[1]},0) -- ({cs[1]},-0.6);")
+        with part("extension_lines"):
+            f.add(rf"\draw[densely dotted] ({cs[0]},0) -- ({cs[0]},-0.6) ({cs[1]},0) -- ({cs[1]},-0.6);")
         f.units_note(xr + 0.15)
     top = H + S + 1.2
     f.part("topping", (cs[0] - 0.6, H + S * 0.75), (cs[0] - 0.6, top), "south")
@@ -169,28 +188,35 @@ def _solid_slab(d: BuildingSectionSpec, f: _Fig) -> None:
     x0 = 1.0 if d.show_wall else 0.0
     if d.show_wall:
         _wall(f, 0, 1.0, 0, -2.2)
-    f.add(rf"\fill[gray!30] (0,0) rectangle ({xr},{T:.3f}); \draw[thick] (0,0) rectangle ({xr},{T:.3f});")
-    f.add(r"\fill[pattern=dots, pattern color=gray] (0,0) rectangle (" + f"{xr},{T:.3f});")
+    with part("slab"):
+        f.add(rf"\fill[gray!30] (0,0) rectangle ({xr},{T:.3f}); \draw[thick] (0,0) rectangle ({xr},{T:.3f});")
+        f.add(r"\fill[pattern=dots, pattern color=gray] (0,0) rectangle (" + f"{xr},{T:.3f});")
     yb, yt = 0.22, T - 0.2
-    f.add(rf"\draw[line width=1.1pt] (0.15,{yb}) -- ({xr - 0.05},{yb}); " +
-          "".join(rf"\fill ({x:.2f},{yb + 0.12:.3f}) circle (0.07);" for x in [0.5 + 0.8 * i for i in range(9)]))
+    with part("bars"):
+        f.add(rf"\draw[line width=1.1pt] (0.15,{yb}) -- ({xr - 0.05},{yb}); " +
+              "".join(rf"\fill ({x:.2f},{yb + 0.12:.3f}) circle (0.07);" for x in [0.5 + 0.8 * i for i in range(9)]))
     if d.show_wall:
-        f.add(rf"\draw[line width=1.1pt] (0.15,{yb}) -- (0.15,{yt:.3f}) -- (2.2,{yt:.3f});")
+        with part("bars"):
+            f.add(rf"\draw[line width=1.1pt] (0.15,{yb}) -- (0.15,{yt:.3f}) -- (2.2,{yt:.3f});")
     y = T
     finish = []
     if d.floor_finish in ("tiles", "screed"):
-        f.add(rf"\filldraw[fill=gray!10, thick] (0,{y:.3f}) rectangle ({xr},{y + 0.3:.3f});")
+        with part("screed"):
+            f.add(rf"\filldraw[fill=gray!10, thick] (0,{y:.3f}) rectangle ({xr},{y + 0.3:.3f});")
         finish.append(("screed", y + 0.15))
         y += 0.3
     if d.floor_finish == "tiles":
-        f.add(rf"\filldraw[fill=white, thick] (0,{y:.3f}) rectangle ({xr},{y + 0.15:.3f});" +
-              "".join(rf"\draw ({x:.2f},{y:.3f}) -- ({x:.2f},{y + 0.15:.3f});" for x in (1.5, 3.0, 4.5, 6.0)))
+        with part("tiles"):
+            f.add(rf"\filldraw[fill=white, thick] (0,{y:.3f}) rectangle ({xr},{y + 0.15:.3f});" +
+                  "".join(rf"\draw ({x:.2f},{y:.3f}) -- ({x:.2f},{y + 0.15:.3f});" for x in (1.5, 3.0, 4.5, 6.0)))
         finish.append(("tiles", y + 0.08))
         y += 0.15
-    f.add(rf"\draw[{ZIGZAG}] ({xr},-0.1) -- ({xr},{y + 0.1:.3f});")
+    with part("break_line"):
+        f.add(rf"\draw[{ZIGZAG}] ({xr},-0.1) -- ({xr},{y + 0.1:.3f});")
     if not d.show_wall:
-        f.add(rf"\draw[{ZIGZAG}] (0,-0.1) -- (0,{y + 0.1:.3f});")
-    if d.dimensions:
+        with part("break_line"):
+            f.add(rf"\draw[{ZIGZAG}] (0,-0.1) -- (0,{y + 0.1:.3f});")
+    if wanted("dimensions", d.dimensions):
         f.dim_v(xr + 0.4, 0, T, f.c(d.slab_thickness))
         f.units_note(xr + 0.15)
     top = y + 1.1
@@ -208,22 +234,28 @@ def _timber_floor(d: BuildingSectionSpec, f: _Fig) -> None:
     tb = max(0.18, min(0.4, d.board_thickness * 0.1))
     step = 2.6
     xs = [1.0 + step * i for i in range(3)]
-    f.add(rf"\fill[gray!30] (0,-0.9) rectangle ({xr},0); \fill[pattern=dots, pattern color=gray] (0,-0.9) rectangle ({xr},0);"
-          rf" \draw[thick] (0,0) -- ({xr},0);")
+    with part("base"):
+        f.add(rf"\fill[gray!30] (0,-0.9) rectangle ({xr},0); \fill[pattern=dots, pattern color=gray] (0,-0.9) rectangle ({xr},0);"
+              rf" \draw[thick] (0,0) -- ({xr},0);")
     if d.batten_insulation:
         for a, b in zip([0.0] + [x + bw / 2 for x in xs], [x - bw / 2 for x in xs] + [xr]):
-            f.add(rf"\fill[pattern=north east lines] ({a:.3f},0) rectangle ({b:.3f},{bh:.3f});")
+            with part("insulation"):
+                f.add(rf"\fill[pattern=north east lines] ({a:.3f},0) rectangle ({b:.3f},{bh:.3f});")
     for x in xs:
-        f.add(rf"\filldraw[fill=brown!25, thick] ({x - bw / 2:.3f},0) rectangle ({x + bw / 2:.3f},{bh:.3f});"
-              rf" \draw ({x - bw / 2:.3f},0) -- ({x + bw / 2:.3f},{bh:.3f}) ({x - bw / 2:.3f},{bh:.3f}) -- ({x + bw / 2:.3f},0);")
-    f.add(rf"\filldraw[fill=brown!45, thick] (0,{bh:.3f}) rectangle ({xr},{bh + tb:.3f});" +
-          "".join(rf"\draw[thick] ({x:.2f},{bh:.3f}) -- ({x:.2f},{bh + tb:.3f});" for x in (2.3, 4.9, 7.5) if x < xr))
-    f.add(rf"\draw[{ZIGZAG}] (0,-1.0) -- (0,{bh + tb + 0.1:.3f}); \draw[{ZIGZAG}] ({xr},-1.0) -- ({xr},{bh + tb + 0.1:.3f});")
-    if d.dimensions:
+        with part("batten"):
+            f.add(rf"\filldraw[fill=brown!25, thick] ({x - bw / 2:.3f},0) rectangle ({x + bw / 2:.3f},{bh:.3f});"
+                  rf" \draw ({x - bw / 2:.3f},0) -- ({x + bw / 2:.3f},{bh:.3f}) ({x - bw / 2:.3f},{bh:.3f}) -- ({x + bw / 2:.3f},0);")
+    with part("boards"):
+        f.add(rf"\filldraw[fill=brown!45, thick] (0,{bh:.3f}) rectangle ({xr},{bh + tb:.3f});" +
+              "".join(rf"\draw[thick] ({x:.2f},{bh:.3f}) -- ({x:.2f},{bh + tb:.3f});" for x in (2.3, 4.9, 7.5) if x < xr))
+    with part("break_line"):
+        f.add(rf"\draw[{ZIGZAG}] (0,-1.0) -- (0,{bh + tb + 0.1:.3f}); \draw[{ZIGZAG}] ({xr},-1.0) -- ({xr},{bh + tb + 0.1:.3f});")
+    if wanted("dimensions", d.dimensions):
         f.dim_v(xr + 0.4, 0, bh, f.c(d.batten_height))
         f.dim_v(xr + 0.4, bh, bh + tb, f.c(d.board_thickness))
         f.dim_h(-1.35, xs[0], xs[1], f.c(d.batten_spacing))
-        f.add(rf"\draw[densely dotted] ({xs[0]},0) -- ({xs[0]},-1.5) ({xs[1]},0) -- ({xs[1]},-1.5);")
+        with part("extension_lines"):
+            f.add(rf"\draw[densely dotted] ({xs[0]},0) -- ({xs[0]},-1.5) ({xs[1]},0) -- ({xs[1]},-1.5);")
         f.units_note(xr + 0.15)
     top = bh + tb + 1.3
     f.part("boards", (2.9, bh + tb / 2), (2.9, top), "south")
@@ -245,8 +277,9 @@ def _flat_roof(d: BuildingSectionSpec, f: _Fig) -> None:
         _wall(f, xa - 0.6, xa + 0.6, 0, -1.8)
     else:
         _wall(f, xa - 1.4, xa - 0.2, 0, -1.8)
-    f.add(rf"\fill[gray!35] {_poly([(0, 0), (ext, 0), (ext, slab_top), (0, slab_top)])};"
-          rf" \draw[thick] (0,{slab_top}) -- (0,0) -- ({ext},0) -- ({ext},{slab_top});")
+    with part("slab"):
+        f.add(rf"\fill[gray!35] {_poly([(0, 0), (ext, 0), (ext, slab_top), (0, slab_top)])};"
+              rf" \draw[thick] (0,{slab_top}) -- (0,0) -- ({ext},0) -- ({ext},{slab_top});")
     # Layers from the bottom up; base(x) is the top of the layer under.
     base: Callable[[float], float] = lambda x: slab_top      # noqa: E731
     tops: Dict[str, Callable[[float], float]] = {}
@@ -264,32 +297,38 @@ def _flat_roof(d: BuildingSectionSpec, f: _Fig) -> None:
         style = {"screed_to_falls": "fill=gray!12", "vapour_barrier": "fill=gray!70",
                  "insulation": "pattern=north east lines", "waterproofing": "fill=black",
                  "protection": "pattern=dots" if d.protection == "gravel" else "fill=white"}[name]
-        f.add(rf"\fill[{style}] {_poly(poly)}; \draw[thick] (0,{top(0):.3f}) -- ({xe:.3f},{top(xe):.3f});")
-        if name == "protection" and d.protection == "paving":
-            n = 6
-            for i in range(1, n):
-                x = xe * i / n
-                f.add(rf"\draw[thick] ({x:.3f},{base(x):.3f}) -- ({x:.3f},{top(x):.3f});")
+        with part("layers", name):
+            f.add(rf"\fill[{style}] {_poly(poly)}; \draw[thick] (0,{top(0):.3f}) -- ({xe:.3f},{top(xe):.3f});")
+            if name == "protection" and d.protection == "paving":
+                n = 6
+                for i in range(1, n):
+                    x = xe * i / n
+                    f.add(rf"\draw[thick] ({x:.3f},{base(x):.3f}) -- ({x:.3f},{top(x):.3f});")
         mids[name] = (base(xm) + top(xm)) / 2
         tops[name] = top
         base = top
     surface = base
     y_par = surface(xa) + 1.3 if d.parapet else surface(xa)
     if d.parapet:
-        f.add(rf"\fill[gray!35] {_poly([(xa, slab_top), (ext, slab_top), (ext, y_par + 0.1), (xa, y_par)])};"
-              rf" \draw[thick] ({xa},{slab_top}) -- ({xa},{y_par:.3f}) -- ({ext},{y_par + 0.1:.3f}) -- ({ext},{slab_top});")
+        with part("parapet"):
+            f.add(rf"\fill[gray!35] {_poly([(xa, slab_top), (ext, slab_top), (ext, y_par + 0.1), (xa, y_par)])};"
+                  rf" \draw[thick] ({xa},{slab_top}) -- ({xa},{y_par:.3f}) -- ({ext},{y_par + 0.1:.3f}) -- ({ext},{slab_top});")
         if upstand:
             y_up = y_par - 0.45
             y0 = tops["waterproofing"](xa) - thick["waterproofing"]
-            f.add(rf"\fill[black] ({xa - 0.09},{y0:.3f}) rectangle ({xa},{y_up:.3f});")
-            f.add(rf"\draw[thick] ({xa - 0.25},{y_up + 0.1:.3f}) -- ({xa},{y_up + 0.1:.3f}) -- ({xa},{y_up - 0.25:.3f});")
+            with part("upstand"):
+                f.add(rf"\fill[black] ({xa - 0.09},{y0:.3f}) rectangle ({xa},{y_up:.3f});")
+                f.add(rf"\draw[thick] ({xa - 0.25},{y_up + 0.1:.3f}) -- ({xa},{y_up + 0.1:.3f}) -- ({xa},{y_up - 0.25:.3f});")
     else:
-        f.add(rf"\draw[{ZIGZAG}] ({xa},-0.1) -- ({xa},{surface(xa) + 0.1:.3f});")
-    f.add(rf"\draw[{ZIGZAG}] (0,-0.1) -- (0,{surface(0) + 0.1:.3f});")
+        with part("break_line"):
+            f.add(rf"\draw[{ZIGZAG}] ({xa},-0.1) -- ({xa},{surface(xa) + 0.1:.3f});")
+    with part("break_line"):
+        f.add(rf"\draw[{ZIGZAG}] (0,-0.1) -- (0,{surface(0) + 0.1:.3f});")
     if "screed_to_falls" in layers:
         s = lambda x: surface(x) + 0.5                       # noqa: E731
-        f.add(rf"\draw[->, thick] (0.6,{s(0.6):.3f}) -- (3.4,{s(3.4):.3f}) node[midway, above, sloped] "
-              rf"{{fall {f.c(d.slope_percent)} \%}};")
+        with part("fall"):
+            f.add(rf"\draw[->, thick] (0.6,{s(0.6):.3f}) -- (3.4,{s(3.4):.3f}) node[midway, above, sloped] "
+                  rf"{{fall {f.c(d.slope_percent)} \%}};")
     f.part("slab", (3.0, 0.4), (3.0, -1.0), "north")
     y_lab = 0.2
     for name in layers:
@@ -311,15 +350,19 @@ def _timber_truss(d: BuildingSectionSpec, f: _Fig) -> None:
     if d.walls:
         for x in (-L, L):
             _wall(f, x - 0.35, x + 0.35, -0.15, -1.4)
-    f.add(rf"\filldraw[{wood}] {_poly(_bar((-L - 0.3, 0), (L + 0.3, 0), 0.3))};")                  # tie beam
+    with part("tie_beam"):
+        f.add(rf"\filldraw[{wood}] {_poly(_bar((-L - 0.3, 0), (L + 0.3, 0), 0.3))};")                  # tie beam
     for s in (-1, 1):
-        f.add(rf"\filldraw[{wood}] {_poly(_bar((s * (L + 0.1), 0.05), (0, Hf), 0.3))};")             # rafters
-    f.add(rf"\filldraw[{wood}] {_poly(_bar((0, 0.15), (0, Hf + 0.05), 0.3))};")                     # king post
+        with part("rafter"):
+            f.add(rf"\filldraw[{wood}] {_poly(_bar((s * (L + 0.1), 0.05), (0, Hf), 0.3))};")             # rafters
+    with part("king_post"):
+        f.add(rf"\filldraw[{wood}] {_poly(_bar((0, 0.15), (0, Hf + 0.05), 0.3))};")                     # king post
     yr = lambda x: Hf * (1 - abs(x) / (L + 0.1))                                                     # noqa: E731
     if d.truss == "king_post_and_struts":
         for s in (-1, 1):
             tx = s * (L + 0.1) * 0.5
-            f.add(rf"\filldraw[{wood}] {_poly(_bar((0, 0.55), (tx * 0.98, yr(tx) - 0.12), 0.22))};")
+            with part("strut"):
+                f.add(rf"\filldraw[{wood}] {_poly(_bar((0, 0.55), (tx * 0.98, yr(tx) - 0.12), 0.22))};")
     ang = math.atan2(Hf, L + 0.1)
 
     def purlin_center(s: int, t: float) -> Pt:
@@ -334,17 +377,21 @@ def _timber_truss(d: BuildingSectionSpec, f: _Fig) -> None:
             a = -s * ang
             pts = [(cx + dx * math.cos(a) - dy * math.sin(a), cy + dx * math.sin(a) + dy * math.cos(a))
                    for dx, dy in ((-.18, -.13), (.18, -.13), (.18, .13), (-.18, .13))]
-            f.add(rf"\filldraw[fill=brown!45, thick] {_poly(pts)};")
+            with part("purlin"):
+                f.add(rf"\filldraw[fill=brown!45, thick] {_poly(pts)};")
     if d.ridge_purlin:
-        f.add(rf"\filldraw[fill=brown!45, thick] {_poly([(-.2, Hf - .02), (.2, Hf - .02), (.2, Hf + .38), (-.2, Hf + .38)])};")
+        with part("ridge_purlin"):
+            f.add(rf"\filldraw[fill=brown!45, thick] {_poly([(-.2, Hf - .02), (.2, Hf - .02), (.2, Hf + .38), (-.2, Hf + .38)])};")
 
-    if d.dimensions:
+    if wanted("dimensions", d.dimensions):
         below = 3 if d.truss == "king_post_and_struts" else 2
         yd = f.bottom_labels_depth(below) - 0.75 if d.labels != "none" else -1.85
         f.dim_h(yd, -L, L, f"{f.c(d.span, 2)} m")
-        f.add(rf"\draw[densely dotted] ({-L:.3f},-1.45) -- ({-L:.3f},{yd - 0.15:.3f}) ({L:.3f},-1.45) -- ({L:.3f},{yd - 0.15:.3f});")
+        with part("extension_lines"):
+            f.add(rf"\draw[densely dotted] ({-L:.3f},-1.45) -- ({-L:.3f},{yd - 0.15:.3f}) ({L:.3f},-1.45) -- ({L:.3f},{yd - 0.15:.3f});")
         xd = L + 0.9
-        f.add(rf"\draw[densely dotted] (0.25,{Hf:.3f}) -- ({xd + 0.15:.3f},{Hf:.3f}) ({L + 0.35:.3f},0.15) -- ({xd + 0.15:.3f},0.15);")
+        with part("extension_lines"):
+            f.add(rf"\draw[densely dotted] (0.25,{Hf:.3f}) -- ({xd + 0.15:.3f},{Hf:.3f}) ({L + 0.35:.3f},0.15) -- ({xd + 0.15:.3f},0.15);")
         f.dim_v(xd, 0.15, Hf, f"{f.c(d.rise, 2)} m")
 
     f.part("tie_beam", (-L * 0.62, 0), (-L * 0.62, -1.1), "north")
