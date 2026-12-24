@@ -86,7 +86,7 @@ requests followed through every step.
 
 ## Gallery
 
-Every image here was drawn by RockCompass from one of the 457 JSON examples that ship
+Every image here was drawn by RockCompass from one of the 502 JSON examples that ship
 with it. Click an image to see its JSON and the facts computed from it.
 
 <table>
@@ -105,7 +105,7 @@ with it. Click an image to see its JSON and the facts computed from it.
 </table>
 
 The [full gallery](docs/gallery/README.md) has a page for each tool: its examples, their JSON
-and their facts, 457 in all, with the PNG and SVG files beside them.
+and their facts, 502 in all, with the PNG and SVG files beside them.
 
 ## LaTeX or Typst
 
@@ -4998,7 +4998,7 @@ default.
 
 ### Examples
 
-Every tool ships with ready-made specifications, 457 in all, written to be used as they
+Every tool ships with ready-made specifications, 502 in all, written to be used as they
 are or as a starting point. They live next to each tool, in
 `src/rockcompass/tools/<tool>/examples/`, and are reached from anywhere:
 
