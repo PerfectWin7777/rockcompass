@@ -112,7 +112,7 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
             inlet = bh + 0.13
             sk.arrow((x + out * 1.15, inlet), (x + out * 0.44, inlet), "semithick", ARROW)
             text = f"${chem(gas)}$" + (f" (${sk.n(h.pressure)}\\,\\mathrm{{bar}}$)" if not spec.qualitative else "")
-            sk.place_text([((x + out * 1.15, inlet + 0.06), "south"), ((x + out * 1.2, inlet), "west" if out > 0 else "east")], text, "\\footnotesize")
+            sk.place_text([((x + out * 1.15, inlet + 0.06), "south"), ((x + out * 1.38, inlet), "west" if out > 0 else "east")], text, "\\footnotesize")
             sk.bubbles(x + (0.15 if out < 0 else -0.15), 0.5, level - 0.1, 0.12, -out)
         if show.polarity and not st:
             sk.sign((x + out * 0.3, top + 0.22), k == plus)

@@ -28,6 +28,27 @@ All notable changes to RockCompass are listed here. Versions follow
     figures;
   - `dipole_characteristic`: current-voltage curves, measured points with their fitted line,
     operating points.
+- Seven tools for chemistry, on the same terms:
+  - `titration`: pH, conductivity and potential curves computed from the charge balance or drawn
+    through measured points, equivalence, parallel tangents, derivative, indicators;
+  - `acid_base_diagram`: predominance, distribution curves, pKa scales with the gamma rule;
+  - `reaction_kinetics`: orders 0, 1 and 2, half-lives, tangents, Arrhenius lines, energies of the
+    molecules;
+  - `energy_profile`: one or several steps, with a catalyst, Hess and Born-Haber cycles;
+  - `electrochemical_cell`: cells and their emf (Nernst), electrolysis (Faraday), potential scales;
+  - `lab_apparatus`: titration, reflux, distillation, filtrations, separating funnel, gas over water,
+    dilution, with parts named, numbered or bare;
+  - `stereochemistry`: wedges, Fischer, Newman, energy of a rotation, Z and E isomers, chairs, with
+    R, S, Z and E computed by the Cahn-Ingold-Prelog rules.
+- Three tools for the electrical installation of a dwelling, teaching diagrams with the usual values
+  of NF C 15-100 (France, the default) or BS 7671 (United Kingdom), or your own:
+  - `wiring_diagram`: single, double and two-way switching, intermediate switches, impulse relay,
+    timer, sockets, with every conductor, on a single line or as the principle, and the truth table
+    of the switches;
+  - `distribution_board`: residual current devices, breakers, ratings and sections, as a single-line
+    diagram or from the front, with remarks when a limit is passed;
+  - `electrical_plan`: lights, switches, sockets and board on the plan of the rooms, placed by the
+    tool when their places are not given.
 - `circuit` solves the circuits it draws when the components have a numerical `quantity`: currents,
   voltages and powers of every branch in direct current (diodes, Zener diodes and motors included)
   and in the sinusoidal regime, readings of the meters, equivalent source between two nodes or as a component sees

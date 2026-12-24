@@ -1,0 +1,9 @@
+{
+  "scene": {
+    "type": "titration",
+    "burette": "NaOH, 0.10 mol/L",
+    "beaker": "CH3COOH, 20 mL",
+    "reading": "4.76",
+    "volume_added": 10
+  }
+}

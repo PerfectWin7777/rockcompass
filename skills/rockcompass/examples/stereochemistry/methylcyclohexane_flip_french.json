@@ -1,0 +1,15 @@
+{
+  "language": "fr",
+  "scene": {
+    "type": "chair",
+    "substituents": [
+      {
+        "position": 1,
+        "group": "CH3",
+        "place": "axial"
+      }
+    ],
+    "flip": true,
+    "show_hydrogens": true
+  }
+}

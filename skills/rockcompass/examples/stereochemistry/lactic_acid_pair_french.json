@@ -1,0 +1,9 @@
+{
+  "language": "fr",
+  "scene": {
+    "type": "center",
+    "molecule": "lactic acid",
+    "configuration": "R",
+    "pair": true
+  }
+}

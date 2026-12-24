@@ -1,0 +1,9 @@
+{
+  "width": 15,
+  "scene": {
+    "type": "distillation",
+    "contents": "ethanol + water",
+    "distillate": "ethanol",
+    "temperature": 78
+  }
+}

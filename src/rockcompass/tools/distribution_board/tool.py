@@ -5,7 +5,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
 from .._base import BaseTool
+from .._chem import exact_digits
 from .._installation import PER_RCD, SOURCES, TYPE_A, HouseSketch, label_size, physical
+from .._physics import quantity
 from .schema import BoardCircuit, DistributionBoardSpec, Group
 
 INK = "black, line width=0.9pt"
@@ -197,7 +199,7 @@ class Board:
         self.panel() if spec.view == "panel" else self.single_line()
         powers = [(c, i) for i, c in enumerate((c for g in self.groups for c in g.circuits), 1) if c.power]
         if powers and not spec.qualitative:
-            sk.data(f"$U = {sk.q(spec.voltage, 'V')}$", *[f"$P_{{{i}}} = {sk.q(c.power, 'W')}$" for c, i in powers])
+            sk.data(f"$U = {sk.q(spec.voltage, 'V')}$", *[f"$P_{{{i}}} = {quantity(c.power, 'W', exact_digits(c.power, spec.digits), spec.comma)}$" for c, i in powers])
             for c, i in powers:
                 sk.result(f"I_{{{i}}}", c.power / spec.voltage, "A")
         return sk
@@ -260,7 +262,7 @@ class DistributionBoardTool(BaseTool):
     name = "distribution_board"
     reads_tikz = True
     aliases = ("consumer_unit", "electrical_panel", "breaker_panel", "fuse_box", "tableau_electrique", "schema_unifilaire", "one_line_diagram")
-    domain = "technology"
+    domain = "engineering"
     layout_strategy = "width"
     layout_width_field = "width"
     summary = ("Distribution board of a dwelling: main breaker, residual current devices, breakers, cable sections and circuits, as a single-line diagram "

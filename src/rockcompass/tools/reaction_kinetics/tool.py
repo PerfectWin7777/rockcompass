@@ -133,6 +133,8 @@ class Kinetics:
             for k, q in enumerate(o["tangents"], 1):
                 sk.answer(f"v_{k}" if len(o["tangents"]) > 1 else "v", q["rate"], per(unit, self.time, spec))
             sk.answer("t_{1/2}", c["half"], rf"\mathrm{{{self.time}}}")
+            if spec.statement:
+                sk.data(*([sk.put(f"{name}_{{\\infty}}", o["final"], unit)] if sc.final is not None else []), *self.instants())
             return
         items = [f"{sk.t('order')} {sc.order}"]
         if len({q["initial"] for q in o["curves"]}) == 1:
@@ -152,7 +154,14 @@ class Kinetics:
                                                                         if sc.temperature is not None else ""))
         for k, q in enumerate(o["tangents"], 1):
             sk.answer(f"v_{k}" if len(o["tangents"]) > 1 else "v", q["rate"], per(unit, self.time, spec))
+        if spec.statement:
+            items += self.instants()
         sk.data(*items)
+
+    def instants(self) -> List[str]:
+        """The times of the tangents to draw, in a statement that does not draw them."""
+        ts = [q["t"] for q in self.o["tangents"]]
+        return [self.sk.put(f"t_{n}" if len(ts) > 1 else "t", t, rf"\mathrm{{{self.time}}}") for n, t in enumerate(ts, 1)]
 
     def progress_answers(self, g: Graph, name: str, unit: str) -> None:
         sc, sk, o, spec = self.sc, self.sk, self.o, self.spec

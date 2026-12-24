@@ -1,0 +1,18 @@
+{
+  "language": "fr",
+  "scene": {
+    "type": "separating_funnel",
+    "layers": [
+      {
+        "name": "dichlorométhane + I2",
+        "density": 1.33,
+        "color": "violet"
+      },
+      {
+        "name": "eau",
+        "density": 1.0,
+        "color": "colourless"
+      }
+    ]
+  }
+}

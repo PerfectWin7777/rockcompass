@@ -1,0 +1,11 @@
+{
+  "language": "fr",
+  "scene": {
+    "type": "titration",
+    "vessel": "conical_flask",
+    "probe": "none",
+    "burette": "KMnO4",
+    "beaker": "Fe^2+ + H2SO4",
+    "volume_added": 6
+  }
+}

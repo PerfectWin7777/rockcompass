@@ -1,0 +1,17 @@
+{
+  "language": "fr",
+  "view": "panel",
+  "circuits": [
+    "cooker",
+    "washing_machine",
+    "lighting",
+    "lighting",
+    "sockets",
+    "sockets",
+    "kitchen_sockets",
+    "dishwasher",
+    "oven",
+    "water_heater",
+    "ventilation"
+  ]
+}

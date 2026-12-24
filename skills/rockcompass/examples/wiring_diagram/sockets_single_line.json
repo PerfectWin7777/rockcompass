@@ -1,0 +1,6 @@
+{
+  "circuit": "sockets",
+  "sockets": 5,
+  "view": "single_line",
+  "standard": "BS"
+}

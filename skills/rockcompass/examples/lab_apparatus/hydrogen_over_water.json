@@ -1,0 +1,10 @@
+{
+  "width": 14,
+  "scene": {
+    "type": "gas_collection",
+    "contents": "Zn",
+    "funnel": "HCl",
+    "gas": "H2",
+    "volume": 45
+  }
+}

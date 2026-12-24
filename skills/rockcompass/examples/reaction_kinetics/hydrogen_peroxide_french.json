@@ -1,0 +1,49 @@
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "progress",
+    "species": "H2O2",
+    "unit": "mmol/L",
+    "time_unit": "min",
+    "measurements": [
+      [
+        0,
+        80
+      ],
+      [
+        5,
+        61
+      ],
+      [
+        10,
+        47
+      ],
+      [
+        15,
+        37
+      ],
+      [
+        20,
+        29
+      ],
+      [
+        30,
+        18
+      ],
+      [
+        40,
+        11.5
+      ],
+      [
+        60,
+        4.8
+      ]
+    ],
+    "final": 0,
+    "tangents": [
+      0,
+      20
+    ]
+  }
+}

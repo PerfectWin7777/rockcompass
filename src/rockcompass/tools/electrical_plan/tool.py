@@ -86,9 +86,9 @@ class Plan:
             keep = sk.plan_symbol(i.kind, p, 90.0 if i.angle is None else i.angle, self.scale)
             rows = []
             if spec.show_references and i.ref:
-                rows.append(i.ref)
+                rows.append(sk.t(i.ref))
             if i.circuit:
-                rows.append(circuit_name(i.circuit))
+                rows.append(sk.t(circuit_name(i.circuit)))
             if rows:
                 labels.append((i, p, keep, "~".join(rows)))
         # names after every symbol, so that each finds a free place
@@ -146,7 +146,7 @@ class Plan:
             sk.put_text((x + 0.5, y), t, "west", "\\footnotesize")
         circuits = sorted({i.circuit for i in self.items if i.circuit}, key=lambda c: (len(c), c))
         if circuits:
-            names = ", ".join(circuit_name(c) for c in circuits)
+            names = ", ".join(sk.t(circuit_name(c)) for c in circuits)
             y = low - ((len(kinds) - 1) // columns + 1) * row
             sk.put_text((box.x0 + 0.15, y), f"{names}{'~:' if spec.language == 'fr' else ':'} {sk.t('circuit of the board')}", "west", "\\footnotesize")
 
@@ -156,7 +156,7 @@ class ElectricalPlanTool(BaseTool):
     name = "electrical_plan"
     reads_tikz = True
     aliases = ("house_electrical_plan", "architectural_wiring_plan", "installation_plan", "plan_electrique", "lighting_plan", "socket_plan")
-    domain = "technology"
+    domain = "engineering"
     layout_strategy = "width"
     layout_width_field = "width"
     summary = ("Electrical plan of a dwelling: lights, switches, sockets, board and detectors with their symbols on the plan of the rooms, dashed links "

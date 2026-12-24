@@ -1,0 +1,26 @@
+{
+  "language": "fr",
+  "statement": true,
+  "width": 12,
+  "unknown": [
+    "In",
+    "S"
+  ],
+  "groups": [
+    {
+      "type": "A",
+      "circuits": [
+        "cooker",
+        "washing_machine"
+      ]
+    },
+    {
+      "type": "AC",
+      "circuits": [
+        "lighting",
+        "sockets",
+        "water_heater"
+      ]
+    }
+  ]
+}

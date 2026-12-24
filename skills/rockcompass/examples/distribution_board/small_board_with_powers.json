@@ -1,0 +1,24 @@
+{
+  "width": 12,
+  "results": true,
+  "groups": [
+    {
+      "type": "A",
+      "circuits": [
+        {
+          "kind": "oven",
+          "power": 3000
+        },
+        {
+          "kind": "water_heater",
+          "power": 2200
+        },
+        {
+          "kind": "lighting",
+          "power": 480,
+          "points": 8
+        }
+      ]
+    }
+  ]
+}

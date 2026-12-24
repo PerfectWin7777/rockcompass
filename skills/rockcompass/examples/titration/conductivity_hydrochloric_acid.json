@@ -1,0 +1,16 @@
+{
+  "results": true,
+  "scene": {
+    "type": "conductivity",
+    "analyte": {
+      "species": "HCl",
+      "volume": 100
+    },
+    "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+    },
+    "equivalence_volume": 10,
+    "water": 150
+  }
+}

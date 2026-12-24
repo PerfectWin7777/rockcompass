@@ -1,0 +1,58 @@
+{
+  "width": 14,
+  "rooms": [
+    {
+      "name": "Corridor",
+      "x0": 0,
+      "y0": 0,
+      "x1": 8,
+      "y1": 1.8
+    }
+  ],
+  "openings": [
+    {
+      "room": "Corridor",
+      "side": "west",
+      "position": 0.4,
+      "width": 0.9
+    },
+    {
+      "room": "Corridor",
+      "side": "east",
+      "position": 0.4,
+      "width": 0.9
+    },
+    {
+      "room": "Corridor",
+      "side": "north",
+      "position": 3.6,
+      "width": 0.8,
+      "opens_inside": false
+    }
+  ],
+  "devices": [
+    {
+      "kind": "light",
+      "room": "Corridor",
+      "count": 2
+    },
+    {
+      "kind": "two_way_switch",
+      "room": "Corridor",
+      "side": "south",
+      "position": 0.8
+    },
+    {
+      "kind": "intermediate_switch",
+      "room": "Corridor",
+      "side": "south",
+      "position": 4
+    },
+    {
+      "kind": "two_way_switch",
+      "room": "Corridor",
+      "side": "south",
+      "position": 7.2
+    }
+  ]
+}

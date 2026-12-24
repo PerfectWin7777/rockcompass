@@ -45,7 +45,10 @@ function plots, charts, graphs, electrical circuits with their currents solved,
 alternating current and phasors, RC, RL and RLC transients, oscilloscope
 screens, characteristics of dipoles, plane and space geometry, mechanics,
 optics, electric and magnetic fields, charged particles, Laplace force,
-induction, chemistry, beam diagrams, steel sections, trusses, reinforced
+induction, chemistry, titrations, acid-base diagrams, reaction kinetics,
+energy profiles, galvanic cells and electrolysis, laboratory setups,
+stereochemistry, household wiring, distribution boards, electrical plans,
+beam diagrams, steel sections, trusses, reinforced
 concrete, building plans, foundations, floors and roofs, sheet metal
 developments, machined parts, project schedules, history timelines, school
 maps, stereonets, rose diagrams, ternary diagrams, stratigraphic logs,

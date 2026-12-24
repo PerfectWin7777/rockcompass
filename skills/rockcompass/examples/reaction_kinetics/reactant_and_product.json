@@ -1,0 +1,13 @@
+{
+  "scene": {
+    "type": "progress",
+    "species": "A",
+    "product": "B",
+    "order": 1,
+    "rate_constant": 0.1,
+    "initial": 0.5,
+    "show": {
+      "half_life": false
+    }
+  }
+}

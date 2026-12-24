@@ -1,0 +1,19 @@
+{
+  "results": true,
+  "scene": {
+    "type": "acid_base",
+    "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+    },
+    "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+    },
+    "show": {
+      "tangents": true,
+      "half_equivalence": true
+    }
+  }
+}

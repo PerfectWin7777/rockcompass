@@ -15,7 +15,7 @@ SIGN = {
 
 
 def test_list_tools():
-    assert rc.list_tools() == ["ac_circuit", "age_pyramid", "beam", "building_plan", "building_section", "charged_particle", "chart", "chemistry", "circuit", "climate_chart", "cross_section", "dipole_characteristic", "electric_field", "foundation_section", "geometry2d", "geometry3d", "grain_size", "graph", "induction", "karnaugh_map", "laplace_force", "logic_diagram", "magnetic_field", "mechanical_drawing", "mechanics", "optics", "oscilloscope", "pedigree", "plot", "project_schedule", "punnett_square", "reinforced_concrete", "rose_diagram", "school_map", "sheet_metal", "sign", "steel_frame", "steel_profile", "stereonet", "stratigraphic_log", "table", "ternary", "timeline", "timing_diagram", "transient", "truth_table", "variation"]
+    assert rc.list_tools() == ["ac_circuit", "acid_base_diagram", "age_pyramid", "beam", "building_plan", "building_section", "charged_particle", "chart", "chemistry", "circuit", "climate_chart", "cross_section", "dipole_characteristic", "distribution_board", "electric_field", "electrical_plan", "electrochemical_cell", "energy_profile", "foundation_section", "geometry2d", "geometry3d", "grain_size", "graph", "induction", "karnaugh_map", "lab_apparatus", "laplace_force", "logic_diagram", "magnetic_field", "mechanical_drawing", "mechanics", "optics", "oscilloscope", "pedigree", "plot", "project_schedule", "punnett_square", "reaction_kinetics", "reinforced_concrete", "rose_diagram", "school_map", "sheet_metal", "sign", "steel_frame", "steel_profile", "stereochemistry", "stereonet", "stratigraphic_log", "table", "ternary", "timeline", "timing_diagram", "titration", "transient", "truth_table", "variation", "wiring_diagram"]
 
 
 def test_aliases_reach_the_same_tool():

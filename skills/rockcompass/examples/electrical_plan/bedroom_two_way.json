@@ -1,0 +1,72 @@
+{
+  "width": 9,
+  "rooms": [
+    {
+      "name": "Bedroom",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3.5
+    }
+  ],
+  "openings": [
+    {
+      "room": "Bedroom",
+      "side": "south",
+      "position": 0.4,
+      "width": 0.8
+    },
+    {
+      "room": "Bedroom",
+      "side": "north",
+      "position": 1.3,
+      "width": 1.4,
+      "type": "window"
+    }
+  ],
+  "devices": [
+    {
+      "kind": "light",
+      "room": "Bedroom"
+    },
+    {
+      "kind": "two_way_switch",
+      "room": "Bedroom",
+      "side": "south",
+      "position": 1.5
+    },
+    {
+      "kind": "two_way_switch",
+      "room": "Bedroom",
+      "side": "east",
+      "position": 2.2
+    },
+    {
+      "kind": "socket",
+      "room": "Bedroom",
+      "side": "east",
+      "position": 2.8,
+      "circuit": "2"
+    },
+    {
+      "kind": "socket",
+      "room": "Bedroom",
+      "side": "east",
+      "position": 0.6,
+      "circuit": "2"
+    },
+    {
+      "kind": "double_socket",
+      "room": "Bedroom",
+      "side": "west",
+      "position": 1.7,
+      "circuit": "2"
+    },
+    {
+      "kind": "data_socket",
+      "room": "Bedroom",
+      "side": "west",
+      "position": 2.6
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "acid_base",
+    "analyte": {
+      "species": "NH3",
+      "volume": 20
+    },
+    "titrant": {
+      "species": "HCl",
+      "concentration": 0.1
+    },
+    "equivalence_volume": 14.2,
+    "show": {
+      "half_equivalence": true
+    }
+  }
+}

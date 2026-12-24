@@ -1,0 +1,11 @@
+{
+  "circuit": "intermediate",
+  "switches": 4,
+  "view": "developed",
+  "state": [
+    0,
+    1,
+    0,
+    1
+  ]
+}

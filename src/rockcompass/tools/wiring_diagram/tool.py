@@ -484,7 +484,7 @@ class WiringDiagramTool(BaseTool):
     name = "wiring_diagram"
     reads_tikz = True
     aliases = ("house_wiring", "lighting_circuit", "two_way_switching", "va_et_vient", "socket_circuit", "domestic_wiring", "electrical_installation")
-    domain = "technology"
+    domain = "engineering"
     layout_strategy = "width"
     layout_width_field = "width"
     summary = ("Circuits of a dwelling: single, double and two-way switching, intermediate switches, impulse relay, timer, sockets; every conductor, "

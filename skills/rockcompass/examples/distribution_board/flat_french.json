@@ -1,0 +1,45 @@
+{
+  "language": "fr",
+  "circuits": [
+    {
+      "kind": "cooker"
+    },
+    {
+      "kind": "washing_machine"
+    },
+    {
+      "kind": "lighting",
+      "points": 8
+    },
+    {
+      "kind": "lighting",
+      "points": 6,
+      "name": "éclairage chambres"
+    },
+    {
+      "kind": "sockets",
+      "points": 8
+    },
+    {
+      "kind": "sockets",
+      "points": 7,
+      "name": "prises chambres"
+    },
+    {
+      "kind": "kitchen_sockets",
+      "points": 6
+    },
+    {
+      "kind": "dishwasher"
+    },
+    {
+      "kind": "oven"
+    },
+    {
+      "kind": "water_heater"
+    },
+    {
+      "kind": "ventilation"
+    }
+  ]
+}

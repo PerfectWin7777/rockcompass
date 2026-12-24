@@ -7,7 +7,7 @@ an equation and not a drawn S. Concentrations stand for activities.
 
 import math
 import re
-from typing import Any, ClassVar, Dict, List, Literal, Mapping, NamedTuple, Optional, Sequence, Set, Tuple, Union
+from typing import Any, ClassVar, Dict, Iterator, List, Literal, Mapping, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 import numpy as np
 from pydantic import Field, PrivateAttr, model_validator
@@ -730,6 +730,12 @@ class LabSpec(PhysicsSpec):
         return r"\mathrm{cm^3}" if self.volume_unit == "cm3" else r"\mathrm{mL}"
 
 
+def exact_digits(x: float, digits: int) -> int:
+    """More digits for a value given with more: 1930 s stays 1930 s, so that the printed data give the printed results."""
+    given = len(f"{abs(x):.9e}".split("e")[0].replace(".", "").rstrip("0"))
+    return given if digits < given <= 5 else digits
+
+
 class LabSketch(Sketch):
     """The physics sketch with formulas, unknown values and units written in full."""
 
@@ -744,8 +750,24 @@ class LabSketch(Sketch):
             return f"${symbol} = \\,?$"
         if x is None or self.spec.qualitative:
             return f"${symbol}$"
-        value = number(x, digits or self.spec.digits, self.spec.comma)
+        shown = digits or self.spec.digits
+        value = number(x, exact_digits(x, shown) if self._is_given(x) else shown, self.spec.comma)
         return f"${symbol} = {value}{chr(92) + ',' + unit if unit else ''}$"
+
+    def _is_given(self, x: float) -> bool:
+        """Whether the user wrote this value (a computed one keeps the digits of the figure)."""
+        if not hasattr(self, "_given_values"):
+            def walk(v: Any) -> Iterator[float]:
+                if isinstance(v, dict):
+                    for u in v.values():
+                        yield from walk(u)
+                elif isinstance(v, (list, tuple)):
+                    for u in v:
+                        yield from walk(u)
+                elif isinstance(v, (int, float)) and not isinstance(v, bool):
+                    yield float(v)
+            self._given_values = set(walk(self.spec.model_dump(exclude_unset=True)))
+        return float(x) in self._given_values
 
     def _write_given(self) -> None:
         """Only the unknowns that no part of the figure shows are written with the data."""
@@ -782,6 +804,7 @@ class LabSketch(Sketch):
         x, y = right
         for style, text in items:
             w, h = label_size(text)
+            w += 0.06 + 0.04 * w                             # LaTeX sets some formulas a little wider than measured
             y -= h / 2
             self.segment((x - w - 0.75, y), (x - w - 0.1, y), style, register=False)
             self.write((x, y), text, "east")
@@ -851,7 +874,7 @@ def couple_scale(sk: "LabSketch", rows: Sequence[Tuple[float, str, str]], pair: 
     rw = max(label_size(f"${chem(b)}$")[0] for _, _, b in rows)
     bottom, top = min(0.0, ys[0]) - 0.45, max(h, ys[-1]) + 0.5
     sk.arrow((0, bottom), (0, top), "thick", TIP)
-    sk.write((0, top + 0.05), axis, "south")
+    sk.write((0, top + 0.05 + physical(0.1)), axis, "base")
     texts = ["" if spec.qualitative else "?" if spec.asks(asked) or spec.asks(a) or spec.asks(b) else f"${written(v)}$"
              for v, a, b in rows]
     vmax = max(label_size(t, "\\footnotesize")[0] if t else 0.0 for t in texts)
@@ -868,7 +891,7 @@ def couple_scale(sk: "LabSketch", rows: Sequence[Tuple[float, str, str]], pair: 
     for side, wide, word in ((-1, lw, titles[0]), (1, rw, titles[1])):
         text = rf"\textbf{{{sk.t(word)}}}"
         x = max(0.7 + wide / 2, middle + label_size(text)[0] / 2)
-        sk.put_text((side * x, top + 0.05), text, "south", "\\small")
+        sk.put_text((side * x, top + 0.05 + physical(0.1)), text, "base", "\\small")      # one line of writing for the three
     xs = (-0.7 - lw - 0.45, 0.7 + rw + 0.35 + vmax + 0.35)
     for (word, way), x, side in zip(strengths, xs, (-1, 1)):
         a, b = (h * 0.15, h * 0.85) if way > 0 else (h * 0.85, h * 0.15)

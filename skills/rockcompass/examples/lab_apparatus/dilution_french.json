@@ -1,0 +1,12 @@
+{
+  "language": "fr",
+  "results": true,
+  "width": 14,
+  "scene": {
+    "type": "dilution",
+    "species": "CuSO4",
+    "stock": 0.5,
+    "concentration": 0.05,
+    "volume": 100
+  }
+}

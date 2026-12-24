@@ -1,0 +1,15 @@
+{
+  "width": 7,
+  "scene": {
+    "type": "alkene",
+    "left": [
+      "Cl",
+      "CH3"
+    ],
+    "right": [
+      "CH2OH",
+      "COOH"
+    ],
+    "show_priorities": true
+  }
+}

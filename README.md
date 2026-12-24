@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  47 drawing tools for mathematics, physics, chemistry, biology, geology, geography,
+  57 drawing tools for mathematics, physics, chemistry, biology, geology, geography,
   civil and mechanical engineering, electronics and history, drawn with LaTeX or
   Typst into PNG, PDF and SVG, with the values behind every figure.
 </p>
@@ -86,7 +86,7 @@ requests followed through every step.
 
 ## Gallery
 
-Every image here was drawn by RockCompass from one of the 357 JSON examples that ship
+Every image here was drawn by RockCompass from one of the 445 JSON examples that ship
 with it. Click an image to see its JSON and the facts computed from it.
 
 <table>
@@ -99,10 +99,13 @@ with it. Click an image to see its JSON and the facts computed from it.
 <tr><td align="center" width="33%"><a href="docs/gallery/laplace_force/README.md#moving-coil-meter"><img src="docs/gallery/laplace_force/moving_coil_meter.png" alt="laplace_force: moving_coil_meter" height="160"></a><br><sub><code>laplace_force</code> · moving coil meter</sub></td><td align="center" width="33%"><a href="docs/gallery/induction/README.md#loop-through-a-field"><img src="docs/gallery/induction/loop_through_a_field.png" alt="induction: loop_through_a_field" height="160"></a><br><sub><code>induction</code> · flux, emf and current of a moving frame</sub></td><td align="center" width="33%"><a href="docs/gallery/induction/README.md#transformer"><img src="docs/gallery/induction/transformer.png" alt="induction: transformer" height="160"></a><br><sub><code>induction</code> · transformer with its load</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/circuit/README.md#wheatstone-bridge"><img src="docs/gallery/circuit/wheatstone_bridge.png" alt="circuit: wheatstone_bridge" height="160"></a><br><sub><code>circuit</code> · Wheatstone bridge, solved</sub></td><td align="center" width="33%"><a href="docs/gallery/transient/README.md#rc-charge"><img src="docs/gallery/transient/rc_charge.png" alt="transient: rc_charge" height="160"></a><br><sub><code>transient</code> · charge of a capacitor</sub></td><td align="center" width="33%"><a href="docs/gallery/ac_circuit/README.md#series-rlc-phasors"><img src="docs/gallery/ac_circuit/series_rlc_phasors.png" alt="ac_circuit: series_rlc_phasors" height="160"></a><br><sub><code>ac_circuit</code> · Fresnel's construction of an RLC circuit</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/ac_circuit/README.md#resonance-two-resistances"><img src="docs/gallery/ac_circuit/resonance_two_resistances.png" alt="ac_circuit: resonance_two_resistances" height="160"></a><br><sub><code>ac_circuit</code> · sharp and flat resonance</sub></td><td align="center" width="33%"><a href="docs/gallery/oscilloscope/README.md#phase-shift-rc"><img src="docs/gallery/oscilloscope/phase_shift_rc.png" alt="oscilloscope: phase_shift_rc" height="160"></a><br><sub><code>oscilloscope</code> · two channels of an oscilloscope</sub></td><td align="center" width="33%"><a href="docs/gallery/dipole_characteristic/README.md#led-with-its-resistor"><img src="docs/gallery/dipole_characteristic/led_with_its_resistor.png" alt="dipole_characteristic: led_with_its_resistor" height="160"></a><br><sub><code>dipole_characteristic</code> · LED, its resistor and their operating point</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/titration/README.md#phosphoric-acid"><img src="docs/gallery/titration/phosphoric_acid.png" alt="titration: phosphoric_acid" height="160"></a><br><sub><code>titration</code> · two equivalences, derivative, species</sub></td><td align="center" width="33%"><a href="docs/gallery/acid_base_diagram/README.md#phosphoric-distribution"><img src="docs/gallery/acid_base_diagram/phosphoric_distribution.png" alt="acid_base_diagram: phosphoric_distribution" height="160"></a><br><sub><code>acid_base_diagram</code> · distribution of the species</sub></td><td align="center" width="33%"><a href="docs/gallery/reaction_kinetics/README.md#first-order-half-lives"><img src="docs/gallery/reaction_kinetics/first_order_half_lives.png" alt="reaction_kinetics: first_order_half_lives" height="160"></a><br><sub><code>reaction_kinetics</code> · half-lives of a first order</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/energy_profile/README.md#born-haber-sodium-chloride"><img src="docs/gallery/energy_profile/born_haber_sodium_chloride.png" alt="energy_profile: born_haber_sodium_chloride" height="160"></a><br><sub><code>energy_profile</code> · Born-Haber cycle</sub></td><td align="center" width="33%"><a href="docs/gallery/electrochemical_cell/README.md#daniell-cell"><img src="docs/gallery/electrochemical_cell/daniell_cell.png" alt="electrochemical_cell: daniell_cell" height="160"></a><br><sub><code>electrochemical_cell</code> · Daniell cell and its emf</sub></td><td align="center" width="33%"><a href="docs/gallery/lab_apparatus/README.md#fractional-distillation"><img src="docs/gallery/lab_apparatus/fractional_distillation.png" alt="lab_apparatus: fractional_distillation" height="160"></a><br><sub><code>lab_apparatus</code> · fractional distillation</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/stereochemistry/README.md#fructose-mirror"><img src="docs/gallery/stereochemistry/fructose_mirror.png" alt="stereochemistry: fructose_mirror" height="160"></a><br><sub><code>stereochemistry</code> · Fischer projections, R and S</sub></td><td align="center" width="33%"><a href="docs/gallery/wiring_diagram/README.md#two-way-lit"><img src="docs/gallery/wiring_diagram/two_way_lit.png" alt="wiring_diagram: two_way_lit" height="160"></a><br><sub><code>wiring_diagram</code> · two-way switching, lamp on</sub></td><td align="center" width="33%"><a href="docs/gallery/electrical_plan/README.md#bedroom-two-way"><img src="docs/gallery/electrical_plan/bedroom_two_way.png" alt="electrical_plan: bedroom_two_way" height="160"></a><br><sub><code>electrical_plan</code> · electrical plan of a room</sub></td></tr>
 </table>
 
 The [full gallery](docs/gallery/README.md) has a page for each tool: its examples, their JSON
-and their facts, 357 in all, with the PNG and SVG files beside them.
+and their facts, 445 in all, with the PNG and SVG files beside them.
 
 ## LaTeX or Typst
 
@@ -194,7 +197,7 @@ speed, or on a machine without TeX. To install either or both, see
 - [Command line](#command-line)
 - [Use it from an AI assistant](#use-it-from-an-ai-assistant):
   [MCP server](#mcp-server), [agent skill](#agent-skill)
-- [The tools](#the-tools): the 47 tools, each with its JSON
+- [The tools](#the-tools): the 57 tools, each with its JSON
 - [Examples and tests](#examples-and-tests)
 - [Writing your own tool](#writing-your-own-tool)
 - [Roadmap](#roadmap)
@@ -245,7 +248,7 @@ RockCompass does not read sentences itself. The step from a sentence to the JSON
 specification is made by you, or by an AI assistant connected through the
 [MCP server](#mcp-server) or the [agent skill](#agent-skill): the assistant reads the
 tool's guide, writes the specification, and RockCompass validates it, draws the figure
-and returns the facts. The six requests below are followed through every step.
+and returns the facts. The eight requests below are followed through every step.
 
 ### 1. A beam for a mechanics exercise
 
@@ -552,6 +555,90 @@ empty axes.
 is being charged. The voltage between A and B is 6.92 V, and the facts give the voltage, the
 current and the power of every branch.
 
+### 7. A titration to exploit
+
+**The request**
+
+> Draw the pH curve of 10 mL of ethanoic acid at 0.1 mol/L titrated with soda at 0.1 mol/L,
+> with the method of parallel tangents and the point where pH = pKa.
+
+**The JSON specification** for the `titration` tool
+
+<!-- tool: titration -->
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "acid_base",
+    "analyte": {"species": "CH3COOH", "concentration": 0.1, "volume": 10},
+    "titrant": {"species": "NaOH", "concentration": 0.1},
+    "show": {"tangents": true, "half_equivalence": true}
+  }
+}
+```
+
+<details>
+<summary><b>The LaTeX</b> it becomes (the axes, then the tangents)</summary>
+
+```latex
+\node[anchor=west, font=\small, inner sep=1pt] at (11.06,0) {$V_B$ ($\mathrm{mL}$)};
+\node[anchor=west, font=\small, inner sep=1pt] at (0.12,7.954) {$\mathrm{pH}$};
+\draw[blue!70!black, semithick] (2.41,2.061) -- (7.094,4.169);
+\draw[blue!70!black, semithick] (3.515,5.36) -- (8.199,7.468);
+\draw[blue!70!black, semithick, dashed] (3.008,3.731) -- (7.692,5.839);
+% ... the curve, the grid, the equivalence and the data
+```
+
+</details>
+
+**The figure**
+
+<p align="center"><img src="docs/gallery/titration/weak_acid_tangents.png" alt="pH curve of ethanoic acid with its parallel tangents, the equivalence and the half-equivalence" width="560"></p>
+
+**The facts**: the initial pH is 2.88, the equivalence is at 10 mL and pH 8.73, and the pH is
+4.76, the pKa, at 5 mL. The tangents cross the curve at 10.0 mL and pH 8.69: the construction and
+the computation agree. `"statement": true` keeps the data and the curve, and leaves the rest to
+the student.
+
+### 8. A lamp switched from two places
+
+**The request**
+
+> Draw the wiring of a lamp controlled by two two-way switches, British colours, with the
+> switches in the position where the lamp is on.
+
+**The JSON specification** for the `wiring_diagram` tool
+
+<!-- tool: wiring_diagram -->
+```json
+{
+  "circuit": "two_way",
+  "state": [1, 1],
+  "standard": "BS"
+}
+```
+
+<details>
+<summary><b>The LaTeX</b> it becomes (one switch and the lamp)</summary>
+
+```latex
+\draw[black!55, line width=0.6pt, dashed] (3.805,-3.790) rectangle (6.050,-2.670);
+\draw[black, line width=1.6pt] (4.928,-3.52) -- (5.646,-3.12);
+\node[anchor=north, font=\small, inner sep=1pt] at (4.928,-3.87) {\textbf{S1}};
+\draw[black, line width=0.9pt, fill=yellow!55] (11.205,-3.290) circle (0.240);
+% ... the second switch, the conductors and their names
+```
+
+</details>
+
+**The figure**
+
+<p align="center"><img src="docs/gallery/wiring_diagram/two_way_lit.png" alt="Two-way switching with its travellers, the live path thicker and the lamp on" width="620"></p>
+
+**The facts**: three conductors reach each switch, the breaker is 6 A with 1.5 mm² conductors, and
+the truth table says that the lamp is on when both switches are in the same position. It is a
+teaching diagram, not a document of conformity.
+
 ## Installation
 
 RockCompass needs Python 3.9 or newer. Its Python dependencies are `pydantic`,
@@ -807,7 +894,9 @@ legible as the full-width one. RockCompass finds the width by measuring the PDF
 - `plot`, `chart`, `grain_size`, `climate_chart`, `age_pyramid`, `optics`, `timeline`, `timing_diagram`,
   `cross_section`, `stereonet`, `rose_diagram`, `ac_circuit`, `transient`,
   `oscilloscope`, `dipole_characteristic`, `electric_field`, `charged_particle`, `magnetic_field`,
-  `laplace_force` and `induction` are laid out again at the
+  `laplace_force`, `induction`, `titration`, `acid_base_diagram`,
+  `reaction_kinetics`, `energy_profile`, `electrochemical_cell`, `lab_apparatus`, `stereochemistry`,
+  `wiring_diagram`, `distribution_board` and `electrical_plan` are laid out again at the
   new width, so axes and ticks are placed for it;
 - technical drawings (`building_plan`, `foundation_section`, `mechanical_drawing`,
   `reinforced_concrete`, `sheet_metal`, `steel_frame`, `steel_profile`) take the largest standard
@@ -1048,6 +1137,9 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `steel_frame` | `truss`, `roof_truss`, `portal_frame`, `steel_truss`, `lattice_girder` | engineering | Roof trusses, lattice girders and portal frames: lengths, masses, reactions and member forces | [guide](src/rockcompass/tools/steel_frame/guide.md) |
 | `steel_profile` | `steel_section`, `rolled_section`, `ipe`, `hea`, `heb`, `upn` | engineering | Dimensioned IPE, HEA, HEB, UPN and angle sections with their computed properties | [guide](src/rockcompass/tools/steel_profile/guide.md) |
 | `building_plan` | `floor_plan`, `house_plan`, `foundation_plan`, `plan_view` | engineering | Floor plans and foundation plans from rooms and openings, with floor areas and quantities | [guide](src/rockcompass/tools/building_plan/guide.md) |
+| `wiring_diagram` | `house_wiring`, `lighting_circuit`, `two_way_switching`, `va_et_vient`, `socket_circuit`, `domestic_wiring`, `electrical_installation` | engineering | Circuits of a dwelling (single, double and two-way switching, intermediate switches, impulse relay, sockets): every conductor, single line or principle | [guide](src/rockcompass/tools/wiring_diagram/guide.md) |
+| `distribution_board` | `consumer_unit`, `electrical_panel`, `breaker_panel`, `fuse_box`, `tableau_electrique`, `schema_unifilaire`, `one_line_diagram` | engineering | The board of a dwelling: residual current devices, breakers, ratings and sections, as a single-line diagram or from the front | [guide](src/rockcompass/tools/distribution_board/guide.md) |
+| `electrical_plan` | `house_electrical_plan`, `architectural_wiring_plan`, `installation_plan`, `plan_electrique`, `lighting_plan`, `socket_plan` | engineering | Lights, switches, sockets and board on the plan of the rooms, with links, legend and counts | [guide](src/rockcompass/tools/electrical_plan/guide.md) |
 | `sheet_metal` | `development`, `flat_pattern`, `sheet_metal_development`, `plate_work` | engineering | Developments of shells, oblique cuts, frustums, branch pipes, segmented elbows and bent parts | [guide](src/rockcompass/tools/sheet_metal/guide.md) |
 | `mechanical_drawing` | `machine_part`, `part_drawing`, `technical_drawing`, `orthographic_views`, `engineering_drawing` | engineering | Machined parts from their features: first-angle views with hidden edges, section A-A, isometric view, dimensions and mass | [guide](src/rockcompass/tools/mechanical_drawing/guide.md) |
 | `project_schedule` | `schedule`, `pert`, `gantt`, `mpm`, `critical_path`, `project_planning`, `planning` | engineering | Precedence and ranks tables, PERT and MPM networks, Gantt charts and workload histograms, with dates, floats and the critical path | [guide](src/rockcompass/tools/project_schedule/guide.md) |
@@ -1074,6 +1166,13 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `optics` | `geometrical_optics`, `optics_bench`, `lens_diagram` | physics | Lenses and systems of lenses, mirrors, refraction and total internal reflection, prisms | [guide](src/rockcompass/tools/optics/guide.md) |
 | `geometry3d` | `geometry_3d`, `space_geometry`, `solid_geometry` | mathematics | Solids with computed hidden lines, points on them, plane sections, vectors, axes | [guide](src/rockcompass/tools/geometry3d/guide.md) |
 | `chemistry` | `chem`, `molecule`, `chemical_equation`, `reaction_scheme` | chemistry | Molecules from SMILES (skeletal, condensed, developed), balanced equations, reaction schemes | [guide](src/rockcompass/tools/chemistry/guide.md) |
+| `titration` | `titration_curve`, `ph_curve`, `acid_base_titration`, `conductometric_titration`, `potentiometric_titration`, `dosage`, `neutralization_curve` | chemistry | pH, conductivity and potential curves computed from the charge balance or drawn through measured points: equivalence, tangents, derivative, half-equivalence, indicators | [guide](src/rockcompass/tools/titration/guide.md) |
+| `acid_base_diagram` | `predominance_diagram`, `species_distribution`, `speciation_diagram`, `pka_scale`, `ph_scale` | chemistry | Predominance diagrams, distribution curves in per cent, pKa scales with the gamma rule | [guide](src/rockcompass/tools/acid_base_diagram/guide.md) |
+| `reaction_kinetics` | `kinetics`, `rate_curve`, `chemical_kinetics`, `concentration_time`, `arrhenius_plot`, `maxwell_boltzmann` | chemistry | Concentration against time with half-lives and tangents, the lines of orders 0, 1 and 2, Arrhenius lines, energies of the molecules | [guide](src/rockcompass/tools/reaction_kinetics/guide.md) |
+| `energy_profile` | `reaction_profile`, `enthalpy_diagram`, `born_haber_cycle`, `hess_cycle`, `activation_energy_diagram` | chemistry | Energy profiles with and without a catalyst, several steps, enthalpy cycles (Hess, bond energies, Born-Haber) | [guide](src/rockcompass/tools/energy_profile/guide.md) |
+| `electrochemical_cell` | `galvanic_cell`, `voltaic_cell`, `daniell_cell`, `electrolysis`, `electrolytic_cell`, `redox_scale`, `potential_scale` | chemistry | Galvanic cells with their emf, electrolysis with its masses and gases, scales of standard potentials | [guide](src/rockcompass/tools/electrochemical_cell/guide.md) |
+| `lab_apparatus` | `laboratory_setup`, `lab_setup`, `glassware`, `titration_setup`, `reflux_setup`, `distillation`, `montage` | chemistry | Titration, reflux, distillation, filtrations, separating funnel, gas over water, dilution: parts named, numbered or bare | [guide](src/rockcompass/tools/lab_apparatus/guide.md) |
+| `stereochemistry` | `stereo`, `cram`, `fischer_projection`, `newman_projection`, `enantiomers`, `chair_conformation`, `stereoisomers` | chemistry | Wedges and mirror images, Fischer and Newman projections, energy of a rotation, Z and E isomers, chairs, with R, S, Z and E computed | [guide](src/rockcompass/tools/stereochemistry/guide.md) |
 
 ### `mechanics`: mechanics diagrams
 
@@ -2194,6 +2293,194 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
   equation the species, the atom and charge balance, the coefficients and the mass of
   each side; per reaction the balance between the first and last stages.
 
+### What the chemistry tools share
+
+Concentrations, volumes, times and energies are numbers or texts with their unit (`"0,1 mol/L"`, `"25 mL"`,
+`"10 min"`, `"50 kJ/mol"`). `"?"` in place of a value makes it the unknown, `statement: true` keeps the data and leaves
+the answers out, `qualitative: true` draws the shapes without numbers, `language: "fr"` and `monochrome: true` work
+everywhere, and what enters a computation is written on the figure.
+
+### `titration`: titration curves
+
+<p align="center">
+  <img src="docs/gallery/titration/phosphoric_acid.png" alt="Phosphoric acid with its two equivalences, the derivative and the species" height="170">
+  <img src="docs/gallery/titration/weak_acid_tangents.png" alt="Ethanoic acid with the parallel tangents" height="170">
+</p>
+
+```json
+{
+  "statement": true,
+  "unknown": ["C_A"],
+  "scene": {
+    "type": "acid_base",
+    "analyte": {"species": "CH3COOH", "volume": 10},
+    "titrant": {"species": "NaOH", "concentration": 0.1},
+    "measurements": [
+      [0.0, 2.83],
+      [1.0, 3.7],
+      [2.0, 4.03],
+      [4.0, 4.42],
+      [6.0, 4.71],
+      [8.0, 4.98],
+      [10.0, 5.31],
+      [11.0, 5.55],
+      [12.0, 5.94],
+      [12.5, 6.38],
+      [13.0, 10.94],
+      [13.5, 11.47],
+      [14.0, 11.7],
+      [15.0, 11.94],
+      [17.0, 12.19],
+      [20.0, 12.38]
+    ]
+  }
+}
+```
+
+- The curve comes from the charge balance of the whole solution, dilution included, not from three pieces of formula.
+- With `measurements` and no concentration the curve goes through the points, and the equivalence is found on it.
+- `conductivity` and `redox` scenes give the two straight lines and the potential.
+- **Facts:** equivalence volumes and pH, the concentration found, the indicators that suit, the reaction.
+
+### `acid_base_diagram`: predominance, distribution and pKa scales
+
+<p align="center">
+  <img src="docs/gallery/acid_base_diagram/phosphoric_distribution.png" alt="The four forms of phosphoric acid in per cent" height="170">
+  <img src="docs/gallery/acid_base_diagram/pka_scale_gamma.png" alt="The gamma rule on a pKa scale" height="170">
+</p>
+
+```json
+{
+  "language": "fr",
+  "scene": {
+    "type": "predominance",
+    "acids": [
+      {"species": "CH3COOH", "label": "acide éthanoïque"},
+      {"species": "NH3", "label": "ammoniac"},
+      {"species": "H2CO3", "label": "dioxyde de carbone"}
+    ],
+    "transition": true
+  }
+}
+```
+
+- `distribution` draws the percentage of every form, `pka_scale` ranks the couples and draws a reaction by the gamma rule.
+- The pKa of the usual acids are known; `forms` and `pKa` give others.
+- **Facts:** the form that dominates and the percentages at a pH, the constant of a reaction.
+
+### `reaction_kinetics`: rates, orders and activation energies
+
+<p align="center">
+  <img src="docs/gallery/reaction_kinetics/first_order_half_lives.png" alt="Successive half-lives of a first order reaction" height="170">
+  <img src="docs/gallery/reaction_kinetics/energy_distribution.png" alt="Energies of the molecules at two temperatures" height="170">
+</p>
+
+```json
+{
+  "width": 17,
+  "scene": {
+    "type": "linear",
+    "orders": [0, 1, 2],
+    "species": "NO2",
+    "measurements": [[0, 0.01], [50, 0.00787], [100, 0.00649], [200, 0.00481], [300, 0.0038]]
+  }
+}
+```
+
+- `progress` draws a concentration against time from a rate law or through measured points, with tangents and half-lives.
+- `arrhenius` finds the activation energy, `boltzmann` draws the energies of the molecules.
+- **Facts:** k, half-lives, rates, R² of each order, Ea and A.
+
+### `energy_profile`: energy profiles and enthalpy cycles
+
+<p align="center">
+  <img src="docs/gallery/energy_profile/two_steps.png" alt="Two steps with an intermediate" height="170">
+  <img src="docs/gallery/energy_profile/born_haber_sodium_chloride.png" alt="Born-Haber cycle of sodium chloride" height="170">
+</p>
+
+```json
+{
+  "scene": {
+    "type": "profile",
+    "reactants": "H2 + I2",
+    "products": "2 HI",
+    "activation_energy": 173,
+    "enthalpy": -9.4,
+    "show": {"reverse": true}
+  }
+}
+```
+
+- Of Ea, Ea' and ΔH, two give the third; `catalysed` adds the path with a catalyst, `steps` draws intermediates.
+- `cycle` computes the enthalpy left out of a Hess, bond energy or Born-Haber cycle.
+- **Facts:** every enthalpy and barrier, the rate-determining step.
+
+### `electrochemical_cell`: cells, electrolysis and potential scales
+
+<p align="center">
+  <img src="docs/gallery/electrochemical_cell/daniell_cell.png" alt="Daniell cell with its emf" height="170">
+  <img src="docs/gallery/electrochemical_cell/copper_sulfate_electrolysis.png" alt="Electrolysis of copper sulfate with the mass deposited" height="170">
+</p>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "galvanic",
+    "left": {"couple": "Zn", "concentration": 0.1, "solution": "ZnSO4"},
+    "right": {"couple": "Cu", "concentration": 0.1, "solution": "CuSO4"}
+  }
+}
+```
+
+- Half-equations, polarity, the way of the electrons and Nernst's equation are worked out from the two couples.
+- `emf` with a concentration left out gives the concentration.
+- `electrolysis` chooses the reactions at the electrodes and computes masses and gases; `potential_scale` draws the gamma rule.
+- **Facts:** emf, potentials, reaction and constant, charge, masses, volumes.
+
+### `lab_apparatus`: laboratory setups
+
+<p align="center">
+  <img src="docs/gallery/lab_apparatus/fractional_distillation.png" alt="Fractional distillation" height="170">
+  <img src="docs/gallery/lab_apparatus/hydrogen_over_water.png" alt="Hydrogen collected over water" height="170">
+</p>
+
+```json
+{
+  "parts": "numbers",
+  "results": true,
+  "width": 9,
+  "scene": {"type": "reflux"}
+}
+```
+
+- `parts` writes the names, numbers with a key, or nothing; `statement: true` leaves the key out.
+- `dilution` draws the four steps and computes the volume to take.
+- **Facts:** the key, the dilution factor, the liquid on top.
+
+### `stereochemistry`: molecules in space
+
+<p align="center">
+  <img src="docs/gallery/stereochemistry/butane_rotation_energy.png" alt="Energy of butane against its dihedral angle" height="170">
+  <img src="docs/gallery/stereochemistry/fructose_mirror.png" alt="Fischer projections of D and L-fructose" height="170">
+</p>
+
+```json
+{
+  "scene": {
+    "type": "center",
+    "groups": ["H", "Br", "C2H5", "CH3"],
+    "configuration": "S",
+    "show_priorities": true,
+    "show_rotation": true
+  }
+}
+```
+
+- R and S, Z and E come from the Cahn-Ingold-Prelog rules applied to the structure drawn.
+- `fischer`, `newman`, `rotation`, `alkene` and `chair` draw the other views; many molecules have a name.
+- **Facts:** configurations, priorities, meso compounds, stereoisomers, energies of the conformations.
+
 ### `beam`: beams, reactions, shear force and bending moment
 
 <p align="center">
@@ -2384,6 +2671,98 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
   depth, joists or battens per metre, fall and thicknesses of a screed to falls, rafter
   length and pitch of a truss.
 
+### `wiring_diagram`: circuits of a dwelling
+
+<p align="center">
+  <img src="docs/gallery/wiring_diagram/two_way_lit.png" alt="Two-way switching with the lamp on" height="170">
+  <img src="docs/gallery/wiring_diagram/four_places_principle.png" alt="Four places of control, the principle" height="170">
+</p>
+
+```json
+{
+  "circuit": "intermediate",
+  "switches": 3,
+  "width": 16
+}
+```
+
+- `view` draws every conductor (`multi_line`), one line with the number of conductors (`single_line`) or the principle (`developed`).
+- `state` gives the positions of the switches: the live path is thicker and the lamps that are on are filled.
+- Ratings, sections and colours follow `standard`: `NF` (France, the default), `BS` (United Kingdom) or `none`.
+- **Facts:** the truth table of the switches, the conductors at each device, remarks when a limit is passed.
+
+These are teaching diagrams, not documents of conformity: the [guide](src/rockcompass/tools/wiring_diagram/guide.md)
+lists the sources and what is not checked.
+
+### `distribution_board`: the board of a dwelling
+
+<p align="center">
+  <img src="docs/gallery/distribution_board/uk_consumer_unit.png" alt="A British consumer unit" height="170">
+  <img src="docs/gallery/distribution_board/small_board_with_powers.png" alt="A small board with powers and currents" height="170">
+</p>
+
+```json
+{
+  "width": 12,
+  "results": true,
+  "groups": [
+    {
+      "type": "A",
+      "circuits": [
+        {"kind": "oven", "power": 3000},
+        {"kind": "water_heater", "power": 2200},
+        {"kind": "lighting", "power": 480, "points": 8}
+      ]
+    }
+  ]
+}
+```
+
+- The list of the circuits is enough: ratings, sections and residual current devices are filled in from the standard.
+- `view: "panel"` draws the front of the board, module by module.
+- **Facts:** every breaker, the currents, the rating each residual current device needs, and remarks: too many points, a section too small, a wrong type.
+
+A teaching diagram, as above.
+
+### `electrical_plan`: the installation on the plan
+
+<p align="center">
+  <img src="docs/gallery/electrical_plan/bedroom_two_way.png" alt="A bedroom with two-way switches" height="170">
+  <img src="docs/gallery/electrical_plan/corridor_three_switches.png" alt="A corridor with three places of control" height="170">
+</p>
+
+```json
+{
+  "width": 9,
+  "rooms": [{"name": "Bedroom", "x0": 0, "y0": 0, "x1": 4, "y1": 3.5}],
+  "openings": [
+    {"room": "Bedroom", "side": "south", "position": 0.4, "width": 0.8},
+    {"room": "Bedroom", "side": "north", "position": 1.3, "width": 1.4, "type": "window"}
+  ],
+  "devices": [
+    {"kind": "light", "room": "Bedroom"},
+    {"kind": "two_way_switch", "room": "Bedroom", "side": "south", "position": 1.5},
+    {"kind": "two_way_switch", "room": "Bedroom", "side": "east", "position": 2.2},
+    {"kind": "socket", "room": "Bedroom", "side": "east", "position": 2.8, "circuit": "2"},
+    {"kind": "socket", "room": "Bedroom", "side": "east", "position": 0.6, "circuit": "2"},
+    {
+      "kind": "double_socket",
+      "room": "Bedroom",
+      "side": "west",
+      "position": 1.7,
+      "circuit": "2"
+    },
+    {"kind": "data_socket", "room": "Bedroom", "side": "west", "position": 2.6}
+  ]
+}
+```
+
+- `"lights": 1, "sockets": 4` in a room is enough: switches go beside the doors, sockets along the walls. `devices` places them where you want.
+- Rooms and openings are those of `building_plan`; `legend` with no device draws a plan to complete.
+- **Facts:** devices of each room, lights of each switch, points of each circuit, remarks.
+
+A teaching diagram, as above: places and heights are not checked.
+
 ### `sheet_metal`: developments of sheet metal parts
 
 <p align="center">
@@ -2493,7 +2872,7 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
 
 ### Examples
 
-Every tool ships with ready-made specifications, 357 in all, written to be used as they
+Every tool ships with ready-made specifications, 445 in all, written to be used as they
 are or as a starting point. They live next to each tool, in
 `src/rockcompass/tools/<tool>/examples/`, and are reached from anywhere:
 

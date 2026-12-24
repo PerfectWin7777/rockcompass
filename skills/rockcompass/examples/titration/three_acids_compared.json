@@ -1,0 +1,25 @@
+{
+  "scene": {
+    "type": "acid_base",
+    "analyte": {
+      "species": "HCl",
+      "concentration": 0.1,
+      "volume": 20
+    },
+    "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+    },
+    "others": [
+      {
+        "species": "CH3COOH"
+      },
+      {
+        "species": "NH4Cl"
+      }
+    ],
+    "show": {
+      "equivalence": false
+    }
+  }
+}

@@ -56,6 +56,16 @@ BUILTIN_TOOLS = (
     "transient",
     "oscilloscope",
     "dipole_characteristic",
+    "titration",
+    "acid_base_diagram",
+    "reaction_kinetics",
+    "energy_profile",
+    "electrochemical_cell",
+    "lab_apparatus",
+    "stereochemistry",
+    "wiring_diagram",
+    "distribution_board",
+    "electrical_plan",
 )
 
 _loaded = _loading = False

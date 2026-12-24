@@ -1,0 +1,8 @@
+{
+  "language": "fr",
+  "width": 6,
+  "scene": {
+    "type": "fischer",
+    "molecule": "L-alanine"
+  }
+}

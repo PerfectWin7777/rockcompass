@@ -1,0 +1,11 @@
+{
+  "language": "fr",
+  "qualitative": true,
+  "scene": {
+    "type": "profile",
+    "exothermic": false,
+    "show": {
+      "reverse": true
+    }
+  }
+}

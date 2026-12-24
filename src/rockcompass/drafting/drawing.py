@@ -42,6 +42,7 @@ _FONT = {
 _ANCHORS = {
     "center": (0.5, 0.5), "north": (0.5, 1.0), "south": (0.5, 0.0), "east": (1.0, 0.5), "west": (0.0, 0.5),
     "north east": (1.0, 1.0), "north west": (0.0, 1.0), "south east": (1.0, 0.0), "south west": (0.0, 0.0),
+    "base": (0.5, 0.22),                             # about, by the depth of a line of text
 }
 _LATEX_CMD = re.compile(r"\\[a-zA-Z]+\*?|[{}$^_]")
 

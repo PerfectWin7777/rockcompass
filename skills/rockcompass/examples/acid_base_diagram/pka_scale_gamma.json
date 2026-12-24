@@ -1,0 +1,13 @@
+{
+  "scene": {
+    "type": "pka_scale",
+    "couples": [
+      "CH3COOH",
+      "NH3",
+      "HF",
+      "HClO"
+    ],
+    "acid": "CH3COOH",
+    "base": "NH3"
+  }
+}

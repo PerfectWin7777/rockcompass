@@ -1,0 +1,12 @@
+{
+  "scene": {
+    "type": "profile",
+    "reactants": "H2 + I2",
+    "products": "2 HI",
+    "activation_energy": 173,
+    "enthalpy": -9.4,
+    "show": {
+      "reverse": true
+    }
+  }
+}

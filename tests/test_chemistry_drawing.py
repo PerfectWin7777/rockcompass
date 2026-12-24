@@ -1,0 +1,165 @@
+"""Drawing of the chemistry and household electricity tools: both engines, variants, widths, labels, nothing hidden."""
+
+import copy
+import re
+
+import pytest
+
+import rockcompass as rc
+from rockcompass.errors import SpecError
+from rockcompass.registry import get_tool
+from rockcompass.tools import _physics
+
+from .requests_chemistry import REQUESTS
+from .test_electricity import changed, numbers, without_drawing
+from .test_requests import squeezed
+
+CHEMISTRY = ("titration", "acid_base_diagram", "reaction_kinetics", "energy_profile", "electrochemical_cell", "lab_apparatus", "stereochemistry")
+HOUSE = ("wiring_diagram", "distribution_board", "electrical_plan")
+CASES = [(t, n) for t in CHEMISTRY + HOUSE for n in rc.examples(t)]
+
+
+def tikz(tool, spec):
+    return get_tool(tool).to_tikz(rc.validate(tool, spec))
+
+
+# ------------------------------------------------------------------ what people ask for
+
+@pytest.mark.parametrize("request_", REQUESTS, ids=[f"{r.tool}-{r.text[:40]}" for r in REQUESTS])
+def test_request(request_):
+    if request_.error:
+        with pytest.raises(SpecError) as caught:
+            tikz(request_.tool, request_.spec)
+        assert request_.error in str(caught.value)
+        return
+    source = squeezed(tikz(request_.tool, request_.spec))
+    assert [t for t in request_.has if squeezed(t) not in source] == []
+    assert [t for t in request_.hasnt if squeezed(t) in source] == []
+
+
+def test_every_tool_has_at_least_ten_requests():
+    for tool in CHEMISTRY + HOUSE:
+        assert sum(r.tool == tool for r in REQUESTS) >= 10
+
+
+# ------------------------------------------------------------------ variants
+
+@pytest.mark.parametrize("tool,name", CASES)
+def test_variants_draw_in_typst(tool, name):
+    """Every example as a statement, without numbers, in black and white, in the other language."""
+    pytest.importorskip("typst")
+    spec = rc.examples(tool)[name]
+    for change in ({"statement": True}, {"qualitative": True}, {"monochrome": True, "results": True},
+                   {"language": "en" if spec.get("language") == "fr" else "fr", "title": "Été n° 1"}):
+        figure = rc.draw(tool, {**copy.deepcopy(spec), **change}, engine="typst")
+        assert figure.pdf().startswith(b"%PDF")
+
+
+@pytest.mark.parametrize("tool,name", CASES)
+def test_black_and_white_has_no_colour(tool, name):
+    source = rc.draw(tool, {**copy.deepcopy(rc.examples(tool)[name]), "monochrome": True}).tikz
+    drawn = [line for line in source.splitlines() if not line.lstrip().startswith("rc ") and "tikzset" not in line]
+    plain = re.sub(r"\{\$?[^{}]*\$?\};", "", "\n".join(drawn))                    # the words of the figure may name a colour
+    assert not re.findall(r"\b(?:red|blue|green|teal|orange|violet|brown|yellow)!", plain)
+
+
+@pytest.mark.parametrize("tool,name", CASES)
+def test_eighty_millimetres(tool, name):
+    pytest.importorskip("typst")
+    figure = rc.draw(tool, rc.examples(tool)[name], engine="typst", print_width=80, font_size=9)
+    figure.pdf()
+    layout = figure.facts["layout"]
+    assert layout["width_mm"] < 80.6 or layout["min_width_mm"] > 80      # or the figure says how wide it has to be
+
+
+#: Labels at the end of their own line: axial and equatorial bonds, the carbon of a Fischer projection.
+ON_A_LINE = {"stereochemistry": r"^(a|e|\$\\mathrm\{C\}\$)$"}
+
+
+@pytest.mark.parametrize("tool,name", CASES)
+def test_no_line_runs_through_a_label(tool, name, monkeypatch):
+    crossed = []
+    done = _physics.Sketch.done
+
+    def record(self):
+        source = done(self)
+        crossed[:] = self.crossed
+        return source
+
+    monkeypatch.setattr(_physics.Sketch, "done", record)
+    tikz(tool, copy.deepcopy(rc.examples(tool)[name]))
+    allowed = ON_A_LINE.get(tool)
+    assert [c for c in crossed if not (allowed and re.search(allowed, c))] == []
+
+
+# ------------------------------------------------------------------ nothing hidden
+
+@pytest.mark.parametrize("solved", [False, True], ids=["exercise", "solution"])
+@pytest.mark.parametrize("tool,name", CASES)
+def test_no_value_of_the_computation_is_missing_from_the_figure(tool, name, solved):
+    """A datum that changes the results changes what the figure says, in the exercise as in its solution."""
+    spec = copy.deepcopy(rc.examples(tool)[name])
+    spec.update(statement=not solved, results=solved)
+    t = get_tool(tool)
+
+    def look(s):
+        valid = rc.validate(tool, s)
+        source = t.to_tikz(valid)
+        return without_drawing(t.facts(valid)), source
+
+    facts_, source = look(spec)
+    hidden = []
+    for path, value in numbers(spec):
+        if path[-1] in ("width", "digits", "modules_per_row"):
+            continue
+        for factor in (1.13, 0.87):
+            other = value * factor if isinstance(value, float) else value + (1 if factor > 1 else -1)
+            try:
+                new_facts, new_source = look(changed(spec, path, other))
+            except (SpecError, ValueError):
+                continue
+            if new_facts != facts_ and new_source == source:
+                hidden.append(".".join(map(str, path)))
+            break
+    assert hidden == []
+
+
+@pytest.mark.parametrize("hostile", ["%", "$\\input{x}$", "\\input{x}", "}{", "é # &"])
+@pytest.mark.parametrize("tool,place", [
+    ("titration", lambda x: {"analyte": {"species": "HCl", "C": 0.1, "V": 10, "label": x}, "titrant": {"species": "NaOH", "C": 0.1}}),
+    ("energy_profile", lambda x: {"type": "profile", "reactants": x, "activation_energy": 50, "enthalpy": -10}),
+    ("lab_apparatus", lambda x: {"type": "reflux", "contents": x}),
+    ("distribution_board", lambda x: {"circuits": [{"kind": "lighting", "name": x}]}),
+    ("electrical_plan", lambda x: {"rooms": [{"name": "A", "x0": 0, "y0": 0, "x1": 4, "y1": 3}], "devices": [{"kind": "light", "room": "A", "ref": x[:12]}]}),
+])
+def test_a_text_cannot_break_the_figure(tool, place, hostile):
+    pytest.importorskip("typst")
+    try:
+        figure = rc.draw(tool, place(hostile), engine="typst")
+    except SpecError:
+        return
+    assert "\\input{" not in rc.draw(tool, place(hostile), engine="latex").tikz
+    assert figure.pdf().startswith(b"%PDF")
+
+
+def texts(value, path=()):
+    """Paths of the texts of a specification."""
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield from texts(v, path + (k,))
+    elif isinstance(value, list):
+        for k, v in enumerate(value):
+            yield from texts(v, path + (k,))
+    elif isinstance(value, str):
+        yield path
+
+
+@pytest.mark.parametrize("tool,name", CASES)
+def test_no_text_of_a_specification_reaches_latex_as_a_command(tool, name):
+    for path in texts(rc.examples(tool)[name]):
+        for hostile in ("\\input{x}", "$\\input{x}$"):
+            try:
+                source = tikz(tool, changed(rc.examples(tool)[name], path, hostile))
+            except SpecError:
+                continue
+            assert "\\input{" not in source, path

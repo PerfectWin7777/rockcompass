@@ -346,7 +346,8 @@ def titration(sk: Apparatus, sc: s.TitrationSetup) -> None:
     if sc.beaker:
         sk.name_part("", x - 0.5, y + 0.45, "left", content(sk, sc.beaker))
     if sc.stirrer:
-        sk.name_part("stirring bar", x + 0.13, y + 0.12, "right")
+        metre = sc.probe and not cone                        # its leader would run through the meter
+        sk.name_part("stirring bar", x + (-0.13 if metre else 0.13), y + 0.12, "left" if metre else "right")
         sk.name_part("magnetic stirrer", x - 1.35, 0.35, "left")
     _ = base
 
@@ -773,7 +774,7 @@ def dilution(sk: Apparatus, sc: s.DilutionSetup) -> None:
         lines = [rf"\textbf{{{i + 1}.}} {text}"]
         width = 3.2 * sk.k
         if label_size(lines[0])[0] > width:
-            parts = text.split(" ")
+            parts = re.findall(r"\$[^$]*\$|[^ $]+", text)         # a formula stays in one piece
             lines, row = [], rf"\textbf{{{i + 1}.}}"
             for q in parts:
                 if label_size(row + " " + q)[0] > width:

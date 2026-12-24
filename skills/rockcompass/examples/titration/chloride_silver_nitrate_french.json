@@ -1,0 +1,17 @@
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "conductivity",
+    "analyte": {
+      "species": "NaCl",
+      "volume": 100
+    },
+    "titrant": {
+      "species": "AgNO3",
+      "concentration": 0.1
+    },
+    "equivalence_volume": 12.4,
+    "water": 200
+  }
+}

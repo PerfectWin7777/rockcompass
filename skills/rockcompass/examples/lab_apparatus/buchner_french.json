@@ -1,0 +1,9 @@
+{
+  "language": "fr",
+  "width": 14,
+  "scene": {
+    "type": "vacuum_filtration",
+    "contents": "aspirine",
+    "filtrate": "eau"
+  }
+}
