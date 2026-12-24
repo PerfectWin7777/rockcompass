@@ -15,7 +15,7 @@ COMPONENTS = {
     "variable_resistor": "vR",
     "capacitor": "C",
     "inductor": "L",
-    "battery": "battery2",
+    "battery": "battery2, invert",       # the long plate, its + pole, at to_node
     "ac_generator": "sV",
     "switch_open": "nos",
     "switch_closed": "ncs",
@@ -95,7 +95,9 @@ class CircuitTool(BaseTool):
         elif name or value:
             options.append(f"l={{${name or value}$}}")
         if branch.current and safe_math(branch.current.label):
-            arrow = "i=" if branch.current.direction == "forward" else "i<="
+            # circuitikz draws the current of a source against the branch: turn it back
+            turned = branch.component in GENERATORS
+            arrow = ("i^>=" if turned else "i=") if branch.current.direction == "forward" else "i=" if turned else "i<="
             options.append(f"{arrow}{{{_math(branch.current.label)}}}")
         if branch.voltage and safe_math(branch.voltage.label):
             forward = branch.voltage.direction == "forward"

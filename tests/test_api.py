@@ -85,7 +85,7 @@ def test_circuit_receiver_convention():
     }
     tikz = rc.draw("circuit", spec).tikz
     assert "R, v<={$u$}" in tikz
-    assert "battery2, v={$E$}" in tikz
+    assert "battery2, invert, v={$E$}" in tikz
 
 
 def test_circuit_loops():
