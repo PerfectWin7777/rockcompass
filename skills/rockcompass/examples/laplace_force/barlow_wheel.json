@@ -1,0 +1,10 @@
+{
+  "results": true,
+  "scene": {
+    "type": "barlow_wheel",
+    "current": 12,
+    "field": 0.05,
+    "radius": 10,
+    "speed_rpm": 90
+  }
+}

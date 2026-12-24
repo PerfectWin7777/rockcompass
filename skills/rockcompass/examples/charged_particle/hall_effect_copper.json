@@ -1,0 +1,12 @@
+{
+  "scene": {
+    "type": "hall",
+    "material": "copper",
+    "current": 5,
+    "field": 1.2,
+    "thickness": 0.1,
+    "width_of_plate": 10,
+    "density": 8.5e+28
+  },
+  "results": true
+}

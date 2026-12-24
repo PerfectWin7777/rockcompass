@@ -5,7 +5,23 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ## Unreleased
 
+### Added
+
+- Five tools for electromagnetism, in LaTeX and in Typst, with the physics computed and returned
+  as facts, statements without their answers, French, black and white, and a print width:
+  - `electric_field`: point charges, field lines and equipotentials, field at a point, Coulomb
+    forces, plane capacitor, charged pendulum, dipole;
+  - `charged_particle`: electric and magnetic deflection, mass spectrograph, velocity selector,
+    cyclotron, Hall effect;
+  - `magnetic_field`: wires, loops, Helmholtz coils, solenoids, magnets, compass;
+  - `laplace_force`: rods on rails, hanging and pivoted rods, Barlow's wheel, coils, moving coil
+    meter, Cotton's balance, parallel conductors;
+  - `induction`: rod on rails, Lenz's law, frame through a field, alternator, changing field,
+    self-induction, transformer.
+
 ### Fixed
+
+- Typst: a decimal comma written `{,}` in a formula is no longer followed by a space.
 
 - `plot`: a print width no longer fails with "'PlotSpec' object has no attribute 'width'".
 - `beam`: in a narrow print layout, the moment and the reaction of a fixed end are written beside

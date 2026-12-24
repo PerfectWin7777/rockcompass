@@ -1,0 +1,31 @@
+{
+  "language": "fr",
+  "scene": {
+    "type": "self_induction",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        10,
+        0.2
+      ],
+      [
+        15,
+        0.2
+      ],
+      [
+        20,
+        -0.2
+      ],
+      [
+        30,
+        0
+      ]
+    ],
+    "inductance": 0.05,
+    "resistance": 5,
+    "quantity": "voltage"
+  }
+}

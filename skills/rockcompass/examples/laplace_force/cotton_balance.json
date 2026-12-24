@@ -1,0 +1,11 @@
+{
+  "results": true,
+  "scene": {
+    "type": "balance",
+    "current": 10,
+    "length": 2,
+    "mass": 0.0016,
+    "arm_field": 1,
+    "arm_mass": 1
+  }
+}

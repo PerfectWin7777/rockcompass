@@ -1,0 +1,36 @@
+{
+  "language": "fr",
+  "scene": {
+    "type": "wires",
+    "wires": [
+      {
+        "at": [
+          -3,
+          0
+        ],
+        "current": 20
+      },
+      {
+        "at": [
+          3,
+          0
+        ],
+        "current": 20,
+        "direction": "in"
+      }
+    ],
+    "points": [
+      {
+        "at": [
+          0,
+          3
+        ],
+        "label": "M"
+      }
+    ],
+    "show": {
+      "field_lines": false
+    }
+  },
+  "results": true
+}

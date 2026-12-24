@@ -1,0 +1,1 @@
+{"scene": {"type": "capacitor", "voltage": 400, "gap": 4, "area": 250, "points": [{"distance": 1, "label": "M", "along": 0.35}, {"distance": 3, "label": "N", "along": 0.55}], "show": {"equipotentials": true, "circuit": true}}, "results": true}

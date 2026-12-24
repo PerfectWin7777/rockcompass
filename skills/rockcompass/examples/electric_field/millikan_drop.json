@@ -1,0 +1,13 @@
+{
+  "scene": {
+    "type": "capacitor",
+    "voltage": 612.5,
+    "gap": 1.5,
+    "body": {
+      "q": -4.8e-19,
+      "mass": 2e-15,
+      "label": "q"
+    }
+  },
+  "digits": 4
+}

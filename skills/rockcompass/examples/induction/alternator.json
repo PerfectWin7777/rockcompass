@@ -1,0 +1,11 @@
+{
+  "results": true,
+  "scene": {
+    "type": "rotating_coil",
+    "field": 0.2,
+    "turns": 100,
+    "area": 50,
+    "speed_rpm": 3000,
+    "resistance": 50
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "language": "fr",
+  "statement": true,
+  "scene": {
+    "type": "deflection",
+    "particle": "proton",
+    "speed": 500000,
+    "voltage": 400,
+    "gap": 4,
+    "length": 10
+  }
+}

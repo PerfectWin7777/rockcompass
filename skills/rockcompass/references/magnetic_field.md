@@ -1,0 +1,193 @@
+# `magnetic_field`: magnetic fields of currents and magnets
+
+Draws the field lines of long wires, loops, flat coils, Helmholtz coils and
+solenoids, of bar and horseshoe magnets, compass needles, and the compass that
+measures the field of a coil against the Earth's. The field of the currents
+is computed exactly (Biot and Savart, with elliptic integrals for the loops).
+
+## Specification
+
+```json
+{
+  "scene": {
+    "type": "coils", "length_unit": "cm",
+    "coils": [{"radius": 2.5, "length": 20, "turns": 400, "current": 2}]
+  }
+}
+```
+
+A specification has one `scene`, chosen by its `type`, and the shared fields
+below. The fields of the scene can also be written at the top level, with
+`type`. Values are in SI units (coulombs, volts, teslas, amperes, kilograms),
+except lengths, which are in the scene's `length_unit`. The usual symbols are
+accepted as field names (`I`, `N`, `R`, `L`, `B_H`).
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `title` | text |  | Title above the figure. |
+| `statement` | true/false | `false` | Draw only the setup and the data, for an exercise. |
+| `qualitative` | true/false | `false` | Symbols instead of numbers. |
+| `results` | true/false | `false` | Write the main computed values under the figure. |
+| `width` | number (≥ 5, ≤ 30) | `13.0` | Width of the figure, in cm. |
+| `digits` | integer (≥ 2, ≤ 6) | `3` | Significant digits of the values written. |
+| `language` | `en`, `fr` | `en` | Language of the words written by the tool. |
+| `decimal_sign` | `.`, `,` |  | Decimal sign; a comma in French and a point in English when omitted. |
+| `monochrome` | true/false | `false` | Black and grey only, for photocopies. |
+
+## Scene `wires`
+
+Long parallel wires seen end on: circular field lines, the field at points, the forces.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `wires` | list of object (`wire`) | **required** |  |
+| `points` | list of object (`field_point`) |  |  |
+| `x_range` | [number, number] |  |  |
+| `y_range` | [number, number] |  |  |
+| `lines` | integer (≥ 2, ≤ 14) | `6` | Number of field lines around the strongest wire. |
+| `length_unit` | `m`, `cm`, `mm` | `cm` |  |
+| `show` | object (`wires_show`) |  |  |
+
+`wire`: A long straight wire across the page.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `at` | [number, number] | `[0.0, 0.0]` |  |
+| `current` | number (> 0) |  | Current, in A. |
+| `direction` | `out`, `in` | `out` | Current towards the reader ('out') or away ('in'). |
+| `label` | text |  |  |
+
+`field_point`: A point where the field is computed and drawn.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `at` | [number, number] | **required** |  |
+| `label` | text |  |  |
+
+`wires_show`: what is drawn.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `field_lines` | true/false | `true` |  |
+| `contributions` | true/false | `true` | The field of each wire at the points, dashed. |
+| `forces` | true/false | `false` | The force between the wires, per metre. |
+| `currents` | true/false | `true` | The value of each current. |
+
+## Scene `coils`
+
+Coaxial coils cut by a plane through their axis: exact field lines and field values.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `coils` | list of object (`coil`) | **required** |  |
+| `points` | list of object (`field_point`) |  |  |
+| `lines` | integer (≥ 2, ≤ 14) | `7` | Field lines through the first coil. |
+| `core_permeability` | number (> 1) |  | Relative permeability of an iron core that fills a long solenoid; its field is multiplied by it. |
+| `length_unit` | `m`, `cm`, `mm` | `cm` |  |
+| `show` | object (`coils_show`) |  |  |
+
+`coil`: A loop, a flat coil (no length) or a solenoid, its axis along x.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `radius` | number (> 0) | **required** | Radius of the turns. |
+| `length` | number (≥ 0) | `0.0` | Length along the axis: 0 for a loop or a flat coil. |
+| `turns` | integer (≥ 1, ≤ 1e+06) | `1` |  |
+| `current` | number (> 0) |  | Current, in A. |
+| `position` | number | `0.0` | Abscissa of its centre on the axis. |
+| `top_current` | `out`, `in` | `out` | Current in the upper half of the turns: towards the reader ('out', the field points right) or away ('in', left). |
+
+`coils_show`: what is drawn.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `field_lines` | true/false | `true` |  |
+| `faces` | true/false | `true` | The names of the north and south faces. |
+| `axis_field` | true/false | `true` | The field vector at the centre. |
+| `dimensions` | true/false | `true` |  |
+| `graph` | true/false | `false` | The curve of B along the axis, under the figure. |
+
+## Scene `magnets`
+
+Bar and horseshoe magnets, their field lines and compass needles.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `magnets` | list of object (`magnet`) | **required** |  |
+| `needles` | list of [number, number] |  | Places of compass needles, in cm. |
+| `points` | list of object (`field_point`) |  |  |
+| `lines` | integer (≥ 4, ≤ 40) | `14` | Field lines of the strongest north pole. |
+| `x_range` | [number, number] |  |  |
+| `y_range` | [number, number] |  |  |
+| `show` | object (`magnets_show`) |  |  |
+
+`magnet`: A bar magnet, or a horseshoe magnet.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `kind` | `bar`, `horseshoe` | `bar` |  |
+| `at` | [number, number] | `[0.0, 0.0]` | Its centre, in cm on the figure (between the arms for a horseshoe). |
+| `angle` | number | `0.0` | Direction of its north pole, in degrees from the x axis; for a horseshoe, the direction it opens to (north arm on the left of that direction). |
+| `length` | number (> 0, ≤ 20) | `4.0` | Length, in cm. |
+| `width` | number (> 0, ≤ 10) | `1.1` | Width of a bar or of an arm, in cm. |
+| `gap` | number (> 0, ≤ 10) | `2.2` | Horseshoe: distance between the arms, in cm. |
+| `strength` | number (> 0) | `1.0` | Relative strength. |
+
+`magnets_show`: what is drawn.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `field_lines` | true/false | `true` |  |
+| `pole_names` | true/false | `true` |  |
+
+Magnets are drawn with poles modelled as spread magnetic charges: the shape of
+the lines is right, no value in teslas is given.
+
+## Scene `compass`
+
+A compass at the centre of a coil: the coil's field added to the Earth's horizontal component.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `earth_field` | number (> 0) | `2e-05` | Horizontal component of the Earth's field, in T. |
+| `coil_field` | number (> 0) |  | Field of the coil at the compass, in T. |
+| `turns` | integer (≥ 1) |  | Or the coil: its turns, |
+| `current` | number (> 0) |  | its current in A, |
+| `radius` | number (> 0) |  | and its radius (flat coil), |
+| `length` | number (> 0) |  | or its length (long solenoid). |
+| `deviation` | number (> 0, < 90) |  | Or the angle turned by the needle, in degrees; the coil's field is then computed. |
+| `coil_direction` | `east`, `west` | `east` |  |
+| `length_unit` | `m`, `cm`, `mm` | `cm` |  |
+
+## Rules
+
+- Give the data of the exercise and nothing else: what follows from them is
+  computed. When a value is missing the error names it.
+- `statement: true` draws the setup and the data without any answer; the same
+  specification without it gives the figure of the solution.
+- `qualitative: true` writes symbols and needs no numbers.
+- `results: true` writes the main computed values under the figure.
+- `language: "fr"` translates the words of the figure and writes decimal
+  commas; `monochrome: true` replaces colours by greys and dashes.
+- A current is `out` (towards the reader, a dot) or `in` (away, a cross).
+
+## Facts
+
+Direction and value of the field at each point, contribution of each wire,
+forces between wires, field at the centre of each coil, long-solenoid formula
+beside the exact value, inductance, north face, deviation of the compass and
+total field, and the formulas used.
+
+## Examples
+
+- `bar_magnet_needles`: a bar magnet with four compass needles
+- `compass_in_a_solenoid`: a compass in a solenoid at right angles to the Earth's field, in French
+- `current_loop`: a circular loop
+- `helmholtz_coils`: two Helmholtz coils and the field along their axis
+- `horseshoe_magnet`: a horseshoe magnet
+- `opposite_wires_field`: two opposite currents and the field at a point
+- `parallel_wires_same_current`: two equal currents that attract each other
+- `solenoid`: a solenoid
+- `solenoid_statement`: a solenoid, statement: find the faces and the field
+- `straight_wire`: a long straight wire and the field at M
+- `two_magnets_repel`: two magnets, like poles face to face

@@ -1,0 +1,10 @@
+{
+  "scene": {
+    "type": "coils",
+    "radius": 2.5,
+    "length": 20,
+    "turns": 400,
+    "current": 2
+  },
+  "results": true
+}

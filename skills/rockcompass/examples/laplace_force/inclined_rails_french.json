@@ -1,0 +1,11 @@
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "inclined_rails",
+    "field": 0.5,
+    "length": 12,
+    "mass": 0.015,
+    "angle": 20
+  }
+}

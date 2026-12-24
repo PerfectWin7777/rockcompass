@@ -1,0 +1,1 @@
+{"title": "Field of a positive and a negative charge", "scene": {"type": "charges", "charges": [{"q": 2e-9, "at": [-3, 0]}, {"q": -2e-9, "at": [3, 0]}], "show": {"equipotentials": true, "forces": false}}}

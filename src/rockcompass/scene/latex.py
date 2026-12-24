@@ -702,6 +702,8 @@ class Reader:
             return ""
         # In TeX math a bare * is the centred asterisk \ast; mitex would set a text one.
         body = re.sub(r"(?<!\\)\*", r"\\ast ", body)
+        # a decimal comma, {,} in TeX: mitex would drop the braces and set it with a space after it
+        body = re.sub(r"(?<=\d)\{,\}(?=\d)", r"\\mathord{,}", body)
         # an Arabic label in math is text (mitex does not know RockCompass's \rcarabic)
         body = body.replace("\\rcarabic{", "\\text{")
         # Text inside math (\text{...}) with escapes of its own is set by this reader, not mitex.

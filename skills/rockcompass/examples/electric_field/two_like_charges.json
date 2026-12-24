@@ -1,0 +1,26 @@
+{
+  "scene": {
+    "type": "charges",
+    "charges": [
+      {
+        "q": 4e-09,
+        "at": [
+          -3,
+          0
+        ],
+        "label": "q_A"
+      },
+      {
+        "q": 1e-09,
+        "at": [
+          3,
+          0
+        ],
+        "label": "q_B"
+      }
+    ],
+    "show": {
+      "forces": true
+    }
+  }
+}

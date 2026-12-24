@@ -1,0 +1,12 @@
+{
+  "results": true,
+  "scene": {
+    "type": "magnet_coil",
+    "pole": "N",
+    "motion": "away",
+    "turns": 500,
+    "flux_change": 2e-05,
+    "duration": 0.1,
+    "resistance": 20
+  }
+}

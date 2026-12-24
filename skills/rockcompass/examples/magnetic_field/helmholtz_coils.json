@@ -1,0 +1,24 @@
+{
+  "title": "Helmholtz coils",
+  "scene": {
+    "type": "coils",
+    "coils": [
+      {
+        "radius": 6.5,
+        "turns": 130,
+        "current": 1,
+        "position": -3.25
+      },
+      {
+        "radius": 6.5,
+        "turns": 130,
+        "current": 1,
+        "position": 3.25
+      }
+    ],
+    "lines": 6,
+    "show": {
+      "graph": true
+    }
+  }
+}

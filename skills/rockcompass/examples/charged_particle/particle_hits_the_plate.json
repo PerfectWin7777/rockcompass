@@ -1,0 +1,11 @@
+{
+  "scene": {
+    "type": "deflection",
+    "particle": "electron",
+    "speed": 10000000.0,
+    "voltage": 200,
+    "gap": 4,
+    "length": 12,
+    "positive_plate": "bottom"
+  }
+}

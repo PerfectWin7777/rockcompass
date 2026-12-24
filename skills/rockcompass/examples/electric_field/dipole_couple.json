@@ -1,0 +1,10 @@
+{
+  "scene": {
+    "type": "dipole",
+    "charge": 1.6e-19,
+    "separation": 0.2,
+    "length_unit": "nm",
+    "electric_field": 1000000.0,
+    "angle": 50
+  }
+}

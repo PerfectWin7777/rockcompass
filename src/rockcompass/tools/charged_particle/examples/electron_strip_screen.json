@@ -1,0 +1,1 @@
+{"language": "fr", "scene": {"type": "magnetic", "particle": "electron", "accelerating_voltage": 2000, "field": 0.002, "direction": "in", "region": "strip", "strip_width": 3, "screen_distance": 12}}

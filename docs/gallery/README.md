@@ -12,18 +12,23 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`beam`](#beam) | [Cantilever triangular](#beam-cantilever-triangular), [Continuous beam](#beam-continuous-beam), [Exercise statement](#beam-exercise-statement), [Fixed both ends comma](#beam-fixed-both-ends-comma), [Overhang couple](#beam-overhang-couple), [Propped cantilever](#beam-propped-cantilever), [Simply supported](#beam-simply-supported) |
 | [`building_plan`](#building_plan) | [Foundation plan](#building_plan-foundation-plan), [L shaped statement comma](#building_plan-l-shaped-statement-comma), [Two bedroom house](#building_plan-two-bedroom-house) |
 | [`building_section`](#building_section) | [Accessible flat roof](#building_section-accessible-flat-roof), [Flat roof statement](#building_section-flat-roof-statement), [Rib and block numbers](#building_section-rib-and-block-numbers), [Solid slab names](#building_section-solid-slab-names), [Timber floor insulated](#building_section-timber-floor-insulated), [Timber truss names](#building_section-timber-truss-names) |
+| [`charged_particle`](#charged_particle) | [Cyclotron proton](#charged_particle-cyclotron-proton), [Electron full circle](#charged_particle-electron-full-circle), [Electron screen](#charged_particle-electron-screen), [Electron strip screen](#charged_particle-electron-strip-screen), [Hall effect copper](#charged_particle-hall-effect-copper), [Particle hits the plate](#charged_particle-particle-hits-the-plate), [Potassium isotopes](#charged_particle-potassium-isotopes), [Proton half circle](#charged_particle-proton-half-circle), [Proton statement french](#charged_particle-proton-statement-french), [Wien filter](#charged_particle-wien-filter), [Wien filter principle](#charged_particle-wien-filter-principle) |
 | [`chart`](#chart) | [Boxplots](#chart-boxplots), [Damped oscillation](#chart-damped-oscillation), [Donut energy](#chart-donut-energy), [Grouped bars](#chart-grouped-bars), [Histogram unequal classes](#chart-histogram-unequal-classes), [Histogram with polygon](#chart-histogram-with-polygon), [Horizontal bars](#chart-horizontal-bars), [Pie budget](#chart-pie-budget), [Rlc phase shift](#chart-rlc-phase-shift), [Scatter regression](#chart-scatter-regression), [Square and triangle](#chart-square-and-triangle), [Stacked bars](#chart-stacked-bars), [Stem children](#chart-stem-children), [Temperature lines](#chart-temperature-lines) |
 | [`chemistry`](#chemistry) | [Aromatic circles](#chemistry-aromatic-circles), [Chemfig passthrough](#chemistry-chemfig-passthrough), [Combustion balanced](#chemistry-combustion-balanced), [Condensed formulas](#chemistry-condensed-formulas), [Developed formulas](#chemistry-developed-formulas), [Drugs](#chemistry-drugs), [Equilibrium](#chemistry-equilibrium), [Esterification](#chemistry-esterification), [Functional groups](#chemistry-functional-groups), [Ions and salts](#chemistry-ions-and-salts), [Redox permanganate](#chemistry-redox-permanganate), [Two step synthesis](#chemistry-two-step-synthesis) |
 | [`circuit`](#circuit) | [Parallel motor](#circuit-parallel-motor), [Rc charging](#circuit-rc-charging), [Rlc oscilloscope](#circuit-rlc-oscilloscope), [Series lamp](#circuit-series-lamp) |
 | [`climate_chart`](#climate_chart) | [Cairo desert](#climate_chart-cairo-desert), [Climate statement](#climate_chart-climate-statement), [Douala monsoon](#climate_chart-douala-monsoon), [Maroua gaussen](#climate_chart-maroua-gaussen), [Moscow continental](#climate_chart-moscow-continental), [Paris oceanic](#climate_chart-paris-oceanic), [Sydney southern](#climate_chart-sydney-southern), [Yaounde savanna](#climate_chart-yaounde-savanna) |
 | [`cross_section`](#cross_section) | [Folded section](#cross_section-folded-section), [Folded section french](#cross_section-folded-section-french), [Graben normal faults](#cross_section-graben-normal-faults), [Section from map](#cross_section-section-from-map), [Statement draw section](#cross_section-statement-draw-section), [Topographic profile map](#cross_section-topographic-profile-map), [Topographic profile statement](#cross_section-topographic-profile-statement), [Unconformity pluton dyke](#cross_section-unconformity-pluton-dyke) |
+| [`electric_field`](#electric_field) | [Capacitor potentials](#electric_field-capacitor-potentials), [Charged pendulum](#electric_field-charged-pendulum), [Dipole couple](#electric_field-dipole-couple), [Dipole field](#electric_field-dipole-field), [Field at a point](#electric_field-field-at-a-point), [Millikan drop](#electric_field-millikan-drop), [Quadrupole](#electric_field-quadrupole), [Rod statement french](#electric_field-rod-statement-french), [Triangle statement](#electric_field-triangle-statement), [Two like charges](#electric_field-two-like-charges) |
 | [`foundation_section`](#foundation_section) | [Block wall quantities](#foundation_section-block-wall-quantities), [Concrete wall slab comma](#foundation_section-concrete-wall-slab-comma), [Numbered statement](#foundation_section-numbered-statement), [Rubble wall flat footing](#foundation_section-rubble-wall-flat-footing) |
 | [`geometry2d`](#geometry2d) | [Circumcircle](#geometry2d-circumcircle), [Hexagon and sector](#geometry2d-hexagon-and-sector), [Incircle and bisectors](#geometry2d-incircle-and-bisectors), [Pythagoras](#geometry2d-pythagoras), [Rotation](#geometry2d-rotation), [Tangents from a point](#geometry2d-tangents-from-a-point), [Vectors parallelogram](#geometry2d-vectors-parallelogram) |
 | [`geometry3d`](#geometry3d) | [Axes plane](#geometry3d-axes-plane), [Cone section](#geometry3d-cone-section), [Cube diagonal](#geometry3d-cube-diagonal), [Cube section](#geometry3d-cube-section), [Cylinder](#geometry3d-cylinder), [Frustum](#geometry3d-frustum), [Prism](#geometry3d-prism), [Pyramid](#geometry3d-pyramid), [Sphere](#geometry3d-sphere), [Tetrahedron](#geometry3d-tetrahedron), [Vectors](#geometry3d-vectors) |
 | [`grain_size`](#grain_size) | [Beach sand folk ward](#grain_size-beach-sand-folk-ward), [Clay hydrometer and gravel](#grain_size-clay-hydrometer-and-gravel), [Fine soils french chart](#grain_size-fine-soils-french-chart), [Lateritic gravel gtr](#grain_size-lateritic-gravel-gtr), [Road materials astm](#grain_size-road-materials-astm), [Sandy soil sieve masses](#grain_size-sandy-soil-sieve-masses), [Statement sieve analysis](#grain_size-statement-sieve-analysis) |
 | [`graph`](#graph) | [Directed cycle](#graph-directed-cycle), [Undirected k4](#graph-undirected-k4), [Weighted digraph](#graph-weighted-digraph) |
+| [`induction`](#induction) | [Alternator](#induction-alternator), [Changing field](#induction-changing-field), [Lenz magnet away](#induction-lenz-magnet-away), [Lenz magnet towards](#induction-lenz-magnet-towards), [Limit speed french](#induction-limit-speed-french), [Loop statement french](#induction-loop-statement-french), [Loop through a field](#induction-loop-through-a-field), [Moving rod](#induction-moving-rod), [Self induction french](#induction-self-induction-french), [Transformer](#induction-transformer) |
 | [`karnaugh_map`](#karnaugh_map) | [Four variable wrap](#karnaugh_map-four-variable-wrap), [Karnaugh statement](#karnaugh_map-karnaugh-statement), [Product of sums](#karnaugh_map-product-of-sums), [Seven segment a](#karnaugh_map-seven-segment-a), [Three variables](#karnaugh_map-three-variables), [With dont cares](#karnaugh_map-with-dont-cares) |
+| [`laplace_force`](#laplace_force) | [Barlow wheel](#laplace_force-barlow-wheel), [Cotton balance](#laplace_force-cotton-balance), [Cotton balance statement](#laplace_force-cotton-balance-statement), [Couple on a coil](#laplace_force-couple-on-a-coil), [Hanging rod](#laplace_force-hanging-rod), [Inclined rails french](#laplace_force-inclined-rails-french), [Moving coil meter](#laplace_force-moving-coil-meter), [Parallel conductors](#laplace_force-parallel-conductors), [Pivoted rod mercury](#laplace_force-pivoted-rod-mercury), [Rod on rails](#laplace_force-rod-on-rails) |
 | [`logic_diagram`](#logic_diagram) | [Full adder](#logic_diagram-full-adder), [Ieee terminals](#logic_diagram-ieee-terminals), [Logic statement](#logic_diagram-logic-statement), [Nand only](#logic_diagram-nand-only), [Nor only xor](#logic_diagram-nor-only-xor), [Sum of products](#logic_diagram-sum-of-products) |
+| [`magnetic_field`](#magnetic_field) | [Bar magnet needles](#magnetic_field-bar-magnet-needles), [Compass in a solenoid](#magnetic_field-compass-in-a-solenoid), [Current loop](#magnetic_field-current-loop), [Helmholtz coils](#magnetic_field-helmholtz-coils), [Horseshoe magnet](#magnetic_field-horseshoe-magnet), [Opposite wires field](#magnetic_field-opposite-wires-field), [Parallel wires same current](#magnetic_field-parallel-wires-same-current), [Solenoid](#magnetic_field-solenoid), [Solenoid statement](#magnetic_field-solenoid-statement), [Straight wire](#magnetic_field-straight-wire), [Two magnets repel](#magnetic_field-two-magnets-repel) |
 | [`mechanical_drawing`](#mechanical_drawing) | [Bracket statement](#mechanical_drawing-bracket-statement), [Cover counterbored circle](#mechanical_drawing-cover-counterbored-circle), [Flange section](#mechanical_drawing-flange-section), [Guide plate iso comma](#mechanical_drawing-guide-plate-iso-comma), [Shaft with keyway](#mechanical_drawing-shaft-with-keyway), [Spindle grooves](#mechanical_drawing-spindle-grooves), [Support with boss](#mechanical_drawing-support-with-boss) |
 | [`mechanics`](#mechanics) | [Atwood machine](#mechanics-atwood-machine), [Cantilever](#mechanics-cantilever), [Floating block](#mechanics-floating-block), [Free body incline](#mechanics-free-body-incline), [Incline pulley](#mechanics-incline-pulley), [Pendulum](#mechanics-pendulum), [Projectile](#mechanics-projectile), [Satellite](#mechanics-satellite), [Simply supported beam](#mechanics-simply-supported-beam), [Spring oscillator](#mechanics-spring-oscillator) |
 | [`optics`](#optics) | [Astronomical telescope](#optics-astronomical-telescope), [Concave mirror](#optics-concave-mirror), [Converging real image](#optics-converging-real-image), [Convex mirror](#optics-convex-mirror), [Diverging lens](#optics-diverging-lens), [Exercise blank](#optics-exercise-blank), [Magnifier](#optics-magnifier), [Microscope](#optics-microscope), [Plane mirror](#optics-plane-mirror), [Prism](#optics-prism), [Prism dispersion](#optics-prism-dispersion), [Refraction air water](#optics-refraction-air-water), [Total internal reflection](#optics-total-internal-reflection) |
@@ -2164,6 +2169,652 @@ Schematic sections of floors (rib and block, solid slab, timber), flat roofs and
   "pitch_deg": 35.4,
   "slope_percent": 71.1,
   "purlins": 7
+}
+```
+
+</details>
+
+## charged_particle
+
+Charged particles in electric and magnetic fields: deflection between plates and on a screen, circles in a magnetic field, mass spectrograph, velocity selector, cyclotron and Hall effect, with speeds, radii and deflections computed.
+
+<a id="charged_particle-cyclotron-proton"></a>
+### Cyclotron proton
+
+![charged_particle / cyclotron_proton](charged_particle/cyclotron_proton.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "cyclotron",
+    "particle": "proton",
+    "field": 1.5,
+    "voltage": 40000,
+    "radius": 50,
+    "turns": 3
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "cyclotron",
+  "length_unit": "cm",
+  "formulas": {
+    "frequency": "f = |q| B / (2 pi m), whatever the radius",
+    "energy_per_crossing": "|q| U",
+    "final_speed": "v = |q| B R / m",
+    "radius": "R_n is proportional to sqrt(n)"
+  },
+  "particle": "p",
+  "charge_C": 1.602e-19,
+  "mass_kg": 1.673e-27,
+  "speed_m_per_s": 71840000.0,
+  "kinetic_energy_J": 4.316e-12,
+  "kinetic_energy_eV": 26940000.0,
+  "relativity_note": "v is 24 % of the speed of light: the classical formulas used here are only approximate.",
+  "frequency_Hz": 22870000.0,
+  "final_energy_MeV": 26.94,
+  "gap_crossings": 674,
+  "real_turns": 336.8,
+  "drawn_turns": 3.0
+}
+```
+
+</details>
+
+<a id="charged_particle-electron-full-circle"></a>
+### Electron full circle
+
+![charged_particle / electron_full_circle](charged_particle/electron_full_circle.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "qualitative": true,
+  "scene": {
+    "type": "magnetic",
+    "particle": "electron",
+    "region": "plane",
+    "direction": "in"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "magnetic",
+  "length_unit": "cm",
+  "region": "plane",
+  "rotation": "clockwise",
+  "path": "full circle",
+  "formulas": {
+    "force": "F = |q| v B, towards the centre",
+    "radius": "R = m v / (|q| B)",
+    "period": "T = 2 pi m / (|q| B)",
+    "work": "the magnetic force does no work: v stays constant",
+    "deviation": "sin(theta) = l / R"
+  }
+}
+```
+
+</details>
+
+<a id="charged_particle-electron-screen"></a>
+### Electron screen
+
+![charged_particle / electron_screen](charged_particle/electron_screen.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "deflection",
+    "particle": "electron",
+    "accelerating_voltage": 1000,
+    "voltage": 80,
+    "gap": 2,
+    "length": 6,
+    "screen_distance": 15,
+    "gun": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "deflection",
+  "length_unit": "cm",
+  "force_towards": "top plate",
+  "path": "parabola between the plates, straight line after",
+  "formulas": {
+    "field": "E = U / d",
+    "acceleration": "a = |q| U / (m d)",
+    "trajectory": "y = |q| U x^2 / (2 m d v0^2)",
+    "exit_deflection": "y_S = |q| U L^2 / (2 m d v0^2)",
+    "exit_angle": "tan(alpha) = |q| U L / (m d v0^2)",
+    "screen_deflection": "Y = |q| U L (L/2 + D) / (m d v0^2)",
+    "speed": "v0 = sqrt(2 |q| U0 / m)"
+  },
+  "particle": "e^-",
+  "charge_C": -1.602e-19,
+  "mass_kg": 9.109e-31,
+  "speed_m_per_s": 18760000.0,
+  "kinetic_energy_J": 1.602e-16,
+  "kinetic_energy_eV": 1000.0,
+  "field_V_per_m": 4000.0,
+  "force_N": 6.409e-16,
+  "acceleration_m_per_s2": 703500000000000.0,
+  "force_to_weight": 71720000000000.0,
+  "hits_plate": false,
+  "time_between_plates_s": 3.199e-09,
+  "exit_deflection": 0.36,
+  "exit_angle_deg": 6.843,
+  "exit_vy_m_per_s": 2251000.0,
+  "exit_speed_m_per_s": 18890000.0,
+  "energy_gained_J": 2.307e-18,
+  "largest_voltage_to_get_out_V": 222.2,
+  "screen_deflection": 2.16,
+  "deflection_per_volt": 0.027
+}
+```
+
+</details>
+
+<a id="charged_particle-electron-strip-screen"></a>
+### Electron strip screen
+
+![charged_particle / electron_strip_screen](charged_particle/electron_strip_screen.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "scene": {
+    "type": "magnetic",
+    "particle": "electron",
+    "accelerating_voltage": 2000,
+    "field": 0.002,
+    "direction": "in",
+    "region": "strip",
+    "strip_width": 3,
+    "screen_distance": 12
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "magnetic",
+  "length_unit": "cm",
+  "region": "strip",
+  "rotation": "clockwise",
+  "path": "arc of circle",
+  "formulas": {
+    "force": "F = |q| v B, towards the centre",
+    "radius": "R = m v / (|q| B)",
+    "period": "T = 2 pi m / (|q| B)",
+    "work": "the magnetic force does no work: v stays constant",
+    "deviation": "sin(theta) = l / R"
+  },
+  "particle": "e^-",
+  "charge_C": -1.602e-19,
+  "mass_kg": 9.109e-31,
+  "speed_m_per_s": 26520000.0,
+  "kinetic_energy_J": 3.204e-16,
+  "kinetic_energy_eV": 2000.0,
+  "field_T": 0.002,
+  "force_N": 8.499e-15,
+  "radius": 7.54,
+  "period_s": 1.786e-08,
+  "frequency_Hz": 55980000.0,
+  "time_in_field_s": 1.163e-09,
+  "deviation_deg": 23.44,
+  "largest_speed_for_a_half_turn_m_per_s": 10550000.0,
+  "screen_deflection": 4.525
+}
+```
+
+</details>
+
+<a id="charged_particle-hall-effect-copper"></a>
+### Hall effect copper
+
+![charged_particle / hall_effect_copper](charged_particle/hall_effect_copper.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "hall",
+    "material": "copper",
+    "current": 5,
+    "field": 1.2,
+    "thickness": 0.1,
+    "width_of_plate": 10,
+    "density": 8.5e+28
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "hall",
+  "carriers": "electrons",
+  "carriers_pushed_to": "top edge",
+  "positive_edge": "bottom",
+  "formulas": {
+    "hall_voltage": "U_H = I B / (n e b), b the thickness along B",
+    "force": "F = e v B",
+    "hall_field": "E_H = v B"
+  },
+  "hall_voltage_V": 4.406e-06,
+  "carrier_density_per_m3": 8.5e+28,
+  "hall_coefficient_m3_per_C": -7.343e-11,
+  "drift_speed_m_per_s": 0.0003671,
+  "hall_field_V_per_m": 0.0004406,
+  "magnetic_force_N": 7.059e-23
+}
+```
+
+</details>
+
+<a id="charged_particle-particle-hits-the-plate"></a>
+### Particle hits the plate
+
+![charged_particle / particle_hits_the_plate](charged_particle/particle_hits_the_plate.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "deflection",
+    "particle": "electron",
+    "speed": 10000000.0,
+    "voltage": 200,
+    "gap": 4,
+    "length": 12,
+    "positive_plate": "bottom"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "deflection",
+  "length_unit": "cm",
+  "force_towards": "bottom plate",
+  "path": "parabola between the plates, straight line after",
+  "formulas": {
+    "field": "E = U / d",
+    "acceleration": "a = |q| U / (m d)",
+    "trajectory": "y = |q| U x^2 / (2 m d v0^2)",
+    "exit_deflection": "y_S = |q| U L^2 / (2 m d v0^2)",
+    "exit_angle": "tan(alpha) = |q| U L / (m d v0^2)",
+    "screen_deflection": "Y = |q| U L (L/2 + D) / (m d v0^2)",
+    "speed": "v0 = sqrt(2 |q| U0 / m)"
+  },
+  "particle": "e^-",
+  "charge_C": -1.602e-19,
+  "mass_kg": 9.109e-31,
+  "speed_m_per_s": 10000000.0,
+  "kinetic_energy_J": 4.555e-17,
+  "kinetic_energy_eV": 284.3,
+  "field_V_per_m": 5000.0,
+  "force_N": 8.011e-16,
+  "acceleration_m_per_s2": 879400000000000.0,
+  "force_to_weight": 89640000000000.0,
+  "hits_plate": true,
+  "time_between_plates_s": 6.744e-09,
+  "impact_x": 6.744,
+  "smallest_speed_to_get_out_m_per_s": 17790000.0
+}
+```
+
+</details>
+
+<a id="charged_particle-potassium-isotopes"></a>
+### Potassium isotopes
+
+![charged_particle / potassium_isotopes](charged_particle/potassium_isotopes.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Separating two isotopes of potassium",
+  "scene": {
+    "type": "spectrograph",
+    "ions": [
+      {
+        "charge_number": 1,
+        "mass_u": 38.964,
+        "label": "{}^{39}\\mathrm{K}^+"
+      },
+      {
+        "charge_number": 1,
+        "mass_u": 40.962,
+        "label": "{}^{41}\\mathrm{K}^+"
+      }
+    ],
+    "accelerating_voltage": 1000,
+    "field": 0.1
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "spectrograph",
+  "length_unit": "cm",
+  "field_direction": "in",
+  "impacts_side": "right",
+  "formulas": {
+    "speed": "v = sqrt(2 |q| U / m)",
+    "radius": "R = (1/B) sqrt(2 m U / |q|)",
+    "impact": "OI = 2 R",
+    "ratio": "R1 / R2 = sqrt(m1 / m2) for the same charge"
+  },
+  "ions": [
+    {
+      "ion": "{}^{39}\\mathrm{K}^+",
+      "mass_kg": 6.47e-26,
+      "charge_C": 1.602e-19,
+      "speed_m_per_s": 70370.0,
+      "radius": 28.42,
+      "impact_distance": 56.84
+    },
+    {
+      "ion": "{}^{41}\\mathrm{K}^+",
+      "mass_kg": 6.802e-26,
+      "charge_C": 1.602e-19,
+      "speed_m_per_s": 68640.0,
+      "radius": 29.14,
+      "impact_distance": 58.28
+    }
+  ],
+  "separations": [
+    {
+      "between": [
+        "{}^{39}\\mathrm{K}^+",
+        "{}^{41}\\mathrm{K}^+"
+      ],
+      "distance": 1.439
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="charged_particle-proton-half-circle"></a>
+### Proton half circle
+
+![charged_particle / proton_half_circle](charged_particle/proton_half_circle.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "magnetic",
+    "particle": "proton",
+    "speed": 2000000.0,
+    "field": 0.5,
+    "direction": "out"
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "magnetic",
+  "length_unit": "cm",
+  "region": "half_plane",
+  "rotation": "clockwise",
+  "path": "half circle",
+  "formulas": {
+    "force": "F = |q| v B, towards the centre",
+    "radius": "R = m v / (|q| B)",
+    "period": "T = 2 pi m / (|q| B)",
+    "work": "the magnetic force does no work: v stays constant",
+    "deviation": "sin(theta) = l / R"
+  },
+  "particle": "p",
+  "charge_C": 1.602e-19,
+  "mass_kg": 1.673e-27,
+  "speed_m_per_s": 2000000.0,
+  "kinetic_energy_J": 3.345e-15,
+  "kinetic_energy_eV": 20880.0,
+  "field_T": 0.5,
+  "force_N": 1.602e-13,
+  "radius": 4.176,
+  "period_s": 1.312e-07,
+  "frequency_Hz": 7623000.0,
+  "time_in_field_s": 6.559e-08,
+  "deviation_deg": 180.0,
+  "exit_distance": 8.352
+}
+```
+
+</details>
+
+<a id="charged_particle-proton-statement-french"></a>
+### Proton statement french
+
+![charged_particle / proton_statement_french](charged_particle/proton_statement_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "statement": true,
+  "scene": {
+    "type": "deflection",
+    "particle": "proton",
+    "speed": 500000,
+    "voltage": 400,
+    "gap": 4,
+    "length": 10
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "deflection",
+  "length_unit": "cm",
+  "force_towards": "bottom plate",
+  "path": "parabola between the plates, straight line after",
+  "formulas": {
+    "field": "E = U / d",
+    "acceleration": "a = |q| U / (m d)",
+    "trajectory": "y = |q| U x^2 / (2 m d v0^2)",
+    "exit_deflection": "y_S = |q| U L^2 / (2 m d v0^2)",
+    "exit_angle": "tan(alpha) = |q| U L / (m d v0^2)",
+    "screen_deflection": "Y = |q| U L (L/2 + D) / (m d v0^2)",
+    "speed": "v0 = sqrt(2 |q| U0 / m)"
+  },
+  "particle": "p",
+  "charge_C": 1.602e-19,
+  "mass_kg": 1.673e-27,
+  "speed_m_per_s": 500000.0,
+  "kinetic_energy_J": 2.091e-16,
+  "kinetic_energy_eV": 1305.0,
+  "field_V_per_m": 10000.0,
+  "force_N": 1.602e-15,
+  "acceleration_m_per_s2": 957900000000.0,
+  "force_to_weight": 97640000000.0,
+  "hits_plate": false,
+  "time_between_plates_s": 2e-07,
+  "exit_deflection": 1.916,
+  "exit_angle_deg": 20.96,
+  "exit_vy_m_per_s": 191600.0,
+  "exit_speed_m_per_s": 535400.0,
+  "energy_gained_J": 3.069e-17,
+  "largest_voltage_to_get_out_V": 417.6
+}
+```
+
+</details>
+
+<a id="charged_particle-wien-filter"></a>
+### Wien filter
+
+![charged_particle / wien_filter](charged_particle/wien_filter.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "velocity_selector",
+    "particle": "proton",
+    "voltage": 2000,
+    "gap": 4,
+    "length": 20,
+    "field": 0.1,
+    "speeds": [
+      470000,
+      500000,
+      530000
+    ]
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "velocity_selector",
+  "length_unit": "cm",
+  "field_direction": "in",
+  "forces_opposed": true,
+  "formulas": {
+    "electric_force": "F_E = |q| E",
+    "magnetic_force": "F_B = |q| v B",
+    "selected_speed": "v = E / B"
+  },
+  "particle": "p",
+  "charge_C": 1.602e-19,
+  "mass_kg": 1.673e-27,
+  "electric_field_V_per_m": 50000.0,
+  "field_T": 0.1,
+  "selected_speed_m_per_s": 500000.0,
+  "particles": [
+    {
+      "speed_m_per_s": 470000.0,
+      "electric_force_N": 8.011e-15,
+      "magnetic_force_N": 7.53e-15,
+      "bends_towards": "bottom",
+      "exit_deflection": 0.5607
+    },
+    {
+      "speed_m_per_s": 500000.0,
+      "electric_force_N": 8.011e-15,
+      "magnetic_force_N": 8.011e-15,
+      "bends_towards": "straight",
+      "exit_deflection": 0.0
+    },
+    {
+      "speed_m_per_s": 530000.0,
+      "electric_force_N": 8.011e-15,
+      "magnetic_force_N": 8.492e-15,
+      "bends_towards": "top",
+      "exit_deflection": 0.5455
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="charged_particle-wien-filter-principle"></a>
+### Wien filter principle
+
+![charged_particle / wien_filter_principle](charged_particle/wien_filter_principle.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "qualitative": true,
+  "scene": {
+    "type": "velocity_selector",
+    "particle": "electron",
+    "positive_plate": "bottom"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "velocity_selector",
+  "length_unit": "cm",
+  "field_direction": "out",
+  "forces_opposed": true,
+  "formulas": {
+    "electric_force": "F_E = |q| E",
+    "magnetic_force": "F_B = |q| v B",
+    "selected_speed": "v = E / B"
+  }
 }
 ```
 
@@ -10514,6 +11165,959 @@ Topographic profiles and geological cross-sections, built from what is given: po
 
 </details>
 
+## electric_field
+
+Electric fields: field lines, equipotentials and Coulomb forces of point charges, the field at any point, a plane capacitor with a charged drop, a charged pendulum in equilibrium, a dipole and its couple.
+
+<a id="electric_field-capacitor-potentials"></a>
+### Capacitor potentials
+
+![electric_field / capacitor_potentials](electric_field/capacitor_potentials.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "capacitor",
+    "voltage": 400,
+    "gap": 4,
+    "area": 250,
+    "points": [
+      {
+        "distance": 1,
+        "label": "M",
+        "along": 0.35
+      },
+      {
+        "distance": 3,
+        "label": "N",
+        "along": 0.55
+      }
+    ],
+    "show": {
+      "equipotentials": true,
+      "circuit": true
+    }
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "capacitor",
+  "length_unit": "cm",
+  "field_direction": "from the top plate to the other",
+  "formulas": {
+    "field": "E = U / d",
+    "potential": "V = E x (from the negative plate)",
+    "capacitance": "C = eps0 epsr S / d",
+    "charge": "Q = C U",
+    "energy": "W = C U^2 / 2"
+  },
+  "field_V_per_m": 10000.0,
+  "capacitance_F": 5.534e-12,
+  "charge_C": 2.214e-09,
+  "energy_J": 4.427e-07,
+  "points": [
+    {
+      "name": "M",
+      "potential_V": 100.0
+    },
+    {
+      "name": "N",
+      "potential_V": 300.0
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="electric_field-charged-pendulum"></a>
+### Charged pendulum
+
+![electric_field / charged_pendulum](electric_field/charged_pendulum.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "pendulum",
+    "charge": 2e-08,
+    "mass": 0.001,
+    "voltage": 30000,
+    "gap": 10,
+    "show": {
+      "force_triangle": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "pendulum",
+  "support": "thread",
+  "charge_sign": "+",
+  "leans_to": "right",
+  "formulas": {
+    "equilibrium": "P + T + F = 0",
+    "angle": "tan(alpha) = |q| E / (m g)"
+  },
+  "charge_C": 2e-08,
+  "mass_kg": 0.001,
+  "field_V_per_m": 300000.0,
+  "angle_deg": 31.48,
+  "weight_N": 0.0098,
+  "electric_force_N": 0.006,
+  "tension_N": 0.01149,
+  "computed": [
+    "electric_field",
+    "angle"
+  ]
+}
+```
+
+</details>
+
+<a id="electric_field-dipole-couple"></a>
+### Dipole couple
+
+![electric_field / dipole_couple](electric_field/dipole_couple.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "dipole",
+    "charge": 1.6e-19,
+    "separation": 0.2,
+    "length_unit": "nm",
+    "electric_field": 1000000.0,
+    "angle": 50
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "dipole",
+  "angle_deg": 50.0,
+  "turns": "clockwise",
+  "equilibrium": {
+    "stable": "p along E (0 degrees)",
+    "unstable": "p opposite to E (180 degrees)"
+  },
+  "formulas": {
+    "moment": "p = q d",
+    "couple": "C = p E sin(theta)",
+    "energy": "W = -p E cos(theta)"
+  },
+  "dipole_moment_C_m": 3.2e-29,
+  "couple_N_m": 2.451e-23,
+  "energy_J": -2.057e-23,
+  "force_on_each_charge_N": 1.6e-13
+}
+```
+
+</details>
+
+<a id="electric_field-dipole-field"></a>
+### Dipole field
+
+![electric_field / dipole_field](electric_field/dipole_field.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Field of a positive and a negative charge",
+  "scene": {
+    "type": "charges",
+    "charges": [
+      {
+        "q": 2e-09,
+        "at": [
+          -3,
+          0
+        ]
+      },
+      {
+        "q": -2e-09,
+        "at": [
+          3,
+          0
+        ]
+      }
+    ],
+    "show": {
+      "equipotentials": true,
+      "forces": false
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "charges",
+  "length_unit": "cm",
+  "charges": [
+    {
+      "name": "q_1",
+      "q_C": 2e-09,
+      "at": [
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "name": "q_2",
+      "q_C": -2e-09,
+      "at": [
+        3.0,
+        0.0
+      ]
+    }
+  ],
+  "total_charge_C": 0.0,
+  "formulas": {
+    "field": "E = k |q| / r^2",
+    "potential": "V = k q / r",
+    "force": "F = k |q1 q2| / r^2",
+    "k": "8.99e9 N m^2 / C^2"
+  },
+  "pairs": [
+    {
+      "between": [
+        "q_1",
+        "q_2"
+      ],
+      "distance": 6.0,
+      "F_N": 9.986e-06,
+      "potential_energy_J": -5.992e-07,
+      "kind": "attraction"
+    }
+  ],
+  "forces": [
+    {
+      "on": "q_1",
+      "Fx_N": 9.986e-06,
+      "Fy_N": 0.0,
+      "F_N": 9.986e-06,
+      "angle_deg": 0.0
+    },
+    {
+      "on": "q_2",
+      "Fx_N": -9.986e-06,
+      "Fy_N": -0.0,
+      "F_N": 9.986e-06,
+      "angle_deg": -180.0
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="electric_field-field-at-a-point"></a>
+### Field at a point
+
+![electric_field / field_at_a_point](electric_field/field_at_a_point.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "scene": {
+    "type": "charges",
+    "charges": [
+      {
+        "q": 3e-09,
+        "at": [
+          0,
+          0
+        ],
+        "label": "q_A"
+      },
+      {
+        "q": -2e-09,
+        "at": [
+          6,
+          0
+        ],
+        "label": "q_B"
+      }
+    ],
+    "probes": [
+      {
+        "at": [
+          2.5,
+          3.5
+        ],
+        "label": "M"
+      }
+    ],
+    "show": {
+      "field_lines": false,
+      "forces": false,
+      "distances": true,
+      "grid": true
+    }
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "charges",
+  "length_unit": "cm",
+  "charges": [
+    {
+      "name": "q_A",
+      "q_C": 3e-09,
+      "at": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "q_B",
+      "q_C": -2e-09,
+      "at": [
+        6.0,
+        0.0
+      ]
+    }
+  ],
+  "total_charge_C": 1e-09,
+  "formulas": {
+    "field": "E = k |q| / r^2",
+    "potential": "V = k q / r",
+    "force": "F = k |q1 q2| / r^2",
+    "k": "8.99e9 N m^2 / C^2"
+  },
+  "pairs": [
+    {
+      "between": [
+        "q_A",
+        "q_B"
+      ],
+      "distance": 6.0,
+      "F_N": 1.498e-05,
+      "potential_energy_J": -8.988e-07,
+      "kind": "attraction"
+    }
+  ],
+  "forces": [
+    {
+      "on": "q_A",
+      "Fx_N": 1.498e-05,
+      "Fy_N": 0.0,
+      "F_N": 1.498e-05,
+      "angle_deg": 0.0
+    },
+    {
+      "on": "q_B",
+      "Fx_N": -1.498e-05,
+      "Fy_N": -0.0,
+      "F_N": 1.498e-05,
+      "angle_deg": -180.0
+    }
+  ],
+  "probes": [
+    {
+      "name": "M",
+      "at": [
+        2.5,
+        3.5
+      ],
+      "angle_deg": 26.03,
+      "Ex_V_per_m": 13660.0,
+      "Ey_V_per_m": 6672.0,
+      "E_V_per_m": 15200.0,
+      "V_volt": 263.7,
+      "contributions": [
+        {
+          "from": "q_A",
+          "E_V_per_m": 14570.0
+        },
+        {
+          "from": "q_B",
+          "E_V_per_m": 7337.0
+        }
+      ]
+    }
+  ],
+  "field_is_zero_at": [
+    [
+      32.7,
+      0.0
+    ]
+  ]
+}
+```
+
+</details>
+
+<a id="electric_field-millikan-drop"></a>
+### Millikan drop
+
+![electric_field / millikan_drop](electric_field/millikan_drop.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "capacitor",
+    "voltage": 612.5,
+    "gap": 1.5,
+    "body": {
+      "q": -4.8e-19,
+      "mass": 2e-15,
+      "label": "q"
+    }
+  },
+  "digits": 4
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "capacitor",
+  "length_unit": "cm",
+  "field_direction": "from the top plate to the other",
+  "formulas": {
+    "field": "E = U / d",
+    "potential": "V = E x (from the negative plate)",
+    "capacitance": "C = eps0 epsr S / d",
+    "charge": "Q = C U",
+    "energy": "W = C U^2 / 2"
+  },
+  "field_V_per_m": 40830.0,
+  "electric_force_towards": "top",
+  "electric_force_N": 1.96e-14,
+  "weight_N": 1.96e-14,
+  "net_force_up_N": 0.0,
+  "in_equilibrium": true,
+  "voltage_for_equilibrium_V": 612.5
+}
+```
+
+</details>
+
+<a id="electric_field-quadrupole"></a>
+### Quadrupole
+
+![electric_field / quadrupole](electric_field/quadrupole.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "qualitative": true,
+  "scene": {
+    "type": "charges",
+    "lines_per_charge": 12,
+    "charges": [
+      {
+        "q": 1,
+        "at": [
+          -2,
+          -2
+        ]
+      },
+      {
+        "q": -1,
+        "at": [
+          2,
+          -2
+        ]
+      },
+      {
+        "q": 1,
+        "at": [
+          2,
+          2
+        ]
+      },
+      {
+        "q": -1,
+        "at": [
+          -2,
+          2
+        ]
+      }
+    ],
+    "show": {
+      "forces": false
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "charges",
+  "length_unit": "cm",
+  "charges": [
+    {
+      "name": "q_1",
+      "q_C": 1.0,
+      "at": [
+        -2.0,
+        -2.0
+      ]
+    },
+    {
+      "name": "q_2",
+      "q_C": -1.0,
+      "at": [
+        2.0,
+        -2.0
+      ]
+    },
+    {
+      "name": "q_3",
+      "q_C": 1.0,
+      "at": [
+        2.0,
+        2.0
+      ]
+    },
+    {
+      "name": "q_4",
+      "q_C": -1.0,
+      "at": [
+        -2.0,
+        2.0
+      ]
+    }
+  ],
+  "total_charge_C": 0.0,
+  "formulas": {
+    "field": "E = k |q| / r^2",
+    "potential": "V = k q / r",
+    "force": "F = k |q1 q2| / r^2",
+    "k": "8.99e9 N m^2 / C^2"
+  },
+  "pairs": [
+    {
+      "between": [
+        "q_1",
+        "q_2"
+      ],
+      "kind": "attraction"
+    },
+    {
+      "between": [
+        "q_1",
+        "q_3"
+      ],
+      "kind": "repulsion"
+    },
+    {
+      "between": [
+        "q_1",
+        "q_4"
+      ],
+      "kind": "attraction"
+    },
+    {
+      "between": [
+        "q_2",
+        "q_3"
+      ],
+      "kind": "attraction"
+    },
+    {
+      "between": [
+        "q_2",
+        "q_4"
+      ],
+      "kind": "repulsion"
+    },
+    {
+      "between": [
+        "q_3",
+        "q_4"
+      ],
+      "kind": "attraction"
+    }
+  ],
+  "forces": [
+    {
+      "on": "q_1",
+      "angle_deg": 45.0
+    },
+    {
+      "on": "q_2",
+      "angle_deg": 135.0
+    },
+    {
+      "on": "q_3",
+      "angle_deg": -135.0
+    },
+    {
+      "on": "q_4",
+      "angle_deg": -45.0
+    }
+  ],
+  "field_is_zero_at": [
+    [
+      -8.864e-18,
+      2.224e-17
+    ]
+  ]
+}
+```
+
+</details>
+
+<a id="electric_field-rod-statement-french"></a>
+### Rod statement french
+
+![electric_field / rod_statement_french](electric_field/rod_statement_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "statement": true,
+  "scene": {
+    "type": "pendulum",
+    "support": "rod",
+    "charge": -0.0002,
+    "electric_field": 500,
+    "field_direction": "left",
+    "angle": 25,
+    "g": 10
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "pendulum",
+  "support": "rod",
+  "charge_sign": "-",
+  "leans_to": "right",
+  "formulas": {
+    "equilibrium": "moments about O: F L cos(a) = P (L/2) sin(a)",
+    "angle": "tan(alpha) = 2 |q| E / (m g)"
+  },
+  "charge_C": -0.0002,
+  "mass_kg": 0.04289,
+  "field_V_per_m": 500.0,
+  "angle_deg": 25.0,
+  "weight_N": 0.4289,
+  "electric_force_N": 0.1,
+  "reaction_at_O_N": 0.4404,
+  "computed": [
+    "mass"
+  ]
+}
+```
+
+</details>
+
+<a id="electric_field-triangle-statement"></a>
+### Triangle statement
+
+![electric_field / triangle_statement](electric_field/triangle_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "statement": true,
+  "scene": {
+    "type": "charges",
+    "charges": [
+      {
+        "q": 1e-06,
+        "at": [
+          0,
+          0
+        ],
+        "label": "q_A"
+      },
+      {
+        "q": 1e-06,
+        "at": [
+          6,
+          0
+        ],
+        "label": "q_B"
+      },
+      {
+        "q": -2e-06,
+        "at": [
+          3,
+          5.196
+        ],
+        "label": "q_C"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "charges",
+  "length_unit": "cm",
+  "charges": [
+    {
+      "name": "q_A",
+      "q_C": 1e-06,
+      "at": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "q_B",
+      "q_C": 1e-06,
+      "at": [
+        6.0,
+        0.0
+      ]
+    },
+    {
+      "name": "q_C",
+      "q_C": -2e-06,
+      "at": [
+        3.0,
+        5.196
+      ]
+    }
+  ],
+  "total_charge_C": 0.0,
+  "formulas": {
+    "field": "E = k |q| / r^2",
+    "potential": "V = k q / r",
+    "force": "F = k |q1 q2| / r^2",
+    "k": "8.99e9 N m^2 / C^2"
+  },
+  "pairs": [
+    {
+      "between": [
+        "q_A",
+        "q_B"
+      ],
+      "distance": 6.0,
+      "F_N": 2.497,
+      "potential_energy_J": 0.1498,
+      "kind": "repulsion"
+    },
+    {
+      "between": [
+        "q_A",
+        "q_C"
+      ],
+      "distance": 6.0,
+      "F_N": 4.993,
+      "potential_energy_J": -0.2996,
+      "kind": "attraction"
+    },
+    {
+      "between": [
+        "q_B",
+        "q_C"
+      ],
+      "distance": 6.0,
+      "F_N": 4.993,
+      "potential_energy_J": -0.2996,
+      "kind": "attraction"
+    }
+  ],
+  "forces": [
+    {
+      "on": "q_A",
+      "Fx_N": 0.0001648,
+      "Fy_N": 4.324,
+      "F_N": 4.324,
+      "angle_deg": 90.0
+    },
+    {
+      "on": "q_B",
+      "Fx_N": -0.0001648,
+      "Fy_N": 4.324,
+      "F_N": 4.324,
+      "angle_deg": 90.0
+    },
+    {
+      "on": "q_C",
+      "Fx_N": -0.0,
+      "Fy_N": -8.649,
+      "F_N": 8.649,
+      "angle_deg": -90.0
+    }
+  ],
+  "field_is_zero_at": [
+    [
+      3.0,
+      -0.8305
+    ]
+  ]
+}
+```
+
+</details>
+
+<a id="electric_field-two-like-charges"></a>
+### Two like charges
+
+![electric_field / two_like_charges](electric_field/two_like_charges.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "charges",
+    "charges": [
+      {
+        "q": 4e-09,
+        "at": [
+          -3,
+          0
+        ],
+        "label": "q_A"
+      },
+      {
+        "q": 1e-09,
+        "at": [
+          3,
+          0
+        ],
+        "label": "q_B"
+      }
+    ],
+    "show": {
+      "forces": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "charges",
+  "length_unit": "cm",
+  "charges": [
+    {
+      "name": "q_A",
+      "q_C": 4e-09,
+      "at": [
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "name": "q_B",
+      "q_C": 1e-09,
+      "at": [
+        3.0,
+        0.0
+      ]
+    }
+  ],
+  "total_charge_C": 5e-09,
+  "formulas": {
+    "field": "E = k |q| / r^2",
+    "potential": "V = k q / r",
+    "force": "F = k |q1 q2| / r^2",
+    "k": "8.99e9 N m^2 / C^2"
+  },
+  "pairs": [
+    {
+      "between": [
+        "q_A",
+        "q_B"
+      ],
+      "distance": 6.0,
+      "F_N": 9.986e-06,
+      "potential_energy_J": 5.992e-07,
+      "kind": "repulsion"
+    }
+  ],
+  "forces": [
+    {
+      "on": "q_A",
+      "Fx_N": -9.986e-06,
+      "Fy_N": 0.0,
+      "F_N": 9.986e-06,
+      "angle_deg": 180.0
+    },
+    {
+      "on": "q_B",
+      "Fx_N": 9.986e-06,
+      "Fy_N": 0.0,
+      "F_N": 9.986e-06,
+      "angle_deg": 0.0
+    }
+  ],
+  "field_is_zero_at": [
+    [
+      1.0,
+      0.0
+    ]
+  ]
+}
+```
+
+</details>
+
 ## foundation_section
 
 Cross-section of a wall on a strip footing (blinding, footing, wall, ring beam, trench, backfill, slab), with the quantities of a bill of quantities.
@@ -16597,6 +18201,536 @@ Graphs (vertices and edges), directed or not, weighted or not.
 
 </details>
 
+## induction
+
+Electromagnetic induction: rod on rails, magnet and coil (Lenz's law), frame that crosses a field, alternator, coil in a changing field, self-induction, transformer, with fluxes, emfs, currents and forces computed and drawn against time.
+
+<a id="induction-alternator"></a>
+### Alternator
+
+![induction / alternator](induction/alternator.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "rotating_coil",
+    "field": 0.2,
+    "turns": 100,
+    "area": 50,
+    "speed_rpm": 3000,
+    "resistance": 50
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rotating_coil",
+  "formulas": {
+    "flux": "Phi = N B S cos(omega t + phi0)",
+    "emf": "e = N B S omega sin(omega t + phi0)",
+    "peak": "Em = N B S omega",
+    "rms": "E = Em / sqrt(2)"
+  },
+  "omega_rad_per_s": 314.2,
+  "frequency_Hz": 50.0,
+  "period_s": 0.02,
+  "largest_flux_Wb": 0.1,
+  "peak_emf_V": 31.42,
+  "rms_emf_V": 22.21,
+  "rms_current_A": 0.4443,
+  "mean_power_W": 9.87
+}
+```
+
+</details>
+
+<a id="induction-changing-field"></a>
+### Changing field
+
+![induction / changing_field](induction/changing_field.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "changing_field",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0.4
+      ],
+      [
+        5,
+        0.4
+      ],
+      [
+        6,
+        0
+      ]
+    ],
+    "turns": 200,
+    "area": 25,
+    "resistance": 10
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "changing_field",
+  "formulas": {
+    "flux": "Phi = N B S cos(theta)",
+    "emf": "e = -N S cos(theta) dB/dt"
+  },
+  "pieces": [
+    {
+      "from_s": 0.0,
+      "to_s": 2.0,
+      "emf_V": -0.1,
+      "current_A": -0.01
+    },
+    {
+      "from_s": 2.0,
+      "to_s": 5.0,
+      "emf_V": -0.0,
+      "current_A": -0.0
+    },
+    {
+      "from_s": 5.0,
+      "to_s": 6.0,
+      "emf_V": 0.2,
+      "current_A": 0.02
+    }
+  ],
+  "largest_flux_Wb": 0.2
+}
+```
+
+</details>
+
+<a id="induction-lenz-magnet-away"></a>
+### Lenz magnet away
+
+![induction / lenz_magnet_away](induction/lenz_magnet_away.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "magnet_coil",
+    "pole": "N",
+    "motion": "away",
+    "turns": 500,
+    "flux_change": 2e-05,
+    "duration": 0.1,
+    "resistance": 20
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "magnet_coil",
+  "face_near_the_magnet": "S",
+  "effect": "the coil attracts the magnet",
+  "current_on_the_front_of_the_coil": "down",
+  "formulas": {
+    "emf": "e = -N dPhi/dt"
+  },
+  "mean_emf_V": 0.1,
+  "mean_current_A": 0.005
+}
+```
+
+</details>
+
+<a id="induction-lenz-magnet-towards"></a>
+### Lenz magnet towards
+
+![induction / lenz_magnet_towards](induction/lenz_magnet_towards.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "magnet_coil",
+    "pole": "N",
+    "motion": "towards"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "magnet_coil",
+  "face_near_the_magnet": "N",
+  "effect": "the coil repels the magnet",
+  "current_on_the_front_of_the_coil": "up",
+  "formulas": {
+    "emf": "e = -N dPhi/dt"
+  }
+}
+```
+
+</details>
+
+<a id="induction-limit-speed-french"></a>
+### Limit speed french
+
+![induction / limit_speed_french](induction/limit_speed_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "moving_rod",
+    "field": 1,
+    "length": 50,
+    "pulling_force": 0.2,
+    "mass": 0.05,
+    "resistance": 2,
+    "direction": "out"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "moving_rod",
+  "current_in_the_rod": "down",
+  "loop_current": "clockwise",
+  "force_direction": "left",
+  "formulas": {
+    "emf": "|e| = B L v",
+    "current": "I = |e| / R",
+    "force": "F = I L B = B^2 L^2 v / R",
+    "power": "P = |e| I = F v"
+  },
+  "speed_m_per_s": 1.6,
+  "emf_V": 0.8,
+  "current_A": 0.4,
+  "force_N": 0.2,
+  "power_W": 0.32,
+  "time_constant_s": 0.4
+}
+```
+
+</details>
+
+<a id="induction-loop-statement-french"></a>
+### Loop statement french
+
+![induction / loop_statement_french](induction/loop_statement_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "statement": true,
+  "scene": {
+    "type": "moving_loop",
+    "field": 0.4,
+    "loop_width": 10,
+    "loop_height": 10,
+    "region": 30,
+    "speed": 0.5,
+    "direction": "out"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "moving_loop",
+  "positive_way": "counterclockwise",
+  "current_while_entering": "clockwise",
+  "current_while_leaving": "counterclockwise",
+  "formulas": {
+    "flux": "Phi = N B b x",
+    "emf": "|e| = N B b v",
+    "force": "F = N I b B, against the motion"
+  },
+  "largest_flux_Wb": 0.004,
+  "emf_V": 0.02,
+  "times_s": {
+    "fully_in": 0.2,
+    "starts_to_leave": 0.6,
+    "out": 0.8
+  }
+}
+```
+
+</details>
+
+<a id="induction-loop-through-a-field"></a>
+### Loop through a field
+
+![induction / loop_through_a_field](induction/loop_through_a_field.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "moving_loop",
+    "field": 0.4,
+    "loop_width": 4,
+    "loop_height": 5,
+    "region": 12,
+    "speed": 0.2,
+    "resistance": 0.05,
+    "direction": "in"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "moving_loop",
+  "positive_way": "counterclockwise",
+  "current_while_entering": "counterclockwise",
+  "current_while_leaving": "clockwise",
+  "formulas": {
+    "flux": "Phi = N B b x",
+    "emf": "|e| = N B b v",
+    "force": "F = N I b B, against the motion"
+  },
+  "largest_flux_Wb": 0.0008,
+  "emf_V": 0.004,
+  "times_s": {
+    "fully_in": 0.2,
+    "starts_to_leave": 0.6,
+    "out": 0.8
+  },
+  "current_A": 0.08,
+  "force_N": 0.0016,
+  "energy_J": 0.000128
+}
+```
+
+</details>
+
+<a id="induction-moving-rod"></a>
+### Moving rod
+
+![induction / moving_rod](induction/moving_rod.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "moving_rod",
+    "field": 0.5,
+    "length": 20,
+    "speed": 4,
+    "resistance": 0.8,
+    "direction": "in"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "moving_rod",
+  "current_in_the_rod": "up",
+  "loop_current": "counterclockwise",
+  "force_direction": "left",
+  "formulas": {
+    "emf": "|e| = B L v",
+    "current": "I = |e| / R",
+    "force": "F = I L B = B^2 L^2 v / R",
+    "power": "P = |e| I = F v"
+  },
+  "speed_m_per_s": 4.0,
+  "emf_V": 0.4,
+  "current_A": 0.5,
+  "force_N": 0.05,
+  "power_W": 0.2
+}
+```
+
+</details>
+
+<a id="induction-self-induction-french"></a>
+### Self induction french
+
+![induction / self_induction_french](induction/self_induction_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "scene": {
+    "type": "self_induction",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        10,
+        0.2
+      ],
+      [
+        15,
+        0.2
+      ],
+      [
+        20,
+        -0.2
+      ],
+      [
+        30,
+        0
+      ]
+    ],
+    "inductance": 0.05,
+    "resistance": 5,
+    "quantity": "voltage"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "self_induction",
+  "formulas": {
+    "emf": "e = -L di/dt",
+    "voltage": "u = r i + L di/dt",
+    "energy": "E = L i^2 / 2"
+  },
+  "pieces": [
+    {
+      "from_s": 0.0,
+      "to_s": 0.01,
+      "emf_V": -1.0
+    },
+    {
+      "from_s": 0.01,
+      "to_s": 0.015,
+      "emf_V": -0.0
+    },
+    {
+      "from_s": 0.015,
+      "to_s": 0.02,
+      "emf_V": 4.0
+    },
+    {
+      "from_s": 0.02,
+      "to_s": 0.03,
+      "emf_V": -1.0
+    }
+  ],
+  "largest_energy_J": 0.001
+}
+```
+
+</details>
+
+<a id="induction-transformer"></a>
+### Transformer
+
+![induction / transformer](induction/transformer.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "transformer",
+    "primary_turns": 1000,
+    "secondary_turns": 50,
+    "primary_voltage": 220,
+    "load": 22,
+    "efficiency": 0.95
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "transformer",
+  "formulas": {
+    "ratio": "m = N2 / N1 = U2 / U1",
+    "ideal": "I1 / I2 = N2 / N1",
+    "efficiency": "eta = P2 / P1"
+  },
+  "ratio": 0.05,
+  "kind": "step-down",
+  "N1": 1000,
+  "N2": 50,
+  "U1_V": 220.0,
+  "U2_V": 11.0,
+  "I1_A": 0.02632,
+  "I2_A": 0.5,
+  "P1_W": 5.789,
+  "P2_W": 5.5
+}
+```
+
+</details>
+
 ## karnaugh_map
 
 Karnaugh maps of 2 to 4 variables in Gray code: the ones, zeros and don't cares, the groups of a minimal sum of products or product of sums circled in colour, wrapping round the edges
@@ -17272,6 +19406,463 @@ Karnaugh maps of 2 to 4 variables in Gray code: the ones, zeros and don't cares,
 
 </details>
 
+## laplace_force
+
+The force of a magnetic field on a current: rod on horizontal or inclined rails, hanging and pivoted rods in equilibrium, Barlow's wheel, couple on a coil, moving coil meter, Cotton's balance, parallel conductors, with forces, angles and moments computed.
+
+<a id="laplace_force-barlow-wheel"></a>
+### Barlow wheel
+
+![laplace_force / barlow_wheel](laplace_force/barlow_wheel.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "barlow_wheel",
+    "current": 12,
+    "field": 0.05,
+    "radius": 10,
+    "speed_rpm": 90
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "barlow_wheel",
+  "force_direction": "left",
+  "turns": "clockwise",
+  "formulas": {
+    "force": "F = I R B, at the middle of the radius",
+    "moment": "M = I B R^2 / 2",
+    "power": "P = M omega",
+    "emf": "e = B omega R^2 / 2"
+  },
+  "force_N": 0.06,
+  "moment_N_m": 0.003,
+  "power_W": 0.02827,
+  "back_emf_V": 0.002356
+}
+```
+
+</details>
+
+<a id="laplace_force-cotton-balance"></a>
+### Cotton balance
+
+![laplace_force / cotton_balance](laplace_force/cotton_balance.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "balance",
+    "current": 10,
+    "length": 2,
+    "mass": 0.0016,
+    "arm_field": 1,
+    "arm_mass": 1
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "balance",
+  "current_in_the_conductor": "right",
+  "force_direction": "down",
+  "formulas": {
+    "equilibrium": "I L B d1 = m g d2"
+  },
+  "force_N": 0.01568,
+  "weight_N": 0.01568,
+  "in_equilibrium": true,
+  "computed": {
+    "field": 0.0784
+  }
+}
+```
+
+</details>
+
+<a id="laplace_force-cotton-balance-statement"></a>
+### Cotton balance statement
+
+![laplace_force / cotton_balance_statement](laplace_force/cotton_balance_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "statement": true,
+  "scene": {
+    "type": "balance",
+    "current": 10,
+    "length": 2,
+    "mass": 0.0008,
+    "arm_field": 1,
+    "arm_mass": 1
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "balance",
+  "current_in_the_conductor": "right",
+  "force_direction": "down",
+  "formulas": {
+    "equilibrium": "I L B d1 = m g d2"
+  },
+  "force_N": 0.00784,
+  "weight_N": 0.00784,
+  "in_equilibrium": true,
+  "computed": {
+    "field": 0.0392
+  }
+}
+```
+
+</details>
+
+<a id="laplace_force-couple-on-a-coil"></a>
+### Couple on a coil
+
+![laplace_force / couple_on_a_coil](laplace_force/couple_on_a_coil.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "coil",
+    "turns": 50,
+    "current": 0.4,
+    "field": 0.3,
+    "height": 6,
+    "coil_width": 4,
+    "angle": 55
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "coil",
+  "turns": 50,
+  "formulas": {
+    "force": "F = N I a B on each side",
+    "moment": "M = N I S B sin(theta)",
+    "stable_equilibrium": "theta = 0: the flux through the coil is largest"
+  },
+  "area_m2": 0.0024,
+  "force_N": 0.36,
+  "moment_N_m": 0.0118,
+  "magnetic_moment_A_m2": 0.048,
+  "largest_moment_N_m": 0.0144,
+  "flux_Wb": 0.02065
+}
+```
+
+</details>
+
+<a id="laplace_force-hanging-rod"></a>
+### Hanging rod
+
+![laplace_force / hanging_rod](laplace_force/hanging_rod.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "hanging_rod",
+    "current": 6,
+    "field": 0.12,
+    "length": 10,
+    "mass": 0.012
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "hanging_rod",
+  "leans_to": "right",
+  "formulas": {
+    "equilibrium": "P + T + F = 0",
+    "angle": "tan(alpha) = I L B / (m g)"
+  },
+  "angle_deg": 31.48,
+  "weight_N": 0.1176,
+  "force_N": 0.072,
+  "total_tension_N": 0.1379
+}
+```
+
+</details>
+
+<a id="laplace_force-inclined-rails-french"></a>
+### Inclined rails french
+
+![laplace_force / inclined_rails_french](laplace_force/inclined_rails_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "inclined_rails",
+    "field": 0.5,
+    "length": 12,
+    "mass": 0.015,
+    "angle": 20
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "inclined_rails",
+  "angle_deg": 20.0,
+  "formulas": {
+    "equilibrium": "P + R + F = 0",
+    "force": "I L B = m g tan(alpha)"
+  },
+  "weight_N": 0.147,
+  "force_N": 0.0535,
+  "force_for_equilibrium_N": 0.0535,
+  "reaction_N": 0.1564,
+  "in_equilibrium": true,
+  "computed": {
+    "current": 0.8917
+  }
+}
+```
+
+</details>
+
+<a id="laplace_force-moving-coil-meter"></a>
+### Moving coil meter
+
+![laplace_force / moving_coil_meter](laplace_force/moving_coil_meter.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "coil",
+    "radial_field": true,
+    "turns": 100,
+    "current": 0.002,
+    "field": 0.2,
+    "height": 3,
+    "coil_width": 2,
+    "torsion_constant": 4.8e-05
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "coil",
+  "turns": 100,
+  "formulas": {
+    "force": "F = N I a B on each side",
+    "moment": "M = N I S B, whatever the angle",
+    "equilibrium": "N I S B = C alpha"
+  },
+  "area_m2": 0.0006,
+  "force_N": 0.0012,
+  "moment_N_m": 2.4e-05,
+  "magnetic_moment_A_m2": 0.00012,
+  "largest_moment_N_m": 2.4e-05,
+  "deviation_deg": 28.65,
+  "sensitivity_rad_per_A": 250.0
+}
+```
+
+</details>
+
+<a id="laplace_force-parallel-conductors"></a>
+### Parallel conductors
+
+![laplace_force / parallel_conductors](laplace_force/parallel_conductors.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "parallel_conductors",
+    "current_1": 15,
+    "current_2": 10,
+    "distance": 5,
+    "length": 50,
+    "same_direction": false
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "parallel_conductors",
+  "kind": "repulsion",
+  "formulas": {
+    "field": "B1 = mu0 I1 / (2 pi d)",
+    "force": "F = mu0 I1 I2 L / (2 pi d)"
+  },
+  "field_of_1_on_2_T": 6e-05,
+  "field_of_2_on_1_T": 4e-05,
+  "force_N": 0.0003,
+  "force_per_metre_N": 0.0006
+}
+```
+
+</details>
+
+<a id="laplace_force-pivoted-rod-mercury"></a>
+### Pivoted rod mercury
+
+![laplace_force / pivoted_rod_mercury](laplace_force/pivoted_rod_mercury.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "pivoted_rod",
+    "length": 30,
+    "band_top": 14,
+    "band_height": 5,
+    "current": 8,
+    "field": 0.05,
+    "mass": 0.01,
+    "current_direction": "up"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "pivoted_rod",
+  "leans_to": "right",
+  "formulas": {
+    "force": "F = I l B, l the part of the rod in the field",
+    "moments": "F OM = m g (L/2) sin(alpha)"
+  },
+  "force_N": 0.02059,
+  "weight_N": 0.098,
+  "angle_deg": 13.77,
+  "small_angle_estimate_deg": 12.97,
+  "length_in_field": 5.148,
+  "OM": 16.99
+}
+```
+
+</details>
+
+<a id="laplace_force-rod-on-rails"></a>
+### Rod on rails
+
+![laplace_force / rod_on_rails](laplace_force/rod_on_rails.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "rails",
+    "current": 5,
+    "field": 0.2,
+    "length": 20,
+    "mass": 0.02,
+    "direction": "out",
+    "current_direction": "up",
+    "distance": 10,
+    "friction": 0.05
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rails",
+  "force_direction": "right",
+  "formulas": {
+    "force": "F = I L B",
+    "motion": "m a = F - f",
+    "speed": "v = sqrt(2 a x)",
+    "work": "W = F x"
+  },
+  "current_A": 5.0,
+  "force_N": 0.2,
+  "work_J": 0.02,
+  "moves": true,
+  "acceleration_m_per_s2": 7.5,
+  "final_speed_m_per_s": 1.225,
+  "time_s": 0.1633
+}
+```
+
+</details>
+
 ## logic_diagram
 
 Logic gate diagrams of Boolean expressions with input rails and their complements, in ANSI, IEC or IEEE symbols, as written, simplified, or with NAND or NOR gates only
@@ -17545,6 +20136,691 @@ Logic gate diagrams of Boolean expressions with input rails and their complement
     "C"
   ],
   "levels": 3
+}
+```
+
+</details>
+
+## magnetic_field
+
+Magnetic fields: field lines of straight wires, loops, solenoids, Helmholtz coils, bar and horseshoe magnets, the field at any point, the curve along an axis, compass needles and the Earth's field.
+
+<a id="magnetic_field-bar-magnet-needles"></a>
+### Bar magnet needles
+
+![magnetic_field / bar_magnet_needles](magnetic_field/bar_magnet_needles.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "magnets",
+    "magnets": [
+      {}
+    ],
+    "needles": [
+      [
+        0,
+        2.1
+      ],
+      [
+        3.6,
+        0
+      ],
+      [
+        2.9,
+        1.7
+      ],
+      [
+        -2.9,
+        -1.7
+      ]
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "magnets",
+  "rule": "outside a magnet the field lines go from the north pole to the south pole; a needle points along the field",
+  "model": "poles as spread magnetic charges: the shape of the lines, not a measured field",
+  "needles": [
+    {
+      "at": [
+        0.0,
+        2.1
+      ],
+      "angle_deg": -180.0
+    },
+    {
+      "at": [
+        3.6,
+        0.0
+      ],
+      "angle_deg": 3.44e-17
+    },
+    {
+      "at": [
+        2.9,
+        1.7
+      ],
+      "angle_deg": 60.12
+    },
+    {
+      "at": [
+        -2.9,
+        -1.7
+      ],
+      "angle_deg": 60.12
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="magnetic_field-compass-in-a-solenoid"></a>
+### Compass in a solenoid
+
+![magnetic_field / compass_in_a_solenoid](magnetic_field/compass_in_a_solenoid.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "scene": {
+    "type": "compass",
+    "turns": 100,
+    "current": 0.05,
+    "length": 40,
+    "earth_field": 2e-05
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "compass",
+  "turns_towards": "east",
+  "formulas": {
+    "deviation": "tan(theta) = B / B_H",
+    "total": "B_t = sqrt(B^2 + B_H^2)"
+  },
+  "coil_field_T": 1.571e-05,
+  "coil_field_from": "B = mu0 N I / L (long solenoid)",
+  "earth_field_T": 2e-05,
+  "deviation_deg": 38.15,
+  "total_field_T": 2.543e-05
+}
+```
+
+</details>
+
+<a id="magnetic_field-current-loop"></a>
+### Current loop
+
+![magnetic_field / current_loop](magnetic_field/current_loop.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "coils",
+    "radius": 5,
+    "current": 3,
+    "lines": 6
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "coils",
+  "length_unit": "cm",
+  "coils": [
+    {
+      "kind": "loop",
+      "north_face": "right",
+      "B_centre_T": 3.77e-05
+    }
+  ],
+  "formulas": {
+    "loop": "B = mu0 N I / (2 R) at the centre",
+    "solenoid": "B = mu0 n I, n = N / L, inside a long solenoid",
+    "right_hand": "the field leaves by the north face"
+  }
+}
+```
+
+</details>
+
+<a id="magnetic_field-helmholtz-coils"></a>
+### Helmholtz coils
+
+![magnetic_field / helmholtz_coils](magnetic_field/helmholtz_coils.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Helmholtz coils",
+  "scene": {
+    "type": "coils",
+    "coils": [
+      {
+        "radius": 6.5,
+        "turns": 130,
+        "current": 1,
+        "position": -3.25
+      },
+      {
+        "radius": 6.5,
+        "turns": 130,
+        "current": 1,
+        "position": 3.25
+      }
+    ],
+    "lines": 6,
+    "show": {
+      "graph": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "coils",
+  "length_unit": "cm",
+  "coils": [
+    {
+      "kind": "flat coil",
+      "north_face": "right",
+      "B_centre_T": 0.001257
+    },
+    {
+      "kind": "flat coil",
+      "north_face": "right",
+      "B_centre_T": 0.001257
+    }
+  ],
+  "formulas": {
+    "loop": "B = mu0 N I / (2 R) at the centre",
+    "solenoid": "B = mu0 n I, n = N / L, inside a long solenoid",
+    "right_hand": "the field leaves by the north face"
+  },
+  "B_in_the_middle_T": 0.001798
+}
+```
+
+</details>
+
+<a id="magnetic_field-horseshoe-magnet"></a>
+### Horseshoe magnet
+
+![magnetic_field / horseshoe_magnet](magnetic_field/horseshoe_magnet.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "magnets",
+    "magnets": [
+      {
+        "kind": "horseshoe"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "magnets",
+  "rule": "outside a magnet the field lines go from the north pole to the south pole; a needle points along the field",
+  "model": "poles as spread magnetic charges: the shape of the lines, not a measured field"
+}
+```
+
+</details>
+
+<a id="magnetic_field-opposite-wires-field"></a>
+### Opposite wires field
+
+![magnetic_field / opposite_wires_field](magnetic_field/opposite_wires_field.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "scene": {
+    "type": "wires",
+    "wires": [
+      {
+        "at": [
+          -3,
+          0
+        ],
+        "current": 20
+      },
+      {
+        "at": [
+          3,
+          0
+        ],
+        "current": 20,
+        "direction": "in"
+      }
+    ],
+    "points": [
+      {
+        "at": [
+          0,
+          3
+        ],
+        "label": "M"
+      }
+    ],
+    "show": {
+      "field_lines": false
+    }
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "wires",
+  "length_unit": "cm",
+  "wires": [
+    {
+      "name": "I_1",
+      "current_A": 20.0,
+      "direction": "out",
+      "field_turns": "counterclockwise"
+    },
+    {
+      "name": "I_2",
+      "current_A": 20.0,
+      "direction": "in",
+      "field_turns": "clockwise"
+    }
+  ],
+  "formulas": {
+    "field": "B = mu0 I / (2 pi r)",
+    "force_per_metre": "F/L = mu0 I1 I2 / (2 pi d)"
+  },
+  "points": [
+    {
+      "name": "M",
+      "at": [
+        0.0,
+        3.0
+      ],
+      "angle_deg": 90.0,
+      "Bx_T": 0.0,
+      "By_T": 0.0001333,
+      "B_T": 0.0001333,
+      "contributions": [
+        {
+          "from": "I_1",
+          "B_T": 9.428e-05
+        },
+        {
+          "from": "I_2",
+          "B_T": 9.428e-05
+        }
+      ]
+    }
+  ],
+  "forces": [
+    {
+      "between": [
+        "I_1",
+        "I_2"
+      ],
+      "kind": "repulsion",
+      "force_per_metre_N": 0.001333
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="magnetic_field-parallel-wires-same-current"></a>
+### Parallel wires same current
+
+![magnetic_field / parallel_wires_same_current](magnetic_field/parallel_wires_same_current.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "wires",
+    "wires": [
+      {
+        "at": [
+          -2,
+          0
+        ],
+        "current": 5
+      },
+      {
+        "at": [
+          2,
+          0
+        ],
+        "current": 5
+      }
+    ],
+    "show": {
+      "forces": true
+    }
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "wires",
+  "length_unit": "cm",
+  "wires": [
+    {
+      "name": "I_1",
+      "current_A": 5.0,
+      "direction": "out",
+      "field_turns": "counterclockwise"
+    },
+    {
+      "name": "I_2",
+      "current_A": 5.0,
+      "direction": "out",
+      "field_turns": "counterclockwise"
+    }
+  ],
+  "formulas": {
+    "field": "B = mu0 I / (2 pi r)",
+    "force_per_metre": "F/L = mu0 I1 I2 / (2 pi d)"
+  },
+  "forces": [
+    {
+      "between": [
+        "I_1",
+        "I_2"
+      ],
+      "kind": "attraction",
+      "force_per_metre_N": 0.000125
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="magnetic_field-solenoid"></a>
+### Solenoid
+
+![magnetic_field / solenoid](magnetic_field/solenoid.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "coils",
+    "radius": 2.5,
+    "length": 20,
+    "turns": 400,
+    "current": 2
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "coils",
+  "length_unit": "cm",
+  "coils": [
+    {
+      "kind": "solenoid",
+      "north_face": "right",
+      "length_to_diameter": 4.0,
+      "B_centre_T": 0.004876,
+      "turns_per_metre": 2000.0,
+      "B_long_solenoid_T": 0.005027,
+      "self_inductance_H": 0.001974
+    }
+  ],
+  "formulas": {
+    "loop": "B = mu0 N I / (2 R) at the centre",
+    "solenoid": "B = mu0 n I, n = N / L, inside a long solenoid",
+    "right_hand": "the field leaves by the north face"
+  }
+}
+```
+
+</details>
+
+<a id="magnetic_field-solenoid-statement"></a>
+### Solenoid statement
+
+![magnetic_field / solenoid_statement](magnetic_field/solenoid_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "statement": true,
+  "scene": {
+    "type": "coils",
+    "radius": 3,
+    "length": 25,
+    "turns": 500,
+    "current": 1.5,
+    "top_current": "in"
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "coils",
+  "length_unit": "cm",
+  "coils": [
+    {
+      "kind": "solenoid",
+      "north_face": "left",
+      "length_to_diameter": 4.167,
+      "B_centre_T": 0.003666,
+      "turns_per_metre": 2000.0,
+      "B_long_solenoid_T": 0.00377,
+      "self_inductance_H": 0.003553
+    }
+  ],
+  "formulas": {
+    "loop": "B = mu0 N I / (2 R) at the centre",
+    "solenoid": "B = mu0 n I, n = N / L, inside a long solenoid",
+    "right_hand": "the field leaves by the north face"
+  }
+}
+```
+
+</details>
+
+<a id="magnetic_field-straight-wire"></a>
+### Straight wire
+
+![magnetic_field / straight_wire](magnetic_field/straight_wire.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "wires",
+    "wires": [
+      {
+        "current": 10
+      }
+    ],
+    "points": [
+      {
+        "at": [
+          1.6,
+          1.2
+        ],
+        "label": "M"
+      }
+    ],
+    "x_range": [
+      -3,
+      3
+    ],
+    "y_range": [
+      -2.4,
+      2.4
+    ]
+  },
+  "results": true
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "wires",
+  "length_unit": "cm",
+  "wires": [
+    {
+      "name": "I",
+      "current_A": 10.0,
+      "direction": "out",
+      "field_turns": "counterclockwise"
+    }
+  ],
+  "formulas": {
+    "field": "B = mu0 I / (2 pi r)",
+    "force_per_metre": "F/L = mu0 I1 I2 / (2 pi d)"
+  },
+  "points": [
+    {
+      "name": "M",
+      "at": [
+        1.6,
+        1.2
+      ],
+      "angle_deg": 126.9,
+      "Bx_T": -6e-05,
+      "By_T": 8e-05,
+      "B_T": 0.0001,
+      "contributions": [
+        {
+          "from": "I",
+          "B_T": 0.0001
+        }
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="magnetic_field-two-magnets-repel"></a>
+### Two magnets repel
+
+![magnetic_field / two_magnets_repel](magnetic_field/two_magnets_repel.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "magnets",
+    "magnets": [
+      {
+        "at": [
+          -3.2,
+          0
+        ],
+        "length": 3.6
+      },
+      {
+        "at": [
+          3.2,
+          0
+        ],
+        "length": 3.6,
+        "angle": 180
+      }
+    ],
+    "lines": 12
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "magnets",
+  "rule": "outside a magnet the field lines go from the north pole to the south pole; a needle points along the field",
+  "model": "poles as spread magnetic charges: the shape of the lines, not a measured field",
+  "interaction": "repulsion"
 }
 ```
 

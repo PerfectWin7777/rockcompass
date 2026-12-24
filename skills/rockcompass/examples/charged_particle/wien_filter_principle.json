@@ -1,0 +1,8 @@
+{
+  "qualitative": true,
+  "scene": {
+    "type": "velocity_selector",
+    "particle": "electron",
+    "positive_plate": "bottom"
+  }
+}

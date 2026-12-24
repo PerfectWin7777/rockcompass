@@ -1,0 +1,12 @@
+{
+  "scene": {
+    "type": "pendulum",
+    "charge": 2e-08,
+    "mass": 0.001,
+    "voltage": 30000,
+    "gap": 10,
+    "show": {
+      "force_triangle": true
+    }
+  }
+}

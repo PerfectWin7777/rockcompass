@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  38 drawing tools for mathematics, physics, chemistry, biology, geology, geography,
+  43 drawing tools for mathematics, physics, chemistry, biology, geology, geography,
   civil and mechanical engineering, electronics and history, drawn with LaTeX or
   Typst into PNG, PDF and SVG, with the values behind every figure.
 </p>
@@ -190,7 +190,7 @@ speed, or on a machine without TeX. To install either or both, see
 - [Command line](#command-line)
 - [Use it from an AI assistant](#use-it-from-an-ai-assistant):
   [MCP server](#mcp-server), [agent skill](#agent-skill)
-- [The tools](#the-tools): the 38 tools, each with its JSON
+- [The tools](#the-tools): the 43 tools, each with its JSON
 - [Examples and tests](#examples-and-tests)
 - [Writing your own tool](#writing-your-own-tool)
 - [Roadmap](#roadmap)
@@ -692,7 +692,8 @@ legible as the full-width one. RockCompass finds the width by measuring the PDF
 
 - most tools scale their coordinates;
 - `plot`, `chart`, `grain_size`, `climate_chart`, `age_pyramid`, `optics`, `timeline`, `timing_diagram`,
-  `cross_section`, `stereonet` and `rose_diagram` are laid out again at the
+  `cross_section`, `stereonet`, `rose_diagram`, `electric_field`, `charged_particle`, `magnetic_field`,
+  `laplace_force` and `induction` are laid out again at the
   new width, so axes and ticks are placed for it;
 - technical drawings (`building_plan`, `foundation_section`, `mechanical_drawing`,
   `reinforced_concrete`, `sheet_metal`, `steel_frame`, `steel_profile`) take the largest standard
@@ -920,6 +921,11 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `sign` | `sign_table` | mathematics | Sign tables: the sign of each factor and of the whole expression | [guide](src/rockcompass/tools/sign/guide.md) |
 | `graph` | `graph_drawing` | mathematics | Graphs, directed or not, weighted or not | [guide](src/rockcompass/tools/graph/guide.md) |
 | `circuit` | `electrical_circuit` | physics | Electrical circuits with CircuiTikZ | [guide](src/rockcompass/tools/circuit/guide.md) |
+| `electric_field` | `electrostatics`, `point_charges`, `coulomb`, `field_lines_of_charges`, `plane_capacitor` | physics | Point charges with computed field lines and equipotentials, the field at a point, Coulomb forces, plane capacitors, charged pendulums, dipoles | [guide](src/rockcompass/tools/electric_field/guide.md) |
+| `charged_particle` | `lorentz_force`, `particle_in_field`, `mass_spectrometer`, `electron_deflection`, `cyclotron`, `hall_effect` | physics | Electric and magnetic deflection up to a screen, circles in a magnetic field, mass spectrograph, velocity selector, cyclotron, Hall effect | [guide](src/rockcompass/tools/charged_particle/guide.md) |
+| `magnetic_field` | `magnetostatics`, `solenoid`, `bar_magnet`, `magnetic_field_lines`, `biot_savart` | physics | Field lines of wires, loops, Helmholtz coils, solenoids, bar and horseshoe magnets, compass needles, a compass in a coil | [guide](src/rockcompass/tools/magnetic_field/guide.md) |
+| `laplace_force` | `electromagnetic_force`, `force_on_a_current`, `barlow_wheel`, `cotton_balance`, `motor_effect` | physics | Rods on horizontal or inclined rails, hanging and pivoted rods, Barlow's wheel, couple on a coil, moving coil meter, Cotton's balance, parallel conductors | [guide](src/rockcompass/tools/laplace_force/guide.md) |
+| `induction` | `electromagnetic_induction`, `lenz_law`, `alternator`, `transformer`, `faraday` | physics | Rod on rails, magnet and coil (Lenz), frame that crosses a field, alternator, coil in a changing field, self-induction, transformer | [guide](src/rockcompass/tools/induction/guide.md) |
 | `beam` | `beam_diagram`, `shear_moment`, `bending_moment` | engineering | Beams on supports: reactions, shear force, bending moment and deflection, determinate or not | [guide](src/rockcompass/tools/beam/guide.md) |
 | `steel_frame` | `truss`, `roof_truss`, `portal_frame`, `steel_truss`, `lattice_girder` | engineering | Roof trusses, lattice girders and portal frames: lengths, masses, reactions and member forces | [guide](src/rockcompass/tools/steel_frame/guide.md) |
 | `steel_profile` | `steel_section`, `rolled_section`, `ipe`, `hea`, `heb`, `upn` | engineering | Dimensioned IPE, HEA, HEB, UPN and angle sections with their computed properties | [guide](src/rockcompass/tools/steel_profile/guide.md) |
@@ -1199,6 +1205,118 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
   every problem is reported at once.
 - **Facts:** `components` (count per type), `sources`, `independent_loops`,
   `connected_parts`, `open_switch`.
+
+### `electric_field`: electric fields, with their lines computed
+
+<p align="center">
+  <img src="docs/gallery/electric_field/dipole_field.png" alt="Field lines and equipotentials of two opposite charges" height="170">
+  <img src="docs/gallery/electric_field/charged_pendulum.png" alt="Charged pendulum between two plates" height="170">
+</p>
+
+```json
+{
+  "scene": {
+    "type": "charges",
+    "charges": [{"q": 3e-9, "at": [0, 0], "label": "q_A"}, {"q": -2e-9, "at": [6, 0], "label": "q_B"}],
+    "probes": [{"at": [2.5, 3.5], "label": "M"}]
+  }
+}
+```
+
+- Scenes: `charges`, `capacitor`, `pendulum`, `dipole`. Field lines are integrated from Coulomb's law, their number
+  proportional to each charge; equipotentials are level curves of the computed potential.
+- `statement: true` draws the same exercise without its answers, `qualitative: true` writes symbols without numbers,
+  `results: true` writes the computed values under the figure.
+- **Checked:** no zero charge, no two charges at one place, points between the plates, an equilibrium whose data agree.
+- **Facts:** forces, field and potential at each probe, points where the field vanishes, capacitance, charge, energy,
+  the voltage that holds a drop still, angle, tension, couple.
+
+### `charged_particle`: motion of a charged particle in electric and magnetic fields
+
+<p align="center">
+  <img src="docs/gallery/charged_particle/electron_screen.png" alt="Electron deflected by two plates, up to a screen" height="170">
+  <img src="docs/gallery/charged_particle/potassium_isotopes.png" alt="Two isotopes in a mass spectrograph" height="170">
+</p>
+
+```json
+{
+  "scene": {
+    "type": "deflection", "particle": "electron", "accelerating_voltage": 1000,
+    "voltage": 80, "gap": 2, "length": 6, "screen_distance": 15
+  }
+}
+```
+
+- Scenes: `deflection`, `magnetic`, `spectrograph`, `velocity_selector`, `cyclotron`, `hall`.
+- A particle is a name (`electron`, `proton`, `alpha`...) or a charge and a mass. Paths, forces and velocities are
+  the computed ones, with the sign of the charge taken into account.
+- A particle that meets a plate stops there; a speed above a tenth of that of light is reported.
+- **Facts:** speed, energy, acceleration, deflections, angles, radius, period, impacts of isotopes, selected speed,
+  cyclotron frequency and energy, Hall voltage and carrier density.
+
+### `magnetic_field`: magnetic fields of currents and magnets
+
+<p align="center">
+  <img src="docs/gallery/magnetic_field/solenoid.png" alt="Field lines of a solenoid" height="170">
+  <img src="docs/gallery/magnetic_field/bar_magnet_needles.png" alt="Bar magnet with compass needles" height="170">
+</p>
+
+```json
+{
+  "scene": {
+    "type": "coils", "length_unit": "cm",
+    "coils": [{"radius": 2.5, "length": 20, "turns": 400, "current": 2}]
+  }
+}
+```
+
+- Scenes: `wires`, `coils`, `magnets`, `compass`. The field of coils is exact, off the axis too (elliptic integrals);
+  the poles of magnets are a model that gives the shape of the lines.
+- **Facts:** field at each point with the part of each wire, force between wires, field at the centre of a coil beside
+  the long-solenoid formula, north face, inductance, deviation of the compass.
+
+### `laplace_force`: the force of a magnetic field on a current
+
+<p align="center">
+  <img src="docs/gallery/laplace_force/rod_on_rails.png" alt="Rod pushed along two rails by the Laplace force" height="170">
+  <img src="docs/gallery/laplace_force/moving_coil_meter.png" alt="Moving coil meter" height="170">
+</p>
+
+```json
+{
+  "scene": {
+    "type": "rails", "current": 5, "field": 0.2, "length": 20, "mass": 0.02,
+    "direction": "out", "current_direction": "up", "distance": 10
+  }
+}
+```
+
+- Scenes: `rails`, `inclined_rails`, `hanging_rod`, `pivoted_rod`, `barlow_wheel`, `coil`, `balance`,
+  `parallel_conductors`. Directions follow from I L x B.
+- In an equilibrium, leave out the datum to find: it is computed. When all are given and disagree, an error says so.
+- **Facts:** force and direction, acceleration, speed, work, angle, reaction, tension, moments, power, deviation.
+
+### `induction`: electromagnetic induction
+
+<p align="center">
+  <img src="docs/gallery/induction/loop_through_a_field.png" alt="Frame that crosses a magnetic field, with its flux, emf and current" height="170">
+  <img src="docs/gallery/induction/transformer.png" alt="Transformer with its load" height="170">
+</p>
+
+```json
+{
+  "scene": {
+    "type": "moving_rod", "field": 0.5, "length": 20, "speed": 4,
+    "resistance": 0.8, "direction": "in"
+  }
+}
+```
+
+- Scenes: `moving_rod`, `magnet_coil`, `moving_loop`, `rotating_coil`, `changing_field`, `self_induction`,
+  `transformer`. Signals are drawn against time from e = -dPhi/dt; in a statement their axes stay empty.
+- **Checked:** times that increase, turns and voltages of a transformer that agree.
+- **Facts:** flux, emf, current and its direction, braking force, limit speed, peak and RMS values, induced faces,
+  ratio, powers.
 
 ### `graph`: graphs
 
@@ -2217,8 +2335,7 @@ mhchem, tikz-3dplot) is in
 
 Not built yet:
 
-- more tools: electromagnetism (charged plates, fields, particle beams, magnets, coils,
-  induction, transformers), a circuit solver (Kirchhoff, phasors, resonance, transients),
+- more tools: a circuit solver (Kirchhoff, phasors, resonance, transients),
   pH and conductimetric titrations, molecular genetics (transcription, translation,
   mutations, linkage maps, gels, restriction maps), probability trees, shortest paths,
   and a second geology pack (Hjulstrom diagram, time scale, hypsometric curve, P-T paths);

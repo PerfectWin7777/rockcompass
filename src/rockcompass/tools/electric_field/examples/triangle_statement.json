@@ -1,0 +1,1 @@
+{"statement": true, "scene": {"type": "charges", "charges": [{"q": 1e-6, "at": [0, 0], "label": "q_A"}, {"q": 1e-6, "at": [6, 0], "label": "q_B"}, {"q": -2e-6, "at": [3, 5.196], "label": "q_C"}]}}

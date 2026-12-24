@@ -1,0 +1,11 @@
+{
+  "results": true,
+  "scene": {
+    "type": "transformer",
+    "primary_turns": 1000,
+    "secondary_turns": 50,
+    "primary_voltage": 220,
+    "load": 22,
+    "efficiency": 0.95
+  }
+}

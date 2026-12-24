@@ -1,0 +1,13 @@
+{
+  "results": true,
+  "scene": {
+    "type": "coil",
+    "radial_field": true,
+    "turns": 100,
+    "current": 0.002,
+    "field": 0.2,
+    "height": 3,
+    "coil_width": 2,
+    "torsion_constant": 4.8e-05
+  }
+}

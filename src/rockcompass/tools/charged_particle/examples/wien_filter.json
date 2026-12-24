@@ -1,0 +1,1 @@
+{"scene": {"type": "velocity_selector", "particle": "proton", "voltage": 2000, "gap": 4, "length": 20, "field": 0.1, "speeds": [470000, 500000, 530000]}, "results": true}

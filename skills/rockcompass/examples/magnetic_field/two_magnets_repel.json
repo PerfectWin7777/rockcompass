@@ -1,0 +1,23 @@
+{
+  "scene": {
+    "type": "magnets",
+    "magnets": [
+      {
+        "at": [
+          -3.2,
+          0
+        ],
+        "length": 3.6
+      },
+      {
+        "at": [
+          3.2,
+          0
+        ],
+        "length": 3.6,
+        "angle": 180
+      }
+    ],
+    "lines": 12
+  }
+}

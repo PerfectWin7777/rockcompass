@@ -1,0 +1,188 @@
+# `induction`: electromagnetic induction
+
+Draws a rod pulled along rails, a magnet and a coil (Lenz's law), a frame that
+crosses a field, the alternator, a coil in a changing field, self-induction
+and the transformer. Fluxes, emfs, currents and forces are computed, their
+directions follow from e = -dPhi/dt, and the signals are drawn against time.
+
+## Specification
+
+```json
+{
+  "scene": {
+    "type": "moving_rod", "field": 0.5, "length": 20, "speed": 4,
+    "resistance": 0.8, "direction": "in"
+  }
+}
+```
+
+A specification has one `scene`, chosen by its `type`, and the shared fields
+below. The fields of the scene can also be written at the top level, with
+`type`. Values are in SI units (coulombs, volts, teslas, amperes, kilograms),
+except lengths, which are in the scene's `length_unit`. The usual symbols are
+accepted as field names (`B`, `L`, `v`, `R`, `N`, `S`, `N1`, `U1`).
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `title` | text |  | Title above the figure. |
+| `statement` | true/false | `false` | Draw only the setup and the data, for an exercise. |
+| `qualitative` | true/false | `false` | Symbols instead of numbers. |
+| `results` | true/false | `false` | Write the main computed values under the figure. |
+| `width` | number (≥ 5, ≤ 30) | `13.0` | Width of the figure, in cm. |
+| `digits` | integer (≥ 2, ≤ 6) | `3` | Significant digits of the values written. |
+| `language` | `en`, `fr` | `en` | Language of the words written by the tool. |
+| `decimal_sign` | `.`, `,` |  | Decimal sign; a comma in French and a point in English when omitted. |
+| `monochrome` | true/false | `false` | Black and grey only, for photocopies. |
+
+## Scene `moving_rod`
+
+A rod pulled along two rails joined by a resistor, seen from above.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `field` | number (> 0) |  | B, in T. |
+| `length` | number (> 0) |  | Distance between the rails. |
+| `length_unit` | `m`, `cm`, `mm` | `cm` |  |
+| `speed` | number (> 0) |  | Constant speed of the rod, in m/s. |
+| `resistance` | number (> 0) |  | Resistance of the circuit, in ohms. |
+| `direction` | `out`, `in` | `out` | B towards the reader or away. |
+| `motion` | `right`, `left` | `right` |  |
+| `mass` | number (> 0) |  | Mass of the rod in kg: time constant of the braking. |
+| `pulling_force` | number (> 0) |  | Constant pulling force in N, instead of the speed: the limit speed is computed. |
+| `open_circuit` | true/false | `false` | A voltmeter instead of the resistor: an emf, no current. |
+
+With `pulling_force` instead of `speed`, the rod reaches the limit speed
+F R / (B L)^2. With `mass` the facts give the time constant m R / (B L)^2.
+
+## Scene `magnet_coil`
+
+A magnet moved towards or away from a coil joined to a galvanometer.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `pole` | `N`, `S` | `N` | Pole that faces the coil. |
+| `motion` | `towards`, `away`, `still` | `towards` |  |
+| `turns` | integer (≥ 1, ≤ 100000) |  |  |
+| `flux_change` | number |  | Change of the flux through one turn, in Wb. |
+| `duration` | number (> 0) |  | Duration of that change, in s: the mean emf is computed. |
+| `resistance` | number (> 0) |  |  |
+
+## Scene `moving_loop`
+
+A rectangular frame that crosses a region of uniform field at constant speed.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `field` | number (> 0) |  | B, in T. |
+| `loop_width` | number (> 0) | `4.0` | Side along the motion. |
+| `loop_height` | number (> 0) | `3.0` | Side that cuts the field. |
+| `region` | number (> 0) | `10.0` | Width of the field region along the motion. |
+| `length_unit` | `m`, `cm`, `mm` | `cm` |  |
+| `speed` | number (> 0) |  | Speed, in m/s. |
+| `turns` | integer (≥ 1) | `1` |  |
+| `resistance` | number (> 0) |  | In ohms: the current is drawn too. |
+| `direction` | `out`, `in` | `in` |  |
+| `graphs` | true/false | `true` | Flux, emf (and current) against time below the setup. |
+
+The front edge enters the region at t = 0. The normal points to the reader, so
+the positive way round is counterclockwise.
+
+## Scene `rotating_coil`
+
+A coil that turns in a uniform field: the alternator, seen along its axis, with its flux and emf.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `field` | number (> 0) |  | B, in T. |
+| `turns` | integer (≥ 1) | `1` |  |
+| `area` | number (> 0) |  | Area of one turn. |
+| `area_unit` | `m2`, `cm2`, `mm2` | `cm2` |  |
+| `speed_rpm` | number (> 0) |  | Speed in turns per minute. |
+| `frequency` | number (> 0) |  | Or the frequency, in Hz. |
+| `angle` | number (≥ 0, < 360) | `35.0` | Angle between B and the normal in the drawing, in degrees. |
+| `initial_angle` | number (≥ 0, < 360) | `0.0` | That angle at t = 0, for the graphs. |
+| `resistance` | number (> 0) |  | Resistance of the circuit: current and power. |
+| `graphs` | true/false | `true` |  |
+
+## Scene `changing_field`
+
+A coil in a field that varies by straight pieces: B(t), then e(t).
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `points` | list of [number, number] | **required** | [t, B] points, joined by straight lines. |
+| `time_unit` | `s`, `ms`, `us` | `s` |  |
+| `field_unit` | `T`, `mT` | `T` |  |
+| `turns` | integer (≥ 1) | `1` |  |
+| `area` | number (> 0) | **required** | Area of one turn. |
+| `area_unit` | `m2`, `cm2`, `mm2` | `cm2` |  |
+| `angle` | number (≥ 0, ≤ 180) | `0.0` | Angle between B and the normal, in degrees. |
+| `resistance` | number (> 0) |  |  |
+| `show_flux` | true/false | `false` |  |
+
+Points are joined by straight lines, so e is constant on each piece. Two points
+cannot have the same time.
+
+## Scene `self_induction`
+
+An inductor whose current varies by straight pieces: i(t), then e(t) = -L di/dt or u(t) = r i + L di/dt.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `points` | list of [number, number] | **required** | [t, i] points. |
+| `time_unit` | `s`, `ms`, `us` | `ms` |  |
+| `current_unit` | `A`, `mA` | `A` |  |
+| `inductance` | number (> 0) | **required** | In H. |
+| `resistance` | number (≥ 0) | `0.0` | Resistance of the coil, in ohms. |
+| `quantity` | `emf`, `voltage` | `emf` | Curve drawn: e = -L di/dt, or the voltage u = r i + L di/dt. |
+
+## Scene `transformer`
+
+A transformer: iron core, two windings, source and load.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `primary_turns` | integer (≥ 1) |  |  |
+| `secondary_turns` | integer (≥ 1) |  |  |
+| `primary_voltage` | number (> 0) |  | RMS value, in V. |
+| `secondary_voltage` | number (> 0) |  | RMS value, in V. |
+| `load` | number (> 0) |  | Resistance of the load, in ohms. |
+| `secondary_current` | number (> 0) |  | RMS value, in A. |
+| `efficiency` | number (> 0, ≤ 1) | `1.0` | P2 / P1. |
+| `power_factor` | number (> 0, ≤ 1) | `1.0` | cos(phi), taken equal on both sides. |
+
+Give three of the two numbers of turns and the two voltages: the fourth is
+computed. The currents need a `load` or the `secondary_current`.
+
+## Rules
+
+- Give the data of the exercise and nothing else: what follows from them is
+  computed. When a value is missing the error names it.
+- `statement: true` draws the setup and the data without any answer; the same
+  specification without it gives the figure of the solution.
+- `qualitative: true` writes symbols and needs no numbers.
+- `results: true` writes the main computed values under the figure.
+- `language: "fr"` translates the words of the figure and writes decimal
+  commas; `monochrome: true` replaces colours by greys and dashes.
+- In a statement the axes of the signals to find are drawn empty, without
+  a scale that would give the answer away.
+
+## Facts
+
+Emf, current and its direction, braking force, power, limit speed, faces of the
+coil, largest flux, times of entry and exit, peak and RMS values, frequency,
+values on each piece of a signal, ratio, currents and powers of a transformer,
+and the formulas used.
+
+## Examples
+
+- `alternator`: a coil that turns at 3000 rev/min
+- `changing_field`: e(t) and i(t) from B(t)
+- `lenz_magnet_away`: the same magnet moved away, with values
+- `lenz_magnet_towards`: a north pole that comes to a coil
+- `limit_speed_french`: the limit speed of a rod pulled by a constant force, in French
+- `loop_statement_french`: the same exercise as a statement, in French
+- `loop_through_a_field`: a frame that crosses a field: flux, emf, current
+- `moving_rod`: a rod pulled at constant speed
+- `self_induction_french`: the voltage of an inductor from its current, in French
+- `transformer`: a step-down transformer with its load

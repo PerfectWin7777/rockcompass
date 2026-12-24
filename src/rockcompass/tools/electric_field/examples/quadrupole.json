@@ -1,0 +1,1 @@
+{"qualitative": true, "scene": {"type": "charges", "lines_per_charge": 12, "charges": [{"q": 1, "at": [-2, -2]}, {"q": -1, "at": [2, -2]}, {"q": 1, "at": [2, 2]}, {"q": -1, "at": [-2, 2]}], "show": {"forces": false}}}

@@ -1,0 +1,9 @@
+{
+  "qualitative": true,
+  "scene": {
+    "type": "magnetic",
+    "particle": "electron",
+    "region": "plane",
+    "direction": "in"
+  }
+}

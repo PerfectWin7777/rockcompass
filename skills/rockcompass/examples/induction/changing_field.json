@@ -1,0 +1,26 @@
+{
+  "scene": {
+    "type": "changing_field",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0.4
+      ],
+      [
+        5,
+        0.4
+      ],
+      [
+        6,
+        0
+      ]
+    ],
+    "turns": 200,
+    "area": 25,
+    "resistance": 10
+  }
+}

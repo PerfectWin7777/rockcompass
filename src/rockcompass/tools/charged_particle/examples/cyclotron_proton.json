@@ -1,0 +1,1 @@
+{"scene": {"type": "cyclotron", "particle": "proton", "field": 1.5, "voltage": 40000, "radius": 50, "turns": 3}, "results": true}

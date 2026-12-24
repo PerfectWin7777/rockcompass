@@ -1,0 +1,1 @@
+{"scene": {"type": "wires", "wires": [{"at": [-2, 0], "current": 5}, {"at": [2, 0], "current": 5}], "show": {"forces": true}}, "results": true}

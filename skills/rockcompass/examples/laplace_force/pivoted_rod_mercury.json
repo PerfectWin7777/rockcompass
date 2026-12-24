@@ -1,0 +1,14 @@
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "pivoted_rod",
+    "length": 30,
+    "band_top": 14,
+    "band_height": 5,
+    "current": 8,
+    "field": 0.05,
+    "mass": 0.01,
+    "current_direction": "up"
+  }
+}

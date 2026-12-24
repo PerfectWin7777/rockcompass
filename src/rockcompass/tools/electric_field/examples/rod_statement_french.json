@@ -1,0 +1,1 @@
+{"language": "fr", "statement": true, "scene": {"type": "pendulum", "support": "rod", "charge": -2e-4, "electric_field": 500, "field_direction": "left", "angle": 25, "g": 10}}

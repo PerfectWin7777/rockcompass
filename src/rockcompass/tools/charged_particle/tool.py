@@ -1,0 +1,683 @@
+"""The ``charged_particle`` tool: charged particles in electric and magnetic fields.
+
+Every value comes from :mod:`.engine`; this module only draws.
+"""
+
+import math
+from typing import Any, Dict
+
+from ...drafting import pt, text_factor
+from ...registry import register
+from .._base import BaseTool
+from .._physics import Sketch, View, toward, unit_vector
+from . import engine as e
+from . import schema as s
+
+WORDS = {"screen": "écran", "source": "source", "detector": "détecteur", "gun": "canon", "generator": "générateur"}
+
+
+def length_label(sk: Sketch, symbol: str, value: Any, unit: str) -> str:
+    """``$d = 4\\,\\mathrm{cm}$`` in the scene's own unit, or the symbol alone."""
+    if value is None or sk.spec.qualitative:
+        return f"${symbol}$"
+    name = "\\mu\\mathrm{m}" if unit == "um" else f"\\mathrm{{{unit}}}"
+    return f"${symbol} = {sk.n(value)}\\,{name}$"
+
+
+def _launch(sk: Sketch, sc: Any, at: tuple, up: bool = False) -> None:
+    """The incoming particle, its velocity and the data that give its speed."""
+    p = sc.particle
+    sk.charge(at, p.q > 0, 0.13)
+    sk.tag(at, sk.name(p.symbol), "above", distance=0.2)
+    sk.vector((at[0] + 0.13, at[1]), (1, 0), 1.05, r"$\vec{v}_0$" if sc.type == "deflection" else r"$\vec{v}$", "velocity", side="above")
+    if sk.spec.qualitative:
+        return
+    if sc.speed is not None:
+        text = f"${'v_0' if sc.type == 'deflection' else 'v'} = {sk.q(sc.speed, 'm/s')}$"
+    elif getattr(sc, "accelerating_voltage", None) is not None:
+        text = f"$U_0 = {sk.q(sc.accelerating_voltage, 'V')}$"
+    else:
+        return
+    found = [((at[0] - 0.12, at[1] - 0.3), "north west"), ((at[0] - 0.12, at[1] + 0.62), "south west")]
+    sk.place_text(found[::-1] if up else found, text, "\\small")
+
+
+# ============================================================================ deflection
+
+def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
+    sc: s.DeflectionScene = spec.scene
+    sk = Sketch(spec, WORDS)
+    r = e.deflection(spec)
+    st, show = spec.statement, sc.show
+    L, d, D = r["length"], r["gap"], r["D"]
+    gun = sc.gun
+    lead = 3.0 if gun else 2.9                   # cm before the plates
+    extra = 2.0 if D is not None and not st else 0.6 if D is not None else 0.0        # cm after the screen
+    after = D if D is not None else 0.45 * L
+    k = (spec.width - lead - extra) / (L + after)
+    reach = max(d / 2, abs(r["Y"] or 0.0), abs(r["y1"] + (0 if D is not None or r["hits"] else after * r["slope"])))
+    ky = min(k, 3.4 / reach)
+    if d * ky < 1.6:                             # very flat plates: the height is stretched
+        ky = min(1.6 / d, 3.4 / reach)
+    stretched = abs(ky / k - 1) > 0.02
+
+    def v(x: float, y: float) -> tuple:
+        return (lead + k * x, ky * y)
+
+    top = sc.positive_plate == "top"
+    if show.field:
+        n = max(3, int(L * k / 1.2))
+        for i in range(n):
+            x = (i + 0.5) * L / n
+            a, b = v(x, d / 2), v(x, -d / 2)
+            a, b = (a, b) if top else (b, a)
+            sk.stroke(a, b, "E", "thin")
+            sk.flow([a, b], "E", 0.8, "Stealth[length=1.8mm, width=1.4mm]")
+        x = (n - 0.5) * L / n
+        corner = v(x, (0.36 if r["up"] < 0 or st else -0.36) * d)
+    sk.plate(v(0, d / 2), v(L, d / 2), top, 1)
+    sk.plate(v(0, -d / 2), v(L, -d / 2), not top, -1)
+    right = v(L + after, 0)[0]
+    x_in = 0.25
+    sk.stroke((x_in, 0), (right, 0), "help", "thin", "dashed")
+    if gun:
+        for x in (0.25, 1.55):
+            for sgn in (1, -1):
+                sk.stroke((x, sgn * 0.1), (x, sgn * 0.85), "black", "very thick")
+        sign = ("-", "+") if sc.particle.q < 0 else ("+", "-")
+        for x, t in ((0.25, sign[0]), (1.55, sign[1])):
+            sk.write((x, 0.88), f"${t}$", "south")
+        sk.measure((0.25, -1.1), (1.55, -1.1), sk.val("U_0", sc.accelerating_voltage, "V"))
+        sk.charge((0.25 + 0.35, 0), sc.particle.q > 0, 0.13)
+        sk.tag((0.6, 0), sk.name(sc.particle.symbol), "above", distance=0.2)
+        sk.vector((1.7, 0), (1, 0), 0.95, r"$\vec{v}_0$", "velocity", side="above")
+        if sc.speed is not None and not spec.qualitative:
+            sk.write((1.7, -0.3), f"$v_0 = {sk.q(sc.speed, 'm/s')}$", "north west")
+    else:
+        _launch(sk, sc, (x_in + 0.1, 0))
+    sk.tag(v(0, 0), "$O$", "above right" if r["up"] < 0 else "below right")
+    if D is not None:
+        h = max(reach * ky + 0.5, d * ky / 2 + 0.3)
+        a, b = (right, -h), (right, h)
+        sk.stroke(a, b, "black", "line width=1.6pt")
+        sk.write((right, h + 0.05), sk.t("screen"), "south")
+        if r["Y"] is None or st:
+            sk.tag((right, 0), "$O'$", "right")
+        else:
+            sk.tag((right, 0), "$O'$", "below right" if r["up"] > 0 else "above right")
+    # trajectory
+    y1, end = r["y1"], r["end"]
+    exit_p = v(end, y1)
+    if not st:
+        curve = [v(end * i / 50, r["k"] * (end * i / 50) ** 2) for i in range(51)]
+        if show.trajectory:
+            before = [(1.55 if gun else x_in + 0.25, 0), v(0, 0)]
+            sk.path(before, "path")
+            sk.path(curve, "path")
+            sk.flow(curve, "path", 0.55)
+            if not r["hits"]:
+                tail = [exit_p, v(L + after, y1 + after * r["slope"])]
+                sk.path(tail, "path")
+                sk.flow(tail, "path", 0.6)
+        if r["hits"]:
+            sk.point(exit_p, 0.07, "path")
+            text = length_label(sk, "x_I", end, sc.length_unit)
+            sk.stroke(exit_p, v(end, 0), "help", "thin", "dashed")
+            sk.measure(v(0, 0), v(end, 0), text)
+            sk.tag(exit_p, "$I$", "above right" if r["up"] < 0 else "below right")
+        if show.force:
+            x = 0.42 * end
+            sk.vector(v(x, r["k"] * x * x), (0, r["up"]), 0.8, r"$\vec{F}$", "force")
+        if not r["hits"]:
+            y_exit = exit_p[1]
+            if show.exit_angle:
+                sk.stroke(v(L / 2, 0), exit_p, "help", "thin", "dashed")
+                angle = math.degrees(math.atan2(r["slope"] * ky, k))
+                true = r["alpha"]
+                text = r"$\alpha$" if spec.qualitative else rf"$\alpha = {sk.n(abs(true))}^\circ$"
+                sk.angle(v(L / 2, 0), 0, angle, min(0.42 * L * k, 1.5), text)
+            if show.deflections:
+                sk.stroke(v(L, 0), exit_p, "help", "thin")
+                text = length_label(sk, "y_S", abs(y1), sc.length_unit)
+                m = (exit_p[0], y_exit / 2)
+                sk.place_text([((m[0] + 0.08, m[1]), "west"), ((exit_p[0] + 0.1, -0.12 * r["up"]),
+                                                               "north west" if r["up"] > 0 else "south west"),
+                               ((exit_p[0] + 0.1, -0.5 * r["up"]), "north west" if r["up"] > 0 else "south west")],
+                              text, "\\small")
+                sk.point(exit_p, 0.05)
+                sk.tag(exit_p, "$S$", "above" if r["up"] > 0 else "below", distance=0.12)
+                if r["Y"] is not None:
+                    impact = (right, ky * r["Y"])
+                    sk.point(impact, 0.07, "path")
+                    sk.measure((right + 0.35, 0), (right + 0.35, impact[1]),
+                               length_label(sk, "Y", abs(r["Y"]), sc.length_unit), "right")
+            if show.exit_velocity and D is None:
+                tip = sk.vector(exit_p, (k, r["slope"] * ky), 1.3, r"$\vec{v}_S$", "velocity")
+                sk.stroke(tip, (tip[0], exit_p[1]), "help", "thin", "densely dotted")
+                sk.stroke(exit_p, (tip[0], exit_p[1]), "help", "thin", "densely dotted")
+    if show.field:
+        sk.tag(corner, r"$\vec{E}$", "right", "E")
+    if show.axes:
+        sk.vector(v(0, 0), (1, 0), 0.8, "$x$", "black", side="below", width="semithick")
+        sk.vector(v(0, 0), (0, 1), 0.7, "$y$", "black", side="left", width="semithick")
+    # data
+    y_top = v(0, d / 2)[1] + 0.42
+    sk.place_text([((v(L / 2, 0)[0], y_top), "south"), ((v(L * 0.3, 0)[0], y_top), "south")],
+                  sk.val("U", sc.voltage, "V"), "\\small")
+    low = min(-d * ky / 2 - 0.42, -1.1 if gun else 0) - 0.22
+    if D is not None:
+        low = min(low, -max(reach * ky + 0.5, d * ky / 2 + 0.3) - 0.3)
+    sk.measure((v(0, 0)[0], low), (v(L, 0)[0], low), length_label(sk, "L", sc.length, sc.length_unit))
+    for x in (0, L):
+        sk.stroke((v(x, 0)[0], -d * ky / 2 - 0.36), (v(x, 0)[0], low - 0.1), "help", "very thin", register=False)
+    if D is not None:
+        sk.measure((v(L, 0)[0], low), (right, low), length_label(sk, "D", sc.screen_distance, sc.length_unit))
+    x = v(0, 0)[0] - 0.32
+    sk.measure((x, -d * ky / 2), (x, d * ky / 2), length_label(sk, "d", sc.gap, sc.length_unit))
+    if stretched and not spec.qualitative:
+        r["facts"]["drawing"] = f"heights drawn {ky / k:.2g} times larger than lengths"
+    if sc.speed is None:
+        sk.result("v_0", r["v0"], "m/s")
+    sk.result("E", r["E"], "V/m")
+    if r["E"] is not None:
+        sk.result("F", abs(sc.particle.q) * r["E"], "N")
+        sk.result("a", abs(r["a"]), "m/s^2")
+        sk.result("v_S", r.get("v1"), "m/s")
+    return sk
+
+
+# ============================================================================ magnetic
+
+def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
+    sc: s.MagneticScene = spec.scene
+    sk = Sketch(spec, WORDS)
+    r = e.magnetic(spec)
+    st, show = spec.statement, sc.show
+    R, turn, total = r["R"], r["turn"], r["total"]
+    out = sc.direction == "out"
+    lead = 0.0 if sc.region == "plane" else 2.5
+    c = (0.0, turn * R)
+
+    def on(angle: float) -> tuple:
+        """The point after turning by ``angle`` from the entrance."""
+        return (R * math.sin(angle), turn * R * (1 - math.cos(angle)))
+
+    strip = sc.region == "strip" and not r["half"]
+    exit_p, u = on(total), (math.cos(total), turn * math.sin(total))
+    if sc.region == "plane":
+        x0, x1, y0, y1 = -R, R, min(0, 2 * c[1]), max(0, 2 * c[1])
+        k = min(0.62 * spec.width / (2 * R), 7.0 / (2 * R))
+        margin = 1.1
+    elif strip:
+        w = sc.strip_width
+        far = sc.screen_distance if sc.screen_distance is not None else w + max(0.9 * w, 0.4 * R)
+        end_y = exit_p[1] + (far - w) * math.tan(total)
+        x0, x1 = 0.0, w
+        ys = [0.0, end_y]
+        if not st and (show.center or show.radius) and R < 2.2 * abs(far):
+            ys.append(c[1])
+        k = (spec.width - lead - (2.0 if sc.screen_distance else 0.8)) / far
+        k = min(k, 7.5 / max(max(ys) - min(ys), 1e-9))
+        margin = 1.0
+        y0, y1 = min(ys), max(ys)
+    else:
+        x0, x1 = 0.0, (R if sc.region == "half_plane" else sc.strip_width)
+        y0, y1 = min(0, 2 * c[1]), max(0, 2 * c[1])
+        k = min((spec.width - lead - 0.9) / max(x1, R), 7.0 / (2 * R))
+        margin = 0.9
+    v = View(k)
+    edge = 0.0 if sc.region != "plane" else margin
+    a = (v(x0, 0)[0] - edge, k * y0 - margin)
+    b = (v(x1, 0)[0] + (margin if sc.region != "strip" else 0), k * y1 + margin)
+    sk.tint(a, b)
+    sk.field(a, b, out)
+    if sc.region != "plane":
+        sk.stroke((0, a[1]), (0, b[1]), "B", "semithick")
+        if sc.region == "strip":
+            sk.stroke((b[0], a[1]), (b[0], b[1]), "B", "semithick")
+            sk.measure((0, b[1] + 0.3), (b[0], b[1] + 0.3), length_label(sk, "\\ell", sc.strip_width, sc.length_unit))
+    text = r"$\vec{B}$" if spec.qualitative or sc.field is None else rf"$B = {sk.q(sc.field, 'T')}$"
+    corner_y = a[1] + 0.12 if turn > 0 or sc.region == "plane" else b[1] - 0.12
+    sk.write((b[0] - 0.12, corner_y), text, "south east" if corner_y == a[1] + 0.12 else "north east", "B")
+    path = [v(*on(total * i / 120)) for i in range(121)]
+    start = (0.0, 0.0)
+    if sc.region == "plane":
+        if st:
+            _launch(sk, sc, start)
+            return sk
+        sk.path(path, "path")
+        for f in (0.12, 0.62):
+            sk.flow(path, "path", f)
+        sk.charge(start, sc.particle.q > 0, 0.13)
+        sk.tag(start, sk.name(sc.particle.symbol), "below" if turn > 0 else "above", distance=0.2)
+    else:
+        begin = (-lead + 0.2, 0)
+        _launch(sk, sc, begin, up=turn < 0 and r["half"])
+        if st:
+            sk.stroke((begin[0] + 1.2, 0), (0, 0), "help", "thin", "dashed")
+            sk.tag(start, "$O$", "above right" if turn < 0 else "below right")
+            return _strip_screen(sk, sc, spec, r, v, k, None) if strip and sc.screen_distance else sk
+        sk.path([(begin[0] + 0.13, 0), start], "path")
+        if show.trajectory:
+            sk.path(path, "path")
+            sk.flow(path, "path", 0.55 if strip else 0.72)
+            if r["half"]:
+                tail = [v(0, 2 * c[1]), (-1.6, k * 2 * c[1])]
+                sk.path(tail, "path")
+                sk.flow(tail, "path", 0.75)
+        sk.tag(start, "$O$", "below left" if turn > 0 else "above left")
+    centre = v(*c)
+    visible = a[1] - 0.4 <= centre[1] <= b[1] + 0.4
+    if show.center and visible:
+        sk.point(centre, 0.05)
+        sk.tag(centre, "$C$", "left" if sc.region != "plane" else "right")
+    label = "$R$" if spec.qualitative else length_label(sk, "R", R, sc.length_unit)
+    if show.radius and visible:
+        where = v(*on(0.42 * total if not strip else total)) if sc.region != "plane" else v(*on(2.4))
+        sk.stroke(centre, where, "help", "semithick", "dashed")
+        m = ((centre[0] + where[0]) / 2, (centre[1] + where[1]) / 2)
+        n = unit_vector(-(where[1] - centre[1]), where[0] - centre[0])
+        if strip and n[0] < 0:
+            n = (-n[0], -n[1])
+        sk.place_text([((m[0] + 0.1 * n[0] * g, m[1] + 0.1 * n[1] * g), toward((n[0] * g, n[1] * g))) for g in (1, -1)],
+                      label, "\\small")
+        if strip:
+            sk.stroke(centre, start, "help", "semithick", "dashed")
+            text = r"$\theta$" if spec.qualitative else rf"$\theta = {sk.n(math.degrees(total))}^\circ$"
+            base = -90 if turn > 0 else 90
+            sk.angle(centre, base, base + turn * math.degrees(total), min(1.0, 0.3 * k * R), text)
+    if show.vectors:
+        for t in ([0.0, 0.62 * total] if sc.region != "plane" else [0.0, 1.35]):
+            if t == 0.0 and sc.region != "plane":
+                sk.vector(start, (0, turn), 0.8, r"$\vec{F}$", "force")
+                continue
+            p, q = v(*on(t)), (math.cos(t), turn * math.sin(t))
+            if not strip:
+                sk.vector(p, q, 1.0, r"$\vec{v}$", "velocity")
+            sk.vector(p, (centre[0] - p[0], centre[1] - p[1]), 0.8, r"$\vec{F}$", "force")
+    if strip:
+        _strip_screen(sk, sc, spec, r, v, k, (exit_p, u, total))
+    if r["half"]:
+        out_p = v(0, 2 * c[1])
+        sk.point(out_p, 0.06)
+        sk.tag(out_p, "$S$", "above left" if turn > 0 else "below left")
+        text = "$OS = 2R$" if spec.qualitative else length_label(sk, "OS", 2 * R, sc.length_unit)
+        sk.measure((-0.45, 0), (-0.45, out_p[1]), text)
+    if sc.speed is None:
+        sk.result("v", r["v"], "m/s")
+    if r["v"] and r["B"]:
+        q, m = abs(sc.particle.q), sc.particle.m
+        sk.result("F", q * r["v"] * r["B"], "N")
+        sk.result("T", 2 * math.pi * m / (q * r["B"]), "s")
+        sk.result("B", r["B"] if "field" in r["computed"] else None, "T")
+    return sk
+
+
+def _strip_screen(sk: Sketch, sc: s.MagneticScene, spec: Any, r: Dict[str, Any], v: View, k: float, path: Any) -> Sketch:
+    """After the strip: the straight path, the deviation, the screen and the deflection."""
+    w = sc.strip_width
+    far = sc.screen_distance
+    turn = r["turn"]
+    if path is not None:
+        exit_p, u, total = path
+        length = (far - w) / math.cos(total) if far is not None else max(0.9 * w, 0.4 * r["R"]) / math.cos(total)
+        tip = (exit_p[0] + length * u[0], exit_p[1] + length * u[1])
+        tail = [v(*exit_p), v(*tip)]
+        sk.path(tail, "path")
+        sk.flow(tail, "path", 0.6)
+        sk.point(v(*exit_p), 0.05)
+        sk.tag(v(*exit_p), "$S$", "above left" if turn > 0 else "below left", distance=0.12)
+        p = v(*exit_p)
+        reach = min(1.5, 0.75 * k * length)
+        sk.stroke(p, (p[0] + reach + 0.2, p[1]), "help", "thin", "dashed")
+        text = r"$\theta$"
+        sk.angle(p, 0, turn * math.degrees(total), reach * 0.8, text)
+    if far is not None:
+        x = v(far, 0)[0]
+        y = turn * k * r["Dm"] if r["Dm"] is not None else 0.0
+        lo, hi = min(0, y) - 0.6, max(0, y) + 0.6
+        sk.stroke((x, lo), (x, hi), "black", "line width=1.6pt")
+        sk.write((x, hi + 0.05), sk.t("screen"), "south")
+        sk.stroke((0, 0), (x, 0), "help", "thin", "dashed")
+        if path is not None:
+            sk.point((x, y), 0.07, "path")
+            sk.measure((x + 0.35, 0), (x + 0.35, y), length_label(sk, "D_m", r["Dm"], sc.length_unit), "right")
+        low = sk.bounds().y0 - 0.35
+        sk.measure((0, low), (x, low), length_label(sk, "D", far, sc.length_unit))
+    return sk
+
+
+# ============================================================================ spectrograph
+
+def draw_spectrograph(spec: s.ChargedParticleSpec) -> Sketch:
+    sc: s.SpectrographScene = spec.scene
+    sk = Sketch(spec, WORDS)
+    r = e.spectrograph(spec)
+    st, side = spec.statement, r["side"]
+    big = max(row["R"] for row in r["rows"])
+    k = min((spec.width - 2.2) / (2 * big), 4.6 / big)
+    span = 2 * big * k
+    x0, x1 = (-1.1, span + 1.1) if side > 0 else (-span - 1.1, 1.1)
+    depth = big * k + 0.75
+    sk.tint((x0, -depth), (x1, 0))
+    sk.field((x0, -depth), (x1, 0), r["out"])
+    slit = 0.09
+    det0, det1 = side * 0.45, side * (span + 0.6)
+    sk.raw(rf"\fill[{sk.color('metal')}] {pt((det0, 0))} rectangle {pt((det1, 0.12))};")
+    for a, b in ((x0, -slit), (slit, x1)):
+        sk.stroke((a, 0), (b, 0), "black", "line width=1.2pt")
+    sk.tag((0, 0), "$O$", "below left" if side > 0 else "below right")
+    text = r"$\vec{B}$" if spec.qualitative or sc.field is None else rf"$B = {sk.q(sc.field, 'T')}$"
+    sk.write((x1 - 0.12 if side < 0 else x0 + 0.12, -depth + 0.12), text, "south east" if side < 0 else "south west", "B")
+    if sc.show.source:
+        up = max(1.5, 0.75 + 0.42 * len(sc.ions))
+        for a, b in ((-0.75, -slit), (slit, 0.75)):
+            sk.stroke((a, up), (b, up), "black", "line width=1.2pt")
+        sk.raw(rf"\filldraw[fill={sk.color('metal')}, draw=black, thin] {pt((-0.45, up + 0.25))} rectangle {pt((0.45, up + 0.75))};")
+        sk._register([(-0.45, up + 0.25), (0.45, up + 0.25), (0.45, up + 0.75), (-0.45, up + 0.75)], closed=True)
+        sk.write((-0.55 * side, up + 0.5), sk.t("source"), "east" if side > 0 else "west")
+        sk.stroke((0, up + 0.25), (0, 0), "path", "thick")
+        sk.flow([(0, up), (0, 0)], "path", 0.55)
+        name = sk.val("U", sc.accelerating_voltage, "V") if sc.accelerating_voltage or spec.qualitative else ""
+        sk.measure((-0.95 * side, 0), (-0.95 * side, up), name) if name else None
+        plus = sc.ions[0].q > 0
+        for y, positive in ((up, plus), (0.0, not plus)):
+            sk.write((-0.6 * side, y + (0.17 if y else 0.2)), "$+$" if positive else "$-$", "center", "plus" if positive else "minus")
+    else:
+        sk.vector((0, 1.2), (0, -1), 1.0, r"$\vec{v}$", "velocity")
+    if st:
+        sk.write((det1, 0.17), sk.t("detector"), "south east" if side > 0 else "south west")
+        return sk
+    rows = sorted(r["rows"], key=lambda row: row["R"])
+    for i, row in enumerate(rows):
+        R = row["R"] * k
+        arc = [(side * R * (1 - math.cos(math.pi * t / 90)), -R * math.sin(math.pi * t / 90)) for t in range(91)]
+        role = ("path", "second", "third", "fourth")[i]
+        if sc.show.trajectories:
+            sk.line(arc, sk.series(i))
+            sk.flow(arc, role if not sk.mono else "black", 0.35)
+    for i, row in enumerate(rows):
+        R = row["R"] * k
+        role = ("path", "second", "third", "fourth")[i]
+        a = math.radians(90 + 14 * i)
+        p = (side * R * (1 - math.cos(a)), -R * math.sin(a))
+        inward = unit_vector(side * R - p[0], -p[1])
+        sk.tag(p, sk.name(row["name"]), "above" if inward[1] > 0.7 else "left", role)
+        x = side * 2 * R
+        sk.point((x, 0), 0.07, role)
+        if sc.show.impacts:
+            index = f"_{{{i + 1}}}" if len(rows) > 1 else ""
+            y = 0.42 + 0.42 * i
+            sk.stroke((x, 0.12), (x, y + 0.1), "help", "very thin", register=False)
+            text = f"$OI{index} = 2R{index}$" if spec.qualitative else length_label(sk, f"OI{index}", 2 * row["R"], sc.length_unit)
+            sk.raw(rf"\draw[rc dim, {sk.color(role)}] {pt((0, y))} -- {pt((x, y))};")
+            sk._register([(0, y), (x, y)])
+            sk.place_text([((x * f, y + 0.02), "south") for f in (0.5, 0.35, 0.65)], text, "\\small", options=sk._text_color(role))
+            sk.tag((x, 0), f"$I{index}$", "below right" if (i == len(rows) - 1) == (side > 0) else "below left", role)
+            if row["v"]:
+                sk.result(f"v{index}", row["v"], "m/s")
+    return sk
+
+
+# ============================================================================ velocity selector
+
+def draw_selector(spec: s.ChargedParticleSpec) -> Sketch:
+    sc: s.SelectorScene = spec.scene
+    sk = Sketch(spec, WORDS)
+    r = e.velocity_selector(spec)
+    st = spec.statement
+    L, d = r["length"], r["gap"]
+    lead, tail = 2.5, 3.4
+    k = (spec.width - lead - tail) / L
+    ky = min(k, 4.4 / d)
+    if d * ky < 2.4:
+        ky = 2.4 / d
+    H = d * ky / 2
+
+    def v(x: float, y: float) -> tuple:
+        return (lead + k * x, ky * y)
+
+    a, b = v(0, -d / 2), v(L, d / 2)
+    sk.tint(a, b)
+    if sc.show.fields:
+        sk.field(a, b, r["bz"] > 0, 0.8)
+    top = sc.positive_plate == "top"
+    sk.plate(v(0, d / 2), v(L, d / 2), top, 1)
+    sk.plate(v(0, -d / 2), v(L, -d / 2), not top, -1)
+    sk.stroke((0.2, 0), (b[0] + 1.4, 0), "help", "thin", "dashed")
+    if not st:
+        ends = []
+        for i, row in enumerate(r["rows"]):
+            role = ("path", "second", "third", "fourth")[i]
+            points = [v(*p) for p in row["points"]]
+            sk.line(points, sk.series(i))
+            end = points[-1]
+            if row["hit"] is None:
+                u = unit_vector(k, row["slope"] * ky)
+                tip = (end[0] + 1.3 * u[0], end[1] + 1.3 * u[1])
+                sk.line([end, tip], sk.series(i))
+                sk.flow([end, tip], role if not sk.mono else "black", 0.6)
+                end = tip
+            else:
+                sk.point(end, 0.07, role)
+            if r["v_sel"] is None or spec.qualitative:
+                base = r["v_sel"] or 1.0
+                text = "$v = E/B$" if abs(row["v"] / base - 1) < 1e-9 else "$v > E/B$" if row["v"] > base else "$v < E/B$"
+            else:
+                text = f"$v = {sk.q(row['v'], 'm/s')}$"
+            if row["hit"] is None:
+                ends.append([end[1], end, text, role])
+            else:
+                way = 1 if end[1] > 0 else -1
+                sk.place_text([((end[0], end[1] + 0.4 * way), "south" if way > 0 else "north")], text, "\\small",
+                              options=sk._text_color(role))
+        # the names of the speeds, one under the other beside the ends of the paths
+        ends.sort(key=lambda item: item[0])
+        room = 0.42 * text_factor()
+        for n in range(1, len(ends)):
+            ends[n][0] = max(ends[n][0], ends[n - 1][0] + room)
+        if ends:
+            shift = sum(item[1][1] - item[0] for item in ends) / len(ends)
+            x = max(item[1][0] for item in ends) + 0.12
+            for y, _, text, role in ends:
+                sk.write((x, y + shift), text, "west", role)
+    p = sc.particle
+    at = (0.35, 0)
+    sk.charge(at, p.q > 0, 0.13)
+    sk.tag(at, sk.name(p.symbol), "above", distance=0.2)
+    sk.vector((0.48, 0), (1, 0), 1.05, r"$\vec{v}$", "velocity", side="above")
+    if sc.show.forces and not st:
+        q = v(0.13 * L, 0)
+        up = 1 if r["sign"] * r["ey"] > 0 else -1
+        size = min(0.95, 0.62 * H)
+        sk.vector(q, (0, up), size, r"$\vec{F}_E$", "E")
+        other = -up if r["opposed"] else up
+        if r["opposed"]:
+            sk.vector(q, (0, other), size, r"$\vec{F}_B$", "B")
+        else:
+            sk.vector((q[0] + 0.45, 0), (0, other), size, r"$\vec{F}_B$", "B")
+    data = [r"$\vec{E}$" if spec.qualitative or r["E"] is None else f"$E = {sk.q(r['E'], 'V/m')}$",
+            r"$\vec{B}$" if spec.qualitative or sc.field is None else f"$B = {sk.q(sc.field, 'T')}$"]
+    if sc.voltage is not None and not spec.qualitative:
+        data[0] = f"$U = {sk.q(sc.voltage, 'V')}$"
+    if spec.qualitative:
+        xe = b[0] - 0.35
+        y = 0.8 * H if top else -0.8 * H
+        sk.vector((xe, y), (0, r["ey"]), 0.8, data[0], "E", side="left")
+        sk.write((a[0] + 0.1, H - 0.1), data[1], "north west", "B")
+    else:
+        sk.write(((a[0] + b[0]) / 2, H + 0.42), "\\quad ".join(data), "south")
+    if sc.gap is not None or spec.qualitative:
+        sk.measure((a[0] - 0.3, -H), (a[0] - 0.3, H), length_label(sk, "d", sc.gap, sc.length_unit))
+    if sc.length is not None and not spec.qualitative:
+        sk.measure((a[0], -H - 0.6), (b[0], -H - 0.6), length_label(sk, "L", sc.length, sc.length_unit))
+    if r["opposed"]:
+        sk.result("v = E/B", r["v_sel"], "m/s")
+    return sk
+
+
+# ============================================================================ cyclotron
+
+def draw_cyclotron(spec: s.ChargedParticleSpec) -> Sketch:
+    sc: s.CyclotronScene = spec.scene
+    sk = Sketch(spec, WORDS)
+    r = e.cyclotron(spec)
+    st = spec.statement
+    R = min(0.33 * spec.width, 3.9)
+    g = 0.32                                   # half of the gap
+    out = sc.direction == "out"
+    for way in (1, -1):
+        arc = [(way * (g + R * math.cos(math.radians(t))), R * math.sin(math.radians(t))) for t in range(-90, 91, 3)]
+        color = sk.color("zone")
+        sk.raw(rf"\fill[{color}] " + " -- ".join(pt(p) for p in arc) + " -- cycle;")
+        sk.path(arc, "black", "thick", closed=True)
+
+    def inside(x: float, y: float) -> bool:
+        return abs(x) > g + 0.12 and math.hypot(abs(x) - g, y) < R - 0.15
+
+    from ...drafting.drawing import Box
+
+    sk.tints.append((Box(-R - g, -R, -g, R), sk.color("zone")))
+    sk.tints.append((Box(g, -R, R + g, R), sk.color("zone")))
+    sk.field((-R - g, -R), (R + g, R), out, 0.8, inside)
+    name_y = 0.86 * R
+    sk.write((-g - 0.2, name_y), "$D_1$", "north east")
+    sk.write((g + 0.2, name_y), "$D_2$", "north west")
+    turn = -1.0 if (sc.particle.q > 0) == out else 1.0
+    if not st and sc.show_trajectory:
+        # half circles joined by the crossings of the gap; first towards the right
+        y, way, points = 0.0, 1, [(0.0, 0.0)]
+        for rel in r["radii"]:
+            rad = 0.93 * R * rel
+            start = (way * g, y)
+            centre = (start[0], y + turn * way * rad) if way > 0 else (start[0], y - turn * rad)
+            a0 = math.atan2(start[1] - centre[1], start[0] - centre[0])
+            points.append(start)
+            points += [(centre[0] + rad * math.cos(a0 + turn * math.pi * i / 40),
+                        centre[1] + rad * math.sin(a0 + turn * math.pi * i / 40)) for i in range(1, 41)]
+            y, way = points[-1][1], -way
+        points.append((way * g, y))
+        # the source sits off the centre, so that the last turns are centred in the dees
+        ys = [p[1] for p in points]
+        shift = (max(ys) + min(ys)) / 2
+        points = [(p[0], p[1] - shift) for p in points]
+        sk.path(points, "path", "thick")
+        for f in (0.3, 0.55, 0.8, 0.97):
+            sk.flow(points, "path", f)
+        origin = points[0]
+    else:
+        origin = (0.0, 0.0)
+    sk.charge(origin, sc.particle.q > 0, 0.12)
+    sk.tag(origin, sk.name(sc.particle.symbol), "below", distance=0.16)
+    # the generator above the dees
+    top = R + 0.9
+    sk.path([(-g - 0.35, math.sqrt(max(R * R - 0.35 ** 2, 0))), (-g - 0.35, top), (-0.26, top)], "black", "thick")
+    sk.path([(g + 0.35, math.sqrt(max(R * R - 0.35 ** 2, 0))), (g + 0.35, top), (0.26, top)], "black", "thick")
+    sk.element("source", (-0.3, top), (0.3, top))
+    text = "$u(t)$" if spec.qualitative or sc.voltage is None else rf"$U_{{\max}} = {sk.q(sc.voltage, 'V')}$"
+    sk.write((0, top + 0.32), text, "south")
+    text = r"$\vec{B}$" if spec.qualitative or sc.field is None else f"$B = {sk.q(sc.field, 'T')}$"
+    sk.write((R + g - 0.2, -R + 0.1), text, "south west", "B")
+    if not spec.qualitative and sc.radius is not None:
+        a = math.radians(-50)
+        tip = (-(g + R * math.cos(a)), R * math.sin(a))
+        sk.stroke((-g, 0), tip, "help", "semithick", "dashed")
+        sk.tag(((tip[0] - g) / 2, tip[1] / 2), length_label(sk, "R", sc.radius, sc.length_unit), "above left")
+    sk.result("f", r.get("f"), "Hz")
+    sk.result("v_{\\max}", r.get("v"), "m/s")
+    if r.get("energy"):
+        sk.result("E_{\\max}", r["energy"] / e.E_CHARGE, "eV")
+    return sk
+
+
+# ============================================================================ Hall effect
+
+def draw_hall(spec: s.ChargedParticleSpec) -> Sketch:
+    sc: s.HallScene = spec.scene
+    sk = Sketch(spec, WORDS)
+    r = e.hall(spec)
+    st = spec.statement
+    narrow = spec.width < 11
+    lead = 1.15 if narrow else 1.7
+    W = 0.56 * spec.width
+    H = 2.9
+    x0, x1 = 0.0, W
+    sk.tint((x0, -H / 2), (x1, H / 2), "zone")
+    sk.field((x0, -H / 2 + 0.35), (x1, H / 2 - 0.35), r["bz"] > 0, 0.85)
+    sk.line([(x0, -H / 2), (x1, -H / 2), (x1, H / 2), (x0, H / 2)], "black, thick", closed=True)
+    # the current
+    ix = r["ix"]
+    left, right = x0 - lead, x1 + lead
+    sk.stroke((left, 0), (x0, 0), "current", "thick")
+    sk.stroke((x1, 0), (right, 0), "current", "thick")
+    a, b = ((left, 0), (x0, 0)) if ix > 0 else ((x1, 0), (right, 0))
+    a2, b2 = ((x1, 0), (right, 0)) if ix > 0 else ((left, 0), (x0, 0))
+    for p, q in ((a, b), (a2, b2)):
+        p, q = (p, q) if ix > 0 else (q, p)
+        sk.flow([p, q], "current", 0.5)
+    sk.write((x0 - 0.1, 0.12) if narrow else (left + 0.8, 0.12), sk.val("I", sc.current, "A"), "south east" if narrow else "south", "current")
+    if sc.material:
+        sk.write((x0 + 0.12, -H / 2 - 0.08), sk.name(sc.material), "north west")
+    # edges and voltmeter
+    xv = x1 + lead - 0.75
+    top_plus = r["top_positive"]
+    sk.path([(W * 0.8, H / 2), (W * 0.8, H / 2 + 0.55), (xv + 1.35, H / 2 + 0.55), (xv + 1.35, 0.3)], "black", "semithick")
+    sk.path([(W * 0.8, -H / 2), (W * 0.8, -H / 2 - 0.55), (xv + 1.35, -H / 2 - 0.55), (xv + 1.35, -0.3)], "black", "semithick")
+    sk.element("meter:V", (xv + 1.35, 0.32), (xv + 1.35, -0.32))
+    text = sk.val("U_H", r["U"], "V") if not st or sc.hall_voltage else "$U_H$"
+    sk.write((xv + 1.7, 0), text, "west")
+    if not st:
+        count = 7
+        for y, plus in ((H / 2 - 0.16, top_plus), (-H / 2 + 0.16, not top_plus)):
+            for i in range(count):
+                x = (i + 0.5) * W / count
+                sk.write((x, y), "$+$" if plus else "$-$", "center", "plus" if plus else "minus", "\\footnotesize")
+        positive = sc.carriers == "holes"
+        go = ix if positive else -ix
+        c = (0.36 * W, 0.0)
+        sk.charge(c, positive, 0.15)
+        sk.tag(c, "$e^+$" if positive else "$e^-$", "below" if r["push"] > 0 else "above", distance=0.2)
+        sk.vector((c[0] + go * 0.15, 0), (go, 0), min(1.0, 0.24 * W), r"$\vec{v}$", "velocity", side="above" if r["push"] < 0 else "below")
+        sk.vector((c[0], 0.15 * r["push"]), (0, r["push"]), 0.72, r"$\vec{F}_B$", "force")
+        xe = 0.7 * W
+        down = -1 if top_plus else 1
+        sk.vector((xe, -down * 0.6), (0, down), 1.2, r"$\vec{E}_H$", "E")
+    text = r"$\vec{B}$" if spec.qualitative or sc.field is None else f"$B = {sk.q(sc.field, 'T')}$"
+    sk.write((x0 + 0.05, H / 2 + 0.12), text, "south west", "B")
+    if sc.width_of_plate is not None and not spec.qualitative:
+        sk.measure((x0 - 0.3, -H / 2), (x0 - 0.3, H / 2), length_label(sk, "a", sc.width_of_plate, sc.length_unit))
+    data = []
+    if sc.thickness is not None and not spec.qualitative:
+        data.append(length_label(sk, "b", sc.thickness, sc.length_unit))
+    if sc.density is not None and not spec.qualitative:
+        data.append(f"$n = {sk.n(sc.density)}\\,\\mathrm{{m^{{-3}}}}$")
+    if data:
+        sk.write((W / 2 - 0.4, -H / 2 - 0.62), "\\quad ".join(data), "north")
+    sk.result("n", r["n"] if sc.density is None else None, "m^{-3}")
+    sk.result("v", r.get("v"), "m/s")
+    return sk
+
+
+DRAW = {"deflection": draw_deflection, "magnetic": draw_magnetic, "spectrograph": draw_spectrograph,
+        "velocity_selector": draw_selector, "cyclotron": draw_cyclotron, "hall": draw_hall}
+
+
+@register
+class ChargedParticleTool(BaseTool):
+    name = "charged_particle"
+    reads_tikz = True
+    aliases = ("lorentz_force", "particle_in_field", "mass_spectrometer", "electron_deflection", "cyclotron",
+               "hall_effect")
+    domain = "physics"
+    layout_strategy = "width"
+    layout_width_field = "width"
+    summary = ("Charged particles in electric and magnetic fields: deflection between plates and on a screen, circles "
+               "in a magnetic field, mass spectrograph, velocity selector, cyclotron and Hall effect, with speeds, "
+               "radii and deflections computed.")
+    spec_model = s.ChargedParticleSpec
+
+    def to_tikz(self, spec: s.ChargedParticleSpec) -> str:
+        return DRAW[spec.scene.type](spec).done()
+
+    def facts(self, spec: s.ChargedParticleSpec) -> Dict[str, Any]:
+        return getattr(e, spec.scene.type)(spec)["facts"]

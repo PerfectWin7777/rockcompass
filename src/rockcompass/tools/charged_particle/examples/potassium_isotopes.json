@@ -1,0 +1,1 @@
+{"title": "Separating two isotopes of potassium", "scene": {"type": "spectrograph", "ions": [{"charge_number": 1, "mass_u": 38.964, "label": "{}^{39}\\mathrm{K}^+"}, {"charge_number": 1, "mass_u": 40.962, "label": "{}^{41}\\mathrm{K}^+"}], "accelerating_voltage": 1000, "field": 0.1}, "results": true}

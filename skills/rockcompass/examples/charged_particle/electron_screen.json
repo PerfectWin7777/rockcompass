@@ -1,0 +1,13 @@
+{
+  "results": true,
+  "scene": {
+    "type": "deflection",
+    "particle": "electron",
+    "accelerating_voltage": 1000,
+    "voltage": 80,
+    "gap": 2,
+    "length": 6,
+    "screen_distance": 15,
+    "gun": true
+  }
+}
