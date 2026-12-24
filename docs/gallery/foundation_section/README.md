@@ -4,7 +4,7 @@ Cross-section of a wall on a strip footing (blinding, footing, wall, ring beam, 
 
 [All the tools](../README.md) · [Guide of `foundation_section`](../../../src/rockcompass/tools/foundation_section/guide.md)
 
-[Block wall quantities](#block-wall-quantities) · [Concrete wall slab comma](#concrete-wall-slab-comma) · [Numbered statement](#numbered-statement) · [Rubble wall flat footing](#rubble-wall-flat-footing)
+[Block wall quantities](#block-wall-quantities) · [Complete](#complete) · [Concrete wall slab comma](#concrete-wall-slab-comma) · [Numbered statement](#numbered-statement) · [Rubble wall flat footing](#rubble-wall-flat-footing)
 
 ## Block wall quantities
 
@@ -23,6 +23,105 @@ Cross-section of a wall on a strip footing (blinding, footing, wall, ring beam, 
   "ring_beam_height": 20,
   "ground_above_footing": 10,
   "wall_length": 24
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "units": {
+    "sizes": "cm",
+    "lengths": "m",
+    "areas": "m2",
+    "volumes": "m3",
+    "cement": "kg"
+  },
+  "wall_length_m": 24.0,
+  "trench_width_m": 0.7,
+  "trench_depth_m": 0.5,
+  "volumes_m3": {
+    "excavation": 8.4,
+    "lean_concrete": 0.84,
+    "footing": 2.88,
+    "sloped_top": 1.44,
+    "ring_beam": 0.96,
+    "reinforced_concrete_total": 5.28,
+    "backfill": 2.76,
+    "surplus_spoil": 5.64
+  },
+  "masonry_area_m2": 76.8,
+  "units_per_m2": 12.5,
+  "masonry_units": 960,
+  "cement_kg": 1974.0,
+  "cement_bags": 40,
+  "note": "Volumes for the whole wall length. Reinforced concrete = footing + sloped top + ring beam, at 350 kg of cement per m3; blinding at 150 kg/m3. Backfill = trench under the natural ground minus what the concrete and the wall fill. No bulking or wastage factor is applied."
+}
+```
+
+</details>
+
+## Complete
+
+![foundation_section / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Section through a facade wall",
+  "lean_thickness": 5,
+  "lean_overhang": 5,
+  "footing_width": 60,
+  "footing_height": 20,
+  "wall_thickness": 20,
+  "wall_height": 320,
+  "wall_material": "blocks",
+  "ring_beam_height": 20,
+  "ground_above_footing": 10,
+  "trench_overwidth": 0,
+  "labels": "names",
+  "dimensions": true,
+  "wall_length": 24,
+  "cement_reinforced": 350,
+  "cement_lean": 150,
+  "cement_bag": 50,
+  "decimal_sign": ".",
+  "style": {
+    "footing": {
+      "fill": "gray!35"
+    },
+    "lean": {
+      "fill": "gray!15"
+    },
+    "wall": {
+      "fill": "orange!25"
+    },
+    "ring_beam": {
+      "fill": "red!25"
+    },
+    "backfill": {
+      "fill": "brown!20"
+    },
+    "ground": {
+      "color": "brown!70!black"
+    },
+    "label_wall": {
+      "label": "block wall"
+    },
+    "label_footing": {
+      "bold": true
+    },
+    "dimensions": {
+      "color": "blue!70!black"
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
 }
 ```
 

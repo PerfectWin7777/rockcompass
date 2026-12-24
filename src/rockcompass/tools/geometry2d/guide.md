@@ -209,3 +209,67 @@ both perpendicular bisectors.
 
 The right-angle mark is accepted because RockCompass checks that OT₁ is
 perpendicular to PT₁.
+
+## Complete example and appearance
+
+**Required:** `steps`, a list of constructions in the order of a compass-and-ruler
+drawing. Everything else has a default.
+
+```json
+{
+  "config": {"scale": 1, "grid": false, "axes": false, "decimals": 2},
+  "steps": [
+    {"type": "point", "id": "A", "at": [0, 0]},
+    {"type": "point", "id": "B", "at": [6, 0]},
+    {"type": "point", "id": "C", "at": [1.6, 4]},
+    {"type": "perpendicular_bisector", "id": "m1", "of": ["A", "B"]},
+    {"type": "perpendicular_bisector", "id": "m2", "of": ["B", "C"]},
+    {"type": "intersection", "ids": ["O"], "of": ["m1", "m2"]},
+    {"type": "circumcircle", "id": "c", "triangle": ["A", "B", "C"]},
+    {"type": "midpoint", "id": "I", "of": ["A", "B"]},
+    {"type": "midpoint", "id": "J", "of": ["B", "C"]},
+    {
+      "type": "draw_circles", "circles": ["c"],
+      "labels": {"c": "\\mathcal{C}"},
+      "style": {"color": "blue"}
+    },
+    {
+      "type": "draw_lines", "lines": ["m1", "m2"],
+      "style": {"color": "gray", "line": "dashed", "thickness": "thin"}
+    },
+    {
+      "type": "draw_polygon", "vertices": ["A", "B", "C"],
+      "style": {"thickness": "thick", "fill": "blue!10", "opacity": 0.6}
+    },
+    {"type": "mark_right_angle", "angle": ["B", "I", "O"]},
+    {"type": "mark_right_angle", "angle": ["C", "J", "O"]},
+    {"type": "mark_equal", "segments": [["A", "I"], ["I", "B"]], "ticks": 1},
+    {"type": "mark_equal", "segments": [["B", "J"], ["J", "C"]], "ticks": 2},
+    {"type": "draw_segments", "segments": [["O", "A"]], "style": {"color": "red", "line": "dashed"}},
+    {"type": "label_segment", "segment": ["O", "A"], "text": "R", "side": "right", "color": "red"},
+    {"type": "draw_points", "points": ["A", "B", "C", "O", "I", "J"]}
+  ],
+  "style": {
+    "c": {"color": "blue!80!black", "width": 1.4, "fill": "blue!5"},
+    "m_1": {"color": "gray", "line": "dash_dot"},
+    "m_2": {"color": "gray", "line": "dash_dot"},
+    "ABC": {"color": "black", "fill": "orange!15", "width": 1.4},
+    "OA": {"color": "red!80!black", "label": "r", "width": 1.2},
+    "right_angle": {"color": "green!50!black"},
+    "equal_marks": {"color": "violet"},
+    "points": {"color": "black", "size": 1.2},
+    "O": {"color": "red!80!black"}
+  }
+}
+```
+
+- **Direction and place:** a label goes `above`, `below left`... with `label_position`;
+  the points themselves are where you put them or where the construction does.
+- **Show or hide:** `"right_angle": false`, `"equal_marks": false`, `"m_1": false` or
+  `"I": false` hides one element; nothing else moves.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("geometry2d", spec)` lists the
+  names of a figure.
+- **Names:** `grid`, `axes`, `circles`, `c`, `points`, `C`, `m_1`, `m_2`, `polygon`,
+  `ABC`, `right_angle`, `equal_marks`, `AI`, `IB`, `BJ`, `JC`, `segments`, `OA`,
+  `segment_labels`, `R`, `A`, `B`, `O`, `I`, `J`.

@@ -10,7 +10,7 @@ from typing import Any, Dict, Tuple
 
 from ...drafting import Box, Drawing, NumberFormat, choose_scale, paper_factor, pt, scale_fraction
 from ...registry import register
-from ...style import part, table_cell, wanted
+from ...style import current, part, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import facts, is_exterior, opening_geometry, room_inner, walls
@@ -173,15 +173,26 @@ class _Plan:
                 self.d.arc(h, width * self.k, a0, a1, "rc thin, densely dashed")
 
     # ------------------------------------------------------------------ texts
+    def floors(self) -> None:
+        """The floor of a room, only when the style gives it a colour."""
+        for r in self.spec.rooms:
+            x0, y0, x1, y1 = room_inner(self.spec, r, self.ws)
+            with part("rooms", r.name):
+                if current(kind="fills").get("fill"):
+                    (ax, ay), (bx, by) = self.P(x0, y0), self.P(x1, y1)
+                    self.d.raw(rf"\fill[white] ({ax:.3f},{ay:.3f}) rectangle ({bx:.3f},{by:.3f});")
+
     def rooms(self) -> None:
         spec = self.spec
         for r in spec.rooms:
+            if current("rooms", r.name).get("show") is False:
+                continue
             x0, y0, x1, y1 = room_inner(spec, r, self.ws)
             lines = []
             if wanted("room_names", spec.show.room_names):
-                lines.append(table_cell(rf"\textbf{{{safe_text(r.name, 24)}}}", "rooms", r.name, "room_names"))
+                lines.append(table_cell(rf"\textbf{{{safe_text(r.name, 24)}}}", "rooms", r.name, "room_names", ground=False))
             if wanted("areas", spec.show.areas):
-                lines.append(table_cell(rf"{self.m((x1 - x0) * (y1 - y0))} m$^2$", "rooms", r.name, "areas"))
+                lines.append(table_cell(rf"{self.m((x1 - x0) * (y1 - y0))} m$^2$", "rooms", "areas", ground=False))
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
             qx, qy = (x1 - x0) / 4, (y1 - y0) / 4
             spots = [(cx, cy), (cx, cy + qy), (cx, cy - qy), (cx - qx, cy), (cx + qx, cy),
@@ -189,14 +200,14 @@ class _Plan:
             if not lines:
                 continue
             text = lines[0] if len(lines) == 1 else r"\shortstack{" + r"\\".join(lines) + "}"
-            with part("rooms", r.name):
+            with part("rooms"):
                 self.d.place_text([(self.P(x, y), "center") for x, y in spots], text, r"\footnotesize")
 
     def dimensions(self) -> None:
         d, P, te, k = self.d, self.P, self.spec.exterior_wall, self.k
         y_dim = -te / 2 * k - 0.7
         x_dim = -te / 2 * k - 0.7
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             for x in self.xs:
                 d.segment((P(x, 0)[0], -te / 2 * k - 0.08), (P(x, 0)[0], y_dim - 0.12), "rc thin", register=False)
             for y in self.ys:
@@ -206,7 +217,7 @@ class _Plan:
             d.dimension(p, q, 0, self.m(xb - xa), "ticks")
         overall_y = y_dim - 0.6
         left, right = P(self.minx - te / 2, 0)[0], P(self.maxx + te / 2, 0)[0]
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             for x in (left, right):
                 d.segment((x, -te / 2 * k - 0.08), (x, overall_y - 0.12), "rc thin", register=False)
         d.dimension((left, overall_y), (right, overall_y), 0, self.m(self.maxx - self.minx + te), "ticks")
@@ -215,7 +226,7 @@ class _Plan:
             d.dimension(q, p, 0, self.m(yb - ya), "ticks")
         overall_x = x_dim - 0.6
         bottom, top = P(0, self.miny - te / 2)[1], P(0, self.maxy + te / 2)[1]
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             for y in (bottom, top):
                 d.segment((-te / 2 * k - 0.08, y), (overall_x - 0.12, y), "rc thin", register=False)
         d.dimension((overall_x, top), (overall_x, bottom), 0, self.m(self.maxy - self.miny + te), "ticks")
@@ -243,6 +254,7 @@ class _Plan:
         spec, d = self.spec, self.d
         if self.foundations:
             self.footings()
+        self.floors()
         self.walls()
         if not self.foundations:
             self.openings()

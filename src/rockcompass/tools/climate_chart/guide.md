@@ -101,3 +101,42 @@ An exercise for students: the values and empty axes.
 
 The values in the examples are approximate normals: give the series of your
 own source for real work.
+
+## Complete example and appearance
+
+**Required:** `temperature` and `precipitation`: twelve monthly means each, from
+January. Everything else has a default.
+
+```json
+{
+  "station": "Douala, Cameroon", "location": "4.0 N, 13 m, approximate normals",
+  "temperature": [27, 27.4, 27.2, 26.9, 26.6, 25.7, 24.6, 24.6, 25.2, 25.6, 26.3, 26.8],
+  "precipitation": [51, 77, 191, 233, 326, 416, 695, 712, 597, 423, 140, 56],
+  "ratio": 2, "precipitation_style": "bars", "compress": "auto", "start_month": 1,
+  "latitude": 4, "hemisphere": "auto", "statement": false, "width": 12, "height": 7,
+  "show": {"dry_season": true, "values": false, "table": true, "summary": true, "koppen": true, "grid": true},
+  "style": {
+    "bars": {"fill": "cyan!45", "color": "cyan!50!black"},
+    "temperature_curve": {"color": "red!80!black", "width": 1.8},
+    "temperature_points": {"fill": "white", "color": "red!80!black"},
+    "temperature_axis": {"color": "red!80!black"},
+    "precipitation_axis": {"color": "cyan!50!black"},
+    "grid": {"color": "gray!40", "line": "dotted"},
+    "title": {"size": 13, "bold": true},
+    "table": {"size": 8}
+  }
+}
+```
+
+- **Direction and place:** `start_month` starts the year in any month (7 in the southern
+  hemisphere), `compress` shortens the rains above 100 mm.
+- **Show or hide:** `show` turns on the values and off the table, the summary, the
+  Köppen type or the dry season; `"bar_july": false` hides one month.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("climate_chart", spec)` lists the
+  names of a figure.
+- **Names:** `legend`, `dry_season`, `grid`, `axis`, `precipitation`,
+  `precipitation_axis`, `temperature`, `temperature_axis`, `break_line`, `months`,
+  `table`, `header`, `temperature_row`, `precipitation_row`, `month_january`,
+  `month_february`, `ticks`, `frame`, `precipitation_title`, `bars`, `bar_january`,
+  `bar_february`, `summary`, `koppen`, `title`, `year`, `rules`...

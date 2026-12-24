@@ -91,3 +91,41 @@ angles give their principal values `Iu_cm4`, `Iv_cm4` and `iv_cm`.
 
 `comparison`, `catalogue_extract` (decimal comma, radii, principal axes),
 `ipe_properties`, `hea_heb`, `angles` and `channel_blank` (a statement).
+
+## Complete example and appearance
+
+**Required:** `profiles`, one name or several (`IPE 400`, `HEA 200`, `UPN 120`,
+`L 80x80x8`). Everything else has a default.
+
+```json
+{
+  "profiles": ["IPE 400"], "title": "IPE 400 beam",
+  "show": {
+    "dimensions": true, "axes": true, "principal_axes": false, "centroid": true,
+    "properties": true, "radii": true
+  },
+  "decimal_sign": ".",
+  "style": {
+    "IPE_400": {"fill": "blue!15", "width": 1.6},
+    "hatching": {"color": "blue!60"},
+    "axes": {"color": "red!80!black"},
+    "dimensions": {"color": "gray!60!black"},
+    "r": {"color": "orange!80!black"},
+    "name_ipe_400": {"bold": true},
+    "I_y": {"color": "red!80!black"},
+    "title": {"size": 12}
+  }
+}
+```
+
+- **Direction and place:** the section stands on its strong axis; several profiles are
+  drawn side by side.
+- **Show or hide:** `show` turns off the dimensions, the axes, the centroid, the
+  properties or the radii; `"dimension_2": false`, `"z": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("steel_profile", spec)` lists the
+  names of a figure.
+- **Names:** `hatching`, `sections`, `IPE_400`, `center_lines`, `axes`, `y`, `z`,
+  `principal_axes`, `dimensions`, `dimension_1`, `dimension_2`, `radii`, `labels`,
+  `leaders`, `r`, `centroid`, `names`, `name_ipe_400`, `properties`, `A`, `m`, `I_y`,
+  `I_z`, `title`, `scale`...

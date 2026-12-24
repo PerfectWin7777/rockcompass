@@ -135,3 +135,85 @@ graded beds and the fining- or coarsening-upward sequences of three beds or
 more; the systems, series, stages, formations, members, facies and
 environments with their extent; the sedimentation rates where ages are
 given; the beds drawn thicker than the scale; and the marks.
+
+## Complete example and appearance
+
+**Required:** `layers`, each with its `thickness` and its `lithology`. Everything else
+has a default.
+
+```json
+{
+  "title": "Synthetic stratigraphic column of a rift basin",
+  "location": "Formation thicknesses in metres (teaching example)",
+  "layers": [
+    {
+      "thickness": 300, "lithology": "basement", "mix": "mixed", "name": "Basement",
+      "system": "Precambrian"
+    },
+    {
+      "thickness": 450, "lithology": "conglomerate", "secondary": "sandstone",
+      "mix": "interbedded", "beds": 6, "base_contact": "unconformity", "system": "Cretaceous",
+      "series": "Lower Cretaceous", "formation": "Lower Clastics", "age_base": 130
+    },
+    {
+      "thickness": 250, "lithology": "halite", "secondary": "anhydrite", "mix": "interbedded",
+      "system": "Cretaceous", "series": "Lower Cretaceous", "formation": "Salt",
+      "age_top": 112
+    },
+    {
+      "thickness": 600, "lithology": "limestone", "secondary": "marl", "mix": "interbedded",
+      "system": "Cretaceous", "series": "Upper Cretaceous", "formation": "Platform"
+    },
+    {
+      "thickness": 0, "lithology": "covered", "mix": "mixed", "age_base": 66, "age_top": 56,
+      "hiatus": true, "label": "Paleocene missing"
+    },
+    {
+      "thickness": 500, "lithology": "shale", "base_contact": "unconformity",
+      "system": "Paleogene", "series": "Eocene", "formation": "Marine Shales", "age_base": 56
+    },
+    {
+      "thickness": 350, "lithology": "sandstone", "system": "Neogene", "series": "Miocene",
+      "formation": "Deltaic Sands"
+    },
+    {"thickness": 150, "lithology": "sand", "system": "Quaternary", "formation": "Recent"}
+  ],
+  "order": "bottom_up", "unit": "m", "axis": "height", "origin": 0, "symbols": "usgs",
+  "colors": true, "language": "en", "grain_scale": "none", "statement": false, "height": 16,
+  "column_width": 3, "description_width": 5.5, "curve_width": 2.6, "min_thickness": 0.12,
+  "show": {
+    "chronostratigraphy": true, "lithostratigraphy": true, "axis": true, "grain_axis": true,
+    "structures": false, "description": false, "facies": true, "environment": true,
+    "legend": true, "names": true, "headers": true, "thickness": false, "color": true,
+    "ages": true
+  },
+  "style": {
+    "limestone": {"fill": "cyan!35"},
+    "sandstone": {"fill": "yellow!50"},
+    "shale": {"fill": "green!25"}, "basement": {"fill": "red!25"},
+    "unconformity": {"color": "red!80!black", "width": 1.8},
+    "outline": {"width": 1.4},
+    "ages": {"color": "blue!80!black"},
+    "formation": {"fill": "gray!8"},
+    "headers": {"bold": true},
+    "title": {"size": 13, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** `order` reads the list from the bottom or from the top,
+  `axis` counts heights or depths.
+- **Show or hide:** `show` turns off the ages, the names, the legend, the headers or the
+  colours; `"series": false`, `"layer_3": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("stratigraphic_log", spec)` lists
+  the names of a figure.
+- **Names:** `ages`, `chronostratigraphy`, `lithostratigraphy`, `axis`, `names`,
+  `structures`, `facies`, `environment`, `description`, `age_130`, `age_112`, `system`,
+  `precambrian`, `headers`, `frame`, `cretaceous`, `paleogene`, `neogene`, `quaternary`,
+  `series`, `lower_cretaceous`, `upper_cretaceous`, `eocene`, `miocene`, `formation`,
+  `lower_clastics`, `salt`, `platform`, `marine_shales`, `deltaic_sands`, `recent`,
+  `tick_labels`, `ticks`, `layers`, `legend`, `basement`, `conglomerate`, `layer_2`,
+  `sandstone`, `halite`, `layer_3`, `limestone`, `bed_lines`, `anhydrite`, `marl`,
+  `shale`, `sand`, `outline`, `contacts`, `unconformity`, `sharp`, `header_ages`,
+  `header_system`, `location`, `title`, `legend_title`...

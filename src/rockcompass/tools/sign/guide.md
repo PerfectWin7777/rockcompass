@@ -59,3 +59,43 @@ open intervals where the expression is positive (`positive_on`) or negative
    zero and `"d"` where a denominator is zero.
 
 More examples: `examples/` next to this guide.
+
+## Complete example and appearance
+
+**Required:** `x_values` and `lines`, each with its `contents` and its `separators`.
+Everything else has a default.
+
+```json
+{
+  "studied_function": "f(x) = \\frac{x-1}{x+2}",
+  "x_values": ["-\\infty", "-2", "1", "+\\infty"],
+  "lines": [
+    {"label": "x-1", "height": 1, "contents": ["-", "-", "+"], "separators": ["", "t", "z", ""]},
+    {"label": "x+2", "contents": ["-", "+", "+"], "separators": ["", "z", "t", ""]},
+    {
+      "label": "\\frac{x-1}{x+2}", "height": 1.5, "contents": ["+", "-", "+"],
+      "separators": ["", "d", "z", ""], "is_conclusion": true
+    }
+  ],
+  "style": {
+    "plus": {"color": "green!50!black", "size": 13},
+    "minus": {"color": "red!80!black", "size": 13},
+    "zeros": {"color": "blue!80!black"},
+    "double_bars": {"color": "red!80!black"},
+    "row_titles": {"color": "black", "size": 11},
+    "frame": {"width": 0.8}
+  }
+}
+```
+
+- **Direction and place:** signs are the ones you give: they are checked against the
+  expressions.
+- **Show or hide:** `"signs": false` leaves the table to fill in, `"zeros": false`,
+  `"title_1": false` or `"x_value_2": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("sign", spec)` lists the names of
+  a figure.
+- **Names:** `row_titles`, `title_0`, `x`, `title_1`, `x_1`, `x+2`, `frame`, `x_values`,
+  `x_value_1`, `x_value_2`, `signs`, `minus`, `plus`, `sign_1`, `marks`, `separators`,
+  `sign_2`, `zeros`, `sign_3`, `double_bars`...
+

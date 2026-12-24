@@ -4,7 +4,132 @@ The screen of an oscilloscope with one or two signals (sine, square, triangle, s
 
 [All the tools](../README.md) · [Guide of `oscilloscope`](../../../src/rockcompass/tools/oscilloscope/guide.md)
 
-[Half rectified french](#half-rectified-french) · [Lissajous ellipse](#lissajous-ellipse) · [Lissajous three two](#lissajous-three-two) · [Phase shift rc](#phase-shift-rc) · [Rectified and dc](#rectified-and-dc) · [Sine readings](#sine-readings) · [Square and triangle](#square-and-triangle) · [Statement french](#statement-french)
+[Complete](#complete) · [Half rectified french](#half-rectified-french) · [Lissajous ellipse](#lissajous-ellipse) · [Lissajous three two](#lissajous-three-two) · [Phase shift rc](#phase-shift-rc) · [Rectified and dc](#rectified-and-dc) · [Sine readings](#sine-readings) · [Square and triangle](#square-and-triangle) · [Statement french](#statement-french)
+
+## Complete
+
+![oscilloscope / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "statement": false,
+  "results": true,
+  "width": 9,
+  "digits": 3,
+  "language": "en",
+  "channels": [
+    {
+      "shape": "sine",
+      "amplitude": 6,
+      "volts_per_div": 2,
+      "offset": 0,
+      "phase": 0,
+      "position": 0,
+      "label": "u"
+    },
+    {
+      "amplitude": 4,
+      "volts_per_div": 2,
+      "phase": -45,
+      "label": "u_C"
+    }
+  ],
+  "frequency": 250,
+  "time_per_div": 0.0005,
+  "mode": "time",
+  "show": {
+    "trace": true,
+    "settings": true,
+    "measures": true,
+    "names": true
+  },
+  "style": {
+    "screen": {
+      "fill": "cyan!8"
+    },
+    "signal_1": {
+      "color": "blue!80!black",
+      "width": 2
+    },
+    "signal_2": {
+      "color": "orange!90!black",
+      "width": 2
+    },
+    "grid": {
+      "color": "cyan!50!gray"
+    },
+    "axes": {
+      "color": "gray"
+    },
+    "Delta_t": {
+      "color": "red!80!black"
+    },
+    "U_m": {
+      "color": "blue!80!black"
+    },
+    "settings": {
+      "size": 8
+    },
+    "results": [
+      "T",
+      "f",
+      "varphi"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "mode": "time",
+  "formulas": {
+    "period": "T = divisions x time base",
+    "peak": "Um = divisions x sensitivity",
+    "rms": "U = Um / sqrt(2) for a sine",
+    "phase": "phi = 360 dt / T"
+  },
+  "time_per_div_s": 0.0005,
+  "channels": [
+    {
+      "channel": 1,
+      "shape": "sine",
+      "volts_per_div": 2.0,
+      "peak_V": 6.0,
+      "peak_div": 3.0,
+      "mean_V": 0.0,
+      "rms_V": 4.243,
+      "peak_to_peak_V": 12.0,
+      "period_s": 0.004,
+      "period_div": 8.0,
+      "frequency_Hz": 250.0
+    },
+    {
+      "channel": 2,
+      "shape": "sine",
+      "volts_per_div": 2.0,
+      "peak_V": 4.0,
+      "peak_div": 2.0,
+      "mean_V": 0.0,
+      "rms_V": 2.828,
+      "peak_to_peak_V": 8.0,
+      "period_s": 0.004,
+      "period_div": 8.0,
+      "frequency_Hz": 250.0
+    }
+  ],
+  "phase_of_1_over_2_deg": 45.0,
+  "time_shift_s": 0.0005,
+  "time_shift_div": 1.0
+}
+```
+
+</details>
 
 ## Half rectified french
 

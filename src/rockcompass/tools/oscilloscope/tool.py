@@ -4,7 +4,7 @@ import math
 from typing import Any, Dict, List, Tuple
 
 from ...registry import register
-from ...style import part, wanted
+from ...style import current, part, restored, wanted
 from .._physics import PhysicsTool, Sketch
 from .engine import screen, wave
 from .schema import OscilloscopeSpec
@@ -60,7 +60,9 @@ class OscilloscopeTool(PhysicsTool):
                 sk.segment((0.2 * k * d, -0.05), (0.2 * k * d, 0.05), "black!70, very thin", register=False)
             for k in range(-20, 21):
                 sk.segment((-0.05, 0.2 * k * d), (0.05, 0.2 * k * d), "black!70, very thin", register=False)
-        with part("frame"):
+        if current().get("show") is False:
+            return
+        with restored(()), part("frame"):                    # drawn last: the colour of the screen stays under the grid
             sk.line([(-5 * d, -4 * d), (5 * d, -4 * d), (5 * d, 4 * d), (-5 * d, 4 * d)], "black, thick", closed=True)
 
     @staticmethod
@@ -120,12 +122,13 @@ class OscilloscopeTool(PhysicsTool):
             elif b <= 5:
                 up = min(level + 0.32, 3.8)
                 for q in (a, b):
-                    with part("extension_lines"):
+                    with part("dimensions", "extension_lines"):
                         sk.segment((q * d, level * d), (q * d, up * d + 0.06), "black, very thin", register=False)
                 sk.measure((a * d, up * d), (b * d, up * d), "$T$")
             q = b if b < 4.5 else a
             sk.measure((q * d, zero * d), (q * d, level * d), "$U_m$", "right")
-            if len(tops) == 2 and o["shift"] and abs(o["shift"]) < 179:
+            both = all(current("signals", f"signal_{k}").get("show") is not False for k in (1, 2))
+            if len(tops) == 2 and both and o["shift"] and abs(o["shift"]) < 179:
                 x2, y2 = tops[1]
                 n = round((x2 - x) / period)
                 x2 -= n * period
@@ -135,7 +138,7 @@ class OscilloscopeTool(PhysicsTool):
                 ea, eb = ea - period / 4, eb - period / 4
                 if ea > -5:
                     for q in (ea, eb):
-                        with part("extension_lines"):
+                        with part("dimensions", "extension_lines"):
                             sk.segment((q * d, zero * d), (q * d, (low - 0.1) * d), "black, very thin", register=False)
                     sk.measure((ea * d, low * d), (eb * d, low * d), r"$\Delta t$")
 
@@ -172,10 +175,10 @@ class OscilloscopeTool(PhysicsTool):
             for k, (name, role) in enumerate(names):
                 style = f"{sk.color(role)}, very thick" + (", dashed" if sk.mono and k else "")
                 if spec.mode == "time":
-                    with part("channel_names", f"name_{k + 1}"):
+                    with part("channel_names", f"signal_{k + 1}", f"name_{k + 1}"):
                         sk.segment((x, 4 * d + 0.3), (x + 0.5, 4 * d + 0.3), style, register=False)
                     x += 0.62
-                with part("channel_names", f"name_{k + 1}"):
+                with part("channel_names", f"signal_{k + 1}", f"name_{k + 1}"):
                     sk.write((x, 4 * d + 0.3), name, "west", role)
                 x += 4.6 * d
         if wanted("settings", spec.show.settings) and not spec.symbolic:

@@ -112,3 +112,40 @@ For the specification above:
 - `bent_part_comma`: a channel bent in a press brake, decimal comma.
 - `cylinder_inside_diameter`: a shell given by its inside diameter, the
   development alone.
+
+## Complete example and appearance
+
+**Required:** `part`; each part has its sizes (here `height`, `large_diameter` and
+`small_diameter`). Everything else has a default.
+
+```json
+{
+  "part": "frustum", "figure": "part_and_development", "thickness": 3,
+  "diameter_type": "outside", "generatrices": 16, "height": 300, "large_diameter": 500,
+  "small_diameter": 150,
+  "show": {"dimensions": true, "generatrices": true, "values": true, "table": false},
+  "decimal_sign": ".",
+  "style": {
+    "development": {"fill": "cyan!15", "color": "blue!80!black", "width": 1.6},
+    "elevation": {"fill": "gray!12"},
+    "generatrices": {"color": "orange!80!black", "width": 0.5},
+    "generatrix_numbers": {"size": 7, "color": "orange!60!black"},
+    "center_lines": {"color": "red!70!black"},
+    "dimensions": {"color": "gray!60!black"},
+    "construction_lines": {"color": "gray", "line": "dashed"},
+    "view_names": {"bold": true},
+    "theta": {"color": "red!80!black"}
+  }
+}
+```
+
+- **Direction and place:** `figure` draws the part, its development or both.
+- **Show or hide:** `show` turns off the dimensions, the generatrices or their numbers;
+  `"construction_lines": false`, `"dimension_4": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("sheet_metal", spec)` lists the
+  names of a figure.
+- **Names:** `elevation`, `center_lines`, `generatrices`, `dimensions`, `varnothing`,
+  `dimension_3`, `plan_view`, `generatrix_numbers`, `view_names`, `development`,
+  `construction_lines`, `points`, `S`, `dimension_4`, `dimension_5`, `sector_angle`,
+  `theta`, `scale`.

@@ -4,7 +4,7 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
 
 [All the tools](../README.md) · [Guide of `circuit`](../../../src/rockcompass/tools/circuit/guide.md)
 
-[Ac rlc solved](#ac-rlc-solved) · [American symbols unknown](#american-symbols-unknown) · [Led and resistor](#led-and-resistor) · [Meters and lamps](#meters-and-lamps) · [Mixed circuit no coordinates](#mixed-circuit-no-coordinates) · [Parallel motor](#parallel-motor) · [Potentiometer divider](#potentiometer-divider) · [Rc charging](#rc-charging) · [Rlc oscilloscope](#rlc-oscilloscope) · [Series lamp](#series-lamp) · [Two meshes solved](#two-meshes-solved) · [Wheatstone bridge](#wheatstone-bridge)
+[Ac rlc solved](#ac-rlc-solved) · [American symbols unknown](#american-symbols-unknown) · [Complete](#complete) · [Led and resistor](#led-and-resistor) · [Meters and lamps](#meters-and-lamps) · [Mixed circuit no coordinates](#mixed-circuit-no-coordinates) · [Parallel motor](#parallel-motor) · [Potentiometer divider](#potentiometer-divider) · [Rc charging](#rc-charging) · [Rlc oscilloscope](#rlc-oscilloscope) · [Series lamp](#series-lamp) · [Two meshes solved](#two-meshes-solved) · [Wheatstone bridge](#wheatstone-bridge)
 
 ## Ac rlc solved
 
@@ -249,6 +249,167 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
   "connected_parts": 1,
   "open_switch": false,
   "not_solved": "R_2 has no value"
+}
+```
+
+</details>
+
+## Complete
+
+![circuit / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "digits": 3,
+  "language": "en",
+  "symbols": "european",
+  "decimal_comma": false,
+  "series": [
+    {
+      "component": "battery",
+      "label": "E",
+      "quantity": "12 V"
+    },
+    {
+      "component": "resistor",
+      "label": "R_1",
+      "quantity": "100 Ω",
+      "current": "I_1"
+    },
+    {
+      "parallel": [
+        {
+          "component": "resistor",
+          "label": "R_2",
+          "quantity": "300 Ω",
+          "current": "I_2"
+        },
+        {
+          "series": [
+            {
+              "component": "resistor",
+              "label": "R_3",
+              "quantity": "100 Ω",
+              "current": "I_3"
+            },
+            {
+              "component": "lamp",
+              "label": "L",
+              "quantity": "50 Ω"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "style": {
+    "wires": {
+      "width": 0.9
+    },
+    "E": {
+      "color": "blue!80!black"
+    },
+    "R_1": {
+      "fill": "orange!35"
+    },
+    "R_2": {
+      "color": "green!45!black"
+    },
+    "L": {
+      "fill": "yellow!60"
+    },
+    "currents": {
+      "color": "red!80!black"
+    },
+    "I_1": {
+      "label": "I"
+    },
+    "values": {
+      "size": 9
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "components": {
+    "battery": 1,
+    "lamp": 1,
+    "resistor": 3
+  },
+  "sources": 1,
+  "independent_loops": 2,
+  "connected_parts": 1,
+  "open_switch": false,
+  "solution": {
+    "regime": "direct current, steady state",
+    "branches": [
+      {
+        "branch": "E",
+        "from": "A",
+        "to": "B",
+        "component": "battery",
+        "current_A": 0.06,
+        "voltage_V": -12.0,
+        "power_supplied_W": 0.72
+      },
+      {
+        "branch": "R_1",
+        "from": "B",
+        "to": "C",
+        "component": "resistor",
+        "current_A": 0.06,
+        "voltage_V": 6.0,
+        "power_received_W": 0.36
+      },
+      {
+        "branch": "R_2",
+        "from": "C",
+        "to": "D",
+        "component": "resistor",
+        "current_A": 0.02,
+        "voltage_V": 6.0,
+        "power_received_W": 0.12
+      },
+      {
+        "branch": "R_3",
+        "from": "E",
+        "to": "G",
+        "component": "resistor",
+        "current_A": 0.04,
+        "voltage_V": 4.0,
+        "power_received_W": 0.16
+      },
+      {
+        "branch": "L",
+        "from": "G",
+        "to": "F",
+        "component": "lamp",
+        "current_A": 0.04,
+        "voltage_V": 2.0,
+        "power_received_W": 0.08
+      }
+    ],
+    "potentials_V": {
+      "A": 0.0,
+      "B": 12.0,
+      "C": 6.0,
+      "D": 0.0,
+      "E": 6.0,
+      "F": 0.0,
+      "G": 2.0
+    },
+    "power_supplied_W": 0.72,
+    "equivalent_resistance_ohm": 200.0
+  }
 }
 ```
 

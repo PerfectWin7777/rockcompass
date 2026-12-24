@@ -205,3 +205,41 @@ and the formulas used.
 - `self_induction_french`: the voltage of an inductor from its current, in French
 - `transformer`: a step-down transformer with its load
 - `triangular_flux`: a flux given by its graph, and the emf
+
+## Complete example and appearance
+
+**Required:** the `scene` with its `type` and its data (here `field`, `length` and
+`speed`). Everything else has a default.
+
+```json
+{
+  "statement": false, "results": true, "width": 13, "digits": 3, "language": "en",
+  "scene": {
+    "type": "moving_rod", "field": 0.5, "length": 20, "length_unit": "cm", "speed": 4,
+    "resistance": 0.8, "direction": "in", "motion": "right", "open_circuit": false
+  },
+  "style": {
+    "rod": {"fill": "orange!50", "width": 0.8},
+    "rails": {"width": 1.6},
+    "v": {"color": "green!50!black", "width": 2, "length": 1.8},
+    "F_L": {"color": "blue", "width": 2, "label": "F"},
+    "I": {"color": "red!80!black"},
+    "field_symbols": {"color": "teal", "spacing": 1},
+    "background": {"fill": "teal!5"},
+    "resistor": {"fill": "yellow!40"},
+    "results": ["e", "I", "F_L"]
+  }
+}
+```
+
+- **Direction and place:** `direction` sends the field `out` or `in`, `motion` moves the
+  rod `left` or `right`; the current and the force follow from Lenz's law.
+- **Show or hide:** `"F_L": false` hides the force, `"field_symbols": false` the
+  crosses, `"resistor": false` one part, `"results": ["e", "I"]` keeps two results.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("induction", spec)` lists the
+  names of a figure.
+- **Names:** `background`, `rails`, `wires`, `components`, `resistor`, `R`, `rod`,
+  `vectors`, `velocity`, `motion`, `v`, `arrows`, `current`, `current_arrows`, `I`,
+  `force`, `F_L`, `magnetic_field`, `B`, `dimensions`, `L`, `field_symbols`, `results`,
+  `e`, `P`.

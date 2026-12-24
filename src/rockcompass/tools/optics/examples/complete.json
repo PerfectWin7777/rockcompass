@@ -1,0 +1,30 @@
+{
+  "config": {"width": 14, "y_scale": 1, "unit": "cm", "grid": false, "decimals": 2},
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L", "kind": "converging", "focal_length": 3, "at": 0, "label": "L",
+        "center_label": "O", "focus_labels": ["F", "F'"], "show_foci": true,
+        "show_double_foci": true
+      }
+    ],
+    "object": {"at": -7, "height": 2, "labels": ["A", "B"]},
+    "object_color": "blue",
+    "rays": {
+      "parallel": true, "center": true, "focus": true, "arrows": true,
+      "construction_points": false, "colors": ["red", "orange!90!black", "teal"]
+    },
+    "images": {"show": true, "projection_lines": false, "color": "green!50!black"},
+    "exercise_mode": false, "axis_label": "\\Delta"
+  },
+  "style": {
+    "L": {"color": "cyan!50!black", "width": 1.8},
+    "object": {"color": "blue!80!black", "width": 2.2},
+    "image": {"color": "green!50!black", "width": 2.2},
+    "parallel_ray": {"color": "red!80!black", "width": 1.2},
+    "center_ray": {"color": "orange!90!black", "width": 1.2},
+    "focus_ray": {"color": "violet", "width": 1.2, "line": "dashed"},
+    "foci": {"size": 1.3}, "double_foci": false, "axis": {"color": "gray"}
+  }
+}

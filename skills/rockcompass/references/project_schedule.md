@@ -123,3 +123,49 @@ An MPM network in weeks with a decimal comma:
            {"id": "T3", "duration": 1, "predecessors": "T1"},
            {"id": "T4", "duration": 1.5, "predecessors": "T2, T3"}]}
 ```
+
+## Complete example and appearance
+
+**Required:** `tasks`, each with its `id`, its `duration` and its `predecessors`.
+Everything else has a default.
+
+```json
+{
+  "tasks": [
+    {"id": "A", "duration": 2, "workers": 3, "label": "Site setup"},
+    {"id": "B", "duration": 4, "predecessors": ["A"], "workers": 5, "label": "Earthworks"},
+    {"id": "C", "duration": 6, "predecessors": ["A"], "workers": 1, "label": "Order of steel"},
+    {"id": "D", "duration": 5, "predecessors": ["B"], "workers": 6, "label": "Foundations"},
+    {"id": "E", "duration": 3, "predecessors": ["B"], "workers": 4, "label": "Drainage"},
+    {"id": "F", "duration": 4, "predecessors": ["C", "D"], "workers": 5, "label": "Steel frame"},
+    {"id": "G", "duration": 3, "predecessors": ["D", "E"], "workers": 4, "label": "Ground slab"},
+    {"id": "H", "duration": 3, "predecessors": ["F"], "workers": 3, "label": "Roofing"},
+    {"id": "I", "duration": 2, "predecessors": ["G", "H"], "workers": 2, "label": "Finishes"}
+  ],
+  "duration_unit": "days", "figure": "gantt", "solution": true,
+  "show": {
+    "durations": true, "dates": true, "critical_path": true, "floats": true, "bars": true,
+    "curve": true, "ranks": true, "workers": true, "labels": true
+  },
+  "calendar": {"start": "2027-01-25", "working_days": ["mon", "tue", "wed", "thu", "fri"]},
+  "gantt_schedule": "earliest", "rank_column": true, "decimal_sign": ".",
+  "style": {
+    "bars": {"fill": "cyan!35", "color": "cyan!50!black"},
+    "critical_path": {"fill": "red!45", "color": "red!70!black"},
+    "floats": {"color": "gray", "line": "dotted"},
+    "C": {"fill": "yellow!50"}, "grid": {"color": "gray!35"}, "months": {"bold": true},
+    "task_names": {"size": 8}, "legend": {"size": 8}
+  }
+}
+```
+
+- **Direction and place:** `gantt_schedule` places the bars at the `earliest` or at the
+  `latest` dates; `calendar` gives real days.
+- **Show or hide:** `show` turns off the floats, the critical path, the dates or the
+  names; `"E": false` hides one task, `"months": false` a header.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("project_schedule", spec)` lists
+  the names of a figure.
+- **Names:** `descriptions`, `bars`, `critical_path`, `grid`, `frame`, `rows`,
+  `time_axis`, `tasks_title`, `days`, `months`, `tasks`, `A`, `B`, `C`, `D`, `E`, `F`,
+  `G`, `H`, `I`, `task_names`, `floats`, `float_c`, `float_e`, `float_g`, `legend`.

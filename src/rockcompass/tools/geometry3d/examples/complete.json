@@ -1,0 +1,29 @@
+{
+  "config": {
+    "view": {"projection": "cavalier", "angle": 30, "ratio": 0.5, "azimuth": 30, "elevation": 20},
+    "scale": 1, "unit": "cm", "labels": true, "hidden_style": "dashed", "decimals": 2
+  },
+  "steps": [
+    {"type": "point", "id": "A", "at": [0, 0, 0]},
+    {"type": "point", "id": "B", "at": [4, 0, 0]},
+    {"type": "point", "id": "C", "at": [4, 4, 0]},
+    {"type": "point", "id": "D", "at": [0, 4, 0]},
+    {"type": "pyramid", "id": "P", "base": ["A", "B", "C", "D"], "apex": "S", "height": 5},
+    {"type": "projection", "id": "H", "point": "S", "onto": ["A", "B", "C"], "label_position": "below"},
+    {"type": "segment", "points": ["S", "H"]},
+    {"type": "segment", "points": ["A", "C"]},
+    {"type": "segment", "points": ["B", "D"]},
+    {"type": "right_angle", "at": "H", "between": ["S", "B"]},
+    {"type": "measure", "name": "SA", "distance": ["S", "A"]},
+    {"type": "measure", "name": "angle_SA_base", "angle": ["S", "A", "A", "B", "C"]}
+  ],
+  "style": {
+    "P": {"fill": "cyan!40"}, "edges": {"width": 1.1},
+    "hidden_edges": {"color": "gray", "line": "dotted"},
+    "SH": {"color": "red!80!black", "width": 1.4},
+    "right_angle": {"color": "red!80!black"},
+    "SA": {"color": "blue!80!black", "width": 1.6},
+    "S": {"color": "red!80!black", "label": "S"},
+    "H": {"label": "O"}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Flange", "material": "cast_iron",
+  "base": {"type": "disc", "diameter": 160, "thickness": 15, "chamfer": 0},
+  "features": [
+    {"type": "bore", "diameter": 80, "start_angle": 0},
+    {"type": "hole_circle", "diameter": 12, "count": 8, "pitch_diameter": 120, "start_angle": 22.5}
+  ],
+  "views": ["front", "top"], "section": true,
+  "show": {"hidden_edges": true, "dimensions": true, "axes": true, "title_block": true, "mass": true},
+  "decimal_sign": ".",
+  "style": {
+    "outlines": {"width": 1.6},
+    "hatching": {"color": "blue!70!black", "width": 0.4},
+    "center_lines": {"color": "red!80!black"},
+    "dimensions": {"color": "gray!60!black"},
+    "view_names": {"bold": true},
+    "section_marks": {"color": "red!80!black"},
+    "title_block": {"fill": "yellow!15"}
+  }
+}

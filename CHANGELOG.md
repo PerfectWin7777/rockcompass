@@ -55,6 +55,14 @@ All notable changes to RockCompass are listed here. Versions follow
   and distribution graphs, values on the axis of an energy profile. Texts stay upright and arrows are
   drawn again, not turned over.
 - `stereochemistry`: `wedge` chooses the side of the bonds that leave the page; the configuration stays the same.
+- The look of every element, in the 57 tools: `style` names the elements of a figure and sets their
+  colour, fill, width, line, size, arrow heads, label, position, or hides them, in LaTeX and in Typst.
+  `rockcompass elements TOOL SPEC.json` and `rc.elements(tool, spec)` list the names of a figure; groups
+  (`text`, `lines`, `vectors`, `dimensions`...) reach several at once; `theme` keeps a style for a whole
+  book, with four built in (`mono`, `mute`, `symbols`, `blanks`). A name that does not exist is refused.
+  Without a style the figures are the same as before.
+- Every tool has a `complete` example with its main fields and a style: the README shows it, folded
+  under its figure, with what is required, how to turn the figure round and the names of its elements.
 - `circuit` solves the circuits it draws when the components have a numerical `quantity`: currents,
   voltages and powers of every branch in direct current (diodes, Zener diodes and motors included)
   and in the sinusoidal regime, readings of the meters, equivalent source between two nodes or as a component sees
@@ -70,6 +78,8 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Fixed
 
+- `karnaugh_map` wrote `F = 0` when its groups were hidden (`"show": {"groups": false}`).
+- `fill=none` on a filled outline was drawn black by the Typst engine.
 - Figures can be drawn from several threads: the first drawings of a server no longer race for the
   registry, and pdfium is used by one thread at a time.
 - Gallery: a page for each tool and a short table of the tools. As a single page it had grown past

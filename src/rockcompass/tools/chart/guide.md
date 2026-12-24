@@ -243,3 +243,50 @@ The widths differ, so the heights are densities and the y axis is labelled
 
 The facts give a period of 20 ms, a time shift of 2.5 ms and a phase
 difference of 45°, with `i(t)` lagging.
+
+## Complete example and appearance
+
+**Required:** the `chart` with its `type` and its data: `categories` and `series` for
+bars, `values` for a histogram, `labels` and `values` for a pie. Everything else has a
+default.
+
+```json
+{
+  "config": {
+    "title": "Average grade by subject", "y_label": "Grade (out of 20)", "y_range": [0, 20],
+    "y_step": 4, "width": 11, "height": 7, "grid": true, "legend": true,
+    "legend_position": "below", "decimals": 2
+  },
+  "chart": {
+    "type": "bar",
+    "categories": ["Maths", "Physics", "Biology", "History", "English"],
+    "series": [
+      {"name": "Class A", "values": [12.5, 11, 14.2, 13, 15.1]},
+      {"name": "Class B", "values": [14, 12.8, 11.5, 12.2, 13.4]}
+    ],
+    "stacked": false, "horizontal": false, "bar_width": 0.7, "value_labels": true
+  },
+  "style": {
+    "class_a": {"fill": "teal!55", "color": "teal!60!black"},
+    "class_b": {"fill": "orange!55", "color": "orange!60!black"},
+    "value_labels": {"size": 7},
+    "grid": {"color": "gray!40", "line": "dotted"},
+    "axis": {"width": 0.8},
+    "y_label": {"label": "Average (out of 20)", "color": "gray!50!black"},
+    "title": {"size": 13, "bold": true},
+    "legend": {"size": 9}
+  }
+}
+```
+
+- **Direction and place:** `"horizontal": true` lays the bars down, `stacked` piles them
+  up, `legend_position` moves the legend.
+- **Show or hide:** `"value_labels": false`, `"grid": false`, `"legend": false`,
+  `"history": false` (one category) or `"class_b": false` (one series).
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("chart", spec)` lists the names
+  of a figure.
+- **Names:** `grid`, `axis`, `ticks`, `x_axis`, `y_axis`, `tick_labels`, `bars`,
+  `maths`, `series_1`, `physics`, `biology`, `history`, `english`, `series`, `class_a`,
+  `value_labels`, `series_2`, `class_b`, `axis_labels`, `y_label`, `title`, `legend`,
+  `legend_1`, `legend_2`.

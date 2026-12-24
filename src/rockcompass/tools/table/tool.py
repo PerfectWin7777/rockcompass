@@ -4,7 +4,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from ...registry import register
-from ...style import table_cell
+from ...style import ruled, table_cell
 from ...render.escape import safe_mixed, safe_text, strip_dollars
 from .._base import BaseTool
 from .schema import TableSpec
@@ -51,6 +51,7 @@ class TableTool(BaseTool):
             title = table_cell(safe_text(spec.table_config.title, max_length=0), "title", hide=True)
             if title:
                 lines.append(f"\\caption*{{{title}}}")
+        start = len(lines)
         lines.append(f"\\begin{{tabular}}{{{self._alignments(spec)}}}")
         lines.append(r"\hline" if grid else r"\toprule")
         for index, row in enumerate(spec.rows):
@@ -71,6 +72,7 @@ class TableTool(BaseTool):
                 lines.append(r"\midrule")
         lines.append(r"\hline" if grid else r"\bottomrule")
         lines.append(r"\end{tabular}")
+        lines[start:] = [ruled("\n".join(lines[start:]))]
         lines.append(r"\end{table}")
         return "\n".join(lines)
 

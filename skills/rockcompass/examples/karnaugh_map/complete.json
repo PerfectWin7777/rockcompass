@@ -1,0 +1,67 @@
+{
+  "title": "Don't-care cells widen the groups",
+  "name": "F",
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    1,
+    2,
+    3,
+    7,
+    11,
+    15
+  ],
+  "dont_cares": [
+    0,
+    5
+  ],
+  "form": "sop",
+  "statement": false,
+  "cell": 1.1,
+  "show": {
+    "values": true,
+    "zeros": true,
+    "groups": true,
+    "result": true,
+    "indices": true
+  },
+  "style": {
+    "ones": {
+      "bold": true,
+      "color": "black"
+    },
+    "zeros": {
+      "color": "gray!60"
+    },
+    "dont_cares": {
+      "fill": "yellow!40"
+    },
+    "indices": {
+      "color": "gray",
+      "size": 6
+    },
+    "group_1": {
+      "color": "red!80!black",
+      "width": 1.6
+    },
+    "group_2": {
+      "color": "blue!80!black",
+      "width": 1.6,
+      "line": "dashed"
+    },
+    "row_codes": {
+      "color": "violet"
+    },
+    "column_codes": {
+      "color": "violet"
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
+}

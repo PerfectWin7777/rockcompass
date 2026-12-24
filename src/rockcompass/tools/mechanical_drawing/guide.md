@@ -126,3 +126,42 @@ A statement: the left view is left blank and the mass is to be found.
               {"type": "boss", "x": 50, "y": 30, "length": 20, "width": 20, "height": 25}],
  "blank_views": ["left"], "show": {"mass": false}}
 ```
+
+## Complete example and appearance
+
+**Required:** `base`, the starting solid. The machining goes in `features`. Everything
+else has a default.
+
+```json
+{
+  "name": "Flange", "material": "cast_iron",
+  "base": {"type": "disc", "diameter": 160, "thickness": 15, "chamfer": 0},
+  "features": [
+    {"type": "bore", "diameter": 80, "start_angle": 0},
+    {"type": "hole_circle", "diameter": 12, "count": 8, "pitch_diameter": 120, "start_angle": 22.5}
+  ],
+  "views": ["front", "top"], "section": true,
+  "show": {"hidden_edges": true, "dimensions": true, "axes": true, "title_block": true, "mass": true},
+  "decimal_sign": ".",
+  "style": {
+    "outlines": {"width": 1.6},
+    "hatching": {"color": "blue!70!black", "width": 0.4},
+    "center_lines": {"color": "red!80!black"},
+    "dimensions": {"color": "gray!60!black"},
+    "view_names": {"bold": true},
+    "section_marks": {"color": "red!80!black"},
+    "title_block": {"fill": "yellow!15"}
+  }
+}
+```
+
+- **Direction and place:** `views` lists the faces to draw (`front`, `top`, `left`,
+  `right`, `iso`...), in first-angle projection.
+- **Show or hide:** `show` turns off the hidden edges, the dimensions, the axes, the
+  title block or the mass; `"section_marks": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("mechanical_drawing", spec)`
+  lists the names of a figure.
+- **Names:** `front_view`, `hatching`, `top_view`, `outlines`, `hidden_edges`,
+  `view_names`, `center_lines`, `section_marks`, `dimensions`, `dimension_1`,
+  `varnothing`, `labels`, `leaders`, `title_block`.

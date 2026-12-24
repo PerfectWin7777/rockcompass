@@ -236,7 +236,7 @@ def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
     if r["hits"] and not st:                      # the point of impact, beyond the plate it is on
         to = 1 if up > 0 else -1
         y = y_top + 0.12 if to > 0 else low
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             for x in (0, end):
                 sk.stroke((v(x, 0)[0], to * (d * ky / 2 + 0.16)), (v(x, 0)[0], y + to * 0.1), "help", "very thin")
         sk.measure((v(0, 0)[0], y), (v(end, 0)[0], y), length_label(sk, "x_I", end, sc.length_unit))
@@ -249,7 +249,7 @@ def draw_deflection(spec: s.ChargedParticleSpec) -> Sketch:
                       sk.val("U", sc.voltage, "V"), "\\small")
     if D is not None:
         low = min(low, -max(reach * ky + 0.5, d * ky / 2 + 0.3) - 0.3)
-    with part("extension_lines"):
+    with part("dimensions", "extension_lines"):
         for x in (0, L):
             sk.stroke((v(x, 0)[0], -d * ky / 2 - 0.36), (v(x, 0)[0], low - 0.1), "help", "very thin")
     with part("plate_length"):
@@ -543,7 +543,7 @@ def draw_spectrograph(spec: s.ChargedParticleSpec) -> Sketch:
         if sc.show.impacts:
             index = f"_{{{i + 1}}}" if len(rows) > 1 else ""
             y = 0.42 + 0.42 * i
-            with part("extension_lines"):
+            with part("dimensions", "extension_lines"):
                 sk.stroke((x, 0.12), (x, y + 0.1), "help", "very thin", register=False)
             text = f"$OI{index} = 2R{index}$" if spec.symbolic else length_label(sk, f"OI{index}", 2 * row["R"], sc.length_unit)
             with part("dimensions", f"diameter_{i + 1}"):

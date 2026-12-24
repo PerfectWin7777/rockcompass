@@ -4,7 +4,228 @@ Roof trusses and portal frames: geometry, lengths, masses and member forces by t
 
 [All the tools](../README.md) · [Guide of `steel_frame`](../../../src/rockcompass/tools/steel_frame/guide.md)
 
-[Howe statement](#howe-statement) · [Portal frame rafters](#portal-frame-rafters) · [Portal frame truss](#portal-frame-truss) · [Pratt girder comma](#pratt-girder-comma) · [Roof truss forces](#roof-truss-forces) · [Warren method of joints](#warren-method-of-joints)
+[Complete](#complete) · [Howe statement](#howe-statement) · [Portal frame rafters](#portal-frame-rafters) · [Portal frame truss](#portal-frame-truss) · [Pratt girder comma](#pratt-girder-comma) · [Roof truss forces](#roof-truss-forces) · [Warren method of joints](#warren-method-of-joints)
+
+## Complete
+
+![steel_frame / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "structure": "truss",
+  "span": 12,
+  "shape": "pitched",
+  "truss": "pratt",
+  "panels": 6,
+  "slope": 25,
+  "profiles": {
+    "top_chord": "L 70×70×7",
+    "bottom_chord": "L 60×60×6",
+    "verticals": "L 40×40×4",
+    "diagonals": "L 50×50×5"
+  },
+  "panel_point_load": 10,
+  "show": {
+    "dimensions": true,
+    "profiles": true,
+    "node_numbers": true,
+    "member_labels": false,
+    "loads": true,
+    "reactions": "values",
+    "forces": true
+  },
+  "decimal_sign": ".",
+  "style": {
+    "top_chord": {
+      "color": "blue!80!black",
+      "width": 2.4
+    },
+    "bottom_chord": {
+      "color": "red!80!black",
+      "width": 2.4
+    },
+    "verticals": {
+      "color": "gray!60!black"
+    },
+    "diagonals": {
+      "color": "orange!80!black",
+      "width": 1.4
+    },
+    "loads": {
+      "color": "green!45!black"
+    },
+    "nodes": {
+      "fill": "white"
+    },
+    "member_forces": {
+      "size": 7
+    },
+    "node_numbers": {
+      "bold": true
+    },
+    "V_A": {
+      "color": "violet"
+    },
+    "V_B": {
+      "color": "violet"
+    },
+    "dimensions": {
+      "color": "gray"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "units": "m, kN, kg",
+  "structure": "truss",
+  "span_m": 12.0,
+  "rise_m": 2.798,
+  "slope_deg": 25.0,
+  "number_of_joints": 12,
+  "number_of_members": 21,
+  "members": {
+    "bottom chord": {
+      "count": 6,
+      "lengths_m": [
+        2.0
+      ],
+      "total_length_m": 12.0,
+      "section": "L 60×60×6",
+      "mass_kg": 65.1
+    },
+    "top chord": {
+      "count": 6,
+      "lengths_m": [
+        2.207
+      ],
+      "total_length_m": 13.241,
+      "section": "L 70×70×7",
+      "mass_kg": 97.7
+    },
+    "verticals": {
+      "count": 5,
+      "lengths_m": [
+        0.933,
+        1.865,
+        2.798
+      ],
+      "total_length_m": 8.394,
+      "section": "L 40×40×4",
+      "mass_kg": 20.3
+    },
+    "diagonals": {
+      "count": 4,
+      "lengths_m": [
+        2.735,
+        3.439
+      ],
+      "total_length_m": 12.348,
+      "section": "L 50×50×5",
+      "mass_kg": 46.6
+    }
+  },
+  "total_mass_kg": 229.6,
+  "determinacy": {
+    "members_m": 21,
+    "joints_j": 12,
+    "reactions_r": 3,
+    "m_plus_r_equals_2j": true,
+    "verdict": "statically determinate"
+  },
+  "supports": {
+    "joint 1": "pin",
+    "joint 12": "roller"
+  },
+  "sign_convention": "member forces in kN, positive in tension, negative in compression",
+  "joint_loads_kN": {
+    "joint 1": {
+      "Fx": 0.0,
+      "Fy": -5.0
+    },
+    "joint 3": {
+      "Fx": 0.0,
+      "Fy": -10.0
+    },
+    "joint 5": {
+      "Fx": 0.0,
+      "Fy": -10.0
+    },
+    "joint 7": {
+      "Fx": 0.0,
+      "Fy": -10.0
+    },
+    "joint 9": {
+      "Fx": 0.0,
+      "Fy": -10.0
+    },
+    "joint 11": {
+      "Fx": 0.0,
+      "Fy": -10.0
+    },
+    "joint 12": {
+      "Fx": 0.0,
+      "Fy": -5.0
+    }
+  },
+  "total_load_kN": {
+    "Fx": 0.0,
+    "Fy": -60.0
+  },
+  "reactions_kN": {
+    "joint 1 (pin)": {
+      "Rx": 0.0,
+      "Ry": 30.0
+    },
+    "joint 12 (roller)": {
+      "Ry": 30.0
+    }
+  },
+  "member_forces_kN": {
+    "b1 (1-2)": 53.613,
+    "b2 (2-4)": 42.89,
+    "b3 (4-6)": 32.168,
+    "b4 (6-8)": 32.168,
+    "b5 (8-10)": 42.89,
+    "b6 (10-12)": 53.613,
+    "b7 (1-3)": -59.155,
+    "b8 (3-5)": -59.155,
+    "b9 (5-7)": -47.324,
+    "b10 (7-9)": -47.324,
+    "b11 (9-11)": -59.155,
+    "b12 (11-12)": -59.155,
+    "b13 (2-3)": -10.0,
+    "b14 (4-5)": -15.0,
+    "b15 (6-7)": 0.0,
+    "b16 (8-9)": -15.0,
+    "b17 (10-11)": -10.0,
+    "b18 (2-5)": 14.662,
+    "b19 (4-7)": 18.438,
+    "b20 (7-8)": 18.438,
+    "b21 (9-10)": 14.662
+  },
+  "max_tension_kN": {
+    "member": "b1 (1-2)",
+    "force": 53.613
+  },
+  "max_compression_kN": {
+    "member": "b8 (3-5)",
+    "force": -59.155
+  },
+  "zero_force_members": [
+    "b15 (6-7)"
+  ]
+}
+```
+
+</details>
 
 ## Howe statement
 

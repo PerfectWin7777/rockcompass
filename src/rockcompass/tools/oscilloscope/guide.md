@@ -111,3 +111,45 @@ frequencies of a Lissajous figure.
 - `sine_readings`: period and peak value from the divisions
 - `square_and_triangle`: two signals, one above the other
 - `statement_french`: a screen to read, in French
+
+## Complete example and appearance
+
+**Required:** `channels`, each with its `shape` and its `amplitude`, or the measured
+divisions. Everything else has a default.
+
+```json
+{
+  "statement": false, "results": true, "width": 9, "digits": 3, "language": "en",
+  "channels": [
+    {
+      "shape": "sine", "amplitude": 6, "volts_per_div": 2, "offset": 0, "phase": 0,
+      "position": 0, "label": "u"
+    },
+    {"amplitude": 4, "volts_per_div": 2, "phase": -45, "label": "u_C"}
+  ],
+  "frequency": 250, "time_per_div": 0.0005, "mode": "time",
+  "show": {"trace": true, "settings": true, "measures": true, "names": true},
+  "style": {
+    "screen": {"fill": "cyan!8"},
+    "signal_1": {"color": "blue!80!black", "width": 2},
+    "signal_2": {"color": "orange!90!black", "width": 2},
+    "grid": {"color": "cyan!50!gray"},
+    "axes": {"color": "gray"},
+    "Delta_t": {"color": "red!80!black"},
+    "U_m": {"color": "blue!80!black"},
+    "settings": {"size": 8}, "results": ["T", "f", "varphi"]
+  }
+}
+```
+
+- **Direction and place:** `position` moves a trace up or down on the screen, `phase`
+  moves it in time (a delay when it is negative).
+- **Show or hide:** `show` turns off the traces, the settings, the measures or the
+  names; `"Delta_t": false`, `"grid": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("oscilloscope", spec)` lists the
+  names of a figure.
+- **Names:** `background`, `screen`, `grid`, `axes`, `graduations`, `frame`, `curves`,
+  `signals`, `path`, `signal_1`, `second`, `signal_2`, `dimensions`, `measures`, `U_m`,
+  `extension_lines`, `Delta_t`, `channel_names`, `name_1`, `Y_1`, `name_2`, `Y_2`,
+  `settings`, `results`, `T`, `f`, `U_m1`, `U_m2`, `varphi`.

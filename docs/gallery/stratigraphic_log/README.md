@@ -4,7 +4,7 @@ Sedimentary logs and stratigraphic columns: layers from the base with lithology 
 
 [All the tools](../README.md) · [Guide of `stratigraphic_log`](../../../src/rockcompass/tools/stratigraphic_log/guide.md)
 
-[Carbonate well french](#carbonate-well-french) · [Deltaic coarsening upward](#deltaic-coarsening-upward) · [Field log unconformities](#field-log-unconformities) · [Fluvial fining upward](#fluvial-fining-upward) · [Lithology catalogue french](#lithology-catalogue-french) · [Lithology catalogue usgs](#lithology-catalogue-usgs) · [Statement draw the log](#statement-draw-the-log) · [Statement interpret](#statement-interpret) · [Stratigraphic column](#stratigraphic-column) · [Volcanic sequence paleosols](#volcanic-sequence-paleosols)
+[Carbonate well french](#carbonate-well-french) · [Complete](#complete) · [Deltaic coarsening upward](#deltaic-coarsening-upward) · [Field log unconformities](#field-log-unconformities) · [Fluvial fining upward](#fluvial-fining-upward) · [Lithology catalogue french](#lithology-catalogue-french) · [Lithology catalogue usgs](#lithology-catalogue-usgs) · [Statement draw the log](#statement-draw-the-log) · [Statement interpret](#statement-interpret) · [Stratigraphic column](#stratigraphic-column) · [Volcanic sequence paleosols](#volcanic-sequence-paleosols)
 
 ## Carbonate well french
 
@@ -556,6 +556,418 @@ Sedimentary logs and stratigraphic columns: layers from the base with lithology 
       "height": 1239.0,
       "kind": "photo",
       "label": "P3"
+    }
+  ]
+}
+```
+
+</details>
+
+## Complete
+
+![stratigraphic_log / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Synthetic stratigraphic column of a rift basin",
+  "location": "Formation thicknesses in metres (teaching example)",
+  "layers": [
+    {
+      "thickness": 300,
+      "lithology": "basement",
+      "mix": "mixed",
+      "name": "Basement",
+      "system": "Precambrian"
+    },
+    {
+      "thickness": 450,
+      "lithology": "conglomerate",
+      "secondary": "sandstone",
+      "mix": "interbedded",
+      "beds": 6,
+      "base_contact": "unconformity",
+      "system": "Cretaceous",
+      "series": "Lower Cretaceous",
+      "formation": "Lower Clastics",
+      "age_base": 130
+    },
+    {
+      "thickness": 250,
+      "lithology": "halite",
+      "secondary": "anhydrite",
+      "mix": "interbedded",
+      "system": "Cretaceous",
+      "series": "Lower Cretaceous",
+      "formation": "Salt",
+      "age_top": 112
+    },
+    {
+      "thickness": 600,
+      "lithology": "limestone",
+      "secondary": "marl",
+      "mix": "interbedded",
+      "system": "Cretaceous",
+      "series": "Upper Cretaceous",
+      "formation": "Platform"
+    },
+    {
+      "thickness": 0,
+      "lithology": "covered",
+      "mix": "mixed",
+      "age_base": 66,
+      "age_top": 56,
+      "hiatus": true,
+      "label": "Paleocene missing"
+    },
+    {
+      "thickness": 500,
+      "lithology": "shale",
+      "base_contact": "unconformity",
+      "system": "Paleogene",
+      "series": "Eocene",
+      "formation": "Marine Shales",
+      "age_base": 56
+    },
+    {
+      "thickness": 350,
+      "lithology": "sandstone",
+      "system": "Neogene",
+      "series": "Miocene",
+      "formation": "Deltaic Sands"
+    },
+    {
+      "thickness": 150,
+      "lithology": "sand",
+      "system": "Quaternary",
+      "formation": "Recent"
+    }
+  ],
+  "order": "bottom_up",
+  "unit": "m",
+  "axis": "height",
+  "origin": 0,
+  "symbols": "usgs",
+  "colors": true,
+  "language": "en",
+  "grain_scale": "none",
+  "statement": false,
+  "height": 16,
+  "column_width": 3,
+  "description_width": 5.5,
+  "curve_width": 2.6,
+  "min_thickness": 0.12,
+  "show": {
+    "chronostratigraphy": true,
+    "lithostratigraphy": true,
+    "axis": true,
+    "grain_axis": true,
+    "structures": false,
+    "description": false,
+    "facies": true,
+    "environment": true,
+    "legend": true,
+    "names": true,
+    "headers": true,
+    "thickness": false,
+    "color": true,
+    "ages": true
+  },
+  "style": {
+    "limestone": {
+      "fill": "cyan!35"
+    },
+    "sandstone": {
+      "fill": "yellow!50"
+    },
+    "shale": {
+      "fill": "green!25"
+    },
+    "basement": {
+      "fill": "red!25"
+    },
+    "unconformity": {
+      "color": "red!80!black",
+      "width": 1.8
+    },
+    "outline": {
+      "width": 1.4
+    },
+    "ages": {
+      "color": "blue!80!black"
+    },
+    "formation": {
+      "fill": "gray!8"
+    },
+    "headers": {
+      "bold": true
+    },
+    "title": {
+      "size": 13,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "total_thickness": 2600.0,
+  "unit": "m",
+  "beds": 7,
+  "scale": "0.00615 cm per m on average",
+  "scale_label": "height",
+  "base_value": 0.0,
+  "top_value": 2600.0,
+  "lithologies": {
+    "sandstone": {
+      "thickness": 575.0,
+      "percent_of_section": 22.1
+    },
+    "shale": {
+      "thickness": 500.0,
+      "percent_of_section": 19.2
+    },
+    "basement": {
+      "thickness": 300.0,
+      "percent_of_section": 11.5
+    },
+    "limestone": {
+      "thickness": 300.0,
+      "percent_of_section": 11.5
+    },
+    "marl": {
+      "thickness": 300.0,
+      "percent_of_section": 11.5
+    },
+    "conglomerate": {
+      "thickness": 225.0,
+      "percent_of_section": 8.7
+    },
+    "sand": {
+      "thickness": 150.0,
+      "percent_of_section": 5.8
+    },
+    "halite": {
+      "thickness": 125.0,
+      "percent_of_section": 4.8
+    },
+    "anhydrite": {
+      "thickness": 125.0,
+      "percent_of_section": 4.8
+    }
+  },
+  "layers": [
+    {
+      "bed": 1,
+      "base": 0.0,
+      "top": 300.0,
+      "thickness": 300.0,
+      "lithology": "basement",
+      "name": "Basement"
+    },
+    {
+      "bed": 2,
+      "base": 300.0,
+      "top": 750.0,
+      "thickness": 450.0,
+      "lithology": "conglomerate",
+      "secondary": "sandstone (interbedded)",
+      "base_contact": "unconformity"
+    },
+    {
+      "bed": 3,
+      "base": 750.0,
+      "top": 1000.0,
+      "thickness": 250.0,
+      "lithology": "halite",
+      "secondary": "anhydrite (interbedded)"
+    },
+    {
+      "bed": 4,
+      "base": 1000.0,
+      "top": 1600.0,
+      "thickness": 600.0,
+      "lithology": "limestone",
+      "secondary": "marl (interbedded)"
+    },
+    {
+      "bed": 5,
+      "base": 1600.0,
+      "top": 2100.0,
+      "thickness": 500.0,
+      "lithology": "shale",
+      "base_contact": "unconformity"
+    },
+    {
+      "bed": 6,
+      "base": 2100.0,
+      "top": 2450.0,
+      "thickness": 350.0,
+      "lithology": "sandstone"
+    },
+    {
+      "bed": 7,
+      "base": 2450.0,
+      "top": 2600.0,
+      "thickness": 150.0,
+      "lithology": "sand"
+    }
+  ],
+  "sand_percent_of_clastics": 65.5,
+  "sand_to_shale_ratio": 1.9,
+  "carbonate_percent": 23.1,
+  "surfaces": [
+    {
+      "height": 300.0,
+      "contact": "unconformity",
+      "above_bed": 1
+    },
+    {
+      "height": 1600.0,
+      "contact": "unconformity",
+      "above_bed": 4
+    }
+  ],
+  "hiatuses": [
+    {
+      "height": 1600.0,
+      "between_beds": [
+        4,
+        5
+      ],
+      "label": "Paleocene missing",
+      "missing_time_myr": 10.0
+    }
+  ],
+  "grain_size_sequences": [
+    {
+      "beds": [
+        1,
+        3
+      ],
+      "base": 0.0,
+      "top": 1000.0,
+      "trend": "fining upward"
+    }
+  ],
+  "systems": [
+    {
+      "name": "Precambrian",
+      "base": 0.0,
+      "top": 300.0,
+      "thickness": 300.0
+    },
+    {
+      "name": "Cretaceous",
+      "base": 300.0,
+      "top": 1600.0,
+      "thickness": 1300.0
+    },
+    {
+      "name": "Paleogene",
+      "base": 1600.0,
+      "top": 2100.0,
+      "thickness": 500.0
+    },
+    {
+      "name": "Neogene",
+      "base": 2100.0,
+      "top": 2450.0,
+      "thickness": 350.0
+    },
+    {
+      "name": "Quaternary",
+      "base": 2450.0,
+      "top": 2600.0,
+      "thickness": 150.0
+    }
+  ],
+  "series": [
+    {
+      "name": "Lower Cretaceous",
+      "base": 300.0,
+      "top": 1000.0,
+      "thickness": 700.0
+    },
+    {
+      "name": "Upper Cretaceous",
+      "base": 1000.0,
+      "top": 1600.0,
+      "thickness": 600.0
+    },
+    {
+      "name": "Eocene",
+      "base": 1600.0,
+      "top": 2100.0,
+      "thickness": 500.0
+    },
+    {
+      "name": "Miocene",
+      "base": 2100.0,
+      "top": 2450.0,
+      "thickness": 350.0
+    }
+  ],
+  "formations": [
+    {
+      "name": "Lower Clastics",
+      "base": 300.0,
+      "top": 750.0,
+      "thickness": 450.0
+    },
+    {
+      "name": "Salt",
+      "base": 750.0,
+      "top": 1000.0,
+      "thickness": 250.0
+    },
+    {
+      "name": "Platform",
+      "base": 1000.0,
+      "top": 1600.0,
+      "thickness": 600.0
+    },
+    {
+      "name": "Marine Shales",
+      "base": 1600.0,
+      "top": 2100.0,
+      "thickness": 500.0
+    },
+    {
+      "name": "Deltaic Sands",
+      "base": 2100.0,
+      "top": 2450.0,
+      "thickness": 350.0
+    },
+    {
+      "name": "Recent",
+      "base": 2450.0,
+      "top": 2600.0,
+      "thickness": 150.0
+    }
+  ],
+  "sedimentation_rates": [
+    {
+      "from": 300.0,
+      "to": 1000.0,
+      "thickness": 700.0,
+      "duration_myr": 18.0,
+      "rate_per_myr": 38.889,
+      "rate_unit": "m/Myr"
+    },
+    {
+      "from": 1000.0,
+      "to": 1600.0,
+      "thickness": 600.0,
+      "duration_myr": 56.0,
+      "rate_per_myr": 10.714,
+      "rate_unit": "m/Myr"
     }
   ]
 }

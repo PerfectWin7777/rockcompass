@@ -1,0 +1,51 @@
+{
+  "title": "Majority of three voters",
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": [
+    {
+      "name": "M",
+      "expression": "AB + AC + BC"
+    }
+  ],
+  "values": "01",
+  "statement": false,
+  "show": {
+    "index": true,
+    "steps": true,
+    "minimal": true,
+    "canonical": false,
+    "pos": false,
+    "highlight": true
+  },
+  "style": {
+    "header": {
+      "fill": "gray!20",
+      "bold": true
+    },
+    "highlight": {
+      "show": true,
+      "fill": "green!25"
+    },
+    "column_m": {
+      "bold": true
+    },
+    "intermediate": {
+      "color": "gray!60!black"
+    },
+    "indices": {
+      "color": "gray",
+      "size": 8
+    },
+    "inputs": {
+      "color": "blue!80!black"
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
+}

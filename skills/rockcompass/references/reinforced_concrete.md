@@ -148,3 +148,43 @@ the bottom bars, all layers together.
 decimal comma, steel area), `column_section_elevation`, `column_eight_bars_uk`
 (H notation), `circular_column`, `footing_section_plan` (mesh by spacing and by
 count, starter bars) and `footing_plan_statement` (plan only).
+
+## Complete example and appearance
+
+**Required:** nothing: `element` is a `beam`, a `column` or a `footing` and every size
+has a default; `bottom`, `top` and `stirrups` give the steel. Everything else has a
+default.
+
+```json
+{
+  "element": "beam", "view": "section_and_elevation", "section_name": "A", "width": 20,
+  "height": 40, "length": 400, "support_width": 20, "blinding": true,
+  "bottom": [{"count": 3, "diameter": 14}],
+  "top": {"count": 2, "diameter": 10},
+  "stirrups": {"diameter": 6, "first": 7, "spacings": [{"count": 3, "spacing": 12}, {"spacing": 20}]},
+  "show": {"dimensions": true, "bar_labels": true, "stirrup_spacing": true, "steel_area": false},
+  "bar_notation": "phi", "decimal_sign": ".",
+  "style": {
+    "concrete": {"fill": "gray!15"},
+    "stirrups": {"color": "blue!80!black", "width": 1.4},
+    "bottom_1_bars": {"color": "red!80!black", "fill": "red!80!black"},
+    "top_bars": {"color": "orange!90!black", "fill": "orange!90!black"},
+    "bar_labels": {"bold": true},
+    "dimensions": {"color": "gray!60!black"},
+    "supports": {"fill": "brown!25"},
+    "view_names": {"size": 11}
+  }
+}
+```
+
+- **Direction and place:** `view` draws the section, the elevation or both; `top` and
+  `bottom` say where the bars go.
+- **Show or hide:** `show` turns off the dimensions, the names of the bars or the
+  spacings; `"stirrups": false`, `"concrete": {"fill": "none"}`.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("reinforced_concrete", spec)`
+  lists the names of a figure.
+- **Names:** `concrete`, `stirrups`, `bottom_1_bars`, `top_bars`, `bars`, `labels`,
+  `leaders`, `bar_labels`, `dimensions`, `dimension_1`, `dimension_2`, `view_names`,
+  `scale`, `steel_area`, `hatching`, `supports`, `break_line`, `center_lines`,
+  `axis_name`, `section_marks`, `stirrup_spacing`...

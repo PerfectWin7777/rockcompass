@@ -233,7 +233,7 @@ class _Sheet:
         pts = [(x0 + m * self.k, y_dim) for m in marks]
         for m in marks:
             seg = spec.segment_at(min(max(m, 1e-6), L - 1e-6))
-            with part("extension_lines"):
+            with part("dimensions", "extension_lines"):
                 d.segment((x0 + m * self.k, self.P("front", 0, r, r - seg.diameter / 2)[1] - 0.05),
                           (x0 + m * self.k, y_dim - 0.12), "rc thin", register=False)
         d.chain_dimensions(pts, 0, [self.mm(s.length) for s in b.segments])
@@ -293,7 +293,7 @@ class _Sheet:
             marks = [0.0] + xs
             pts = [(self.P("top", m, 0, 0)[0], y_dim) for m in marks]
             for m in xs:
-                with part("extension_lines"):
+                with part("dimensions", "extension_lines"):
                     d.segment((self.P("top", m, 0, 0)[0], self.P("top", 0, 0, 0)[1] - 0.05),
                               (self.P("top", m, 0, 0)[0], y_dim - 0.12), "rc thin", register=False)
             d.chain_dimensions(pts, 0, [self.mm(bb - aa) for aa, bb in zip(marks, marks[1:])])
@@ -302,10 +302,10 @@ class _Sheet:
             ypts = [(x_dim, self.P("top", 0, m, 0)[1]) for m in ymarks]
             for m in ys:
                 left_hole = min(f.x for f in located if abs(f.y - m) < 1e-6)
-                with part("extension_lines"):
+                with part("dimensions", "extension_lines"):
                     d.segment((self.P("top", left_hole, m, 0)[0] - 0.3, self.P("top", 0, m, 0)[1]),
                               (x_dim - 0.12, self.P("top", 0, m, 0)[1]), "rc thin", register=False)
-            with part("extension_lines"):
+            with part("dimensions", "extension_lines"):
                 d.segment((self.P("top", 0, 0, 0)[0] - 0.05, self.P("top", 0, 0, 0)[1]),
                           (x_dim - 0.12, self.P("top", 0, 0, 0)[1]), "rc thin", register=False)
             for (p, q), (ya, yb) in zip(zip(ypts, ypts[1:]), zip(ymarks, ymarks[1:])):

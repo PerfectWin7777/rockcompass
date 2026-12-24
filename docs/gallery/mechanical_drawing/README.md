@@ -4,7 +4,7 @@ Machined parts described by their features (block, disc or stepped shaft; holes,
 
 [All the tools](../README.md) · [Guide of `mechanical_drawing`](../../../src/rockcompass/tools/mechanical_drawing/guide.md)
 
-[Bracket statement](#bracket-statement) · [Cover counterbored circle](#cover-counterbored-circle) · [Flange section](#flange-section) · [Guide plate iso comma](#guide-plate-iso-comma) · [Shaft with keyway](#shaft-with-keyway) · [Spindle grooves](#spindle-grooves) · [Support with boss](#support-with-boss)
+[Bracket statement](#bracket-statement) · [Complete](#complete) · [Cover counterbored circle](#cover-counterbored-circle) · [Flange section](#flange-section) · [Guide plate iso comma](#guide-plate-iso-comma) · [Shaft with keyway](#shaft-with-keyway) · [Spindle grooves](#spindle-grooves) · [Support with boss](#support-with-boss)
 
 ## Bracket statement
 
@@ -87,6 +87,107 @@ Machined parts described by their features (block, disc or stepped shaft; holes,
   "holes": [
     "diameter 10 at x = 20, y = 30, depth 8",
     "counterbore diameter 20 depth 4 at x = 80, y = 30"
+  ]
+}
+```
+
+</details>
+
+## Complete
+
+![mechanical_drawing / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "name": "Flange",
+  "material": "cast_iron",
+  "base": {
+    "type": "disc",
+    "diameter": 160,
+    "thickness": 15,
+    "chamfer": 0
+  },
+  "features": [
+    {
+      "type": "bore",
+      "diameter": 80,
+      "start_angle": 0
+    },
+    {
+      "type": "hole_circle",
+      "diameter": 12,
+      "count": 8,
+      "pitch_diameter": 120,
+      "start_angle": 22.5
+    }
+  ],
+  "views": [
+    "front",
+    "top"
+  ],
+  "section": true,
+  "show": {
+    "hidden_edges": true,
+    "dimensions": true,
+    "axes": true,
+    "title_block": true,
+    "mass": true
+  },
+  "decimal_sign": ".",
+  "style": {
+    "outlines": {
+      "width": 1.6
+    },
+    "hatching": {
+      "color": "blue!70!black",
+      "width": 0.4
+    },
+    "center_lines": {
+      "color": "red!80!black"
+    },
+    "dimensions": {
+      "color": "gray!60!black"
+    },
+    "view_names": {
+      "bold": true
+    },
+    "section_marks": {
+      "color": "red!80!black"
+    },
+    "title_block": {
+      "fill": "yellow!15"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "mm",
+  "part": "Flange",
+  "material": "cast_iron",
+  "density_kg_m3": 7200,
+  "overall_dimensions_mm": [
+    160.0,
+    160.0,
+    15.0
+  ],
+  "volume_cm3": 212.62,
+  "mass_kg": 1.531,
+  "views": [
+    "front",
+    "top",
+    "section A-A (front view)"
+  ],
+  "holes": [
+    "central bore diameter 80",
+    "8 holes diameter 12 on a pitch circle of 120"
   ]
 }
 ```

@@ -4,7 +4,415 @@ Topographic profiles and geological cross-sections, built from what is given: po
 
 [All the tools](../README.md) · [Guide of `cross_section`](../../../src/rockcompass/tools/cross_section/guide.md)
 
-[Folded section](#folded-section) · [Folded section french](#folded-section-french) · [Graben normal faults](#graben-normal-faults) · [Section from map](#section-from-map) · [Statement draw section](#statement-draw-section) · [Topographic profile map](#topographic-profile-map) · [Topographic profile statement](#topographic-profile-statement) · [Unconformity pluton dyke](#unconformity-pluton-dyke)
+[Complete](#complete) · [Folded section](#folded-section) · [Folded section french](#folded-section-french) · [Graben normal faults](#graben-normal-faults) · [Section from map](#section-from-map) · [Statement draw section](#statement-draw-section) · [Topographic profile map](#topographic-profile-map) · [Topographic profile statement](#topographic-profile-statement) · [Unconformity pluton dyke](#unconformity-pluton-dyke)
+
+## Complete
+
+![cross_section / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "A graben between two normal faults",
+  "start_label": "A",
+  "end_label": "A'",
+  "distance_unit": "m",
+  "elevation_unit": "m",
+  "profile": [
+    {
+      "x": 0,
+      "z": 520
+    },
+    {
+      "x": 400,
+      "z": 530
+    },
+    {
+      "x": 800,
+      "z": 545
+    },
+    {
+      "x": 1200,
+      "z": 520
+    },
+    {
+      "x": 1600,
+      "z": 470
+    },
+    {
+      "x": 2000,
+      "z": 450
+    },
+    {
+      "x": 2400,
+      "z": 455
+    },
+    {
+      "x": 2800,
+      "z": 490
+    },
+    {
+      "x": 3200,
+      "z": 540
+    },
+    {
+      "x": 3600,
+      "z": 560
+    },
+    {
+      "x": 4000,
+      "z": 555
+    }
+  ],
+  "azimuth": 90,
+  "units": [
+    {
+      "name": "B",
+      "lithology": "granite",
+      "label": "Granite basement"
+    },
+    {
+      "name": "S",
+      "lithology": "sandstone",
+      "label": "Sandstones",
+      "thickness": 120
+    },
+    {
+      "name": "C",
+      "lithology": "claystone",
+      "label": "Claystones",
+      "thickness": 90
+    },
+    {
+      "name": "L",
+      "lithology": "limestone",
+      "label": "Limestones",
+      "thickness": 100
+    },
+    {
+      "name": "Q",
+      "lithology": "sand",
+      "label": "Alluvium"
+    }
+  ],
+  "units_order": "oldest_first",
+  "contacts": [
+    {
+      "dip": 6,
+      "dip_direction": 90,
+      "x": 300,
+      "base_of": "L"
+    },
+    {
+      "dip": 6,
+      "dip_direction": 90,
+      "x": 3500,
+      "base_of": "L"
+    }
+  ],
+  "faults": [
+    {
+      "dip": 65,
+      "dip_direction": 90,
+      "x": 1150,
+      "kind": "normal",
+      "throw": 150,
+      "label": "F1"
+    },
+    {
+      "dip": 65,
+      "dip_direction": 270,
+      "x": 2900,
+      "kind": "normal",
+      "throw": 150,
+      "label": "F2"
+    }
+  ],
+  "wells": [
+    {
+      "x": 2000,
+      "label": "Borehole S1"
+    }
+  ],
+  "width": 16,
+  "symbols": "usgs",
+  "language": "en",
+  "colors": true,
+  "statement": false,
+  "show": {
+    "grid": true,
+    "slopes": false,
+    "points": false,
+    "legend": true,
+    "scale_bar": true,
+    "exaggeration": true,
+    "surface_dips": true,
+    "labels": true,
+    "right_axis": true,
+    "surface_geology": true
+  },
+  "style": {
+    "preset": "smooth",
+    "granite": {
+      "fill": "red!25"
+    },
+    "sandstone": {
+      "fill": "yellow!45"
+    },
+    "claystone": {
+      "fill": "green!25"
+    },
+    "limestone": {
+      "fill": "cyan!30"
+    },
+    "sand": {
+      "fill": "orange!30"
+    },
+    "faults": {
+      "color": "red!80!black",
+      "width": 1.8
+    },
+    "F_1": {
+      "label": "West fault"
+    },
+    "topography": {
+      "width": 1.6
+    },
+    "wells": {
+      "color": "blue"
+    },
+    "title": {
+      "size": 13,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "level": 2,
+  "level_name": "geological cross-section",
+  "inputs": [
+    "profile",
+    "contacts",
+    "faults"
+  ],
+  "missing": [
+    "the line on a vector geological map ('line' and 'map'), to find the contacts automatically"
+  ],
+  "length": 4000.0,
+  "distance_unit": "m",
+  "length_m": 4000.0,
+  "azimuth": 90.0,
+  "direction": "W to E",
+  "topography": {
+    "points": 11,
+    "min_elevation": 450.0,
+    "min_at": 2000.0,
+    "max_elevation": 560.0,
+    "max_at": 3600.0,
+    "relief": 110.0,
+    "elevation_unit": "m",
+    "start_elevation": 520.0,
+    "end_elevation": 555.0,
+    "true_length": 4010.003,
+    "mean_slope_percent": 5.9,
+    "overall_gradient_percent": 0.88,
+    "steepest_slope_percent": 12.5,
+    "steepest_slope_degrees": 7.1,
+    "steepest_between": [
+      1200.0,
+      1600.0
+    ],
+    "total_climb": 135.0,
+    "total_descent": 100.0,
+    "segments": [
+      {
+        "from": 0.0,
+        "to": 400.0,
+        "slope_percent": 2.5
+      },
+      {
+        "from": 400.0,
+        "to": 800.0,
+        "slope_percent": 3.8
+      },
+      {
+        "from": 800.0,
+        "to": 1200.0,
+        "slope_percent": -6.2
+      },
+      {
+        "from": 1200.0,
+        "to": 1600.0,
+        "slope_percent": -12.5
+      },
+      {
+        "from": 1600.0,
+        "to": 2000.0,
+        "slope_percent": -5.0
+      },
+      {
+        "from": 2000.0,
+        "to": 2400.0,
+        "slope_percent": 1.2
+      },
+      {
+        "from": 2400.0,
+        "to": 2800.0,
+        "slope_percent": 8.8
+      },
+      {
+        "from": 2800.0,
+        "to": 3200.0,
+        "slope_percent": 12.5
+      },
+      {
+        "from": 3200.0,
+        "to": 3600.0,
+        "slope_percent": 5.0
+      },
+      {
+        "from": 3600.0,
+        "to": 4000.0,
+        "slope_percent": -1.2
+      }
+    ]
+  },
+  "vertical_exaggeration": 1.0,
+  "horizontal_scale": "1:25 000",
+  "vertical_scale": "1:25 000",
+  "bottom": -400.0,
+  "outcrops": [
+    {
+      "unit": "C",
+      "from": 0.0,
+      "to": 297.568,
+      "width": 297.568
+    },
+    {
+      "unit": "L",
+      "from": 297.568,
+      "to": 1144.492,
+      "width": 846.924
+    },
+    {
+      "unit": "Q",
+      "from": 1144.492,
+      "to": 2895.565,
+      "width": 1751.073
+    },
+    {
+      "unit": "S",
+      "from": 2895.565,
+      "to": 3004.292,
+      "width": 108.727
+    },
+    {
+      "unit": "C",
+      "from": 3004.292,
+      "to": 3496.423,
+      "width": 492.132
+    },
+    {
+      "unit": "L",
+      "from": 3496.423,
+      "to": 4000.0,
+      "width": 503.577
+    }
+  ],
+  "contacts": [
+    {
+      "at": 300.0,
+      "base_of": "L",
+      "elevation": 527.5,
+      "dip": 6.0,
+      "apparent_dip": 6.0,
+      "dips_toward": "A'",
+      "source": "spec"
+    },
+    {
+      "at": 3500.0,
+      "base_of": "L",
+      "elevation": 555.0,
+      "dip": 6.0,
+      "apparent_dip": 6.0,
+      "dips_toward": "A'",
+      "source": "spec"
+    }
+  ],
+  "faults": [
+    {
+      "at": 1150.0,
+      "kind": "normal",
+      "dip": 65.0,
+      "apparent_dip": 65.0,
+      "dips_toward": "A'",
+      "hanging_wall": "end side",
+      "throw": 150.0,
+      "downthrown_side": "end side"
+    },
+    {
+      "at": 2900.0,
+      "kind": "normal",
+      "dip": 65.0,
+      "apparent_dip": 65.0,
+      "dips_toward": "A",
+      "hanging_wall": "start side",
+      "throw": 150.0,
+      "downthrown_side": "start side"
+    }
+  ],
+  "wells": [
+    {
+      "label": "Borehole S1",
+      "at": 2000.0,
+      "collar_elevation": 450.0,
+      "tops": [
+        {
+          "depth": 150.6,
+          "elevation": 299.4,
+          "top_of": "L",
+          "base_of": "Q"
+        },
+        {
+          "depth": 251.2,
+          "elevation": 198.8,
+          "top_of": "C",
+          "base_of": "L"
+        },
+        {
+          "depth": 341.7,
+          "elevation": 108.3,
+          "top_of": "S",
+          "base_of": "C"
+        },
+        {
+          "depth": 462.3,
+          "elevation": -12.3,
+          "top_of": "B",
+          "base_of": "S"
+        }
+      ]
+    }
+  ],
+  "units_in_section": [
+    "B",
+    "S",
+    "C",
+    "L",
+    "Q"
+  ]
+}
+```
+
+</details>
 
 ## Folded section
 

@@ -80,3 +80,42 @@ An exercise: empty axes and the table of values.
 
 The values for real countries in the examples are approximate: use the
 figures of your own source for real work.
+
+## Complete example and appearance
+
+**Required:** the two lists `male` and `female`, from the youngest age group to the
+oldest, of the same length. Everything else has a default.
+
+```json
+{
+  "title": "Population pyramid of Cameroon", "subtitle": "around 2020, approximate values",
+  "male": [7.9, 7, 6.3, 5.6, 4.8, 4, 3.4, 2.9, 2.3, 1.8, 1.4, 1.1, 0.8, 0.6, 0.4, 0.25, 0.2],
+  "female": [7.7, 6.9, 6.2, 5.5, 4.8, 4.1, 3.5, 2.9, 2.3, 1.8, 1.5, 1.2, 0.9, 0.7, 0.5, 0.3, 0.3],
+  "unit": "percent", "display": "auto", "open_width": 10, "labels": ["Men", "Women"],
+  "colors": ["teal", "orange"], "statement": false, "width": 12, "height": 8,
+  "show": {"values": false, "summary": true, "table": false, "legend": true, "grid": true},
+  "style": {
+    "male": {"fill": "teal!55", "color": "teal!60!black"},
+    "female": {"fill": "orange!60", "color": "orange!60!black"},
+    "age_0_4": {"width": 1.2},
+    "values": {"show": true, "size": 7},
+    "grid": {"color": "gray!50", "line": "dotted"},
+    "male_title": {"label": "Men"},
+    "female_title": {"label": "Women"},
+    "title": {"size": 13, "bold": true},
+    "summary": {"italic": true}
+  }
+}
+```
+
+- **Direction and place:** men are on the left, as is usual; `labels` renames the two
+  sides and `display` writes numbers or per cent.
+- **Show or hide:** `show` turns on the values, the table and the legend;
+  `"age_0_4": false` hides one age group, `"grid": false` the grid.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("age_pyramid", spec)` lists the
+  names of a figure.
+- **Names:** `grid`, `axis`, `tick_labels`, `axis_title`, `ages`, `age_0_4`, `age_5_9`,
+  `male`, `male_title`, `female`, `female_title`, `bars`, `male_0_4`, `female_0_4`,
+  `summary`, `subtitle`, `title`, `legend`, `table`...
+

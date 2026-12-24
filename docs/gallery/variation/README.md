@@ -4,7 +4,144 @@ Variation tables: derivative sign, arrows, extrema, asymptotes, forbidden values
 
 [All the tools](../README.md) · [Guide of `variation`](../../../src/rockcompass/tools/variation/guide.md)
 
-[Cubic inflection](#cubic-inflection) · [Intermediate value theorem](#intermediate-value-theorem) · [Logarithm](#logarithm) · [Rational asymptote](#rational-asymptote) · [Square without derivative](#square-without-derivative)
+[Complete](#complete) · [Cubic inflection](#cubic-inflection) · [Intermediate value theorem](#intermediate-value-theorem) · [Logarithm](#logarithm) · [Rational asymptote](#rational-asymptote) · [Square without derivative](#square-without-derivative)
+
+## Complete
+
+![variation / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "labels": {
+    "x": 1,
+    "f'(x)": 1,
+    "f(x)": 2.5
+  },
+  "x_values": [
+    "-\\infty",
+    "1",
+    "2",
+    "3",
+    "+\\infty"
+  ],
+  "lines": [
+    {
+      "type": "sign",
+      "contents": [
+        "+",
+        "-",
+        "-",
+        "+"
+      ],
+      "separators": [
+        "",
+        "z",
+        "d",
+        "z",
+        ""
+      ]
+    },
+    {
+      "type": "variation",
+      "points": [
+        {
+          "type": "start",
+          "y": "-\\infty"
+        },
+        {
+          "type": "max",
+          "y": "1"
+        },
+        {
+          "type": "discontinuity",
+          "y_left": "-\\infty",
+          "y_right": "+\\infty"
+        },
+        {
+          "type": "min",
+          "y": "5"
+        },
+        {
+          "type": "end",
+          "y": "+\\infty"
+        }
+      ]
+    }
+  ],
+  "style": {
+    "rising": {
+      "color": "green!50!black",
+      "width": 1.6
+    },
+    "falling": {
+      "color": "red!80!black",
+      "width": 1.6
+    },
+    "plus": {
+      "color": "green!50!black",
+      "bold": true
+    },
+    "minus": {
+      "color": "red!80!black",
+      "bold": true
+    },
+    "function_values": {
+      "color": "blue!80!black"
+    },
+    "double_bars": {
+      "width": 1.2
+    },
+    "row_titles": {
+      "size": 11
+    },
+    "frame": {
+      "width": 0.8
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "increasing_on": [
+    "(-\\infty, 1)",
+    "(3, +\\infty)"
+  ],
+  "decreasing_on": [
+    "(1, 2)",
+    "(2, 3)"
+  ],
+  "extrema": [
+    {
+      "type": "local maximum",
+      "x": "1",
+      "value": "1"
+    },
+    {
+      "type": "local minimum",
+      "x": "3",
+      "value": "5"
+    }
+  ],
+  "vertical_asymptotes": [
+    "2"
+  ],
+  "limits": {
+    "x -> -\\infty": "-\\infty",
+    "x -> +\\infty": "+\\infty",
+    "x -> 2^-": "-\\infty",
+    "x -> 2^+": "+\\infty"
+  }
+}
+```
+
+</details>
 
 ## Cubic inflection
 

@@ -85,3 +85,36 @@ An exercise:
 {"title": "Exercise: complete the truth table", "variables": ["A", "B", "C"],
  "outputs": {"F": "A'B + AC'"}, "statement": true}
 ```
+
+## Complete example and appearance
+
+**Required:** `outputs`, each with its `expression`, or its `minterms` with `variables`.
+Everything else has a default.
+
+```json
+{
+  "title": "Majority of three voters", "variables": ["A", "B", "C"],
+  "outputs": [{"name": "M", "expression": "AB + AC + BC"}],
+  "values": "01", "statement": false,
+  "show": {"index": true, "steps": true, "minimal": true, "canonical": false, "pos": false, "highlight": true},
+  "style": {
+    "header": {"fill": "gray!20", "bold": true},
+    "highlight": {"show": true, "fill": "green!25"},
+    "column_m": {"bold": true},
+    "intermediate": {"color": "gray!60!black"},
+    "indices": {"color": "gray", "size": 8},
+    "inputs": {"color": "blue!80!black"},
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** `values` writes 0 and 1, T and F, or true and false.
+- **Show or hide:** `show` turns off the index, the intermediate columns or the
+  simplified form; `"M": false` leaves the output to fill in.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("truth_table", spec)` lists the
+  names of a figure.
+- **Names:** `intermediate`, `header`, `indices`, `inputs`, `column_a`, `A`, `column_b`,
+  `B`, `C`, `cells`, `row_1`, `row_2`, `outputs`, `M`, `highlight`, `rules`, `results`,
+  `expressions`, `title`...

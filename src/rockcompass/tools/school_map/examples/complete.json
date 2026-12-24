@@ -1,0 +1,34 @@
+{
+  "map": "cameroon", "title": "Main cities and rivers of Cameroon",
+  "cities": [
+    {"place": "Yaoundé"},
+    {"place": "Douala"},
+    {"place": "Garoua"},
+    {"place": "Maroua"},
+    {"place": "Bamenda"},
+    {"place": "Bafoussam"},
+    {"place": "Ngaoundéré"},
+    {"place": "Bertoua"},
+    {"place": "Ebolowa"},
+    {"place": "Buea"},
+    {"place": "Kribi"}
+  ],
+  "statement": false,
+  "show": {
+    "borders": true, "place_names": false, "rivers": true, "lakes": true, "graticule": true,
+    "legend": true
+  },
+  "width": 11,
+  "style": {
+    "preset": "blank", "land": {"fill": "yellow!12"}, "sea": {"fill": "cyan!20"},
+    "context": {"fill": "gray!12"},
+    "rivers": {"color": "blue!70", "width": 0.9},
+    "sanaga": {"width": 2},
+    "cities": {"fill": "red!70", "size": 1.2},
+    "capitals": {"fill": "black"},
+    "douala": {"fill": "orange", "size": 1.6},
+    "graticule": {"color": "gray!40"},
+    "source": false,
+    "title": {"size": 12, "bold": true}
+  }
+}

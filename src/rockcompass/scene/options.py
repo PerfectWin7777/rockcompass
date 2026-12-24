@@ -400,6 +400,8 @@ class State:
     draw_none: bool = False
     fill: Optional[RGB] = None            # fill=
     fill_set: bool = False
+    #: ``fill=none`` was written: ``\\filldraw`` then only draws the outline.
+    fill_none: bool = False
     ball: Optional[RGB] = None            # ball color= (a shaded sphere, filling the item)
     text: Optional[RGB] = None            # text=
     line_width: float = 0.4
@@ -472,6 +474,7 @@ class State:
             state.node_fill = False
             state.fill_set = False
             state.fill = None
+            state.fill_none = False
             state.draw = None
             state.draw_none = False
             if self.every_node:
@@ -647,6 +650,7 @@ def _set_color(attr: str):
                 state.draw_none = False
             elif attr == "fill":
                 state.node_fill = True
+                state.fill_none = False
                 state.fill_set = True
             return
         if value.strip() == "none":
@@ -656,6 +660,7 @@ def _set_color(attr: str):
             elif attr == "fill":
                 state.fill_set = False
                 state.fill = None
+                state.fill_none = True
                 state.node_fill = False
             return
         rgb = mix(value, state.colors)
@@ -665,6 +670,7 @@ def _set_color(attr: str):
             state.draw, state.node_draw, state.draw_none = rgb, True, False
         elif attr == "fill":
             state.fill, state.fill_set, state.node_fill = rgb, True, True
+            state.fill_none = False
         elif attr == "text":
             state.text = rgb
     return handler
@@ -672,6 +678,7 @@ def _set_color(attr: str):
 
 def _ball_color(state: State, value: Optional[str]) -> None:
     state.ball = mix(value or "white", state.colors)
+    state.fill_none = False
     state.fill_set = state.node_fill = True
 
 

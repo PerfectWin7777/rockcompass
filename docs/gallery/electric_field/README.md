@@ -4,7 +4,7 @@ Electric fields: field lines, equipotentials and Coulomb forces of point charges
 
 [All the tools](../README.md) · [Guide of `electric_field`](../../../src/rockcompass/tools/electric_field/guide.md)
 
-[Capacitor gap to find french](#capacitor-gap-to-find-french) · [Capacitor potentials](#capacitor-potentials) · [Charged pendulum](#charged-pendulum) · [Dipole couple](#dipole-couple) · [Dipole field](#dipole-field) · [Field at a point](#field-at-a-point) · [Millikan drop](#millikan-drop) · [Quadrupole](#quadrupole) · [Rod statement french](#rod-statement-french) · [Triangle statement](#triangle-statement) · [Two like charges](#two-like-charges)
+[Capacitor gap to find french](#capacitor-gap-to-find-french) · [Capacitor potentials](#capacitor-potentials) · [Charged pendulum](#charged-pendulum) · [Complete](#complete) · [Dipole couple](#dipole-couple) · [Dipole field](#dipole-field) · [Field at a point](#field-at-a-point) · [Millikan drop](#millikan-drop) · [Quadrupole](#quadrupole) · [Rod statement french](#rod-statement-french) · [Triangle statement](#triangle-statement) · [Two like charges](#two-like-charges)
 
 ## Capacitor gap to find french
 
@@ -176,6 +176,158 @@ Electric fields: field lines, equipotentials and Coulomb forces of point charges
   "computed": [
     "electric_field",
     "angle"
+  ]
+}
+```
+
+</details>
+
+## Complete
+
+![electric_field / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Field of a positive and a negative charge",
+  "statement": false,
+  "results": false,
+  "width": 13,
+  "digits": 3,
+  "language": "en",
+  "scene": {
+    "type": "charges",
+    "charges": [
+      {
+        "q": 2e-09,
+        "at": [
+          -3,
+          0
+        ]
+      },
+      {
+        "q": -2e-09,
+        "at": [
+          3,
+          0
+        ]
+      }
+    ],
+    "lines_per_charge": 12,
+    "length_unit": "cm",
+    "show": {
+      "field_lines": true,
+      "equipotentials": true,
+      "potentials": true,
+      "field_vectors": true,
+      "contributions": true,
+      "forces": false,
+      "null_point": true,
+      "values": true,
+      "distances": false,
+      "grid": false
+    }
+  },
+  "style": {
+    "field_lines": {
+      "color": "orange!90!black",
+      "width": 0.9,
+      "count": 16
+    },
+    "equipotentials": {
+      "color": "blue!60",
+      "line": "dashed"
+    },
+    "potentials": {
+      "size": 7,
+      "color": "blue!80!black"
+    },
+    "positive": {
+      "fill": "red!30"
+    },
+    "negative": {
+      "fill": "blue!25"
+    },
+    "charges": {
+      "size": 1.3
+    },
+    "q_1": {
+      "label": "q_A"
+    },
+    "q_2": {
+      "label": "q_B"
+    },
+    "frame": {
+      "show": false
+    },
+    "title": {
+      "size": 12
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "charges",
+  "length_unit": "cm",
+  "charges": [
+    {
+      "name": "q_1",
+      "q_C": 2e-09,
+      "at": [
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "name": "q_2",
+      "q_C": -2e-09,
+      "at": [
+        3.0,
+        0.0
+      ]
+    }
+  ],
+  "total_charge_C": 0.0,
+  "formulas": {
+    "field": "E = k |q| / r^2",
+    "potential": "V = k q / r",
+    "force": "F = k |q1 q2| / r^2",
+    "k": "8.99e9 N m^2 / C^2"
+  },
+  "pairs": [
+    {
+      "between": [
+        "q_1",
+        "q_2"
+      ],
+      "distance": 6.0,
+      "F_N": 9.986e-06,
+      "potential_energy_J": -5.992e-07,
+      "kind": "attraction"
+    }
+  ],
+  "forces": [
+    {
+      "on": "q_1",
+      "Fx_N": 9.986e-06,
+      "Fy_N": 0.0,
+      "F_N": 9.986e-06,
+      "angle_deg": 0.0
+    },
+    {
+      "on": "q_2",
+      "Fx_N": -9.986e-06,
+      "Fy_N": -0.0,
+      "F_N": 9.986e-06,
+      "angle_deg": -180.0
+    }
   ]
 }
 ```

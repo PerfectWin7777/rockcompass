@@ -119,3 +119,63 @@ Glossary of Terms*, Cambridge University Press (QAPF of Streckeisen,
 1976 and 1978). Folk R. L. (1980), *Petrology of Sedimentary Rocks*.
 Shepard F. P. (1954), Nomenclature based on sand-silt-clay ratios,
 *Journal of Sedimentary Petrology* 24. USDA, *Soil Survey Manual*.
+
+## Complete example and appearance
+
+**Required:** `template` or `apices`, and `points` with their `values`. Everything else
+has a default.
+
+```json
+{
+  "title": "Modal compositions of a granitoid suite",
+  "template": "qapf_plutonic",
+  "points": [
+    {"values": [34, 38, 28, 0], "label": "G1", "position": "above right"},
+    {"values": [28, 22, 50, 0], "label": "G2", "position": "above right"},
+    {"values": [24, 9, 67, 0], "label": "G3", "position": "above left"},
+    {"values": [26, 2, 72, 0], "label": "T1", "position": "below right"},
+    {"values": [12, 40, 48, 0], "label": "M1", "position": "above right"},
+    {"values": [3, 6, 91, 0], "label": "D1", "position": "above left"},
+    {"values": [2, 78, 20, 0], "label": "S1", "position": "above right"},
+    {"values": [0, 55, 10, 35], "label": "N1", "position": "above right"}
+  ],
+  "connect": false, "color": "red", "marker": "dot", "statement": false,
+  "show": {"fields": true, "field_labels": "auto", "fill": true, "table": true, "point_labels": true},
+  "style": {
+    "granodiorite": {"fill": "orange!45"},
+    "monzogranite": {"fill": "red!25"},
+    "tonalite": {"fill": "yellow!50"},
+    "boundaries": {"color": "gray!70!black"},
+    "points": {"color": "blue!80!black", "size": 1.4},
+    "T_1": {"color": "red!80!black"},
+    "point_labels": {"bold": true}, "apices": {"size": 13}, "frame": {"width": 1.6},
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** `position` moves the name of a point; `connect` joins the
+  points in the order of the list.
+- **Show or hide:** `show` turns off the names of the fields, the table or the names of
+  the points; `"foidolite": false`, `"S_1": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("ternary", spec)` lists the names
+  of a figure.
+- **Names:** `field_labels`, `grid`, `ticks`, `key`, `field_fills`, `fields`,
+  `quartzolite`, `quartz_rich_granitoid`, `alkali_feldspar_granite`, `syenogranite`,
+  `monzogranite`, `granodiorite`, `tonalite`, `quartz_alkali_feldspar_syenite`,
+  `quartz_syenite`, `quartz_monzonite`, `quartz_monzodiorite_quartz_monzogabbro`,
+  `quartz_diorite_quartz_gabbro_quartz_anorthosite`, `alkali_feldspar_syenite`,
+  `syenite`, `monzonite`, `monzodiorite_monzogabbro`, `diorite_gabbro_anorthosite`,
+  `foid_bearing_alkali_feldspar_syenite`, `foid_bearing_syenite`,
+  `foid_bearing_monzonite`, `foid_bearing_monzodiorite_monzogabbro`,
+  `foid_bearing_diorite_gabbro_anorthosite`, `foid_syenite`, `foid_monzosyenite`,
+  `foid_monzodiorite_foid_monzogabbro`, `foid_diorite_foid_gabbro`, `foidolite`,
+  `boundaries`, `label_quartzolite`, `label_quartz_rich_granitoid`,
+  `label_alkali_feldspar_granite`, `label_syenogranite`,
+  `label_quartz_alkali_feldspar_syenite`, `label_quartz_syenite`,
+  `label_quartz_monzonite`, `label_quartz_monzodiorite_quartz_monzogabbro`,
+  `label_quartz_diorite_quartz_gabbro_quartz_anorthosite`,
+  `label_alkali_feldspar_syenite`, `frame`, `apices`, `points`, `table`, `compositions`,
+  `field_names`, `G_1`, `G_2`, `G_3`, `T_1`, `M_1`, `D_1`, `S_1`, `N_1`, `point_labels`,
+  `title`...

@@ -4,7 +4,210 @@ Rose diagrams of fractures, lineations or currents: counts and percentages per c
 
 [All the tools](../README.md) · [Guide of `rose_diagram`](../../../src/rockcompass/tools/rose_diagram/guide.md)
 
-[Palaeocurrents](#palaeocurrents) · [Quarry joints](#quarry-joints) · [Quarry joints statement](#quarry-joints-statement)
+[Complete](#complete) · [Palaeocurrents](#palaeocurrents) · [Quarry joints](#quarry-joints) · [Quarry joints statement](#quarry-joints-statement)
+
+## Complete
+
+![rose_diagram / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Palaeocurrents from cross-bedding",
+  "values": [
+    252,
+    281,
+    227,
+    275,
+    244,
+    243,
+    297,
+    254,
+    249,
+    268,
+    278,
+    249,
+    265,
+    226,
+    241,
+    239,
+    217,
+    212,
+    209,
+    244,
+    246,
+    242,
+    252,
+    217,
+    248,
+    256,
+    269,
+    229,
+    240,
+    200,
+    237,
+    195,
+    215,
+    278,
+    195,
+    270,
+    258,
+    242,
+    261,
+    263,
+    276,
+    244,
+    235,
+    235,
+    225,
+    249,
+    230,
+    277
+  ],
+  "label": "Current directions",
+  "axial": false,
+  "bin_width": 30,
+  "scale": "area",
+  "unit": "count",
+  "color": "orange",
+  "statement": false,
+  "radius": 4,
+  "show": {
+    "circles": true,
+    "spokes": true,
+    "azimuths": true,
+    "mean": true,
+    "table": true,
+    "values": true
+  },
+  "style": {
+    "petals": {
+      "fill": "teal!35",
+      "color": "teal!60!black"
+    },
+    "modal_class": {
+      "fill": "orange!70"
+    },
+    "mean": {
+      "color": "red!80!black",
+      "width": 2
+    },
+    "circles": {
+      "color": "gray!50",
+      "line": "dotted"
+    },
+    "spokes": {
+      "color": "gray!30"
+    },
+    "values": {
+      "size": 8
+    },
+    "north": {
+      "bold": true,
+      "size": 11
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "n": 48,
+  "axial": false,
+  "bin_width": 30,
+  "classes": [
+    {
+      "from": 0,
+      "to": 30,
+      "count": 0.0,
+      "percent": 0.0
+    },
+    {
+      "from": 30,
+      "to": 60,
+      "count": 0.0,
+      "percent": 0.0
+    },
+    {
+      "from": 60,
+      "to": 90,
+      "count": 0.0,
+      "percent": 0.0
+    },
+    {
+      "from": 90,
+      "to": 120,
+      "count": 0.0,
+      "percent": 0.0
+    },
+    {
+      "from": 120,
+      "to": 150,
+      "count": 0.0,
+      "percent": 0.0
+    },
+    {
+      "from": 150,
+      "to": 180,
+      "count": 0.0,
+      "percent": 0.0
+    },
+    {
+      "from": 180,
+      "to": 210,
+      "count": 4.0,
+      "percent": 8.33
+    },
+    {
+      "from": 210,
+      "to": 240,
+      "count": 13.0,
+      "percent": 27.08
+    },
+    {
+      "from": 240,
+      "to": 270,
+      "count": 23.0,
+      "percent": 47.92
+    },
+    {
+      "from": 270,
+      "to": 300,
+      "count": 8.0,
+      "percent": 16.67
+    },
+    {
+      "from": 300,
+      "to": 330,
+      "count": 0.0,
+      "percent": 0.0
+    },
+    {
+      "from": 330,
+      "to": 360,
+      "count": 0.0,
+      "percent": 0.0
+    }
+  ],
+  "modal_class": [
+    "240-270"
+  ],
+  "mean_direction": 245.0,
+  "mean_resultant_length": 0.92,
+  "circular_variance": 0.08
+}
+```
+
+</details>
 
 ## Palaeocurrents
 

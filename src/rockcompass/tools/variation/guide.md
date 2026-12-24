@@ -92,3 +92,48 @@ bounds and on both sides of each asymptote.
 More examples: `examples/` next to this guide (cubic with an inflection point,
 rational function with an asymptote, logarithm, intermediate value theorem,
 table without the derivative).
+
+## Complete example and appearance
+
+**Required:** `labels`, `x_values` and `lines` (the sign of the derivative, then the
+variations). Everything else has a default.
+
+```json
+{
+  "labels": {"x": 1, "f'(x)": 1, "f(x)": 2.5},
+  "x_values": ["-\\infty", "1", "2", "3", "+\\infty"],
+  "lines": [
+    {"type": "sign", "contents": ["+", "-", "-", "+"], "separators": ["", "z", "d", "z", ""]},
+    {
+      "type": "variation",
+      "points": [
+        {"type": "start", "y": "-\\infty"},
+        {"type": "max", "y": "1"},
+        {"type": "discontinuity", "y_left": "-\\infty", "y_right": "+\\infty"},
+        {"type": "min", "y": "5"},
+        {"type": "end", "y": "+\\infty"}
+      ]
+    }
+  ],
+  "style": {
+    "rising": {"color": "green!50!black", "width": 1.6},
+    "falling": {"color": "red!80!black", "width": 1.6},
+    "plus": {"color": "green!50!black", "bold": true},
+    "minus": {"color": "red!80!black", "bold": true},
+    "function_values": {"color": "blue!80!black"},
+    "double_bars": {"width": 1.2}, "row_titles": {"size": 11}, "frame": {"width": 0.8}
+  }
+}
+```
+
+- **Direction and place:** an arrow goes up or down as the values say; a contradiction
+  is refused.
+- **Show or hide:** `"arrows": false` or `"function_values": false` leaves the table to
+  fill in, `"value_2": false` hides one value.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("variation", spec)` lists the
+  names of a figure.
+- **Names:** `row_titles`, `title_0`, `title_1`, `title_2`, `frame`, `x_values`,
+  `x_value_1`, `x_value_2`, `signs`, `plus`, `sign_1`, `marks`, `zeros`, `minus`,
+  `sign_2`, `double_bars`, `function_values`, `value_1`, `value_2`, `arrows`, `rising`,
+  `arrow_1`, `falling`, `arrow_2`...

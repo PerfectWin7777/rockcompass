@@ -4,7 +4,7 @@ Mechanics diagrams: inclines, blocks, pulleys and ropes, springs, beams and supp
 
 [All the tools](../README.md) · [Guide of `mechanics`](../../../src/rockcompass/tools/mechanics/guide.md)
 
-[Atwood machine](#atwood-machine) · [Cantilever](#cantilever) · [Floating block](#floating-block) · [Free body incline](#free-body-incline) · [Incline pulley](#incline-pulley) · [Pendulum](#pendulum) · [Projectile](#projectile) · [Satellite](#satellite) · [Simply supported beam](#simply-supported-beam) · [Spring oscillator](#spring-oscillator)
+[Atwood machine](#atwood-machine) · [Cantilever](#cantilever) · [Complete](#complete) · [Floating block](#floating-block) · [Free body incline](#free-body-incline) · [Incline pulley](#incline-pulley) · [Pendulum](#pendulum) · [Projectile](#projectile) · [Satellite](#satellite) · [Simply supported beam](#simply-supported-beam) · [Spring oscillator](#spring-oscillator)
 
 ## Atwood machine
 
@@ -307,6 +307,214 @@ Mechanics diagrams: inclines, blocks, pulleys and ropes, springs, beams and supp
       },
       "total_load_x": 0.0,
       "total_load_y": -6.0
+    }
+  }
+}
+```
+
+</details>
+
+## Complete
+
+![mechanics / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "scale": 1,
+    "g": 9.81,
+    "force_unit": "N",
+    "length_unit": "m",
+    "decimals": 2
+  },
+  "steps": [
+    {
+      "type": "incline",
+      "id": "plane",
+      "foot": [
+        0,
+        0
+      ],
+      "angle": 25,
+      "length": 7,
+      "angle_label": "\\alpha"
+    },
+    {
+      "type": "block",
+      "id": "S",
+      "on": "plane",
+      "position": 3.6,
+      "width": 1.6,
+      "height": 1,
+      "label": "S",
+      "mass": 3
+    },
+    {
+      "type": "axes",
+      "id": "frame",
+      "origin": "S",
+      "labels": [
+        "x",
+        "y"
+      ],
+      "length": 2.2,
+      "both_ways": true
+    },
+    {
+      "type": "vector",
+      "id": "W",
+      "on": "S",
+      "direction": "down",
+      "value": 29.43,
+      "label": "\\vec{P}"
+    },
+    {
+      "type": "components",
+      "vector": "W",
+      "axes": "frame",
+      "labels": [
+        "\\vec{P}_x",
+        "\\vec{P}_y"
+      ]
+    },
+    {
+      "type": "vector",
+      "id": "N",
+      "on": "S",
+      "at": "contact",
+      "direction": "normal",
+      "value": 26.67,
+      "label": "\\vec{R}_n"
+    },
+    {
+      "type": "vector",
+      "id": "f",
+      "on": "S",
+      "at": "contact",
+      "direction": "up_slope",
+      "value": 8,
+      "label": "\\vec{f}"
+    },
+    {
+      "type": "center_of_mass",
+      "on": "S"
+    }
+  ],
+  "style": {
+    "P": {
+      "color": "blue!80!black",
+      "width": 2,
+      "label": "\\vec{W}"
+    },
+    "R_n": {
+      "color": "green!50!black",
+      "width": 2,
+      "position": "right"
+    },
+    "f": {
+      "color": "red!80!black",
+      "width": 2,
+      "position": "below right"
+    },
+    "components": {
+      "color": "blue!50",
+      "line": "dashed"
+    },
+    "construction_lines": {
+      "line": "dotted"
+    },
+    "plane": {
+      "fill": "brown!15"
+    },
+    "S": {
+      "fill": "orange!30",
+      "label": false
+    },
+    "axes": {
+      "color": "gray"
+    },
+    "G": {
+      "position": "left"
+    },
+    "alpha": {
+      "label_size": 12
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "inclines": {
+    "plane": {
+      "angle_deg": 25.0,
+      "slope_length": 7.0,
+      "height": 2.958328,
+      "base": 6.344155
+    }
+  },
+  "vectors": {
+    "W": {
+      "on": "S",
+      "kind": "force",
+      "direction_deg": -90.0,
+      "value": 29.43,
+      "x": 0.0,
+      "y": -29.43,
+      "along_slope": -12.437655,
+      "normal": -26.672638
+    },
+    "N": {
+      "on": "S",
+      "kind": "force",
+      "direction_deg": 115.0,
+      "value": 26.67,
+      "x": -11.271229,
+      "y": 24.171229,
+      "along_slope": 0.0,
+      "normal": 26.67
+    },
+    "f": {
+      "on": "S",
+      "kind": "force",
+      "direction_deg": 25.0,
+      "value": 8.0,
+      "x": 7.250462,
+      "y": 3.380946,
+      "along_slope": 8.0,
+      "normal": 0.0
+    }
+  },
+  "components": {
+    "W": {
+      "axes": "frame",
+      "first": -12.437655,
+      "second": -26.672638
+    }
+  },
+  "bodies": {
+    "S": {
+      "mass": 3.0,
+      "weight": 29.43,
+      "forces": [
+        "W",
+        "N",
+        "f"
+      ],
+      "resultant_x": -4.020767,
+      "resultant_y": -1.877825,
+      "resultant": 4.437656,
+      "resultant_direction_deg": -154.965938,
+      "balanced": false,
+      "resultant_along_slope": -4.437655,
+      "resultant_normal": -0.002638,
+      "acceleration": 1.479219
     }
   }
 }

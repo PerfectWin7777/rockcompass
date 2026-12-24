@@ -4,7 +4,310 @@ Project planning: precedence and ranks tables, PERT and MPM networks, Gantt char
 
 [All the tools](../README.md) · [Guide of `project_schedule`](../../../src/rockcompass/tools/project_schedule/guide.md)
 
-[House mpm weeks comma](#house-mpm-weeks-comma) · [Site gantt blank calendar](#site-gantt-blank-calendar) · [Site gantt solution](#site-gantt-solution) · [Site pert solution](#site-pert-solution) · [Site pert statement](#site-pert-statement) · [Site precedence table](#site-precedence-table) · [Site ranks solution](#site-ranks-solution) · [Site workload latest](#site-workload-latest)
+[Complete](#complete) · [House mpm weeks comma](#house-mpm-weeks-comma) · [Site gantt blank calendar](#site-gantt-blank-calendar) · [Site gantt solution](#site-gantt-solution) · [Site pert solution](#site-pert-solution) · [Site pert statement](#site-pert-statement) · [Site precedence table](#site-precedence-table) · [Site ranks solution](#site-ranks-solution) · [Site workload latest](#site-workload-latest)
+
+## Complete
+
+![project_schedule / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "tasks": [
+    {
+      "id": "A",
+      "duration": 2,
+      "workers": 3,
+      "label": "Site setup"
+    },
+    {
+      "id": "B",
+      "duration": 4,
+      "predecessors": [
+        "A"
+      ],
+      "workers": 5,
+      "label": "Earthworks"
+    },
+    {
+      "id": "C",
+      "duration": 6,
+      "predecessors": [
+        "A"
+      ],
+      "workers": 1,
+      "label": "Order of steel"
+    },
+    {
+      "id": "D",
+      "duration": 5,
+      "predecessors": [
+        "B"
+      ],
+      "workers": 6,
+      "label": "Foundations"
+    },
+    {
+      "id": "E",
+      "duration": 3,
+      "predecessors": [
+        "B"
+      ],
+      "workers": 4,
+      "label": "Drainage"
+    },
+    {
+      "id": "F",
+      "duration": 4,
+      "predecessors": [
+        "C",
+        "D"
+      ],
+      "workers": 5,
+      "label": "Steel frame"
+    },
+    {
+      "id": "G",
+      "duration": 3,
+      "predecessors": [
+        "D",
+        "E"
+      ],
+      "workers": 4,
+      "label": "Ground slab"
+    },
+    {
+      "id": "H",
+      "duration": 3,
+      "predecessors": [
+        "F"
+      ],
+      "workers": 3,
+      "label": "Roofing"
+    },
+    {
+      "id": "I",
+      "duration": 2,
+      "predecessors": [
+        "G",
+        "H"
+      ],
+      "workers": 2,
+      "label": "Finishes"
+    }
+  ],
+  "duration_unit": "days",
+  "figure": "gantt",
+  "solution": true,
+  "show": {
+    "durations": true,
+    "dates": true,
+    "critical_path": true,
+    "floats": true,
+    "bars": true,
+    "curve": true,
+    "ranks": true,
+    "workers": true,
+    "labels": true
+  },
+  "calendar": {
+    "start": "2027-01-25",
+    "working_days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ]
+  },
+  "gantt_schedule": "earliest",
+  "rank_column": true,
+  "decimal_sign": ".",
+  "style": {
+    "bars": {
+      "fill": "cyan!35",
+      "color": "cyan!50!black"
+    },
+    "critical_path": {
+      "fill": "red!45",
+      "color": "red!70!black"
+    },
+    "floats": {
+      "color": "gray",
+      "line": "dotted"
+    },
+    "C": {
+      "fill": "yellow!50"
+    },
+    "grid": {
+      "color": "gray!35"
+    },
+    "months": {
+      "bold": true
+    },
+    "task_names": {
+      "size": 8
+    },
+    "legend": {
+      "size": 8
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "ranks": {
+    "1": [
+      "A"
+    ],
+    "2": [
+      "B",
+      "C"
+    ],
+    "3": [
+      "D",
+      "E"
+    ],
+    "4": [
+      "F",
+      "G"
+    ],
+    "5": [
+      "H"
+    ],
+    "6": [
+      "I"
+    ]
+  },
+  "total_duration": 20,
+  "critical_tasks": [
+    "A",
+    "B",
+    "D",
+    "F",
+    "H",
+    "I"
+  ],
+  "critical_paths": [
+    [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H",
+      "I"
+    ]
+  ],
+  "dates": {
+    "A": {
+      "earliest_start": 0,
+      "earliest_finish": 2,
+      "latest_start": 0,
+      "latest_finish": 2,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "B": {
+      "earliest_start": 2,
+      "earliest_finish": 6,
+      "latest_start": 2,
+      "latest_finish": 6,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "C": {
+      "earliest_start": 2,
+      "earliest_finish": 8,
+      "latest_start": 5,
+      "latest_finish": 11,
+      "total_float": 3,
+      "free_float": 3
+    },
+    "D": {
+      "earliest_start": 6,
+      "earliest_finish": 11,
+      "latest_start": 6,
+      "latest_finish": 11,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "E": {
+      "earliest_start": 6,
+      "earliest_finish": 9,
+      "latest_start": 12,
+      "latest_finish": 15,
+      "total_float": 6,
+      "free_float": 2
+    },
+    "F": {
+      "earliest_start": 11,
+      "earliest_finish": 15,
+      "latest_start": 11,
+      "latest_finish": 15,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "G": {
+      "earliest_start": 11,
+      "earliest_finish": 14,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 4,
+      "free_float": 4
+    },
+    "H": {
+      "earliest_start": 15,
+      "earliest_finish": 18,
+      "latest_start": 15,
+      "latest_finish": 18,
+      "total_float": 0,
+      "free_float": 0
+    },
+    "I": {
+      "earliest_start": 18,
+      "earliest_finish": 20,
+      "latest_start": 18,
+      "latest_finish": 20,
+      "total_float": 0,
+      "free_float": 0
+    }
+  },
+  "unit": "days",
+  "workload": [
+    3,
+    3,
+    6,
+    6,
+    6,
+    6,
+    11,
+    11,
+    10,
+    6,
+    6,
+    9,
+    9,
+    9,
+    5,
+    3,
+    3,
+    3,
+    2,
+    2
+  ],
+  "peak_workers": 11,
+  "start_date": "2027-01-25",
+  "end_date": "2027-02-19"
+}
+```
+
+</details>
 
 ## House mpm weeks comma
 

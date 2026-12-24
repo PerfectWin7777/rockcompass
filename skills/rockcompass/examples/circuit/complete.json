@@ -1,0 +1,71 @@
+{
+  "results": true,
+  "digits": 3,
+  "language": "en",
+  "symbols": "european",
+  "decimal_comma": false,
+  "series": [
+    {
+      "component": "battery",
+      "label": "E",
+      "quantity": "12 V"
+    },
+    {
+      "component": "resistor",
+      "label": "R_1",
+      "quantity": "100 Ω",
+      "current": "I_1"
+    },
+    {
+      "parallel": [
+        {
+          "component": "resistor",
+          "label": "R_2",
+          "quantity": "300 Ω",
+          "current": "I_2"
+        },
+        {
+          "series": [
+            {
+              "component": "resistor",
+              "label": "R_3",
+              "quantity": "100 Ω",
+              "current": "I_3"
+            },
+            {
+              "component": "lamp",
+              "label": "L",
+              "quantity": "50 Ω"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "style": {
+    "wires": {
+      "width": 0.9
+    },
+    "E": {
+      "color": "blue!80!black"
+    },
+    "R_1": {
+      "fill": "orange!35"
+    },
+    "R_2": {
+      "color": "green!45!black"
+    },
+    "L": {
+      "fill": "yellow!60"
+    },
+    "currents": {
+      "color": "red!80!black"
+    },
+    "I_1": {
+      "label": "I"
+    },
+    "values": {
+      "size": 9
+    }
+  }
+}

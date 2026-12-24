@@ -49,11 +49,15 @@ class _Drawing:
                 k = m.minterm(r, c)
                 x, y = (c + 0.5) * s, -(r + 0.5) * s
                 v = m.f.value(k)
+                kind = "ones" if v == 1 else "zeros" if v == 0 else "dont_cares"
+                with part("cells", kind, f"cell_{k}"):
+                    if filled and current(kind="fills").get("fill"):
+                        out.append(rf"\fill[white] ({c * s:.3f},{-(r + 1) * s:.3f}) rectangle ({(c + 1) * s:.3f},{-r * s:.3f});")
                 if filled and show.values and (v != 0 or show.zeros):
                     txt = r"$\times$" if v == "X" else str(v)
                     faint = 1 if spec.form == "sop" else 0
                     style = "font=\\large" + (", text=black!45" if v == 1 - faint else "")
-                    with part("cells", "ones" if v == 1 else "zeros" if v == 0 else "dont_cares", f"cell_{k}"):
+                    with part("cells", kind, f"cell_{k}"):
                         out.append(rf"\node[{style}] at ({x:.3f},{y:.3f}) {{{txt}}};")
                 if wanted("indices", show.indices):
                     with part("indices", f"index_{k}"):
@@ -80,12 +84,13 @@ class _Drawing:
         with part("variables", "column_variables"):
             out.append(rf"\node[font=\small, anchor=south west, inner sep=1pt] at (-0.3,0.5) {{${cols_tex}$}};")
         # groups
-        cover = m.cover() if filled and wanted("groups", show.groups) else []
+        cover = m.cover() if filled else []
+        circled = wanted("groups", show.groups)
         colors = [COLORS[PALETTE[i % len(PALETTE)]] for i in range(len(cover))]
         for i in range(len(cover)):
             with part("groups", f"group_{i + 1}"):
                 colors[i] = current().get("color", colors[i])
-        if cover:
+        if cover and circled:
             out.append(r"\begin{scope}")
             out.append(rf"\clip (0,0) rectangle ({W:.3f},{-H:.3f});")
             for i, cube in enumerate(cover):
@@ -104,7 +109,8 @@ class _Drawing:
         if filled and wanted("result", show.result):
             if cover:
                 sep = " + " if spec.form == "sop" else r" \cdot "
-                body = sep.join(rf"\textcolor{{{colors[i]}}}{{{self.term_tex(c)}}}" for i, c in enumerate(cover))
+                body = sep.join(rf"\textcolor{{{colors[i]}}}{{{self.term_tex(c)}}}" if circled else self.term_tex(c)
+                                for i, c in enumerate(cover))
             else:
                 body = "0" if spec.form == "sop" else "1"
             with part("result"):

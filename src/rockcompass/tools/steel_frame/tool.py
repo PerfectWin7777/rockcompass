@@ -223,7 +223,7 @@ class _Figure:
         if spec.truss != "none" and len(xs) > 2:
             if self.portal:
                 y_chain = eaves - 0.6
-                with part("extension_lines"):
+                with part("dimensions", "extension_lines"):
                     for x in xs:
                         d.segment((x * k, eaves - 0.08), (x * k, y_chain - 0.12), "rc thin, densely dotted", register=False)
             else:
@@ -231,7 +231,7 @@ class _Figure:
                 y_dim -= 0.6
             d.chain_dimensions([(x * k, y_chain) for x in xs], 0, [self.m(b - a) for a, b in zip(xs, xs[1:])])
         d.dimension((0, y_dim), (L, y_dim), 0, self.m(spec.span), extension_lines=False)
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             for x in (0.0, L):
                 d.segment((x, (eaves if not self.portal else -0.6) - 0.1), (x, y_dim - 0.12), "rc thin", register=False)
         x_right = L + 1.2

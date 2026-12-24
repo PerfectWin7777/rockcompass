@@ -1,0 +1,20 @@
+{
+  "bold_header": true,
+  "table_config": {"column_alignments": "lccc", "title": "Test scores of a class of 40 students"},
+  "rows": [
+    {"type": "header", "cells": ["Score range", "Count", "Frequency (%)", "Cumulative count"]},
+    {"type": "data_row", "cells": ["[0, 25)", "4", "10", "4"]},
+    {"type": "data_row", "cells": ["[25, 50)", "12", "30", "16"]},
+    {"type": "data_row", "cells": ["[50, 75)", "18", "45", "34"]},
+    {"type": "data_row", "cells": ["[75, 100]", "6", "15", "40"]},
+    {"type": "footer", "cells": ["Total", "40", "100", ""]}
+  ],
+  "style": {
+    "preset": "modern",
+    "header": {"fill": "blue!70!black", "color": "white", "bold": true},
+    "row_3": {"fill": "yellow!35"},
+    "B_4": {"color": "red!80!black", "bold": true},
+    "column_4": {"italic": true}, "footer": {"fill": "gray!15"}, "A_1": {"label": "Score"},
+    "title": {"size": 12}
+  }
+}

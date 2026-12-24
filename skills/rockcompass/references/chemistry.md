@@ -176,3 +176,50 @@ An esterification:
              [{"smiles": "CC(=O)OCC", "label": "ethyl ethanoate"}, {"formula": "H2O", "label": "water"}]],
   "arrows": [{"kind": "<=>", "above": "H2SO4", "below": "heat"}]}}
 ```
+
+## Complete example and appearance
+
+**Required:** the `scene`: `molecules`, an `equation`, or a `reaction` with its `stages`
+and `arrows`. A molecule is a `smiles` or a `formula`. Everything else has a default.
+
+```json
+{
+  "config": {"display": "skeletal", "aromatic": "kekule", "columns": 4, "show_formula": false},
+  "scene": {
+    "type": "reaction",
+    "stages": [
+      [
+        {"smiles": "CC(=O)O", "label": "ethanoic acid", "rotate": 0, "flip": false},
+        {"smiles": "CCO", "label": "ethanol", "rotate": 0, "flip": false}
+      ],
+      [
+        {"smiles": "CC(=O)OCC", "label": "ethyl ethanoate", "rotate": 0, "flip": false},
+        {"formula": "H2O", "label": "water", "rotate": 0, "flip": false}
+      ]
+    ],
+    "arrows": [{"kind": "<=>", "above": "H2SO4", "below": "heat", "length": 1.8}],
+    "check_balance": true
+  },
+  "style": {
+    "bonds": {"width": 1}, "O": {"color": "red!80!black"},
+    "ethanoic_acid": {"color": "blue!70!black"},
+    "arrow_1": {"color": "gray!50!black", "width": 1.2},
+    "conditions": {"color": "violet", "size": 8},
+    "plus": {"size": 14}, "captions": {"italic": true},
+    "name_ethyl_ethanoate": {"bold": true}
+  }
+}
+```
+
+- **Direction and place:** `rotate` turns a molecule and `flip` mirrors it; the `kind`
+  of an arrow is `->`, `<=>`, `<->`...
+- **Show or hide:** `"captions": false` hides the names, `"conditions": false` what is
+  written on the arrow, `"water": false` one molecule.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("chemistry", spec)` lists the
+  names of a figure.
+- **Names:** `molecules`, `C2H4O2`, `ethanoic_acid`, `bonds`, `single_bonds`,
+  `bond_c_c`, `C2H6O`, `ethanol`, `C4H8O2`, `ethyl_ethanoate`, `bond_1`, `double_bonds`,
+  `bond_c_o`, `bond_2`, `atoms`, `O`, `atom_3`, `atom_4`, `plus`, `arrows`, `arrow_1`,
+  `conditions`, `above_1`, `below_1`, `H2O`, `water`, `captions`, `name_ethanoic_acid`,
+  `name_ethanol`, `name_ethyl_ethanoate`, `name_water`...

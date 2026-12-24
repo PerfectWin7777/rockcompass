@@ -16,7 +16,7 @@ scopes, with paths made of points, ``--``, ``-|``, ``|-``, ``rectangle``,
 
 import math
 import re
-from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple, Union
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 from .model import Cell, Node, P, Path, Ref, Scene, Scope, Table
 from .options import State, length, looks_like_arrows, mix, parse_arrows, split
@@ -1116,6 +1116,9 @@ _RULE = re.compile(r"^\s*\\(hline|toprule|midrule|bottomrule|cline\s*\{[^}]*\}|n
                    r"|noalign\s*\{\s*\\vskip\s*([^}]*)\})\s*")
 
 
+_LINES = re.compile(r"\\arrayrulecolor\{([^{}]+)\}|\\setlength\{\\(arrayrulewidth|lightrulewidth|heavyrulewidth)\}\{([\d.]+)pt\}")
+
+
 def _tabular(spec: str, body: str, stretch: float, valign: str) -> Table:
     table = Table(spec, arraystretch=stretch, valign=valign)
     for raw in _split_top(body, "\\\\"):
@@ -1159,6 +1162,7 @@ def read_content(text: str, stretch: float = 1.0):
     if "\\tikz" not in text and "\\begin{tabular}" not in text:
         return text
     parts: List[object] = []
+    rules: Dict[str, Any] = {}
     i = start = 0
     while i < len(text):
         if text.startswith("\\renewcommand{\\arraystretch}", i):
@@ -1168,6 +1172,16 @@ def read_content(text: str, stretch: float = 1.0):
             if text[start:i]:
                 parts.append(text[start:i])
             i = start = end
+            continue
+        lines = _LINES.match(text, i)
+        if lines:                                                          # the colour and the width of the rules
+            if text[start:i]:
+                parts.append(text[start:i])
+            if lines[1]:
+                rules["rule_color"] = lines[1]
+            elif lines[2] == "arrayrulewidth":
+                rules["rule_width"] = float(lines[3])
+            i = start = lines.end()
             continue
         if text.startswith("\\tikz", i) and not text[i + 5:i + 6].isalpha():
             if text[start:i]:
@@ -1197,7 +1211,10 @@ def read_content(text: str, stretch: float = 1.0):
             end_spec = _balanced(text, j, "{", "}")
             spec = text[j + 1:end_spec - 1]
             close = _find_end(text, end_spec)
-            parts.append(_tabular(spec, text[end_spec:close], stretch, valign))
+            table = _tabular(spec, text[end_spec:close], stretch, valign)
+            for name, value in rules.items():
+                setattr(table, name, value)
+            parts.append(table)
             i = start = close + len("\\end{tabular}")
             continue
         if text[i] == "\\":

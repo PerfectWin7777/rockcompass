@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from ...registry import register
-from ...style import Parts, part, swatch, table_cell, wanted
+from ...style import Parts, part, ruled, swatch, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..climate_chart.engine import nice_step
@@ -103,7 +103,7 @@ class _Pyramid:
                 for v, x, c, side in ((self.m[i], self.xm(self.m[i]), self.col[0], "left"),
                                       (self.f[i], self.xf(self.f[i]), self.col[1], "right")):
                     x0 = -GAP / 2 if side == "left" else GAP / 2
-                    with part("bars", self.side(side), f"{self.side(side)}_{self.labels[i]}"):
+                    with part("bars", self.side(side), f"age_{self.labels[i]}", f"{self.side(side)}_{self.labels[i]}"):
                         if v > 0:
                             out.append(rf"\fill[{c}!45!white, draw={c}!75!black, line width=0.3pt] ({x0:.3f},{y0:.3f}) "
                                        rf"rectangle ({x:.3f},{y0 + bh:.3f});")
@@ -174,6 +174,7 @@ class _Pyramid:
                 zip(reversed(self.labels), reversed(spec.male), reversed(spec.female))]
         tab = r"\begin{tabular}{l|rr}" + head + " ".join(rows) + r"\hline Total & " + _num(sum(spec.male)) + " & " + \
             _num(sum(spec.female)) + r"\end{tabular}"
+        tab = ruled(tab)
         if unit:
             tab = r"\begin{tabular}{c}{\scriptsize (" + unit + r")}\\" + tab + r"\end{tabular}"
         x = GAP / 2 + self.hw + 0.6

@@ -111,3 +111,48 @@ Lineations on a Wulff net with their mean and cone of confidence:
  "datasets": [{"kind": "lines", "values": ["040/30", "035/25", "048/35", "030/28"],
                "mean": true, "cone": true, "marker": "triangle"}]}
 ```
+
+## Complete example and appearance
+
+**Required:** nothing but what you plot: `planes`, `lines`, `poles` or measurements.
+Everything else has a default.
+
+```json
+{
+  "title": "Bedding and two faults", "net": "schmidt", "hemisphere": "lower",
+  "notation": "dip_direction/dip",
+  "planes": [
+    {"dip_direction": 120, "dip": 30, "label": "S0"},
+    {"dip_direction": 240, "dip": 60, "label": "F1"},
+    {"dip_direction": 10, "dip": 75, "label": "F2", "draw": "both"}
+  ],
+  "lines": [{"trend": 300, "plunge": 20, "label": "L1"}],
+  "plane_style": "great_circle", "intersections": true, "statement": false, "grid_step": 10,
+  "radius": 4.5,
+  "show": {
+    "grid": true, "labels": true, "ticks": true, "azimuths": false, "table": true,
+    "legend": true, "center": true
+  },
+  "style": {
+    "S_0": {"color": "green!50!black", "width": 2},
+    "F_1": {"color": "red!80!black", "width": 1.6},
+    "F_2": {"color": "orange!90!black", "width": 1.6, "line": "dashed"},
+    "intersections": {"color": "black", "size": 1.3},
+    "L_1": {"color": "blue", "size": 1.4},
+    "grid": {"color": "gray!30"}, "outer_circle": {"width": 1.6}, "north": {"bold": true},
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** each plane has its `dip_direction` and `dip`, or its
+  `strike`, as `notation` says; `hemisphere` is the lower or the upper one.
+- **Show or hide:** `show` turns off the grid, the ticks, the names, the table or the
+  legend; `"F_2": false`, `"intersections": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("stereonet", spec)` lists the
+  names of a figure.
+- **Names:** `grid`, `ticks`, `azimuths`, `north`, `center`, `planes`, `S_0`, `F_1`,
+  `F_2`, `great_circles`, `labels`, `poles`, `measured_lines`, `L_1`, `intersections`,
+  `I_1`, `I_2`, `I_3`, `outer_circle`, `label_s0`, `label_f1`, `net_name`, `table`,
+  `title`...

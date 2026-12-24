@@ -1,0 +1,43 @@
+{
+  "kind": "solid_slab_floor",
+  "labels": "names",
+  "dimensions": true,
+  "title": "Solid slab floor on a load-bearing wall",
+  "decimal_sign": ".",
+  "slab_thickness": 15,
+  "floor_finish": "tiles",
+  "show_wall": true,
+  "style": {
+    "slab": {
+      "fill": "gray!30"
+    },
+    "bars": {
+      "color": "red!80!black",
+      "fill": "red!80!black"
+    },
+    "screed": {
+      "fill": "yellow!35"
+    },
+    "tiles": {
+      "fill": "orange!60"
+    },
+    "wall": {
+      "fill": "brown!30"
+    },
+    "label_bars": {
+      "label": "steel mesh",
+      "color": "red!80!black"
+    },
+    "leaders": {
+      "color": "gray",
+      "width": 0.4
+    },
+    "dimensions": {
+      "color": "blue!70!black"
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
+}

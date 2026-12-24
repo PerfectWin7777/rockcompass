@@ -4,7 +4,7 @@ Sheet metal parts and their developments: cylinders, oblique cuts, frustums, bra
 
 [All the tools](../README.md) · [Guide of `sheet_metal`](../../../src/rockcompass/tools/sheet_metal/guide.md)
 
-[Bent part comma](#bent-part-comma) · [Branch pipe](#branch-pipe) · [Cylinder inside diameter](#cylinder-inside-diameter) · [Elbow three elements](#elbow-three-elements) · [Frustum outside diameters](#frustum-outside-diameters) · [Frustum statement](#frustum-statement) · [Oblique cylinder table](#oblique-cylinder-table)
+[Bent part comma](#bent-part-comma) · [Branch pipe](#branch-pipe) · [Complete](#complete) · [Cylinder inside diameter](#cylinder-inside-diameter) · [Elbow three elements](#elbow-three-elements) · [Frustum outside diameters](#frustum-outside-diameters) · [Frustum statement](#frustum-statement) · [Oblique cylinder table](#oblique-cylinder-table)
 
 ## Bent part comma
 
@@ -101,6 +101,88 @@ Sheet metal parts and their developments: cylinders, oblique cuts, frustums, bra
     "6": 133.4
   },
   "main_mean_diameter_mm": 200.0
+}
+```
+
+</details>
+
+## Complete
+
+![sheet_metal / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "part": "frustum",
+  "figure": "part_and_development",
+  "thickness": 3,
+  "diameter_type": "outside",
+  "generatrices": 16,
+  "height": 300,
+  "large_diameter": 500,
+  "small_diameter": 150,
+  "show": {
+    "dimensions": true,
+    "generatrices": true,
+    "values": true,
+    "table": false
+  },
+  "decimal_sign": ".",
+  "style": {
+    "development": {
+      "fill": "cyan!15",
+      "color": "blue!80!black",
+      "width": 1.6
+    },
+    "elevation": {
+      "fill": "gray!12"
+    },
+    "generatrices": {
+      "color": "orange!80!black",
+      "width": 0.5
+    },
+    "generatrix_numbers": {
+      "size": 7,
+      "color": "orange!60!black"
+    },
+    "center_lines": {
+      "color": "red!70!black"
+    },
+    "dimensions": {
+      "color": "gray!60!black"
+    },
+    "construction_lines": {
+      "color": "gray",
+      "line": "dashed"
+    },
+    "view_names": {
+      "bold": true
+    },
+    "theta": {
+      "color": "red!80!black"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "part": "frustum",
+  "unit": "mm",
+  "thickness_mm": 3.0,
+  "mean_diameters_mm": [
+    497.0,
+    147.0
+  ],
+  "slant_height_g_mm": 347.3,
+  "development_outer_radius_R_mm": 493.2,
+  "development_inner_radius_r_mm": 145.9,
+  "sector_angle_theta_deg": 181.39
 }
 ```
 

@@ -101,3 +101,37 @@ Statement: "Document 2 shows the section of a non-accessible flat roof.
 3. The roof is 7.50 m long along its 2 % fall: compute the rise of the screed
 and its thickness at the high point (4 cm at the low point)." The solution
 reads `part_numbers`, `fall_cm` (15 cm) and `thickness_high_cm` (19 cm).
+
+## Complete example and appearance
+
+**Required:** nothing: `kind` chooses the detail (`solid_slab_floor`,
+`beam_block_floor`, `batten_floor`, `flat_roof`, `roof_truss`) and every size has a
+default. Everything else has a default.
+
+```json
+{
+  "kind": "solid_slab_floor", "labels": "names", "dimensions": true,
+  "title": "Solid slab floor on a load-bearing wall",
+  "decimal_sign": ".", "slab_thickness": 15, "floor_finish": "tiles", "show_wall": true,
+  "style": {
+    "slab": {"fill": "gray!30"},
+    "bars": {"color": "red!80!black", "fill": "red!80!black"},
+    "screed": {"fill": "yellow!35"},
+    "tiles": {"fill": "orange!60"}, "wall": {"fill": "brown!30"},
+    "label_bars": {"label": "steel mesh", "color": "red!80!black"},
+    "leaders": {"color": "gray", "width": 0.4},
+    "dimensions": {"color": "blue!70!black"},
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** the slab spans to the right of its wall; `show_wall` takes
+  the wall off.
+- **Show or hide:** `labels` writes names, numbers or nothing; `"screed": false`,
+  `"label_bars": false` or `"dimensions": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("building_section", spec)` lists
+  the names of a figure.
+- **Names:** `wall`, `slab`, `bars`, `screed`, `tiles`, `break_line`, `dimensions`,
+  `units`, `labels`, `label_tiles`, `label_screed`, `leaders`, `title`...

@@ -168,3 +168,53 @@ Dispersion of white light by a prism:
            {"index": 1.52, "color": "green!60!black"},
            {"index": 1.58, "color": "violet", "label": "violet"}]}}
 ```
+
+## Complete example and appearance
+
+**Required:** the `scene` with its `type`, its lens or mirror, and the `object`.
+Everything else has a default.
+
+```json
+{
+  "config": {"width": 14, "y_scale": 1, "unit": "cm", "grid": false, "decimals": 2},
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L", "kind": "converging", "focal_length": 3, "at": 0, "label": "L",
+        "center_label": "O", "focus_labels": ["F", "F'"], "show_foci": true,
+        "show_double_foci": true
+      }
+    ],
+    "object": {"at": -7, "height": 2, "labels": ["A", "B"]},
+    "object_color": "blue",
+    "rays": {
+      "parallel": true, "center": true, "focus": true, "arrows": true,
+      "construction_points": false, "colors": ["red", "orange!90!black", "teal"]
+    },
+    "images": {"show": true, "projection_lines": false, "color": "green!50!black"},
+    "exercise_mode": false, "axis_label": "\\Delta"
+  },
+  "style": {
+    "L": {"color": "cyan!50!black", "width": 1.8},
+    "object": {"color": "blue!80!black", "width": 2.2},
+    "image": {"color": "green!50!black", "width": 2.2},
+    "parallel_ray": {"color": "red!80!black", "width": 1.2},
+    "center_ray": {"color": "orange!90!black", "width": 1.2},
+    "focus_ray": {"color": "violet", "width": 1.2, "line": "dashed"},
+    "foci": {"size": 1.3}, "double_foci": false, "axis": {"color": "gray"}
+  }
+}
+```
+
+- **Direction and place:** light goes from left to right; `at` puts the object on either
+  side of the lens, `height` below the axis when it is negative.
+- **Show or hide:** `rays` turns each ray off; `"double_foci": false`, `"image": false`
+  or `"axis": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("optics", spec)` lists the names
+  of a figure.
+- **Names:** `grid`, `axis`, `Delta`, `lenses`, `lens_1`, `L`, `center`, `O`, `foci`,
+  `F`, `F'`, `double_foci`, `focal_planes`, `object`, `B`, `rays`, `ray_1`,
+  `parallel_ray`, `ray_2`, `center_ray`, `ray_3`, `focus_ray`, `construction_points`,
+  `images`, `image`, `A'`, `B'`, `projection_lines`, `A`.

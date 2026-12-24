@@ -4,7 +4,7 @@ Pedigrees in genetics: generations laid out and numbered, standard symbols, the 
 
 [All the tools](../README.md) · [Guide of `pedigree`](../../../src/rockcompass/tools/pedigree/guide.md)
 
-[Albinism analysis](#albinism-analysis) · [Albinism genotypes](#albinism-genotypes) · [Cousin marriage](#cousin-marriage) · [Haemophilia x linked](#haemophilia-x-linked) · [Huntington dominant](#huntington-dominant) · [Mitochondrial leber](#mitochondrial-leber) · [Pedigree statement](#pedigree-statement)
+[Albinism analysis](#albinism-analysis) · [Albinism genotypes](#albinism-genotypes) · [Complete](#complete) · [Cousin marriage](#cousin-marriage) · [Haemophilia x linked](#haemophilia-x-linked) · [Huntington dominant](#huntington-dominant) · [Mitochondrial leber](#mitochondrial-leber) · [Pedigree statement](#pedigree-statement)
 
 ## Albinism analysis
 
@@ -370,6 +370,421 @@ Pedigrees in genetics: generations laid out and numbered, standard symbols, the 
       "mother": "b"
     }
   ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "trait": "albinism",
+  "generations": 3,
+  "individuals": [
+    {
+      "id": "g1",
+      "number": "I-1",
+      "generation": "I",
+      "sex": "male",
+      "affected": false,
+      "carrier": false,
+      "deceased": false,
+      "father": null,
+      "mother": null,
+      "name": null
+    },
+    {
+      "id": "g2",
+      "number": "I-2",
+      "generation": "I",
+      "sex": "female",
+      "affected": false,
+      "carrier": false,
+      "deceased": false,
+      "father": null,
+      "mother": null,
+      "name": null
+    },
+    {
+      "id": "a",
+      "number": "II-1",
+      "generation": "II",
+      "sex": "male",
+      "affected": false,
+      "carrier": false,
+      "deceased": false,
+      "father": "I-1",
+      "mother": "I-2",
+      "name": null
+    },
+    {
+      "id": "w",
+      "number": "II-2",
+      "generation": "II",
+      "sex": "female",
+      "affected": false,
+      "carrier": false,
+      "deceased": false,
+      "father": null,
+      "mother": null,
+      "name": null
+    },
+    {
+      "id": "b",
+      "number": "II-3",
+      "generation": "II",
+      "sex": "female",
+      "affected": false,
+      "carrier": false,
+      "deceased": false,
+      "father": "I-1",
+      "mother": "I-2",
+      "name": null
+    },
+    {
+      "id": "h",
+      "number": "II-4",
+      "generation": "II",
+      "sex": "male",
+      "affected": false,
+      "carrier": false,
+      "deceased": false,
+      "father": null,
+      "mother": null,
+      "name": null
+    },
+    {
+      "id": "e",
+      "number": "II-5",
+      "generation": "II",
+      "sex": "male",
+      "affected": false,
+      "carrier": false,
+      "deceased": false,
+      "father": "I-1",
+      "mother": "I-2",
+      "name": null
+    },
+    {
+      "id": "c1",
+      "number": "III-1",
+      "generation": "III",
+      "sex": "male",
+      "affected": true,
+      "carrier": false,
+      "deceased": false,
+      "father": "II-1",
+      "mother": "II-2",
+      "name": null
+    },
+    {
+      "id": "c2",
+      "number": "III-2",
+      "generation": "III",
+      "sex": "female",
+      "affected": false,
+      "carrier": false,
+      "deceased": false,
+      "father": "II-1",
+      "mother": "II-2",
+      "name": null
+    },
+    {
+      "id": "c3",
+      "number": "III-3",
+      "generation": "III",
+      "sex": "female",
+      "affected": true,
+      "carrier": false,
+      "deceased": false,
+      "father": "II-1",
+      "mother": "II-2",
+      "name": null
+    },
+    {
+      "id": "c4",
+      "number": "III-4",
+      "generation": "III",
+      "sex": "male",
+      "affected": false,
+      "carrier": false,
+      "deceased": false,
+      "father": "II-4",
+      "mother": "II-3",
+      "name": null
+    },
+    {
+      "id": "c5",
+      "number": "III-5",
+      "generation": "III",
+      "sex": "female",
+      "affected": false,
+      "carrier": false,
+      "deceased": false,
+      "father": "II-4",
+      "mother": "II-3",
+      "name": null
+    }
+  ],
+  "couples": [
+    [
+      "I-1",
+      "I-2"
+    ],
+    [
+      "II-1",
+      "II-2"
+    ],
+    [
+      "II-4",
+      "II-3"
+    ]
+  ],
+  "modes": {
+    "autosomal recessive": {
+      "possible": true,
+      "reason": null
+    },
+    "autosomal dominant": {
+      "possible": false,
+      "reason": "III-1 is affected but neither parent is"
+    },
+    "X-linked recessive": {
+      "possible": false,
+      "reason": "III-3 is an affected daughter of an unaffected father"
+    },
+    "X-linked dominant": {
+      "possible": false,
+      "reason": "III-1 is an affected son of an unaffected mother"
+    },
+    "Y-linked": {
+      "possible": false,
+      "reason": "III-3 is an affected female"
+    },
+    "mitochondrial": {
+      "possible": false,
+      "reason": "III-1 and the mother II-2 differ, but a child gets the mother's mitochondria"
+    }
+  },
+  "possible_modes": [
+    "autosomal recessive"
+  ],
+  "inheritance": "autosomal recessive",
+  "inheritance_possible": true,
+  "genotypes": {
+    "I-1": {
+      "possible": [
+        "AA",
+        "Aa"
+      ],
+      "label": "A_"
+    },
+    "I-2": {
+      "possible": [
+        "AA",
+        "Aa"
+      ],
+      "label": "A_"
+    },
+    "II-1": {
+      "possible": [
+        "Aa"
+      ],
+      "label": "Aa"
+    },
+    "II-2": {
+      "possible": [
+        "Aa"
+      ],
+      "label": "Aa"
+    },
+    "II-3": {
+      "possible": [
+        "AA",
+        "Aa"
+      ],
+      "label": "A_"
+    },
+    "II-4": {
+      "possible": [
+        "AA",
+        "Aa"
+      ],
+      "label": "A_"
+    },
+    "II-5": {
+      "possible": [
+        "AA",
+        "Aa"
+      ],
+      "label": "A_"
+    },
+    "III-1": {
+      "possible": [
+        "aa"
+      ],
+      "label": "aa"
+    },
+    "III-2": {
+      "possible": [
+        "AA",
+        "Aa"
+      ],
+      "label": "A_"
+    },
+    "III-3": {
+      "possible": [
+        "aa"
+      ],
+      "label": "aa"
+    },
+    "III-4": {
+      "possible": [
+        "AA",
+        "Aa"
+      ],
+      "label": "A_"
+    },
+    "III-5": {
+      "possible": [
+        "AA",
+        "Aa"
+      ],
+      "label": "A_"
+    }
+  }
+}
+```
+
+</details>
+
+## Complete
+
+![pedigree / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Albinism: genotypes deduced for an autosomal recessive trait",
+  "trait": "albinism",
+  "individuals": [
+    {
+      "id": "g1",
+      "sex": "male"
+    },
+    {
+      "id": "g2",
+      "sex": "female"
+    },
+    {
+      "id": "a",
+      "sex": "male",
+      "father": "g1",
+      "mother": "g2"
+    },
+    {
+      "id": "w",
+      "sex": "female"
+    },
+    {
+      "id": "b",
+      "sex": "female",
+      "father": "g1",
+      "mother": "g2"
+    },
+    {
+      "id": "h",
+      "sex": "male"
+    },
+    {
+      "id": "e",
+      "sex": "male",
+      "father": "g1",
+      "mother": "g2"
+    },
+    {
+      "id": "c1",
+      "sex": "male",
+      "affected": true,
+      "proband": true,
+      "father": "a",
+      "mother": "w"
+    },
+    {
+      "id": "c2",
+      "sex": "female",
+      "father": "a",
+      "mother": "w"
+    },
+    {
+      "id": "c3",
+      "sex": "female",
+      "affected": true,
+      "father": "a",
+      "mother": "w"
+    },
+    {
+      "id": "c4",
+      "sex": "male",
+      "father": "h",
+      "mother": "b"
+    },
+    {
+      "id": "c5",
+      "sex": "female",
+      "father": "h",
+      "mother": "b"
+    }
+  ],
+  "inheritance": "autosomal_recessive",
+  "symbol": "A",
+  "color": "black",
+  "statement": false,
+  "show": {
+    "numbers": true,
+    "generations": true,
+    "names": true,
+    "genotypes": "auto",
+    "legend": true,
+    "carrier_style": "auto"
+  },
+  "style": {
+    "affected": {
+      "fill": "orange!70"
+    },
+    "male": {
+      "color": "blue!70!black"
+    },
+    "female": {
+      "color": "red!60!black"
+    },
+    "couples": {
+      "width": 1.2
+    },
+    "descent": {
+      "color": "gray!60!black"
+    },
+    "genotypes": {
+      "color": "violet",
+      "size": 8
+    },
+    "numbers": {
+      "size": 7,
+      "color": "gray"
+    },
+    "generations": {
+      "bold": true
+    },
+    "c_1": {
+      "width": 1.8
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
 }
 ```
 

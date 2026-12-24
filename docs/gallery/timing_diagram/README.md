@@ -4,7 +4,131 @@ Timing diagrams of logic signals: inputs and clocks as waves, outputs computed f
 
 [All the tools](../README.md) · [Guide of `timing_diagram`](../../../src/rockcompass/tools/timing_diagram/guide.md)
 
-[Counter t flip flops](#counter-t-flip-flops) · [D flip flop](#d-flip-flop) · [Gates half adder](#gates-half-adder) · [Jk falling edge](#jk-falling-edge) · [Ripple divider](#ripple-divider) · [Timing statement](#timing-statement)
+[Complete](#complete) · [Counter t flip flops](#counter-t-flip-flops) · [D flip flop](#d-flip-flop) · [Gates half adder](#gates-half-adder) · [Jk falling edge](#jk-falling-edge) · [Ripple divider](#ripple-divider) · [Timing statement](#timing-statement)
+
+## Complete
+
+![timing_diagram / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "D flip-flop on the rising edge",
+  "signals": [
+    {
+      "name": "CLK",
+      "clock": true,
+      "period": 4,
+      "start": 0
+    },
+    {
+      "name": "D",
+      "wave": "0001111100011111000011",
+      "period": 2,
+      "start": 0
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Q",
+      "flip_flop": {
+        "type": "D",
+        "d": "D",
+        "clock": "CLK",
+        "edge": "rising",
+        "initial": "x"
+      }
+    }
+  ],
+  "statement": false,
+  "width": 12,
+  "row_height": 1,
+  "show": {
+    "grid": true,
+    "edges": true,
+    "values": false,
+    "time": false
+  },
+  "style": {
+    "CLK": {
+      "color": "gray!60!black",
+      "width": 1.4
+    },
+    "D": {
+      "color": "blue!80!black",
+      "width": 1.8
+    },
+    "Q": {
+      "color": "red!80!black",
+      "width": 1.8,
+      "label": "Q_1"
+    },
+    "active_edges": {
+      "color": "green!50!black",
+      "line": "dashed"
+    },
+    "unknown_state": {
+      "fill": "yellow!40"
+    },
+    "signal_names": {
+      "bold": true
+    },
+    "grid": {
+      "color": "gray!30"
+    },
+    "title": {
+      "size": 12
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "steps": 22,
+  "waves": {
+    "CLK": "0011001100110011001100",
+    "D": "0001111100011111000011",
+    "Q": "xx00001111000011110000"
+  },
+  "clock": {
+    "name": "CLK",
+    "period_slots": 4,
+    "rising_edges": [
+      2,
+      6,
+      10,
+      14,
+      18
+    ],
+    "falling_edges": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ]
+  },
+  "flip_flops": {
+    "Q": {
+      "type": "D",
+      "clock": "CLK",
+      "edge": "rising",
+      "inputs": {
+        "D": "D"
+      },
+      "states_after_edges": "01010"
+    }
+  }
+}
+```
+
+</details>
 
 ## Counter t flip flops
 

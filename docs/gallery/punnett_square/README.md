@@ -4,7 +4,7 @@ Punnett squares of genetic crosses: gametes, offspring, genotypic and phenotypic
 
 [All the tools](../README.md) · [Guide of `punnett_square`](../../../src/rockcompass/tools/punnett_square/guide.md)
 
-[Abo blood groups](#abo-blood-groups) · [Dihybrid peas](#dihybrid-peas) · [Dihybrid statement](#dihybrid-statement) · [Drosophila eye colour](#drosophila-eye-colour) · [Haemophilia carrier](#haemophilia-carrier) · [Monohybrid cross](#monohybrid-cross) · [Snapdragon incomplete dominance](#snapdragon-incomplete-dominance) · [Testcross](#testcross)
+[Abo blood groups](#abo-blood-groups) · [Complete](#complete) · [Dihybrid peas](#dihybrid-peas) · [Dihybrid statement](#dihybrid-statement) · [Drosophila eye colour](#drosophila-eye-colour) · [Haemophilia carrier](#haemophilia-carrier) · [Monohybrid cross](#monohybrid-cross) · [Snapdragon incomplete dominance](#snapdragon-incomplete-dominance) · [Testcross](#testcross)
 
 ## Abo blood groups
 
@@ -187,6 +187,344 @@ Punnett squares of genetic crosses: gametes, offspring, genotypic and phenotypic
   ],
   "genotypic_ratio": "1:1:1:1",
   "phenotypic_ratio": "1:1:1:1"
+}
+```
+
+</details>
+
+## Complete
+
+![punnett_square / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Dihybrid cross of peas (Mendel)",
+  "parents": [
+    "RrYy",
+    "RrYy"
+  ],
+  "genes": [
+    {
+      "symbol": "R",
+      "name": "seed shape",
+      "mode": "complete",
+      "dominant": "round",
+      "recessive": "wrinkled"
+    },
+    {
+      "symbol": "Y",
+      "name": "seed colour",
+      "dominant": "yellow",
+      "recessive": "green"
+    }
+  ],
+  "merge_gametes": true,
+  "statement": false,
+  "show": {
+    "gametes": true,
+    "phenotypes": true,
+    "colors": true,
+    "ratios": true,
+    "probabilities": false
+  },
+  "style": {
+    "round_yellow": {
+      "fill": "yellow!45"
+    },
+    "round_green": {
+      "fill": "green!30"
+    },
+    "wrinkled_yellow": {
+      "fill": "orange!30"
+    },
+    "wrinkled_green": {
+      "fill": "teal!30"
+    },
+    "genotypes": {
+      "bold": true
+    },
+    "phenotypes": {
+      "size": 7,
+      "italic": true,
+      "color": "black"
+    },
+    "gametes": {
+      "color": "blue!80!black"
+    },
+    "frame": {
+      "width": 1.6
+    },
+    "grid": {
+      "color": "gray"
+    },
+    "title": {
+      "size": 12
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "parents": [
+    {
+      "label": "Parent 1",
+      "genotype": "RrYy",
+      "sex": null,
+      "phenotype": "round, yellow"
+    },
+    {
+      "label": "Parent 2",
+      "genotype": "RrYy",
+      "sex": null,
+      "phenotype": "round, yellow"
+    }
+  ],
+  "genes": [
+    {
+      "key": "R",
+      "x_linked": false,
+      "mode": "complete"
+    },
+    {
+      "key": "Y",
+      "x_linked": false,
+      "mode": "complete"
+    }
+  ],
+  "gametes": [
+    [
+      {
+        "gamete": "RY",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "Ry",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "rY",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "ry",
+        "frequency": "1/4"
+      }
+    ],
+    [
+      {
+        "gamete": "RY",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "Ry",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "rY",
+        "frequency": "1/4"
+      },
+      {
+        "gamete": "ry",
+        "frequency": "1/4"
+      }
+    ]
+  ],
+  "square_size": [
+    4,
+    4
+  ],
+  "cells": [
+    {
+      "row": 1,
+      "col": 1,
+      "genotype": "RRYY",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "genotype": "RRYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "genotype": "RrYY",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 1,
+      "col": 4,
+      "genotype": "RrYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "genotype": "RRYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "genotype": "RRyy",
+      "phenotype": "round, green",
+      "probability": "1/16"
+    },
+    {
+      "row": 2,
+      "col": 3,
+      "genotype": "RrYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 2,
+      "col": 4,
+      "genotype": "Rryy",
+      "phenotype": "round, green",
+      "probability": "1/16"
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "genotype": "RrYY",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "genotype": "RrYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 3,
+      "col": 3,
+      "genotype": "rrYY",
+      "phenotype": "wrinkled, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 3,
+      "col": 4,
+      "genotype": "rrYy",
+      "phenotype": "wrinkled, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 4,
+      "col": 1,
+      "genotype": "RrYy",
+      "phenotype": "round, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 4,
+      "col": 2,
+      "genotype": "Rryy",
+      "phenotype": "round, green",
+      "probability": "1/16"
+    },
+    {
+      "row": 4,
+      "col": 3,
+      "genotype": "rrYy",
+      "phenotype": "wrinkled, yellow",
+      "probability": "1/16"
+    },
+    {
+      "row": 4,
+      "col": 4,
+      "genotype": "rryy",
+      "phenotype": "wrinkled, green",
+      "probability": "1/16"
+    }
+  ],
+  "genotypes": [
+    {
+      "genotype": "RRYY",
+      "probability": "1/16",
+      "ratio": 1
+    },
+    {
+      "genotype": "RRYy",
+      "probability": "1/8",
+      "ratio": 2
+    },
+    {
+      "genotype": "RRyy",
+      "probability": "1/16",
+      "ratio": 1
+    },
+    {
+      "genotype": "RrYY",
+      "probability": "1/8",
+      "ratio": 2
+    },
+    {
+      "genotype": "RrYy",
+      "probability": "1/4",
+      "ratio": 4
+    },
+    {
+      "genotype": "Rryy",
+      "probability": "1/8",
+      "ratio": 2
+    },
+    {
+      "genotype": "rrYY",
+      "probability": "1/16",
+      "ratio": 1
+    },
+    {
+      "genotype": "rrYy",
+      "probability": "1/8",
+      "ratio": 2
+    },
+    {
+      "genotype": "rryy",
+      "probability": "1/16",
+      "ratio": 1
+    }
+  ],
+  "phenotypes": [
+    {
+      "phenotype": "round, yellow",
+      "probability": "9/16",
+      "ratio": 9
+    },
+    {
+      "phenotype": "round, green",
+      "probability": "3/16",
+      "ratio": 3
+    },
+    {
+      "phenotype": "wrinkled, yellow",
+      "probability": "3/16",
+      "ratio": 3
+    },
+    {
+      "phenotype": "wrinkled, green",
+      "probability": "1/16",
+      "ratio": 1
+    }
+  ],
+  "genotypic_ratio": "1:2:1:2:4:2:1:2:1",
+  "phenotypic_ratio": "9:3:3:1"
 }
 ```
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from ...registry import register
-from ...style import Parts, current, part, symbol_name, table_cell, wanted
+from ...style import Parts, current, part, ruled, symbol_name, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .boolean import parse, pos_tex, sop_tex, to_tex, var_tex
@@ -32,6 +32,10 @@ class _Table:
         self.funcs = spec.functions()
         self.extra = columns(spec)
         self.rows = table(spec)
+        if self.extra and not wanted("intermediate"):               # hidden as a whole: the columns go, not their content
+            self.extra = []
+            for row in self.rows:
+                row["columns"] = []
 
     def draw(self) -> str:
         spec, show = self.spec, self.spec.show
@@ -71,7 +75,7 @@ class _Table:
         lines.append(r"\end{tabular}")
         body = "\n".join(lines)
         out = Parts([r"\begin{tikzpicture}[font=\sffamily]"])
-        out.plain(r"\node[inner sep=0pt] (T) {\renewcommand{\arraystretch}{1.15}" + body + "};")
+        out.plain(r"\node[inner sep=0pt] (T) {\renewcommand{\arraystretch}{1.15}" + ruled(body) + "};")
         below = []
         if not spec.statement:
             for o in spec.outputs:

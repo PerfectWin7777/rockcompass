@@ -107,3 +107,42 @@ its current and the power exchanged.
 - `motor_and_generator_statement`: a motor and its generator, as an exercise
 - `resistor_measured_french`: R from measured points, in French
 - `zener_diode`: a Zener diode in both directions
+
+## Complete example and appearance
+
+**Required:** `dipoles`, each with its `kind` and its data, or its measured points.
+Everything else has a default.
+
+```json
+{
+  "statement": false, "results": true, "width": 11, "digits": 3, "language": "en",
+  "dipoles": [
+    {"kind": "generator", "resistance": 5, "emf": 5, "label": "G"},
+    {"kind": "led", "resistance": 10, "threshold": 1.8, "label": "\\text{LED}"},
+    {"kind": "resistor", "resistance": 100, "label": "R"}
+  ],
+  "axes": "I(U)", "series": "R + \\text{LED}", "voltage_range": [0, 6],
+  "current_range": [0, 0.05],
+  "show": {"curves": true, "operating_point": true, "intercepts": true, "grid": true},
+  "style": {
+    "G": {"color": "blue!80!black", "width": 1.8},
+    "LED": {"color": "red!80!black", "width": 1.8, "label": "LED"},
+    "R": {"color": "gray", "line": "dashed"},
+    "R+LED": {"color": "orange!90!black", "width": 1.8},
+    "P": {"color": "black", "fill": "yellow", "size": 1.6},
+    "guides": {"line": "dotted"}, "grid": {"color": "gray!30"}, "results": ["U_P", "I_P"]
+  }
+}
+```
+
+- **Direction and place:** `axes` puts the voltage or the current across (`I(U)` or
+  `U(I)`), `series` adds two dipoles.
+- **Show or hide:** `show` turns off the curves, the operating point, the intercepts or
+  the grid; `"R": false` hides a curve, `"guides": false` the dashed lines.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("dipole_characteristic", spec)`
+  lists the names of a figure.
+- **Names:** `grid`, `axes`, `ticks`, `axis_names`, `x_axis_name`, `U`, `y_axis_name`,
+  `I`, `dipole_1`, `curves`, `curve_names`, `G`, `dipole_2`, `LED`, `dipole_3`, `R`,
+  `series`, `R+LED`, `points`, `intercepts`, `E`, `guides`, `operating_point`, `P`,
+  `tick_labels`, `results`, `U_P`, `I_P`.

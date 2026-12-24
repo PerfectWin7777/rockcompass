@@ -4,7 +4,7 @@ Truth tables of Boolean expressions or minterms, with intermediate columns, don'
 
 [All the tools](../README.md) · [Guide of `truth_table`](../../../src/rockcompass/tools/truth_table/guide.md)
 
-[Alarm true false](#alarm-true-false) · [De morgan](#de-morgan) · [From minterms](#from-minterms) · [Full adder](#full-adder) · [Majority vote](#majority-vote) · [Truth statement](#truth-statement)
+[Alarm true false](#alarm-true-false) · [Complete](#complete) · [De morgan](#de-morgan) · [From minterms](#from-minterms) · [Full adder](#full-adder) · [Majority vote](#majority-vote) · [Truth statement](#truth-statement)
 
 ## Alarm true false
 
@@ -60,6 +60,106 @@ Truth tables of Boolean expressions or minterms, with intermediate columns, don'
       "minimal_pos": "E.(D + B')",
       "terms": 2,
       "literals": 4
+    }
+  }
+}
+```
+
+</details>
+
+## Complete
+
+![truth_table / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Majority of three voters",
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "outputs": [
+    {
+      "name": "M",
+      "expression": "AB + AC + BC"
+    }
+  ],
+  "values": "01",
+  "statement": false,
+  "show": {
+    "index": true,
+    "steps": true,
+    "minimal": true,
+    "canonical": false,
+    "pos": false,
+    "highlight": true
+  },
+  "style": {
+    "header": {
+      "fill": "gray!20",
+      "bold": true
+    },
+    "highlight": {
+      "show": true,
+      "fill": "green!25"
+    },
+    "column_m": {
+      "bold": true
+    },
+    "intermediate": {
+      "color": "gray!60!black"
+    },
+    "indices": {
+      "color": "gray",
+      "size": 8
+    },
+    "inputs": {
+      "color": "blue!80!black"
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "rows": 8,
+  "outputs": {
+    "M": {
+      "minterms": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "maxterms": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "dont_cares": [],
+      "canonical_sop": "sum m(3, 5, 6, 7)",
+      "canonical_pos": "product M(0, 1, 2, 4)",
+      "minimal_sop": "AB + AC + BC",
+      "minimal_pos": "(A + B).(A + C).(B + C)",
+      "terms": 3,
+      "literals": 6
     }
   }
 }

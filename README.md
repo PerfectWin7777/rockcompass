@@ -1227,26 +1227,65 @@ the physics: which way a force points is a field of the tool, and everything is 
 ### `mechanics`: mechanics diagrams
 
 <p align="center">
-  <img src="docs/gallery/mechanics/incline_pulley.png" alt="Block on an incline pulled over a pulley by a hanging mass" height="170">
-  <img src="docs/gallery/mechanics/simply_supported_beam.png" alt="Simply supported beam with its reactions" height="170">
+  <img src="docs/gallery/mechanics/complete.png" alt="Block at rest on an incline, with each force in its own colour" height="280">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "config": {"force_unit": "N"},
+  "config": {"scale": 1, "g": 9.81, "force_unit": "N", "length_unit": "m", "decimals": 2},
   "steps": [
-    {"type": "incline", "id": "plane", "foot": [0, 0], "angle": 30, "length": 6},
-    {"type": "block", "id": "A", "on": "plane", "position": 2.8, "label": "m_1", "mass": 2},
-    {"type": "pulley", "id": "P", "top_of": "plane", "label": "(P)"},
-    {"type": "ball", "id": "B", "hang_from": "P", "side": "right", "drop": 2.2, "label": "m_2", "mass": 1.5},
-    {"type": "rope", "id": "r", "path": ["A", "P", "B"]},
-    {"type": "vector", "id": "P1", "on": "A", "direction": "down", "value": 19.62, "label": "\\vec{P}_1"},
-    {"type": "vector", "id": "R1", "on": "A", "at": "contact", "direction": "normal", "value": 16.99, "label": "\\vec{R}"},
-    {"type": "vector", "id": "T1", "on": "A", "at": "rope", "direction": "toward", "toward": "r", "value": 12.5, "label": "\\vec{T}_1"}
-  ]
+    {
+      "type": "incline", "id": "plane", "foot": [0, 0], "angle": 25, "length": 7,
+      "angle_label": "\\alpha"
+    },
+    {
+      "type": "block", "id": "S", "on": "plane", "position": 3.6, "width": 1.6, "height": 1,
+      "label": "S", "mass": 3
+    },
+    {
+      "type": "axes", "id": "frame", "origin": "S", "labels": ["x", "y"], "length": 2.2,
+      "both_ways": true
+    },
+    {"type": "vector", "id": "W", "on": "S", "direction": "down", "value": 29.43, "label": "\\vec{P}"},
+    {"type": "components", "vector": "W", "axes": "frame", "labels": ["\\vec{P}_x", "\\vec{P}_y"]},
+    {
+      "type": "vector", "id": "N", "on": "S", "at": "contact", "direction": "normal",
+      "value": 26.67, "label": "\\vec{R}_n"
+    },
+    {
+      "type": "vector", "id": "f", "on": "S", "at": "contact", "direction": "up_slope",
+      "value": 8, "label": "\\vec{f}"
+    },
+    {"type": "center_of_mass", "on": "S"}
+  ],
+  "style": {
+    "P": {"color": "blue!80!black", "width": 2, "label": "\\vec{W}"},
+    "R_n": {"color": "green!50!black", "width": 2, "position": "right"},
+    "f": {"color": "red!80!black", "width": 2, "position": "below right"},
+    "components": {"color": "blue!50", "line": "dashed"},
+    "construction_lines": {"line": "dotted"},
+    "plane": {"fill": "brown!15"},
+    "S": {"fill": "orange!30", "label": false},
+    "axes": {"color": "gray"}, "G": {"position": "left"}, "alpha": {"label_size": 12}
+  }
 }
 ```
 
+</details>
+
+**Required:** `steps`: the supports, the bodies, then the forces. Everything else has a default.
+
+- **Direction and place:** `rises` tilts an incline to the left or to the right, `direction` sends a force `up`,
+  `down`, `left`, `normal`, `up_slope` or along an angle.
+- **Show or hide:** `"components": false`, `"axes": false` or `"f": false` hides one element; `"vectors": false`
+  leaves the bare drawing.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `incline`, `plane`, `angle`, `alpha`, `right_angle`, `block`, `S`, `axes`, `frame`, `x`, `y`, `vectors`,
+  `force`, `W`, `P`, `components`, `construction_lines`, `P_x`, `P_y`, `N`, `R_n`, `f`, `center_of_mass`, `G`.
 - The figure is built step by step from named objects: `ground`, `ceiling`, `wall`,
   `incline`, `point`, `fluid`; bodies `block`, `ball`, `pulley`, `pivot`; connectors
   `rope`, `spring`, `rod`; statics `beam`, `support` (`fixed`, `pin`, `roller`), `load`
@@ -1270,21 +1309,66 @@ the physics: which way a force points is a field of the tool, and everything is 
 ### `plot`: graphs of functions
 
 <p align="center">
-  <img src="docs/gallery/plot/rational_asymptotes.png" alt="Rational function with its asymptotes" height="170">
-  <img src="docs/gallery/plot/tangent_and_area.png" alt="Tangent and area under a curve" height="170">
+  <img src="docs/gallery/plot/complete.png" alt="Study of a cubic function: its curve, its extrema and a tangent" height="280">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "config": {"x_range": [-4, 6], "y_range": [-8, 12], "x_step": 1, "y_step": 2},
+  "config": {
+    "title": "$f(x) = x^3 - 3x + 1$", "x_label": "$x$", "y_label": "$y$",
+    "x_range": [-2.5, 2.5], "y_range": [-3, 5], "axes": "middle", "grid": "major", "x_step": 1,
+    "y_step": 1, "width": 10, "equal_axes": false, "legend": false,
+    "legend_position": "north east"
+  },
   "elements": [
-    {"type": "function", "expression": "(x^2 + 1)/(x - 1)", "label": {"text": "\\mathcal{C}_f"}},
-    {"type": "asymptote", "orientation": "vertical", "position": 1},
-    {"type": "asymptote", "orientation": "oblique", "expression": "x + 1"}
-  ]
+    {
+      "type": "function", "expression": "x^3 - 3x + 1",
+      "label": {"text": "\\mathcal{C}_f", "pos": 0.92, "anchor": "right"}
+    },
+    {
+      "type": "points",
+      "coordinates": [[-1, 3]],
+      "labels": ["M(-1, 3)"], "label_anchor": "above", "projections": true,
+      "style": {"color": "red"}
+    },
+    {
+      "type": "points",
+      "coordinates": [[1, -1]],
+      "labels": ["m(1, -1)"], "label_anchor": "below right", "projections": true,
+      "style": {"color": "red"}
+    },
+    {
+      "type": "tangent", "expression": "x^3 - 3x + 1", "at_x": 0, "domain": [-1.2, 1.4],
+      "style": {"color": "teal", "line": "dashed"},
+      "label": {"text": "T_0", "pos": 1.0, "anchor": "right"}
+    }
+  ],
+  "style": {
+    "C_f": {"color": "blue!80!black", "width": 1.8, "label": "y = f(x)"},
+    "T_0": {"color": "orange!90!black", "line": "dashed"},
+    "points": {"color": "red!80!black", "size": 1.3},
+    "projections": {"color": "gray", "line": "dotted"},
+    "grid": {"color": "gray!25"}, "axis": {"width": 1}, "title": {"size": 13}
+  }
 }
 ```
 
+</details>
+
+**Required:** `elements`, with a `type` and an `expression` for a function. Everything else has a default.
+
+- **Direction and place:** `x_range` and `y_range` frame the figure, `axes` puts them in the middle, on the left or in
+  a box; `anchor` moves a name.
+- **Show or hide:** `"projections": false`, `"grid": false`, `"tick_labels": false` or `"T_0": false` hides one
+  element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `grid`, `axis`, `ticks`, `x_axis`, `y_axis`, `tick_labels`, `curves`, `curve_1`, `C_f`, `points`,
+  `points_1`, `points_2`, `projections`, `tangents`, `tangent_1`, `T_0`, `tangent_point`, `axis_labels`, `x_label`,
+  `x`, `y_label`, `y`, `title`.
 - Elements: `function`, `asymptote` (vertical, horizontal, oblique), `tangent`, `area`
   (under a curve or between two curves, filled or hatched), `points` (with projections on
   the axes) and `text`.
@@ -1303,27 +1387,73 @@ the physics: which way a force points is a field of the tool, and everything is 
 ### `geometry2d`: plane geometry by construction
 
 <p align="center">
-  <img src="docs/gallery/geometry2d/circumcircle.png" alt="Circumscribed circle of a triangle" height="170">
-  <img src="docs/gallery/geometry2d/tangents_from_a_point.png" alt="Tangents to a circle from a point" height="170">
+  <img src="docs/gallery/geometry2d/complete.png" alt="Circumscribed circle of a triangle with its two perpendicular bisectors" height="260">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "config": {"scale": 1, "grid": false, "axes": false, "decimals": 2},
   "steps": [
-    {"type": "point", "id": "O", "at": [0, 0]},
-    {"type": "point", "id": "P", "at": [6, 1.5]},
-    {"type": "circle", "id": "c", "center": "O", "radius": 2},
-    {"type": "tangents_from", "ids": ["T1", "T2"], "circle": "c", "point": "P"},
-    {"type": "line", "id": "t1", "through": ["P", "T1"]},
-    {"type": "line", "id": "t2", "through": ["P", "T2"]},
-    {"type": "draw_circles", "circles": ["c"], "style": {"color": "blue"}},
-    {"type": "draw_lines", "lines": ["t1", "t2"], "style": {"color": "red"}},
-    {"type": "mark_right_angle", "angle": ["O", "T1", "P"]},
-    {"type": "draw_points", "points": ["O", "P", "T1", "T2"]}
-  ]
+    {"type": "point", "id": "A", "at": [0, 0]},
+    {"type": "point", "id": "B", "at": [6, 0]},
+    {"type": "point", "id": "C", "at": [1.6, 4]},
+    {"type": "perpendicular_bisector", "id": "m1", "of": ["A", "B"]},
+    {"type": "perpendicular_bisector", "id": "m2", "of": ["B", "C"]},
+    {"type": "intersection", "ids": ["O"], "of": ["m1", "m2"]},
+    {"type": "circumcircle", "id": "c", "triangle": ["A", "B", "C"]},
+    {"type": "midpoint", "id": "I", "of": ["A", "B"]},
+    {"type": "midpoint", "id": "J", "of": ["B", "C"]},
+    {
+      "type": "draw_circles", "circles": ["c"],
+      "labels": {"c": "\\mathcal{C}"},
+      "style": {"color": "blue"}
+    },
+    {
+      "type": "draw_lines", "lines": ["m1", "m2"],
+      "style": {"color": "gray", "line": "dashed", "thickness": "thin"}
+    },
+    {
+      "type": "draw_polygon", "vertices": ["A", "B", "C"],
+      "style": {"thickness": "thick", "fill": "blue!10", "opacity": 0.6}
+    },
+    {"type": "mark_right_angle", "angle": ["B", "I", "O"]},
+    {"type": "mark_right_angle", "angle": ["C", "J", "O"]},
+    {"type": "mark_equal", "segments": [["A", "I"], ["I", "B"]], "ticks": 1},
+    {"type": "mark_equal", "segments": [["B", "J"], ["J", "C"]], "ticks": 2},
+    {"type": "draw_segments", "segments": [["O", "A"]], "style": {"color": "red", "line": "dashed"}},
+    {"type": "label_segment", "segment": ["O", "A"], "text": "R", "side": "right", "color": "red"},
+    {"type": "draw_points", "points": ["A", "B", "C", "O", "I", "J"]}
+  ],
+  "style": {
+    "c": {"color": "blue!80!black", "width": 1.4, "fill": "blue!5"},
+    "m_1": {"color": "gray", "line": "dash_dot"},
+    "m_2": {"color": "gray", "line": "dash_dot"},
+    "ABC": {"color": "black", "fill": "orange!15", "width": 1.4},
+    "OA": {"color": "red!80!black", "label": "r", "width": 1.2},
+    "right_angle": {"color": "green!50!black"},
+    "equal_marks": {"color": "violet"},
+    "points": {"color": "black", "size": 1.2},
+    "O": {"color": "red!80!black"}
+  }
 }
 ```
 
+</details>
+
+**Required:** `steps`, a list of constructions in the order of a compass-and-ruler drawing. Everything else has a
+default.
+
+- **Direction and place:** a label goes `above`, `below left`... with `label_position`; the points themselves are
+  where you put them or where the construction does.
+- **Show or hide:** `"right_angle": false`, `"equal_marks": false`, `"m_1": false` or `"I": false` hides one element;
+  nothing else moves.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `grid`, `axes`, `circles`, `c`, `points`, `C`, `m_1`, `m_2`, `polygon`, `ABC`, `right_angle`,
+  `equal_marks`, `AI`, `IB`, `BJ`, `JC`, `segments`, `OA`, `segment_labels`, `R`, `A`, `B`, `O`, `I`, `J`.
 - Construction steps compute every point exactly: `point`, `polar_point`, `midpoint`,
   `point_on_line`, `point_on_circle`, `projection`, `reflection`, `rotation`,
   `translation`, `homothety`, `intersection` (lines and circles), `triangle_center`
@@ -1346,24 +1476,55 @@ the physics: which way a force points is a field of the tool, and everything is 
 ### `chart`: statistical charts and periodic signals
 
 <p align="center">
-  <img src="docs/gallery/chart/histogram_with_polygon.png" alt="Histogram with its frequency polygon" height="170">
-  <img src="docs/gallery/chart/rlc_phase_shift.png" alt="Voltage and current out of phase" height="170">
+  <img src="docs/gallery/chart/complete.png" alt="Grouped bars of two classes, one of them hatched in another colour" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "config": {"title": "Average grade by subject", "y_label": "Grade (out of 20)", "y_range": [0, 20], "legend_position": "below"},
+  "config": {
+    "title": "Average grade by subject", "y_label": "Grade (out of 20)", "y_range": [0, 20],
+    "y_step": 4, "width": 11, "height": 7, "grid": true, "legend": true,
+    "legend_position": "below", "decimals": 2
+  },
   "chart": {
     "type": "bar",
     "categories": ["Maths", "Physics", "Biology", "History", "English"],
     "series": [
       {"name": "Class A", "values": [12.5, 11, 14.2, 13, 15.1]},
       {"name": "Class B", "values": [14, 12.8, 11.5, 12.2, 13.4]}
-    ]
+    ],
+    "stacked": false, "horizontal": false, "bar_width": 0.7, "value_labels": true
+  },
+  "style": {
+    "class_a": {"fill": "teal!55", "color": "teal!60!black"},
+    "class_b": {"fill": "orange!55", "color": "orange!60!black"},
+    "value_labels": {"size": 7},
+    "grid": {"color": "gray!40", "line": "dotted"},
+    "axis": {"width": 0.8},
+    "y_label": {"label": "Average (out of 20)", "color": "gray!50!black"},
+    "title": {"size": 13, "bold": true},
+    "legend": {"size": 9}
   }
 }
 ```
 
+</details>
+
+**Required:** the `chart` with its `type` and its data: `categories` and `series` for bars, `values` for a histogram,
+`labels` and `values` for a pie. Everything else has a default.
+
+- **Direction and place:** `"horizontal": true` lays the bars down, `stacked` piles them up, `legend_position` moves
+  the legend.
+- **Show or hide:** `"value_labels": false`, `"grid": false`, `"legend": false`, `"history": false` (one category) or
+  `"class_b": false` (one series).
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `grid`, `axis`, `ticks`, `x_axis`, `y_axis`, `tick_labels`, `bars`, `maths`, `series_1`, `physics`,
+  `biology`, `history`, `english`, `series`, `class_a`, `value_labels`, `series_2`, `class_b`, `axis_labels`,
+  `y_label`, `title`, `legend`, `legend_1`, `legend_2`.
 - Chart types: `bar` (grouped, stacked or horizontal), `stem` (diagrams of a discrete
   variable), `histogram` (equal or unequal classes, with the frequency polygon), `line`,
   `scatter` (with the least-squares line), `boxplot` (three quartile methods), `pie` and
@@ -1383,10 +1544,53 @@ the physics: which way a force points is a field of the tool, and everything is 
 ### `variation`: variation tables
 
 <p align="center">
-  <img src="docs/gallery/variation/logarithm.png" alt="Variation table of ln x - x" height="170">
-  <img src="docs/gallery/variation/intermediate_value_theorem.png" alt="Variation table with an intermediate value" height="170">
+  <img src="docs/gallery/variation/complete.png" alt="Variation table of a rational function with coloured arrows and signs" height="200">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
+```json
+{
+  "labels": {"x": 1, "f'(x)": 1, "f(x)": 2.5},
+  "x_values": ["-\\infty", "1", "2", "3", "+\\infty"],
+  "lines": [
+    {"type": "sign", "contents": ["+", "-", "-", "+"], "separators": ["", "z", "d", "z", ""]},
+    {
+      "type": "variation",
+      "points": [
+        {"type": "start", "y": "-\\infty"},
+        {"type": "max", "y": "1"},
+        {"type": "discontinuity", "y_left": "-\\infty", "y_right": "+\\infty"},
+        {"type": "min", "y": "5"},
+        {"type": "end", "y": "+\\infty"}
+      ]
+    }
+  ],
+  "style": {
+    "rising": {"color": "green!50!black", "width": 1.6},
+    "falling": {"color": "red!80!black", "width": 1.6},
+    "plus": {"color": "green!50!black", "bold": true},
+    "minus": {"color": "red!80!black", "bold": true},
+    "function_values": {"color": "blue!80!black"},
+    "double_bars": {"width": 1.2}, "row_titles": {"size": 11}, "frame": {"width": 0.8}
+  }
+}
+```
+
+</details>
+
+**Required:** `labels`, `x_values` and `lines` (the sign of the derivative, then the variations). Everything else has
+a default.
+
+- **Direction and place:** an arrow goes up or down as the values say; a contradiction is refused.
+- **Show or hide:** `"arrows": false` or `"function_values": false` leaves the table to fill in, `"value_2": false`
+  hides one value.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `row_titles`, `title_0`, `title_1`, `title_2`, `frame`, `x_values`, `x_value_1`, `x_value_2`, `signs`,
+  `plus`, `sign_1`, `marks`, `zeros`, `minus`, `sign_2`, `double_bars`, `function_values`, `value_1`, `value_2`,
+  `arrows`, `rising`, `arrow_1`, `falling`, `arrow_2`... `rockcompass elements variation` lists them all.
 - Rows: one optional derivative sign row and exactly one variation row. Point types:
   `start`, `end`, `min`, `max`, `discontinuity` (with `y_left` and `y_right`),
   `forbidden_start` and `forbidden_end` (a double bar at a bound of the domain).
@@ -1405,22 +1609,47 @@ the physics: which way a force points is a field of the tool, and everything is 
 ### `sign`: sign tables
 
 <p align="center">
-  <img src="docs/gallery/sign/rational_function.png" alt="Sign table of a quotient" height="150">
-  <img src="docs/gallery/sign/hatched_domain.png" alt="Sign table with a hatched interval" height="150">
+  <img src="docs/gallery/sign/complete.png" alt="Sign table of a quotient with coloured signs" height="170">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
   "studied_function": "f(x) = \\frac{x-1}{x+2}",
   "x_values": ["-\\infty", "-2", "1", "+\\infty"],
   "lines": [
-    {"label": "x-1", "contents": ["-", "-", "+"], "separators": ["", "t", "z", ""]},
+    {"label": "x-1", "height": 1, "contents": ["-", "-", "+"], "separators": ["", "t", "z", ""]},
     {"label": "x+2", "contents": ["-", "+", "+"], "separators": ["", "z", "t", ""]},
-    {"label": "\\frac{x-1}{x+2}", "height": 1.5, "contents": ["+", "-", "+"], "separators": ["", "d", "z", ""], "is_conclusion": true}
-  ]
+    {
+      "label": "\\frac{x-1}{x+2}", "height": 1.5, "contents": ["+", "-", "+"],
+      "separators": ["", "d", "z", ""], "is_conclusion": true
+    }
+  ],
+  "style": {
+    "plus": {"color": "green!50!black", "size": 13},
+    "minus": {"color": "red!80!black", "size": 13},
+    "zeros": {"color": "blue!80!black"},
+    "double_bars": {"color": "red!80!black"},
+    "row_titles": {"color": "black", "size": 11},
+    "frame": {"width": 0.8}
+  }
 }
 ```
 
+</details>
+
+**Required:** `x_values` and `lines`, each with its `contents` and its `separators`. Everything else has a default.
+
+- **Direction and place:** signs are the ones you give: they are checked against the expressions.
+- **Show or hide:** `"signs": false` leaves the table to fill in, `"zeros": false`, `"title_1": false` or
+  `"x_value_2": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `row_titles`, `title_0`, `x`, `title_1`, `x_1`, `x+2`, `frame`, `x_values`, `x_value_1`, `x_value_2`,
+  `signs`, `minus`, `plus`, `sign_1`, `marks`, `separators`, `sign_2`, `zeros`, `sign_3`, `double_bars`...
+  `rockcompass elements sign` lists them all.
 - Signs: `+`, `-`, and `h` for a hatched interval where the expression is not defined.
 - Separators under each x value: `z` (or `0`) for a zero, `d` for a forbidden value
   (double bar), `t` for a plain dotted line, `""` for nothing.
@@ -1433,60 +1662,56 @@ the physics: which way a force points is a field of the tool, and everything is 
 ### `circuit`: electrical circuits, drawn and solved
 
 <p align="center">
-  <img src="docs/gallery/circuit/series_lamp.png" alt="Series circuit with a lamp" height="170">
-  <img src="docs/gallery/circuit/two_meshes_solved.png" alt="Two meshes with their currents computed" height="170">
-  <img src="docs/gallery/circuit/rlc_oscilloscope.png" alt="RLC circuit with oscilloscope channels" height="170">
+  <img src="docs/gallery/circuit/complete.png" alt="Battery and four receivers, solved: each current in red, one resistor and the lamp filled" height="200">
 </p>
 
-A circuit in series and in parallel needs no coordinates, only the components a loop meets:
+<details>
+<summary>Full JSON</summary>
 
-<p align="center">
-  <img src="docs/gallery/circuit/mixed_circuit_no_coordinates.png" alt="A battery, a resistor, then a resistor in parallel with a resistor and a lamp" height="190">
-  <img src="docs/gallery/circuit/american_symbols_unknown.png" alt="American symbols and an unknown resistance" height="190">
-</p>
-
-<!-- tool: circuit -->
 ```json
 {
-  "results": true,
+  "results": true, "digits": 3, "language": "en", "symbols": "european",
+  "decimal_comma": false,
   "series": [
     {"component": "battery", "label": "E", "quantity": "12 V"},
     {"component": "resistor", "label": "R_1", "quantity": "100 Ω", "current": "I_1"},
-    {"parallel": [
-      {"component": "resistor", "label": "R_2", "quantity": "300 Ω", "current": "I_2"},
-      {"series": [
-        {"component": "resistor", "label": "R_3", "quantity": "100 Ω", "current": "I_3"},
-        {"component": "lamp", "label": "L", "quantity": "50 Ω"}
-      ]}
-    ]}
-  ]
+    {
+      "parallel": [
+        {"component": "resistor", "label": "R_2", "quantity": "300 Ω", "current": "I_2"},
+        {
+          "series": [
+            {"component": "resistor", "label": "R_3", "quantity": "100 Ω", "current": "I_3"},
+            {"component": "lamp", "label": "L", "quantity": "50 Ω"}
+          ]
+        }
+      ]
+    }
+  ],
+  "style": {
+    "wires": {"width": 0.9},
+    "E": {"color": "blue!80!black"},
+    "R_1": {"fill": "orange!35"},
+    "R_2": {"color": "green!45!black"},
+    "L": {"fill": "yellow!60"},
+    "currents": {"color": "red!80!black"},
+    "I_1": {"label": "I"}, "values": {"size": 9}
+  }
 }
 ```
 
-Any other circuit is given by its nodes and its branches:
+</details>
 
-```json
-{
-  "config": {"scale": 1.0},
-  "nodes": [
-    {"id": "A", "coords": [0, 3]},
-    {"id": "B", "coords": [4, 3]},
-    {"id": "C", "coords": [4, 0]},
-    {"id": "D", "coords": [0, 0]}
-  ],
-  "branches": [
-    {"from_node": "D", "to_node": "A", "component": "battery", "label": "E", "value": "6\\,\\mathrm{V}"},
-    {"from_node": "A", "to_node": "B", "component": "switch_closed", "label": "K"},
-    {"from_node": "B", "to_node": "C", "component": "resistor", "label": "R", "value": "100\\,\\Omega"},
-    {"from_node": "C", "to_node": "D", "component": "lamp", "label": "L"}
-  ],
-  "node_labels": [
-    {"node_id": "A", "label": "A", "position": "above left"},
-    {"node_id": "B", "label": "B", "position": "above right"}
-  ]
-}
-```
+**Required:** `series`, the components a loop meets, with a `parallel` where it splits. Any other circuit is given by
+its `nodes` and `branches`. Everything else has a default.
 
+- **Direction and place:** components are placed in the order of the list. A branch is drawn from `from_node` to
+  `to_node`: swap them to turn a battery, a diode or the arrow of a current.
+- **Show or hide:** `"values": false` leaves the names only, `"I_2": false` hides one arrow, `"L": false` one
+  component, `"results": ["I_1"]` keeps one result.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `wires`, `generator`, `battery`, `E`, `resistor`, `R_1`, `currents`, `I_1`, `R_2`, `I_2`, `R_3`,
+  `results`, `I_3`, `lamp`, `L`, `junctions`, `node_c`, `node_d`.
 - `"symbols": "american"` draws zigzag resistors; `"unknown": ["R_2"]`, or `"?"` as a value,
   writes `R_2 = ?`; `title`, `language` and `monochrome` as in the other tools.
 - Each branch joins two nodes through one component:
@@ -1511,6 +1736,35 @@ Any other circuit is given by its nodes and its branches:
 - **Facts:** `components` (count per type), `sources`, `independent_loops`,
   `connected_parts`, `open_switch`, and `solution` (or `not_solved` with the reason).
 
+Any other circuit is given by its nodes and its branches:
+
+<details>
+<summary>Nodes and branches</summary>
+
+```json
+{
+  "config": {"scale": 1.0},
+  "nodes": [
+    {"id": "A", "coords": [0, 3]},
+    {"id": "B", "coords": [4, 3]},
+    {"id": "C", "coords": [4, 0]},
+    {"id": "D", "coords": [0, 0]}
+  ],
+  "branches": [
+    {"from_node": "D", "to_node": "A", "component": "battery", "label": "E", "value": "6\\,\\mathrm{V}"},
+    {"from_node": "A", "to_node": "B", "component": "switch_closed", "label": "K"},
+    {"from_node": "B", "to_node": "C", "component": "resistor", "label": "R", "value": "100\\,\\Omega"},
+    {"from_node": "C", "to_node": "D", "component": "lamp", "label": "L"}
+  ],
+  "node_labels": [
+    {"node_id": "A", "label": "A", "position": "above left"},
+    {"node_id": "B", "label": "B", "position": "above right"}
+  ]
+}
+```
+
+</details>
+
 ### What the electricity and magnetism tools share
 
 The nine tools below take their data as people write them, and one exercise gives two figures, the
@@ -1529,20 +1783,52 @@ question and its answer:
 ### `electric_field`: electric fields, with their lines computed
 
 <p align="center">
-  <img src="docs/gallery/electric_field/dipole_field.png" alt="Field lines and equipotentials of two opposite charges" height="170">
-  <img src="docs/gallery/electric_field/charged_pendulum.png" alt="Charged pendulum between two plates" height="170">
+  <img src="docs/gallery/electric_field/complete.png" alt="Field lines and equipotentials of two opposite charges, with field vectors at two points" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "title": "Field of a positive and a negative charge",
+  "statement": false, "results": false, "width": 13, "digits": 3, "language": "en",
   "scene": {
     "type": "charges",
-    "charges": [{"q": 3e-9, "at": [0, 0], "label": "q_A"}, {"q": -2e-9, "at": [6, 0], "label": "q_B"}],
-    "probes": [{"at": [2.5, 3.5], "label": "M"}]
+    "charges": [{"q": 2e-09, "at": [-3, 0]}, {"q": -2e-09, "at": [3, 0]}],
+    "lines_per_charge": 12, "length_unit": "cm",
+    "show": {
+      "field_lines": true, "equipotentials": true, "potentials": true, "field_vectors": true,
+      "contributions": true, "forces": false, "null_point": true, "values": true,
+      "distances": false, "grid": false
+    }
+  },
+  "style": {
+    "field_lines": {"color": "orange!90!black", "width": 0.9, "count": 16},
+    "equipotentials": {"color": "blue!60", "line": "dashed"},
+    "potentials": {"size": 7, "color": "blue!80!black"},
+    "positive": {"fill": "red!30"},
+    "negative": {"fill": "blue!25"},
+    "charges": {"size": 1.3}, "q_1": {"label": "q_A"}, "q_2": {"label": "q_B"},
+    "frame": {"show": false}, "title": {"size": 12}
   }
 }
 ```
 
+</details>
+
+**Required:** the `scene` with its `type`, and what makes the field (here the `charges`, with their value `q` and
+their place `at`). Everything else has a default.
+
+- **Direction and place:** field lines leave the positive charges and reach the negative ones: change the sign of `q`
+  to turn them round. In a plane capacitor, `field_direction` and `orientation` turn everything.
+- **Show or hide:** `show` turns off the lines, the equipotentials, the vectors or the values; `"potentials": false`,
+  `"q_2": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `grid`, `equipotentials`, `potentials`, `field_lines`, `arrows`, `frame`, `charges`, `positive`,
+  `charge_1`, `negative`, `charge_2`, `vectors`, `force`, `null_point`, `charge_names`, `q_1`, `q_2`, `data`, `d`,
+  `title`.
 - Scenes: `charges`, `capacitor`, `pendulum`, `dipole`. Field lines are integrated from Coulomb's law, their number
   proportional to each charge; equipotentials are level curves of the computed potential.
 - `statement: true` draws the same exercise without its answers, `qualitative: true` writes symbols without numbers,
@@ -1626,19 +1912,47 @@ the accelerating voltage). Everything else has a default: write only what you wa
 ### `magnetic_field`: magnetic fields of currents and magnets
 
 <p align="center">
-  <img src="docs/gallery/magnetic_field/solenoid.png" alt="Field lines of a solenoid" height="170">
-  <img src="docs/gallery/magnetic_field/bar_magnet_needles.png" alt="Bar magnet with compass needles" height="170">
+  <img src="docs/gallery/magnetic_field/complete.png" alt="Magnetic field of two parallel wires that attract each other" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "statement": false, "results": true, "width": 13, "digits": 3, "language": "en",
   "scene": {
-    "type": "coils", "length_unit": "cm",
-    "coils": [{"radius": 2.5, "length": 20, "turns": 400, "current": 2}]
+    "type": "wires",
+    "wires": [{"at": [-2, 0], "current": 5, "direction": "out"}, {"at": [2, 0], "current": 5}],
+    "lines": 6, "length_unit": "cm",
+    "show": {"field_lines": true, "contributions": true, "forces": true, "currents": true}
+  },
+  "style": {
+    "field_lines": {"color": "teal", "width": 0.9},
+    "wires": {"fill": "orange!40", "size": 1.3},
+    "F_1": {"color": "blue", "width": 2},
+    "F_2": {"color": "blue", "width": 2},
+    "wire_names": {"color": "red!80!black"},
+    "I_2": {"label": "I'"},
+    "frame": {"color": "gray!50", "line": "dashed"},
+    "results": {"color": "blue"}
   }
 }
 ```
 
+</details>
+
+**Required:** the `scene` with its `type` and its data (here the `wires`, each with its place `at` and its `current`).
+Everything else has a default.
+
+- **Direction and place:** each wire has its `direction` (`out` or `in`); the lines turn and the forces attract or
+  repel accordingly. `coil_direction` turns a coil.
+- **Show or hide:** `show` turns off the lines, the forces or the currents; `"F_2": false`, `"data": false` or
+  `"wire_names": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `magnetic_field`, `arrows`, `field_lines`, `frame`, `symbols`, `current`, `wires`, `wire_1`, `wire_2`,
+  `vectors`, `force`, `F_1`, `F_2`, `wire_names`, `I_1`, `I_2`, `data`, `d`, `results`, `F_1/L`, `F_2/L`.
 - Scenes: `wires`, `coils`, `magnets`, `compass`. The field of coils is exact, off the axis too (elliptic integrals);
   the poles of magnets are a model that gives the shape of the lines.
 - A long solenoid follows the school formula `mu0 N I / L`, a short one the formula with its radius; `formula` chooses
@@ -1720,19 +2034,47 @@ Everything else has a default: write only what you want to change.
 ### `induction`: electromagnetic induction
 
 <p align="center">
-  <img src="docs/gallery/induction/loop_through_a_field.png" alt="Frame that crosses a magnetic field, with its flux, emf and current" height="170">
-  <img src="docs/gallery/induction/transformer.png" alt="Transformer with its load" height="170">
+  <img src="docs/gallery/induction/complete.png" alt="Rod moving on rails in a magnetic field, with the induced current and the braking force" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "statement": false, "results": true, "width": 13, "digits": 3, "language": "en",
   "scene": {
-    "type": "moving_rod", "field": 0.5, "length": 20, "speed": 4,
-    "resistance": 0.8, "direction": "in"
+    "type": "moving_rod", "field": 0.5, "length": 20, "length_unit": "cm", "speed": 4,
+    "resistance": 0.8, "direction": "in", "motion": "right", "open_circuit": false
+  },
+  "style": {
+    "rod": {"fill": "orange!50", "width": 0.8},
+    "rails": {"width": 1.6},
+    "v": {"color": "green!50!black", "width": 2, "length": 1.8},
+    "F_L": {"color": "blue", "width": 2, "label": "F"},
+    "I": {"color": "red!80!black"},
+    "field_symbols": {"color": "teal", "spacing": 1},
+    "background": {"fill": "teal!5"},
+    "resistor": {"fill": "yellow!40"},
+    "results": ["e", "I", "F_L"]
   }
 }
 ```
 
+</details>
+
+**Required:** the `scene` with its `type` and its data (here `field`, `length` and `speed`). Everything else has a
+default.
+
+- **Direction and place:** `direction` sends the field `out` or `in`, `motion` moves the rod `left` or `right`; the
+  current and the force follow from Lenz's law.
+- **Show or hide:** `"F_L": false` hides the force, `"field_symbols": false` the crosses, `"resistor": false` one
+  part, `"results": ["e", "I"]` keeps two results.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `background`, `rails`, `wires`, `components`, `resistor`, `R`, `rod`, `vectors`, `velocity`, `motion`,
+  `v`, `arrows`, `current`, `current_arrows`, `I`, `force`, `F_L`, `magnetic_field`, `B`, `dimensions`, `L`,
+  `field_symbols`, `results`, `e`, `P`.
 - Scenes: `moving_rod`, `magnet_coil`, `moving_loop`, `rotating_coil`, `changing_field`, `self_induction`,
   `transformer`. Signals are drawn against time from e = -dPhi/dt; in a statement their axes stay empty.
 - **Checked:** times that increase, turns and voltages of a transformer that agree.
@@ -1742,20 +2084,46 @@ Everything else has a default: write only what you want to change.
 ### `ac_circuit`: alternating current
 
 <p align="center">
-  <img src="docs/gallery/ac_circuit/series_rlc_phasors.png" alt="Phasors of a series RLC circuit" height="170">
-  <img src="docs/gallery/ac_circuit/resonance_two_resistances.png" alt="Resonance curves for three resistances" height="170">
+  <img src="docs/gallery/ac_circuit/complete.png" alt="Voltage phasors of a series RLC circuit, with the phase angle" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "statement": false, "results": true, "width": 13, "digits": 3, "language": "en",
   "scene": {
-    "type": "phasors", "resistance": 60, "inductance": 0.4,
-    "capacitance": 4e-5, "voltage": 120, "frequency": 50
+    "resistance": 60, "inductance": 0.4, "coil_resistance": 0, "capacitance": 4e-05,
+    "voltage": 120, "type": "phasors", "frequency": 50, "association": "series",
+    "scale": "voltages"
   },
-  "results": true
+  "style": {
+    "U_R": {"color": "orange!85!black", "width": 2},
+    "U_L": {"color": "blue", "width": 2},
+    "U_C": {"color": "green!50!black", "width": 2},
+    "U": {"color": "red!80!black", "width": 2.4, "head": 1.2},
+    "I": {"color": "gray", "length": 3},
+    "varphi": {"fill": "yellow!40", "label_size": 12},
+    "reference_axis": {"line": "dashed"},
+    "results": ["Z", "varphi", "I"]
+  }
 }
 ```
 
+</details>
+
+**Required:** the `scene` with its `type`, and the data of the circuit (here `resistance`, `inductance`,
+`capacitance`, `voltage` and `frequency`). Everything else has a default.
+
+- **Direction and place:** `scale` sets what the arrows stand for (`voltages` or `impedances`), `association` puts the
+  parts in series or in parallel, and the phasors turn as they should.
+- **Show or hide:** `"data": false` takes the data off, `"results": ["varphi"]` keeps one result, `"values": false`
+  leaves the symbols only.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `reference_axis`, `I`, `vectors`, `second`, `U_R`, `magnetic_field`, `U_L`, `electric_field`, `U_C`,
+  `path`, `U`, `angles`, `varphi`, `points`, `O`, `data`, `R`, `L`, `C`, `f`, `results`, `Z`.
 - Scenes: `phasors`, `signals`, `resonance`, `power`, `three_phase`. `voltage` and `current` are RMS values.
 - In series the current is the reference, in parallel the voltage; a real coil has its `coil_resistance`.
 - **Checked:** the values each scene needs; the error names the missing one.
@@ -1765,19 +2133,48 @@ Everything else has a default: write only what you want to change.
 ### `transient`: RC, RL and RLC circuits
 
 <p align="center">
-  <img src="docs/gallery/transient/rc_charge.png" alt="Charge of a capacitor with its circuit" height="170">
-  <img src="docs/gallery/transient/rlc_damped.png" alt="Damped oscillations with their envelope" height="170">
+  <img src="docs/gallery/transient/complete.png" alt="Charge of a capacitor: the circuit, the voltage and the current" height="220">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "statement": false, "results": true, "width": 13, "digits": 3, "language": "en",
   "scene": {
-    "type": "rc", "emf": 12, "resistance": 10000, "capacitance": 1e-4
+    "type": "rc", "process": "charge", "emf": 12, "resistance": 10000, "capacitance": 0.0001,
+    "curves": ["u_C", "i"], "view": "both",
+    "show": {"tangent": true, "marks": true, "circuit": true}
   },
-  "results": true
+  "style": {
+    "curve_u_c": {"color": "blue!80!black", "width": 1.8},
+    "curve_i": {"color": "red!80!black", "width": 1.8},
+    "tangent": {"color": "orange!90!black", "line": "dashed"},
+    "guides": {"color": "gray", "line": "dotted"},
+    "tau": {"color": "black", "label_size": 12},
+    "grid": true,
+    "C": {"color": "blue!80!black"},
+    "R": {"fill": "yellow!40"},
+    "generator": {"color": "green!45!black"},
+    "results": ["tau", "I_0"]
+  }
 }
 ```
 
+</details>
+
+**Required:** the `scene` with its `type` and its data (here `emf`, `resistance` and `capacitance`). Everything else
+has a default.
+
+- **Direction and place:** `process` is the `charge` or the `discharge`; `view` draws the circuit, the graph or both.
+- **Show or hide:** `show` turns off the tangent, the marks or the circuit; `"tau": false`, `"curve_i": false` hides
+  one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `circuit`, `wires`, `components`, `generator`, `limit`, `E`, `resistor`, `R`, `capacitor`, `C`, `arrows`,
+  `current`, `axis_names`, `y_axis_name`, `grid`, `ticks`, `x_axis_name`, `curves`, `curve_u_c`, `guides`, `tangent`,
+  `points`, `marks`, `tau`, `curve_i`, `results`... `rockcompass elements transient` lists them all.
 - Scenes: `rc`, `rl`, `rlc`. The circuit is drawn beside the curves, or above them on a narrow page.
 - The tangent at the origin, the 63 % mark, the envelope and the pseudo-period can each be switched off with `show`.
 - In a statement the axes are empty, without a scale that would give the answer away.
@@ -1787,22 +2184,51 @@ Everything else has a default: write only what you want to change.
 ### `oscilloscope`: the screen of an oscilloscope
 
 <p align="center">
-  <img src="docs/gallery/oscilloscope/phase_shift_rc.png" alt="Two sines and their time shift" height="170">
-  <img src="docs/gallery/oscilloscope/lissajous_three_two.png" alt="Lissajous figure with frequencies 3 to 2" height="170">
+  <img src="docs/gallery/oscilloscope/complete.png" alt="Two sine signals on the screen of an oscilloscope, with their time shift" height="280">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "frequency": 250,
-  "time_per_div": 0.0005,
+  "statement": false, "results": true, "width": 9, "digits": 3, "language": "en",
   "channels": [
-    {"amplitude": 6, "volts_per_div": 2, "label": "u"},
+    {
+      "shape": "sine", "amplitude": 6, "volts_per_div": 2, "offset": 0, "phase": 0,
+      "position": 0, "label": "u"
+    },
     {"amplitude": 4, "volts_per_div": 2, "phase": -45, "label": "u_C"}
   ],
-  "results": true
+  "frequency": 250, "time_per_div": 0.0005, "mode": "time",
+  "show": {"trace": true, "settings": true, "measures": true, "names": true},
+  "style": {
+    "screen": {"fill": "cyan!8"},
+    "signal_1": {"color": "blue!80!black", "width": 2},
+    "signal_2": {"color": "orange!90!black", "width": 2},
+    "grid": {"color": "cyan!50!gray"},
+    "axes": {"color": "gray"},
+    "Delta_t": {"color": "red!80!black"},
+    "U_m": {"color": "blue!80!black"},
+    "settings": {"size": 8}, "results": ["T", "f", "varphi"]
+  }
 }
 ```
 
+</details>
+
+**Required:** `channels`, each with its `shape` and its `amplitude`, or the measured divisions. Everything else has a
+default.
+
+- **Direction and place:** `position` moves a trace up or down on the screen, `phase` moves it in time (a delay when
+  it is negative).
+- **Show or hide:** `show` turns off the traces, the settings, the measures or the names; `"Delta_t": false`,
+  `"grid": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `background`, `screen`, `grid`, `axes`, `graduations`, `frame`, `curves`, `signals`, `path`, `signal_1`,
+  `second`, `signal_2`, `dimensions`, `measures`, `U_m`, `extension_lines`, `Delta_t`, `channel_names`, `name_1`,
+  `Y_1`, `name_2`, `Y_2`, `settings`, `results`, `T`, `f`... `rockcompass elements oscilloscope` lists them all.
 - Signals are given in volts and hertz, or as read on the screen, in divisions. A setting left out is chosen in
   the 1, 2, 5 series.
 - `mode: "xy"` draws channel 2 against channel 1.
@@ -1812,21 +2238,47 @@ Everything else has a default: write only what you want to change.
 ### `dipole_characteristic`: characteristics and operating points
 
 <p align="center">
-  <img src="docs/gallery/dipole_characteristic/led_with_its_resistor.png" alt="Operating point of an LED and its resistor" height="170">
-  <img src="docs/gallery/dipole_characteristic/measured_generator_fit.png" alt="Measured points of a battery and the fitted line" height="170">
+  <img src="docs/gallery/dipole_characteristic/complete.png" alt="Characteristics of a generator, an LED and a resistor, with the operating point" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "statement": false, "results": true, "width": 11, "digits": 3, "language": "en",
   "dipoles": [
-    {"kind": "generator", "emf": 6, "resistance": 5, "label": "\\text{battery}"},
-    {"kind": "lamp", "label": "\\text{lamp}",
-     "points": [[0.5, 0.12], [1, 0.2], [2, 0.32], [3, 0.41], [4, 0.48], [5, 0.54], [6, 0.59]]}
+    {"kind": "generator", "resistance": 5, "emf": 5, "label": "G"},
+    {"kind": "led", "resistance": 10, "threshold": 1.8, "label": "\\text{LED}"},
+    {"kind": "resistor", "resistance": 100, "label": "R"}
   ],
-  "results": true
+  "axes": "I(U)", "series": "R + \\text{LED}", "voltage_range": [0, 6],
+  "current_range": [0, 0.05],
+  "show": {"curves": true, "operating_point": true, "intercepts": true, "grid": true},
+  "style": {
+    "G": {"color": "blue!80!black", "width": 1.8},
+    "LED": {"color": "red!80!black", "width": 1.8, "label": "LED"},
+    "R": {"color": "gray", "line": "dashed"},
+    "R+LED": {"color": "orange!90!black", "width": 1.8},
+    "P": {"color": "black", "fill": "yellow", "size": 1.6},
+    "guides": {"line": "dotted"}, "grid": {"color": "gray!30"}, "results": ["U_P", "I_P"]
+  }
 }
 ```
 
+</details>
+
+**Required:** `dipoles`, each with its `kind` and its data, or its measured points. Everything else has a default.
+
+- **Direction and place:** `axes` puts the voltage or the current across (`I(U)` or `U(I)`), `series` adds two
+  dipoles.
+- **Show or hide:** `show` turns off the curves, the operating point, the intercepts or the grid; `"R": false` hides a
+  curve, `"guides": false` the dashed lines.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `grid`, `axes`, `ticks`, `axis_names`, `x_axis_name`, `U`, `y_axis_name`, `I`, `dipole_1`, `curves`,
+  `curve_names`, `G`, `dipole_2`, `LED`, `dipole_3`, `R`, `series`, `R+LED`, `points`, `intercepts`, `E`, `guides`,
+  `operating_point`, `P`, `tick_labels`, `results`... `rockcompass elements dipole_characteristic` lists them all.
 - `axes` puts the current or the voltage on the vertical axis; `series` adds receivers in series.
 - `measured` with `fit: true` draws the least squares line and gives R, or E and r.
 - **Facts:** short-circuit current, fitted values with R2, resistance of a lamp at each point, voltage, current and
@@ -1835,26 +2287,64 @@ Everything else has a default: write only what you want to change.
 ### `graph`: graphs
 
 <p align="center">
-  <img src="docs/gallery/graph/weighted_digraph.png" alt="Weighted directed graph" height="170">
-  <img src="docs/gallery/graph/undirected_k4.png" alt="Complete graph K4 in the Shade style" height="170">
+  <img src="docs/gallery/graph/complete.png" alt="Weighted directed graph with coloured vertices and a red path" height="220">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "style": "Normal",
   "nodes": [
-    {"id": "A", "label": "A", "x": 0, "y": 0},
-    {"id": "B", "label": "B", "x": 4, "y": 0},
-    {"id": "C", "label": "C", "x": 2, "y": 3}
+    {"id": "a", "label": "a", "x": 0, "y": 2},
+    {"id": "b", "label": "b", "x": 2, "y": 3.5},
+    {"id": "c", "label": "c", "x": 5, "y": 3.5},
+    {"id": "d", "label": "d", "x": 2.5, "y": 2},
+    {"id": "e", "label": "e", "x": 1.5, "y": 0},
+    {"id": "f", "label": "f", "x": 4, "y": 0},
+    {"id": "g", "label": "g", "x": 6, "y": 0.5},
+    {"id": "h", "label": "h", "x": 6, "y": 2.5}
   ],
   "edges": [
-    {"source": "A", "target": "B"},
-    {"source": "B", "target": "C"},
-    {"source": "C", "target": "A", "style_options": "bend right=20"}
-  ]
+    {"source": "a", "target": "b", "weight": "8", "directed": true},
+    {"source": "a", "target": "d", "weight": "3"},
+    {"source": "a", "target": "e", "weight": "2"},
+    {"source": "b", "target": "d", "weight": "1"},
+    {"source": "c", "target": "b", "weight": "1", "style_options": "bend right=15"},
+    {"source": "d", "target": "c", "weight": "3"},
+    {"source": "d", "target": "f", "weight": "2"},
+    {"source": "f", "target": "e", "weight": "7", "style_options": "bend left=15"},
+    {"source": "f", "target": "g", "weight": "1"},
+    {"source": "f", "target": "h", "weight": "3"},
+    {"source": "h", "target": "c", "weight": "5"},
+    {"source": "g", "target": "h", "weight": "1"}
+  ],
+  "style": {
+    "preset": "Normal",
+    "vertices": {"fill": "cyan!15", "color": "cyan!50!black"},
+    "a": {"fill": "green!35"},
+    "h": {"fill": "red!30", "label": "H"},
+    "edges": {"color": "gray!60!black"},
+    "edge_a_d": {"color": "red!80!black", "width": 2},
+    "edge_d_f": {"color": "red!80!black", "width": 2},
+    "edge_f_h": {"color": "red!80!black", "width": 2}
+  }
 }
 ```
 
+</details>
+
+**Required:** `nodes` and `edges`. Without `x` and `y`, the vertices are placed for you. Everything else has a
+default.
+
+- **Direction and place:** `directed` puts an arrow from `source` to `target`; `style_options` bends an edge
+  (`bend left=15`).
+- **Show or hide:** `"weights": false` hides the weights, `"edge_a_b": false` one edge, `"h": false` one vertex.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `vertices`, `a`, `b`, `c`, `d`, `e`, `f`, `g`, `h`, `edges`, `edge_a_b`, `edge_a_d`, `edge_a_e`,
+  `edge_b_d`, `edge_c_b`, `edge_d_c`, `edge_d_f`, `edge_f_e`, `edge_f_g`, `edge_f_h`, `edge_h_c`, `edge_g_h`,
+  `weights`.
 - Three looks: `Normal`, `Art` and `Shade`. Edges may be directed or not, weighted or not,
   and take any TikZ option such as `bend left=20`.
 - **Checked:** vertex ids are unique and every edge joins two existing vertices.
@@ -1864,16 +2354,64 @@ Everything else has a default: write only what you want to change.
 ### `school_map`: outline maps for geography
 
 <p align="center">
-  <img src="docs/gallery/school_map/cameroon_regions_solution.png" alt="Map of Cameroon with its ten regions numbered and named in a legend, Yaounde marked, a north arrow and a scale bar" height="300">
-  <img src="docs/gallery/school_map/africa_countries_statement.png" alt="Map of Africa with twelve numbered countries to name and Cameroon filled" height="300">
+  <img src="docs/gallery/school_map/complete.png" alt="Map of Cameroon with its rivers in blue and its cities" height="400">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
 ```json
-{"map": "africa", "statement": true, "highlight": ["Cameroon"],
- "markers": ["Nigeria", "Chad", "Egypt", "Rwanda", "Lake Victoria", "Niger River"],
- "cities": ["Yaound\u00e9"], "show": {"rivers": true}}
+{
+  "map": "cameroon", "title": "Main cities and rivers of Cameroon",
+  "cities": [
+    {"place": "Yaoundé"},
+    {"place": "Douala"},
+    {"place": "Garoua"},
+    {"place": "Maroua"},
+    {"place": "Bamenda"},
+    {"place": "Bafoussam"},
+    {"place": "Ngaoundéré"},
+    {"place": "Bertoua"},
+    {"place": "Ebolowa"},
+    {"place": "Buea"},
+    {"place": "Kribi"}
+  ],
+  "statement": false,
+  "show": {
+    "borders": true, "place_names": false, "rivers": true, "lakes": true, "graticule": true,
+    "legend": true
+  },
+  "width": 11,
+  "style": {
+    "preset": "blank", "land": {"fill": "yellow!12"}, "sea": {"fill": "cyan!20"},
+    "context": {"fill": "gray!12"},
+    "rivers": {"color": "blue!70", "width": 0.9},
+    "sanaga": {"width": 2},
+    "cities": {"fill": "red!70", "size": 1.2},
+    "capitals": {"fill": "black"},
+    "douala": {"fill": "orange", "size": 1.6},
+    "graticule": {"color": "gray!40"},
+    "source": false,
+    "title": {"size": 12, "bold": true}
+  }
+}
 ```
 
+</details>
+
+**Required:** nothing: `map` is the `world`, `africa` or `cameroon`. Places go in `cities`, `highlights` and `labels`.
+Everything else has a default.
+
+- **Direction and place:** `region` or `bounds` frames a part of the map; `position` places the name of a city around
+  its dot.
+- **Show or hide:** `show` turns off the rivers, the lakes, the borders, the graticule or the names; `"kribi": false`
+  hides one city, `"sanaga": false` one river.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `sea`, `context`, `republic_of_the_congo`, `democratic_republic_of_the_congo`, `lakes`, `rivers`,
+  `areas`, `land`, `borders`, `sanaga`, `graticule`, `cities`, `capitals`, `yaounde`, `douala`, `garoua`, `maroua`,
+  `bamenda`, `bafoussam`, `ngaoundere`, `bertoua`, `ebolowa`, `buea`, `kribi`, `title`, `source`...
+  `rockcompass elements school_map` lists them all.
 - Three base maps: the world (Equal Earth projection), Africa and the ten regions of
   Cameroon (Lambert azimuthal equal-area), as vector outlines from
   [Natural Earth](https://www.naturalearthdata.com), which is in the public domain.
@@ -1890,16 +2428,53 @@ Everything else has a default: write only what you want to change.
 ### `stereonet`: stereographic projection for structural geology
 
 <p align="center">
-  <img src="docs/gallery/stereonet/faults_intersections.png" alt="Schmidt net with bedding and two faults as great circles, a pole, a lineation and three lines of intersection, with a table of results" height="300">
-  <img src="docs/gallery/stereonet/joint_sets_contours.png" alt="Schmidt net with the poles of two joint sets, density contours, the two joint planes and their line of intersection" height="300">
+  <img src="docs/gallery/stereonet/complete.png" alt="Schmidt net with a bedding plane, two faults, their intersections and a line" height="300">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
 ```json
-{"planes": [{"orientation": "120/30", "label": "S0"}, {"orientation": "240/60", "label": "F1"}],
- "lines": ["300/20"], "intersections": true,
- "datasets": [{"label": "Bedding", "values": ["122/35", "305/48", "118/22", "296/61"], "contours": true, "girdle": true}]}
+{
+  "title": "Bedding and two faults", "net": "schmidt", "hemisphere": "lower",
+  "notation": "dip_direction/dip",
+  "planes": [
+    {"dip_direction": 120, "dip": 30, "label": "S0"},
+    {"dip_direction": 240, "dip": 60, "label": "F1"},
+    {"dip_direction": 10, "dip": 75, "label": "F2", "draw": "both"}
+  ],
+  "lines": [{"trend": 300, "plunge": 20, "label": "L1"}],
+  "plane_style": "great_circle", "intersections": true, "statement": false, "grid_step": 10,
+  "radius": 4.5,
+  "show": {
+    "grid": true, "labels": true, "ticks": true, "azimuths": false, "table": true,
+    "legend": true, "center": true
+  },
+  "style": {
+    "S_0": {"color": "green!50!black", "width": 2},
+    "F_1": {"color": "red!80!black", "width": 1.6},
+    "F_2": {"color": "orange!90!black", "width": 1.6, "line": "dashed"},
+    "intersections": {"color": "black", "size": 1.3},
+    "L_1": {"color": "blue", "size": 1.4},
+    "grid": {"color": "gray!30"}, "outer_circle": {"width": 1.6}, "north": {"bold": true},
+    "title": {"size": 12, "bold": true}
+  }
+}
 ```
 
+</details>
+
+**Required:** nothing but what you plot: `planes`, `lines`, `poles` or measurements. Everything else has a default.
+
+- **Direction and place:** each plane has its `dip_direction` and `dip`, or its `strike`, as `notation` says;
+  `hemisphere` is the lower or the upper one.
+- **Show or hide:** `show` turns off the grid, the ticks, the names, the table or the legend; `"F_2": false`,
+  `"intersections": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `grid`, `ticks`, `azimuths`, `north`, `center`, `planes`, `S_0`, `F_1`, `F_2`, `great_circles`, `labels`,
+  `poles`, `measured_lines`, `L_1`, `intersections`, `I_1`, `I_2`, `I_3`, `outer_circle`, `label_s0`, `label_f1`,
+  `net_name`, `table`, `title`... `rockcompass elements stereonet` lists them all.
 - Schmidt (equal-area) or Wulff (equal-angle) net, lower or upper hemisphere, with its
   grid every 10, 5 or 2 degrees.
 - Planes as `"120/30"` (dip direction/dip), `"030/30"` with the right-hand rule, or
@@ -1915,14 +2490,47 @@ Everything else has a default: write only what you want to change.
 ### `rose_diagram`: roses of directions
 
 <p align="center">
-  <img src="docs/gallery/rose_diagram/quarry_joints.png" alt="Symmetric rose diagram of joint strikes in 10 degree classes with the counts at the petal tips and the mean axis" height="280">
-  <img src="docs/gallery/rose_diagram/palaeocurrents.png" alt="Rose diagram of palaeocurrent directions in 30 degree classes with equal-area petals and the mean direction as an arrow" height="280">
+  <img src="docs/gallery/rose_diagram/complete.png" alt="Rose of the directions of palaeocurrents with its mean direction" height="300">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
 ```json
-{"label": "Joint strikes", "values": [32, 38, 41, 35, "N40E", 118, 125, 131, 36, 29], "bin_width": 10}
+{
+  "title": "Palaeocurrents from cross-bedding",
+  "values": [
+    252, 281, 227, 275, 244, 243, 297, 254, 249, 268, 278, 249, 265, 226, 241, 239, 217, 212, 209, 244,
+    246, 242, 252, 217, 248, 256, 269, 229, 240, 200, 237, 195, 215, 278, 195, 270, 258, 242, 261, 263,
+    276, 244, 235, 235, 225, 249, 230, 277
+  ],
+  "label": "Current directions", "axial": false, "bin_width": 30, "scale": "area",
+  "unit": "count", "color": "orange", "statement": false, "radius": 4,
+  "show": {"circles": true, "spokes": true, "azimuths": true, "mean": true, "table": true, "values": true},
+  "style": {
+    "petals": {"fill": "teal!35", "color": "teal!60!black"},
+    "modal_class": {"fill": "orange!70"},
+    "mean": {"color": "red!80!black", "width": 2},
+    "circles": {"color": "gray!50", "line": "dotted"},
+    "spokes": {"color": "gray!30"}, "values": {"size": 8},
+    "north": {"bold": true, "size": 11},
+    "title": {"size": 12, "bold": true}
+  }
+}
 ```
 
+</details>
+
+**Required:** `values`, the azimuths in degrees (or the counts of each class). Everything else has a default.
+
+- **Direction and place:** north is up and azimuths turn clockwise; `axial` draws each direction on both sides.
+- **Show or hide:** `show` turns off the circles, the spokes, the azimuths, the mean or the table;
+  `"petal_240": false` hides one class.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `spokes`, `circles`, `petals`, `petal_180`, `value_180`, `petal_210`, `value_210`, `modal_class`,
+  `table`, `mean`, `outer_circle`, `ticks`, `azimuths`, `azimuth_30`, `azimuth_60`, `north`, `circle_labels`,
+  `measurements`, `class_width`, `scale`, `resultant`, `title`... `rockcompass elements rose_diagram` lists them all.
 - Axes (strikes, symmetric rose over 0 to 180) or oriented directions over 360 degrees.
 - Classes of 5 to 45 degrees, optional weights such as fracture lengths, petals linear
   or equal-area, scale in counts or percent with round circles.
@@ -1932,19 +2540,57 @@ Everything else has a default: write only what you want to change.
 ### `ternary`: ternary diagrams and classification triangles
 
 <p align="center">
-  <img src="docs/gallery/ternary/qapf_granitoids.png" alt="QAPF double triangle with numbered fields, eight plutonic rocks plotted and named in a table, and the key of the 27 fields" height="300">
-  <img src="docs/gallery/ternary/usda_soil_textures.png" alt="USDA soil texture triangle with its grid, the twelve texture classes and five soil horizons plotted and named" height="300">
+  <img src="docs/gallery/ternary/complete.png" alt="QAPF diagram of a granitoid suite with coloured fields and named points" height="380">
 </p>
-<p align="center">
-  <img src="docs/gallery/ternary/shepard_estuary.png" alt="Shepard sand-silt-clay triangle with six estuary sediments joined by arrows" height="250">
-  <img src="docs/gallery/ternary/cas_system.png" alt="CaO-Al2O3-SiO2 triangle with mineral phases and dashed tie-lines" height="250">
-</p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
-{"template": "qapf_plutonic",
- "points": [{"label": "G1", "Q": 34, "A": 38, "P": 28}, {"label": "N1", "A": 55, "P": 10, "F": 35}]}
+{
+  "title": "Modal compositions of a granitoid suite",
+  "template": "qapf_plutonic",
+  "points": [
+    {"values": [34, 38, 28, 0], "label": "G1", "position": "above right"},
+    {"values": [28, 22, 50, 0], "label": "G2", "position": "above right"},
+    {"values": [24, 9, 67, 0], "label": "G3", "position": "above left"},
+    {"values": [26, 2, 72, 0], "label": "T1", "position": "below right"},
+    {"values": [12, 40, 48, 0], "label": "M1", "position": "above right"},
+    {"values": [3, 6, 91, 0], "label": "D1", "position": "above left"},
+    {"values": [2, 78, 20, 0], "label": "S1", "position": "above right"},
+    {"values": [0, 55, 10, 35], "label": "N1", "position": "above right"}
+  ],
+  "connect": false, "color": "red", "marker": "dot", "statement": false,
+  "show": {"fields": true, "field_labels": "auto", "fill": true, "table": true, "point_labels": true},
+  "style": {
+    "granodiorite": {"fill": "orange!45"},
+    "monzogranite": {"fill": "red!25"},
+    "tonalite": {"fill": "yellow!50"},
+    "boundaries": {"color": "gray!70!black"},
+    "points": {"color": "blue!80!black", "size": 1.4},
+    "T_1": {"color": "red!80!black"},
+    "point_labels": {"bold": true}, "apices": {"size": 13}, "frame": {"width": 1.6},
+    "title": {"size": 12, "bold": true}
+  }
+}
 ```
 
+</details>
+
+**Required:** `template` or `apices`, and `points` with their `values`. Everything else has a default.
+
+- **Direction and place:** `position` moves the name of a point; `connect` joins the points in the order of the list.
+- **Show or hide:** `show` turns off the names of the fields, the table or the names of the points;
+  `"foidolite": false`, `"S_1": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `field_labels`, `key`, `field_fills`, `fields`, `quartzolite`, `quartz_rich_granitoid`,
+  `alkali_feldspar_granite`, `syenogranite`, `monzogranite`, `granodiorite`, `tonalite`,
+  `quartz_alkali_feldspar_syenite`, `quartz_syenite`, `quartz_monzonite`, `quartz_monzodiorite_quartz_monzogabbro`,
+  `quartz_diorite_quartz_gabbro_quartz_anorthosite`, `alkali_feldspar_syenite`, `syenite`, `monzonite`,
+  `monzodiorite_monzogabbro`, `diorite_gabbro_anorthosite`, `foid_bearing_alkali_feldspar_syenite`,
+  `foid_bearing_syenite`, `foid_bearing_monzonite`, `foid_bearing_monzodiorite_monzogabbro`,
+  `foid_bearing_diorite_gabbro_anorthosite`... `rockcompass elements ternary` lists them all.
 - Templates: the QAPF double triangle of Streckeisen for plutonic and volcanic rocks
   (IUGS field numbers and names), Folk's classification of sandstones, Shepard's
   sand-silt-clay triangle, the USDA soil texture triangle, or any three components
@@ -1962,26 +2608,85 @@ Everything else has a default: write only what you want to change.
 ### `stratigraphic_log`: sedimentary logs and stratigraphic columns
 
 <p align="center">
-  <img src="docs/gallery/stratigraphic_log/field_log_unconformities.png" alt="Field log of a basin section: granite basement, an unconformity and hiatus, a fining-upward conglomerate and sandstone, shales with ammonites, limestone, coal and marl, with system, series, stage and formation columns, samples, trends, structures, descriptions and a legend" height="420">
-  <img src="docs/gallery/stratigraphic_log/carbonate_well_french.png" alt="Carbonate well log with a depth scale, French patterns and headers, chert nodules, anhydrite lenses, a fault and an uncertain contact, gamma-ray and carbon isotope curves, facies and environments" height="420">
+  <img src="docs/gallery/stratigraphic_log/complete.png" alt="Stratigraphic column of a rift basin with its ages, series and formations" height="420">
 </p>
-<p align="center">
-  <img src="docs/gallery/stratigraphic_log/fluvial_fining_upward.png" alt="Fluvial log with two fining-upward channel cycles, erosional bases, cross-bedding, ripples, rooted floodplain mudstones and coaly lenses" height="320">
-  <img src="docs/gallery/stratigraphic_log/statement_draw_the_log.png" alt="The same field log as an exercise, with the lithology, grain sizes, structures and trends left blank" height="320">
-  <img src="docs/gallery/stratigraphic_log/stratigraphic_column.png" alt="Stratigraphic column of a rift basin in metres, with ages in the margin, interbedded salt and anhydrite and a hiatus" height="320">
-</p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
-{"title": "Field log",
- "layers": [{"thickness": 4, "lithology": "granite"},
-            {"hiatus": "Paleozoic to Lower Cretaceous missing"},
-            {"thickness": 6, "lithology": "conglomerate", "grain": "pebble", "grain_top": "coarse",
-             "base_contact": "unconformity", "structures": ["imbrication"], "stage": "Albian"},
-            {"thickness": 3, "lithology": "sandstone/shale", "grain": "fine", "beds": 6},
-            {"thickness": 4, "lithology": "shale", "fossils": ["ammonite"], "stage": "Turonian"}],
- "trends": [{"base": 4, "top": 10, "kind": "fining"}]}
+{
+  "title": "Synthetic stratigraphic column of a rift basin",
+  "location": "Formation thicknesses in metres (teaching example)",
+  "layers": [
+    {
+      "thickness": 300, "lithology": "basement", "mix": "mixed", "name": "Basement",
+      "system": "Precambrian"
+    },
+    {
+      "thickness": 450, "lithology": "conglomerate", "secondary": "sandstone",
+      "mix": "interbedded", "beds": 6, "base_contact": "unconformity", "system": "Cretaceous",
+      "series": "Lower Cretaceous", "formation": "Lower Clastics", "age_base": 130
+    },
+    {
+      "thickness": 250, "lithology": "halite", "secondary": "anhydrite", "mix": "interbedded",
+      "system": "Cretaceous", "series": "Lower Cretaceous", "formation": "Salt",
+      "age_top": 112
+    },
+    {
+      "thickness": 600, "lithology": "limestone", "secondary": "marl", "mix": "interbedded",
+      "system": "Cretaceous", "series": "Upper Cretaceous", "formation": "Platform"
+    },
+    {
+      "thickness": 0, "lithology": "covered", "mix": "mixed", "age_base": 66, "age_top": 56,
+      "hiatus": true, "label": "Paleocene missing"
+    },
+    {
+      "thickness": 500, "lithology": "shale", "base_contact": "unconformity",
+      "system": "Paleogene", "series": "Eocene", "formation": "Marine Shales", "age_base": 56
+    },
+    {
+      "thickness": 350, "lithology": "sandstone", "system": "Neogene", "series": "Miocene",
+      "formation": "Deltaic Sands"
+    },
+    {"thickness": 150, "lithology": "sand", "system": "Quaternary", "formation": "Recent"}
+  ],
+  "order": "bottom_up", "unit": "m", "axis": "height", "origin": 0, "symbols": "usgs",
+  "colors": true, "language": "en", "grain_scale": "none", "statement": false, "height": 16,
+  "column_width": 3, "description_width": 5.5, "curve_width": 2.6, "min_thickness": 0.12,
+  "show": {
+    "chronostratigraphy": true, "lithostratigraphy": true, "axis": true, "grain_axis": true,
+    "structures": false, "description": false, "facies": true, "environment": true,
+    "legend": true, "names": true, "headers": true, "thickness": false, "color": true,
+    "ages": true
+  },
+  "style": {
+    "limestone": {"fill": "cyan!35"},
+    "sandstone": {"fill": "yellow!50"},
+    "shale": {"fill": "green!25"}, "basement": {"fill": "red!25"},
+    "unconformity": {"color": "red!80!black", "width": 1.8},
+    "outline": {"width": 1.4},
+    "ages": {"color": "blue!80!black"},
+    "formation": {"fill": "gray!8"},
+    "headers": {"bold": true},
+    "title": {"size": 13, "bold": true}
+  }
+}
 ```
 
+</details>
+
+**Required:** `layers`, each with its `thickness` and its `lithology`. Everything else has a default.
+
+- **Direction and place:** `order` reads the list from the bottom or from the top, `axis` counts heights or depths.
+- **Show or hide:** `show` turns off the ages, the names, the legend, the headers or the colours; `"series": false`,
+  `"layer_3": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `ages`, `chronostratigraphy`, `lithostratigraphy`, `axis`, `names`, `structures`, `facies`, `system`,
+  `headers`, `series`, `formation`, `layers`, `legend`, `basement`, `conglomerate`, `layer_2`, `sandstone`, `halite`,
+  `layer_3`, `limestone`, `shale`, `sand`, `outline`, `contacts`, `unconformity`, `title`...
+  `rockcompass elements stratigraphic_log` lists them all.
 - Layers from the base to the top (or `"order": "top_down"` for a well), in m, cm, km
   or ft, with a height or a depth scale from any origin.
 - The width of each layer follows its grain size, on the clastic scale (clay to
@@ -2007,26 +2712,80 @@ Everything else has a default: write only what you want to change.
 ### `cross_section`: topographic profiles and geological cross-sections
 
 <p align="center">
-  <img src="docs/gallery/cross_section/section_from_map.png" alt="Geological cross-section built by the tool from a DEM, a vector geological map, its dip measurements and a reverse fault: a syncline of sandstone, marl and limestone on a gneiss basement, with a borehole and the depths of its boundaries" height="400">
-  <img src="docs/gallery/cross_section/unconformity_pluton_dyke.png" alt="Cross-section with folded Paleozoic slates and quartzites under an angular unconformity, a granite pluton, a dolerite dyke and a well" height="400">
+  <img src="docs/gallery/cross_section/complete.png" alt="Geological cross-section of a graben, with its own colours and thick red faults" height="260">
 </p>
-<p align="center">
-  <img src="docs/gallery/cross_section/topographic_profile_map.png" alt="Topographic profile drawn from points read on a 1:50 000 map, with the slope of each segment, a summit, a village and a river" height="280">
-  <img src="docs/gallery/cross_section/topographic_profile_statement.png" alt="The same profile as an exercise: blank graph paper with the points of the profile on a strip along the distance axis" height="280">
-  <img src="docs/gallery/cross_section/statement_draw_section.png" alt="Exercise: the topography, the outcrops and the dips are given, the section is left to the student" height="280">
-</p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
-{"title": "Folded sedimentary cover", "distance_unit": "km", "azimuth": 135,
- "profile": [[0, 310], [1.0, 395], [2.0, 415], [3.0, 330], [4.0, 390], [5.0, 470], [6.0, 400]],
- "units": [{"name": "t1", "lithology": "shale"}, {"name": "t2", "lithology": "sandstone"},
-           {"name": "t3", "lithology": "limestone"}, {"name": "t4", "lithology": "marl"}],
- "contacts": [{"x": 0.35, "base_of": "t2", "dip": 35, "dip_direction": 135},
-              {"x": 1.9, "base_of": "t4", "dip": 25, "dip_direction": "SE"},
-              {"x": 3.9, "base_of": "t4", "dip": 30, "dip_direction": 315}],
- "wells": [{"x": 3.0, "label": "BH1"}]}
+{
+  "title": "A graben between two normal faults", "start_label": "A", "end_label": "A'",
+  "distance_unit": "m", "elevation_unit": "m",
+  "profile": [
+    {"x": 0, "z": 520},
+    {"x": 400, "z": 530},
+    {"x": 800, "z": 545},
+    {"x": 1200, "z": 520},
+    {"x": 1600, "z": 470},
+    {"x": 2000, "z": 450},
+    {"x": 2400, "z": 455},
+    {"x": 2800, "z": 490},
+    {"x": 3200, "z": 540},
+    {"x": 3600, "z": 560},
+    {"x": 4000, "z": 555}
+  ],
+  "azimuth": 90,
+  "units": [
+    {"name": "B", "lithology": "granite", "label": "Granite basement"},
+    {"name": "S", "lithology": "sandstone", "label": "Sandstones", "thickness": 120},
+    {"name": "C", "lithology": "claystone", "label": "Claystones", "thickness": 90},
+    {"name": "L", "lithology": "limestone", "label": "Limestones", "thickness": 100},
+    {"name": "Q", "lithology": "sand", "label": "Alluvium"}
+  ],
+  "units_order": "oldest_first",
+  "contacts": [
+    {"dip": 6, "dip_direction": 90, "x": 300, "base_of": "L"},
+    {"dip": 6, "dip_direction": 90, "x": 3500, "base_of": "L"}
+  ],
+  "faults": [
+    {"dip": 65, "dip_direction": 90, "x": 1150, "kind": "normal", "throw": 150, "label": "F1"},
+    {"dip": 65, "dip_direction": 270, "x": 2900, "kind": "normal", "throw": 150, "label": "F2"}
+  ],
+  "wells": [{"x": 2000, "label": "Borehole S1"}],
+  "width": 16, "symbols": "usgs", "language": "en", "colors": true, "statement": false,
+  "show": {
+    "grid": true, "slopes": false, "points": false, "legend": true, "scale_bar": true,
+    "exaggeration": true, "surface_dips": true, "labels": true, "right_axis": true,
+    "surface_geology": true
+  },
+  "style": {
+    "preset": "smooth", "granite": {"fill": "red!25"},
+    "sandstone": {"fill": "yellow!45"},
+    "claystone": {"fill": "green!25"},
+    "limestone": {"fill": "cyan!30"},
+    "sand": {"fill": "orange!30"},
+    "faults": {"color": "red!80!black", "width": 1.8},
+    "F_1": {"label": "West fault"}, "topography": {"width": 1.6}, "wells": {"color": "blue"},
+    "title": {"size": 13, "bold": true}
+  }
+}
 ```
 
+</details>
+
+**Required:** `profile`, the points of the ground (or a `dem`). The geology comes from `units` with their `contacts`,
+`faults`, `intrusions` and `wells`. Everything else has a default.
+
+- **Direction and place:** `azimuth` is the bearing of the line from left to right: every dip is projected on it. A
+  fault dips towards its `dip_direction` and moves by its `kind` and its `throw`.
+- **Show or hide:** `show` turns off the grid, the legend, the scale bar or the right axis; `"surface_dips": false` or
+  `"wells": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `grid`, `units`, `granite`, `legend`, `B`, `sandstone`, `S`, `claystone`, `C`, `limestone`, `L`, `sand`,
+  `Q`, `contacts`, `base_s`, `labels`, `faults`, `F_1`, `F_2`, `topography`, `wells`, `borehole_s1`, `axis`,
+  `tick_labels`, `ends`, `title`... `rockcompass elements cross_section` lists them all.
 - The tool goes as far as the inputs allow: a topographic profile from points read on
   a map or from a DEM (GeoTIFF, ESRI ASCII grid or an inline grid) sampled along a
   line; a geological cross-section when the units and their contacts are added; a
@@ -2054,26 +2813,65 @@ Everything else has a default: write only what you want to change.
 ### `grain_size`: particle-size curves, the plasticity chart and soil classes
 
 <p align="center">
-  <img src="docs/gallery/grain_size/sandy_soil_sieve_masses.png" alt="Particle-size curve of a sandy soil from the masses retained on nine sieves, with the size classes, D30 and D60 read on the curve, a histogram, the sieve table, the Casagrande chart and the USCS class SC and GTR class B5" height="400">
+  <img src="docs/gallery/grain_size/complete.png" alt="Grain-size curve of a sandy soil with its histogram, table and results" height="380">
 </p>
-<p align="center">
-  <img src="docs/gallery/grain_size/clay_hydrometer_and_gravel.png" alt="A clay with hydrometer points and a well-graded gravel on one chart, with D10, D30 and D60, Cu and Cc, and their USCS, AASHTO and GTR classes" height="280">
-  <img src="docs/gallery/grain_size/statement_sieve_analysis.png" alt="Exercise: the masses retained on each sieve are given in the table, the curve and the percentages are left to the student" height="280">
-</p>
-<p align="center">
-  <img src="docs/gallery/grain_size/road_materials_astm.png" alt="Three road materials on ASTM sieves with sizes decreasing to the right, sieve numbers and AASHTO groups" height="260">
-  <img src="docs/gallery/grain_size/fine_soils_french_chart.png" alt="Three fine soils on the Casagrande chart with French labels and the LCPC zones" height="260">
-</p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
-{"title": "Sandy soil",
- "samples": [{"name": "S1", "total_mass": 2000,
-   "sieves": [[20, 0], [10, 85], [5, 210], [2, 330], [1, 280], [0.5, 300],
-              [0.25, 260], [0.125, 180], [0.08, 95]],
-   "pan": 255, "liquid_limit": 32, "plastic_limit": 21}],
- "show": {"table": true, "histogram": true}}
+{
+  "title": "Sandy soil: sieve analysis by masses",
+  "samples": [
+    {
+      "liquid_limit": 32, "plastic_limit": 21, "plasticity_index": 11, "name": "S1",
+      "sieves": [
+        {"size": 20, "retained": 0},
+        {"size": 10, "retained": 85},
+        {"size": 5, "retained": 210},
+        {"size": 2, "retained": 330},
+        {"size": 1, "retained": 280},
+        {"size": 0.5, "retained": 300},
+        {"size": 0.25, "retained": 260},
+        {"size": 0.125, "retained": 180},
+        {"size": 0.08, "retained": 95}
+      ],
+      "pan": 255, "total_mass": 2000
+    }
+  ],
+  "standard": "afnor", "classification": ["uscs", "gtr"], "direction": "increasing",
+  "width": 15, "height": 8, "language": "en", "statement": false,
+  "show": {
+    "points": true, "d_values": true, "fractions": true, "results": true, "table": true,
+    "histogram": true, "sieve_numbers": false, "grid": true
+  },
+  "style": {
+    "S_1": {"color": "blue!80!black", "width": 1.8},
+    "S1_points": {"fill": "white", "color": "blue!80!black"},
+    "d_values": {"color": "red!80!black"},
+    "fractions": {"fill": "yellow!20"},
+    "S1_bars": {"fill": "teal!40"}, "minor_grid": false, "grid": {"color": "gray!40"},
+    "headers": {"bold": true},
+    "title": {"size": 13, "bold": true}
+  }
+}
 ```
 
+</details>
+
+**Required:** `samples`, each with its `sieves` (masses retained, or percentages) or its hydrometer points. Everything
+else has a default.
+
+- **Direction and place:** `direction` runs the sizes `increasing` or `decreasing` to the right, `standard` chooses
+  the limits of the fractions.
+- **Show or hide:** `show` turns off the points, the D values, the fractions, the table, the histogram or the results;
+  `"D_30": false` hides one of them.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `plasticity_chart`, `grid`, `minor_grid`, `fractions`, `cobbles`, `coarse_gravel`, `medium_gravel`,
+  `fine_gravel`, `coarse_sand`, `curves`, `soils`, `S_1`, `points`, `S1_points`, `d_values`, `histogram`, `axis`,
+  `tick_labels`, `legend`, `bars`, `S1_bars`, `zones`, `title`, `results`, `table`, `headers`...
+  `rockcompass elements grain_size` lists them all.
 - One to six samples from the masses retained on each sieve (with the pan, the total
   and the washed masses) or from the percentages passing, with ASTM sieve names
   accepted, and hydrometer points below the finest sieve.
@@ -2096,20 +2894,51 @@ Everything else has a default: write only what you want to change.
 ### `punnett_square`: Punnett squares and genetic crosses
 
 <p align="center">
-  <img src="docs/gallery/punnett_square/dihybrid_peas.png" alt="Punnett square of the dihybrid cross RrYy x RrYy with sixteen cells coloured by phenotype and the 9:3:3:1 ratio" height="300">
-  <img src="docs/gallery/punnett_square/drosophila_eye_colour.png" alt="Punnett square of an X-linked cross in Drosophila with female and male offspring and the probability of each cell" height="300">
+  <img src="docs/gallery/punnett_square/complete.png" alt="Dihybrid cross of peas with a colour for each phenotype" height="300">
 </p>
-<p align="center">
-  <img src="docs/gallery/punnett_square/abo_blood_groups.png" alt="Punnett square of the ABO blood groups with the four groups A, B, AB and O" height="250">
-  <img src="docs/gallery/punnett_square/dihybrid_statement.png" alt="Empty Punnett square with the gametes, as an exercise, and blanks for the ratios" height="250">
-</p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
-{"parents": ["RrYy", "RrYy"],
- "genes": [{"symbol": "R", "dominant": "round", "recessive": "wrinkled"},
-           {"symbol": "Y", "dominant": "yellow", "recessive": "green"}]}
+{
+  "title": "Dihybrid cross of peas (Mendel)", "parents": ["RrYy", "RrYy"],
+  "genes": [
+    {
+      "symbol": "R", "name": "seed shape", "mode": "complete", "dominant": "round",
+      "recessive": "wrinkled"
+    },
+    {"symbol": "Y", "name": "seed colour", "dominant": "yellow", "recessive": "green"}
+  ],
+  "merge_gametes": true, "statement": false,
+  "show": {"gametes": true, "phenotypes": true, "colors": true, "ratios": true, "probabilities": false},
+  "style": {
+    "round_yellow": {"fill": "yellow!45"},
+    "round_green": {"fill": "green!30"},
+    "wrinkled_yellow": {"fill": "orange!30"},
+    "wrinkled_green": {"fill": "teal!30"},
+    "genotypes": {"bold": true},
+    "phenotypes": {"size": 7, "italic": true, "color": "black"},
+    "gametes": {"color": "blue!80!black"},
+    "frame": {"width": 1.6}, "grid": {"color": "gray"}, "title": {"size": 12}
+  }
+}
 ```
 
+</details>
+
+**Required:** `parents`, two genotypes. Everything else has a default.
+
+- **Direction and place:** the first parent is written above, the second on the left; swap them in the list to
+  exchange the gametes.
+- **Show or hide:** `show` turns off the gametes, the phenotypes, the colours or the ratios; `"genotypes": false`
+  leaves the table to fill in.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `gametes`, `colors`, `ratios`, `round_yellow`, `phenotypes`, `genotypes`, `probabilities`, `RRYY`,
+  `phenotype_round_yellow`, `RRYy`, `RrYY`, `RrYy`, `round_green`, `RRyy`, `phenotype_round_green`, `rryy`,
+  `wrinkled_yellow`, `rrYY`, `phenotype_wrinkled_yellow`, `rrYy`, `wrinkled_green`, `phenotype_wrinkled_green`,
+  `grid`, `frame`, `parents`, `title`... `rockcompass elements punnett_square` lists them all.
 - Genotypes written as in class: `"AaBb"`, `"Aa x aa"`, `"XAXa"` and `"XaY"` for an
   X-linked gene, `[["IA", "i"]]` for multiple alleles; one to three genes.
 - The gametes of each parent with their frequencies, every offspring in its cell with
@@ -2125,21 +2954,62 @@ Everything else has a default: write only what you want to change.
 ### `pedigree`: family trees with the analysis of the mode of inheritance
 
 <p align="center">
-  <img src="docs/gallery/pedigree/albinism_analysis.png" alt="Three-generation pedigree with two affected children and the table of the six modes of inheritance, each possible or ruled out by a named individual" height="300">
-  <img src="docs/gallery/pedigree/haemophilia_x_linked.png" alt="Pedigree of haemophilia with a carrier grandmother, affected males in red and the X-linked genotype of everyone" height="300">
+  <img src="docs/gallery/pedigree/complete.png" alt="Family tree of albinism with coloured affected persons and their genotypes" height="300">
 </p>
-<p align="center">
-  <img src="docs/gallery/pedigree/cousin_marriage.png" alt="Four-generation pedigree with a marriage between first cousins drawn as a double line and the recessive genotypes deduced" height="280">
-  <img src="docs/gallery/pedigree/huntington_dominant.png" alt="Pedigree of Huntington's disease with deceased founders and dominant genotypes" height="280">
-</p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
-{"trait": "albinism",
- "individuals": [{"id": "f", "sex": "male"}, {"id": "m", "sex": "female"},
-                 {"id": "s", "sex": "male", "father": "f", "mother": "m", "affected": true},
-                 {"id": "d", "sex": "female", "father": "f", "mother": "m"}]}
+{
+  "title": "Albinism: genotypes deduced for an autosomal recessive trait",
+  "trait": "albinism",
+  "individuals": [
+    {"id": "g1", "sex": "male"},
+    {"id": "g2", "sex": "female"},
+    {"id": "a", "sex": "male", "father": "g1", "mother": "g2"},
+    {"id": "w", "sex": "female"},
+    {"id": "b", "sex": "female", "father": "g1", "mother": "g2"},
+    {"id": "h", "sex": "male"},
+    {"id": "e", "sex": "male", "father": "g1", "mother": "g2"},
+    {"id": "c1", "sex": "male", "affected": true, "proband": true, "father": "a", "mother": "w"},
+    {"id": "c2", "sex": "female", "father": "a", "mother": "w"},
+    {"id": "c3", "sex": "female", "affected": true, "father": "a", "mother": "w"},
+    {"id": "c4", "sex": "male", "father": "h", "mother": "b"},
+    {"id": "c5", "sex": "female", "father": "h", "mother": "b"}
+  ],
+  "inheritance": "autosomal_recessive", "symbol": "A", "color": "black", "statement": false,
+  "show": {
+    "numbers": true, "generations": true, "names": true, "genotypes": "auto", "legend": true,
+    "carrier_style": "auto"
+  },
+  "style": {
+    "affected": {"fill": "orange!70"},
+    "male": {"color": "blue!70!black"},
+    "female": {"color": "red!60!black"},
+    "couples": {"width": 1.2},
+    "descent": {"color": "gray!60!black"},
+    "genotypes": {"color": "violet", "size": 8},
+    "numbers": {"size": 7, "color": "gray"},
+    "generations": {"bold": true}, "c_1": {"width": 1.8},
+    "title": {"size": 12, "bold": true}
+  }
+}
 ```
 
+</details>
+
+**Required:** `individuals`, each with its `id`, its `sex`, and the `father` and `mother` of the children. Everything
+else has a default.
+
+- **Direction and place:** generations go from top to bottom and siblings from left to right in the order of the list.
+- **Show or hide:** `show` turns off the numbers, the generations, the genotypes or the legend; `"mode": false`,
+  `"c_4": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `couples`, `descent`, `individuals`, `g_1`, `a`, `h`, `e`, `c_4`, `legend`, `male`, `numbers`, `names`,
+  `genotypes`, `genotype_g1`, `label_g1`, `g_2`, `w`, `b`, `c_2`, `female`, `genotype_g2`, `label_g2`, `affected`,
+  `proband`, `generations`, `title`... `rockcompass elements pedigree` lists them all.
 - Individuals with their sex, parents and phenotype; carriers, deceased people,
   the proband, couples of relatives (double line) and childless couples.
 - Generations laid out by the tool, siblings kept together, people who marry in
@@ -2157,13 +3027,48 @@ Everything else has a default: write only what you want to change.
 ### `climate_chart`: climate diagrams (Gaussen, Walter and Lieth)
 
 <p align="center">
-  <img src="docs/gallery/climate_chart/douala_monsoon.png" alt="Climate diagram of Douala with very wet months drawn at a reduced scale above 100 mm, one dry month and the Koppen type Am" height="300">
-  <img src="docs/gallery/climate_chart/maroua_gaussen.png" alt="Gaussen diagram of Maroua with the dry season filled in orange between the temperature and precipitation curves" height="300">
+  <img src="docs/gallery/climate_chart/complete.png" alt="Climate diagram of Douala with blue bars and a thick red temperature curve" height="280">
 </p>
-<p align="center">
-  <img src="docs/gallery/climate_chart/paris_oceanic.png" alt="Climate diagram of Paris with the band of minimum and maximum temperatures and no dry month" height="260">
-  <img src="docs/gallery/climate_chart/moscow_continental.png" alt="Climate diagram of Moscow with winter temperatures below zero" height="260">
-</p>
+
+<details>
+<summary>Full JSON</summary>
+
+```json
+{
+  "station": "Douala, Cameroon", "location": "4.0 N, 13 m, approximate normals",
+  "temperature": [27, 27.4, 27.2, 26.9, 26.6, 25.7, 24.6, 24.6, 25.2, 25.6, 26.3, 26.8],
+  "precipitation": [51, 77, 191, 233, 326, 416, 695, 712, 597, 423, 140, 56],
+  "ratio": 2, "precipitation_style": "bars", "compress": "auto", "start_month": 1,
+  "latitude": 4, "hemisphere": "auto", "statement": false, "width": 12, "height": 7,
+  "show": {"dry_season": true, "values": false, "table": true, "summary": true, "koppen": true, "grid": true},
+  "style": {
+    "bars": {"fill": "cyan!45", "color": "cyan!50!black"},
+    "temperature_curve": {"color": "red!80!black", "width": 1.8},
+    "temperature_points": {"fill": "white", "color": "red!80!black"},
+    "temperature_axis": {"color": "red!80!black"},
+    "precipitation_axis": {"color": "cyan!50!black"},
+    "grid": {"color": "gray!40", "line": "dotted"},
+    "title": {"size": 13, "bold": true},
+    "table": {"size": 8}
+  }
+}
+```
+
+</details>
+
+**Required:** `temperature` and `precipitation`: twelve monthly means each, from January. Everything else has a
+default.
+
+- **Direction and place:** `start_month` starts the year in any month (7 in the southern hemisphere), `compress`
+  shortens the rains above 100 mm.
+- **Show or hide:** `show` turns on the values and off the table, the summary, the Köppen type or the dry season;
+  `"bar_july": false` hides one month.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `legend`, `dry_season`, `grid`, `axis`, `precipitation`, `precipitation_axis`, `temperature`,
+  `temperature_axis`, `break_line`, `months`, `table`, `header`, `temperature_row`, `precipitation_row`,
+  `month_january`, `month_february`, `ticks`, `frame`, `precipitation_title`, `bars`, `bar_january`, `bar_february`,
+  `summary`, `koppen`, `title`, `year`... `rockcompass elements climate_chart` lists them all.
 
 Twelve monthly temperatures and precipitation totals give the diagram on axes
 scaled P = 2T, the dry months (P < 2T) shaded, or filled between the curves
@@ -2173,21 +3078,51 @@ Dfb, ET...). Very wet months are drawn at one tenth of the scale above
 100 mm, as Walter and Lieth did. A southern station can start its year in
 July, and `"statement": true` gives the table and empty axes for an exercise.
 
-```json
-{"station": "Paris, France", "latitude": 48.8, "precipitation_style": "line",
- "temperature": [5.0, 5.6, 8.8, 11.5, 15.2, 18.3, 20.5, 20.3, 16.9, 13.0, 8.3, 5.5],
- "precipitation": [51, 41, 48, 52, 63, 50, 62, 53, 48, 62, 51, 58]}
-```
-
 ### `age_pyramid`: population pyramids
 
 <p align="center">
-  <img src="docs/gallery/age_pyramid/cameroon_expansive.png" alt="Expansive age pyramid of Cameroon with a wide base and 41 percent of the population under 15" height="300">
-  <img src="docs/gallery/age_pyramid/japan_constrictive.png" alt="Constrictive age pyramid of Japan with a narrow base and many people over 65" height="300">
+  <img src="docs/gallery/age_pyramid/complete.png" alt="Population pyramid with coloured bars and the values at their ends" height="230">
 </p>
-<p align="center">
-  <img src="docs/gallery/age_pyramid/town_comparison.png" alt="Age pyramid of a town in 2025 with the outline of 2000 drawn over the bars" height="280">
-</p>
+
+<details>
+<summary>Full JSON</summary>
+
+```json
+{
+  "title": "Population pyramid of Cameroon", "subtitle": "around 2020, approximate values",
+  "male": [7.9, 7, 6.3, 5.6, 4.8, 4, 3.4, 2.9, 2.3, 1.8, 1.4, 1.1, 0.8, 0.6, 0.4, 0.25, 0.2],
+  "female": [7.7, 6.9, 6.2, 5.5, 4.8, 4.1, 3.5, 2.9, 2.3, 1.8, 1.5, 1.2, 0.9, 0.7, 0.5, 0.3, 0.3],
+  "unit": "percent", "display": "auto", "open_width": 10, "labels": ["Men", "Women"],
+  "colors": ["teal", "orange"], "statement": false, "width": 12, "height": 8,
+  "show": {"values": false, "summary": true, "table": false, "legend": true, "grid": true},
+  "style": {
+    "male": {"fill": "teal!55", "color": "teal!60!black"},
+    "female": {"fill": "orange!60", "color": "orange!60!black"},
+    "age_0_4": {"width": 1.2},
+    "values": {"show": true, "size": 7},
+    "grid": {"color": "gray!50", "line": "dotted"},
+    "male_title": {"label": "Men"},
+    "female_title": {"label": "Women"},
+    "title": {"size": 13, "bold": true},
+    "summary": {"italic": true}
+  }
+}
+```
+
+</details>
+
+**Required:** the two lists `male` and `female`, from the youngest age group to the oldest, of the same length.
+Everything else has a default.
+
+- **Direction and place:** men are on the left, as is usual; `labels` renames the two sides and `display` writes
+  numbers or per cent.
+- **Show or hide:** `show` turns on the values, the table and the legend; `"age_0_4": false` hides one age group,
+  `"grid": false` the grid.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `grid`, `axis`, `tick_labels`, `axis_title`, `ages`, `age_0_4`, `age_5_9`, `male`, `male_title`,
+  `female`, `female_title`, `bars`, `male_0_4`, `female_0_4`, `summary`, `subtitle`, `title`, `legend`, `table`...
+  `rockcompass elements age_pyramid` lists them all.
 
 Males on the left, females on the right, in counts or per cent. The figure
 gives the shares under 15 and over 65, the median age and the sex ratio;
@@ -2195,17 +3130,46 @@ gives the shares under 15 and over 65, the median age and the sex ratio;
 (expansive, stationary or constrictive). The outline of another year or
 place can be drawn over the bars.
 
-```json
-{"title": "A village", "groups": ["0-14", "15-29", "30-44", "45-59", "60-74", "75+"],
- "male": [410, 330, 240, 170, 90, 30], "female": [400, 340, 250, 180, 110, 50]}
-```
-
 ### `truth_table`: truth tables
 
 <p align="center">
-  <img src="docs/gallery/truth_table/full_adder.png" alt="Truth table of a full adder with the sum and carry columns and their simplified expressions" height="300">
-  <img src="docs/gallery/truth_table/majority_vote.png" alt="Truth table of the majority of three voters with a column for each product" height="300">
+  <img src="docs/gallery/truth_table/complete.png" alt="Truth table of a majority vote with its true rows in green" height="260">
 </p>
+
+<details>
+<summary>Full JSON</summary>
+
+```json
+{
+  "title": "Majority of three voters", "variables": ["A", "B", "C"],
+  "outputs": [{"name": "M", "expression": "AB + AC + BC"}],
+  "values": "01", "statement": false,
+  "show": {"index": true, "steps": true, "minimal": true, "canonical": false, "pos": false, "highlight": true},
+  "style": {
+    "header": {"fill": "gray!20", "bold": true},
+    "highlight": {"show": true, "fill": "green!25"},
+    "column_m": {"bold": true},
+    "intermediate": {"color": "gray!60!black"},
+    "indices": {"color": "gray", "size": 8},
+    "inputs": {"color": "blue!80!black"},
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+</details>
+
+**Required:** `outputs`, each with its `expression`, or its `minterms` with `variables`. Everything else has a
+default.
+
+- **Direction and place:** `values` writes 0 and 1, T and F, or true and false.
+- **Show or hide:** `show` turns off the index, the intermediate columns or the simplified form; `"M": false` leaves
+  the output to fill in.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `intermediate`, `header`, `indices`, `inputs`, `column_a`, `A`, `column_b`, `B`, `C`, `cells`, `row_1`,
+  `row_2`, `outputs`, `M`, `highlight`, `rules`, `results`, `expressions`, `title`...
+  `rockcompass elements truth_table` lists them all.
 
 Outputs are given as expressions (`A'B + AC`, `A xor B`, `not (A and B)`) or
 as minterms with don't-cares. Rows follow the binary order, so row `i` is
@@ -2214,17 +3178,47 @@ and under the table come the canonical forms and the simplified sum of
 products and product of sums. The same expression syntax serves the other
 three logic tools.
 
-```json
-{"variables": ["A", "B", "Cin"], "outputs": {"S": "A xor B xor Cin", "Cout": "A.B + Cin.(A xor B)"}}
-```
-
 ### `karnaugh_map`: Karnaugh maps
 
 <p align="center">
-  <img src="docs/gallery/karnaugh_map/four_variable_wrap.png" alt="Karnaugh map of four variables with one group in the four corners and one in the centre" height="280">
-  <img src="docs/gallery/karnaugh_map/with_dont_cares.png" alt="Karnaugh map with don't-care cells and the minterm numbers in the corners" height="280">
-  <img src="docs/gallery/karnaugh_map/product_of_sums.png" alt="Karnaugh map grouping the zeros for a product of sums" height="280">
+  <img src="docs/gallery/karnaugh_map/complete.png" alt="Karnaugh map of four variables with two coloured groups and a don't-care" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
+
+```json
+{
+  "title": "Don't-care cells widen the groups", "name": "F", "variables": ["A", "B", "C", "D"],
+  "minterms": [1, 2, 3, 7, 11, 15], "dont_cares": [0, 5], "form": "sop", "statement": false,
+  "cell": 1.1,
+  "show": {"values": true, "zeros": true, "groups": true, "result": true, "indices": true},
+  "style": {
+    "ones": {"bold": true, "color": "black"},
+    "zeros": {"color": "gray!60"},
+    "dont_cares": {"fill": "yellow!40"},
+    "indices": {"color": "gray", "size": 6},
+    "group_1": {"color": "red!80!black", "width": 1.6},
+    "group_2": {"color": "blue!80!black", "width": 1.6, "line": "dashed"},
+    "row_codes": {"color": "violet"},
+    "column_codes": {"color": "violet"},
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+</details>
+
+**Required:** `variables` and `minterms` (or `maxterms`, or an `expression`). Everything else has a default.
+
+- **Direction and place:** `form` groups the ones (`sop`) or the zeros (`pos`).
+- **Show or hide:** `show` turns off the zeros, the groups, the indices or the result; `"group_2": false` hides one
+  group.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `cells`, `dont_cares`, `cell_0`, `cell_5`, `times`, `indices`, `index_0`, `ones`, `index_1`, `zeros`,
+  `grid`, `frame`, `column_codes`, `row_codes`, `corner`, `variables`, `row_variables`, `AB`, `column_variables`,
+  `CD`, `groups`, `group_1`, `group_2`, `result`, `F`, `title`... `rockcompass elements karnaugh_map` lists them all.
 
 Maps of 2 to 4 variables in Gray code. The groups of a minimal cover
 (Quine-McCluskey prime implicants and an exact search) are circled in
@@ -2232,39 +3226,104 @@ colour, including those that wrap round the edges or take the four corners,
 and each term of the result is written in the colour of its group. With
 `form: "pos"` the zeros are grouped into a product of sums.
 
-```json
-{"variables": ["A", "B", "C", "D"], "minterms": [1, 2, 3, 7, 11, 15], "dont_cares": [0, 5]}
-```
-
 ### `logic_diagram`: logic gate diagrams
 
 <p align="center">
-  <img src="docs/gallery/logic_diagram/sum_of_products.png" alt="Gate diagram of a sum of three products with input rails and NOT gates" height="260">
-  <img src="docs/gallery/logic_diagram/nand_only.png" alt="The same function simplified and drawn with NAND gates only" height="260">
+  <img src="docs/gallery/logic_diagram/complete.png" alt="Full adder with a colour for each kind of gate" height="220">
 </p>
-<p align="center">
-  <img src="docs/gallery/logic_diagram/full_adder.png" alt="Full adder drawn with IEC rectangular gate symbols and the expression on each inner gate" height="300">
-</p>
+
+<details>
+<summary>Full JSON</summary>
+
+```json
+{
+  "title": "Full adder", "variables": ["A", "B", "Cin"],
+  "outputs": [
+    {"name": "S", "expression": "A xor B xor Cin"},
+    {"name": "Cout", "expression": "A.B + Cin.(A xor B)"}
+  ],
+  "simplify": false, "gates": "any", "statement": false,
+  "show": {"labels": true, "result": true, "rails": true},
+  "style": {
+    "preset": "european",
+    "xor_gate": {"fill": "violet!18"},
+    "and_gate": {"fill": "cyan!20"},
+    "or_gate": {"fill": "orange!25"},
+    "gates": {"width": 1},
+    "wires": {"color": "gray!50!black"},
+    "A": {"color": "red!80!black"},
+    "cin": {"color": "blue!80!black"},
+    "S": {"label": "sum", "bold": true},
+    "junctions": {"size": 1.4}, "title": {"size": 12}
+  }
+}
+```
+
+</details>
+
+**Required:** `outputs`, each with its `name` and its `expression`. Everything else has a default.
+
+- **Direction and place:** the signals run from left to right; `style` draws ANSI, IEC or IEEE symbols.
+- **Show or hide:** `show` turns off the names of the gates, the result or the input rails; `"gate_2": false` or
+  `"junctions": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `rails`, `A`, `B`, `cin`, `gates`, `xor_gate`, `gate_1`, `wires`, `junctions`, `gate_labels`, `outputs`,
+  `S`, `and_gate`, `or_gate`, `AcdotB`, `AoplusB`, `cincdot_aoplusb`, `cout`, `title`...
+  `rockcompass elements logic_diagram` lists them all.
 
 Input rails with their complements, the gates of each output in columns,
 the expression written at each output. The expression is drawn as written,
 simplified, or converted to NAND gates only or NOR gates only, with ANSI,
 IEC or IEEE symbols. `facts` counts the gates and their inputs.
 
-```json
-{"expression": "A'B + AC + BC'", "gates": "nand"}
-```
-
 ### `timing_diagram`: timing diagrams
 
 <p align="center">
-  <img src="docs/gallery/timing_diagram/counter_t_flip_flops.png" alt="Timing diagram of a 3-bit counter built with T flip-flops" height="260">
-  <img src="docs/gallery/timing_diagram/gates_half_adder.png" alt="Timing diagram of a half adder with the levels and slot numbers written" height="260">
+  <img src="docs/gallery/timing_diagram/complete.png" alt="D flip-flop with coloured signals and its active edges" height="220">
 </p>
-<p align="center">
-  <img src="docs/gallery/timing_diagram/jk_falling_edge.png" alt="Timing diagram of a JK flip-flop triggered on the falling edge" height="240">
-  <img src="docs/gallery/timing_diagram/timing_statement.png" alt="Exercise: a D flip-flop with its output left blank" height="240">
-</p>
+
+<details>
+<summary>Full JSON</summary>
+
+```json
+{
+  "title": "D flip-flop on the rising edge",
+  "signals": [
+    {"name": "CLK", "clock": true, "period": 4, "start": 0},
+    {"name": "D", "wave": "0001111100011111000011", "period": 2, "start": 0}
+  ],
+  "outputs": [
+    {
+      "name": "Q",
+      "flip_flop": {"type": "D", "d": "D", "clock": "CLK", "edge": "rising", "initial": "x"}
+    }
+  ],
+  "statement": false, "width": 12, "row_height": 1,
+  "show": {"grid": true, "edges": true, "values": false, "time": false},
+  "style": {
+    "CLK": {"color": "gray!60!black", "width": 1.4},
+    "D": {"color": "blue!80!black", "width": 1.8},
+    "Q": {"color": "red!80!black", "width": 1.8, "label": "Q_1"},
+    "active_edges": {"color": "green!50!black", "line": "dashed"},
+    "unknown_state": {"fill": "yellow!40"},
+    "signal_names": {"bold": true}, "grid": {"color": "gray!30"}, "title": {"size": 12}
+  }
+}
+```
+
+</details>
+
+**Required:** `signals`, each with a `wave`, or a `clock` with its period. `outputs` come from `gates` or a
+`flip_flop`. Everything else has a default.
+
+- **Direction and place:** `edge` takes the rising or the falling edge of the clock; `order` of the signals is that of
+  the list.
+- **Show or hide:** `show` turns off the grid, the edges or the time; `"Q": false` leaves an empty line to fill in.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `title`, `grid`, `separator`, `signal_names`, `signals`, `inputs`, `CLK`, `active_edges`, `D`, `outputs`,
+  `Q`, `unknown_state`, `time`.
 
 Inputs are waves (`"0011.10x"`) or clocks; outputs are expressions of the
 signals or D, T, JK and SR flip-flops on the rising or falling edge of a
@@ -2272,24 +3331,64 @@ clock or of another flip-flop (ripple counters). Unknown levels are hatched,
 the active edges are marked, and with `statement: true` the outputs are left
 blank to be drawn. `facts` gives every wave and the sequence of states.
 
-```json
-{"clock": {"name": "CLK"}, "steps": 18,
- "outputs": [{"name": "Q0", "type": "T", "t": "1"}, {"name": "Q1", "type": "T", "t": "Q0"},
-             {"name": "Q2", "type": "T", "t": "Q0.Q1"}]}
-```
-
 ### `timeline`: history timelines
 
 <p align="center">
-  <img src="docs/gallery/timeline/cold_war_dates.png" alt="Timeline from 1935 to 1965 with the Second World War, the Cold War and the Korean War as bands and ten dated events" height="250">
+  <img src="docs/gallery/timeline/complete.png" alt="Timeline of ancient Rome with three coloured periods and its events" height="200">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
 ```json
-{"title": "Ancient Rome", "start": -800, "end": 600,
- "periods": [{"name": "Republic", "start": -509, "end": -27}, {"name": "Empire", "start": -27, "end": 476}],
- "events": [{"year": -44, "title": "Caesar assassinated"}, {"date": "0476-09-04", "title": "Fall of the Western Empire"}]}
+{
+  "title": "Ancient Rome", "start": -800, "end": 600,
+  "periods": [
+    {"name": "Kingdom", "start": -753, "end": -509, "color": "brown"},
+    {"name": "Republic", "start": -509, "end": -27, "color": "blue"},
+    {"name": "Empire", "start": -27, "end": 476, "color": "purple"}
+  ],
+  "events": [
+    {"year": -753, "title": "Founding of Rome", "subtitle": "according to legend", "position": "auto"},
+    {"year": -509, "title": "Last king expelled"},
+    {"year": -264, "title": "First Punic War begins"},
+    {"year": -44, "title": "Caesar assassinated"},
+    {"year": -27, "title": "Augustus, first emperor"},
+    {"year": 313, "title": "Edict of Milan"},
+    {"year": 476, "title": "Fall of the Western Empire"}
+  ],
+  "era": "bc_ad", "statement": false,
+  "show": {
+    "event_titles": true, "event_years": true, "period_names": true, "period_years": true,
+    "graduations": true
+  },
+  "width": 16,
+  "style": {
+    "kingdom": {"fill": "brown!35"},
+    "republic": {"fill": "blue!25"},
+    "empire": {"fill": "violet!30"},
+    "period_labels": {"bold": true},
+    "events": {"color": "gray!50!black"},
+    "event_4": {"color": "red!80!black"},
+    "event_years": {"bold": true}, "stems": {"line": "dotted"}, "time_arrow": {"width": 1.6},
+    "title": {"size": 14, "bold": true}
+  }
+}
 ```
 
+</details>
+
+**Required:** `start` and `end`, then `periods` and `events`. Everything else has a default.
+
+- **Direction and place:** time goes to the right; `position` puts an event above or below the ribbon.
+- **Show or hide:** `show` turns off the titles, the years or the graduations; `"event_3": false`, `"kingdom": false`
+  hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `period_names`, `period_years`, `ribbon`, `time_arrow`, `ticks`, `graduations`, `year_800_bce`,
+  `year_600_bce`, `events`, `event_1`, `founding_of_rome`, `event_2`, `last_king_expelled`, `first_punic_war_begins`,
+  `caesar_assassinated`, `augustus_first_emperor`, `edict_of_milan`, `fall_of_the_western_empire`, `stems`, `periods`,
+  `kingdom`, `republic`, `empire`, `period_labels`, `pins`, `title`... `rockcompass elements timeline` lists them all.
 - Periods as coloured bands, on several rows when they overlap, cut with an arrow at the
   edge of the axis; events as pins with their year or exact date (`"1945-05-08"` is
   written 8 May 1945).
@@ -2304,20 +3403,47 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
 ### `table`: tables of values and data tables
 
 <p align="center">
-  <img src="docs/gallery/table/values_of_a_function.png" alt="Table of values" height="70">
-  <img src="docs/gallery/table/material_properties.png" alt="Material properties table" height="110">
+  <img src="docs/gallery/table/complete.png" alt="Table of test scores with a coloured header and one row in evidence" height="180">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "style": "classic_grid",
+  "bold_header": true,
+  "table_config": {"column_alignments": "lccc", "title": "Test scores of a class of 40 students"},
   "rows": [
-    {"type": "header", "cells": ["$x$", "$-2$", "$-1$", "$0$", "$1$", "$2$", "$3$"]},
-    {"type": "data_row", "cells": ["$f(x) = x^2 - 2x$", "$8$", "$3$", "$0$", "$-1$", "$0$", "$3$"]}
-  ]
+    {"type": "header", "cells": ["Score range", "Count", "Frequency (%)", "Cumulative count"]},
+    {"type": "data_row", "cells": ["[0, 25)", "4", "10", "4"]},
+    {"type": "data_row", "cells": ["[25, 50)", "12", "30", "16"]},
+    {"type": "data_row", "cells": ["[50, 75)", "18", "45", "34"]},
+    {"type": "data_row", "cells": ["[75, 100]", "6", "15", "40"]},
+    {"type": "footer", "cells": ["Total", "40", "100", ""]}
+  ],
+  "style": {
+    "preset": "modern",
+    "header": {"fill": "blue!70!black", "color": "white", "bold": true},
+    "row_3": {"fill": "yellow!35"},
+    "B_4": {"color": "red!80!black", "bold": true},
+    "column_4": {"italic": true}, "footer": {"fill": "gray!15"}, "A_1": {"label": "Score"},
+    "title": {"size": 12}
+  }
 }
 ```
 
+</details>
+
+**Required:** `rows`, each with its `type` and its `cells`. Everything else has a default.
+
+- **Direction and place:** `column_alignments` sets each column (`l`, `c`, `r`).
+- **Show or hide:** `"B_2": false` empties one cell, `"row_4": false` one row, `"column_4": false` one column: a table
+  to fill in.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `title`, `header`, `row_1`, `column_1`, `A_1`, `column_2`, `B_1`, `C_1`, `D_1`, `cells`, `row_2`, `A_2`,
+  `B_2`, `C_2`, `D_2`, `A_3`, `B_3`, `C_3`, `D_3`, `A_4`, `B_4`, `C_4`, `D_4`, `A_5`, `B_5`, `footer`...
+  `rockcompass elements table` lists them all.
 - Two styles: `modern` (horizontal rules, as in scientific papers) and `classic_grid`
   (every cell framed, as in school exercises). Optional title and column alignments,
   header rows in bold (`bold_header`), footer rows separated by a rule.
@@ -2329,28 +3455,58 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
 ### `optics`: geometrical optics with computed images
 
 <p align="center">
-  <img src="docs/gallery/optics/converging_real_image.png" alt="Real image through a converging lens" height="170">
-  <img src="docs/gallery/optics/microscope.png" alt="Microscope with two lenses" height="170">
+  <img src="docs/gallery/optics/complete.png" alt="Real image of an object by a converging lens, with three coloured rays" height="220">
 </p>
-<p align="center">
-  <img src="docs/gallery/optics/total_internal_reflection.png" alt="Total internal reflection" height="170">
-  <img src="docs/gallery/optics/prism_dispersion.png" alt="Dispersion of white light by a prism" height="170">
-</p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "config": {"width": 14, "y_scale": 1, "unit": "cm", "grid": false, "decimals": 2},
   "scene": {
     "type": "lenses",
     "lenses": [
-      {"id": "L", "kind": "converging", "focal_length": 3, "label": "L", "show_double_foci": true}
+      {
+        "id": "L", "kind": "converging", "focal_length": 3, "at": 0, "label": "L",
+        "center_label": "O", "focus_labels": ["F", "F'"], "show_foci": true,
+        "show_double_foci": true
+      }
     ],
-    "object": {"at": -7, "height": 2},
-    "rays": {"focus": true},
-    "axis_label": "\\Delta"
+    "object": {"at": -7, "height": 2, "labels": ["A", "B"]},
+    "object_color": "blue",
+    "rays": {
+      "parallel": true, "center": true, "focus": true, "arrows": true,
+      "construction_points": false, "colors": ["red", "orange!90!black", "teal"]
+    },
+    "images": {"show": true, "projection_lines": false, "color": "green!50!black"},
+    "exercise_mode": false, "axis_label": "\\Delta"
+  },
+  "style": {
+    "L": {"color": "cyan!50!black", "width": 1.8},
+    "object": {"color": "blue!80!black", "width": 2.2},
+    "image": {"color": "green!50!black", "width": 2.2},
+    "parallel_ray": {"color": "red!80!black", "width": 1.2},
+    "center_ray": {"color": "orange!90!black", "width": 1.2},
+    "focus_ray": {"color": "violet", "width": 1.2, "line": "dashed"},
+    "foci": {"size": 1.3}, "double_foci": false, "axis": {"color": "gray"}
   }
 }
 ```
 
+</details>
+
+**Required:** the `scene` with its `type`, its lens or mirror, and the `object`. Everything else has a default.
+
+- **Direction and place:** light goes from left to right; `at` puts the object on either side of the lens, `height`
+  below the axis when it is negative.
+- **Show or hide:** `rays` turns each ray off; `"double_foci": false`, `"image": false` or `"axis": false` hides one
+  element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `grid`, `axis`, `Delta`, `lenses`, `lens_1`, `L`, `center`, `O`, `foci`, `F`, `F'`, `double_foci`,
+  `focal_planes`, `object`, `B`, `rays`, `ray_1`, `parallel_ray`, `ray_2`, `center_ray`, `ray_3`, `focus_ray`,
+  `construction_points`, `images`, `image`, `A'`... `rockcompass elements optics` lists them all.
 - Four scenes: `lenses` (one lens or a system: magnifier, microscope, astronomical
   telescope, with an object or a source at infinity), `mirror` (plane, concave, convex),
   `refraction` (two media, reflected and refracted rays, total internal reflection) and
@@ -2368,24 +3524,56 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
 ### `geometry3d`: space geometry with real hidden lines
 
 <p align="center">
-  <img src="docs/gallery/geometry3d/cube_section.png" alt="Hexagonal section of a cube" height="190">
-  <img src="docs/gallery/geometry3d/cone_section.png" alt="Section of a cone" height="190">
-  <img src="docs/gallery/geometry3d/pyramid.png" alt="Pyramid with its height" height="190">
+  <img src="docs/gallery/geometry3d/complete.png" alt="Regular pyramid with its height, a coloured body and dashed hidden edges" height="240">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "config": {
+    "view": {"projection": "cavalier", "angle": 30, "ratio": 0.5, "azimuth": 30, "elevation": 20},
+    "scale": 1, "unit": "cm", "labels": true, "hidden_style": "dashed", "decimals": 2
+  },
   "steps": [
-    {"type": "cube", "id": "cube", "side": 4},
-    {"type": "midpoint", "id": "I", "of": ["B", "F"]},
-    {"type": "midpoint", "id": "J", "of": ["E", "H"]},
-    {"type": "midpoint", "id": "K", "of": ["B", "C"]},
-    {"type": "section", "id": "hexagon", "solid": "cube", "plane": ["I", "J", "K"], "names": ["L", "M", "N"]},
-    {"type": "measure", "name": "IK", "distance": ["I", "K"]}
-  ]
+    {"type": "point", "id": "A", "at": [0, 0, 0]},
+    {"type": "point", "id": "B", "at": [4, 0, 0]},
+    {"type": "point", "id": "C", "at": [4, 4, 0]},
+    {"type": "point", "id": "D", "at": [0, 4, 0]},
+    {"type": "pyramid", "id": "P", "base": ["A", "B", "C", "D"], "apex": "S", "height": 5},
+    {"type": "projection", "id": "H", "point": "S", "onto": ["A", "B", "C"], "label_position": "below"},
+    {"type": "segment", "points": ["S", "H"]},
+    {"type": "segment", "points": ["A", "C"]},
+    {"type": "segment", "points": ["B", "D"]},
+    {"type": "right_angle", "at": "H", "between": ["S", "B"]},
+    {"type": "measure", "name": "SA", "distance": ["S", "A"]},
+    {"type": "measure", "name": "angle_SA_base", "angle": ["S", "A", "A", "B", "C"]}
+  ],
+  "style": {
+    "P": {"fill": "cyan!40"}, "edges": {"width": 1.1},
+    "hidden_edges": {"color": "gray", "line": "dotted"},
+    "SH": {"color": "red!80!black", "width": 1.4},
+    "right_angle": {"color": "red!80!black"},
+    "SA": {"color": "blue!80!black", "width": 1.6},
+    "S": {"color": "red!80!black", "label": "S"},
+    "H": {"label": "O"}
+  }
 }
 ```
 
+</details>
+
+**Required:** `steps`: the points, then the solids and what is drawn on them. Everything else has a default.
+
+- **Direction and place:** `config.view` turns the solid: `projection`, `angle` and `ratio` for a cavalier view,
+  `azimuth` and `elevation` for the others. Hidden edges follow.
+- **Show or hide:** `"hidden_edges": false`, `"SH": false` or `"A": false` hides one element; `labels` in `config`
+  turns off every name.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `solids`, `pyramid`, `P`, `edges`, `hidden_edges`, `DC`, `CB`, `BA`, `AD`, `BS`, `SA`, `CS`, `DS`,
+  `segments`, `SH`, `AC`, `BD`, `right_angle`, `points`, `H`, `A`, `B`, `C`, `D`, `S`.
 - Solids: cube, cuboid, prism, pyramid, frustum, tetrahedron, cylinder, cone and sphere.
   Points built on them: midpoints, centroids, projections, intersections. Plane
   sections, vectors, planes and a coordinate system, seen from any view.
@@ -2402,29 +3590,56 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
 ### `chemistry`: molecules, equations and reaction schemes
 
 <p align="center">
-  <img src="docs/gallery/chemistry/drugs.png" alt="Six drug molecules drawn from SMILES" height="230">
+  <img src="docs/gallery/chemistry/complete.png" alt="Equation of an esterification with skeletal formulas and coloured oxygen atoms" height="150">
 </p>
-<p align="center">
-  <img src="docs/gallery/chemistry/esterification.png" alt="Esterification reaction scheme" height="110">
-</p>
-<p align="center">
-  <img src="docs/gallery/chemistry/combustion_balanced.png" alt="Balanced combustion equation" height="40">
-</p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "config": {"columns": 3},
+  "config": {"display": "skeletal", "aromatic": "kekule", "columns": 4, "show_formula": false},
   "scene": {
-    "type": "molecules",
-    "molecules": [
-      {"smiles": "CC(=O)Oc1ccccc1C(=O)O", "label": "aspirin"},
-      {"smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C", "label": "caffeine"},
-      {"smiles": "CC12CCC3C(CCC4=CC(=O)CCC34C)C1CCC2O", "label": "testosterone"}
-    ]
+    "type": "reaction",
+    "stages": [
+      [
+        {"smiles": "CC(=O)O", "label": "ethanoic acid", "rotate": 0, "flip": false},
+        {"smiles": "CCO", "label": "ethanol", "rotate": 0, "flip": false}
+      ],
+      [
+        {"smiles": "CC(=O)OCC", "label": "ethyl ethanoate", "rotate": 0, "flip": false},
+        {"formula": "H2O", "label": "water", "rotate": 0, "flip": false}
+      ]
+    ],
+    "arrows": [{"kind": "<=>", "above": "H2SO4", "below": "heat", "length": 1.8}],
+    "check_balance": true
+  },
+  "style": {
+    "bonds": {"width": 1}, "O": {"color": "red!80!black"},
+    "ethanoic_acid": {"color": "blue!70!black"},
+    "arrow_1": {"color": "gray!50!black", "width": 1.2},
+    "conditions": {"color": "violet", "size": 8},
+    "plus": {"size": 14}, "captions": {"italic": true},
+    "name_ethyl_ethanoate": {"bold": true}
   }
 }
 ```
 
+</details>
+
+**Required:** the `scene`: `molecules`, an `equation`, or a `reaction` with its `stages` and `arrows`. A molecule is a
+`smiles` or a `formula`. Everything else has a default.
+
+- **Direction and place:** `rotate` turns a molecule and `flip` mirrors it; the `kind` of an arrow is `->`, `<=>`,
+  `<->`...
+- **Show or hide:** `"captions": false` hides the names, `"conditions": false` what is written on the arrow,
+  `"water": false` one molecule.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `molecules`, `C2H4O2`, `ethanoic_acid`, `bonds`, `single_bonds`, `bond_c_c`, `C2H6O`, `ethanol`,
+  `C4H8O2`, `ethyl_ethanoate`, `bond_1`, `double_bonds`, `bond_c_o`, `bond_2`, `atoms`, `O`, `atom_3`, `atom_4`,
+  `plus`, `arrows`, `arrow_1`, `conditions`, `above_1`, `H2O`, `captions`, `name_ethyl_ethanoate`...
+  `rockcompass elements chemistry` lists them all.
 - Three scenes: `molecules` (a grid of labelled structures), `equation` (written as text,
   checked atom by atom and charge by charge, balanced on request) and `reaction` (stages
   joined by arrows `->`, `<=>`, `<->`, `<-` or the retrosynthesis arrow `=>`, with
@@ -2919,23 +4134,52 @@ what you want to change.
 ### `beam`: beams, reactions, shear force and bending moment
 
 <p align="center">
-  <img src="docs/gallery/beam/simply_supported.png" alt="Simply supported beam with its shear and moment diagrams" height="300">
-  <img src="docs/gallery/beam/continuous_beam.png" alt="Continuous beam over three supports with its deflection" height="300">
+  <img src="docs/gallery/beam/complete.png" alt="Simply supported beam with its shear and moment diagrams in two colours" height="300">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "length": 6,
-  "supports": [
-    {"name": "A", "x": 0, "type": "pin"},
-    {"name": "B", "x": 6, "type": "roller"}
-  ],
+  "title": "Simply supported beam", "length": 6, "length_unit": "m", "force_unit": "kN",
+  "supports": [{"name": "A", "x": 0, "type": "pin"}, {"name": "B", "x": 6, "type": "roller"}],
   "point_loads": [{"name": "F", "x": 2, "value": 20}],
-  "distributed_loads": [{"name": "q", "x_start": 0, "x_end": 6, "q_start": 10}],
-  "show": {"reactions": "values"}
+  "distributed_loads": [{"name": "q", "x_start": 0, "x_end": 6, "q_start": 10, "q_end": 10}],
+  "show": {
+    "load_values": true, "dimensions": true, "reactions": "values", "shear": "drawn",
+    "moment": "drawn", "deflection": "none", "values": true, "max_moment": true
+  },
+  "moment_positive_down": true, "shear_convention": "left", "shear_symbol": "V",
+  "decimal_sign": ".", "decimals": 2,
+  "style": {
+    "beam": {"fill": "gray!25"},
+    "F": {"color": "red!80!black", "width": 2, "length": 1.6},
+    "q": {"color": "blue!80!black", "fill": "blue!10", "label": "g"},
+    "reactions": {"color": "green!50!black"},
+    "shear": {"color": "orange!90!black", "fill": "orange!25"},
+    "moment": {"color": "violet", "fill": "violet!15"},
+    "M_max": {"bold": true},
+    "dimensions": {"color": "gray"},
+    "title": {"size": 13}
+  }
 }
 ```
 
+</details>
+
+**Required:** `length` and `supports`. The loads go in `point_loads`, `distributed_loads` and `couples`. Everything
+else has a default.
+
+- **Direction and place:** a negative `value` turns a force upwards; `moment_positive_down` draws the moments on
+  either side of the axis and `shear_convention` changes the sign of V.
+- **Show or hide:** `show` chooses the diagrams and the reactions (`values`, `names`, `none`); `"dimensions": false`
+  or `"F": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `beam`, `supports`, `ground`, `support_a`, `support_b`, `loads`, `point_loads`, `F`, `distributed_loads`,
+  `q`, `support_names`, `A`, `B`, `reactions`, `R_A`, `R_B`, `dimensions`, `title`, `diagrams`, `shear`, `moment`,
+  `axis`, `diagram_names`, `shear_zeros`, `maximum`, `M_max`... `rockcompass elements beam` lists them all.
 - Pin, roller and fixed supports; point loads, uniform, triangular and trapezoidal
   loads, couples. The beam is drawn with its dimensions, and under it the shear force
   V(x), the bending moment M(x) and, on request, the deflected shape, all aligned.
@@ -2958,19 +4202,54 @@ what you want to change.
 ### `steel_frame`: trusses and portal frames, solved by the method of joints
 
 <p align="center">
-  <img src="docs/gallery/steel_frame/roof_truss_forces.png" alt="Pitched Pratt truss with its joint loads, reactions and member forces" height="230">
-  <img src="docs/gallery/steel_frame/portal_frame_truss.png" alt="Portal frame with a truss on two columns" height="230">
+  <img src="docs/gallery/steel_frame/complete.png" alt="Pratt roof truss with its compressed chord in blue and its bottom chord in red" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "span": 12, "panels": 6, "slope": 25,
+  "structure": "truss", "span": 12, "shape": "pitched", "truss": "pratt", "panels": 6,
+  "slope": 25,
+  "profiles": {
+    "top_chord": "L 70×70×7", "bottom_chord": "L 60×60×6", "verticals": "L 40×40×4",
+    "diagonals": "L 50×50×5"
+  },
   "panel_point_load": 10,
-  "profiles": {"top_chord": "L 70x70x7", "bottom_chord": "L 60x60x6"},
-  "show": {"node_numbers": true, "forces": true}
+  "show": {
+    "dimensions": true, "profiles": true, "node_numbers": true, "member_labels": false,
+    "loads": true, "reactions": "values", "forces": true
+  },
+  "decimal_sign": ".",
+  "style": {
+    "top_chord": {"color": "blue!80!black", "width": 2.4},
+    "bottom_chord": {"color": "red!80!black", "width": 2.4},
+    "verticals": {"color": "gray!60!black"},
+    "diagonals": {"color": "orange!80!black", "width": 1.4},
+    "loads": {"color": "green!45!black"},
+    "nodes": {"fill": "white"}, "member_forces": {"size": 7}, "node_numbers": {"bold": true},
+    "V_A": {"color": "violet"}, "V_B": {"color": "violet"},
+    "dimensions": {"color": "gray"}
+  }
 }
 ```
 
+</details>
+
+**Required:** `span`; `shape`, `truss`, `panels` and `slope` have a default. The loads go in `panel_point_load` or
+`loads`. Everything else has a default.
+
+- **Direction and place:** loads go down; a negative value lifts the roof. `truss` sends the diagonals one way
+  (`pratt`) or the other (`howe`).
+- **Show or hide:** `show` turns off the loads, the node numbers, the forces or the profiles; `"b_18": false`,
+  `"V_B": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `members`, `bottom_chord`, `b_1`, `b_2`, `top_chord`, `verticals`, `diagonals`, `nodes`, `ground`,
+  `supports`, `loads`, `load_1`, `load_3`, `V_A`, `V_B`, `node_numbers`, `node_1`, `forces`, `member_forces`,
+  `force_b1`, `force_b2`, `member_labels`, `dimensions`, `dimension_1`, `dimension_2`, `extension_lines`...
+  `rockcompass elements steel_frame` lists them all.
 - Pitched trusses and parallel-chord girders in Pratt, Howe or Warren patterns, and
   portal frames carrying a truss or solid-web rafters on pinned or fixed column bases.
 - Joints and members are numbered left to right, so a statement can quote them; give
@@ -2990,18 +4269,46 @@ what you want to change.
 ### `steel_profile`: steel sections with their computed properties
 
 <p align="center">
-  <img src="docs/gallery/steel_profile/comparison.png" alt="HEA 200, IPE 300, UPN 200 and an angle at one scale" height="230">
-  <img src="docs/gallery/steel_profile/catalogue_extract.png" alt="IPE, UPN and angle with their properties" height="230">
+  <img src="docs/gallery/steel_profile/complete.png" alt="Section of an IPE 400 beam filled in blue, with its dimensions and properties" height="260">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "profiles": ["IPE 200", "UPN 160", "L 60x60x6"],
-  "show": {"properties": true, "principal_axes": true, "radii": true},
-  "decimal_sign": ","
+  "profiles": ["IPE 400"], "title": "IPE 400 beam",
+  "show": {
+    "dimensions": true, "axes": true, "principal_axes": false, "centroid": true,
+    "properties": true, "radii": true
+  },
+  "decimal_sign": ".",
+  "style": {
+    "IPE_400": {"fill": "blue!15", "width": 1.6},
+    "hatching": {"color": "blue!60"},
+    "axes": {"color": "red!80!black"},
+    "dimensions": {"color": "gray!60!black"},
+    "r": {"color": "orange!80!black"},
+    "name_ipe_400": {"bold": true},
+    "I_y": {"color": "red!80!black"},
+    "title": {"size": 12}
+  }
 }
 ```
 
+</details>
+
+**Required:** `profiles`, one name or several (`IPE 400`, `HEA 200`, `UPN 120`, `L 80x80x8`). Everything else has a
+default.
+
+- **Direction and place:** the section stands on its strong axis; several profiles are drawn side by side.
+- **Show or hide:** `show` turns off the dimensions, the axes, the centroid, the properties or the radii;
+  `"dimension_2": false`, `"z": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `hatching`, `sections`, `IPE_400`, `center_lines`, `axes`, `y`, `z`, `principal_axes`, `dimensions`,
+  `dimension_1`, `dimension_2`, `radii`, `labels`, `leaders`, `r`, `centroid`, `names`, `name_ipe_400`, `properties`,
+  `A`, `m`, `I_y`, `I_z`, `title`, `scale`... `rockcompass elements steel_profile` lists them all.
 - Give only the designations: IPE 80 to 600, HEA 100 to 500, HEB 100 to 300, UPN 80 to
   300 and equal-leg angles from L 20x20x3 to L 120x120x12. The dimensions come from the
   standard catalogue.
@@ -3021,22 +4328,48 @@ what you want to change.
 ### `reinforced_concrete`: reinforcement drawings with their steel areas
 
 <p align="center">
-  <img src="docs/gallery/reinforced_concrete/beam_section_elevation.png" alt="Beam section and half elevation with its stirrups" height="230">
-  <img src="docs/gallery/reinforced_concrete/footing_section_plan.png" alt="Pad footing section and plan of its bottom mesh" height="230">
+  <img src="docs/gallery/reinforced_concrete/complete.png" alt="Section and elevation of a reinforced concrete beam, bars in red and stirrups in blue" height="220">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "element": "beam",
-  "view": "section_and_elevation",
-  "width": 20, "height": 40, "length": 400,
+  "element": "beam", "view": "section_and_elevation", "section_name": "A", "width": 20,
+  "height": 40, "length": 400, "support_width": 20, "blinding": true,
   "bottom": [{"count": 3, "diameter": 14}],
   "top": {"count": 2, "diameter": 10},
-  "stirrups": {"diameter": 6, "first": 7,
-               "spacings": [{"count": 3, "spacing": 12}, {"spacing": 20}]}
+  "stirrups": {"diameter": 6, "first": 7, "spacings": [{"count": 3, "spacing": 12}, {"spacing": 20}]},
+  "show": {"dimensions": true, "bar_labels": true, "stirrup_spacing": true, "steel_area": false},
+  "bar_notation": "phi", "decimal_sign": ".",
+  "style": {
+    "concrete": {"fill": "gray!15"},
+    "stirrups": {"color": "blue!80!black", "width": 1.4},
+    "bottom_1_bars": {"color": "red!80!black", "fill": "red!80!black"},
+    "top_bars": {"color": "orange!90!black", "fill": "orange!90!black"},
+    "bar_labels": {"bold": true},
+    "dimensions": {"color": "gray!60!black"},
+    "supports": {"fill": "brown!25"},
+    "view_names": {"size": 11}
+  }
 }
 ```
 
+</details>
+
+**Required:** nothing: `element` is a `beam`, a `column` or a `footing` and every size has a default; `bottom`, `top`
+and `stirrups` give the steel. Everything else has a default.
+
+- **Direction and place:** `view` draws the section, the elevation or both; `top` and `bottom` say where the bars go.
+- **Show or hide:** `show` turns off the dimensions, the names of the bars or the spacings; `"stirrups": false`,
+  `"concrete": {"fill": "none"}`.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `concrete`, `stirrups`, `bottom_1_bars`, `top_bars`, `bars`, `labels`, `leaders`, `bar_labels`,
+  `dimensions`, `dimension_1`, `dimension_2`, `view_names`, `scale`, `steel_area`, `hatching`, `supports`,
+  `break_line`, `center_lines`, `axis_name`, `section_marks`, `stirrup_spacing`...
+  `rockcompass elements reinforced_concrete` lists them all.
 - Beams (section, elevation or both, up to three bottom layers and top bars),
   rectangular or circular columns with their ties, and pad footings (section and plan of
   the bottom mesh, starter bars), in centimetres with bar diameters in millimetres.
@@ -3054,23 +4387,80 @@ what you want to change.
 ### `building_plan`: floor plans and foundation plans, with their quantities
 
 <p align="center">
-  <img src="docs/gallery/building_plan/two_bedroom_house.png" alt="Floor plan of a two-bedroom house with doors, windows, areas and dimensions" height="260">
-  <img src="docs/gallery/building_plan/foundation_plan.png" alt="Foundation plan of the same house with its strip footings" height="260">
+  <img src="docs/gallery/building_plan/complete.png" alt="Floor plan of a two-bedroom house with coloured rooms, doors and dimensions" height="300">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "figure": "plan", "title": "Two-bedroom house",
   "rooms": [
     {"name": "Living room", "x0": 0, "y0": 0, "x1": 5, "y1": 4},
-    {"name": "Kitchen", "x0": 5, "y0": 0, "x1": 8, "y1": 4}
+    {"name": "Kitchen", "x0": 5, "y0": 0, "x1": 8, "y1": 2.5},
+    {"name": "Shower", "x0": 5, "y0": 2.5, "x1": 8, "y1": 4},
+    {"name": "Bedroom 1", "x0": 0, "y0": 4, "x1": 4, "y1": 7.5},
+    {"name": "Bedroom 2", "x0": 4, "y0": 4, "x1": 8, "y1": 7.5}
   ],
   "openings": [
-    {"room": "Living room", "side": "south", "position": 1.8, "width": 0.9},
-    {"room": "Kitchen", "side": "east", "position": 1.4, "width": 1.2, "type": "window"}
-  ]
+    {
+      "room": "Living room", "side": "south", "position": 1.8, "width": 0.9, "type": "door",
+      "hinge": "left", "opens_inside": true, "sill": 1
+    },
+    {
+      "room": "Living room", "side": "west", "position": 1.2, "width": 1.2, "type": "window",
+      "hinge": "left", "opens_inside": true, "sill": 1
+    },
+    {
+      "room": "Living room", "side": "east", "position": 1, "width": 0.8, "type": "door",
+      "opens_inside": false
+    },
+    {"room": "Kitchen", "side": "south", "position": 1, "width": 1, "type": "window"},
+    {"room": "Shower", "side": "east", "position": 0.4, "width": 0.6, "type": "window"},
+    {"room": "Shower", "side": "south", "position": 0.3, "width": 0.7, "type": "door", "hinge": "right"},
+    {"room": "Bedroom 1", "side": "south", "position": 2.6, "width": 0.8, "type": "door"},
+    {"room": "Bedroom 1", "side": "north", "position": 1.4, "width": 1.2, "type": "window"},
+    {
+      "room": "Bedroom 2", "side": "south", "position": 0.3, "width": 0.8, "type": "door",
+      "hinge": "right"
+    },
+    {"room": "Bedroom 2", "side": "north", "position": 1.4, "width": 1.2, "type": "window"}
+  ],
+  "exterior_wall": 0.2, "interior_wall": 0.15, "wall_height": 3, "footing_width": 0.6,
+  "footing_depth": 0.3,
+  "show": {"dimensions": true, "room_names": true, "areas": true, "opening_widths": false, "north": true},
+  "decimal_sign": ".",
+  "style": {
+    "exterior_walls": {"fill": "gray!70"},
+    "interior_walls": {"fill": "gray!35"},
+    "living_room": {"fill": "yellow!18"},
+    "kitchen": {"fill": "orange!18"},
+    "shower": {"fill": "cyan!18"},
+    "bedroom_1": {"fill": "green!12"},
+    "bedroom_2": {"fill": "green!12", "label": "Children"},
+    "doors": {"color": "brown"}, "windows": {"color": "blue"}, "room_names": {"bold": true},
+    "areas": {"color": "gray!60!black"},
+    "dimensions": {"color": "gray!70!black"}
+  }
 }
 ```
 
+</details>
+
+**Required:** `rooms`, each with its corners in metres. Doors and windows go in `openings`. Everything else has a
+default.
+
+- **Direction and place:** a door opens where you say: `side` is the wall, `hinge` its end (`left` or `right`),
+  `opens_inside` the room it opens into.
+- **Show or hide:** `show` turns off the dimensions, the areas, the room names or the north; `"door_2": false` or
+  `"kitchen": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `rooms`, `living_room`, `kitchen`, `shower`, `bedroom_1`, `bedroom_2`, `walls`, `exterior_walls`,
+  `interior_walls`, `openings`, `doors`, `door_1`, `door_2`, `swing`, `opening_widths`, `windows`, `window_1`,
+  `window_2`, `room_names`, `areas`, `dimensions`, `extension_lines`, `dimension_1`, `dimension_2`, `north`,
+  `title`... `rockcompass elements building_plan` lists them all.
 - Rooms are rectangles given by the axes of their walls; the tool finds the exterior
   walls and the partitions, closes the corners and the junctions.
 - Doors open with their swing (two leaves when wide), windows show their glass; room
@@ -3088,14 +4478,42 @@ what you want to change.
 ### `building_section`: floors, flat roofs and timber trusses, with parts to name
 
 <p align="center">
-  <img src="docs/gallery/building_section/flat_roof_statement.png" alt="Flat roof with numbered layers, upstand and parapet" height="200">
-  <img src="docs/gallery/building_section/timber_truss_names.png" alt="King post truss with struts and purlins, parts named" height="200">
+  <img src="docs/gallery/building_section/complete.png" alt="Section through a solid slab floor, with coloured materials and named parts" height="230">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
 ```json
-{"kind": "flat_roof", "slope_percent": 2, "roof_length": 7.5, "min_thickness": 4}
+{
+  "kind": "solid_slab_floor", "labels": "names", "dimensions": true,
+  "title": "Solid slab floor on a load-bearing wall",
+  "decimal_sign": ".", "slab_thickness": 15, "floor_finish": "tiles", "show_wall": true,
+  "style": {
+    "slab": {"fill": "gray!30"},
+    "bars": {"color": "red!80!black", "fill": "red!80!black"},
+    "screed": {"fill": "yellow!35"},
+    "tiles": {"fill": "orange!60"}, "wall": {"fill": "brown!30"},
+    "label_bars": {"label": "steel mesh", "color": "red!80!black"},
+    "leaders": {"color": "gray", "width": 0.4},
+    "dimensions": {"color": "blue!70!black"},
+    "title": {"size": 12, "bold": true}
+  }
+}
 ```
 
+</details>
+
+**Required:** nothing: `kind` chooses the detail (`solid_slab_floor`, `beam_block_floor`, `batten_floor`, `flat_roof`,
+`roof_truss`) and every size has a default. Everything else has a default.
+
+- **Direction and place:** the slab spans to the right of its wall; `show_wall` takes the wall off.
+- **Show or hide:** `labels` writes names, numbers or nothing; `"screed": false`, `"label_bars": false` or
+  `"dimensions": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `wall`, `slab`, `bars`, `screed`, `tiles`, `break_line`, `dimensions`, `units`, `labels`, `label_tiles`,
+  `label_screed`, `leaders`, `title`... `rockcompass elements building_section` lists them all.
 - Five schematic sections of construction technology: rib-and-block floor, solid slab
   floor, timber floor on battens, flat roof with its layers, timber king post truss.
 - Circled numbers for the student to name, or the names written for the lesson and the
@@ -3343,14 +4761,46 @@ A teaching diagram, as above: places and heights are not checked.
 ### `sheet_metal`: developments of sheet metal parts
 
 <p align="center">
-  <img src="docs/gallery/sheet_metal/frustum_outside_diameters.png" alt="Frustum of a cone with its half plan and its development as a ring sector" height="240">
-  <img src="docs/gallery/sheet_metal/oblique_cylinder_table.png" alt="Cylinder cut by an oblique plane with its development and the table of generatrix lengths" height="240">
+  <img src="docs/gallery/sheet_metal/complete.png" alt="Frustum and its development, with coloured generatrices" height="260">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
 ```json
-{"part": "frustum", "large_diameter": 400, "small_diameter": 200, "height": 250, "thickness": 2}
+{
+  "part": "frustum", "figure": "part_and_development", "thickness": 3,
+  "diameter_type": "outside", "generatrices": 16, "height": 300, "large_diameter": 500,
+  "small_diameter": 150,
+  "show": {"dimensions": true, "generatrices": true, "values": true, "table": false},
+  "decimal_sign": ".",
+  "style": {
+    "development": {"fill": "cyan!15", "color": "blue!80!black", "width": 1.6},
+    "elevation": {"fill": "gray!12"},
+    "generatrices": {"color": "orange!80!black", "width": 0.5},
+    "generatrix_numbers": {"size": 7, "color": "orange!60!black"},
+    "center_lines": {"color": "red!70!black"},
+    "dimensions": {"color": "gray!60!black"},
+    "construction_lines": {"color": "gray", "line": "dashed"},
+    "view_names": {"bold": true},
+    "theta": {"color": "red!80!black"}
+  }
+}
 ```
 
+</details>
+
+**Required:** `part`; each part has its sizes (here `height`, `large_diameter` and `small_diameter`). Everything else
+has a default.
+
+- **Direction and place:** `figure` draws the part, its development or both.
+- **Show or hide:** `show` turns off the dimensions, the generatrices or their numbers; `"construction_lines": false`,
+  `"dimension_4": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `elevation`, `center_lines`, `generatrices`, `dimensions`, `varnothing`, `dimension_3`, `plan_view`,
+  `generatrix_numbers`, `view_names`, `development`, `construction_lines`, `points`, `S`, `dimension_4`,
+  `dimension_5`, `sector_angle`, `theta`, `scale`.
 - Six parts of plate work: cylindrical shell, cylinder cut by an oblique plane, frustum of
   a cone, branch pipe on a main pipe, segmented elbow and a part bent in a press brake.
 - The part in elevation with a half plan divided into numbered generatrices, and its
@@ -3367,17 +4817,55 @@ A teaching diagram, as above: places and heights are not checked.
 ### `project_schedule`: PERT, MPM and Gantt
 
 <p align="center">
-  <img src="docs/gallery/project_schedule/site_pert_solution.png" alt="PERT network of a site project with event dates, two dummy tasks and the critical path in bold" height="230">
-  <img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="Gantt chart of the same project on real working days, critical tasks dark and total floats dashed" height="230">
+  <img src="docs/gallery/project_schedule/complete.png" alt="Gantt chart of a building site with its critical path in red" height="260">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
 ```json
-{"figure": "pert", "solution": true, "tasks": [
-  {"id": "A", "duration": 2}, {"id": "B", "duration": 4, "predecessors": "A"},
-  {"id": "C", "duration": 6, "predecessors": "A"}, {"id": "D", "duration": 5, "predecessors": "B"},
-  {"id": "F", "duration": 4, "predecessors": "C, D"}]}
+{
+  "tasks": [
+    {"id": "A", "duration": 2, "workers": 3, "label": "Site setup"},
+    {"id": "B", "duration": 4, "predecessors": ["A"], "workers": 5, "label": "Earthworks"},
+    {"id": "C", "duration": 6, "predecessors": ["A"], "workers": 1, "label": "Order of steel"},
+    {"id": "D", "duration": 5, "predecessors": ["B"], "workers": 6, "label": "Foundations"},
+    {"id": "E", "duration": 3, "predecessors": ["B"], "workers": 4, "label": "Drainage"},
+    {"id": "F", "duration": 4, "predecessors": ["C", "D"], "workers": 5, "label": "Steel frame"},
+    {"id": "G", "duration": 3, "predecessors": ["D", "E"], "workers": 4, "label": "Ground slab"},
+    {"id": "H", "duration": 3, "predecessors": ["F"], "workers": 3, "label": "Roofing"},
+    {"id": "I", "duration": 2, "predecessors": ["G", "H"], "workers": 2, "label": "Finishes"}
+  ],
+  "duration_unit": "days", "figure": "gantt", "solution": true,
+  "show": {
+    "durations": true, "dates": true, "critical_path": true, "floats": true, "bars": true,
+    "curve": true, "ranks": true, "workers": true, "labels": true
+  },
+  "calendar": {"start": "2027-01-25", "working_days": ["mon", "tue", "wed", "thu", "fri"]},
+  "gantt_schedule": "earliest", "rank_column": true, "decimal_sign": ".",
+  "style": {
+    "bars": {"fill": "cyan!35", "color": "cyan!50!black"},
+    "critical_path": {"fill": "red!45", "color": "red!70!black"},
+    "floats": {"color": "gray", "line": "dotted"},
+    "C": {"fill": "yellow!50"}, "grid": {"color": "gray!35"}, "months": {"bold": true},
+    "task_names": {"size": 8}, "legend": {"size": 8}
+  }
+}
 ```
 
+</details>
+
+**Required:** `tasks`, each with its `id`, its `duration` and its `predecessors`. Everything else has a default.
+
+- **Direction and place:** `gantt_schedule` places the bars at the `earliest` or at the `latest` dates; `calendar`
+  gives real days.
+- **Show or hide:** `show` turns off the floats, the critical path, the dates or the names; `"E": false` hides one
+  task, `"months": false` a header.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `descriptions`, `bars`, `critical_path`, `grid`, `frame`, `rows`, `time_axis`, `tasks_title`, `days`,
+  `months`, `tasks`, `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `I`, `task_names`, `floats`, `float_c`, `float_e`,
+  `float_g`, `legend`.
 - Tasks with their predecessors, durations and workers; one call per figure: the
   precedence table, the table of ranks, the PERT network (activity on arrow), the MPM
   network (activity on node), the Gantt chart and the workload histogram.
@@ -3391,16 +4879,47 @@ A teaching diagram, as above: places and heights are not checked.
 ### `mechanical_drawing`: views of a machined part
 
 <p align="center">
-  <img src="docs/gallery/mechanical_drawing/guide_plate_iso_comma.png" alt="Guide plate in section A-A, top and left views and an isometric view, with counterbored holes, a pocket and a slot" height="260">
-  <img src="docs/gallery/mechanical_drawing/shaft_with_keyway.png" alt="Stepped shaft with a keyway in front, top and left views with its diameters and step lengths" height="260">
+  <img src="docs/gallery/mechanical_drawing/complete.png" alt="Flange in section and seen from above, with blue hatching and red centre lines" height="300">
 </p>
 
+<details>
+<summary>Full JSON</summary>
+
 ```json
-{"name": "Support", "base": {"type": "block", "length": 120, "width": 80, "height": 15},
- "features": [{"type": "hole", "x": 18, "y": 22, "diameter": 12}, {"type": "hole", "x": 102, "y": 22, "diameter": 12},
-              {"type": "boss", "x": 60, "y": 60, "length": 70, "width": 15, "height": 40}]}
+{
+  "name": "Flange", "material": "cast_iron",
+  "base": {"type": "disc", "diameter": 160, "thickness": 15, "chamfer": 0},
+  "features": [
+    {"type": "bore", "diameter": 80, "start_angle": 0},
+    {"type": "hole_circle", "diameter": 12, "count": 8, "pitch_diameter": 120, "start_angle": 22.5}
+  ],
+  "views": ["front", "top"], "section": true,
+  "show": {"hidden_edges": true, "dimensions": true, "axes": true, "title_block": true, "mass": true},
+  "decimal_sign": ".",
+  "style": {
+    "outlines": {"width": 1.6},
+    "hatching": {"color": "blue!70!black", "width": 0.4},
+    "center_lines": {"color": "red!80!black"},
+    "dimensions": {"color": "gray!60!black"},
+    "view_names": {"bold": true},
+    "section_marks": {"color": "red!80!black"},
+    "title_block": {"fill": "yellow!15"}
+  }
+}
 ```
 
+</details>
+
+**Required:** `base`, the starting solid. The machining goes in `features`. Everything else has a default.
+
+- **Direction and place:** `views` lists the faces to draw (`front`, `top`, `left`, `right`, `iso`...), in first-angle
+  projection.
+- **Show or hide:** `show` turns off the hidden edges, the dimensions, the axes, the title block or the mass;
+  `"section_marks": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `front_view`, `hatching`, `top_view`, `outlines`, `hidden_edges`, `view_names`, `center_lines`,
+  `section_marks`, `dimensions`, `dimension_1`, `varnothing`, `labels`, `leaders`, `title_block`.
 - A block, a flat disc or a stepped shaft, with drilled and counterbored holes,
   counterbores, a central bore, circles of holes, pockets, slots, bosses, grooves and
   keyways: the part is described by its features, never by lines.
@@ -3421,18 +4940,46 @@ A teaching diagram, as above: places and heights are not checked.
 ### `foundation_section`: wall foundations with their bill of quantities
 
 <p align="center">
-  <img src="docs/gallery/foundation_section/block_wall_quantities.png" alt="Block wall on a strip footing with its names and dimensions" height="230">
-  <img src="docs/gallery/foundation_section/concrete_wall_slab_comma.png" alt="Concrete basement wall with a slab on hardcore" height="230">
+  <img src="docs/gallery/foundation_section/complete.png" alt="Section through a wall and its strip footing, with a colour for each material" height="300">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "footing_width": 60, "footing_height": 20, "sloped_top_height": 15,
-  "wall_thickness": 20, "wall_height": 320, "ring_beam_height": 20,
-  "ground_above_footing": 10, "wall_length": 24
+  "title": "Section through a facade wall", "lean_thickness": 5, "lean_overhang": 5,
+  "footing_width": 60, "footing_height": 20, "wall_thickness": 20, "wall_height": 320,
+  "wall_material": "blocks", "ring_beam_height": 20, "ground_above_footing": 10,
+  "trench_overwidth": 0, "labels": "names", "dimensions": true, "wall_length": 24,
+  "cement_reinforced": 350, "cement_lean": 150, "cement_bag": 50, "decimal_sign": ".",
+  "style": {
+    "footing": {"fill": "gray!35"}, "lean": {"fill": "gray!15"}, "wall": {"fill": "orange!25"},
+    "ring_beam": {"fill": "red!25"},
+    "backfill": {"fill": "brown!20"},
+    "ground": {"color": "brown!70!black"},
+    "label_wall": {"label": "block wall"},
+    "label_footing": {"bold": true},
+    "dimensions": {"color": "blue!70!black"},
+    "title": {"size": 12, "bold": true}
+  }
 }
 ```
 
+</details>
+
+**Required:** nothing: every size has a default. Give `wall_length` to get the quantities. Everything else has a
+default.
+
+- **Direction and place:** the ground is on the left of the wall; `floor` adds a slab on the other side.
+- **Show or hide:** `labels` writes names, numbers or nothing; `"trench": false`, `"backfill": false` or
+  `"dimensions": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`, `size`, `label`, `write`,
+  `position`... See [Style](#style-the-look-of-every-element).
+- **Names:** `ground`, `trench`, `hatching`, `backfill`, `lean`, `footing`, `wall`, `ring_beam`, `break_mark`,
+  `leaders`, `labels`, `label_lean`, `label_footing`, `label_sloped_top`, `label_ring_beam`, `dimensions`,
+  `dimension_1`, `dimension_2`, `extension_lines`, `ground_name`, `title`, `scale`...
+  `rockcompass elements foundation_section` lists them all.
 - The cross-section of a quantity surveying exercise: blinding, footing with a sloped
   top, wall in blocks, bricks, rubble stone or concrete, ring beam, trench, backfill,
   natural ground and a slab on hardcore, dimensioned in cm at a standard scale.

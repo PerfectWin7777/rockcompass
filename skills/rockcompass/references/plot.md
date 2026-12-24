@@ -135,3 +135,61 @@ The facts give the local maximum at `x = 1 - \sqrt{2}`, the local minimum at
 
 The facts give the tangent `y = 3 x - \frac{13}{4}` and the area
 `\frac{14}{3}`.
+
+## Complete example and appearance
+
+**Required:** `elements`, with a `type` and an `expression` for a function. Everything
+else has a default.
+
+```json
+{
+  "config": {
+    "title": "$f(x) = x^3 - 3x + 1$", "x_label": "$x$", "y_label": "$y$",
+    "x_range": [-2.5, 2.5], "y_range": [-3, 5], "axes": "middle", "grid": "major", "x_step": 1,
+    "y_step": 1, "width": 10, "equal_axes": false, "legend": false,
+    "legend_position": "north east"
+  },
+  "elements": [
+    {
+      "type": "function", "expression": "x^3 - 3x + 1",
+      "label": {"text": "\\mathcal{C}_f", "pos": 0.92, "anchor": "right"}
+    },
+    {
+      "type": "points",
+      "coordinates": [[-1, 3]],
+      "labels": ["M(-1, 3)"], "label_anchor": "above", "projections": true,
+      "style": {"color": "red"}
+    },
+    {
+      "type": "points",
+      "coordinates": [[1, -1]],
+      "labels": ["m(1, -1)"], "label_anchor": "below right", "projections": true,
+      "style": {"color": "red"}
+    },
+    {
+      "type": "tangent", "expression": "x^3 - 3x + 1", "at_x": 0, "domain": [-1.2, 1.4],
+      "style": {"color": "teal", "line": "dashed"},
+      "label": {"text": "T_0", "pos": 1.0, "anchor": "right"}
+    }
+  ],
+  "style": {
+    "C_f": {"color": "blue!80!black", "width": 1.8, "label": "y = f(x)"},
+    "T_0": {"color": "orange!90!black", "line": "dashed"},
+    "points": {"color": "red!80!black", "size": 1.3},
+    "projections": {"color": "gray", "line": "dotted"},
+    "grid": {"color": "gray!25"}, "axis": {"width": 1}, "title": {"size": 13}
+  }
+}
+```
+
+- **Direction and place:** `x_range` and `y_range` frame the figure, `axes` puts them in
+  the middle, on the left or in a box; `anchor` moves a name.
+- **Show or hide:** `"projections": false`, `"grid": false`, `"tick_labels": false` or
+  `"T_0": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("plot", spec)` lists the names of
+  a figure.
+- **Names:** `grid`, `axis`, `ticks`, `x_axis`, `y_axis`, `tick_labels`, `curves`,
+  `curve_1`, `C_f`, `points`, `points_1`, `points_2`, `projections`, `tangents`,
+  `tangent_1`, `T_0`, `tangent_point`, `axis_labels`, `x_label`, `x`, `y_label`, `y`,
+  `title`.

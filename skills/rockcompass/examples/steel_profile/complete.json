@@ -1,0 +1,42 @@
+{
+  "profiles": [
+    "IPE 400"
+  ],
+  "title": "IPE 400 beam",
+  "show": {
+    "dimensions": true,
+    "axes": true,
+    "principal_axes": false,
+    "centroid": true,
+    "properties": true,
+    "radii": true
+  },
+  "decimal_sign": ".",
+  "style": {
+    "IPE_400": {
+      "fill": "blue!15",
+      "width": 1.6
+    },
+    "hatching": {
+      "color": "blue!60"
+    },
+    "axes": {
+      "color": "red!80!black"
+    },
+    "dimensions": {
+      "color": "gray!60!black"
+    },
+    "r": {
+      "color": "orange!80!black"
+    },
+    "name_ipe_400": {
+      "bold": true
+    },
+    "I_y": {
+      "color": "red!80!black"
+    },
+    "title": {
+      "size": 12
+    }
+  }
+}

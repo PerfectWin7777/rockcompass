@@ -1270,10 +1270,12 @@ class Sketch(Drawing):
     def element(self, kind: str, a: Point, b: Point, label: str = "", side: str = "", role: str = "black") -> None:
         """A small circuit element on the wire a -> b (its first end is a battery's positive plate)."""
         name = kind.split(":")[0]
-        with part("components", {"battery": "generator", "source": "generator"}.get(name, name) if name != "wire" else "wires"):
-            self._element(kind, a, b, label, side, role)
+        outer = stack()
+        named = symbol_name(label) if label.startswith("$") and name != "wire" else ""
+        with part("components", {"battery": "generator", "source": "generator"}.get(name, name) if name != "wire" else "wires", named):
+            self._element(kind, a, b, label, side, role, outer)
 
-    def _element(self, kind: str, a: Point, b: Point, label: str, side: str, role: str) -> None:
+    def _element(self, kind: str, a: Point, b: Point, label: str, side: str, role: str, outer: Sequence[str]) -> None:
         length = math.hypot(b[0] - a[0], b[1] - a[1])
         u = unit_vector(b[0] - a[0], b[1] - a[1])
         n = (-u[1], u[0])
@@ -1287,7 +1289,7 @@ class Sketch(Drawing):
                       "inductor": (0.6, 0.16), "wire": (0.0, 0.0)}[kind.split(":")[0]]
         half = min(half, 0.45 * length)
         c = self.color(role)
-        with restored([n for n in stack() if n not in ("components",)][:-1] if half else stack()), part("wires"):
+        with restored(outer if half else stack()), part("wires"):
             if half:
                 self.stroke(a, at(-half), role)
                 self.stroke(at(half), b, role)

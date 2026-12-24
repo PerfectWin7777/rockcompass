@@ -1,0 +1,53 @@
+{
+  "statement": false,
+  "results": true,
+  "width": 13,
+  "digits": 3,
+  "language": "en",
+  "scene": {
+    "resistance": 60,
+    "inductance": 0.4,
+    "coil_resistance": 0,
+    "capacitance": 4e-05,
+    "voltage": 120,
+    "type": "phasors",
+    "frequency": 50,
+    "association": "series",
+    "scale": "voltages"
+  },
+  "style": {
+    "U_R": {
+      "color": "orange!85!black",
+      "width": 2
+    },
+    "U_L": {
+      "color": "blue",
+      "width": 2
+    },
+    "U_C": {
+      "color": "green!50!black",
+      "width": 2
+    },
+    "U": {
+      "color": "red!80!black",
+      "width": 2.4,
+      "head": 1.2
+    },
+    "I": {
+      "color": "gray",
+      "length": 3
+    },
+    "varphi": {
+      "fill": "yellow!40",
+      "label_size": 12
+    },
+    "reference_axis": {
+      "line": "dashed"
+    },
+    "results": [
+      "Z",
+      "varphi",
+      "I"
+    ]
+  }
+}

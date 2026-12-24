@@ -91,3 +91,44 @@ An exercise: draw Q for a D flip-flop starting at 0.
  "signals": {"D": "0001111100000111111100"},
  "outputs": [{"name": "Q", "flip_flop": {"type": "D", "d": "D"}}], "statement": true}
 ```
+
+## Complete example and appearance
+
+**Required:** `signals`, each with a `wave`, or a `clock` with its period. `outputs`
+come from `gates` or a `flip_flop`. Everything else has a default.
+
+```json
+{
+  "title": "D flip-flop on the rising edge",
+  "signals": [
+    {"name": "CLK", "clock": true, "period": 4, "start": 0},
+    {"name": "D", "wave": "0001111100011111000011", "period": 2, "start": 0}
+  ],
+  "outputs": [
+    {
+      "name": "Q",
+      "flip_flop": {"type": "D", "d": "D", "clock": "CLK", "edge": "rising", "initial": "x"}
+    }
+  ],
+  "statement": false, "width": 12, "row_height": 1,
+  "show": {"grid": true, "edges": true, "values": false, "time": false},
+  "style": {
+    "CLK": {"color": "gray!60!black", "width": 1.4},
+    "D": {"color": "blue!80!black", "width": 1.8},
+    "Q": {"color": "red!80!black", "width": 1.8, "label": "Q_1"},
+    "active_edges": {"color": "green!50!black", "line": "dashed"},
+    "unknown_state": {"fill": "yellow!40"},
+    "signal_names": {"bold": true}, "grid": {"color": "gray!30"}, "title": {"size": 12}
+  }
+}
+```
+
+- **Direction and place:** `edge` takes the rising or the falling edge of the clock;
+  `order` of the signals is that of the list.
+- **Show or hide:** `show` turns off the grid, the edges or the time; `"Q": false`
+  leaves an empty line to fill in.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("timing_diagram", spec)` lists
+  the names of a figure.
+- **Names:** `title`, `grid`, `separator`, `signal_names`, `signals`, `inputs`, `CLK`,
+  `active_edges`, `D`, `outputs`, `Q`, `unknown_state`, `time`.

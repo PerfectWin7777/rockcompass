@@ -4,7 +4,7 @@ Chemistry: molecules drawn from SMILES (skeletal, condensed or developed formula
 
 [All the tools](../README.md) · [Guide of `chemistry`](../../../src/rockcompass/tools/chemistry/guide.md)
 
-[Aromatic circles](#aromatic-circles) · [Chemfig passthrough](#chemfig-passthrough) · [Combustion balanced](#combustion-balanced) · [Condensed formulas](#condensed-formulas) · [Developed formulas](#developed-formulas) · [Drugs](#drugs) · [Equilibrium](#equilibrium) · [Esterification](#esterification) · [Functional groups](#functional-groups) · [Ions and salts](#ions-and-salts) · [Redox permanganate](#redox-permanganate) · [Two step synthesis](#two-step-synthesis)
+[Aromatic circles](#aromatic-circles) · [Chemfig passthrough](#chemfig-passthrough) · [Combustion balanced](#combustion-balanced) · [Complete](#complete) · [Condensed formulas](#condensed-formulas) · [Developed formulas](#developed-formulas) · [Drugs](#drugs) · [Equilibrium](#equilibrium) · [Esterification](#esterification) · [Functional groups](#functional-groups) · [Ions and salts](#ions-and-salts) · [Redox permanganate](#redox-permanganate) · [Two step synthesis](#two-step-synthesis)
 
 ## Aromatic circles
 
@@ -282,6 +282,202 @@ Chemistry: molecules drawn from SMILES (skeletal, condensed or developed formula
   "mass": {
     "reactants": 204.087,
     "products": 204.087
+  }
+}
+```
+
+</details>
+
+## Complete
+
+![chemistry / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "display": "skeletal",
+    "aromatic": "kekule",
+    "columns": 4,
+    "show_formula": false
+  },
+  "scene": {
+    "type": "reaction",
+    "stages": [
+      [
+        {
+          "smiles": "CC(=O)O",
+          "label": "ethanoic acid",
+          "rotate": 0,
+          "flip": false
+        },
+        {
+          "smiles": "CCO",
+          "label": "ethanol",
+          "rotate": 0,
+          "flip": false
+        }
+      ],
+      [
+        {
+          "smiles": "CC(=O)OCC",
+          "label": "ethyl ethanoate",
+          "rotate": 0,
+          "flip": false
+        },
+        {
+          "formula": "H2O",
+          "label": "water",
+          "rotate": 0,
+          "flip": false
+        }
+      ]
+    ],
+    "arrows": [
+      {
+        "kind": "<=>",
+        "above": "H2SO4",
+        "below": "heat",
+        "length": 1.8
+      }
+    ],
+    "check_balance": true
+  },
+  "style": {
+    "bonds": {
+      "width": 1
+    },
+    "O": {
+      "color": "red!80!black"
+    },
+    "ethanoic_acid": {
+      "color": "blue!70!black"
+    },
+    "arrow_1": {
+      "color": "gray!50!black",
+      "width": 1.2
+    },
+    "conditions": {
+      "color": "violet",
+      "size": 8
+    },
+    "plus": {
+      "size": 14
+    },
+    "captions": {
+      "italic": true
+    },
+    "name_ethyl_ethanoate": {
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "reaction",
+  "stages": [
+    [
+      {
+        "label": "ethanoic acid",
+        "smiles": "CC(=O)O",
+        "formula": "C2H4O2",
+        "molar_mass": 60.052,
+        "atoms": {
+          "C": 2,
+          "H": 4,
+          "O": 2
+        },
+        "rings": 0,
+        "aromatic_rings": 0,
+        "double_bonds": 1,
+        "triple_bonds": 0,
+        "unsaturation": 1,
+        "charge": 0,
+        "functional_groups": [
+          "carboxylic acid"
+        ]
+      },
+      {
+        "label": "ethanol",
+        "smiles": "CCO",
+        "formula": "C2H6O",
+        "molar_mass": 46.069,
+        "atoms": {
+          "C": 2,
+          "H": 6,
+          "O": 1
+        },
+        "rings": 0,
+        "aromatic_rings": 0,
+        "double_bonds": 0,
+        "triple_bonds": 0,
+        "unsaturation": 0,
+        "charge": 0,
+        "functional_groups": [
+          "alcohol"
+        ]
+      }
+    ],
+    [
+      {
+        "label": "ethyl ethanoate",
+        "smiles": "CC(=O)OCC",
+        "formula": "C4H8O2",
+        "molar_mass": 88.106,
+        "atoms": {
+          "C": 4,
+          "H": 8,
+          "O": 2
+        },
+        "rings": 0,
+        "aromatic_rings": 0,
+        "double_bonds": 1,
+        "triple_bonds": 0,
+        "unsaturation": 1,
+        "charge": 0,
+        "functional_groups": [
+          "ester"
+        ]
+      },
+      {
+        "label": "water",
+        "formula": "H2O",
+        "molar_mass": 18.015,
+        "charge": 0
+      }
+    ]
+  ],
+  "arrows": [
+    "<=>"
+  ],
+  "balance": {
+    "atoms": {
+      "C": {
+        "left": 4,
+        "right": 4
+      },
+      "H": {
+        "left": 10,
+        "right": 10
+      },
+      "O": {
+        "left": 3,
+        "right": 3
+      }
+    },
+    "charge": {
+      "left": 0,
+      "right": 0
+    },
+    "balanced": true,
+    "unbalanced_elements": []
   }
 }
 ```

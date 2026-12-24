@@ -1,0 +1,472 @@
+{
+ "ac_circuit": [
+  {"text": "Mets U_R en rouge, U_L en bleu et U_C en vert, comme au tableau.", "example": "series_rlc_phasors", "style": {"U_R": "red", "U_L": "blue", "U_C": "green!60!black"}},
+  {"text": "Ne montre pas l'angle, les élèves doivent le mesurer.", "example": "series_rlc_phasors", "style": {"varphi": false}},
+  {"text": "Seulement les symboles, sans les valeurs des données.", "example": "series_rlc_phasors", "style": {"data": {"write": "symbol"}, "varphi": {"write": "symbol"}}},
+  {"text": "Garde Z et phi dans les résultats, enlève le reste.", "example": "series_rlc_phasors", "style": {"results": ["varphi", "Z"]}},
+  {"text": "Dessine plutôt le diagramme des impédances.", "example": "series_rlc_phasors", "style": {"vectors": {"width": 2}}, "spec": {"scale": "impedances"}},
+  {"text": "Les trois tensions simples en noir épais, les tensions composées en gris pointillé.", "example": "three_phase_star", "style": {"phase_voltages": {"color": "black", "width": 2}, "line_voltages": {"color": "gray", "line": "dashed"}}},
+  {"text": "Enlève le quadrillage du graphe et grossis les courbes.", "example": "three_phase_star", "style": {"grid": false, "curves": {"width": 2.2}}},
+  {"text": "Remplace varphi par theta.", "example": "series_rlc_phasors", "style": {"varphi": {"label": "\\theta"}}}
+ ],
+ "age_pyramid": [
+  {"text": "Hommes en vert, femmes en violet.", "example": "cameroon_expansive", "style": {"male": "green!50!black", "female": "violet"}},
+  {"text": "Écris les pourcentages au bout des barres.", "example": "cameroon_expansive", "style": {"values": true}},
+  {"text": "Fais ressortir la tranche 20-24 en rouge.", "example": "cameroon_expansive", "style": {"age_20_24": {"fill": "red!60", "color": "red!70!black"}}},
+  {"text": "Pas de quadrillage.", "example": "cameroon_expansive", "style": {"grid": false}},
+  {"text": "Enlève le résumé sous le titre, c'est la réponse.", "example": "cameroon_expansive", "style": {"summary": false}},
+  {"text": "Des barres blanches avec un contour noir, pour colorier.", "example": "cameroon_expansive", "style": {"bars": {"fill": "white", "color": "black"}}},
+  {"text": "Écris « Garçons » et « Filles » au lieu de Males et Females.", "example": "cameroon_expansive", "style": {"male_title": {"label": "Garçons"}, "female_title": {"label": "Filles"}}},
+  {"text": "Les âges en gras.", "example": "cameroon_expansive", "style": {"ages": {"bold": true}}}
+ ],
+ "beam": [
+  {"text": "La charge répartie en bleu, la force ponctuelle en rouge.", "example": "simply_supported", "style": {"q": "blue", "F": "red"}},
+  {"text": "Fais agir la force vers le haut.", "example": "simply_supported", "style": {"F": {"color": "red"}}, "spec": {"point_loads": [{"name": "F", "x": 2, "value": -20}]}},
+  {"text": "Enlève les cotes.", "example": "simply_supported", "style": {"dimensions": false}},
+  {"text": "Je veux juste la poutre et les réactions, sans les diagrammes.", "example": "simply_supported", "style": {"diagrams": false}},
+  {"text": "Colorie l'aire de l'effort tranchant en jaune et celle du moment en vert clair.", "example": "simply_supported", "style": {"shear": {"fill": "yellow!40"}, "moment": {"fill": "green!20"}}},
+  {"text": "Sans les hachures dans les diagrammes.", "example": "simply_supported", "style": {"diagram_hatching": false}},
+  {"text": "Écris R_A et R_B sans leur valeur.", "example": "simply_supported", "style": {"reactions": {"write": "symbol"}}},
+  {"text": "Les appuis en gris foncé et la poutre plus épaisse.", "example": "continuous_beam", "style": {"supports": "gray!70!black", "beam": {"width": 2}}}
+ ],
+ "building_plan": [
+  {"text": "Une couleur différente pour chaque chambre.", "example": "two_bedroom_house", "style": {"bedroom_1": {"fill": "cyan!20"}, "bedroom_2": {"fill": "yellow!30"}}},
+  {"text": "Pas les surfaces, les élèves les calculent.", "example": "two_bedroom_house", "style": {"areas": false}},
+  {"text": "Les murs extérieurs en noir plein, les cloisons en gris.", "example": "two_bedroom_house", "style": {"exterior_walls": {"fill": "black"}, "interior_walls": {"fill": "gray!40"}}},
+  {"text": "Les portes en marron, sans l'arc d'ouverture.", "example": "two_bedroom_house", "style": {"doors": "brown", "swing": false}},
+  {"text": "Enlève toutes les cotes et le nord.", "example": "two_bedroom_house", "style": {"dimensions": false, "north": false}},
+  {"text": "Appelle « Bedroom 2 » « Bureau ».", "example": "two_bedroom_house", "style": {"bedroom_2": {"label": "Bureau"}}},
+  {"text": "Les fenêtres en bleu bien visibles.", "example": "l_shaped_statement_comma", "style": {"windows": {"color": "blue", "width": 1.4}}},
+  {"text": "Les noms des pièces plus grands.", "example": "two_bedroom_house", "style": {"room_names": {"size": 11}}}
+ ],
+ "building_section": [
+  {"text": "Les aciers en rouge.", "example": "solid_slab_names", "style": {"bars": {"color": "red", "fill": "red"}}},
+  {"text": "Le mur en brique, orange.", "example": "solid_slab_names", "style": {"wall": {"fill": "orange!40"}}},
+  {"text": "Enlève le nom de la chape, à trouver.", "example": "solid_slab_names", "style": {"label_screed": false}},
+  {"text": "Pas de cote.", "example": "solid_slab_names", "style": {"dimensions": false}},
+  {"text": "Les traits de rappel en gris fin.", "example": "solid_slab_names", "style": {"leaders": {"color": "gray", "width": 0.3}}},
+  {"text": "Carrelage bleu clair.", "example": "solid_slab_names", "style": {"tiles": {"fill": "cyan!30"}}},
+  {"text": "L'isolant en jaune et l'étanchéité en noir.", "example": "accessible_flat_roof", "style": {"insulation": {"fill": "yellow!60"}, "waterproofing": {"fill": "black"}}},
+  {"text": "Sans la pente écrite.", "example": "accessible_flat_roof", "style": {"fall": false}}
+ ],
+ "charged_particle": [
+  {"text": "Fais dévier l'électron vers le bas.", "example": "electron_screen", "style": {"trajectory": "red"}, "spec": {"scene": {"deviation": "down", "positive_plate": null}}},
+  {"text": "La trajectoire en rouge épais.", "example": "electron_screen", "style": {"trajectory": {"color": "red", "width": 2}}},
+  {"text": "Enlève l'écran.", "example": "electron_screen", "style": {"screen": false}},
+  {"text": "Sans aucune cote.", "example": "electron_screen", "style": {"dimensions": false}},
+  {"text": "Les plaques en gris foncé.", "example": "electron_screen", "style": {"plates": {"fill": "gray!70"}}},
+  {"text": "La force F_B en bleu et deux fois plus longue.", "example": "hall_effect_copper", "style": {"F_B": {"color": "blue", "length": 2}}},
+  {"text": "Ne dessine pas le voltmètre.", "example": "hall_effect_copper", "style": {"voltmeter": false, "voltmeter_wires": false}},
+  {"text": "Les électrons plus gros et en vert.", "example": "hall_effect_copper", "style": {"charges": {"size": 1.6, "fill": "green!40"}}}
+ ],
+ "chart": [
+  {"text": "La classe A en bleu, la classe B en gris.", "example": "grouped_bars", "style": {"class_a": {"fill": "blue!50", "color": "blue"}, "class_b": {"fill": "gray!40", "color": "gray"}}},
+  {"text": "Enlève les nombres au-dessus des barres.", "example": "grouped_bars", "style": {"value_labels": false}},
+  {"text": "Pas de légende.", "example": "grouped_bars", "style": {"legend": false}},
+  {"text": "Fais des barres horizontales.", "example": "grouped_bars", "style": {"bars": {"width": 1}}, "spec": {"chart": {"horizontal": true}}},
+  {"text": "Le titre plus petit et en gras.", "example": "grouped_bars", "style": {"title": {"size": 10, "bold": true}}},
+  {"text": "Quadrillage en pointillés gris clair.", "example": "grouped_bars", "style": {"grid": {"color": "gray!40", "line": "dotted"}}},
+  {"text": "La courbe i(t) en rouge tireté.", "example": "rlc_phase_shift", "style": {"i(t)": {"color": "red", "line": "dashed"}}},
+  {"text": "Efface les lignes d'amplitude.", "example": "rlc_phase_shift", "style": {"amplitude_lines": false}}
+ ],
+ "chemistry": [
+  {"text": "Les atomes d'oxygène en rouge.", "example": "esterification", "style": {"O": "red"}},
+  {"text": "Enlève les noms sous les molécules.", "example": "esterification", "style": {"captions": false}},
+  {"text": "N'écris pas le catalyseur au-dessus de la flèche.", "example": "esterification", "style": {"conditions": false}},
+  {"text": "Des liaisons plus épaisses.", "example": "esterification", "style": {"bonds": {"width": 1.4}}},
+  {"text": "La flèche en bleu.", "example": "esterification", "style": {"arrow_1": "blue"}},
+  {"text": "L'eau en bleu.", "example": "esterification", "style": {"water": "blue"}},
+  {"text": "Les doubles liaisons en rouge, les triples en violet.", "example": "developed_formulas", "style": {"double_bonds": "red", "triple_bonds": "violet"}},
+  {"text": "L'azote en bleu et les hydrogènes en gris.", "example": "developed_formulas", "style": {"N": "blue", "H": "gray"}}
+ ],
+ "circuit": [
+  {"text": "La lampe en jaune.", "example": "series_lamp", "style": {"lamp": {"fill": "yellow!70"}}},
+  {"text": "Mets une ampoule plus foncée et des fils bleus.", "example": "series_lamp", "style": {"wires": {"color": "blue"}, "L": {"color": "orange!80!black"}}},
+  {"text": "Enlève les lettres A et B.", "example": "series_lamp", "style": {"node_labels": false}},
+  {"text": "Écris seulement E et R, pas les valeurs.", "example": "series_lamp", "style": {"E": {"write": "symbol"}, "R": {"write": "symbol"}}},
+  {"text": "Les courants en rouge, un peu plus gros.", "example": "mixed_circuit_no_coordinates", "style": {"currents": {"color": "red", "label_size": 12}}},
+  {"text": "Donne juste I_1 en résultat.", "example": "mixed_circuit_no_coordinates", "style": {"results": ["I_1"]}},
+  {"text": "Appelle la résistance R_3 « R_x ».", "example": "mixed_circuit_no_coordinates", "style": {"R_3": {"label": "R_x"}}},
+  {"text": "Le condensateur en vert et la bobine en violet.", "example": "rlc_oscilloscope", "style": {"capacitor": "green!50!black", "inductor": "violet"}}
+ ],
+ "climate_chart": [
+  {"text": "Les précipitations en bleu plus foncé.", "example": "douala_monsoon", "style": {"bars": {"fill": "blue!70"}}},
+  {"text": "La courbe de température plus épaisse, sans les points.", "example": "douala_monsoon", "style": {"temperature_curve": {"width": 2.4}, "temperature_points": false}},
+  {"text": "Enlève le tableau.", "example": "douala_monsoon", "style": {"table": false}},
+  {"text": "Ne donne pas le type de climat.", "example": "douala_monsoon", "style": {"summary": false}},
+  {"text": "Pas de fond pour la saison sèche.", "example": "douala_monsoon", "style": {"dry_season": false}},
+  {"text": "Mets juillet et août en rouge.", "example": "douala_monsoon", "style": {"bar_july": {"fill": "red!60"}, "bar_august": {"fill": "red!60"}}},
+  {"text": "Commence l'année en juillet.", "example": "douala_monsoon", "style": {"grid": false}, "spec": {"start_month": 7}},
+  {"text": "La courbe des pluies en vert.", "example": "paris_oceanic", "style": {"precipitation_curve": "green!50!black"}}
+ ],
+ "cross_section": [
+  {"text": "Le granite en rose, les calcaires en bleu clair.", "example": "graben_normal_faults", "style": {"granite": {"fill": "red!20"}, "limestone": {"fill": "cyan!25"}}},
+  {"text": "Les failles en rouge épais.", "example": "graben_normal_faults", "style": {"faults": {"color": "red", "width": 2}}},
+  {"text": "Enlève la légende, les élèves la font.", "example": "graben_normal_faults", "style": {"legend": false}},
+  {"text": "Pas de forage.", "example": "graben_normal_faults", "style": {"wells": false}},
+  {"text": "Sans les flèches de rejet.", "example": "graben_normal_faults", "style": {"fault_arrows": false}},
+  {"text": "Le profil du sol en vert.", "example": "graben_normal_faults", "style": {"topography": {"color": "green!50!black", "width": 2}}},
+  {"text": "Pas de couleurs ni de lettres dans les couches.", "example": "graben_normal_faults", "style": {"units": {"fill": "white"}, "labels": false}},
+  {"text": "Les grès en jaune vif.", "example": "section_from_map", "style": {"sandstone": {"fill": "yellow"}}}
+ ],
+ "dipole_characteristic": [
+  {"text": "La LED en rouge, le générateur en bleu.", "example": "led_with_its_resistor", "style": {"LED": "red", "G": "blue"}},
+  {"text": "Ne montre pas le point de fonctionnement.", "example": "led_with_its_resistor", "style": {"operating_point": false, "guides": false}},
+  {"text": "Sans quadrillage.", "example": "led_with_its_resistor", "style": {"grid": false}},
+  {"text": "Le point P plus gros, en rouge.", "example": "led_with_its_resistor", "style": {"P": {"color": "red", "size": 2}}},
+  {"text": "Donne seulement U_P.", "example": "led_with_its_resistor", "style": {"results": ["U_P"]}},
+  {"text": "La droite R en pointillés.", "example": "led_with_its_resistor", "style": {"R": {"line": "dotted"}}},
+  {"text": "Mets la tension en ordonnée.", "example": "led_with_its_resistor", "style": {"curves": {"width": 1.6}}, "spec": {"axes": "U(I)", "series": null}},
+  {"text": "Les points mesurés en vert.", "example": "lamp_operating_point_french", "style": {"measured_points": "green!50!black"}}
+ ],
+ "electric_field": [
+  {"text": "Les lignes de champ en rouge, les équipotentielles en bleu tireté.", "example": "dipole_field", "style": {"field_lines": "red", "equipotentials": {"color": "blue", "line": "dashed"}}},
+  {"text": "Enlève les équipotentielles et leurs valeurs.", "example": "dipole_field", "style": {"equipotentials": false, "potentials": false}},
+  {"text": "Deux fois moins de lignes.", "example": "dipole_field", "style": {"field_lines": {"count": 8}}},
+  {"text": "La charge positive en rouge, la négative en bleu.", "example": "dipole_field", "style": {"positive": {"fill": "red!50"}, "negative": {"fill": "blue!50"}}},
+  {"text": "Pas de cadre autour.", "example": "dipole_field", "style": {"frame": false}},
+  {"text": "Le poids en vert, la force électrique en rouge.", "example": "charged_pendulum", "style": {"P": "green!50!black", "F": "red"}},
+  {"text": "N'écris pas la valeur de l'angle.", "example": "charged_pendulum", "style": {"alpha": {"write": "symbol"}}},
+  {"text": "Sans le triangle des forces.", "example": "charged_pendulum", "style": {"force_triangle": false}}
+ ],
+ "foundation_section": [
+  {"text": "Le béton de propreté en gris clair, la semelle en gris foncé.", "example": "block_wall_quantities", "style": {"lean": {"fill": "gray!15"}, "footing": {"fill": "gray!55"}}},
+  {"text": "Enlève les noms, l'élève les écrit.", "example": "block_wall_quantities", "style": {"labels": false}},
+  {"text": "Pas de cotes à gauche ni en bas.", "example": "block_wall_quantities", "style": {"dimensions": false}},
+  {"text": "Le remblai en marron.", "example": "block_wall_quantities", "style": {"backfill": {"color": "brown", "fill": "brown!15"}}},
+  {"text": "Appelle la semelle « semelle filante ».", "example": "block_wall_quantities", "style": {"label_footing": {"label": "semelle filante"}}},
+  {"text": "Le chaînage en rouge.", "example": "block_wall_quantities", "style": {"ring_beam": {"fill": "red!40"}}},
+  {"text": "La dalle en bleu clair.", "example": "concrete_wall_slab_comma", "style": {"slab": {"fill": "cyan!30"}}},
+  {"text": "Sans l'échelle.", "example": "block_wall_quantities", "style": {"scale": false}}
+ ],
+ "geometry2d": [
+  {"text": "Le cercle en rouge, plus épais.", "example": "circumcircle", "style": {"c": {"color": "red", "width": 1.6}}},
+  {"text": "Enlève le codage des segments égaux.", "example": "circumcircle", "style": {"equal_marks": false}},
+  {"text": "Pas de couleur dans le triangle.", "example": "circumcircle", "style": {"ABC": {"fill": "none"}}},
+  {"text": "Les médiatrices en pointillés bleus.", "example": "circumcircle", "style": {"m_1": {"color": "blue", "line": "dotted"}, "m_2": {"color": "blue", "line": "dotted"}}},
+  {"text": "N'écris pas les noms I et J.", "example": "circumcircle", "style": {"I": {"label": false}, "J": {"label": false}}},
+  {"text": "Le rayon s'appelle r.", "example": "circumcircle", "style": {"OA": {"label": "r"}}},
+  {"text": "Le nom A à gauche du point.", "example": "circumcircle", "style": {"A": {"position": "left"}}},
+  {"text": "Le secteur en jaune.", "example": "hexagon_and_sector", "style": {"sector": {"fill": "yellow!50"}}}
+ ],
+ "geometry3d": [
+  {"text": "Les arêtes cachées en gris pointillé.", "example": "pyramid", "style": {"hidden_edges": {"color": "gray", "line": "dotted"}}},
+  {"text": "La hauteur en rouge.", "example": "pyramid", "style": {"SH": {"color": "red", "width": 1.4}}},
+  {"text": "Pas d'arêtes cachées du tout.", "example": "pyramid", "style": {"hidden_edges": false}},
+  {"text": "Colorie la pyramide en bleu clair.", "example": "pyramid", "style": {"P": {"fill": "cyan!30"}}},
+  {"text": "Tourne la figure : fuyantes à 60 degrés.", "example": "pyramid", "style": {"edges": {"width": 1.2}}, "spec": {"config": {"view": {"projection": "cavalier", "angle": 60}}}},
+  {"text": "Enlève l'angle droit en H.", "example": "pyramid", "style": {"right_angle": false}},
+  {"text": "Appelle le sommet T au lieu de S.", "example": "pyramid", "style": {"S": {"label": "T"}}},
+  {"text": "Les arêtes latérales AA' et BB' en vert.", "example": "prism", "style": {"A'A": "green!50!black", "BB'": "green!50!black"}}
+ ],
+ "grain_size": [
+  {"text": "La courbe en rouge.", "example": "sandy_soil_sieve_masses", "style": {"S_1": {"color": "red"}}},
+  {"text": "Enlève D30 et D60, à lire par l'élève.", "example": "sandy_soil_sieve_masses", "style": {"d_values": false}},
+  {"text": "Pas d'histogramme ni de tableau.", "example": "sandy_soil_sieve_masses", "style": {"histogram": false, "table": false}},
+  {"text": "Sans la classification écrite.", "example": "sandy_soil_sieve_masses", "style": {"results": false}},
+  {"text": "Les tamis du plus gros au plus fin.", "example": "sandy_soil_sieve_masses", "style": {"curves": {"width": 1.6}}, "spec": {"direction": "decreasing"}},
+  {"text": "Les barres de l'histogramme en orange.", "example": "sandy_soil_sieve_masses", "style": {"S1_bars": {"fill": "orange!50"}}},
+  {"text": "Un quadrillage plus discret.", "example": "sandy_soil_sieve_masses", "style": {"grid": "gray!25", "minor_grid": false}},
+  {"text": "Le sable de rivière en jaune foncé, l'argile en brun.", "example": "road_materials_astm", "style": {"river_sand": "yellow!60!black", "silty_clay": "brown"}}
+ ],
+ "graph": [
+  {"text": "Le sommet a en vert, h en rouge.", "example": "weighted_digraph", "style": {"a": {"fill": "green!40"}, "h": {"fill": "red!40"}}},
+  {"text": "Le chemin a, d, f, h en rouge épais.", "example": "weighted_digraph", "style": {"edge_a_d": {"color": "red", "width": 2}, "edge_d_f": {"color": "red", "width": 2}, "edge_f_h": {"color": "red", "width": 2}}},
+  {"text": "Enlève les poids.", "example": "weighted_digraph", "style": {"weights": false}},
+  {"text": "Des sommets plus gros.", "example": "weighted_digraph", "style": {"vertices": {"size": 1.5}}},
+  {"text": "Les poids en bleu.", "example": "weighted_digraph", "style": {"weights": "blue"}},
+  {"text": "Les arêtes en gris tireté.", "example": "weighted_digraph", "style": {"edges": {"color": "gray", "line": "dashed"}}},
+  {"text": "Renomme a en Départ.", "example": "weighted_digraph", "style": {"a": {"label": "D"}}},
+  {"text": "Les sommets sans leur nom.", "example": "directed_cycle", "style": {"vertices": {"label": false}}}
+ ],
+ "induction": [
+  {"text": "Le champ vers nous au lieu de rentrant.", "example": "moving_rod", "style": {"field_symbols": "teal"}, "spec": {"scene": {"direction": "out"}}},
+  {"text": "La tige va vers la gauche.", "example": "moving_rod", "style": {"v": "green!50!black"}, "spec": {"scene": {"motion": "left"}}},
+  {"text": "Mets la force en bleu.", "example": "moving_rod", "style": {"F_L": "blue"}},
+  {"text": "Enlève la résistance de la légende mais garde-la dessinée.", "example": "moving_rod", "style": {"R": {"label": false}}},
+  {"text": "Pas de cote L.", "example": "moving_rod", "style": {"dimensions": false}},
+  {"text": "La tige en orange.", "example": "moving_rod", "style": {"rod": {"fill": "orange!60"}}},
+  {"text": "Des croix plus espacées.", "example": "moving_rod", "style": {"field_symbols": {"spacing": 1.6}}},
+  {"text": "Le pôle nord en rouge, le pôle sud en bleu.", "example": "alternator", "style": {"north_pole": {"fill": "red!50"}, "south_pole": {"fill": "blue!50"}}}
+ ],
+ "karnaugh_map": [
+  {"text": "Les groupes en rouge et en vert.", "example": "with_dont_cares", "style": {"group_1": "red", "group_2": "green!50!black"}},
+  {"text": "N'entoure rien.", "example": "with_dont_cares", "style": {"groups": false}},
+  {"text": "Enlève les zéros.", "example": "with_dont_cares", "style": {"zeros": false}},
+  {"text": "Pas de petits numéros dans les cases.", "example": "with_dont_cares", "style": {"indices": false}},
+  {"text": "Ne donne pas l'expression trouvée.", "example": "with_dont_cares", "style": {"result": false}},
+  {"text": "Les cases indifférentes en jaune.", "example": "with_dont_cares", "style": {"dont_cares": {"fill": "yellow!50"}}},
+  {"text": "Les 1 en gras et plus gros.", "example": "with_dont_cares", "style": {"ones": {"bold": true, "size": 14}}},
+  {"text": "Les codes de Gray en bleu.", "example": "seven_segment_a", "style": {"row_codes": "blue", "column_codes": "blue"}}
+ ],
+ "laplace_force": [
+  {"text": "Mets la force en bleu.", "example": "rod_on_rails", "style": {"force": "blue"}},
+  {"text": "La force vers la gauche.", "example": "rod_on_rails", "style": {"force": {"color": "blue"}}, "spec": {"scene": {"force_direction": "left", "current_direction": null}}},
+  {"text": "Sans le générateur.", "example": "rod_on_rails", "style": {"generator": false}},
+  {"text": "Sans aucun texte.", "example": "rod_on_rails", "style": {"text": false}},
+  {"text": "La tige en jaune épais.", "example": "rod_on_rails", "style": {"rod": {"fill": "yellow!60", "width": 1.2}}},
+  {"text": "Enlève les cotes.", "example": "rod_on_rails", "style": {"dimensions": false}},
+  {"text": "Les points du champ en vert et plus gros.", "example": "rod_on_rails", "style": {"field_symbols": {"color": "green!50!black", "size": 1.5}}},
+  {"text": "L'aiguille en rouge.", "example": "moving_coil_meter", "style": {"pointer": {"color": "red", "width": 1.6}}}
+ ],
+ "logic_diagram": [
+  {"text": "Les portes ET en bleu clair, OU en jaune.", "example": "full_adder", "style": {"and_gate": {"fill": "cyan!30"}, "or_gate": {"fill": "yellow!50"}}},
+  {"text": "Enlève l'expression à côté des portes.", "example": "full_adder", "style": {"gate_labels": false}},
+  {"text": "Ne donne pas les sorties.", "example": "full_adder", "style": {"outputs": false}},
+  {"text": "Les fils en gris.", "example": "full_adder", "style": {"wires": "gray"}},
+  {"text": "Des portes au contour plus épais.", "example": "full_adder", "style": {"gates": {"width": 1.4}}},
+  {"text": "La ligne A en rouge.", "example": "full_adder", "style": {"A": "red"}},
+  {"text": "Des symboles américains.", "example": "full_adder", "style": {"preset": "american", "xor_gate": {"fill": "violet!20"}}},
+  {"text": "Les inverseurs en gris.", "example": "logic_statement", "style": {"inverters": {"fill": "gray!40"}}}
+ ],
+ "magnetic_field": [
+  {"text": "Les deux courants en sens contraires.", "example": "parallel_wires_same_current", "style": {"force": "blue"}, "spec": {"scene": {"wires": [{"at": [-2, 0], "current": 5, "direction": "out"}, {"at": [2, 0], "current": 5, "direction": "in"}]}}},
+  {"text": "Les lignes de champ en vert.", "example": "parallel_wires_same_current", "style": {"field_lines": "green!50!black"}},
+  {"text": "Cache les forces.", "example": "parallel_wires_same_current", "style": {"force": false}},
+  {"text": "Les fils en orange, plus gros.", "example": "parallel_wires_same_current", "style": {"wires": {"fill": "orange!50", "size": 1.5}}},
+  {"text": "Pas de cadre.", "example": "parallel_wires_same_current", "style": {"frame": false}},
+  {"text": "Appelle les courants I et I'.", "example": "parallel_wires_same_current", "style": {"I_1": {"label": "I"}, "I_2": {"label": "I'"}}},
+  {"text": "Les bobines en rouge.", "example": "helmholtz_coils", "style": {"coils": {"fill": "red!30", "color": "red!70!black"}}},
+  {"text": "Le graphe avec un quadrillage gris.", "example": "helmholtz_coils", "style": {"grid": {"show": true, "color": "gray!40"}}}
+ ],
+ "mechanical_drawing": [
+  {"text": "Les hachures en bleu fin.", "example": "flange_section", "style": {"hatching": {"color": "blue", "width": 0.3}}},
+  {"text": "Enlève la cotation.", "example": "flange_section", "style": {"dimensions": false}},
+  {"text": "Sans cartouche.", "example": "flange_section", "style": {"title_block": false}},
+  {"text": "Les axes en rouge.", "example": "flange_section", "style": {"center_lines": "red"}},
+  {"text": "Des contours plus épais.", "example": "flange_section", "style": {"outlines": {"width": 2}}},
+  {"text": "N'écris pas le nom des vues.", "example": "flange_section", "style": {"view_names": false}},
+  {"text": "Fais disparaître le plan de coupe A-A.", "example": "flange_section", "style": {"section_marks": false}},
+  {"text": "La vue de dessus en gris.", "example": "flange_section", "style": {"top_view": {"color": "gray"}}}
+ ],
+ "mechanics": [
+  {"text": "Le poids en bleu, la réaction en vert, le frottement en rouge.", "example": "free_body_incline", "style": {"P": "blue", "R_n": "green!50!black", "f": "red"}},
+  {"text": "Le plan incliné penche de l'autre côté.", "example": "free_body_incline", "style": {"plane": {"fill": "brown!20"}}, "spec": {"steps": {"0": {"rises": "left"}}}},
+  {"text": "Sans les composantes du poids.", "example": "free_body_incline", "style": {"components": false, "construction_lines": false}},
+  {"text": "Enlève les axes x et y.", "example": "free_body_incline", "style": {"axes": false}},
+  {"text": "Des flèches plus épaisses avec de grosses pointes.", "example": "free_body_incline", "style": {"vectors": {"width": 2, "head": 1.4}}},
+  {"text": "Le bloc en orange.", "example": "free_body_incline", "style": {"S": {"fill": "orange!50"}}},
+  {"text": "Seulement le schéma, pas les forces.", "example": "free_body_incline", "style": {"vectors": false}},
+  {"text": "La poulie en gris et la corde en rouge.", "example": "atwood_machine", "style": {"pulley": {"fill": "gray!40"}, "rope": "red"}}
+ ],
+ "optics": [
+  {"text": "Un rayon rouge, un bleu, un vert.", "example": "converging_real_image", "style": {"ray_1": "red", "ray_2": "blue", "ray_3": "green!50!black"}},
+  {"text": "Ne montre pas l'image, à construire.", "example": "converging_real_image", "style": {"image": false}},
+  {"text": "Seulement deux rayons.", "example": "converging_real_image", "style": {"focus_ray": false}},
+  {"text": "La lentille en bleu.", "example": "converging_real_image", "style": {"L": "blue"}},
+  {"text": "Enlève 2F et 2F'.", "example": "converging_real_image", "style": {"double_foci": false}},
+  {"text": "Mets un quadrillage.", "example": "converging_real_image", "style": {"grid": true}},
+  {"text": "L'eau en bleu clair.", "example": "refraction_air_water", "style": {"second_medium": {"fill": "cyan!30"}}},
+  {"text": "Sans le rayon réfléchi.", "example": "refraction_air_water", "style": {"reflected_ray": false}}
+ ],
+ "oscilloscope": [
+  {"text": "L'écran en vert clair, comme les vieux oscilloscopes.", "example": "phase_shift_rc", "style": {"screen": {"fill": "green!15"}}},
+  {"text": "La voie 1 en rouge, la voie 2 en bleu.", "example": "phase_shift_rc", "style": {"signal_1": "red", "signal_2": "blue"}},
+  {"text": "Enlève la voie 2.", "example": "phase_shift_rc", "style": {"signal_2": false}},
+  {"text": "Ne donne ni la période ni la fréquence.", "example": "phase_shift_rc", "style": {"results": ["varphi"]}},
+  {"text": "Pas de cote sur l'écran.", "example": "phase_shift_rc", "style": {"measures": false}},
+  {"text": "Des courbes plus épaisses.", "example": "phase_shift_rc", "style": {"curves": {"width": 2.4}}},
+  {"text": "Sans les réglages écrits.", "example": "phase_shift_rc", "style": {"settings": false}},
+  {"text": "Le quadrillage en gris clair.", "example": "half_rectified_french", "style": {"grid": "gray!40"}}
+ ],
+ "pedigree": [
+  {"text": "Les malades en noir plein.", "example": "albinism_genotypes", "style": {"affected": {"fill": "black"}}},
+  {"text": "Cache les génotypes.", "example": "albinism_genotypes", "style": {"genotypes": false}},
+  {"text": "Pas de légende.", "example": "albinism_genotypes", "style": {"legend": false}},
+  {"text": "Les femmes en rose, les hommes en bleu.", "example": "albinism_genotypes", "style": {"female": "magenta", "male": "blue"}},
+  {"text": "Ne dis pas le mode de transmission.", "example": "albinism_genotypes", "style": {"mode": false}},
+  {"text": "Entoure l'individu c1 en rouge.", "example": "albinism_genotypes", "style": {"c_1": {"color": "red", "width": 2}}},
+  {"text": "Enlève les numéros des individus.", "example": "albinism_genotypes", "style": {"numbers": false}},
+  {"text": "Sans l'analyse.", "example": "albinism_analysis", "style": {"analysis": false}}
+ ],
+ "plot": [
+  {"text": "La courbe en rouge.", "example": "polynomial_study", "style": {"C_f": "red"}},
+  {"text": "Enlève la tangente.", "example": "polynomial_study", "style": {"tangent_1": false}},
+  {"text": "Pas de quadrillage.", "example": "polynomial_study", "style": {"grid": false}},
+  {"text": "Sans les nombres sur les axes.", "example": "polynomial_study", "style": {"tick_labels": false}},
+  {"text": "Appelle la courbe (C).", "example": "polynomial_study", "style": {"C_f": {"label": "(C)"}}},
+  {"text": "Des points plus gros, en vert.", "example": "polynomial_study", "style": {"points": {"color": "green!50!black", "size": 1.6}}},
+  {"text": "Pas de pointillés de lecture.", "example": "polynomial_study", "style": {"projections": false}},
+  {"text": "Le sinus en bleu et le cosinus en orange tireté.", "example": "trigonometric", "style": {"sinx": "blue", "cosx": {"color": "orange", "line": "dashed"}}}
+ ],
+ "project_schedule": [
+  {"text": "Les tâches critiques en rouge foncé.", "example": "site_gantt_solution", "style": {"critical_path": {"fill": "red!70"}}},
+  {"text": "Ne montre pas le chemin critique.", "example": "site_gantt_solution", "style": {"critical_path": false}},
+  {"text": "Pas de marges.", "example": "site_gantt_solution", "style": {"floats": false}},
+  {"text": "La tâche C en jaune.", "example": "site_gantt_solution", "style": {"C": {"fill": "yellow!60"}}},
+  {"text": "Toutes les barres en gris.", "example": "site_gantt_solution", "style": {"bars": {"fill": "gray!40", "color": "gray"}}},
+  {"text": "Sans légende.", "example": "site_gantt_solution", "style": {"legend": false}},
+  {"text": "Les dates au plus tôt en bleu, au plus tard en rouge.", "example": "site_pert_solution", "style": {"earliest_dates": "blue", "latest_dates": "red"}},
+  {"text": "Les tâches fictives en gris.", "example": "site_pert_solution", "style": {"dummy_tasks": "gray"}}
+ ],
+ "punnett_square": [
+  {"text": "Les graines jaunes et lisses en jaune vif.", "example": "dihybrid_peas", "style": {"round_yellow": {"fill": "yellow"}}},
+  {"text": "Laisse le tableau vide.", "example": "dihybrid_peas", "style": {"genotypes": false, "phenotypes": false}},
+  {"text": "Pas de couleurs.", "example": "dihybrid_peas", "style": {"colors": false}},
+  {"text": "Enlève les proportions à droite.", "example": "dihybrid_peas", "style": {"ratios": false}},
+  {"text": "Les gamètes en rouge.", "example": "dihybrid_peas", "style": {"gametes": "red"}},
+  {"text": "Des génotypes plus gros.", "example": "dihybrid_peas", "style": {"genotypes": {"size": 13}}},
+  {"text": "Un quadrillage plus épais.", "example": "dihybrid_peas", "style": {"grid": {"width": 1.4}}},
+  {"text": "Les mâles aux yeux blancs en gris.", "example": "drosophila_eye_colour", "style": {"male_white_eyes": {"fill": "gray!30"}}}
+ ],
+ "reinforced_concrete": [
+  {"text": "Les cadres en bleu, les barres en rouge.", "example": "beam_section_elevation", "style": {"stirrups": "blue", "bars": "red"}},
+  {"text": "Le béton en gris clair.", "example": "beam_section_elevation", "style": {"concrete": {"fill": "gray!15"}}},
+  {"text": "Sans les cotes.", "example": "beam_section_elevation", "style": {"dimensions": false}},
+  {"text": "N'écris pas les armatures.", "example": "beam_section_elevation", "style": {"bar_labels": false}},
+  {"text": "Des cadres plus épais.", "example": "beam_section_elevation", "style": {"stirrups": {"width": 2}}},
+  {"text": "Pas d'espacement des cadres.", "example": "beam_section_elevation", "style": {"stirrup_spacing": false}},
+  {"text": "Seulement les barres du bas en vert.", "example": "beam_section_elevation", "style": {"bottom_1_bars": "green!50!black"}},
+  {"text": "Enlève l'échelle.", "example": "beam_two_layers_ha", "style": {"scale": false}}
+ ],
+ "rose_diagram": [
+  {"text": "Les pétales en bleu.", "example": "palaeocurrents", "style": {"petals": {"fill": "blue!40", "color": "blue"}}},
+  {"text": "La classe modale en rouge.", "example": "palaeocurrents", "style": {"modal_class": {"fill": "red!60"}}},
+  {"text": "Pas de direction moyenne.", "example": "palaeocurrents", "style": {"mean": false}},
+  {"text": "Enlève les cercles.", "example": "palaeocurrents", "style": {"circles": false, "circle_labels": false}},
+  {"text": "Sans le tableau à côté.", "example": "palaeocurrents", "style": {"table": false}},
+  {"text": "Pas les effectifs sur les pétales.", "example": "palaeocurrents", "style": {"values": false}},
+  {"text": "La flèche moyenne en vert épais.", "example": "palaeocurrents", "style": {"mean": {"color": "green!50!black", "width": 2.4}}},
+  {"text": "Les azimuts plus petits.", "example": "quarry_joints", "style": {"azimuths": {"size": 5}}}
+ ],
+ "school_map": [
+  {"text": "La mer en bleu, les terres en jaune clair.", "example": "cameroon_cities_rivers", "style": {"sea": {"fill": "cyan!30"}, "land": {"fill": "yellow!20"}}},
+  {"text": "Cache les fleuves.", "example": "cameroon_cities_rivers", "style": {"rivers": false}},
+  {"text": "La Sanaga en gras.", "example": "cameroon_cities_rivers", "style": {"sanaga": {"width": 2.4}}},
+  {"text": "Les villes sans leur nom.", "example": "cameroon_cities_rivers", "style": {"city_names": false}},
+  {"text": "Douala en rouge, plus gros.", "example": "cameroon_cities_rivers", "style": {"douala": {"fill": "red", "size": 2}}},
+  {"text": "Pas de méridiens ni de parallèles.", "example": "cameroon_cities_rivers", "style": {"graticule": false}},
+  {"text": "Enlève l'échelle et le nord.", "example": "cameroon_cities_rivers", "style": {"scale_bar": false, "north_arrow": false}},
+  {"text": "Le Brésil en vert.", "example": "world_capitals", "style": {"brazil": {"fill": "green!50"}}}
+ ],
+ "sheet_metal": [
+  {"text": "Le développement en bleu.", "example": "frustum_outside_diameters", "style": {"development": "blue"}},
+  {"text": "Enlève les génératrices.", "example": "frustum_outside_diameters", "style": {"generatrices": false, "generatrix_numbers": false}},
+  {"text": "Pas de cotes.", "example": "frustum_outside_diameters", "style": {"dimensions": false}},
+  {"text": "Les axes en rouge.", "example": "frustum_outside_diameters", "style": {"center_lines": "red"}},
+  {"text": "Sans l'angle du secteur.", "example": "frustum_outside_diameters", "style": {"sector_angle": false}},
+  {"text": "Des contours plus épais.", "example": "frustum_outside_diameters", "style": {"development": {"width": 2}, "elevation": {"width": 2}}},
+  {"text": "Remplis le développement en jaune clair.", "example": "frustum_outside_diameters", "style": {"development": {"fill": "yellow!20"}}},
+  {"text": "Les lignes de pliage en rouge tireté.", "example": "bent_part_comma", "style": {"bend_lines": {"color": "red", "line": "dashed"}}}
+ ],
+ "sign": [
+  {"text": "Les plus en vert, les moins en rouge.", "example": "rational_function", "style": {"plus": "green!50!black", "minus": "red"}},
+  {"text": "Un tableau vide à remplir.", "example": "rational_function", "style": {"signs": false, "marks": false}},
+  {"text": "La double barre en rouge.", "example": "rational_function", "style": {"double_bars": "red"}},
+  {"text": "Des signes plus gros.", "example": "rational_function", "style": {"signs": {"size": 14}}},
+  {"text": "Enlève les zéros.", "example": "rational_function", "style": {"zeros": false}},
+  {"text": "Des traits plus épais.", "example": "rational_function", "style": {"frame": {"width": 1.2}}},
+  {"text": "Les valeurs de x en bleu.", "example": "rational_function", "style": {"x_values": "blue"}},
+  {"text": "Les hachures en gris.", "example": "hatched_domain", "style": {"hatching": "gray"}}
+ ],
+ "steel_frame": [
+  {"text": "Les barres tendues du bas en rouge, celles du haut en bleu.", "example": "roof_truss_forces", "style": {"bottom_chord": "red", "top_chord": "blue"}},
+  {"text": "Ne donne pas les efforts.", "example": "roof_truss_forces", "style": {"forces": false}},
+  {"text": "Enlève les numéros des nœuds.", "example": "roof_truss_forces", "style": {"node_numbers": false}},
+  {"text": "Sans les charges.", "example": "roof_truss_forces", "style": {"loads": false}},
+  {"text": "Pas de cotes.", "example": "roof_truss_forces", "style": {"dimensions": false}},
+  {"text": "Les diagonales en tireté.", "example": "roof_truss_forces", "style": {"diagonals": {"line": "dashed"}}},
+  {"text": "Les réactions en vert, sans valeur.", "example": "roof_truss_forces", "style": {"V_A": {"color": "green!50!black", "label": false}, "V_B": {"color": "green!50!black", "label": false}}},
+  {"text": "Les poteaux en rouge.", "example": "portal_frame_truss", "style": {"columns": "red"}}
+ ],
+ "steel_profile": [
+  {"text": "Le profilé rempli en bleu.", "example": "ipe_properties", "style": {"IPE_400": {"fill": "blue!25"}}},
+  {"text": "Enlève les propriétés.", "example": "ipe_properties", "style": {"properties": false}},
+  {"text": "Sans cotes.", "example": "ipe_properties", "style": {"dimensions": false}},
+  {"text": "Les axes en rouge.", "example": "ipe_properties", "style": {"axes": "red"}},
+  {"text": "Pas le rayon de congé.", "example": "ipe_properties", "style": {"radii": false}},
+  {"text": "Un contour plus épais.", "example": "ipe_properties", "style": {"IPE_400": {"width": 2}}},
+  {"text": "I_y en rouge, c'est ce qu'il faut lire.", "example": "ipe_properties", "style": {"I_y": "red"}},
+  {"text": "La cornière L 80 en orange.", "example": "angles", "style": {"L_80×80×8": {"fill": "orange!40"}}}
+ ],
+ "stereonet": [
+  {"text": "La faille F1 en rouge, F2 en bleu.", "example": "faults_intersections", "style": {"F_1": "red", "F_2": "blue"}},
+  {"text": "Enlève les intersections.", "example": "faults_intersections", "style": {"intersections": false}},
+  {"text": "Pas de canevas.", "example": "faults_intersections", "style": {"grid": false}},
+  {"text": "Sans la légende.", "example": "faults_intersections", "style": {"table": false}},
+  {"text": "S0 plus épais.", "example": "faults_intersections", "style": {"S_0": {"width": 2.4}}},
+  {"text": "Cache les noms des plans.", "example": "faults_intersections", "style": {"labels": false}},
+  {"text": "Affiche les azimuts autour.", "example": "faults_intersections", "style": {"azimuths": true}},
+  {"text": "Les linéations en vert.", "example": "lineation_mean_cone", "style": {"points": "green!50!black"}}
+ ],
+ "stratigraphic_log": [
+  {"text": "Les calcaires en bleu clair, les grès en jaune.", "example": "stratigraphic_column", "style": {"limestone": {"fill": "cyan!30"}, "sandstone": {"fill": "yellow!50"}}},
+  {"text": "Pas de couleurs du tout.", "example": "stratigraphic_column", "style": {"layers": {"fill": "white"}}},
+  {"text": "Cache les âges.", "example": "stratigraphic_column", "style": {"ages": false}},
+  {"text": "Enlève la légende.", "example": "stratigraphic_column", "style": {"legend": false}},
+  {"text": "Les discordances en rouge épais.", "example": "stratigraphic_column", "style": {"unconformity": {"color": "red", "width": 2}}},
+  {"text": "Ne donne pas les noms des formations.", "example": "stratigraphic_column", "style": {"formation": false}},
+  {"text": "Les en-têtes en bleu.", "example": "stratigraphic_column", "style": {"headers": "blue"}},
+  {"text": "La faille en rouge.", "example": "carbonate_well_french", "style": {"fault": "red"}}
+ ],
+ "table": [
+  {"text": "L'en-tête en bleu avec du texte blanc.", "example": "grade_distribution", "style": {"header": {"fill": "blue", "color": "white"}}},
+  {"text": "La ligne 3 en jaune.", "example": "grade_distribution", "style": {"row_3": {"fill": "yellow!50"}}},
+  {"text": "Vide la case B3, à compléter.", "example": "grade_distribution", "style": {"B_3": false}},
+  {"text": "La dernière colonne en rouge.", "example": "grade_distribution", "style": {"column_4": "red"}},
+  {"text": "Le total en gras.", "example": "grade_distribution", "style": {"footer": {"bold": true}}},
+  {"text": "Pas de titre.", "example": "grade_distribution", "style": {"title": false}},
+  {"text": "La case C4 en vert.", "example": "grade_distribution", "style": {"C_4": {"fill": "green!30"}}},
+  {"text": "L'en-tête en gris, texte plus petit.", "example": "material_properties", "style": {"header": {"fill": "gray!30", "size": 8}}}
+ ],
+ "ternary": [
+  {"text": "Les granodiorites en orange.", "example": "qapf_granitoids", "style": {"granodiorite": {"fill": "orange!50"}}},
+  {"text": "Des points noirs plus gros.", "example": "qapf_granitoids", "style": {"points": {"color": "black", "size": 1.6}}},
+  {"text": "Pas de couleur dans les champs.", "example": "qapf_granitoids", "style": {"field_fills": false}},
+  {"text": "Enlève les noms des points.", "example": "qapf_granitoids", "style": {"point_labels": false}},
+  {"text": "Sans le tableau.", "example": "qapf_granitoids", "style": {"table": false}},
+  {"text": "Pas de numéros dans les champs.", "example": "qapf_granitoids", "style": {"field_labels": false}},
+  {"text": "Q, A, P, F plus gros.", "example": "qapf_granitoids", "style": {"apices": {"size": 16}}},
+  {"text": "Les limites en gris.", "example": "qapf_volcanic_series", "style": {"boundaries": "gray"}}
+ ],
+ "timeline": [
+  {"text": "La République en rouge.", "example": "ancient_rome_bc", "style": {"republic": {"fill": "red!50"}}},
+  {"text": "Enlève les dates des événements.", "example": "ancient_rome_bc", "style": {"event_years": false}},
+  {"text": "Cache le troisième événement.", "example": "ancient_rome_bc", "style": {"event_3": false}},
+  {"text": "Seulement les périodes, sans les événements.", "example": "ancient_rome_bc", "style": {"events": false}},
+  {"text": "César en rouge.", "example": "ancient_rome_bc", "style": {"caesar_assassinated": "red"}},
+  {"text": "Le ruban en bleu clair.", "example": "ancient_rome_bc", "style": {"ribbon": {"fill": "cyan!25"}}},
+  {"text": "Sans les graduations.", "example": "ancient_rome_bc", "style": {"graduations": false}},
+  {"text": "Le Moyen Âge en vert.", "example": "great_periods_bce_ce", "style": {"middle_ages": {"fill": "green!40"}}}
+ ],
+ "timing_diagram": [
+  {"text": "L'horloge en gris, D en bleu, Q en rouge.", "example": "d_flip_flop", "style": {"CLK": "gray", "D": "blue", "Q": "red"}},
+  {"text": "Laisse la ligne Q vide.", "example": "d_flip_flop", "style": {"Q": false}},
+  {"text": "Pas de pointillés verticaux.", "example": "d_flip_flop", "style": {"grid": false}},
+  {"text": "Des traits plus épais.", "example": "d_flip_flop", "style": {"signals": {"width": 2}}},
+  {"text": "Les fronts actifs en vert.", "example": "d_flip_flop", "style": {"active_edges": "green!50!black"}},
+  {"text": "Appelle la sortie S.", "example": "d_flip_flop", "style": {"Q": {"label": "S"}}},
+  {"text": "L'état inconnu en jaune.", "example": "d_flip_flop", "style": {"unknown_state": {"fill": "yellow!50"}}},
+  {"text": "Les sorties S et C en rouge.", "example": "gates_half_adder", "style": {"outputs": "red"}}
+ ],
+ "transient": [
+  {"text": "La tension en bleu, le courant en rouge.", "example": "rc_charge", "style": {"curve_u_c": "blue", "curve_i": "red"}},
+  {"text": "Pas de tangente à l'origine.", "example": "rc_charge", "style": {"tangent": false}},
+  {"text": "Sans le circuit.", "example": "rc_charge", "style": {"circuit": false}},
+  {"text": "Ne donne pas tau.", "example": "rc_charge", "style": {"tau": false, "results": ["I_0"]}},
+  {"text": "Mets un quadrillage.", "example": "rc_charge", "style": {"grid": true}},
+  {"text": "Le condensateur en bleu.", "example": "rc_charge", "style": {"C": "blue"}},
+  {"text": "La résistance en jaune.", "example": "rc_charge", "style": {"R": {"fill": "yellow!50"}}},
+  {"text": "La bobine en vert, le condensateur en rouge.", "example": "lc_energies_french", "style": {"inductor": "green!50!black", "capacitor": "red"}}
+ ],
+ "truth_table": [
+  {"text": "Les lignes vraies en vert.", "example": "majority_vote", "style": {"highlight": {"show": true, "fill": "green!30"}}},
+  {"text": "Vide la colonne M.", "example": "majority_vote", "style": {"column_m": false}},
+  {"text": "Sans les colonnes intermédiaires.", "example": "majority_vote", "style": {"intermediate": false}},
+  {"text": "L'en-tête en gris.", "example": "majority_vote", "style": {"header": {"fill": "gray!30"}}},
+  {"text": "Enlève l'expression sous le tableau.", "example": "majority_vote", "style": {"results": false}},
+  {"text": "Les entrées en bleu.", "example": "majority_vote", "style": {"inputs": "blue"}},
+  {"text": "La ligne 4 en jaune.", "example": "majority_vote", "style": {"row_4": {"fill": "yellow!50"}}},
+  {"text": "Les sorties en gras.", "example": "full_adder", "style": {"outputs": {"bold": true}}}
+ ],
+ "variation": [
+  {"text": "Les flèches qui montent en vert, celles qui descendent en rouge.", "example": "rational_asymptote", "style": {"rising": "green!50!black", "falling": "red"}},
+  {"text": "Un tableau sans les flèches.", "example": "rational_asymptote", "style": {"arrows": false}},
+  {"text": "Enlève les valeurs de f.", "example": "rational_asymptote", "style": {"function_values": false}},
+  {"text": "Des flèches plus épaisses avec de grosses pointes.", "example": "rational_asymptote", "style": {"arrows": {"width": 1.8, "head": 1.5}}},
+  {"text": "La ligne du signe en bleu.", "example": "rational_asymptote", "style": {"signs": "blue"}},
+  {"text": "Sans le premier maximum.", "example": "rational_asymptote", "style": {"value_2": false}},
+  {"text": "Un cadre plus épais.", "example": "rational_asymptote", "style": {"frame": {"width": 1.2}}},
+  {"text": "La valeur intermédiaire en rouge.", "example": "intermediate_value_theorem", "style": {"intermediate_values": "red"}}
+ ]
+}

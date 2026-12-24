@@ -7,11 +7,11 @@ voltage arrow go (measured from circuitikz's output, written here anew).
 """
 
 import math
-from typing import Sequence, Tuple
+from typing import List, Sequence, Tuple
 
 from ...render.escape import math_label, safe_math
 from ...scene import P, Scene
-from ...style import part, symbol_name
+from ...style import ordered, part, symbol_name, wanted
 from .schema import Branch, CircuitSpec
 from .shapes import AMERICAN, COMPONENTS
 
@@ -136,8 +136,8 @@ class CircuitScene:
                 if text:
                     with part("node_labels"):
                         scene.node(self.points[label.node_id], f"${text}$", label.position)
-            for x, y, text in getattr(spec, "results_texts", []):
-                with part("results"):
+            with part("results"):
+                for x, y, text in self._results(getattr(spec, "results_texts", [])):
                     scene.node((x, y), text, "anchor=north")
             if getattr(spec, "title_text", None):
                 x, y, text = spec.title_text
@@ -146,6 +146,18 @@ class CircuitScene:
         return scene
 
     # -- pieces ----------------------------------------------------------------------------
+    @staticmethod
+    def _results(rows: Sequence[Tuple[float, float, str]]) -> List[Tuple[float, float, str]]:
+        """The lines under the diagram: the values that the style chooses, each with its own name and colour."""
+        from .._physics import Sketch
+
+        if not rows or not wanted("results"):
+            return []
+        written = [text.split("\\quad ") for _, _, text in rows]
+        chosen = iter([t for t in (Sketch.item(t) for t in ordered("results", [t for row in written for t in row])) if t])
+        lines = [[t for _, t in zip(row, chosen)] for row in written]
+        return [(x, y, "\\quad ".join(line)) for (x, y, _), line in zip(rows, lines) if line]
+
     def _ground(self, at: Point) -> None:
         x, y = at
         self.scene.line([at, (x, y - 11.95 * PT)])

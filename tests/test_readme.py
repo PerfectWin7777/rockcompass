@@ -108,3 +108,22 @@ def test_a_complete_example_sets_the_look(tool):
     assert len(spec["style"]) >= 5
     figure = rc.draw(tool, spec, engine="latex")
     assert figure.tikz != rc.draw(tool, {k: v for k, v in spec.items() if k != "style"}, engine="latex").tikz
+
+
+def _bullet(section, title):
+    m = re.search(rf"^- \*\*{title}[^*]*:\*\*(.*?)(?=^- |^\S|\Z)", section, re.M | re.S)
+    return re.sub(r"\s*\n\s*", " ", m.group(1)) if m else ""
+
+
+@pytest.mark.parametrize("tool", COMPLETE)
+def test_the_names_of_a_section_exist(tool):
+    """Every name that a section lists, or tells to hide, is one of the elements of its figure."""
+    section, spec = _section(tool), rc.examples(tool)["complete"]
+    names = re.findall(r"`([^`\s\"]+)`", _bullet(section, "Names").split("... `rockcompass")[0])
+    hidden = re.findall(r'"([^"]+)": false', _bullet(section, "Show or hide"))
+    assert names and hidden
+    known = {"text", "values", "all"} | {n for e in rc.elements(tool, spec) for n in (e.name, *e.groups)} | set(rc.get_tool(tool).spec_model.model_fields)
+    assert [n for n in names + hidden if n not in known] == []
+    for name in hidden:                                             # each of them can be hidden alone
+        if name in known and name not in rc.get_tool(tool).spec_model.model_fields:
+            rc.draw(tool, {**spec, "style": {**spec["style"], name: False}}, engine="latex")

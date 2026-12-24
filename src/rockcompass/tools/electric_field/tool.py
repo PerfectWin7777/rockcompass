@@ -10,7 +10,7 @@ import numpy as np
 
 from ...drafting import pt
 from ...registry import register
-from ...style import part, wanted
+from ...style import current, part, wanted
 from ...render.escape import safe_math
 from .._physics import PhysicsTool, Sketch, View, clip_line, toward, unit_vector
 from . import engine as e
@@ -54,7 +54,8 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
                 with part("potentials"):
                     sk.later(lambda points=points, key=key: _label_curve(sk, points, f"${sk.q(key, 'V')}$", "equi"))
     if wanted("field_lines", show.field_lines) and not st:
-        for line in e.field_lines(field, sc.lines_per_charge, box, 1.15 * radius / k):
+        count = max(2, min(48, int(current("field_lines").get("count", sc.lines_per_charge))))
+        for line in e.field_lines(field, count, box, 1.15 * radius / k):
             for run in clip_line(v.all(line["points"]), frame[0], frame[2]):
                 sk.path(run, "line", "semithick")
                 length = sum(math.dist(a, b) for a, b in zip(run, run[1:]))

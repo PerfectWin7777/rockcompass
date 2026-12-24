@@ -4,7 +4,105 @@ Logic gate diagrams of Boolean expressions with input rails and their complement
 
 [All the tools](../README.md) · [Guide of `logic_diagram`](../../../src/rockcompass/tools/logic_diagram/guide.md)
 
-[Full adder](#full-adder) · [Ieee terminals](#ieee-terminals) · [Logic statement](#logic-statement) · [Nand only](#nand-only) · [Nor only xor](#nor-only-xor) · [Sum of products](#sum-of-products)
+[Complete](#complete) · [Full adder](#full-adder) · [Ieee terminals](#ieee-terminals) · [Logic statement](#logic-statement) · [Nand only](#nand-only) · [Nor only xor](#nor-only-xor) · [Sum of products](#sum-of-products)
+
+## Complete
+
+![logic_diagram / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Full adder",
+  "variables": [
+    "A",
+    "B",
+    "Cin"
+  ],
+  "outputs": [
+    {
+      "name": "S",
+      "expression": "A xor B xor Cin"
+    },
+    {
+      "name": "Cout",
+      "expression": "A.B + Cin.(A xor B)"
+    }
+  ],
+  "simplify": false,
+  "gates": "any",
+  "statement": false,
+  "show": {
+    "labels": true,
+    "result": true,
+    "rails": true
+  },
+  "style": {
+    "preset": "european",
+    "xor_gate": {
+      "fill": "violet!18"
+    },
+    "and_gate": {
+      "fill": "cyan!20"
+    },
+    "or_gate": {
+      "fill": "orange!25"
+    },
+    "gates": {
+      "width": 1
+    },
+    "wires": {
+      "color": "gray!50!black"
+    },
+    "A": {
+      "color": "red!80!black"
+    },
+    "cin": {
+      "color": "blue!80!black"
+    },
+    "S": {
+      "label": "sum",
+      "bold": true
+    },
+    "junctions": {
+      "size": 1.4
+    },
+    "title": {
+      "size": 12
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "Cin"
+  ],
+  "outputs": {
+    "S": "A xor B xor Cin",
+    "Cout": "A.B + Cin.(A xor B)"
+  },
+  "gates": {
+    "and": 2,
+    "or": 1,
+    "xor": 2
+  },
+  "gate_count": 5,
+  "gate_inputs": 11,
+  "inverted_inputs": [],
+  "levels": 3
+}
+```
+
+</details>
 
 ## Full adder
 

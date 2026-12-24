@@ -103,3 +103,59 @@ An exercise:
    {"id": "a", "sex": "female", "father": "f", "mother": "m", "affected": true},
    {"id": "b", "sex": "male", "father": "f", "mother": "m"}]}
 ```
+
+## Complete example and appearance
+
+**Required:** `individuals`, each with its `id`, its `sex`, and the `father` and
+`mother` of the children. Everything else has a default.
+
+```json
+{
+  "title": "Albinism: genotypes deduced for an autosomal recessive trait",
+  "trait": "albinism",
+  "individuals": [
+    {"id": "g1", "sex": "male"},
+    {"id": "g2", "sex": "female"},
+    {"id": "a", "sex": "male", "father": "g1", "mother": "g2"},
+    {"id": "w", "sex": "female"},
+    {"id": "b", "sex": "female", "father": "g1", "mother": "g2"},
+    {"id": "h", "sex": "male"},
+    {"id": "e", "sex": "male", "father": "g1", "mother": "g2"},
+    {"id": "c1", "sex": "male", "affected": true, "proband": true, "father": "a", "mother": "w"},
+    {"id": "c2", "sex": "female", "father": "a", "mother": "w"},
+    {"id": "c3", "sex": "female", "affected": true, "father": "a", "mother": "w"},
+    {"id": "c4", "sex": "male", "father": "h", "mother": "b"},
+    {"id": "c5", "sex": "female", "father": "h", "mother": "b"}
+  ],
+  "inheritance": "autosomal_recessive", "symbol": "A", "color": "black", "statement": false,
+  "show": {
+    "numbers": true, "generations": true, "names": true, "genotypes": "auto", "legend": true,
+    "carrier_style": "auto"
+  },
+  "style": {
+    "affected": {"fill": "orange!70"},
+    "male": {"color": "blue!70!black"},
+    "female": {"color": "red!60!black"},
+    "couples": {"width": 1.2},
+    "descent": {"color": "gray!60!black"},
+    "genotypes": {"color": "violet", "size": 8},
+    "numbers": {"size": 7, "color": "gray"},
+    "generations": {"bold": true}, "c_1": {"width": 1.8},
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** generations go from top to bottom and siblings from left to
+  right in the order of the list.
+- **Show or hide:** `show` turns off the numbers, the generations, the genotypes or the
+  legend; `"mode": false`, `"c_4": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("pedigree", spec)` lists the
+  names of a figure.
+- **Names:** `couples`, `descent`, `individuals`, `g_1`, `a`, `h`, `e`, `c_4`, `legend`,
+  `male`, `numbers`, `names`, `genotypes`, `genotype_g1`, `label_g1`, `g_2`, `w`, `b`,
+  `c_2`, `female`, `genotype_g2`, `label_g2`, `affected`, `proband`, `generations`,
+  `generation_i`, `generation_ii`, `generation_iii`, `title`, `unaffected_male`,
+  `unaffected_female`, `male_with_albinism`, `female_with_albinism`, `mode`...
+  `rockcompass elements pedigree` lists them all.

@@ -4,7 +4,7 @@ Geometrical optics: thin lenses and lens systems with their characteristic rays 
 
 [All the tools](../README.md) · [Guide of `optics`](../../../src/rockcompass/tools/optics/guide.md)
 
-[Astronomical telescope](#astronomical-telescope) · [Concave mirror](#concave-mirror) · [Converging real image](#converging-real-image) · [Convex mirror](#convex-mirror) · [Diverging lens](#diverging-lens) · [Exercise blank](#exercise-blank) · [Magnifier](#magnifier) · [Microscope](#microscope) · [Plane mirror](#plane-mirror) · [Prism](#prism) · [Prism dispersion](#prism-dispersion) · [Refraction air water](#refraction-air-water) · [Total internal reflection](#total-internal-reflection)
+[Astronomical telescope](#astronomical-telescope) · [Complete](#complete) · [Concave mirror](#concave-mirror) · [Converging real image](#converging-real-image) · [Convex mirror](#convex-mirror) · [Diverging lens](#diverging-lens) · [Exercise blank](#exercise-blank) · [Magnifier](#magnifier) · [Microscope](#microscope) · [Plane mirror](#plane-mirror) · [Prism](#prism) · [Prism dispersion](#prism-dispersion) · [Refraction air water](#refraction-air-water) · [Total internal reflection](#total-internal-reflection)
 
 ## Astronomical telescope
 
@@ -104,6 +104,141 @@ Geometrical optics: thin lenses and lens systems with their characteristic rays 
     },
     "afocal": true,
     "angular_magnification": -4.0
+  }
+}
+```
+
+</details>
+
+## Complete
+
+![optics / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "width": 14,
+    "y_scale": 1,
+    "unit": "cm",
+    "grid": false,
+    "decimals": 2
+  },
+  "scene": {
+    "type": "lenses",
+    "lenses": [
+      {
+        "id": "L",
+        "kind": "converging",
+        "focal_length": 3,
+        "at": 0,
+        "label": "L",
+        "center_label": "O",
+        "focus_labels": [
+          "F",
+          "F'"
+        ],
+        "show_foci": true,
+        "show_double_foci": true
+      }
+    ],
+    "object": {
+      "at": -7,
+      "height": 2,
+      "labels": [
+        "A",
+        "B"
+      ]
+    },
+    "object_color": "blue",
+    "rays": {
+      "parallel": true,
+      "center": true,
+      "focus": true,
+      "arrows": true,
+      "construction_points": false,
+      "colors": [
+        "red",
+        "orange!90!black",
+        "teal"
+      ]
+    },
+    "images": {
+      "show": true,
+      "projection_lines": false,
+      "color": "green!50!black"
+    },
+    "exercise_mode": false,
+    "axis_label": "\\Delta"
+  },
+  "style": {
+    "L": {
+      "color": "cyan!50!black",
+      "width": 1.8
+    },
+    "object": {
+      "color": "blue!80!black",
+      "width": 2.2
+    },
+    "image": {
+      "color": "green!50!black",
+      "width": 2.2
+    },
+    "parallel_ray": {
+      "color": "red!80!black",
+      "width": 1.2
+    },
+    "center_ray": {
+      "color": "orange!90!black",
+      "width": 1.2
+    },
+    "focus_ray": {
+      "color": "violet",
+      "width": 1.2,
+      "line": "dashed"
+    },
+    "foci": {
+      "size": 1.3
+    },
+    "double_foci": false,
+    "axis": {
+      "color": "gray"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "lenses",
+  "unit": "cm",
+  "lenses": {
+    "L": {
+      "kind": "converging",
+      "focal_length": 3.0,
+      "O": 0.0,
+      "F": -3.0,
+      "F'": 3.0,
+      "object": {
+        "position": -7.0,
+        "height": 2.0,
+        "OA": -7.0,
+        "real": true
+      },
+      "image": {
+        "position": 5.25,
+        "height": -1.5,
+        "OA'": 5.25,
+        "real": true
+      },
+      "vergence_dioptres": 33.333333,
+      "magnification": -0.75
+    }
   }
 }
 ```

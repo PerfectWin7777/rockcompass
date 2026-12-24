@@ -130,3 +130,48 @@ with the lengths and masses; its internal forces are not computed.
 statement), `warren_method_of_joints` (point loads, one inclined),
 `pratt_girder_comma` (parallel chords, decimal comma), `portal_frame_truss`
 and `portal_frame_rafters`.
+
+## Complete example and appearance
+
+**Required:** `span`; `shape`, `truss`, `panels` and `slope` have a default. The loads
+go in `panel_point_load` or `loads`. Everything else has a default.
+
+```json
+{
+  "structure": "truss", "span": 12, "shape": "pitched", "truss": "pratt", "panels": 6,
+  "slope": 25,
+  "profiles": {
+    "top_chord": "L 70×70×7", "bottom_chord": "L 60×60×6", "verticals": "L 40×40×4",
+    "diagonals": "L 50×50×5"
+  },
+  "panel_point_load": 10,
+  "show": {
+    "dimensions": true, "profiles": true, "node_numbers": true, "member_labels": false,
+    "loads": true, "reactions": "values", "forces": true
+  },
+  "decimal_sign": ".",
+  "style": {
+    "top_chord": {"color": "blue!80!black", "width": 2.4},
+    "bottom_chord": {"color": "red!80!black", "width": 2.4},
+    "verticals": {"color": "gray!60!black"},
+    "diagonals": {"color": "orange!80!black", "width": 1.4},
+    "loads": {"color": "green!45!black"},
+    "nodes": {"fill": "white"}, "member_forces": {"size": 7}, "node_numbers": {"bold": true},
+    "V_A": {"color": "violet"}, "V_B": {"color": "violet"},
+    "dimensions": {"color": "gray"}
+  }
+}
+```
+
+- **Direction and place:** loads go down; a negative value lifts the roof. `truss` sends
+  the diagonals one way (`pratt`) or the other (`howe`).
+- **Show or hide:** `show` turns off the loads, the node numbers, the forces or the
+  profiles; `"b_18": false`, `"V_B": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("steel_frame", spec)` lists the
+  names of a figure.
+- **Names:** `members`, `bottom_chord`, `b_1`, `b_2`, `top_chord`, `verticals`,
+  `diagonals`, `nodes`, `ground`, `supports`, `loads`, `load_1`, `load_3`, `V_A`, `V_B`,
+  `node_numbers`, `node_1`, `forces`, `member_forces`, `force_b1`, `force_b2`,
+  `member_labels`, `dimensions`, `dimension_1`, `dimension_2`, `extension_lines`,
+  `slope`, `profiles`, `forces_note`, `title`, `scale`...

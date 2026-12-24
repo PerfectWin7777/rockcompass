@@ -4,7 +4,7 @@ Population pyramids by age and sex, in counts or per cent, with the shares under
 
 [All the tools](../README.md) · [Guide of `age_pyramid`](../../../src/rockcompass/tools/age_pyramid/guide.md)
 
-[Cameroon expansive](#cameroon-expansive) · [Country in thousands](#country-in-thousands) · [Japan constrictive](#japan-constrictive) · [Pyramid statement](#pyramid-statement) · [Town comparison](#town-comparison)
+[Cameroon expansive](#cameroon-expansive) · [Complete](#complete) · [Country in thousands](#country-in-thousands) · [Japan constrictive](#japan-constrictive) · [Pyramid statement](#pyramid-statement) · [Town comparison](#town-comparison)
 
 ## Cameroon expansive
 
@@ -55,6 +55,142 @@ Population pyramids by age and sex, in counts or per cent, with the shares under
     0.3,
     0.3
   ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "groups": 17,
+  "unit": "percent",
+  "total": 101.85,
+  "male_total": 50.75,
+  "female_total": 51.1,
+  "sex_ratio": 99.3,
+  "percent_under_15": 41.2,
+  "percent_15_64": 55.6,
+  "percent_65_and_over": 3.2,
+  "dependency_ratio": 79.9,
+  "young_dependency_ratio": 74.2,
+  "old_dependency_ratio": 5.7,
+  "median_age": 19.0,
+  "median_age_male": 18.7,
+  "median_age_female": 19.3,
+  "mean_age": 23.3,
+  "largest_group": "0-4",
+  "shape": "expansive",
+  "open_group_width_assumed": 10.0
+}
+```
+
+</details>
+
+## Complete
+
+![age_pyramid / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Population pyramid of Cameroon",
+  "subtitle": "around 2020, approximate values",
+  "male": [
+    7.9,
+    7,
+    6.3,
+    5.6,
+    4.8,
+    4,
+    3.4,
+    2.9,
+    2.3,
+    1.8,
+    1.4,
+    1.1,
+    0.8,
+    0.6,
+    0.4,
+    0.25,
+    0.2
+  ],
+  "female": [
+    7.7,
+    6.9,
+    6.2,
+    5.5,
+    4.8,
+    4.1,
+    3.5,
+    2.9,
+    2.3,
+    1.8,
+    1.5,
+    1.2,
+    0.9,
+    0.7,
+    0.5,
+    0.3,
+    0.3
+  ],
+  "unit": "percent",
+  "display": "auto",
+  "open_width": 10,
+  "labels": [
+    "Men",
+    "Women"
+  ],
+  "colors": [
+    "teal",
+    "orange"
+  ],
+  "statement": false,
+  "width": 12,
+  "height": 8,
+  "show": {
+    "values": false,
+    "summary": true,
+    "table": false,
+    "legend": true,
+    "grid": true
+  },
+  "style": {
+    "male": {
+      "fill": "teal!55",
+      "color": "teal!60!black"
+    },
+    "female": {
+      "fill": "orange!60",
+      "color": "orange!60!black"
+    },
+    "age_0_4": {
+      "width": 1.2
+    },
+    "values": {
+      "show": true,
+      "size": 7
+    },
+    "grid": {
+      "color": "gray!50",
+      "line": "dotted"
+    },
+    "male_title": {
+      "label": "Men"
+    },
+    "female_title": {
+      "label": "Women"
+    },
+    "title": {
+      "size": 13,
+      "bold": true
+    },
+    "summary": {
+      "italic": true
+    }
+  }
 }
 ```
 

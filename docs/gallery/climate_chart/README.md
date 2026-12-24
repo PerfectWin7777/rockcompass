@@ -4,7 +4,7 @@ Climate diagrams of a station: monthly precipitation and temperature on axes sca
 
 [All the tools](../README.md) · [Guide of `climate_chart`](../../../src/rockcompass/tools/climate_chart/guide.md)
 
-[Cairo desert](#cairo-desert) · [Climate statement](#climate-statement) · [Douala monsoon](#douala-monsoon) · [Maroua gaussen](#maroua-gaussen) · [Moscow continental](#moscow-continental) · [Paris oceanic](#paris-oceanic) · [Sydney southern](#sydney-southern) · [Yaounde savanna](#yaounde-savanna)
+[Cairo desert](#cairo-desert) · [Climate statement](#climate-statement) · [Complete](#complete) · [Douala monsoon](#douala-monsoon) · [Maroua gaussen](#maroua-gaussen) · [Moscow continental](#moscow-continental) · [Paris oceanic](#paris-oceanic) · [Sydney southern](#sydney-southern) · [Yaounde savanna](#yaounde-savanna)
 
 ## Cairo desert
 
@@ -169,6 +169,128 @@ Climate diagrams of a station: monthly precipitation and temperature on axes sca
   "hemisphere": "north",
   "koppen": "Aw",
   "koppen_name": "tropical savanna"
+}
+```
+
+</details>
+
+## Complete
+
+![climate_chart / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "station": "Douala, Cameroon",
+  "location": "4.0 N, 13 m, approximate normals",
+  "temperature": [
+    27,
+    27.4,
+    27.2,
+    26.9,
+    26.6,
+    25.7,
+    24.6,
+    24.6,
+    25.2,
+    25.6,
+    26.3,
+    26.8
+  ],
+  "precipitation": [
+    51,
+    77,
+    191,
+    233,
+    326,
+    416,
+    695,
+    712,
+    597,
+    423,
+    140,
+    56
+  ],
+  "ratio": 2,
+  "precipitation_style": "bars",
+  "compress": "auto",
+  "start_month": 1,
+  "latitude": 4,
+  "hemisphere": "auto",
+  "statement": false,
+  "width": 12,
+  "height": 7,
+  "show": {
+    "dry_season": true,
+    "values": false,
+    "table": true,
+    "summary": true,
+    "koppen": true,
+    "grid": true
+  },
+  "style": {
+    "bars": {
+      "fill": "cyan!45",
+      "color": "cyan!50!black"
+    },
+    "temperature_curve": {
+      "color": "red!80!black",
+      "width": 1.8
+    },
+    "temperature_points": {
+      "fill": "white",
+      "color": "red!80!black"
+    },
+    "temperature_axis": {
+      "color": "red!80!black"
+    },
+    "precipitation_axis": {
+      "color": "cyan!50!black"
+    },
+    "grid": {
+      "color": "gray!40",
+      "line": "dotted"
+    },
+    "title": {
+      "size": 13,
+      "bold": true
+    },
+    "table": {
+      "size": 8
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "station": "Douala, Cameroon",
+  "mean_temperature": 26.2,
+  "annual_range": 2.8,
+  "warmest_month": "February",
+  "coldest_month": "July",
+  "annual_precipitation": 3917.0,
+  "wettest_month": "August",
+  "driest_month": "January",
+  "ratio": 2.0,
+  "dry_months": [
+    "January"
+  ],
+  "dry_month_count": 1,
+  "dry_seasons": [
+    [
+      "January",
+      "January"
+    ]
+  ],
+  "hemisphere": "north",
+  "koppen": "Am",
+  "koppen_name": "tropical monsoon"
 }
 ```
 

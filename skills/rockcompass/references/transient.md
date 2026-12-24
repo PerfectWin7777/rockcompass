@@ -157,3 +157,43 @@ logarithmic decrement, successive maxima, and the formulas used.
 - `rl_on_and_off_french`: the current settles then dies out, in French
 - `rlc_damped`: damped oscillations with their envelope
 - `rlc_three_regimes`: the same circuit with three resistances
+
+## Complete example and appearance
+
+**Required:** the `scene` with its `type` and its data (here `emf`, `resistance` and
+`capacitance`). Everything else has a default.
+
+```json
+{
+  "statement": false, "results": true, "width": 13, "digits": 3, "language": "en",
+  "scene": {
+    "type": "rc", "process": "charge", "emf": 12, "resistance": 10000, "capacitance": 0.0001,
+    "curves": ["u_C", "i"], "view": "both",
+    "show": {"tangent": true, "marks": true, "circuit": true}
+  },
+  "style": {
+    "curve_u_c": {"color": "blue!80!black", "width": 1.8},
+    "curve_i": {"color": "red!80!black", "width": 1.8},
+    "tangent": {"color": "orange!90!black", "line": "dashed"},
+    "guides": {"color": "gray", "line": "dotted"},
+    "tau": {"color": "black", "label_size": 12},
+    "grid": true,
+    "C": {"color": "blue!80!black"},
+    "R": {"fill": "yellow!40"},
+    "generator": {"color": "green!45!black"},
+    "results": ["tau", "I_0"]
+  }
+}
+```
+
+- **Direction and place:** `process` is the `charge` or the `discharge`; `view` draws
+  the circuit, the graph or both.
+- **Show or hide:** `show` turns off the tangent, the marks or the circuit;
+  `"tau": false`, `"curve_i": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("transient", spec)` lists the
+  names of a figure.
+- **Names:** `circuit`, `wires`, `components`, `generator`, `limit`, `E`, `resistor`,
+  `R`, `capacitor`, `C`, `arrows`, `current`, `axis_names`, `y_axis_name`, `i`, `grid`,
+  `axes`, `ticks`, `x_axis_name`, `t`, `u_C`, `curves`, `curve_u_c`, `guides`,
+  `tangent`, `points`, `marks`, `tau`, `curve_i`, `tick_labels`, `results`, `I_0`, `W`.

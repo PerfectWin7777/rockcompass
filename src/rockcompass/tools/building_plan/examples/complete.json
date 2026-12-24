@@ -1,0 +1,50 @@
+{
+  "figure": "plan", "title": "Two-bedroom house",
+  "rooms": [
+    {"name": "Living room", "x0": 0, "y0": 0, "x1": 5, "y1": 4},
+    {"name": "Kitchen", "x0": 5, "y0": 0, "x1": 8, "y1": 2.5},
+    {"name": "Shower", "x0": 5, "y0": 2.5, "x1": 8, "y1": 4},
+    {"name": "Bedroom 1", "x0": 0, "y0": 4, "x1": 4, "y1": 7.5},
+    {"name": "Bedroom 2", "x0": 4, "y0": 4, "x1": 8, "y1": 7.5}
+  ],
+  "openings": [
+    {
+      "room": "Living room", "side": "south", "position": 1.8, "width": 0.9, "type": "door",
+      "hinge": "left", "opens_inside": true, "sill": 1
+    },
+    {
+      "room": "Living room", "side": "west", "position": 1.2, "width": 1.2, "type": "window",
+      "hinge": "left", "opens_inside": true, "sill": 1
+    },
+    {
+      "room": "Living room", "side": "east", "position": 1, "width": 0.8, "type": "door",
+      "opens_inside": false
+    },
+    {"room": "Kitchen", "side": "south", "position": 1, "width": 1, "type": "window"},
+    {"room": "Shower", "side": "east", "position": 0.4, "width": 0.6, "type": "window"},
+    {"room": "Shower", "side": "south", "position": 0.3, "width": 0.7, "type": "door", "hinge": "right"},
+    {"room": "Bedroom 1", "side": "south", "position": 2.6, "width": 0.8, "type": "door"},
+    {"room": "Bedroom 1", "side": "north", "position": 1.4, "width": 1.2, "type": "window"},
+    {
+      "room": "Bedroom 2", "side": "south", "position": 0.3, "width": 0.8, "type": "door",
+      "hinge": "right"
+    },
+    {"room": "Bedroom 2", "side": "north", "position": 1.4, "width": 1.2, "type": "window"}
+  ],
+  "exterior_wall": 0.2, "interior_wall": 0.15, "wall_height": 3, "footing_width": 0.6,
+  "footing_depth": 0.3,
+  "show": {"dimensions": true, "room_names": true, "areas": true, "opening_widths": false, "north": true},
+  "decimal_sign": ".",
+  "style": {
+    "exterior_walls": {"fill": "gray!70"},
+    "interior_walls": {"fill": "gray!35"},
+    "living_room": {"fill": "yellow!18"},
+    "kitchen": {"fill": "orange!18"},
+    "shower": {"fill": "cyan!18"},
+    "bedroom_1": {"fill": "green!12"},
+    "bedroom_2": {"fill": "green!12", "label": "Children"},
+    "doors": {"color": "brown"}, "windows": {"color": "blue"}, "room_names": {"bold": true},
+    "areas": {"color": "gray!60!black"},
+    "dimensions": {"color": "gray!70!black"}
+  }
+}

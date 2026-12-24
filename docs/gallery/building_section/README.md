@@ -4,7 +4,7 @@ Schematic sections of floors (rib and block, solid slab, timber), flat roofs and
 
 [All the tools](../README.md) · [Guide of `building_section`](../../../src/rockcompass/tools/building_section/guide.md)
 
-[Accessible flat roof](#accessible-flat-roof) · [Flat roof statement](#flat-roof-statement) · [Rib and block numbers](#rib-and-block-numbers) · [Solid slab names](#solid-slab-names) · [Timber floor insulated](#timber-floor-insulated) · [Timber truss names](#timber-truss-names)
+[Accessible flat roof](#accessible-flat-roof) · [Complete](#complete) · [Flat roof statement](#flat-roof-statement) · [Rib and block numbers](#rib-and-block-numbers) · [Solid slab names](#solid-slab-names) · [Timber floor insulated](#timber-floor-insulated) · [Timber truss names](#timber-truss-names)
 
 ## Accessible flat roof
 
@@ -66,6 +66,79 @@ Schematic sections of floors (rib and block, solid slab, timber), flat roofs and
     "length_along_fall_m": 10.0
   },
   "upstand": "at least 15 cm above the protection (usual rule)"
+}
+```
+
+</details>
+
+## Complete
+
+![building_section / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "kind": "solid_slab_floor",
+  "labels": "names",
+  "dimensions": true,
+  "title": "Solid slab floor on a load-bearing wall",
+  "decimal_sign": ".",
+  "slab_thickness": 15,
+  "floor_finish": "tiles",
+  "show_wall": true,
+  "style": {
+    "slab": {
+      "fill": "gray!30"
+    },
+    "bars": {
+      "color": "red!80!black",
+      "fill": "red!80!black"
+    },
+    "screed": {
+      "fill": "yellow!35"
+    },
+    "tiles": {
+      "fill": "orange!60"
+    },
+    "wall": {
+      "fill": "brown!30"
+    },
+    "label_bars": {
+      "label": "steel mesh",
+      "color": "red!80!black"
+    },
+    "leaders": {
+      "color": "gray",
+      "width": 0.4
+    },
+    "dimensions": {
+      "color": "blue!70!black"
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "section": "solid_slab_floor",
+  "part_numbers": {
+    "1": "floor tiles",
+    "2": "mortar bed",
+    "3": "reinforced concrete slab",
+    "4": "bottom reinforcement",
+    "5": "load-bearing wall"
+  },
+  "slab_thickness_cm": 15.0,
+  "concrete_m3_per_m2": 0.15
 }
 ```
 

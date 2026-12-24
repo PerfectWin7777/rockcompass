@@ -1,0 +1,26 @@
+{
+  "config": {"display": "skeletal", "aromatic": "kekule", "columns": 4, "show_formula": false},
+  "scene": {
+    "type": "reaction",
+    "stages": [
+      [
+        {"smiles": "CC(=O)O", "label": "ethanoic acid", "rotate": 0, "flip": false},
+        {"smiles": "CCO", "label": "ethanol", "rotate": 0, "flip": false}
+      ],
+      [
+        {"smiles": "CC(=O)OCC", "label": "ethyl ethanoate", "rotate": 0, "flip": false},
+        {"formula": "H2O", "label": "water", "rotate": 0, "flip": false}
+      ]
+    ],
+    "arrows": [{"kind": "<=>", "above": "H2SO4", "below": "heat", "length": 1.8}],
+    "check_balance": true
+  },
+  "style": {
+    "bonds": {"width": 1}, "O": {"color": "red!80!black"},
+    "ethanoic_acid": {"color": "blue!70!black"},
+    "arrow_1": {"color": "gray!50!black", "width": 1.2},
+    "conditions": {"color": "violet", "size": 8},
+    "plus": {"size": 14}, "captions": {"italic": true},
+    "name_ethyl_ethanoate": {"bold": true}
+  }
+}

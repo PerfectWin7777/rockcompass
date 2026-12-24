@@ -124,3 +124,40 @@ the exercise asks for them.
   top or ring beam.
 - `concrete_wall_slab_comma`: a basement concrete wall with its slab, 25 kg
   bags and a decimal comma.
+
+## Complete example and appearance
+
+**Required:** nothing: every size has a default. Give `wall_length` to get the
+quantities. Everything else has a default.
+
+```json
+{
+  "title": "Section through a facade wall", "lean_thickness": 5, "lean_overhang": 5,
+  "footing_width": 60, "footing_height": 20, "wall_thickness": 20, "wall_height": 320,
+  "wall_material": "blocks", "ring_beam_height": 20, "ground_above_footing": 10,
+  "trench_overwidth": 0, "labels": "names", "dimensions": true, "wall_length": 24,
+  "cement_reinforced": 350, "cement_lean": 150, "cement_bag": 50, "decimal_sign": ".",
+  "style": {
+    "footing": {"fill": "gray!35"}, "lean": {"fill": "gray!15"}, "wall": {"fill": "orange!25"},
+    "ring_beam": {"fill": "red!25"},
+    "backfill": {"fill": "brown!20"},
+    "ground": {"color": "brown!70!black"},
+    "label_wall": {"label": "block wall"},
+    "label_footing": {"bold": true},
+    "dimensions": {"color": "blue!70!black"},
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** the ground is on the left of the wall; `floor` adds a slab on
+  the other side.
+- **Show or hide:** `labels` writes names, numbers or nothing; `"trench": false`,
+  `"backfill": false` or `"dimensions": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("foundation_section", spec)`
+  lists the names of a figure.
+- **Names:** `ground`, `trench`, `hatching`, `backfill`, `lean`, `footing`, `wall`,
+  `ring_beam`, `break_mark`, `leaders`, `labels`, `label_lean`, `label_footing`,
+  `label_sloped_top`, `label_ring_beam`, `dimensions`, `dimension_1`, `dimension_2`,
+  `extension_lines`, `ground_name`, `title`, `scale`...

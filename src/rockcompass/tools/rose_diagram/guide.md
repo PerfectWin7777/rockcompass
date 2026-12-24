@@ -73,3 +73,43 @@ The statement of the same exercise for joints:
 {"label": "Joint strikes", "bin_width": 20, "unit": "count", "statement": true,
  "values": [32, 38, 41, 35, 118, 125, 131, 36, 29]}
 ```
+
+## Complete example and appearance
+
+**Required:** `values`, the azimuths in degrees (or the counts of each class).
+Everything else has a default.
+
+```json
+{
+  "title": "Palaeocurrents from cross-bedding",
+  "values": [
+    252, 281, 227, 275, 244, 243, 297, 254, 249, 268, 278, 249, 265, 226, 241, 239, 217, 212, 209, 244,
+    246, 242, 252, 217, 248, 256, 269, 229, 240, 200, 237, 195, 215, 278, 195, 270, 258, 242, 261, 263,
+    276, 244, 235, 235, 225, 249, 230, 277
+  ],
+  "label": "Current directions", "axial": false, "bin_width": 30, "scale": "area",
+  "unit": "count", "color": "orange", "statement": false, "radius": 4,
+  "show": {"circles": true, "spokes": true, "azimuths": true, "mean": true, "table": true, "values": true},
+  "style": {
+    "petals": {"fill": "teal!35", "color": "teal!60!black"},
+    "modal_class": {"fill": "orange!70"},
+    "mean": {"color": "red!80!black", "width": 2},
+    "circles": {"color": "gray!50", "line": "dotted"},
+    "spokes": {"color": "gray!30"}, "values": {"size": 8},
+    "north": {"bold": true, "size": 11},
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** north is up and azimuths turn clockwise; `axial` draws each
+  direction on both sides.
+- **Show or hide:** `show` turns off the circles, the spokes, the azimuths, the mean or
+  the table; `"petal_240": false` hides one class.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("rose_diagram", spec)` lists the
+  names of a figure.
+- **Names:** `spokes`, `circles`, `petals`, `petal_180`, `value_180`, `petal_210`,
+  `value_210`, `modal_class`, `table`, `mean`, `outer_circle`, `ticks`, `azimuths`,
+  `azimuth_30`, `azimuth_60`, `north`, `circle_labels`, `measurements`, `class_width`,
+  `scale`, `resultant`, `title`...

@@ -101,3 +101,49 @@ hogging (over an intermediate support, at a fixed end).
 `simply_supported`, `exercise_statement`, `cantilever_triangular`,
 `overhang_couple` (diagram left blank), `propped_cantilever`,
 `continuous_beam` and `fixed_both_ends_comma` (decimal comma, `T(x)`).
+
+## Complete example and appearance
+
+**Required:** `length` and `supports`. The loads go in `point_loads`,
+`distributed_loads` and `couples`. Everything else has a default.
+
+```json
+{
+  "title": "Simply supported beam", "length": 6, "length_unit": "m", "force_unit": "kN",
+  "supports": [{"name": "A", "x": 0, "type": "pin"}, {"name": "B", "x": 6, "type": "roller"}],
+  "point_loads": [{"name": "F", "x": 2, "value": 20}],
+  "distributed_loads": [{"name": "q", "x_start": 0, "x_end": 6, "q_start": 10, "q_end": 10}],
+  "show": {
+    "load_values": true, "dimensions": true, "reactions": "values", "shear": "drawn",
+    "moment": "drawn", "deflection": "none", "values": true, "max_moment": true
+  },
+  "moment_positive_down": true, "shear_convention": "left", "shear_symbol": "V",
+  "decimal_sign": ".", "decimals": 2,
+  "style": {
+    "beam": {"fill": "gray!25"},
+    "F": {"color": "red!80!black", "width": 2, "length": 1.6},
+    "q": {"color": "blue!80!black", "fill": "blue!10", "label": "g"},
+    "reactions": {"color": "green!50!black"},
+    "shear": {"color": "orange!90!black", "fill": "orange!25"},
+    "moment": {"color": "violet", "fill": "violet!15"},
+    "M_max": {"bold": true},
+    "dimensions": {"color": "gray"},
+    "title": {"size": 13}
+  }
+}
+```
+
+- **Direction and place:** a negative `value` turns a force upwards;
+  `moment_positive_down` draws the moments on either side of the axis and
+  `shear_convention` changes the sign of V.
+- **Show or hide:** `show` chooses the diagrams and the reactions (`values`, `names`,
+  `none`); `"dimensions": false` or `"F": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("beam", spec)` lists the names of
+  a figure.
+- **Names:** `beam`, `supports`, `ground`, `support_a`, `support_b`, `loads`,
+  `point_loads`, `F`, `distributed_loads`, `q`, `support_names`, `A`, `B`, `reactions`,
+  `R_A`, `R_B`, `dimensions`, `extension_lines`, `dimension_1`, `dimension_2`,
+  `dimension_3`, `title`, `diagrams`, `shear`, `moment`, `axis`, `x`, `diagram_names`,
+  `reference_lines`, `diagram_hatching`, `curve`, `diagram_values`, `shear_zeros`,
+  `x_0`, `maximum`, `M_max`.

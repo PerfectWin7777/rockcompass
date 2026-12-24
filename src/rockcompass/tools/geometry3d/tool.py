@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Tuple
 import numpy as np
 
 from ...registry import register
-from ...style import Parts, part, wanted
+from ...style import Parts, current, part, restored, stack, wanted
 from ...render.escape import math_label, safe_mixed
 from .._base import BaseTool
 from . import engine as g
@@ -75,7 +75,8 @@ class _Figure:
             style = [color, "thin", line if line != "solid" else self.config.hidden_style]
             layer = "hidden"
         cycle = " -- cycle" if closed else ""
-        with part("" if visible else "hidden_edges"):
+        names = stack()                                     # "SH" is more precise than "hidden_edges"
+        with restored(names if visible else (*names[:-1], "hidden_edges", *names[-1:])):
             self.layers[layer].append(f"  \\draw[{', '.join(style)}] {self.path(pts)}{cycle};")
 
     def curve(self, pts, closed: bool, color: str, thickness: str, line: str = "solid", visibility: str = "auto"):
@@ -128,10 +129,11 @@ class _Figure:
 
     def solid(self, sol: g.Solid):
         st = sol.style
-        if st.fill:
+        fill = st.fill or ("white" if current(kind="fills").get("fill") else "")      # a colour given by the style only
+        if fill:
             hull = g.convex_hull_2d([self.proj(p) for p in sol.outline_points(self.proj)])
             path = " -- ".join(f"({_n(x)},{_n(y)})" for x, y in hull)
-            self.layers["fill"].append(f"  \\fill[{st.fill}, opacity={_n(st.opacity)}] {path} -- cycle;")
+            self.layers["fill"].append(f"  \\fill[{fill}, opacity={_n(st.opacity if st.fill else 0.5)}] {path} -- cycle;")
         for c in sol.curves(self.proj):
             with part(self.edge_name(c.points) if c.kind == "edge" else c.kind, family=("edges",)):
                 self.curve(c.points, c.closed, st.color, st.thickness)

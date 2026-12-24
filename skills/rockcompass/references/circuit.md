@@ -140,3 +140,50 @@ More examples: `examples/` next to this guide (series circuit, parallel circuit
 with a motor, RLC circuit with an oscilloscope, RC charging, two meshes,
 Wheatstone bridge, potentiometer, meters and lamps, LED, solved RLC circuit, a
 mixed circuit without coordinates, American symbols with an unknown).
+
+## Complete example and appearance
+
+**Required:** `series`, the components a loop meets, with a `parallel` where it splits.
+Any other circuit is given by its `nodes` and `branches`. Everything else has a default.
+
+```json
+{
+  "results": true, "digits": 3, "language": "en", "symbols": "european",
+  "decimal_comma": false,
+  "series": [
+    {"component": "battery", "label": "E", "quantity": "12 V"},
+    {"component": "resistor", "label": "R_1", "quantity": "100 Ω", "current": "I_1"},
+    {
+      "parallel": [
+        {"component": "resistor", "label": "R_2", "quantity": "300 Ω", "current": "I_2"},
+        {
+          "series": [
+            {"component": "resistor", "label": "R_3", "quantity": "100 Ω", "current": "I_3"},
+            {"component": "lamp", "label": "L", "quantity": "50 Ω"}
+          ]
+        }
+      ]
+    }
+  ],
+  "style": {
+    "wires": {"width": 0.9},
+    "E": {"color": "blue!80!black"},
+    "R_1": {"fill": "orange!35"},
+    "R_2": {"color": "green!45!black"},
+    "L": {"fill": "yellow!60"},
+    "currents": {"color": "red!80!black"},
+    "I_1": {"label": "I"}, "values": {"size": 9}
+  }
+}
+```
+
+- **Direction and place:** components are placed in the order of the list. A branch is
+  drawn from `from_node` to `to_node`: swap them to turn a battery, a diode or the arrow
+  of a current.
+- **Show or hide:** `"values": false` leaves the names only, `"I_2": false` hides one
+  arrow, `"L": false` one component, `"results": ["I_1"]` keeps one result.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("circuit", spec)` lists the names
+  of a figure.
+- **Names:** `wires`, `generator`, `battery`, `E`, `resistor`, `R_1`, `currents`, `I_1`,
+  `R_2`, `I_2`, `R_3`, `results`, `I_3`, `lamp`, `L`, `junctions`, `node_c`, `node_d`.

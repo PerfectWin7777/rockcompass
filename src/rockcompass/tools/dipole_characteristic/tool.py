@@ -5,7 +5,7 @@ import math
 from typing import Any, Dict, List, Tuple
 
 from ...registry import register
-from ...style import part, wanted
+from ...style import part, symbol_name, wanted
 from .._physics import Graph, PhysicsTool, Sketch, axis_name, clip_line, prefix_for, unit_vector
 from .engine import GENERATORS, solve
 from .schema import DipoleCharacteristicSpec
@@ -73,16 +73,16 @@ class DipoleCharacteristicTool(PhysicsTool):
                 drawn = []                                   # the load line is the student's to draw
             if not wanted("curves", spec.show.curves, f"dipole_{k + 1}"):
                 continue
+            text = sk.name(d.label) if d.label else ""
+            if d.label is None and d.kind == "resistor" and len(o["dipoles"]) > 1:           # curves told apart
+                text = f"$R_{{{k + 1}}}$" if spec.symbolic else f"$R = {sk.q(d.resistance, chr(92) + 'Omega')}$"
             for run in clip_line(drawn, a, b) if len(drawn) > 1 else []:
-                with part(f"dipole_{k + 1}", family=("curves",)):
+                with part(f"dipole_{k + 1}", symbol_name(text), family=("curves",)):
                     sk.line(run, style)
-                text = sk.name(d.label) if d.label else ""
-                if d.label is None and d.kind == "resistor" and len(o["dipoles"]) > 1:       # curves told apart
-                    text = f"$R_{{{k + 1}}}$" if spec.symbolic else f"$R = {sk.q(d.resistance, chr(92) + 'Omega')}$"
                 ends.append((run, text, role, f"dipole_{k + 1}"))
         if o["total"] and not st and wanted("series", spec.show.curves, "curves"):
             for run in clip_line([at(*q) for q in o["total"]], a, b):
-                with part("series", family=("curves",)):
+                with part("series", symbol_name(sk.name(spec.series)), family=("curves",)):
                     sk.line(run, f"{sk.color('force')}, very thick, dashed")
                 ends.append((run, sk.name(spec.series), "force", "series"))
         if not st and spec.show.curves:
@@ -149,6 +149,7 @@ class DipoleCharacteristicTool(PhysicsTool):
             with part("guides"):
                 sk.segment(at(0.0, i), p, help_, register=False)
                 sk.segment(at(u, 0.0), p, help_, register=False)
-            with part("operating_point"):
+            symbol = "$P$" if len(o["points"]) == 1 else f"$P_{{{n}}}$"
+            with part("operating_point", symbol_name(symbol)):
                 sk.point(p, 0.07)
-                sk.tag(p, "$P$" if len(o["points"]) == 1 else f"$P_{{{n}}}$", "above right")
+                sk.tag(p, symbol, "above right")

@@ -111,3 +111,62 @@ Outlines, rivers, lakes and cities: Natural Earth, public domain
 (1:110m for the world, 1:50m for Africa, 1:10m for Cameroon), simplified
 with `scripts/build_map_data.py`. Borders are drawn as Natural Earth shows
 them; some are disputed.
+
+## Complete example and appearance
+
+**Required:** nothing: `map` is the `world`, `africa` or `cameroon`. Places go in
+`cities`, `highlights` and `labels`. Everything else has a default.
+
+```json
+{
+  "map": "cameroon", "title": "Main cities and rivers of Cameroon",
+  "cities": [
+    {"place": "Yaoundé"},
+    {"place": "Douala"},
+    {"place": "Garoua"},
+    {"place": "Maroua"},
+    {"place": "Bamenda"},
+    {"place": "Bafoussam"},
+    {"place": "Ngaoundéré"},
+    {"place": "Bertoua"},
+    {"place": "Ebolowa"},
+    {"place": "Buea"},
+    {"place": "Kribi"}
+  ],
+  "statement": false,
+  "show": {
+    "borders": true, "place_names": false, "rivers": true, "lakes": true, "graticule": true,
+    "legend": true
+  },
+  "width": 11,
+  "style": {
+    "preset": "blank", "land": {"fill": "yellow!12"}, "sea": {"fill": "cyan!20"},
+    "context": {"fill": "gray!12"},
+    "rivers": {"color": "blue!70", "width": 0.9},
+    "sanaga": {"width": 2},
+    "cities": {"fill": "red!70", "size": 1.2},
+    "capitals": {"fill": "black"},
+    "douala": {"fill": "orange", "size": 1.6},
+    "graticule": {"color": "gray!40"},
+    "source": false,
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** `region` or `bounds` frames a part of the map; `position`
+  places the name of a city around its dot.
+- **Show or hide:** `show` turns off the rivers, the lakes, the borders, the graticule
+  or the names; `"kribi": false` hides one city, `"sanaga": false` one river.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("school_map", spec)` lists the
+  names of a figure.
+- **Names:** `sea`, `context`, `republic_of_the_congo`,
+  `democratic_republic_of_the_congo`, `central_african_republic`, `nigeria`, `lakes`,
+  `chad`, `gabon`, `rivers`, `niger`, `equatorial_guinea`, `sao_tome_and_principe`,
+  `coast`, `areas`, `land`, `south`, `far_north`, `north`, `adamawa`, `northwest`,
+  `southwest`, `east`, `littoral`, `west`, `center`, `borders`, `border_south`,
+  `border_far_north`, `border_north`, `benue`, `chari`, `dja`, `kadei`, `logone`, `lom`,
+  `mbam`, `sanaga`, `sangha`, `ubangi`, `vina`, `mbakaou`, `graticule`, `place_names`,
+  `frame`, `cities`, `capitals`, `yaounde`, `douala`, `garoua`, `maroua`, `bamenda`,
+  `bafoussam`, `ngaoundere`, `bertoua`, `ebolowa`, `buea`, `kribi`, `title`, `source`...

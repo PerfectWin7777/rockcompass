@@ -4,7 +4,179 @@ Schmidt and Wulff nets: planes as great circles and poles, lines, intersections 
 
 [All the tools](../README.md) · [Guide of `stereonet`](../../../src/rockcompass/tools/stereonet/guide.md)
 
-[Faults intersections](#faults-intersections) · [Faults statement](#faults-statement) · [Fold pi diagram](#fold-pi-diagram) · [Joint sets contours](#joint-sets-contours) · [Lineation mean cone](#lineation-mean-cone)
+[Complete](#complete) · [Faults intersections](#faults-intersections) · [Faults statement](#faults-statement) · [Fold pi diagram](#fold-pi-diagram) · [Joint sets contours](#joint-sets-contours) · [Lineation mean cone](#lineation-mean-cone)
+
+## Complete
+
+![stereonet / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Bedding and two faults",
+  "net": "schmidt",
+  "hemisphere": "lower",
+  "notation": "dip_direction/dip",
+  "planes": [
+    {
+      "dip_direction": 120,
+      "dip": 30,
+      "label": "S0"
+    },
+    {
+      "dip_direction": 240,
+      "dip": 60,
+      "label": "F1"
+    },
+    {
+      "dip_direction": 10,
+      "dip": 75,
+      "label": "F2",
+      "draw": "both"
+    }
+  ],
+  "lines": [
+    {
+      "trend": 300,
+      "plunge": 20,
+      "label": "L1"
+    }
+  ],
+  "plane_style": "great_circle",
+  "intersections": true,
+  "statement": false,
+  "grid_step": 10,
+  "radius": 4.5,
+  "show": {
+    "grid": true,
+    "labels": true,
+    "ticks": true,
+    "azimuths": false,
+    "table": true,
+    "legend": true,
+    "center": true
+  },
+  "style": {
+    "S_0": {
+      "color": "green!50!black",
+      "width": 2
+    },
+    "F_1": {
+      "color": "red!80!black",
+      "width": 1.6
+    },
+    "F_2": {
+      "color": "orange!90!black",
+      "width": 1.6,
+      "line": "dashed"
+    },
+    "intersections": {
+      "color": "black",
+      "size": 1.3
+    },
+    "L_1": {
+      "color": "blue",
+      "size": 1.4
+    },
+    "grid": {
+      "color": "gray!30"
+    },
+    "outer_circle": {
+      "width": 1.6
+    },
+    "north": {
+      "bold": true
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "net": "Schmidt (equal-area)",
+  "hemisphere": "lower",
+  "notation": "dip_direction/dip",
+  "planes": [
+    {
+      "label": "S0",
+      "dip_direction": 120.0,
+      "dip": 30.0,
+      "strike_rhr": 30.0,
+      "pole_trend": 300.0,
+      "pole_plunge": 60.0
+    },
+    {
+      "label": "F1",
+      "dip_direction": 240.0,
+      "dip": 60.0,
+      "strike_rhr": 150.0,
+      "pole_trend": 60.0,
+      "pole_plunge": 30.0
+    },
+    {
+      "label": "F2",
+      "dip_direction": 10.0,
+      "dip": 75.0,
+      "strike_rhr": 280.0,
+      "pole_trend": 190.0,
+      "pole_plunge": 15.0
+    }
+  ],
+  "lines": [
+    {
+      "label": "L1",
+      "trend": 300.0,
+      "plunge": 20.0
+    }
+  ],
+  "intersections": [
+    {
+      "name": "I1",
+      "planes": [
+        "S0",
+        "F1"
+      ],
+      "trend": 163.9,
+      "plunge": 22.6,
+      "angle_between_planes": 77.5,
+      "parallel": false
+    },
+    {
+      "name": "I2",
+      "planes": [
+        "S0",
+        "F2"
+      ],
+      "trend": 92.1,
+      "plunge": 27.0,
+      "angle_between_planes": 86.6,
+      "parallel": false
+    },
+    {
+      "name": "I3",
+      "planes": [
+        "F1",
+        "F2"
+      ],
+      "trend": 295.3,
+      "plunge": 44.6,
+      "angle_between_planes": 65.9,
+      "parallel": false
+    }
+  ]
+}
+```
+
+</details>
 
 ## Faults intersections
 

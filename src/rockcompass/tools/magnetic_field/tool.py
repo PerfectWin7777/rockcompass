@@ -11,7 +11,7 @@ import numpy as np
 
 from ...drafting import pt
 from ...registry import register
-from ...style import part, wanted
+from ...style import current, part, wanted
 from ...render.escape import safe_math
 from .._physics import Graph, PhysicsTool, Sketch, View, clip_line, unit_vector
 from . import engine as e
@@ -20,6 +20,11 @@ from . import schema as s
 WORDS = {"North": "Nord", "East": "Est", "West": "Ouest", "north face": "face nord", "south face": "face sud",
          "magnetic north": "nord magnétique"}
 HEAD = "Stealth[length=2mm, width=1.5mm]"
+
+
+def line_count(sc: Any) -> int:
+    """How many field lines: the ``count`` of the style, else the ``lines`` of the scene."""
+    return max(1, min(40, int(current("field_lines").get("count", sc.lines))))
 
 
 def _name(text: str) -> str:
@@ -75,7 +80,7 @@ def draw_wires(spec: s.MagneticFieldSpec) -> Sketch:
     v = View(k, (-k * x0, -k * y0))
     a, b = v(x0, y0), v(x1, y1)
     if wanted("field_lines", sc.show.field_lines) and not st:
-        for line in e.wire_lines(field, box, sc.lines):
+        for line in e.wire_lines(field, box, line_count(sc)):
             points = v.all(line)
             closed = math.dist(points[0], points[-1]) < 0.02
             with part("field_lines"):
@@ -165,7 +170,8 @@ def draw_coils(spec: s.MagneticFieldSpec) -> Sketch:
     if wanted("field_lines", show.field_lines) and not st:
         long = sc.coils[0].length > 0
         # inside a solenoid the lines are a third of a centimetre apart at least, and their arrows are drawn outside
-        count = min(sc.lines, max(2, int(sc.coils[0].radius * k / 0.32))) if long else sc.lines
+        lines = line_count(sc)
+        count = min(lines, max(2, int(sc.coils[0].radius * k / 0.32))) if long else lines
         for line in e.coil_lines(field, sc, box, count):
             with part("field_lines"):
                 for sign in (1, -1):
@@ -335,7 +341,7 @@ def draw_magnets(spec: s.MagneticFieldSpec) -> Sketch:
     v = View(k, (-k * x0, -k * y0))
     a, b = v(x0, y0), v(x1, y1)
     if wanted("field_lines", sc.show.field_lines) and not spec.statement:
-        for line in e.magnet_lines(field, sc, box):
+        for line in e.magnet_lines(field, sc.model_copy(update={"lines": line_count(sc)}), box):
             for run in clip_line(v.all(line), a, b):
                 with part("field_lines"):
                     sk.path(run, "B", "semithick")

@@ -4,7 +4,102 @@ Transient regimes: charge and discharge of a capacitor, current in a coil, free 
 
 [All the tools](../README.md) · [Guide of `transient`](../../../src/rockcompass/tools/transient/guide.md)
 
-[Lc energies french](#lc-energies-french) · [Rc capacitance to find](#rc-capacitance-to-find) · [Rc charge](#rc-charge) · [Rc discharge french](#rc-discharge-french) · [Rc square wave](#rc-square-wave) · [Rc statement](#rc-statement) · [Rc three resistances french](#rc-three-resistances-french) · [Rl current settles](#rl-current-settles) · [Rl on and off french](#rl-on-and-off-french) · [Rlc damped](#rlc-damped) · [Rlc three regimes](#rlc-three-regimes)
+[Complete](#complete) · [Lc energies french](#lc-energies-french) · [Rc capacitance to find](#rc-capacitance-to-find) · [Rc charge](#rc-charge) · [Rc discharge french](#rc-discharge-french) · [Rc square wave](#rc-square-wave) · [Rc statement](#rc-statement) · [Rc three resistances french](#rc-three-resistances-french) · [Rl current settles](#rl-current-settles) · [Rl on and off french](#rl-on-and-off-french) · [Rlc damped](#rlc-damped) · [Rlc three regimes](#rlc-three-regimes)
+
+## Complete
+
+![transient / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "statement": false,
+  "results": true,
+  "width": 13,
+  "digits": 3,
+  "language": "en",
+  "scene": {
+    "type": "rc",
+    "process": "charge",
+    "emf": 12,
+    "resistance": 10000,
+    "capacitance": 0.0001,
+    "curves": [
+      "u_C",
+      "i"
+    ],
+    "view": "both",
+    "show": {
+      "tangent": true,
+      "marks": true,
+      "circuit": true
+    }
+  },
+  "style": {
+    "curve_u_c": {
+      "color": "blue!80!black",
+      "width": 1.8
+    },
+    "curve_i": {
+      "color": "red!80!black",
+      "width": 1.8
+    },
+    "tangent": {
+      "color": "orange!90!black",
+      "line": "dashed"
+    },
+    "guides": {
+      "color": "gray",
+      "line": "dotted"
+    },
+    "tau": {
+      "color": "black",
+      "label_size": 12
+    },
+    "grid": true,
+    "C": {
+      "color": "blue!80!black"
+    },
+    "R": {
+      "fill": "yellow!40"
+    },
+    "generator": {
+      "color": "green!45!black"
+    },
+    "results": [
+      "tau",
+      "I_0"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rc",
+  "process": "charge",
+  "formulas": {
+    "time_constant": "tau = R C",
+    "charge": "u_C = E (1 - exp(-t/tau)), i = (E/R) exp(-t/tau)",
+    "discharge": "u_C = E exp(-t/tau), i = -(E/R) exp(-t/tau)",
+    "energy": "W = C E^2 / 2"
+  },
+  "time_constant_s": 1.0,
+  "largest_current_A": 0.0012,
+  "u_C_at_tau_V": 7.585,
+  "charge_at_99_percent_after_s": 4.605,
+  "largest_charge_C": 0.0012,
+  "energy_stored_J": 0.0072,
+  "half_life_s": 0.6931
+}
+```
+
+</details>
 
 ## Lc energies french
 

@@ -1,0 +1,63 @@
+{
+  "structure": "truss",
+  "span": 12,
+  "shape": "pitched",
+  "truss": "pratt",
+  "panels": 6,
+  "slope": 25,
+  "profiles": {
+    "top_chord": "L 70×70×7",
+    "bottom_chord": "L 60×60×6",
+    "verticals": "L 40×40×4",
+    "diagonals": "L 50×50×5"
+  },
+  "panel_point_load": 10,
+  "show": {
+    "dimensions": true,
+    "profiles": true,
+    "node_numbers": true,
+    "member_labels": false,
+    "loads": true,
+    "reactions": "values",
+    "forces": true
+  },
+  "decimal_sign": ".",
+  "style": {
+    "top_chord": {
+      "color": "blue!80!black",
+      "width": 2.4
+    },
+    "bottom_chord": {
+      "color": "red!80!black",
+      "width": 2.4
+    },
+    "verticals": {
+      "color": "gray!60!black"
+    },
+    "diagonals": {
+      "color": "orange!80!black",
+      "width": 1.4
+    },
+    "loads": {
+      "color": "green!45!black"
+    },
+    "nodes": {
+      "fill": "white"
+    },
+    "member_forces": {
+      "size": 7
+    },
+    "node_numbers": {
+      "bold": true
+    },
+    "V_A": {
+      "color": "violet"
+    },
+    "V_B": {
+      "color": "violet"
+    },
+    "dimensions": {
+      "color": "gray"
+    }
+  }
+}

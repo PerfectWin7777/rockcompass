@@ -134,6 +134,11 @@ def table_text(table: Table) -> str:
         prefix += rf"\renewcommand{{\arraystretch}}{{{table.arraystretch:g}}}"
     if table.tabcolsep:
         prefix += rf"\setlength{{\tabcolsep}}{{{table.tabcolsep}}}"
+    if table.rule_color:
+        prefix += rf"\arrayrulecolor{{{table.rule_color}}}"
+    if table.rule_width:
+        prefix += "".join(rf"\setlength{{\{name}}}{{{k * table.rule_width:g}pt}}" for name, k in (
+            ("arrayrulewidth", 1), ("lightrulewidth", 1), ("heavyrulewidth", 1.6)))
     return prefix + body
 
 

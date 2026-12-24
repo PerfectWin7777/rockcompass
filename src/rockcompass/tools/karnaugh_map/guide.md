@@ -64,3 +64,39 @@ Segment a of a BCD seven-segment decoder, codes 10 to 15 unused:
 {"name": "a", "variables": ["A", "B", "C", "D"], "minterms": [0, 2, 3, 5, 6, 7, 8, 9],
  "dont_cares": [10, 11, 12, 13, 14, 15]}
 ```
+
+## Complete example and appearance
+
+**Required:** `variables` and `minterms` (or `maxterms`, or an `expression`). Everything
+else has a default.
+
+```json
+{
+  "title": "Don't-care cells widen the groups", "name": "F", "variables": ["A", "B", "C", "D"],
+  "minterms": [1, 2, 3, 7, 11, 15], "dont_cares": [0, 5], "form": "sop", "statement": false,
+  "cell": 1.1,
+  "show": {"values": true, "zeros": true, "groups": true, "result": true, "indices": true},
+  "style": {
+    "ones": {"bold": true, "color": "black"},
+    "zeros": {"color": "gray!60"},
+    "dont_cares": {"fill": "yellow!40"},
+    "indices": {"color": "gray", "size": 6},
+    "group_1": {"color": "red!80!black", "width": 1.6},
+    "group_2": {"color": "blue!80!black", "width": 1.6, "line": "dashed"},
+    "row_codes": {"color": "violet"},
+    "column_codes": {"color": "violet"},
+    "title": {"size": 12, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** `form` groups the ones (`sop`) or the zeros (`pos`).
+- **Show or hide:** `show` turns off the zeros, the groups, the indices or the result;
+  `"group_2": false` hides one group.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("karnaugh_map", spec)` lists the
+  names of a figure.
+- **Names:** `cells`, `dont_cares`, `cell_0`, `cell_5`, `times`, `indices`, `index_0`,
+  `ones`, `index_1`, `zeros`, `grid`, `frame`, `column_codes`, `row_codes`, `corner`,
+  `variables`, `row_variables`, `AB`, `column_variables`, `CD`, `groups`, `group_1`,
+  `group_2`, `result`, `F`, `title`...

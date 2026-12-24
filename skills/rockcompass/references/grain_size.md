@@ -91,3 +91,63 @@ practice; the facts say so.
   ("sand down to 0.08 mm", "finer than 0.08 mm") rather than guessed.
 - The class limits of the GTR and of the USCS follow NF P 11-300 and
   ASTM D2487; for an official report, check the edition in force.
+
+## Complete example and appearance
+
+**Required:** `samples`, each with its `sieves` (masses retained, or percentages) or its
+hydrometer points. Everything else has a default.
+
+```json
+{
+  "title": "Sandy soil: sieve analysis by masses",
+  "samples": [
+    {
+      "liquid_limit": 32, "plastic_limit": 21, "plasticity_index": 11, "name": "S1",
+      "sieves": [
+        {"size": 20, "retained": 0},
+        {"size": 10, "retained": 85},
+        {"size": 5, "retained": 210},
+        {"size": 2, "retained": 330},
+        {"size": 1, "retained": 280},
+        {"size": 0.5, "retained": 300},
+        {"size": 0.25, "retained": 260},
+        {"size": 0.125, "retained": 180},
+        {"size": 0.08, "retained": 95}
+      ],
+      "pan": 255, "total_mass": 2000
+    }
+  ],
+  "standard": "afnor", "classification": ["uscs", "gtr"], "direction": "increasing",
+  "width": 15, "height": 8, "language": "en", "statement": false,
+  "show": {
+    "points": true, "d_values": true, "fractions": true, "results": true, "table": true,
+    "histogram": true, "sieve_numbers": false, "grid": true
+  },
+  "style": {
+    "S_1": {"color": "blue!80!black", "width": 1.8},
+    "S1_points": {"fill": "white", "color": "blue!80!black"},
+    "d_values": {"color": "red!80!black"},
+    "fractions": {"fill": "yellow!20"},
+    "S1_bars": {"fill": "teal!40"}, "minor_grid": false, "grid": {"color": "gray!40"},
+    "headers": {"bold": true},
+    "title": {"size": 13, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** `direction` runs the sizes `increasing` or `decreasing` to
+  the right, `standard` chooses the limits of the fractions.
+- **Show or hide:** `show` turns off the points, the D values, the fractions, the table,
+  the histogram or the results; `"D_30": false` hides one of them.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("grain_size", spec)` lists the
+  names of a figure.
+- **Names:** `plasticity_chart`, `grid`, `minor_grid`, `fractions`, `cobbles`,
+  `coarse_gravel`, `medium_gravel`, `fine_gravel`, `coarse_sand`, `medium_sand`,
+  `fine_sand`, `silt`, `fraction_limits`, `sieve_numbers`, `curves`, `soils`, `S_1`,
+  `points`, `S1_points`, `d_values`, `D_30`, `D_60`, `histogram`, `frame`, `axis`,
+  `ticks`, `tick_labels`, `retained_axis`, `size_axis`, `passing_axis`, `legend`,
+  `legend_s1`, `bars`, `S1_bars`, `frequency_axis`, `cl_ml_band`, `a_line`, `u_line`,
+  `ll_50`, `zones`, `CL`, `CH`, `ML`, `MH`, `cl_ml`, `ll_axis`, `pi_axis`,
+  `chart_title`, `title`, `results`, `results_s1`, `table`, `table_s1`, `headers`,
+  `rules`, `cells`, `total_row`.

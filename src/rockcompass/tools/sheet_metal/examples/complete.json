@@ -1,0 +1,18 @@
+{
+  "part": "frustum", "figure": "part_and_development", "thickness": 3,
+  "diameter_type": "outside", "generatrices": 16, "height": 300, "large_diameter": 500,
+  "small_diameter": 150,
+  "show": {"dimensions": true, "generatrices": true, "values": true, "table": false},
+  "decimal_sign": ".",
+  "style": {
+    "development": {"fill": "cyan!15", "color": "blue!80!black", "width": 1.6},
+    "elevation": {"fill": "gray!12"},
+    "generatrices": {"color": "orange!80!black", "width": 0.5},
+    "generatrix_numbers": {"size": 7, "color": "orange!60!black"},
+    "center_lines": {"color": "red!70!black"},
+    "dimensions": {"color": "gray!60!black"},
+    "construction_lines": {"color": "gray", "line": "dashed"},
+    "view_names": {"bold": true},
+    "theta": {"color": "red!80!black"}
+  }
+}

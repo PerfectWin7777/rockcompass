@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from ...registry import register
-from ...style import Parts, part, swatch, table_cell, wanted
+from ...style import Parts, part, ruled, swatch, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..stereonet.schema import COLORS
@@ -155,7 +155,7 @@ class _Square:
         rows.append(rf"\multicolumn{{2}}{{@{{}}l}}{{Genotypic ratio: {gr}}}" + ROW_END)
         rows.append(rf"\multicolumn{{2}}{{@{{}}l}}{{Phenotypic ratio: {pr}}}" + ROW_END)
         rows.append(r"\end{tabular}")
-        return "\n".join(rows)
+        return ruled("\n".join(rows))
 
 
 @register

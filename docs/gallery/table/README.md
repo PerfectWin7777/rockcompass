@@ -4,7 +4,141 @@ Tables of values and data tables, with rules or a full grid.
 
 [All the tools](../README.md) · [Guide of `table`](../../../src/rockcompass/tools/table/guide.md)
 
-[Grade distribution](#grade-distribution) · [Material properties](#material-properties) · [Values of a function](#values-of-a-function)
+[Complete](#complete) · [Grade distribution](#grade-distribution) · [Material properties](#material-properties) · [Values of a function](#values-of-a-function)
+
+## Complete
+
+![table / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "bold_header": true,
+  "table_config": {
+    "column_alignments": "lccc",
+    "title": "Test scores of a class of 40 students"
+  },
+  "rows": [
+    {
+      "type": "header",
+      "cells": [
+        "Score range",
+        "Count",
+        "Frequency (%)",
+        "Cumulative count"
+      ]
+    },
+    {
+      "type": "data_row",
+      "cells": [
+        "[0, 25)",
+        "4",
+        "10",
+        "4"
+      ]
+    },
+    {
+      "type": "data_row",
+      "cells": [
+        "[25, 50)",
+        "12",
+        "30",
+        "16"
+      ]
+    },
+    {
+      "type": "data_row",
+      "cells": [
+        "[50, 75)",
+        "18",
+        "45",
+        "34"
+      ]
+    },
+    {
+      "type": "data_row",
+      "cells": [
+        "[75, 100]",
+        "6",
+        "15",
+        "40"
+      ]
+    },
+    {
+      "type": "footer",
+      "cells": [
+        "Total",
+        "40",
+        "100",
+        ""
+      ]
+    }
+  ],
+  "style": {
+    "preset": "modern",
+    "header": {
+      "fill": "blue!70!black",
+      "color": "white",
+      "bold": true
+    },
+    "row_3": {
+      "fill": "yellow!35"
+    },
+    "B_4": {
+      "color": "red!80!black",
+      "bold": true
+    },
+    "column_4": {
+      "italic": true
+    },
+    "footer": {
+      "fill": "gray!15"
+    },
+    "A_1": {
+      "label": "Score"
+    },
+    "title": {
+      "size": 12
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "columns": 4,
+  "header_rows": 1,
+  "data_rows": 4,
+  "footer_rows": 1,
+  "numeric_columns": {
+    "Count": {
+      "sum": 40.0,
+      "mean": 10.0,
+      "min": 4.0,
+      "max": 18.0
+    },
+    "Frequency (%)": {
+      "sum": 100.0,
+      "mean": 25.0,
+      "min": 10.0,
+      "max": 45.0
+    },
+    "Cumulative count": {
+      "sum": 94.0,
+      "mean": 23.5,
+      "min": 4.0,
+      "max": 40.0
+    }
+  }
+}
+```
+
+</details>
 
 ## Grade distribution
 

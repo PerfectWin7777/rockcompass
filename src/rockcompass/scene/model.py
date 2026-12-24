@@ -252,6 +252,9 @@ class Table:
     arraystretch: float = 1.0
     tabcolsep: Optional[str] = None
     valign: str = ""
+    #: Colour and width (pt) of the lines, vertical ones included; the ones of LaTeX when omitted.
+    rule_color: Optional[str] = None
+    rule_width: Optional[float] = None
 
     def add(self, *cells: Union[str, Cell]) -> None:
         self.rows.append(list(cells))

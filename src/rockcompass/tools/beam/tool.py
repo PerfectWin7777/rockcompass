@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Tuple
 from ...drafting import Drawing, NumberFormat, physical
 from ...errors import SpecError
 from ...registry import register
-from ...style import part, symbol_name, wanted
+from ...style import current, part, symbol_name, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import BeamError, BeamResult, facts, solve
@@ -225,14 +225,14 @@ class _BeamFigure:
                                                 *[v for l in spec.distributed_loads for v in (l.x_start, l.x_end)])})
         y = self.bottom - 0.45
         pts = [(self.X(x), y) for x in marks]
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             for x in marks:
                 d.segment_around_texts((self.X(x), -BEAM_HALF - 0.05), (self.X(x), y - 0.12))
         if len(marks) > 2:
             for (a, b), (xa, xb) in zip(zip(pts, pts[1:]), zip(marks, marks[1:])):
                 d.dimension(a, b, 0, self.length_text(xb - xa), extension_lines=False)
             y -= 0.65
-            with part("extension_lines"):
+            with part("dimensions", "extension_lines"):
                 d.segment((0, y + 0.65), (0, y - 0.12), "rc thin", register=False)
                 d.segment((self.X(spec.length), y + 0.65), (self.X(spec.length), y - 0.12), "rc thin", register=False)
         d.dimension((0, y), (self.X(spec.length), y), 0, self.length_text(spec.length), extension_lines=False)
@@ -290,6 +290,8 @@ class _BeamFigure:
                 v = fn(min(max(x, 1e-7), spec.length - 1e-7)) * scale
                 if abs(v) > 0.03:
                     lines.append(f"({xp:.3f},{y0:.3f}) -- ({xp:.3f},{y0 + v:.3f})")
+            if current(kind="fills").get("fill"):                      # the style asks for a ground under the diagram
+                d.raw(r"\fill[white] " + " -- ".join(f"({x:.3f},{y:.3f})" for x, y in pts) + " -- cycle;")
             if lines:
                 with part("diagram_hatching"):
                     d.raw(r"\draw[rc thin] " + " ".join(lines) + ";")

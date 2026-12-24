@@ -4,7 +4,7 @@ Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots.
 
 [All the tools](../README.md) · [Guide of `plot`](../../../src/rockcompass/tools/plot/guide.md)
 
-[Area between curves](#area-between-curves) · [Exponential logarithm](#exponential-logarithm) · [Polynomial study](#polynomial-study) · [Rational asymptotes](#rational-asymptotes) · [Tangent and area](#tangent-and-area) · [Trigonometric](#trigonometric)
+[Area between curves](#area-between-curves) · [Complete](#complete) · [Exponential logarithm](#exponential-logarithm) · [Polynomial study](#polynomial-study) · [Rational asymptotes](#rational-asymptotes) · [Tangent and area](#tangent-and-area) · [Trigonometric](#trigonometric)
 
 ## Area between curves
 
@@ -166,6 +166,197 @@ Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots.
       ],
       "integral": 0.3333,
       "area": 0.3333
+    }
+  ]
+}
+```
+
+</details>
+
+## Complete
+
+![plot / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "title": "$f(x) = x^3 - 3x + 1$",
+    "x_label": "$x$",
+    "y_label": "$y$",
+    "x_range": [
+      -2.5,
+      2.5
+    ],
+    "y_range": [
+      -3,
+      5
+    ],
+    "axes": "middle",
+    "grid": "major",
+    "x_step": 1,
+    "y_step": 1,
+    "width": 10,
+    "equal_axes": false,
+    "legend": false,
+    "legend_position": "north east"
+  },
+  "elements": [
+    {
+      "type": "function",
+      "expression": "x^3 - 3x + 1",
+      "label": {
+        "text": "\\mathcal{C}_f",
+        "pos": 0.92,
+        "anchor": "right"
+      }
+    },
+    {
+      "type": "points",
+      "coordinates": [
+        [
+          -1,
+          3
+        ]
+      ],
+      "labels": [
+        "M(-1, 3)"
+      ],
+      "label_anchor": "above",
+      "projections": true,
+      "style": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "points",
+      "coordinates": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "labels": [
+        "m(1, -1)"
+      ],
+      "label_anchor": "below right",
+      "projections": true,
+      "style": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "tangent",
+      "expression": "x^3 - 3x + 1",
+      "at_x": 0,
+      "domain": [
+        -1.2,
+        1.4
+      ],
+      "style": {
+        "color": "teal",
+        "line": "dashed"
+      },
+      "label": {
+        "text": "T_0",
+        "pos": 1.0,
+        "anchor": "right"
+      }
+    }
+  ],
+  "style": {
+    "C_f": {
+      "color": "blue!80!black",
+      "width": 1.8,
+      "label": "y = f(x)"
+    },
+    "T_0": {
+      "color": "orange!90!black",
+      "line": "dashed"
+    },
+    "points": {
+      "color": "red!80!black",
+      "size": 1.3
+    },
+    "projections": {
+      "color": "gray",
+      "line": "dotted"
+    },
+    "grid": {
+      "color": "gray!25"
+    },
+    "axis": {
+      "width": 1
+    },
+    "title": {
+      "size": 13
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "x_range": [
+    -2.5,
+    2.5
+  ],
+  "y_range": [
+    -3.0,
+    5.0
+  ],
+  "functions": [
+    {
+      "expression": "x^{3} - 3 x + 1",
+      "domain": [
+        -2.5,
+        2.5
+      ],
+      "derivative": "3 x^{2} - 3",
+      "zeros": [
+        {
+          "x": -1.8794
+        },
+        {
+          "x": 0.3473
+        },
+        {
+          "x": 1.5321
+        }
+      ],
+      "local_minima": [
+        {
+          "x": 1.0,
+          "y": -1.0,
+          "x_exact": "1"
+        }
+      ],
+      "local_maxima": [
+        {
+          "x": -1.0,
+          "y": 3.0,
+          "x_exact": "-1"
+        }
+      ],
+      "singularities": [],
+      "y_intercept": 1.0
+    }
+  ],
+  "tangents": [
+    {
+      "function": "x^{3} - 3 x + 1",
+      "at_x": 0.0,
+      "point": [
+        0.0,
+        1.0
+      ],
+      "slope": -3.0,
+      "equation": "y = - 3 x + 1"
     }
   ]
 }

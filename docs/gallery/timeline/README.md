@@ -4,7 +4,7 @@ History timelines: periods as coloured bands and dated events placed to scale, l
 
 [All the tools](../README.md) · [Guide of `timeline`](../../../src/rockcompass/tools/timeline/guide.md)
 
-[African independence name events](#african-independence-name-events) · [Ancient rome bc](#ancient-rome-bc) · [Ancient rome statement](#ancient-rome-statement) · [Cold war dates](#cold-war-dates) · [French revolution days](#french-revolution-days) · [Great periods bce ce](#great-periods-bce-ce)
+[African independence name events](#african-independence-name-events) · [Ancient rome bc](#ancient-rome-bc) · [Ancient rome statement](#ancient-rome-statement) · [Cold war dates](#cold-war-dates) · [Complete](#complete) · [French revolution days](#french-revolution-days) · [Great periods bce ce](#great-periods-bce-ce)
 
 ## African independence name events
 
@@ -727,6 +727,231 @@ History timelines: periods as coloured bands and dated events placed to scale, l
       "from": 9,
       "to": 10,
       "years": 1
+    }
+  ]
+}
+```
+
+</details>
+
+## Complete
+
+![timeline / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Ancient Rome",
+  "start": -800,
+  "end": 600,
+  "periods": [
+    {
+      "name": "Kingdom",
+      "start": -753,
+      "end": -509,
+      "color": "brown"
+    },
+    {
+      "name": "Republic",
+      "start": -509,
+      "end": -27,
+      "color": "blue"
+    },
+    {
+      "name": "Empire",
+      "start": -27,
+      "end": 476,
+      "color": "purple"
+    }
+  ],
+  "events": [
+    {
+      "year": -753,
+      "title": "Founding of Rome",
+      "subtitle": "according to legend",
+      "position": "auto"
+    },
+    {
+      "year": -509,
+      "title": "Last king expelled"
+    },
+    {
+      "year": -264,
+      "title": "First Punic War begins"
+    },
+    {
+      "year": -44,
+      "title": "Caesar assassinated"
+    },
+    {
+      "year": -27,
+      "title": "Augustus, first emperor"
+    },
+    {
+      "year": 313,
+      "title": "Edict of Milan"
+    },
+    {
+      "year": 476,
+      "title": "Fall of the Western Empire"
+    }
+  ],
+  "era": "bc_ad",
+  "statement": false,
+  "show": {
+    "event_titles": true,
+    "event_years": true,
+    "period_names": true,
+    "period_years": true,
+    "graduations": true
+  },
+  "width": 16,
+  "style": {
+    "kingdom": {
+      "fill": "brown!35"
+    },
+    "republic": {
+      "fill": "blue!25"
+    },
+    "empire": {
+      "fill": "violet!30"
+    },
+    "period_labels": {
+      "bold": true
+    },
+    "events": {
+      "color": "gray!50!black"
+    },
+    "event_4": {
+      "color": "red!80!black"
+    },
+    "event_years": {
+      "bold": true
+    },
+    "stems": {
+      "line": "dotted"
+    },
+    "time_arrow": {
+      "width": 1.6
+    },
+    "title": {
+      "size": 14,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "axis": {
+    "start": "800 BC",
+    "end": "600",
+    "step_years": 200,
+    "cm_per_year": 0.01143
+  },
+  "events": [
+    {
+      "number": 1,
+      "title": "Founding of Rome",
+      "date": "753 BC",
+      "year": -753.0
+    },
+    {
+      "number": 2,
+      "title": "Last king expelled",
+      "date": "509 BC",
+      "year": -509.0
+    },
+    {
+      "number": 3,
+      "title": "First Punic War begins",
+      "date": "264 BC",
+      "year": -264.0
+    },
+    {
+      "number": 4,
+      "title": "Caesar assassinated",
+      "date": "44 BC",
+      "year": -44.0
+    },
+    {
+      "number": 5,
+      "title": "Augustus, first emperor",
+      "date": "27 BC",
+      "year": -27.0
+    },
+    {
+      "number": 6,
+      "title": "Edict of Milan",
+      "date": "313",
+      "year": 313.0
+    },
+    {
+      "number": 7,
+      "title": "Fall of the Western Empire",
+      "date": "476",
+      "year": 476.0
+    }
+  ],
+  "periods": [
+    {
+      "number": 1,
+      "name": "Kingdom",
+      "start": "753 BC",
+      "end": "509 BC",
+      "duration_years": 244.0
+    },
+    {
+      "number": 2,
+      "name": "Republic",
+      "start": "509 BC",
+      "end": "27 BC",
+      "duration_years": 482.0
+    },
+    {
+      "number": 3,
+      "name": "Empire",
+      "start": "27 BC",
+      "end": "476",
+      "duration_years": 502.0
+    }
+  ],
+  "years_between_events": [
+    {
+      "from": 1,
+      "to": 2,
+      "years": 244.0
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "years": 245.0
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "years": 220.0
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "years": 17.0
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "years": 339.0
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "years": 163.0
     }
   ]
 }

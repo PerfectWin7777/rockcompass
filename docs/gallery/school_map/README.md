@@ -4,7 +4,7 @@ Outline maps of the world, Africa and Cameroon (regions) from Natural Earth: pla
 
 [All the tools](../README.md) · [Guide of `school_map`](../../../src/rockcompass/tools/school_map/guide.md)
 
-[Africa countries solution](#africa-countries-solution) · [Africa countries statement](#africa-countries-statement) · [Africa rivers lakes](#africa-rivers-lakes) · [Cameroon cities rivers](#cameroon-cities-rivers) · [Cameroon regions solution](#cameroon-regions-solution) · [Cameroon regions statement](#cameroon-regions-statement) · [World capitals](#world-capitals)
+[Africa countries solution](#africa-countries-solution) · [Africa countries statement](#africa-countries-statement) · [Africa rivers lakes](#africa-rivers-lakes) · [Cameroon cities rivers](#cameroon-cities-rivers) · [Cameroon regions solution](#cameroon-regions-solution) · [Cameroon regions statement](#cameroon-regions-statement) · [Complete](#complete) · [World capitals](#world-capitals)
 
 ## Africa countries solution
 
@@ -637,6 +637,175 @@ Outline maps of the world, Africa and Cameroon (regions) from Natural Earth: pla
       "name": "Yaoundé",
       "lon": 11.515,
       "lat": 3.869
+    }
+  ]
+}
+```
+
+</details>
+
+## Complete
+
+![school_map / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "map": "cameroon",
+  "title": "Main cities and rivers of Cameroon",
+  "cities": [
+    {
+      "place": "Yaoundé"
+    },
+    {
+      "place": "Douala"
+    },
+    {
+      "place": "Garoua"
+    },
+    {
+      "place": "Maroua"
+    },
+    {
+      "place": "Bamenda"
+    },
+    {
+      "place": "Bafoussam"
+    },
+    {
+      "place": "Ngaoundéré"
+    },
+    {
+      "place": "Bertoua"
+    },
+    {
+      "place": "Ebolowa"
+    },
+    {
+      "place": "Buea"
+    },
+    {
+      "place": "Kribi"
+    }
+  ],
+  "statement": false,
+  "show": {
+    "borders": true,
+    "place_names": false,
+    "rivers": true,
+    "lakes": true,
+    "graticule": true,
+    "legend": true
+  },
+  "width": 11,
+  "style": {
+    "preset": "blank",
+    "land": {
+      "fill": "yellow!12"
+    },
+    "sea": {
+      "fill": "cyan!20"
+    },
+    "context": {
+      "fill": "gray!12"
+    },
+    "rivers": {
+      "color": "blue!70",
+      "width": 0.9
+    },
+    "sanaga": {
+      "width": 2
+    },
+    "cities": {
+      "fill": "red!70",
+      "size": 1.2
+    },
+    "capitals": {
+      "fill": "black"
+    },
+    "douala": {
+      "fill": "orange",
+      "size": 1.6
+    },
+    "graticule": {
+      "color": "gray!40"
+    },
+    "source": false,
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "map": "cameroon",
+  "projection": "Lambert azimuthal equal-area",
+  "source": "Natural Earth (public domain)",
+  "km_per_cm": 100.2,
+  "scale": "1:10,000,000",
+  "cities": [
+    {
+      "name": "Yaoundé",
+      "lon": 11.515,
+      "lat": 3.869
+    },
+    {
+      "name": "Douala",
+      "lon": 9.708,
+      "lat": 4.062
+    },
+    {
+      "name": "Garoua",
+      "lon": 13.39,
+      "lat": 9.3
+    },
+    {
+      "name": "Maroua",
+      "lon": 14.325,
+      "lat": 10.596
+    },
+    {
+      "name": "Bamenda",
+      "lon": 10.15,
+      "lat": 5.96
+    },
+    {
+      "name": "Bafoussam",
+      "lon": 10.41,
+      "lat": 5.49
+    },
+    {
+      "name": "Ngaoundéré",
+      "lon": 13.58,
+      "lat": 7.32
+    },
+    {
+      "name": "Bertoua",
+      "lon": 13.68,
+      "lat": 4.58
+    },
+    {
+      "name": "Ebolowa",
+      "lon": 11.15,
+      "lat": 2.9
+    },
+    {
+      "name": "Buea",
+      "lon": 9.231,
+      "lat": 4.155
+    },
+    {
+      "name": "Kribi",
+      "lon": 9.91,
+      "lat": 2.94
     }
   ]
 }

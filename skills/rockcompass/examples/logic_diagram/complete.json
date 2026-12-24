@@ -1,0 +1,60 @@
+{
+  "title": "Full adder",
+  "variables": [
+    "A",
+    "B",
+    "Cin"
+  ],
+  "outputs": [
+    {
+      "name": "S",
+      "expression": "A xor B xor Cin"
+    },
+    {
+      "name": "Cout",
+      "expression": "A.B + Cin.(A xor B)"
+    }
+  ],
+  "simplify": false,
+  "gates": "any",
+  "statement": false,
+  "show": {
+    "labels": true,
+    "result": true,
+    "rails": true
+  },
+  "style": {
+    "preset": "european",
+    "xor_gate": {
+      "fill": "violet!18"
+    },
+    "and_gate": {
+      "fill": "cyan!20"
+    },
+    "or_gate": {
+      "fill": "orange!25"
+    },
+    "gates": {
+      "width": 1
+    },
+    "wires": {
+      "color": "gray!50!black"
+    },
+    "A": {
+      "color": "red!80!black"
+    },
+    "cin": {
+      "color": "blue!80!black"
+    },
+    "S": {
+      "label": "sum",
+      "bold": true
+    },
+    "junctions": {
+      "size": 1.4
+    },
+    "title": {
+      "size": 12
+    }
+  }
+}

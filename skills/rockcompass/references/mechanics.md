@@ -236,3 +236,61 @@ at 2 m and the 8 kN of distributed load centred at 6 m.
 
 The facts give a range of 24.16 m, a maximum height of 8.73 m and a time of
 flight of 2.51 s.
+
+## Complete example and appearance
+
+**Required:** `steps`: the supports, the bodies, then the forces. Everything else has a
+default.
+
+```json
+{
+  "config": {"scale": 1, "g": 9.81, "force_unit": "N", "length_unit": "m", "decimals": 2},
+  "steps": [
+    {
+      "type": "incline", "id": "plane", "foot": [0, 0], "angle": 25, "length": 7,
+      "angle_label": "\\alpha"
+    },
+    {
+      "type": "block", "id": "S", "on": "plane", "position": 3.6, "width": 1.6, "height": 1,
+      "label": "S", "mass": 3
+    },
+    {
+      "type": "axes", "id": "frame", "origin": "S", "labels": ["x", "y"], "length": 2.2,
+      "both_ways": true
+    },
+    {"type": "vector", "id": "W", "on": "S", "direction": "down", "value": 29.43, "label": "\\vec{P}"},
+    {"type": "components", "vector": "W", "axes": "frame", "labels": ["\\vec{P}_x", "\\vec{P}_y"]},
+    {
+      "type": "vector", "id": "N", "on": "S", "at": "contact", "direction": "normal",
+      "value": 26.67, "label": "\\vec{R}_n"
+    },
+    {
+      "type": "vector", "id": "f", "on": "S", "at": "contact", "direction": "up_slope",
+      "value": 8, "label": "\\vec{f}"
+    },
+    {"type": "center_of_mass", "on": "S"}
+  ],
+  "style": {
+    "P": {"color": "blue!80!black", "width": 2, "label": "\\vec{W}"},
+    "R_n": {"color": "green!50!black", "width": 2, "position": "right"},
+    "f": {"color": "red!80!black", "width": 2, "position": "below right"},
+    "components": {"color": "blue!50", "line": "dashed"},
+    "construction_lines": {"line": "dotted"},
+    "plane": {"fill": "brown!15"},
+    "S": {"fill": "orange!30", "label": false},
+    "axes": {"color": "gray"}, "G": {"position": "left"}, "alpha": {"label_size": 12}
+  }
+}
+```
+
+- **Direction and place:** `rises` tilts an incline to the left or to the right,
+  `direction` sends a force `up`, `down`, `left`, `normal`, `up_slope` or along an
+  angle.
+- **Show or hide:** `"components": false`, `"axes": false` or `"f": false` hides one
+  element; `"vectors": false` leaves the bare drawing.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("mechanics", spec)` lists the
+  names of a figure.
+- **Names:** `incline`, `plane`, `angle`, `alpha`, `right_angle`, `block`, `S`, `axes`,
+  `frame`, `x`, `y`, `vectors`, `force`, `W`, `P`, `components`, `construction_lines`,
+  `P_x`, `P_y`, `N`, `R_n`, `f`, `center_of_mass`, `G`.

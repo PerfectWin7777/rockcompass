@@ -4,7 +4,7 @@ Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments,
 
 [All the tools](../README.md) · [Guide of `ternary`](../../../src/rockcompass/tools/ternary/guide.md)
 
-[Cas system](#cas-system) · [Folk sandstones](#folk-sandstones) · [Qapf granitoids](#qapf-granitoids) · [Qapf statement](#qapf-statement) · [Qapf volcanic series](#qapf-volcanic-series) · [Shepard estuary](#shepard-estuary) · [Usda soil statement](#usda-soil-statement) · [Usda soil textures](#usda-soil-textures)
+[Cas system](#cas-system) · [Complete](#complete) · [Folk sandstones](#folk-sandstones) · [Qapf granitoids](#qapf-granitoids) · [Qapf statement](#qapf-statement) · [Qapf volcanic series](#qapf-volcanic-series) · [Shepard estuary](#shepard-estuary) · [Usda soil statement](#usda-soil-statement) · [Usda soil textures](#usda-soil-textures)
 
 ## Cas system
 
@@ -321,6 +321,429 @@ Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments,
         4.5,
         0.0
       ]
+    }
+  ],
+  "unclassified": []
+}
+```
+
+</details>
+
+## Complete
+
+![ternary / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Modal compositions of a granitoid suite",
+  "template": "qapf_plutonic",
+  "points": [
+    {
+      "values": [
+        34,
+        38,
+        28,
+        0
+      ],
+      "label": "G1",
+      "position": "above right"
+    },
+    {
+      "values": [
+        28,
+        22,
+        50,
+        0
+      ],
+      "label": "G2",
+      "position": "above right"
+    },
+    {
+      "values": [
+        24,
+        9,
+        67,
+        0
+      ],
+      "label": "G3",
+      "position": "above left"
+    },
+    {
+      "values": [
+        26,
+        2,
+        72,
+        0
+      ],
+      "label": "T1",
+      "position": "below right"
+    },
+    {
+      "values": [
+        12,
+        40,
+        48,
+        0
+      ],
+      "label": "M1",
+      "position": "above right"
+    },
+    {
+      "values": [
+        3,
+        6,
+        91,
+        0
+      ],
+      "label": "D1",
+      "position": "above left"
+    },
+    {
+      "values": [
+        2,
+        78,
+        20,
+        0
+      ],
+      "label": "S1",
+      "position": "above right"
+    },
+    {
+      "values": [
+        0,
+        55,
+        10,
+        35
+      ],
+      "label": "N1",
+      "position": "above right"
+    }
+  ],
+  "connect": false,
+  "color": "red",
+  "marker": "dot",
+  "statement": false,
+  "show": {
+    "fields": true,
+    "field_labels": "auto",
+    "fill": true,
+    "table": true,
+    "point_labels": true
+  },
+  "style": {
+    "granodiorite": {
+      "fill": "orange!45"
+    },
+    "monzogranite": {
+      "fill": "red!25"
+    },
+    "tonalite": {
+      "fill": "yellow!50"
+    },
+    "boundaries": {
+      "color": "gray!70!black"
+    },
+    "points": {
+      "color": "blue!80!black",
+      "size": 1.4
+    },
+    "T_1": {
+      "color": "red!80!black"
+    },
+    "point_labels": {
+      "bold": true
+    },
+    "apices": {
+      "size": 13
+    },
+    "frame": {
+      "width": 1.6
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "template": "qapf_plutonic",
+  "title": "QAPF diagram, plutonic rocks",
+  "components": [
+    "Q",
+    "A",
+    "P",
+    "F"
+  ],
+  "apices": [
+    "Q",
+    "A",
+    "P",
+    "F"
+  ],
+  "ratio": "P / (A + P)",
+  "fields": [
+    {
+      "id": "1a",
+      "name": "quartzolite"
+    },
+    {
+      "id": "1b",
+      "name": "quartz-rich granitoid"
+    },
+    {
+      "id": "2",
+      "name": "alkali-feldspar granite"
+    },
+    {
+      "id": "3a",
+      "name": "syenogranite"
+    },
+    {
+      "id": "3b",
+      "name": "monzogranite"
+    },
+    {
+      "id": "4",
+      "name": "granodiorite"
+    },
+    {
+      "id": "5",
+      "name": "tonalite"
+    },
+    {
+      "id": "6*",
+      "name": "quartz alkali-feldspar syenite"
+    },
+    {
+      "id": "7*",
+      "name": "quartz syenite"
+    },
+    {
+      "id": "8*",
+      "name": "quartz monzonite"
+    },
+    {
+      "id": "9*",
+      "name": "quartz monzodiorite / quartz monzogabbro"
+    },
+    {
+      "id": "10*",
+      "name": "quartz diorite / quartz gabbro / quartz anorthosite"
+    },
+    {
+      "id": "6",
+      "name": "alkali-feldspar syenite"
+    },
+    {
+      "id": "7",
+      "name": "syenite"
+    },
+    {
+      "id": "8",
+      "name": "monzonite"
+    },
+    {
+      "id": "9",
+      "name": "monzodiorite / monzogabbro"
+    },
+    {
+      "id": "10",
+      "name": "diorite / gabbro / anorthosite"
+    },
+    {
+      "id": "6'",
+      "name": "foid-bearing alkali-feldspar syenite"
+    },
+    {
+      "id": "7'",
+      "name": "foid-bearing syenite"
+    },
+    {
+      "id": "8'",
+      "name": "foid-bearing monzonite"
+    },
+    {
+      "id": "9'",
+      "name": "foid-bearing monzodiorite / monzogabbro"
+    },
+    {
+      "id": "10'",
+      "name": "foid-bearing diorite / gabbro / anorthosite"
+    },
+    {
+      "id": "11",
+      "name": "foid syenite"
+    },
+    {
+      "id": "12",
+      "name": "foid monzosyenite"
+    },
+    {
+      "id": "13",
+      "name": "foid monzodiorite / foid monzogabbro"
+    },
+    {
+      "id": "14",
+      "name": "foid diorite / foid gabbro"
+    },
+    {
+      "id": "15",
+      "name": "foidolite"
+    }
+  ],
+  "points": [
+    {
+      "label": "G1",
+      "composition": {
+        "Q": 34.0,
+        "A": 38.0,
+        "P": 28.0,
+        "F": 0.0
+      },
+      "raw_total": 100.0,
+      "field_id": "3b",
+      "field": "monzogranite",
+      "position_cm": [
+        -0.375,
+        2.208
+      ],
+      "P_over_A_plus_P": 42.424,
+      "triangle": "QAP"
+    },
+    {
+      "label": "G2",
+      "composition": {
+        "Q": 28.0,
+        "A": 22.0,
+        "P": 50.0,
+        "F": 0.0
+      },
+      "raw_total": 100.0,
+      "field_id": "4",
+      "field": "granodiorite",
+      "position_cm": [
+        1.05,
+        1.819
+      ],
+      "P_over_A_plus_P": 69.444,
+      "triangle": "QAP"
+    },
+    {
+      "label": "G3",
+      "composition": {
+        "Q": 24.0,
+        "A": 9.0,
+        "P": 67.0,
+        "F": 0.0
+      },
+      "raw_total": 100.0,
+      "field_id": "4",
+      "field": "granodiorite",
+      "position_cm": [
+        2.175,
+        1.559
+      ],
+      "P_over_A_plus_P": 88.158,
+      "triangle": "QAP"
+    },
+    {
+      "label": "T1",
+      "composition": {
+        "Q": 26.0,
+        "A": 2.0,
+        "P": 72.0,
+        "F": 0.0
+      },
+      "raw_total": 100.0,
+      "field_id": "5",
+      "field": "tonalite",
+      "position_cm": [
+        2.625,
+        1.689
+      ],
+      "P_over_A_plus_P": 97.297,
+      "triangle": "QAP"
+    },
+    {
+      "label": "M1",
+      "composition": {
+        "Q": 12.0,
+        "A": 40.0,
+        "P": 48.0,
+        "F": 0.0
+      },
+      "raw_total": 100.0,
+      "field_id": "8*",
+      "field": "quartz monzonite",
+      "position_cm": [
+        0.3,
+        0.779
+      ],
+      "P_over_A_plus_P": 54.545,
+      "triangle": "QAP"
+    },
+    {
+      "label": "D1",
+      "composition": {
+        "Q": 3.0,
+        "A": 6.0,
+        "P": 91.0,
+        "F": 0.0
+      },
+      "raw_total": 100.0,
+      "field_id": "10",
+      "field": "diorite / gabbro / anorthosite",
+      "position_cm": [
+        3.188,
+        0.195
+      ],
+      "P_over_A_plus_P": 93.814,
+      "triangle": "QAP"
+    },
+    {
+      "label": "S1",
+      "composition": {
+        "Q": 2.0,
+        "A": 78.0,
+        "P": 20.0,
+        "F": 0.0
+      },
+      "raw_total": 100.0,
+      "field_id": "7",
+      "field": "syenite",
+      "position_cm": [
+        -2.175,
+        0.13
+      ],
+      "P_over_A_plus_P": 20.408,
+      "triangle": "QAP"
+    },
+    {
+      "label": "N1",
+      "composition": {
+        "Q": 0.0,
+        "A": 55.0,
+        "P": 10.0,
+        "F": 35.0
+      },
+      "raw_total": 100.0,
+      "field_id": "12",
+      "field": "foid monzosyenite",
+      "position_cm": [
+        -1.688,
+        -2.273
+      ],
+      "P_over_A_plus_P": 15.385,
+      "triangle": "FAP"
     }
   ],
   "unclassified": []

@@ -1,0 +1,22 @@
+{
+  "statement": false, "results": true, "width": 9, "digits": 3, "language": "en",
+  "channels": [
+    {
+      "shape": "sine", "amplitude": 6, "volts_per_div": 2, "offset": 0, "phase": 0,
+      "position": 0, "label": "u"
+    },
+    {"amplitude": 4, "volts_per_div": 2, "phase": -45, "label": "u_C"}
+  ],
+  "frequency": 250, "time_per_div": 0.0005, "mode": "time",
+  "show": {"trace": true, "settings": true, "measures": true, "names": true},
+  "style": {
+    "screen": {"fill": "cyan!8"},
+    "signal_1": {"color": "blue!80!black", "width": 2},
+    "signal_2": {"color": "orange!90!black", "width": 2},
+    "grid": {"color": "cyan!50!gray"},
+    "axes": {"color": "gray"},
+    "Delta_t": {"color": "red!80!black"},
+    "U_m": {"color": "blue!80!black"},
+    "settings": {"size": 8}, "results": ["T", "f", "varphi"]
+  }
+}

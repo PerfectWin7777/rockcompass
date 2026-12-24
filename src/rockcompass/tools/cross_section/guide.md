@@ -126,3 +126,80 @@ and out of the section; the unconformities; and warnings for inconsistent
 data (a boundary crossing an older one, a given thickness that the contacts
 contradict, a fault whose measured offset contradicts its kind, a dip
 measured far from a contact).
+
+## Complete example and appearance
+
+**Required:** `profile`, the points of the ground (or a `dem`). The geology comes from
+`units` with their `contacts`, `faults`, `intrusions` and `wells`. Everything else has a
+default.
+
+```json
+{
+  "title": "A graben between two normal faults", "start_label": "A", "end_label": "A'",
+  "distance_unit": "m", "elevation_unit": "m",
+  "profile": [
+    {"x": 0, "z": 520},
+    {"x": 400, "z": 530},
+    {"x": 800, "z": 545},
+    {"x": 1200, "z": 520},
+    {"x": 1600, "z": 470},
+    {"x": 2000, "z": 450},
+    {"x": 2400, "z": 455},
+    {"x": 2800, "z": 490},
+    {"x": 3200, "z": 540},
+    {"x": 3600, "z": 560},
+    {"x": 4000, "z": 555}
+  ],
+  "azimuth": 90,
+  "units": [
+    {"name": "B", "lithology": "granite", "label": "Granite basement"},
+    {"name": "S", "lithology": "sandstone", "label": "Sandstones", "thickness": 120},
+    {"name": "C", "lithology": "claystone", "label": "Claystones", "thickness": 90},
+    {"name": "L", "lithology": "limestone", "label": "Limestones", "thickness": 100},
+    {"name": "Q", "lithology": "sand", "label": "Alluvium"}
+  ],
+  "units_order": "oldest_first",
+  "contacts": [
+    {"dip": 6, "dip_direction": 90, "x": 300, "base_of": "L"},
+    {"dip": 6, "dip_direction": 90, "x": 3500, "base_of": "L"}
+  ],
+  "faults": [
+    {"dip": 65, "dip_direction": 90, "x": 1150, "kind": "normal", "throw": 150, "label": "F1"},
+    {"dip": 65, "dip_direction": 270, "x": 2900, "kind": "normal", "throw": 150, "label": "F2"}
+  ],
+  "wells": [{"x": 2000, "label": "Borehole S1"}],
+  "width": 16, "symbols": "usgs", "language": "en", "colors": true, "statement": false,
+  "show": {
+    "grid": true, "slopes": false, "points": false, "legend": true, "scale_bar": true,
+    "exaggeration": true, "surface_dips": true, "labels": true, "right_axis": true,
+    "surface_geology": true
+  },
+  "style": {
+    "preset": "smooth", "granite": {"fill": "red!25"},
+    "sandstone": {"fill": "yellow!45"},
+    "claystone": {"fill": "green!25"},
+    "limestone": {"fill": "cyan!30"},
+    "sand": {"fill": "orange!30"},
+    "faults": {"color": "red!80!black", "width": 1.8},
+    "F_1": {"label": "West fault"}, "topography": {"width": 1.6}, "wells": {"color": "blue"},
+    "title": {"size": 13, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** `azimuth` is the bearing of the line from left to right:
+  every dip is projected on it. A fault dips towards its `dip_direction` and moves by
+  its `kind` and its `throw`.
+- **Show or hide:** `show` turns off the grid, the legend, the scale bar or the right
+  axis; `"surface_dips": false` or `"wells": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("cross_section", spec)` lists the
+  names of a figure.
+- **Names:** `grid`, `units`, `granite`, `legend`, `B`, `sandstone`, `S`, `claystone`,
+  `C`, `limestone`, `L`, `sand`, `Q`, `contacts`, `base_s`, `base_c`, `labels`,
+  `label_b`, `label_s`, `label_l`, `surface_geology`, `faults`, `F_1`, `F_2`,
+  `fault_arrows`, `topography`, `points`, `slopes`, `surface_dips`, `wells`,
+  `borehole_s1`, `well_tops`, `frame`, `axis`, `tick_labels`, `right_axis`, `ticks`,
+  `elevation_axis`, `distance_axis`, `ends`, `start_label`, `end_label`, `title`,
+  `exaggeration`, `scale_bar`, `legend_title`... `rockcompass elements cross_section`
+  lists them all.

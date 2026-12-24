@@ -323,7 +323,7 @@ def draw_pivoted_rod(spec: s.LaplaceForceSpec) -> Sketch:
     x = half + 0.35
     sk.measure((x, -top), (x, -top - height), in_unit(sk, "h", sc.band_height, sc.length_unit), "right")
     if sc.band_top or spec.symbolic:
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             sk.stroke((0.12, 0), (x + 0.1, 0), "help", "very thin", register=False)
         sk.measure((x, 0), (x, -top), in_unit(sk, "d", sc.band_top, sc.length_unit), "right")
     sk.data(mass_text(sk, sc.mass) if sc.mass is not None else "",
@@ -575,10 +575,10 @@ def draw_balance(spec: s.LaplaceForceSpec) -> Sketch:
         ratio = (r["P"] / r["F"]) if r["F"] else sc.arm_field / sc.arm_mass
         sk.vector((b[0], -1.9), (0, -1), min(max(1.25 * ratio, 0.5), 2.2), r"$\vec{P}$", "weight")
     for x, name in ((a[0], "d_1"), (b[0], "d_2")):
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             sk.stroke((x, 0.12), (x, 0.75), "help", "very thin", register=False)
         sk.measure((0, 0.62), (x, 0.62), f"${name}$")
-    with part("extension_lines"):
+    with part("dimensions", "extension_lines"):
         sk.stroke((0, 0.35), (0, 0.75), "help", "very thin", register=False)
     y = -drop + 0.95                          # between the two sides, above the field
     if sc.length is not None or spec.symbolic:

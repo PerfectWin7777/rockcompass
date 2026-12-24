@@ -1,0 +1,26 @@
+{
+  "title": "Modal compositions of a granitoid suite",
+  "template": "qapf_plutonic",
+  "points": [
+    {"values": [34, 38, 28, 0], "label": "G1", "position": "above right"},
+    {"values": [28, 22, 50, 0], "label": "G2", "position": "above right"},
+    {"values": [24, 9, 67, 0], "label": "G3", "position": "above left"},
+    {"values": [26, 2, 72, 0], "label": "T1", "position": "below right"},
+    {"values": [12, 40, 48, 0], "label": "M1", "position": "above right"},
+    {"values": [3, 6, 91, 0], "label": "D1", "position": "above left"},
+    {"values": [2, 78, 20, 0], "label": "S1", "position": "above right"},
+    {"values": [0, 55, 10, 35], "label": "N1", "position": "above right"}
+  ],
+  "connect": false, "color": "red", "marker": "dot", "statement": false,
+  "show": {"fields": true, "field_labels": "auto", "fill": true, "table": true, "point_labels": true},
+  "style": {
+    "granodiorite": {"fill": "orange!45"},
+    "monzogranite": {"fill": "red!25"},
+    "tonalite": {"fill": "yellow!50"},
+    "boundaries": {"color": "gray!70!black"},
+    "points": {"color": "blue!80!black", "size": 1.4},
+    "T_1": {"color": "red!80!black"},
+    "point_labels": {"bold": true}, "apices": {"size": 13}, "frame": {"width": 1.6},
+    "title": {"size": 12, "bold": true}
+  }
+}

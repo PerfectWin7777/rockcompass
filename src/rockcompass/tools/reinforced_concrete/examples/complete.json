@@ -1,0 +1,19 @@
+{
+  "element": "beam", "view": "section_and_elevation", "section_name": "A", "width": 20,
+  "height": 40, "length": 400, "support_width": 20, "blinding": true,
+  "bottom": [{"count": 3, "diameter": 14}],
+  "top": {"count": 2, "diameter": 10},
+  "stirrups": {"diameter": 6, "first": 7, "spacings": [{"count": 3, "spacing": 12}, {"spacing": 20}]},
+  "show": {"dimensions": true, "bar_labels": true, "stirrup_spacing": true, "steel_area": false},
+  "bar_notation": "phi", "decimal_sign": ".",
+  "style": {
+    "concrete": {"fill": "gray!15"},
+    "stirrups": {"color": "blue!80!black", "width": 1.4},
+    "bottom_1_bars": {"color": "red!80!black", "fill": "red!80!black"},
+    "top_bars": {"color": "orange!90!black", "fill": "orange!90!black"},
+    "bar_labels": {"bold": true},
+    "dimensions": {"color": "gray!60!black"},
+    "supports": {"fill": "brown!25"},
+    "view_names": {"size": 11}
+  }
+}

@@ -185,7 +185,7 @@ class _Figure:
                 tips = "{Latex[length=2.8mm, width=2.4mm]}-{Latex[length=2.8mm, width=2.4mm]}"
             else:
                 tips = "{Latex[length=2.8mm, width=2.4mm, reversed]}-{Latex[length=2.8mm, width=2.4mm, reversed]}"
-            with part("lenses", f"lens_{number}"):
+            with part("lenses", f"lens_{number}", symbol_name(_math(lens.label)) if lens.label else ""):
                 self.add(f"  \\draw[very thick, {tips}] ({_n(lens.at)},{_n(-half)}) -- ({_n(lens.at)},{_n(half)})"
                          + (f" node[above, inner sep=3pt] {{{_math(lens.label)}}};" if lens.label else ";"))
             if lens.center_label:

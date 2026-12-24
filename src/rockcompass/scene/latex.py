@@ -617,9 +617,14 @@ class Reader:
                     self.i += 1
                     spaced = False
                 # Switches change the font for the rest of the group.
-                if name in _SWITCHES:
+                size = re.match(r"\{([\d.]+)\}\{[\d.]+\}", self.text[self.i:]) if name == "fontsize" else None
+                if name in _SWITCHES or size:
                     new = replace(font)
-                    _switch(new, name)
+                    if size:
+                        new.size = float(size[1])
+                        self.i += size.end()
+                    else:
+                        _switch(new, name)
                     flush()
                     rest = self._read_until(stop, new)
                     args = font_args(new, font)

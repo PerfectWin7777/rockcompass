@@ -99,11 +99,11 @@ class _Sheet:
                     self.bar_dot(S(bar.x, bar.y), bar.diameter, k)
         right = ox + b * k
         if wanted("bar_labels", spec.show.bar_labels):
-            for g, bars, _ in lay.groups:
+            for g, bars, role in lay.groups:
                 bar = bars[-1]
-                with part("bar_labels"):
+                with part("bars", f"{role}_bars", "bar_labels"):
                     d.leader(S(bar.x, bar.y), bar_label(spec, g), (right + 0.9, S(0, bar.y)[1]))
-            with part("bar_labels"):
+            with part("stirrups", "bar_labels"):
                 d.leader(S(x1, (y0 + y1) / 2), f"Stirrup {stirrup_label(spec)}", (right + 0.9, S(0, h / 2)[1]), dot=False)
         if wanted("dimensions", spec.show.dimensions):
             d.dimension(S(0, 0), S(b, 0), -0.6, self.cm(b))
@@ -164,14 +164,14 @@ class _Sheet:
         d.section_marks(E(xc, h + 9), E(xc, -9), spec.section_name, (-1, 0))
         if wanted("bar_labels", spec.show.bar_labels):
             right = E(end, 0)[0] + (0.6 if half else 0.9)
-            for g, bars, _ in lay.groups:
-                with part("bar_labels"):
+            for g, bars, role in lay.groups:
+                with part("bars", f"{role}_bars", "bar_labels"):
                     d.leader(E(span * 0.15 if half else span * 0.35, bars[0].y), bar_label(spec, g),
                              (right, E(0, bars[0].y)[1]))
             if positions:
                 p = positions[-1] if half else positions[min(len(positions) - 1, len(positions) // 2 + 1)]
                 # above the beam: the bar labels take the right-hand side at the height of the bars
-                with part("bar_labels"):
+                with part("stirrups", "bar_labels"):
                     d.leader(E(p, h - c), f"Stirrups {stirrup_label(spec)}", (right, E(0, h)[1] + 0.45), dot=False)
         if wanted("dimensions", spec.show.dimensions):
             y_top = E(0, h)[1] + 0.95   # above the cutting plane marks

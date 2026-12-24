@@ -4,7 +4,7 @@ Electromagnetic induction: rod on rails, magnet and coil (Lenz's law), frame tha
 
 [All the tools](../README.md) · [Guide of `induction`](../../../src/rockcompass/tools/induction/guide.md)
 
-[Alternator](#alternator) · [Changing field](#changing-field) · [Lenz magnet away](#lenz-magnet-away) · [Lenz magnet towards](#lenz-magnet-towards) · [Limit speed french](#limit-speed-french) · [Loop statement french](#loop-statement-french) · [Loop through a field](#loop-through-a-field) · [Moving rod](#moving-rod) · [Self induction french](#self-induction-french) · [Transformer](#transformer) · [Triangular flux](#triangular-flux)
+[Alternator](#alternator) · [Changing field](#changing-field) · [Complete](#complete) · [Lenz magnet away](#lenz-magnet-away) · [Lenz magnet towards](#lenz-magnet-towards) · [Limit speed french](#limit-speed-french) · [Loop statement french](#loop-statement-french) · [Loop through a field](#loop-through-a-field) · [Moving rod](#moving-rod) · [Self induction french](#self-induction-french) · [Transformer](#transformer) · [Triangular flux](#triangular-flux)
 
 ## Alternator
 
@@ -119,6 +119,96 @@ Electromagnetic induction: rod on rails, magnet and coil (Lenz's law), frame tha
     }
   ],
   "largest_flux_Wb": 0.2
+}
+```
+
+</details>
+
+## Complete
+
+![induction / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "statement": false,
+  "results": true,
+  "width": 13,
+  "digits": 3,
+  "language": "en",
+  "scene": {
+    "type": "moving_rod",
+    "field": 0.5,
+    "length": 20,
+    "length_unit": "cm",
+    "speed": 4,
+    "resistance": 0.8,
+    "direction": "in",
+    "motion": "right",
+    "open_circuit": false
+  },
+  "style": {
+    "rod": {
+      "fill": "orange!50",
+      "width": 0.8
+    },
+    "rails": {
+      "width": 1.6
+    },
+    "v": {
+      "color": "green!50!black",
+      "width": 2,
+      "length": 1.8
+    },
+    "F_L": {
+      "color": "blue",
+      "width": 2,
+      "label": "F"
+    },
+    "I": {
+      "color": "red!80!black"
+    },
+    "field_symbols": {
+      "color": "teal",
+      "spacing": 1
+    },
+    "background": {
+      "fill": "teal!5"
+    },
+    "resistor": {
+      "fill": "yellow!40"
+    },
+    "results": [
+      "e",
+      "I",
+      "F_L"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "moving_rod",
+  "current_in_the_rod": "up",
+  "loop_current": "counterclockwise",
+  "force_direction": "left",
+  "formulas": {
+    "emf": "|e| = B L v",
+    "current": "I = |e| / R",
+    "force": "F = I L B = B^2 L^2 v / R",
+    "power": "P = |e| I = F v"
+  },
+  "speed_m_per_s": 4.0,
+  "emf_V": 0.4,
+  "current_A": 0.5,
+  "force_N": 0.05,
+  "power_W": 0.2
 }
 ```
 

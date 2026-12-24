@@ -1,0 +1,35 @@
+{
+  "title": "Sandy soil: sieve analysis by masses",
+  "samples": [
+    {
+      "liquid_limit": 32, "plastic_limit": 21, "plasticity_index": 11, "name": "S1",
+      "sieves": [
+        {"size": 20, "retained": 0},
+        {"size": 10, "retained": 85},
+        {"size": 5, "retained": 210},
+        {"size": 2, "retained": 330},
+        {"size": 1, "retained": 280},
+        {"size": 0.5, "retained": 300},
+        {"size": 0.25, "retained": 260},
+        {"size": 0.125, "retained": 180},
+        {"size": 0.08, "retained": 95}
+      ],
+      "pan": 255, "total_mass": 2000
+    }
+  ],
+  "standard": "afnor", "classification": ["uscs", "gtr"], "direction": "increasing",
+  "width": 15, "height": 8, "language": "en", "statement": false,
+  "show": {
+    "points": true, "d_values": true, "fractions": true, "results": true, "table": true,
+    "histogram": true, "sieve_numbers": false, "grid": true
+  },
+  "style": {
+    "S_1": {"color": "blue!80!black", "width": 1.8},
+    "S1_points": {"fill": "white", "color": "blue!80!black"},
+    "d_values": {"color": "red!80!black"},
+    "fractions": {"fill": "yellow!20"},
+    "S1_bars": {"fill": "teal!40"}, "minor_grid": false, "grid": {"color": "gray!40"},
+    "headers": {"bold": true},
+    "title": {"size": 13, "bold": true}
+  }
+}

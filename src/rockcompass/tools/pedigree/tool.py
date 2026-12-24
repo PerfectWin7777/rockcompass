@@ -6,7 +6,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from ...registry import register
-from ...style import Parts, part, table_cell, wanted
+from ...style import Parts, part, ruled, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..stereonet.schema import COLORS, parse_color
@@ -234,7 +234,7 @@ class _Tree:
             why = "" if info["possible"] else safe_text(info["reason"])
             rows.append(" & ".join(table_cell(t, "analysis", f"mode_{m}") for t in (MODE_NAMES[m], ok, why)) + r" \\")
         rows.append(r"\end{tabular}")
-        return "\n".join(rows)
+        return ruled("\n".join(rows))
 
 
 @register

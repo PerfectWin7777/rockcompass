@@ -143,7 +143,7 @@ def two_signals(sk: Sketch, origin: Point, size: Tuple[float, float], o: Dict[st
         with part("time_shift"):
             tu, ti = T - o["phi"] / o["w"], T
             y = g.y(1.09 * um / fy)
-            with part("extension_lines"):
+            with part("dimensions", "extension_lines"):
                 for t in (tu, ti):
                     sk.segment((g.x(t / fx), g.y(0)), (g.x(t / fx), y + 0.1), f"{sk.color('help')}, very thin, dashed", register=False)
             a, b = sorted((g.x(tu / fx), g.x(ti / fx)))

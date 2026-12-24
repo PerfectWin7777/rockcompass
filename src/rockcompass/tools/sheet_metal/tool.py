@@ -6,11 +6,11 @@ generatrices; the development is drawn from the values computed by
 """
 
 import math
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Sequence, Tuple
 
 from ...drafting import Drawing, NumberFormat, choose_scale, paper_factor, pt, scale_fraction
 from ...registry import register
-from ...style import part, wanted
+from ...style import current, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import angles, bent_part, bent_profile, cone, cut_angle, facts, generatrix_heights, generatrix_label
@@ -171,6 +171,7 @@ class _Sheet:
         def X(i: int) -> float:
             return ox + L * i / n * k
 
+        self.ground([(X(i), hs[i] * k) for i in range(n + 1)] + [(X(i), -hs[i] * k if elbow else 0.0) for i in range(n, -1, -1)])
         with part("development"):
             for sign in ((1, -1) if elbow else (1,)):
                 pts = [(X(i), sign * hs[i] * k) for i in range(n + 1)]
@@ -267,6 +268,12 @@ class _Sheet:
                             font=r"\scriptsize", distance=0.08)
         return X(R), H * k
 
+    def ground(self, pts: Sequence[Point]) -> None:
+        """The inside of a developed shape, when the style gives it a colour."""
+        with part("development"):
+            if current(kind="fills").get("fill"):
+                self.d.raw(r"\fill[white] " + " -- ".join(pt(p) for p in pts) + " -- cycle;")
+
     def cone_development(self, k: float, ox: float) -> Tuple[float, float]:
         spec, d, n = self.spec, self.d, self.spec.generatrices
         c = cone(spec)
@@ -283,6 +290,8 @@ class _Sheet:
         def pol(rad: float, ang: float) -> Point:
             return (cx + rad * k * math.cos(math.radians(ang)), cy + rad * k * math.sin(math.radians(ang)))
 
+        turn = [a0 - theta * i / 60 for i in range(61)]
+        self.ground([pol(Rg, a) for a in turn] + [pol(rg, a) for a in reversed(turn)])
         for rad in (Rg, rg):
             if rad > 0:
                 with part("development"):

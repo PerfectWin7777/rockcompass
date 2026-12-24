@@ -206,3 +206,52 @@ their true silhouettes for the chosen view.
 - `intersection` and `projection` are refused when the result does not exist
   (parallel line and plane, points that do not define a plane).
 - Lengths are in the units of the coordinates; only the page uses `scale`.
+
+## Complete example and appearance
+
+**Required:** `steps`: the points, then the solids and what is drawn on them. Everything
+else has a default.
+
+```json
+{
+  "config": {
+    "view": {"projection": "cavalier", "angle": 30, "ratio": 0.5, "azimuth": 30, "elevation": 20},
+    "scale": 1, "unit": "cm", "labels": true, "hidden_style": "dashed", "decimals": 2
+  },
+  "steps": [
+    {"type": "point", "id": "A", "at": [0, 0, 0]},
+    {"type": "point", "id": "B", "at": [4, 0, 0]},
+    {"type": "point", "id": "C", "at": [4, 4, 0]},
+    {"type": "point", "id": "D", "at": [0, 4, 0]},
+    {"type": "pyramid", "id": "P", "base": ["A", "B", "C", "D"], "apex": "S", "height": 5},
+    {"type": "projection", "id": "H", "point": "S", "onto": ["A", "B", "C"], "label_position": "below"},
+    {"type": "segment", "points": ["S", "H"]},
+    {"type": "segment", "points": ["A", "C"]},
+    {"type": "segment", "points": ["B", "D"]},
+    {"type": "right_angle", "at": "H", "between": ["S", "B"]},
+    {"type": "measure", "name": "SA", "distance": ["S", "A"]},
+    {"type": "measure", "name": "angle_SA_base", "angle": ["S", "A", "A", "B", "C"]}
+  ],
+  "style": {
+    "P": {"fill": "cyan!40"}, "edges": {"width": 1.1},
+    "hidden_edges": {"color": "gray", "line": "dotted"},
+    "SH": {"color": "red!80!black", "width": 1.4},
+    "right_angle": {"color": "red!80!black"},
+    "SA": {"color": "blue!80!black", "width": 1.6},
+    "S": {"color": "red!80!black", "label": "S"},
+    "H": {"label": "O"}
+  }
+}
+```
+
+- **Direction and place:** `config.view` turns the solid: `projection`, `angle` and
+  `ratio` for a cavalier view, `azimuth` and `elevation` for the others. Hidden edges
+  follow.
+- **Show or hide:** `"hidden_edges": false`, `"SH": false` or `"A": false` hides one
+  element; `labels` in `config` turns off every name.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("geometry3d", spec)` lists the
+  names of a figure.
+- **Names:** `solids`, `pyramid`, `P`, `edges`, `hidden_edges`, `DC`, `CB`, `BA`, `AD`,
+  `BS`, `SA`, `CS`, `DS`, `segments`, `SH`, `AC`, `BD`, `right_angle`, `points`, `H`,
+  `A`, `B`, `C`, `D`, `S`.

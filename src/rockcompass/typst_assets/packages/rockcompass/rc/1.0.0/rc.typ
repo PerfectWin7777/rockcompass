@@ -222,7 +222,7 @@
 #let _rule-n(r) = if type(r) == bool { if r { 1 } else { 0 } } else { r }
 #let _rule-w(r, rule) = { let n = _rule-n(r); if n == 0 { 0pt } else { n * rule + (n - 1) * 2pt } }
 
-#let rc-tabular(cols, rules, rows, strut: (8.4pt, 3.6pt), valign: "c", axis: 2.5pt, rule: 0.4pt, skip: 12pt) = context {
+#let rc-tabular(cols, rules, rows, strut: (8.4pt, 3.6pt), valign: "c", axis: 2.5pt, rule: 0.4pt, skip: 12pt, paint: black) = context {
   let n = cols.len()
   let widths = cols.map(c => if c.width != none { c.width } else { 0pt })
   let laid = ()
@@ -310,7 +310,7 @@
           place(top + left, dx: x0 + dx, dy: y + h - c.m.h, c.m.body)
         }
       } else {
-        place(top + left, dy: y + r.above + r.rule / 2, line(start: (0pt, 0pt), end: (W, 0pt), stroke: r.rule))
+        place(top + left, dy: y + r.above + r.rule / 2, line(start: (0pt, 0pt), end: (W, 0pt), stroke: r.rule + paint))
       }
       y += heights.at(i)
     }
@@ -318,7 +318,7 @@
       let start = if i == 0 { 0pt } else { ends.at(i - 1) }
       for k in range(_rule-n(on)) {
         let rx = start + rule / 2 + k * (rule + 2pt)
-        place(top + left, line(start: (rx, 0pt), end: (rx, H), stroke: rule))
+        place(top + left, line(start: (rx, 0pt), end: (rx, H), stroke: rule + paint))
       }
     }
   })

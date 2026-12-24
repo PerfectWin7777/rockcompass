@@ -231,3 +231,46 @@ formulas used.
 - `rod_statement_french`: a charged rod in equilibrium, statement in French
 - `triangle_statement`: three charges on a triangle, statement
 - `two_like_charges`: two positive charges, their forces and the point where E = 0
+
+## Complete example and appearance
+
+**Required:** the `scene` with its `type`, and what makes the field (here the `charges`,
+with their value `q` and their place `at`). Everything else has a default.
+
+```json
+{
+  "title": "Field of a positive and a negative charge",
+  "statement": false, "results": false, "width": 13, "digits": 3, "language": "en",
+  "scene": {
+    "type": "charges",
+    "charges": [{"q": 2e-09, "at": [-3, 0]}, {"q": -2e-09, "at": [3, 0]}],
+    "lines_per_charge": 12, "length_unit": "cm",
+    "show": {
+      "field_lines": true, "equipotentials": true, "potentials": true, "field_vectors": true,
+      "contributions": true, "forces": false, "null_point": true, "values": true,
+      "distances": false, "grid": false
+    }
+  },
+  "style": {
+    "field_lines": {"color": "orange!90!black", "width": 0.9, "count": 16},
+    "equipotentials": {"color": "blue!60", "line": "dashed"},
+    "potentials": {"size": 7, "color": "blue!80!black"},
+    "positive": {"fill": "red!30"},
+    "negative": {"fill": "blue!25"},
+    "charges": {"size": 1.3}, "q_1": {"label": "q_A"}, "q_2": {"label": "q_B"},
+    "frame": {"show": false}, "title": {"size": 12}
+  }
+}
+```
+
+- **Direction and place:** field lines leave the positive charges and reach the negative
+  ones: change the sign of `q` to turn them round. In a plane capacitor,
+  `field_direction` and `orientation` turn everything.
+- **Show or hide:** `show` turns off the lines, the equipotentials, the vectors or the
+  values; `"potentials": false`, `"q_2": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("electric_field", spec)` lists
+  the names of a figure.
+- **Names:** `grid`, `equipotentials`, `potentials`, `field_lines`, `arrows`, `frame`,
+  `charges`, `positive`, `charge_1`, `negative`, `charge_2`, `vectors`, `force`,
+  `null_point`, `charge_names`, `q_1`, `q_2`, `data`, `d`, `title`.

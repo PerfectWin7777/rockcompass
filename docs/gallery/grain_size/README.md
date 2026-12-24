@@ -4,7 +4,7 @@ Particle-size distribution curves from a sieve analysis (masses or percentages) 
 
 [All the tools](../README.md) · [Guide of `grain_size`](../../../src/rockcompass/tools/grain_size/guide.md)
 
-[Beach sand folk ward](#beach-sand-folk-ward) · [Clay hydrometer and gravel](#clay-hydrometer-and-gravel) · [Fine soils french chart](#fine-soils-french-chart) · [Lateritic gravel gtr](#lateritic-gravel-gtr) · [Road materials astm](#road-materials-astm) · [Sandy soil sieve masses](#sandy-soil-sieve-masses) · [Statement sieve analysis](#statement-sieve-analysis)
+[Beach sand folk ward](#beach-sand-folk-ward) · [Clay hydrometer and gravel](#clay-hydrometer-and-gravel) · [Complete](#complete) · [Fine soils french chart](#fine-soils-french-chart) · [Lateritic gravel gtr](#lateritic-gravel-gtr) · [Road materials astm](#road-materials-astm) · [Sandy soil sieve masses](#sandy-soil-sieve-masses) · [Statement sieve analysis](#statement-sieve-analysis)
 
 ## Beach sand folk ward
 
@@ -708,6 +708,312 @@ Particle-size distribution curves from a sieve analysis (masses or percentages) 
         "sorting": 2.229,
         "skewness": 0.839,
         "kurtosis": 2.885,
+        "note": "class midpoints; the top and pan classes are taken one phi wide"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+## Complete
+
+![grain_size / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Sandy soil: sieve analysis by masses",
+  "samples": [
+    {
+      "liquid_limit": 32,
+      "plastic_limit": 21,
+      "plasticity_index": 11,
+      "name": "S1",
+      "sieves": [
+        {
+          "size": 20,
+          "retained": 0
+        },
+        {
+          "size": 10,
+          "retained": 85
+        },
+        {
+          "size": 5,
+          "retained": 210
+        },
+        {
+          "size": 2,
+          "retained": 330
+        },
+        {
+          "size": 1,
+          "retained": 280
+        },
+        {
+          "size": 0.5,
+          "retained": 300
+        },
+        {
+          "size": 0.25,
+          "retained": 260
+        },
+        {
+          "size": 0.125,
+          "retained": 180
+        },
+        {
+          "size": 0.08,
+          "retained": 95
+        }
+      ],
+      "pan": 255,
+      "total_mass": 2000
+    }
+  ],
+  "standard": "afnor",
+  "classification": [
+    "uscs",
+    "gtr"
+  ],
+  "direction": "increasing",
+  "width": 15,
+  "height": 8,
+  "language": "en",
+  "statement": false,
+  "show": {
+    "points": true,
+    "d_values": true,
+    "fractions": true,
+    "results": true,
+    "table": true,
+    "histogram": true,
+    "sieve_numbers": false,
+    "grid": true
+  },
+  "style": {
+    "S_1": {
+      "color": "blue!80!black",
+      "width": 1.8
+    },
+    "S1_points": {
+      "fill": "white",
+      "color": "blue!80!black"
+    },
+    "d_values": {
+      "color": "red!80!black"
+    },
+    "fractions": {
+      "fill": "yellow!20"
+    },
+    "S1_bars": {
+      "fill": "teal!40"
+    },
+    "minor_grid": false,
+    "grid": {
+      "color": "gray!40"
+    },
+    "headers": {
+      "bold": true
+    },
+    "title": {
+      "size": 13,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "standard": "afnor",
+  "classification": [
+    "uscs",
+    "gtr"
+  ],
+  "samples": [
+    {
+      "name": "S1",
+      "total_mass": 2000.0,
+      "sieved_mass": 1995.0,
+      "table": [
+        {
+          "size": 20.0,
+          "retained": 0.0,
+          "retained_percent": 0.0,
+          "cumulative_retained_percent": 0.0,
+          "passing": 100.0
+        },
+        {
+          "size": 10.0,
+          "retained": 85.0,
+          "retained_percent": 4.25,
+          "cumulative_retained_percent": 4.25,
+          "passing": 95.75
+        },
+        {
+          "size": 5.0,
+          "retained": 210.0,
+          "retained_percent": 10.5,
+          "cumulative_retained_percent": 14.75,
+          "passing": 85.25
+        },
+        {
+          "size": 2.0,
+          "retained": 330.0,
+          "retained_percent": 16.5,
+          "cumulative_retained_percent": 31.25,
+          "passing": 68.75
+        },
+        {
+          "size": 1.0,
+          "retained": 280.0,
+          "retained_percent": 14.0,
+          "cumulative_retained_percent": 45.25,
+          "passing": 54.75
+        },
+        {
+          "size": 0.5,
+          "retained": 300.0,
+          "retained_percent": 15.0,
+          "cumulative_retained_percent": 60.25,
+          "passing": 39.75
+        },
+        {
+          "size": 0.25,
+          "retained": 260.0,
+          "retained_percent": 13.0,
+          "cumulative_retained_percent": 73.25,
+          "passing": 26.75
+        },
+        {
+          "size": 0.125,
+          "retained": 180.0,
+          "retained_percent": 9.0,
+          "cumulative_retained_percent": 82.25,
+          "passing": 17.75
+        },
+        {
+          "size": 0.08,
+          "retained": 95.0,
+          "retained_percent": 4.75,
+          "cumulative_retained_percent": 87.0,
+          "passing": 13.0
+        },
+        {
+          "size": 0.0,
+          "retained": 255.0,
+          "retained_percent": 12.75,
+          "cumulative_retained_percent": 99.75,
+          "passing": 0.0
+        }
+      ],
+      "dmax_mm": 20.0,
+      "percentiles_mm": {
+        "D15": 0.097,
+        "D16": 0.107,
+        "D25": 0.223,
+        "D30": 0.303,
+        "D50": 0.803,
+        "D60": 1.29,
+        "D75": 2.79,
+        "D84": 4.64,
+        "D85": 4.93,
+        "D90": 6.64,
+        "D95": 9.36
+      },
+      "cu": null,
+      "cc": null,
+      "cu_note": "the curve stops at 13.0 % passing, above 10 %: D10, Cu and Cc need a finer sieve or a hydrometer test",
+      "trask_sorting": 3.54,
+      "fractions_percent": {
+        "cobbles and boulders": 0.0,
+        "gravel": 31.25,
+        "sand": null,
+        "sand down to 0.08 mm": 55.75,
+        "finer than 0.08 mm": 13.0,
+        "silt": null,
+        "clay": null
+      },
+      "fractions_other_standards": {
+        "astm": {
+          "cobbles and boulders": 0.0,
+          "gravel": 15.61,
+          "sand": null,
+          "sand down to 0.08 mm": 71.39,
+          "finer than 0.08 mm": 13.0,
+          "fines": null
+        },
+        "wentworth": {
+          "cobbles and boulders": 0.0,
+          "gravel": 31.25,
+          "sand": null,
+          "sand down to 0.08 mm": 55.75,
+          "finer than 0.08 mm": 13.0,
+          "silt": null,
+          "clay": null
+        }
+      },
+      "passing_percent": {
+        "80um": 13.0,
+        "2mm": 68.75,
+        "4.75mm": 84.39,
+        "0.425mm": 36.48
+      },
+      "plasticity": {
+        "liquid_limit": 32.0,
+        "plastic_limit": 21.0,
+        "plasticity_index": 11.0,
+        "a_line_pi": 8.8,
+        "position": "above the A-line",
+        "chart_zone": "CL",
+        "plasticity": "plastic"
+      },
+      "uscs": {
+        "fines": 13.0,
+        "sand": 71.4,
+        "gravel": 15.6,
+        "note": "the 80 um sieve stands in for 0.075 mm",
+        "symbol": "SC",
+        "name": "clayey sand with gravel"
+      },
+      "gtr": {
+        "dmax": 20.0,
+        "passing_80um": 13.0,
+        "passing_2mm": 68.7,
+        "class": "B5",
+        "name": "very silty sands and gravels"
+      },
+      "folk_ward": {
+        "phi": {
+          "phi5": -3.226,
+          "phi16": -2.214,
+          "phi25": -1.48,
+          "phi50": 0.317,
+          "phi75": 2.167,
+          "phi84": 3.227
+        },
+        "mean_phi": 0.443,
+        "mean_mm": 0.7355,
+        "mean_class": "coarse sand",
+        "median_phi": 0.317,
+        "graphic_sorting": 2.72,
+        "percentiles_off_the_curve": [
+          "phi95"
+        ]
+      },
+      "moments": {
+        "mean_phi": 0.379,
+        "sorting": 2.329,
+        "skewness": 0.076,
+        "kurtosis": 1.991,
         "note": "class midpoints; the top and pan classes are taken one phi wide"
       }
     }

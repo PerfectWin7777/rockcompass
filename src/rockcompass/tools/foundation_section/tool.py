@@ -261,7 +261,7 @@ class _Figure:
             marks.setdefault(ya, half if ya != 0.0 else l)
             marks[yb] = half if yb > lv.footing_top else f
         marks[0.0] = l if s.lean_thickness > 0 else f
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             for y, half in marks.items():
                 py = self.P(0, self.wall_y(y))[1]
                 d.segment((side * (abs(self.P(half, 0)[0]) + 0.08), py), (x_chain + side * 0.15, py), "rc thin")

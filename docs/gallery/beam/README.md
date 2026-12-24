@@ -4,7 +4,7 @@ Beams on supports: reactions, shear force, bending moment and deflection diagram
 
 [All the tools](../README.md) · [Guide of `beam`](../../../src/rockcompass/tools/beam/guide.md)
 
-[Cantilever triangular](#cantilever-triangular) · [Continuous beam](#continuous-beam) · [Exercise statement](#exercise-statement) · [Fixed both ends comma](#fixed-both-ends-comma) · [Overhang couple](#overhang-couple) · [Propped cantilever](#propped-cantilever) · [Simply supported](#simply-supported)
+[Cantilever triangular](#cantilever-triangular) · [Complete](#complete) · [Continuous beam](#continuous-beam) · [Exercise statement](#exercise-statement) · [Fixed both ends comma](#fixed-both-ends-comma) · [Overhang couple](#overhang-couple) · [Propped cantilever](#propped-cantilever) · [Simply supported](#simply-supported)
 
 ## Cantilever triangular
 
@@ -97,6 +97,177 @@ Beams on supports: reactions, shear force, bending moment and deflection diagram
   "max_deflection": {
     "x": 3.0,
     "EI_times_deflection": -134.55
+  },
+  "conventions": "V(x) is the sum of the forces left of the section, upward positive; M(x) is positive when the bottom fibre is in tension; deflection is positive upward"
+}
+```
+
+</details>
+
+## Complete
+
+![beam / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Simply supported beam",
+  "length": 6,
+  "length_unit": "m",
+  "force_unit": "kN",
+  "supports": [
+    {
+      "name": "A",
+      "x": 0,
+      "type": "pin"
+    },
+    {
+      "name": "B",
+      "x": 6,
+      "type": "roller"
+    }
+  ],
+  "point_loads": [
+    {
+      "name": "F",
+      "x": 2,
+      "value": 20
+    }
+  ],
+  "distributed_loads": [
+    {
+      "name": "q",
+      "x_start": 0,
+      "x_end": 6,
+      "q_start": 10,
+      "q_end": 10
+    }
+  ],
+  "show": {
+    "load_values": true,
+    "dimensions": true,
+    "reactions": "values",
+    "shear": "drawn",
+    "moment": "drawn",
+    "deflection": "none",
+    "values": true,
+    "max_moment": true
+  },
+  "moment_positive_down": true,
+  "shear_convention": "left",
+  "shear_symbol": "V",
+  "decimal_sign": ".",
+  "decimals": 2,
+  "style": {
+    "beam": {
+      "fill": "gray!25"
+    },
+    "F": {
+      "color": "red!80!black",
+      "width": 2,
+      "length": 1.6
+    },
+    "q": {
+      "color": "blue!80!black",
+      "fill": "blue!10",
+      "label": "g"
+    },
+    "reactions": {
+      "color": "green!50!black"
+    },
+    "shear": {
+      "color": "orange!90!black",
+      "fill": "orange!25"
+    },
+    "moment": {
+      "color": "violet",
+      "fill": "violet!15"
+    },
+    "M_max": {
+      "bold": true
+    },
+    "dimensions": {
+      "color": "gray"
+    },
+    "title": {
+      "size": 13
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "units": {
+    "force": "kN",
+    "length": "m",
+    "moment": "kN*m"
+  },
+  "statically_indeterminate": false,
+  "degree_of_indeterminacy": 0,
+  "total_load": 80.0,
+  "reactions": {
+    "A": {
+      "x": 0.0,
+      "type": "pin",
+      "vertical": 43.3333
+    },
+    "B": {
+      "x": 6.0,
+      "type": "roller",
+      "vertical": 36.6667
+    }
+  },
+  "shear_at_key_points": [
+    {
+      "x": 0.0,
+      "right": 43.3333
+    },
+    {
+      "x": 2.0,
+      "left": 23.3333,
+      "right": 3.3333
+    },
+    {
+      "x": 6.0,
+      "left": -36.6667
+    }
+  ],
+  "moment_at_key_points": [
+    {
+      "x": 0.0,
+      "right": 0.0
+    },
+    {
+      "x": 2.0,
+      "left": 66.6667,
+      "right": 66.6667
+    },
+    {
+      "x": 6.0,
+      "left": 0.0
+    }
+  ],
+  "max_moment": {
+    "value": 67.2222,
+    "x": 2.3333
+  },
+  "max_sagging_moment": {
+    "value": 67.2222,
+    "x": 2.3333
+  },
+  "max_shear": 43.3333,
+  "zero_shear_at": [
+    2.3333
+  ],
+  "max_deflection": {
+    "x": 2.9149,
+    "EI_times_deflection": -245.6534
   },
   "conventions": "V(x) is the sum of the forces left of the section, upward positive; M(x) is positive when the bottom fibre is in tension; deflection is positive upward"
 }

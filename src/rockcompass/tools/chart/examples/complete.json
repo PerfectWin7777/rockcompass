@@ -1,0 +1,26 @@
+{
+  "config": {
+    "title": "Average grade by subject", "y_label": "Grade (out of 20)", "y_range": [0, 20],
+    "y_step": 4, "width": 11, "height": 7, "grid": true, "legend": true,
+    "legend_position": "below", "decimals": 2
+  },
+  "chart": {
+    "type": "bar",
+    "categories": ["Maths", "Physics", "Biology", "History", "English"],
+    "series": [
+      {"name": "Class A", "values": [12.5, 11, 14.2, 13, 15.1]},
+      {"name": "Class B", "values": [14, 12.8, 11.5, 12.2, 13.4]}
+    ],
+    "stacked": false, "horizontal": false, "bar_width": 0.7, "value_labels": true
+  },
+  "style": {
+    "class_a": {"fill": "teal!55", "color": "teal!60!black"},
+    "class_b": {"fill": "orange!55", "color": "orange!60!black"},
+    "value_labels": {"size": 7},
+    "grid": {"color": "gray!40", "line": "dotted"},
+    "axis": {"width": 0.8},
+    "y_label": {"label": "Average (out of 20)", "color": "gray!50!black"},
+    "title": {"size": 13, "bold": true},
+    "legend": {"size": 9}
+  }
+}

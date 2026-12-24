@@ -4,7 +4,162 @@ Karnaugh maps of 2 to 4 variables in Gray code: the ones, zeros and don't cares,
 
 [All the tools](../README.md) · [Guide of `karnaugh_map`](../../../src/rockcompass/tools/karnaugh_map/guide.md)
 
-[Four variable wrap](#four-variable-wrap) · [Karnaugh statement](#karnaugh-statement) · [Product of sums](#product-of-sums) · [Seven segment a](#seven-segment-a) · [Three variables](#three-variables) · [With dont cares](#with-dont-cares)
+[Complete](#complete) · [Four variable wrap](#four-variable-wrap) · [Karnaugh statement](#karnaugh-statement) · [Product of sums](#product-of-sums) · [Seven segment a](#seven-segment-a) · [Three variables](#three-variables) · [With dont cares](#with-dont-cares)
+
+## Complete
+
+![karnaugh_map / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Don't-care cells widen the groups",
+  "name": "F",
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    1,
+    2,
+    3,
+    7,
+    11,
+    15
+  ],
+  "dont_cares": [
+    0,
+    5
+  ],
+  "form": "sop",
+  "statement": false,
+  "cell": 1.1,
+  "show": {
+    "values": true,
+    "zeros": true,
+    "groups": true,
+    "result": true,
+    "indices": true
+  },
+  "style": {
+    "ones": {
+      "bold": true,
+      "color": "black"
+    },
+    "zeros": {
+      "color": "gray!60"
+    },
+    "dont_cares": {
+      "fill": "yellow!40"
+    },
+    "indices": {
+      "color": "gray",
+      "size": 6
+    },
+    "group_1": {
+      "color": "red!80!black",
+      "width": 1.6
+    },
+    "group_2": {
+      "color": "blue!80!black",
+      "width": 1.6,
+      "line": "dashed"
+    },
+    "row_codes": {
+      "color": "violet"
+    },
+    "column_codes": {
+      "color": "violet"
+    },
+    "title": {
+      "size": 12,
+      "bold": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "variables": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "minterms": [
+    1,
+    2,
+    3,
+    7,
+    11,
+    15
+  ],
+  "maxterms": [
+    4,
+    6,
+    8,
+    9,
+    10,
+    12,
+    13,
+    14
+  ],
+  "dont_cares": [
+    0,
+    5
+  ],
+  "canonical_sop": "sum m(1, 2, 3, 7, 11, 15) + d(0, 5)",
+  "canonical_pos": "product M(4, 6, 8, 9, 10, 12, 13, 14)",
+  "minimal_sop": "CD + A'B'",
+  "minimal_pos": "(A' + C).(A' + D).(B' + D)",
+  "terms": 2,
+  "literals": 4,
+  "form": "sop",
+  "rows": [
+    "A",
+    "B"
+  ],
+  "columns": [
+    "C",
+    "D"
+  ],
+  "groups": [
+    {
+      "term": "CD",
+      "cells": [
+        3,
+        7,
+        11,
+        15
+      ],
+      "size": 4,
+      "literals": 2
+    },
+    {
+      "term": "A'B'",
+      "cells": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "size": 4,
+      "literals": 2
+    }
+  ],
+  "result": "CD + A'B'"
+}
+```
+
+</details>
 
 ## Four variable wrap
 

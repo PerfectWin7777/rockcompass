@@ -4,7 +4,7 @@ Statistical charts (bars, stems, histograms, lines, scatter with regression, box
 
 [All the tools](../README.md) · [Guide of `chart`](../../../src/rockcompass/tools/chart/guide.md)
 
-[Boxplots](#boxplots) · [Damped oscillation](#damped-oscillation) · [Donut energy](#donut-energy) · [Grouped bars](#grouped-bars) · [Histogram unequal classes](#histogram-unequal-classes) · [Histogram with polygon](#histogram-with-polygon) · [Horizontal bars](#horizontal-bars) · [Pie budget](#pie-budget) · [Rlc phase shift](#rlc-phase-shift) · [Scatter regression](#scatter-regression) · [Square and triangle](#square-and-triangle) · [Stacked bars](#stacked-bars) · [Stem children](#stem-children) · [Temperature lines](#temperature-lines)
+[Boxplots](#boxplots) · [Complete](#complete) · [Damped oscillation](#damped-oscillation) · [Donut energy](#donut-energy) · [Grouped bars](#grouped-bars) · [Histogram unequal classes](#histogram-unequal-classes) · [Histogram with polygon](#histogram-with-polygon) · [Horizontal bars](#horizontal-bars) · [Pie budget](#pie-budget) · [Rlc phase shift](#rlc-phase-shift) · [Scatter regression](#scatter-regression) · [Square and triangle](#square-and-triangle) · [Stacked bars](#stacked-bars) · [Stem children](#stem-children) · [Temperature lines](#temperature-lines)
 
 ## Boxplots
 
@@ -109,6 +109,140 @@ Statistical charts (bars, stems, histograms, lines, scatter with regression, box
       "outliers": []
     }
   ]
+}
+```
+
+</details>
+
+## Complete
+
+![chart / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "title": "Average grade by subject",
+    "y_label": "Grade (out of 20)",
+    "y_range": [
+      0,
+      20
+    ],
+    "y_step": 4,
+    "width": 11,
+    "height": 7,
+    "grid": true,
+    "legend": true,
+    "legend_position": "below",
+    "decimals": 2
+  },
+  "chart": {
+    "type": "bar",
+    "categories": [
+      "Maths",
+      "Physics",
+      "Biology",
+      "History",
+      "English"
+    ],
+    "series": [
+      {
+        "name": "Class A",
+        "values": [
+          12.5,
+          11,
+          14.2,
+          13,
+          15.1
+        ]
+      },
+      {
+        "name": "Class B",
+        "values": [
+          14,
+          12.8,
+          11.5,
+          12.2,
+          13.4
+        ]
+      }
+    ],
+    "stacked": false,
+    "horizontal": false,
+    "bar_width": 0.7,
+    "value_labels": true
+  },
+  "style": {
+    "class_a": {
+      "fill": "teal!55",
+      "color": "teal!60!black"
+    },
+    "class_b": {
+      "fill": "orange!55",
+      "color": "orange!60!black"
+    },
+    "value_labels": {
+      "size": 7
+    },
+    "grid": {
+      "color": "gray!40",
+      "line": "dotted"
+    },
+    "axis": {
+      "width": 0.8
+    },
+    "y_label": {
+      "label": "Average (out of 20)",
+      "color": "gray!50!black"
+    },
+    "title": {
+      "size": 13,
+      "bold": true
+    },
+    "legend": {
+      "size": 9
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "type": "bar",
+  "series": [
+    {
+      "name": "Class A",
+      "count": 5.0,
+      "total": 65.8,
+      "mean": 13.16,
+      "standard_deviation": 1.412232,
+      "minimum": 11.0,
+      "maximum": 15.1,
+      "largest_category": "English"
+    },
+    {
+      "name": "Class B",
+      "count": 5.0,
+      "total": 63.9,
+      "mean": 12.78,
+      "standard_deviation": 0.877268,
+      "minimum": 11.5,
+      "maximum": 14.0,
+      "largest_category": "Maths"
+    }
+  ],
+  "category_totals": {
+    "Maths": 26.5,
+    "Physics": 23.8,
+    "Biology": 25.7,
+    "History": 25.2,
+    "English": 28.5
+  }
 }
 ```
 

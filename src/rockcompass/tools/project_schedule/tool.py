@@ -12,7 +12,7 @@ from typing import Any, Dict, List
 
 from ...drafting import NumberFormat
 from ...registry import register
-from ...style import Parts, part, swatch, table_cell, wanted
+from ...style import Parts, part, ruled, swatch, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import Schedule, build_pert, calendar_days, compute_schedule, layered_layout, workload_profile
@@ -92,8 +92,8 @@ class _Figure:
                 cells.append(table_cell("" if t.workers is None else str(t.workers), "workers", t.id))
             rows.append(" & ".join(cells) + r" \\ \hline")
         return (r"\renewcommand{\arraystretch}{1.35}"
-                + rf"\begin{{tabular}}{{|{'|'.join(cols)}|}}\hline "
-                + " & ".join(head) + r" \\ \hline\hline " + "\n".join(rows) + r"\end{tabular}")
+                + ruled(rf"\begin{{tabular}}{{|{'|'.join(cols)}|}}\hline "
+                        + " & ".join(head) + r" \\ \hline\hline " + "\n".join(rows) + r"\end{tabular}"))
 
     def ranks_table(self) -> str:
         by_rank: Dict[int, List[str]] = {}
@@ -105,8 +105,8 @@ class _Figure:
         cells = " & ".join((", ".join(table_cell(_tex(t), "tasks", f"rank_{r}", t) for t in by_rank[r]) if shown else r"\rule{0pt}{0.9cm}")
                            for r in range(1, n + 1))
         return (r"\renewcommand{\arraystretch}{1.45}"
-                + rf"\begin{{tabular}}{{|l|{'c|' * n}}}\hline \textbf{{Rank}} & {head} \\ \hline "
-                + rf"\textbf{{Tasks}} & {cells} \\ \hline\end{{tabular}}")
+                + ruled(rf"\begin{{tabular}}{{|l|{'c|' * n}}}\hline \textbf{{Rank}} & {head} \\ \hline "
+                        + rf"\textbf{{Tasks}} & {cells} \\ \hline\end{{tabular}}"))
 
     # -- networks --------------------------------------------------------
     def pert(self) -> str:

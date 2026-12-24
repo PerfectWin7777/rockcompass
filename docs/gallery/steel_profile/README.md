@@ -4,7 +4,7 @@ Dimensioned cross-sections of IPE, HEA, HEB, UPN and angle sections, with their 
 
 [All the tools](../README.md) · [Guide of `steel_profile`](../../../src/rockcompass/tools/steel_profile/guide.md)
 
-[Angles](#angles) · [Catalogue extract](#catalogue-extract) · [Channel blank](#channel-blank) · [Comparison](#comparison) · [Hea heb](#hea-heb) · [Ipe properties](#ipe-properties)
+[Angles](#angles) · [Catalogue extract](#catalogue-extract) · [Channel blank](#channel-blank) · [Comparison](#comparison) · [Complete](#complete) · [Hea heb](#hea-heb) · [Ipe properties](#ipe-properties)
 
 ## Angles
 
@@ -379,6 +379,93 @@ Dimensioned cross-sections of IPE, HEA, HEB, UPN and angle sections, with their 
       "Iu_cm4": 17.4,
       "Iv_cm4": 4.5,
       "iv_cm": 0.97
+    }
+  }
+}
+```
+
+</details>
+
+## Complete
+
+![steel_profile / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "profiles": [
+    "IPE 400"
+  ],
+  "title": "IPE 400 beam",
+  "show": {
+    "dimensions": true,
+    "axes": true,
+    "principal_axes": false,
+    "centroid": true,
+    "properties": true,
+    "radii": true
+  },
+  "decimal_sign": ".",
+  "style": {
+    "IPE_400": {
+      "fill": "blue!15",
+      "width": 1.6
+    },
+    "hatching": {
+      "color": "blue!60"
+    },
+    "axes": {
+      "color": "red!80!black"
+    },
+    "dimensions": {
+      "color": "gray!60!black"
+    },
+    "r": {
+      "color": "orange!80!black"
+    },
+    "name_ipe_400": {
+      "bold": true
+    },
+    "I_y": {
+      "color": "red!80!black"
+    },
+    "title": {
+      "size": 12
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "note": "properties computed from the true outline, root radii included; within about 2 % of the published tables",
+  "steel_density_kg_m3": 7850,
+  "axes": "y-y is the strong (horizontal) axis, z-z the weak (vertical) axis",
+  "sections": {
+    "IPE 400": {
+      "series": "IPE",
+      "family": "I or H section",
+      "dimensions_mm": {
+        "h": 400,
+        "b": 180,
+        "tw": 8.6,
+        "tf": 13.5,
+        "r": 21
+      },
+      "area_cm2": 84.55,
+      "mass_kg_per_m": 66.37,
+      "table_mass_kg_per_m": 66.3,
+      "Iy_cm4": 23156.8,
+      "Iz_cm4": 1318.0,
+      "Wel_y_cm3": 1157.8,
+      "Wel_z_cm3": 146.4,
+      "iy_cm": 16.55,
+      "iz_cm": 3.95
     }
   }
 }

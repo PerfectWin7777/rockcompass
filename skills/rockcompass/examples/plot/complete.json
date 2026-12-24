@@ -1,0 +1,114 @@
+{
+  "config": {
+    "title": "$f(x) = x^3 - 3x + 1$",
+    "x_label": "$x$",
+    "y_label": "$y$",
+    "x_range": [
+      -2.5,
+      2.5
+    ],
+    "y_range": [
+      -3,
+      5
+    ],
+    "axes": "middle",
+    "grid": "major",
+    "x_step": 1,
+    "y_step": 1,
+    "width": 10,
+    "equal_axes": false,
+    "legend": false,
+    "legend_position": "north east"
+  },
+  "elements": [
+    {
+      "type": "function",
+      "expression": "x^3 - 3x + 1",
+      "label": {
+        "text": "\\mathcal{C}_f",
+        "pos": 0.92,
+        "anchor": "right"
+      }
+    },
+    {
+      "type": "points",
+      "coordinates": [
+        [
+          -1,
+          3
+        ]
+      ],
+      "labels": [
+        "M(-1, 3)"
+      ],
+      "label_anchor": "above",
+      "projections": true,
+      "style": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "points",
+      "coordinates": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "labels": [
+        "m(1, -1)"
+      ],
+      "label_anchor": "below right",
+      "projections": true,
+      "style": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "tangent",
+      "expression": "x^3 - 3x + 1",
+      "at_x": 0,
+      "domain": [
+        -1.2,
+        1.4
+      ],
+      "style": {
+        "color": "teal",
+        "line": "dashed"
+      },
+      "label": {
+        "text": "T_0",
+        "pos": 1.0,
+        "anchor": "right"
+      }
+    }
+  ],
+  "style": {
+    "C_f": {
+      "color": "blue!80!black",
+      "width": 1.8,
+      "label": "y = f(x)"
+    },
+    "T_0": {
+      "color": "orange!90!black",
+      "line": "dashed"
+    },
+    "points": {
+      "color": "red!80!black",
+      "size": 1.3
+    },
+    "projections": {
+      "color": "gray",
+      "line": "dotted"
+    },
+    "grid": {
+      "color": "gray!25"
+    },
+    "axis": {
+      "width": 1
+    },
+    "title": {
+      "size": 13
+    }
+  }
+}

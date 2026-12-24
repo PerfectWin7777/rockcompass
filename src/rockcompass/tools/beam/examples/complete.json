@@ -1,0 +1,23 @@
+{
+  "title": "Simply supported beam", "length": 6, "length_unit": "m", "force_unit": "kN",
+  "supports": [{"name": "A", "x": 0, "type": "pin"}, {"name": "B", "x": 6, "type": "roller"}],
+  "point_loads": [{"name": "F", "x": 2, "value": 20}],
+  "distributed_loads": [{"name": "q", "x_start": 0, "x_end": 6, "q_start": 10, "q_end": 10}],
+  "show": {
+    "load_values": true, "dimensions": true, "reactions": "values", "shear": "drawn",
+    "moment": "drawn", "deflection": "none", "values": true, "max_moment": true
+  },
+  "moment_positive_down": true, "shear_convention": "left", "shear_symbol": "V",
+  "decimal_sign": ".", "decimals": 2,
+  "style": {
+    "beam": {"fill": "gray!25"},
+    "F": {"color": "red!80!black", "width": 2, "length": 1.6},
+    "q": {"color": "blue!80!black", "fill": "blue!10", "label": "g"},
+    "reactions": {"color": "green!50!black"},
+    "shear": {"color": "orange!90!black", "fill": "orange!25"},
+    "moment": {"color": "violet", "fill": "violet!15"},
+    "M_max": {"bold": true},
+    "dimensions": {"color": "gray"},
+    "title": {"size": 13}
+  }
+}

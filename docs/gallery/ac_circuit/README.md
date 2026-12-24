@@ -4,7 +4,119 @@ The sinusoidal regime: Fresnel's phasors of RLC circuits, voltage and current ag
 
 [All the tools](../README.md) · [Guide of `ac_circuit`](../../../src/rockcompass/tools/ac_circuit/guide.md)
 
-[Impedance triangle french](#impedance-triangle-french) · [Instantaneous power](#instantaneous-power) · [Parallel rlc phasors](#parallel-rlc-phasors) · [Phase shift signals](#phase-shift-signals) · [Power factor correction](#power-factor-correction) · [Resonance curve](#resonance-curve) · [Resonance two resistances](#resonance-two-resistances) · [Series rlc phasors](#series-rlc-phasors) · [Three phase star](#three-phase-star) · [Workshop powers french](#workshop-powers-french)
+[Complete](#complete) · [Impedance triangle french](#impedance-triangle-french) · [Instantaneous power](#instantaneous-power) · [Parallel rlc phasors](#parallel-rlc-phasors) · [Phase shift signals](#phase-shift-signals) · [Power factor correction](#power-factor-correction) · [Resonance curve](#resonance-curve) · [Resonance two resistances](#resonance-two-resistances) · [Series rlc phasors](#series-rlc-phasors) · [Three phase star](#three-phase-star) · [Workshop powers french](#workshop-powers-french)
+
+## Complete
+
+![ac_circuit / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "statement": false,
+  "results": true,
+  "width": 13,
+  "digits": 3,
+  "language": "en",
+  "scene": {
+    "resistance": 60,
+    "inductance": 0.4,
+    "coil_resistance": 0,
+    "capacitance": 4e-05,
+    "voltage": 120,
+    "type": "phasors",
+    "frequency": 50,
+    "association": "series",
+    "scale": "voltages"
+  },
+  "style": {
+    "U_R": {
+      "color": "orange!85!black",
+      "width": 2
+    },
+    "U_L": {
+      "color": "blue",
+      "width": 2
+    },
+    "U_C": {
+      "color": "green!50!black",
+      "width": 2
+    },
+    "U": {
+      "color": "red!80!black",
+      "width": 2.4,
+      "head": 1.2
+    },
+    "I": {
+      "color": "gray",
+      "length": 3
+    },
+    "varphi": {
+      "fill": "yellow!40",
+      "label_size": 12
+    },
+    "reference_axis": {
+      "line": "dashed"
+    },
+    "results": [
+      "Z",
+      "varphi",
+      "I"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "phasors",
+  "association": "series",
+  "formulas": {
+    "impedance": "Z = sqrt((R + r)^2 + (L w - 1/(C w))^2)",
+    "phase": "tan(phi) = (L w - 1/(C w)) / (R + r)"
+  },
+  "omega_rad_per_s": 314.2,
+  "impedance_ohm": 75.66,
+  "current_A": 1.586,
+  "voltage_V": 120.0,
+  "phase_of_voltage_over_current_deg": 37.53,
+  "character": "inductive, i lags behind u",
+  "power_factor": 0.7931,
+  "active_power_W": 150.9,
+  "reactive_power_var": 115.9,
+  "apparent_power_VA": 190.3,
+  "inductive_reactance_ohm": 125.7,
+  "capacitive_reactance_ohm": 79.58,
+  "resonance_frequency_Hz": 39.79,
+  "vectors": [
+    {
+      "name": "U_R",
+      "value": 95.17,
+      "unit": "V",
+      "angle_deg": 0.0
+    },
+    {
+      "name": "U_L",
+      "value": 199.3,
+      "unit": "V",
+      "angle_deg": 90.0
+    },
+    {
+      "name": "U_C",
+      "value": 126.2,
+      "unit": "V",
+      "angle_deg": -90.0
+    }
+  ]
+}
+```
+
+</details>
 
 ## Impedance triangle french
 

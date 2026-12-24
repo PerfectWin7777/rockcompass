@@ -1,0 +1,19 @@
+{
+  "statement": false, "results": true, "width": 11, "digits": 3, "language": "en",
+  "dipoles": [
+    {"kind": "generator", "resistance": 5, "emf": 5, "label": "G"},
+    {"kind": "led", "resistance": 10, "threshold": 1.8, "label": "\\text{LED}"},
+    {"kind": "resistor", "resistance": 100, "label": "R"}
+  ],
+  "axes": "I(U)", "series": "R + \\text{LED}", "voltage_range": [0, 6],
+  "current_range": [0, 0.05],
+  "show": {"curves": true, "operating_point": true, "intercepts": true, "grid": true},
+  "style": {
+    "G": {"color": "blue!80!black", "width": 1.8},
+    "LED": {"color": "red!80!black", "width": 1.8, "label": "LED"},
+    "R": {"color": "gray", "line": "dashed"},
+    "R+LED": {"color": "orange!90!black", "width": 1.8},
+    "P": {"color": "black", "fill": "yellow", "size": 1.6},
+    "guides": {"line": "dotted"}, "grid": {"color": "gray!30"}, "results": ["U_P", "I_P"]
+  }
+}

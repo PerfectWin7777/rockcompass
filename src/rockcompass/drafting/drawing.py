@@ -292,6 +292,8 @@ class Drawing:
             path = " -- ".join(pt(p) for p in pts) + " -- cycle"
             for h in holes:
                 path += " " + " -- ".join(pt(p) for p in h) + " -- cycle"
+            if current(kind="fills").get("fill"):                 # a ground asked for by the style, under the lines
+                self.commands.append(r"\fill[white, even odd rule] " + path + ";")
             self.commands.append(r"\begin{scope}[even odd rule]\clip " + path + ";")
             size = max(box.x1 - box.x0, box.y1 - box.y0)
             step = spacing or min(0.14, max(0.06, size / 14))

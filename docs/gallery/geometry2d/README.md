@@ -4,7 +4,7 @@ Plane geometry constructions (points, lines, circles, triangles, transformations
 
 [All the tools](../README.md) · [Guide of `geometry2d`](../../../src/rockcompass/tools/geometry2d/guide.md)
 
-[Circumcircle](#circumcircle) · [Hexagon and sector](#hexagon-and-sector) · [Incircle and bisectors](#incircle-and-bisectors) · [Pythagoras](#pythagoras) · [Rotation](#rotation) · [Tangents from a point](#tangents-from-a-point) · [Vectors parallelogram](#vectors-parallelogram)
+[Circumcircle](#circumcircle) · [Complete](#complete) · [Hexagon and sector](#hexagon-and-sector) · [Incircle and bisectors](#incircle-and-bisectors) · [Pythagoras](#pythagoras) · [Rotation](#rotation) · [Tangents from a point](#tangents-from-a-point) · [Vectors parallelogram](#vectors-parallelogram)
 
 ## Circumcircle
 
@@ -206,6 +206,323 @@ Plane geometry constructions (points, lines, circles, triangles, transformations
       ]
     }
   ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "points": {
+    "A": [
+      0.0,
+      0.0
+    ],
+    "B": [
+      6.0,
+      0.0
+    ],
+    "C": [
+      1.6,
+      4.0
+    ],
+    "O": [
+      3.0,
+      1.12
+    ],
+    "I": [
+      3.0,
+      0.0
+    ],
+    "J": [
+      3.8,
+      2.0
+    ]
+  },
+  "lines": {
+    "m1": "x = 3",
+    "m2": "y = 1.1 x - 2.18"
+  },
+  "circles": {
+    "c": {
+      "center": [
+        3.0,
+        1.12
+      ],
+      "radius": 3.2022,
+      "circumference": 20.1203,
+      "area": 32.2151
+    }
+  },
+  "segments": {
+    "AI": 3.0,
+    "IB": 3.0,
+    "BJ": 2.9732,
+    "JC": 2.9732,
+    "OA": 3.2022
+  },
+  "polygons": [
+    {
+      "vertices": "ABC",
+      "perimeter": 16.2546,
+      "area": 12.0
+    }
+  ],
+  "angles": {
+    "BIO": 90.0,
+    "CJO": 90.0
+  }
+}
+```
+
+</details>
+
+## Complete
+
+![geometry2d / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "scale": 1,
+    "grid": false,
+    "axes": false,
+    "decimals": 2
+  },
+  "steps": [
+    {
+      "type": "point",
+      "id": "A",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "B",
+      "at": [
+        6,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "C",
+      "at": [
+        1.6,
+        4
+      ]
+    },
+    {
+      "type": "perpendicular_bisector",
+      "id": "m1",
+      "of": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "type": "perpendicular_bisector",
+      "id": "m2",
+      "of": [
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "intersection",
+      "ids": [
+        "O"
+      ],
+      "of": [
+        "m1",
+        "m2"
+      ]
+    },
+    {
+      "type": "circumcircle",
+      "id": "c",
+      "triangle": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "midpoint",
+      "id": "I",
+      "of": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "type": "midpoint",
+      "id": "J",
+      "of": [
+        "B",
+        "C"
+      ]
+    },
+    {
+      "type": "draw_circles",
+      "circles": [
+        "c"
+      ],
+      "labels": {
+        "c": "\\mathcal{C}"
+      },
+      "style": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "draw_lines",
+      "lines": [
+        "m1",
+        "m2"
+      ],
+      "style": {
+        "color": "gray",
+        "line": "dashed",
+        "thickness": "thin"
+      }
+    },
+    {
+      "type": "draw_polygon",
+      "vertices": [
+        "A",
+        "B",
+        "C"
+      ],
+      "style": {
+        "thickness": "thick",
+        "fill": "blue!10",
+        "opacity": 0.6
+      }
+    },
+    {
+      "type": "mark_right_angle",
+      "angle": [
+        "B",
+        "I",
+        "O"
+      ]
+    },
+    {
+      "type": "mark_right_angle",
+      "angle": [
+        "C",
+        "J",
+        "O"
+      ]
+    },
+    {
+      "type": "mark_equal",
+      "segments": [
+        [
+          "A",
+          "I"
+        ],
+        [
+          "I",
+          "B"
+        ]
+      ],
+      "ticks": 1
+    },
+    {
+      "type": "mark_equal",
+      "segments": [
+        [
+          "B",
+          "J"
+        ],
+        [
+          "J",
+          "C"
+        ]
+      ],
+      "ticks": 2
+    },
+    {
+      "type": "draw_segments",
+      "segments": [
+        [
+          "O",
+          "A"
+        ]
+      ],
+      "style": {
+        "color": "red",
+        "line": "dashed"
+      }
+    },
+    {
+      "type": "label_segment",
+      "segment": [
+        "O",
+        "A"
+      ],
+      "text": "R",
+      "side": "right",
+      "color": "red"
+    },
+    {
+      "type": "draw_points",
+      "points": [
+        "A",
+        "B",
+        "C",
+        "O",
+        "I",
+        "J"
+      ]
+    }
+  ],
+  "style": {
+    "c": {
+      "color": "blue!80!black",
+      "width": 1.4,
+      "fill": "blue!5"
+    },
+    "m_1": {
+      "color": "gray",
+      "line": "dash_dot"
+    },
+    "m_2": {
+      "color": "gray",
+      "line": "dash_dot"
+    },
+    "ABC": {
+      "color": "black",
+      "fill": "orange!15",
+      "width": 1.4
+    },
+    "OA": {
+      "color": "red!80!black",
+      "label": "r",
+      "width": 1.2
+    },
+    "right_angle": {
+      "color": "green!50!black"
+    },
+    "equal_marks": {
+      "color": "violet"
+    },
+    "points": {
+      "color": "black",
+      "size": 1.2
+    },
+    "O": {
+      "color": "red!80!black"
+    }
+  }
 }
 ```
 

@@ -1,0 +1,22 @@
+{
+  "title": "Dihybrid cross of peas (Mendel)", "parents": ["RrYy", "RrYy"],
+  "genes": [
+    {
+      "symbol": "R", "name": "seed shape", "mode": "complete", "dominant": "round",
+      "recessive": "wrinkled"
+    },
+    {"symbol": "Y", "name": "seed colour", "dominant": "yellow", "recessive": "green"}
+  ],
+  "merge_gametes": true, "statement": false,
+  "show": {"gametes": true, "phenotypes": true, "colors": true, "ratios": true, "probabilities": false},
+  "style": {
+    "round_yellow": {"fill": "yellow!45"},
+    "round_green": {"fill": "green!30"},
+    "wrinkled_yellow": {"fill": "orange!30"},
+    "wrinkled_green": {"fill": "teal!30"},
+    "genotypes": {"bold": true},
+    "phenotypes": {"size": 7, "italic": true, "color": "black"},
+    "gametes": {"color": "blue!80!black"},
+    "frame": {"width": 1.6}, "grid": {"color": "gray"}, "title": {"size": 12}
+  }
+}

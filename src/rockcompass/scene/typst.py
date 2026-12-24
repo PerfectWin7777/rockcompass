@@ -788,7 +788,7 @@ class Writer:
         stroke = item.command in ("draw", "filldraw") or st.node_draw
         if st.draw_none:
             stroke = False
-        fill = item.command in ("fill", "filldraw") or st.fill_set
+        fill = (item.command in ("fill", "filldraw") or st.fill_set) and not st.fill_none
         if item.command in ("fill",) and not st.node_draw:
             stroke = False
         out: List[str] = []
@@ -1238,6 +1238,8 @@ class Writer:
                     rows.append(f"(rule: 0pt, above: {pt(length(row[7:-1], st.font.size))}, below: 0pt)")
                     continue
                 t, above, below = _RULES.get(name, (0.4, 0.0, 0.0))
+                if table.rule_width:
+                    t = table.rule_width * (1.6 if name in ("toprule", "bottomrule") else 1.0)
                 if name == "hline" and index > 0 and table.rows[index - 1] == "hline":
                     above = 2.0   # \hline\hline: \doublerulesep between the rules
                 if name not in _RULES:
@@ -1276,7 +1278,9 @@ class Writer:
         valign = table.valign or "c"
         axis = 0.25 * st.font.size
         return (f"rc-tabular(({col_text}), ({rules_text},), ({', '.join(rows)}{',' if len(rows) == 1 else ''}), "
-                f"strut: ({pt(strut[0])}, {pt(strut[1])}), valign: \"{valign}\", axis: {pt(axis)}, skip: {pt(skip)})")
+                f"strut: ({pt(strut[0])}, {pt(strut[1])}), valign: \"{valign}\", axis: {pt(axis)}, skip: {pt(skip)}"
+                + (f", rule: {pt(table.rule_width)}" if table.rule_width else "")
+                + (f", paint: {self._color(mix(table.rule_color, st.colors))}" if table.rule_color else "") + ")")
 
 
 _CELLCOLOR = re.compile(r"^\s*\\cellcolor\s*\{([^}]*)\}")

@@ -347,6 +347,8 @@ def _as_text(look: Dict[str, Any], block: bool = False) -> Dict[str, Any]:
         out.setdefault("label_size", max(4.0, out.pop("size")))
     if "show" in out:
         out["label"] = out.get("show") or False
+        if out["show"] is False:
+            out["boxed"] = False                       # the box around a text of the group goes with it
         if not block:
             out.pop("show")
     return out
@@ -593,7 +595,10 @@ def wanted(name: str, default: bool = True, *groups: str) -> bool:
         return default
     key = _key(name)
     element = active.elements.setdefault(key, Element(key, [_key(g) for g in groups], drawn=False))
-    show = active.look((*(_key(g) for g in groups), key)).get("show") if active.style.looks else None
+    look = active.look((*(_key(g) for g in groups), key)) if active.style.looks else {}
+    show = look.get("show")
+    if show is None and key in TEXTS and isinstance(look.get("label"), bool):        # a group of texts: see _as_text
+        show = look["label"]
     return default if show is None else show
 
 
@@ -702,6 +707,12 @@ def write_label(text: str, look: Mapping[str, Any]) -> str:
             return Ready("\\shortstack{" + r"\\".join([str(write_label(first, look)), *others]) + "}")
         new = str(write_label(inner, look))
         return Ready(rf"\{whole[1]}{{{new}}}" if new else "")
+    united = re.fullmatch(r"(\$[^$]+ = [^$]+\$)( [^$]+)", text)            # "$q = 10$ kN/m"
+    if united:
+        new = str(write_label(united[1], look))
+        kept = new and look.get("write") != "symbol" and "=" not in str(look.get("label") or "") and (
+            " = " in new or look.get("write") == "value")
+        return Ready(new + united[2] if kept else new)
     math = text.startswith("$") and text.endswith("$") and text.count("$") == 2
     label, write = look.get("label"), look.get("write")
     if isinstance(label, str):
@@ -752,8 +763,11 @@ def label_font(font: str, look: Mapping[str, Any]) -> str:
     return font
 
 
-def table_cell(text: str, *names: str, hide: bool = False) -> str:
-    """The content of a table's cell with its look: a hidden one is left blank, at its size (``hide``: nothing at all)."""
+def table_cell(text: str, *names: str, hide: bool = False, ground: bool = True) -> str:
+    """The content of a table's cell with its look: a hidden one is left blank, at its size (``hide``: nothing at all).
+
+    ``ground=False`` for a line of a text that is not in a table: it has no background.
+    """
     active = _STYLING.get()
     if active is None:
         return text
@@ -774,13 +788,38 @@ def table_cell(text: str, *names: str, hide: bool = False) -> str:
     color = look.get("label_color") or look.get("color")
     if color:
         new = f"\\textcolor{{{color}}}{{{_TEXTCOLOR.sub('', new) if new.startswith(chr(92) + 'textcolor') else new}}}"
+    if look.get("label_size") or look.get("size", 0) >= 4 or look.get("label_font"):
+        new = f"{{{label_font('', {k: v for k, v in look.items() if k != 'label_bold'})} {new}}}"
     if look.get("label_bold"):
         new = f"\\textbf{{{new}}}"
     if look.get("label_italic"):
         new = f"\\textit{{{new}}}"
-    if look.get("fill") and look["fill"] != "none":
+    if ground and look.get("fill") and look["fill"] != "none":
         new = f"\\cellcolor{{{look['fill']}}}{new}"
     return new
+
+
+def ruled(tabular: str) -> str:
+    """A ``tabular`` whose lines (the element ``rules``) take their colour and width, or go."""
+    active = _STYLING.get()
+    if active is None:
+        return tabular
+    with part("rules"):
+        active.record()
+        look = active.look(active.names("lines"))
+    if look.get("show") is False:
+        head = tabular.index("\\begin{tabular}") + len("\\begin{tabular}")
+        end = _group(tabular, head, "{", "}")
+        return tabular[:head] + tabular[head:end].replace("|", "") + re.sub(
+            r"\\(?:hline|toprule|midrule|bottomrule)(?![A-Za-z])\s?", "", tabular[end:])
+    lines = ""
+    if look.get("color"):
+        lines += f"\\arrayrulecolor{{{look['color']}}}"
+    if look.get("width"):
+        width = float(look["width"])
+        lines += "".join(f"\\setlength{{\\{name}}}{{{w:g}pt}}" for name, w in (
+            ("arrayrulewidth", width), ("lightrulewidth", width), ("heavyrulewidth", 1.6 * width)))
+    return lines + tabular
 
 
 def swatch(picture: str, *names: str) -> str:
@@ -859,6 +898,8 @@ def shape_options(options: str, look: Mapping[str, Any], command: str = "draw", 
     if not keys:
         return options
     pairs = _pairs(options)
+    if command == "fill" and any(key == "draw" and value != "none" for key, value in pairs):        # it has an outline too
+        command = "filldraw"
     if any(key == "pattern" for key, _ in pairs):                 # a hatched area: its lines take the colour
         if look.get("fill"):
             pairs = [p for p in pairs if not p[0].startswith("pattern")] + [("fill", look["fill"])]
@@ -899,6 +940,8 @@ def shape_options(options: str, look: Mapping[str, Any], command: str = "draw", 
             extra.append(("fill", _tinted(color, fill)))
     if "fill" in look and (fill is not None or closed):
         extra = [p for p in extra if p[0] != "fill"] + [("fill", look["fill"])]
+    if command == "fill" and color and look.get("fill"):          # inside and outline both asked for
+        extra += [("draw", color), ("line width", f"{look.get('width', 0.6):g}pt")]
     if "width" in look and command != "fill":
         extra.append(("line width", f"{look['width']:g}pt"))
     if "line" in look and command != "fill":
@@ -925,9 +968,21 @@ def shape_options(options: str, look: Mapping[str, Any], command: str = "draw", 
     return _joined([*pairs, *extra])
 
 
+_LENGTH = re.compile(r"([\d.]+)\s*(cm|mm|pt|em|ex)")
+
+
+def _sized(pairs: List[Tuple[str, Optional[str]]], look: Mapping[str, Any]) -> List[Tuple[str, Optional[str]]]:
+    """A symbol made larger or smaller: ``size`` is a factor on the size of its node."""
+    size = look.get("size", 1)
+    if not 0 < size < 4 or size == 1:
+        return pairs
+    return [(key, _LENGTH.sub(lambda m: f"{float(m[1]) * size:.4g}{m[2]}", value))
+            if value and key in ("minimum size", "minimum width", "minimum height") else (key, value) for key, value in pairs]
+
+
 def node_options(options: str, look: Mapping[str, Any], default_font: str = "", placed: bool = False) -> str:
     """The options of a text with the look applied to them (``placed``: its position is already the one asked for)."""
-    pairs = _pairs(options)
+    pairs = _sized(_pairs(options), look)
     extra: List[Tuple[str, Optional[str]]] = []
     color = look.get("label_color") or look.get("color")
     if color:
@@ -958,6 +1013,26 @@ def node_options(options: str, look: Mapping[str, Any], default_font: str = "", 
         if shaped:
             pairs = _pairs(shaped)
     return _joined([*pairs, *extra]) if extra else (_joined(pairs) if pairs != _pairs(options) else options)
+
+
+def _boxed(options: str, look: Mapping[str, Any]) -> bool:
+    """Whether a text loses its name only (``"label": false``) while the line around it stays."""
+    return look.get("show") is not False and look.get("boxed") is not False and any(
+        key == "draw" and value != "none" for key, value in _pairs(options))
+
+
+def _without_ground(look: Dict[str, Any], options: str, active: "Styling") -> Dict[str, Any]:
+    """The look of a text without the ``fill`` of the shape it names: only a name of texts colours the ground of a text."""
+    if "fill" not in look:
+        return look
+    keys = {key for key, _ in _pairs(options)}
+    if "fill" not in keys or "draw" in keys:
+        return look
+    own = [n for n in active.stack if n in TEXTS or n in _LISTS_OF_TEXTS or n.endswith(("_names", "_labels", "_name"))
+           or n.startswith("label_")]
+    if any("fill" in active.look((n,)) for n in own):
+        return look
+    return {k: v for k, v in look.items() if k != "fill"}
 
 
 # -- TikZ commands ------------------------------------------------------------------------------------
@@ -1167,13 +1242,13 @@ def _node(text: str, active: Styling, font: str) -> Optional[str]:
             return text                                                  # nothing to see: a place, an empty text
         if ("fill", None) in _pairs(frame):                              # a dot of the current colour
             color = look.get("fill") or look.get("color")
-            return f"[{_joined([*_pairs(options), *([(color, None)] if color else []), *gone])}]{where}{{{content}}}{tail}"
+            return f"[{_joined([*_sized(_pairs(options), look), *([(color, None)] if color else []), *gone])}]{where}{{{content}}}{tail}"
         new = shape_options(f"{options}, {frame}" if frame else options, look, "draw", True)
         if " port" in options and "color" in look:                       # circuitikz draws its symbols in ``color``
             gone.append(("color", look["color"]))
         if " port" in options and "width" in look:                       # and twice as thick as the line width
             gone.append(("line width", f"{look['width'] / 2:g}pt"))
-        return f"[{_joined([*_pairs(new), *gone])}]{where}{{{content}}}{tail}"
+        return f"[{_joined([*_sized(_pairs(new), look), *gone])}]{where}{{{content}}}{tail}"
     with part(*text_names(content)):
         _named(active, "text", content)
         look = active.look(active.names("text"))
@@ -1181,11 +1256,14 @@ def _node(text: str, active: Styling, font: str) -> Optional[str]:
         return text
     if frame and any(k in look for k in ("color", "fill", "width", "line")):
         options = f"{options}, {frame}"
+    look = _without_ground(look, options, active)
     if "\\begin{" in content:                     # a table or a small picture: moved or hidden as a whole
         new = "" if look.get("show") is False or look.get("label") is False else content
     else:
         new = write_label(content, look)
     if not new and content:
+        if _boxed(options, look):                      # its name goes, its circle or its box stays
+            return f"[{_joined([*_pairs(node_options(options, look, font)), ('text opacity', '0')])}]{where}{{{content}}}{tail}"
         if not _NODE_NAME.match(where):               # a hidden node with a name still gives its place to others
             return None
         return f"[{_joined([*_pairs(options), ('text opacity', '0'), ('draw', 'none'), ('fill', 'none')])}]{where}{{{content}}}{tail}"
@@ -1237,12 +1315,15 @@ def styled_item(item: Any) -> Any:
         if isinstance(content, str) and "\\begin{" in content:
             new = "" if gone else content
         if not new and content:
+            if _boxed(item.options, look):
+                item.options = _joined([*_pairs(node_options(item.options, look)), ("text opacity", "0")])
+                return item
             if item.name is None:
                 return None
             item.options = _joined([*_pairs(item.options), ("text opacity", "0"), ("draw", "none"), ("fill", "none")])
             return item
         item.content = str(new) if isinstance(new, str) else new
-        item.options = node_options(item.options, look)
+        item.options = node_options(item.options, _without_ground(look, item.options, active))
         return item
     if active.stack:
         active.record()
@@ -1254,13 +1335,13 @@ def _styled_label(label: tuple, active: Styling) -> Optional[tuple]:
     at, content, options = label
     if not isinstance(content, str):
         return label
-    with part(*text_names(content)):
+    with part("weights", *text_names(content)):
         active.record(content)
         look = active.look(active.names("text"))
     if not look:
         return label
     new = write_label(content, look)
-    return (at, str(new), node_options(options, look)) if new else None
+    return (at, str(new), node_options(options, _without_ground(look, options, active))) if new else None
 
 
 # -- the names of a figure ----------------------------------------------------------------------------------

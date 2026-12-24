@@ -4,7 +4,7 @@ Reinforcement drawings of beams, columns and pad footings, with bars placed and 
 
 [All the tools](../README.md) · [Guide of `reinforced_concrete`](../../../src/rockcompass/tools/reinforced_concrete/guide.md)
 
-[Beam section elevation](#beam-section-elevation) · [Beam two layers ha](#beam-two-layers-ha) · [Circular column](#circular-column) · [Column eight bars uk](#column-eight-bars-uk) · [Column section elevation](#column-section-elevation) · [Footing plan statement](#footing-plan-statement) · [Footing section plan](#footing-section-plan)
+[Beam section elevation](#beam-section-elevation) · [Beam two layers ha](#beam-two-layers-ha) · [Circular column](#circular-column) · [Column eight bars uk](#column-eight-bars-uk) · [Column section elevation](#column-section-elevation) · [Complete](#complete) · [Footing plan statement](#footing-plan-statement) · [Footing section plan](#footing-section-plan)
 
 ## Beam section elevation
 
@@ -332,6 +332,120 @@ Reinforcement drawings of beams, columns and pad footings, with bars placed and 
   },
   "ties": "Ø6",
   "number_of_ties": 20
+}
+```
+
+</details>
+
+## Complete
+
+![reinforced_concrete / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "element": "beam",
+  "view": "section_and_elevation",
+  "section_name": "A",
+  "width": 20,
+  "height": 40,
+  "length": 400,
+  "support_width": 20,
+  "blinding": true,
+  "bottom": [
+    {
+      "count": 3,
+      "diameter": 14
+    }
+  ],
+  "top": {
+    "count": 2,
+    "diameter": 10
+  },
+  "stirrups": {
+    "diameter": 6,
+    "first": 7,
+    "spacings": [
+      {
+        "count": 3,
+        "spacing": 12
+      },
+      {
+        "spacing": 20
+      }
+    ]
+  },
+  "show": {
+    "dimensions": true,
+    "bar_labels": true,
+    "stirrup_spacing": true,
+    "steel_area": false
+  },
+  "bar_notation": "phi",
+  "decimal_sign": ".",
+  "style": {
+    "concrete": {
+      "fill": "gray!15"
+    },
+    "stirrups": {
+      "color": "blue!80!black",
+      "width": 1.4
+    },
+    "bottom_1_bars": {
+      "color": "red!80!black",
+      "fill": "red!80!black"
+    },
+    "top_bars": {
+      "color": "orange!90!black",
+      "fill": "orange!90!black"
+    },
+    "bar_labels": {
+      "bold": true
+    },
+    "dimensions": {
+      "color": "gray!60!black"
+    },
+    "supports": {
+      "fill": "brown!25"
+    },
+    "view_names": {
+      "size": 11
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "element": "beam",
+  "units": "cm (bar diameters in mm)",
+  "cover_cm": 3.0,
+  "bottom_bars": [
+    {
+      "layer": 1,
+      "bars": "3 Ø14",
+      "area_cm2": 4.62
+    }
+  ],
+  "As_bottom_cm2": 4.62,
+  "top_bars": {
+    "bars": "2 Ø10",
+    "area_cm2": 1.57
+  },
+  "effective_depth_d_cm": 35.7,
+  "steel_ratio_As_over_bd_percent": 0.65,
+  "clear_spacing_cm": {
+    "layer 1": 4.3,
+    "top": 10.8
+  },
+  "stirrups": "Ø6",
+  "clear_span_cm": 400.0,
+  "number_of_stirrups": 22
 }
 ```
 

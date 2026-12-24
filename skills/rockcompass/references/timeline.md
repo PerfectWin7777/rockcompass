@@ -85,3 +85,58 @@ Exact dates, with the titles left for the student:
  "events": [{"date": "1957-03-06", "title": "Independence of Ghana"},
             {"date": "1960-01-01", "title": "Independence of Cameroon"}]}
 ```
+
+## Complete example and appearance
+
+**Required:** `start` and `end`, then `periods` and `events`. Everything else has a
+default.
+
+```json
+{
+  "title": "Ancient Rome", "start": -800, "end": 600,
+  "periods": [
+    {"name": "Kingdom", "start": -753, "end": -509, "color": "brown"},
+    {"name": "Republic", "start": -509, "end": -27, "color": "blue"},
+    {"name": "Empire", "start": -27, "end": 476, "color": "purple"}
+  ],
+  "events": [
+    {"year": -753, "title": "Founding of Rome", "subtitle": "according to legend", "position": "auto"},
+    {"year": -509, "title": "Last king expelled"},
+    {"year": -264, "title": "First Punic War begins"},
+    {"year": -44, "title": "Caesar assassinated"},
+    {"year": -27, "title": "Augustus, first emperor"},
+    {"year": 313, "title": "Edict of Milan"},
+    {"year": 476, "title": "Fall of the Western Empire"}
+  ],
+  "era": "bc_ad", "statement": false,
+  "show": {
+    "event_titles": true, "event_years": true, "period_names": true, "period_years": true,
+    "graduations": true
+  },
+  "width": 16,
+  "style": {
+    "kingdom": {"fill": "brown!35"},
+    "republic": {"fill": "blue!25"},
+    "empire": {"fill": "violet!30"},
+    "period_labels": {"bold": true},
+    "events": {"color": "gray!50!black"},
+    "event_4": {"color": "red!80!black"},
+    "event_years": {"bold": true}, "stems": {"line": "dotted"}, "time_arrow": {"width": 1.6},
+    "title": {"size": 14, "bold": true}
+  }
+}
+```
+
+- **Direction and place:** time goes to the right; `position` puts an event above or
+  below the ribbon.
+- **Show or hide:** `show` turns off the titles, the years or the graduations;
+  `"event_3": false`, `"kingdom": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("timeline", spec)` lists the
+  names of a figure.
+- **Names:** `period_names`, `period_years`, `ribbon`, `time_arrow`, `ticks`,
+  `graduations`, `year_800_bce`, `year_600_bce`, `events`, `event_1`,
+  `founding_of_rome`, `event_2`, `last_king_expelled`, `first_punic_war_begins`,
+  `caesar_assassinated`, `augustus_first_emperor`, `edict_of_milan`,
+  `fall_of_the_western_empire`, `stems`, `periods`, `kingdom`, `republic`, `empire`,
+  `period_labels`, `pins`, `title`...

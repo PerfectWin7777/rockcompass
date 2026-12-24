@@ -187,3 +187,42 @@ the formulas used.
 - `series_rlc_phasors`: Fresnel's construction for a series RLC circuit
 - `three_phase_star`: a balanced star with its line voltages
 - `workshop_powers_french`: the powers of three machines added, in French
+
+## Complete example and appearance
+
+**Required:** the `scene` with its `type`, and the data of the circuit (here
+`resistance`, `inductance`, `capacitance`, `voltage` and `frequency`). Everything else
+has a default.
+
+```json
+{
+  "statement": false, "results": true, "width": 13, "digits": 3, "language": "en",
+  "scene": {
+    "resistance": 60, "inductance": 0.4, "coil_resistance": 0, "capacitance": 4e-05,
+    "voltage": 120, "type": "phasors", "frequency": 50, "association": "series",
+    "scale": "voltages"
+  },
+  "style": {
+    "U_R": {"color": "orange!85!black", "width": 2},
+    "U_L": {"color": "blue", "width": 2},
+    "U_C": {"color": "green!50!black", "width": 2},
+    "U": {"color": "red!80!black", "width": 2.4, "head": 1.2},
+    "I": {"color": "gray", "length": 3},
+    "varphi": {"fill": "yellow!40", "label_size": 12},
+    "reference_axis": {"line": "dashed"},
+    "results": ["Z", "varphi", "I"]
+  }
+}
+```
+
+- **Direction and place:** `scale` sets what the arrows stand for (`voltages` or
+  `impedances`), `association` puts the parts in series or in parallel, and the phasors
+  turn as they should.
+- **Show or hide:** `"data": false` takes the data off, `"results": ["varphi"]` keeps
+  one result, `"values": false` leaves the symbols only.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("ac_circuit", spec)` lists the
+  names of a figure.
+- **Names:** `reference_axis`, `I`, `vectors`, `second`, `U_R`, `magnetic_field`, `U_L`,
+  `electric_field`, `U_C`, `path`, `U`, `angles`, `varphi`, `points`, `O`, `data`, `R`,
+  `L`, `C`, `f`, `results`, `Z`.

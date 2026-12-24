@@ -6,7 +6,7 @@ import math
 from typing import Any, Dict, List, Tuple
 
 from ...registry import register
-from ...style import Parts, part, swatch, table_cell, wanted
+from ...style import Parts, part, ruled, swatch, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import KOPPEN, dry_months, facts, hemisphere, koppen, nice_step
@@ -259,17 +259,17 @@ class _Chart:
         items = []
         if spec.precipitation_style == "bars":
             items.append((rf"\tikz\fill[{P_COLOR}!55!white, draw={P_COLOR}] (0,0) rectangle (0.3,0.22);", "Precipitation",
-                          "precipitation"))
+                          "precipitation", "bars"))
         else:
             items.append((rf"\tikz\draw[{P_COLOR}, line width=1.3pt] (0,0.1) -- (0.4,0.1);", "Precipitation",
-                          "precipitation"))
-        items.append((rf"\tikz\draw[{T_COLOR}, line width=1.4pt] (0,0.1) -- (0.4,0.1);", "Temperature", "temperature"))
+                          "precipitation", "precipitation_curve"))
+        items.append((rf"\tikz\draw[{T_COLOR}, line width=1.4pt] (0,0.1) -- (0.4,0.1);", "Temperature", "temperature", "temperature_curve"))
         if wanted("dry_season", spec.show.dry_season) and dry_months(spec):
             items.append((rf"\tikz\fill[{DRY}] (0,0) rectangle (0.3,0.22);", rf"Dry months (P $<$ {r}T)", "dry_season"))
         if self.compress:
             items.append((r"\tikz\draw[black!50, dashed] (0,0.1) -- (0.4,0.1);", "Scale reduced 10 times above 100 mm",
                           "break_line"))
-        written = [(swatch(sample, name), text) for sample, text, name in items]
+        written = [(swatch(sample, *names), text) for sample, text, *names in items]
         body = r"\quad ".join(f"{sample} {text}" for sample, text in written if sample)
         return rf"\node[anchor=north, font=\scriptsize] at ({self.W / 2:.3f},{yl:.3f}) {{{body}}};"
 
@@ -290,6 +290,7 @@ class _Chart:
             rows.insert(2, line("t_min", "T min", [_num(t) for t in self.tmin] + [""], "temperature") + r" \\")
             rows.insert(3, line("t_max", "T max", [_num(t) for t in self.tmax] + [""], "temperature") + r" \\")
         tab = r"\begin{tabular}{l|" + "r" * 12 + "|r}" + " ".join(rows) + r"\end{tabular}"
+        tab = ruled(tab)
         return rf"\node[anchor=north, font=\scriptsize] at ({self.W / 2:.3f},{yl:.3f}) {{{tab}}};"
 
 

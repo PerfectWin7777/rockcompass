@@ -4,7 +4,7 @@ Magnetic fields: field lines of straight wires, loops, solenoids, Helmholtz coil
 
 [All the tools](../README.md) · [Guide of `magnetic_field`](../../../src/rockcompass/tools/magnetic_field/guide.md)
 
-[Bar magnet needles](#bar-magnet-needles) · [Compass in a solenoid](#compass-in-a-solenoid) · [Current loop](#current-loop) · [Helmholtz coils](#helmholtz-coils) · [Horseshoe magnet](#horseshoe-magnet) · [Opposite wires field](#opposite-wires-field) · [Parallel wires same current](#parallel-wires-same-current) · [Solenoid](#solenoid) · [Solenoid statement](#solenoid-statement) · [Straight wire](#straight-wire) · [Two magnets repel](#two-magnets-repel)
+[Bar magnet needles](#bar-magnet-needles) · [Compass in a solenoid](#compass-in-a-solenoid) · [Complete](#complete) · [Current loop](#current-loop) · [Helmholtz coils](#helmholtz-coils) · [Horseshoe magnet](#horseshoe-magnet) · [Opposite wires field](#opposite-wires-field) · [Parallel wires same current](#parallel-wires-same-current) · [Solenoid](#solenoid) · [Solenoid statement](#solenoid-statement) · [Straight wire](#straight-wire) · [Two magnets repel](#two-magnets-repel)
 
 ## Bar magnet needles
 
@@ -122,6 +122,122 @@ Magnetic fields: field lines of straight wires, loops, solenoids, Helmholtz coil
   "earth_field_T": 2e-05,
   "deviation_deg": 38.15,
   "total_field_T": 2.543e-05
+}
+```
+
+</details>
+
+## Complete
+
+![magnetic_field / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "statement": false,
+  "results": true,
+  "width": 13,
+  "digits": 3,
+  "language": "en",
+  "scene": {
+    "type": "wires",
+    "wires": [
+      {
+        "at": [
+          -2,
+          0
+        ],
+        "current": 5,
+        "direction": "out"
+      },
+      {
+        "at": [
+          2,
+          0
+        ],
+        "current": 5
+      }
+    ],
+    "lines": 6,
+    "length_unit": "cm",
+    "show": {
+      "field_lines": true,
+      "contributions": true,
+      "forces": true,
+      "currents": true
+    }
+  },
+  "style": {
+    "field_lines": {
+      "color": "teal",
+      "width": 0.9
+    },
+    "wires": {
+      "fill": "orange!40",
+      "size": 1.3
+    },
+    "F_1": {
+      "color": "blue",
+      "width": 2
+    },
+    "F_2": {
+      "color": "blue",
+      "width": 2
+    },
+    "wire_names": {
+      "color": "red!80!black"
+    },
+    "I_2": {
+      "label": "I'"
+    },
+    "frame": {
+      "color": "gray!50",
+      "line": "dashed"
+    },
+    "results": {
+      "color": "blue"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "wires",
+  "length_unit": "cm",
+  "wires": [
+    {
+      "name": "I_1",
+      "current_A": 5.0,
+      "direction": "out",
+      "field_turns": "counterclockwise"
+    },
+    {
+      "name": "I_2",
+      "current_A": 5.0,
+      "direction": "out",
+      "field_turns": "counterclockwise"
+    }
+  ],
+  "formulas": {
+    "field": "B = mu0 I / (2 pi r)",
+    "force_per_metre": "F/L = mu0 I1 I2 / (2 pi d)"
+  },
+  "forces": [
+    {
+      "between": [
+        "I_1",
+        "I_2"
+      ],
+      "kind": "attraction",
+      "force_per_metre_N": 0.000125
+    }
+  ]
 }
 ```
 

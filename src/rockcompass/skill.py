@@ -100,6 +100,41 @@ Other commands: `rockcompass list`, `rockcompass guide <tool>`,
 `rockcompass example <tool> [name]`, `rockcompass validate <tool> spec.json`,
 `rockcompass tikz <tool> spec.json [--full]`, `rockcompass schema <tool>`.
 
+## Appearance
+
+Every figure takes a `style`: what a user says of its look goes there, never in the
+data. Keys name the elements of the figure, values say how they look:
+
+```json
+{{"style": {{"force": {{"color": "blue", "width": 2}}, "generator": false, "text": {{"size": 11}}}}}}
+```
+
+- `rockcompass elements <tool> spec.json` (`rc.elements(tool, spec)`) lists the names of
+  a figure; the end of each reference gives those of its complete example. A name that
+  does not exist is refused, with the closest ones.
+- Groups that every figure has: `all`, `lines`, `fills`, `text`, `values`. The most
+  precise name wins.
+- A value is a colour (`"blue"`, `"red!80!black"`, `"#1a7f37"`), `false` to hide, `true`
+  to draw what is off by default, or an object: `show`, `color`, `fill`, `width` (pt),
+  `line` (`solid`, `dashed`, `dotted`, `dash_dot`), `opacity`, `size`, `head`, `length`,
+  `count`, `spacing`, `label` (another name, or `false`), `write` (`both`, `symbol`,
+  `value`, `blank`), `position` (`above`, `below left`...), `shift` (mm), `rotate`,
+  `label_color`, `label_size`, `bold`, `italic`.
+- `"results": ["F", "a"]` chooses and orders the results written.
+- A direction is not a look: "the force to the left", "the electron downwards" change a
+  field of the tool (`force_direction`, `deviation`), and everything is computed again.
+- A tool that has a field `style` of its own (`graph`, `logic_diagram`, `table`,
+  `school_map`, `cross_section`) takes it as `"style": {{"preset": "modern", ...}}`.
+
+| The user says | Write |
+| --- | --- |
+| "put the force in blue" | `"force": "blue"` |
+| "no dimensions" | `"dimensions": false` |
+| "only the symbols" | `"values": {{"write": "symbol"}}` |
+| "no text at all" | `"text": false` |
+| "call it F_e" | `"F": {{"label": "F_e"}}` |
+| "for a photocopy" | `"theme": "mono"` |
+
 ## Rules
 
 - Give the data, not the drawing: a function, a construction, a circuit, a

@@ -170,7 +170,7 @@ def _rib_and_block(d: BuildingSectionSpec, f: _Fig) -> None:
         f.dim_v(xr + 0.4, 0, H, f.c(d.block_height))
         f.dim_v(xr + 0.4, H, H + S, f.c(d.topping))
         f.dim_h(-0.45, cs[0], cs[1], f.c(d.joist_spacing))
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             f.add(rf"\draw[densely dotted] ({cs[0]},0) -- ({cs[0]},-0.6) ({cs[1]},0) -- ({cs[1]},-0.6);")
         f.units_note(xr + 0.15)
     top = H + S + 1.2
@@ -254,7 +254,7 @@ def _timber_floor(d: BuildingSectionSpec, f: _Fig) -> None:
         f.dim_v(xr + 0.4, 0, bh, f.c(d.batten_height))
         f.dim_v(xr + 0.4, bh, bh + tb, f.c(d.board_thickness))
         f.dim_h(-1.35, xs[0], xs[1], f.c(d.batten_spacing))
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             f.add(rf"\draw[densely dotted] ({xs[0]},0) -- ({xs[0]},-1.5) ({xs[1]},0) -- ({xs[1]},-1.5);")
         f.units_note(xr + 0.15)
     top = bh + tb + 1.3
@@ -387,10 +387,10 @@ def _timber_truss(d: BuildingSectionSpec, f: _Fig) -> None:
         below = 3 if d.truss == "king_post_and_struts" else 2
         yd = f.bottom_labels_depth(below) - 0.75 if d.labels != "none" else -1.85
         f.dim_h(yd, -L, L, f"{f.c(d.span, 2)} m")
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             f.add(rf"\draw[densely dotted] ({-L:.3f},-1.45) -- ({-L:.3f},{yd - 0.15:.3f}) ({L:.3f},-1.45) -- ({L:.3f},{yd - 0.15:.3f});")
         xd = L + 0.9
-        with part("extension_lines"):
+        with part("dimensions", "extension_lines"):
             f.add(rf"\draw[densely dotted] (0.25,{Hf:.3f}) -- ({xd + 0.15:.3f},{Hf:.3f}) ({L + 0.35:.3f},0.15) -- ({xd + 0.15:.3f},0.15);")
         f.dim_v(xd, 0.15, Hf, f"{f.c(d.rise, 2)} m")
 

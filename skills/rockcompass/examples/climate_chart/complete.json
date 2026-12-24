@@ -1,0 +1,80 @@
+{
+  "station": "Douala, Cameroon",
+  "location": "4.0 N, 13 m, approximate normals",
+  "temperature": [
+    27,
+    27.4,
+    27.2,
+    26.9,
+    26.6,
+    25.7,
+    24.6,
+    24.6,
+    25.2,
+    25.6,
+    26.3,
+    26.8
+  ],
+  "precipitation": [
+    51,
+    77,
+    191,
+    233,
+    326,
+    416,
+    695,
+    712,
+    597,
+    423,
+    140,
+    56
+  ],
+  "ratio": 2,
+  "precipitation_style": "bars",
+  "compress": "auto",
+  "start_month": 1,
+  "latitude": 4,
+  "hemisphere": "auto",
+  "statement": false,
+  "width": 12,
+  "height": 7,
+  "show": {
+    "dry_season": true,
+    "values": false,
+    "table": true,
+    "summary": true,
+    "koppen": true,
+    "grid": true
+  },
+  "style": {
+    "bars": {
+      "fill": "cyan!45",
+      "color": "cyan!50!black"
+    },
+    "temperature_curve": {
+      "color": "red!80!black",
+      "width": 1.8
+    },
+    "temperature_points": {
+      "fill": "white",
+      "color": "red!80!black"
+    },
+    "temperature_axis": {
+      "color": "red!80!black"
+    },
+    "precipitation_axis": {
+      "color": "cyan!50!black"
+    },
+    "grid": {
+      "color": "gray!40",
+      "line": "dotted"
+    },
+    "title": {
+      "size": 13,
+      "bold": true
+    },
+    "table": {
+      "size": 8
+    }
+  }
+}

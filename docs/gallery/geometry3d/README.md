@@ -4,7 +4,7 @@ Space geometry: cubes, prisms, pyramids, cylinders, cones and spheres with their
 
 [All the tools](../README.md) · [Guide of `geometry3d`](../../../src/rockcompass/tools/geometry3d/guide.md)
 
-[Axes plane](#axes-plane) · [Cone section](#cone-section) · [Cube diagonal](#cube-diagonal) · [Cube section](#cube-section) · [Cylinder](#cylinder) · [Frustum](#frustum) · [Prism](#prism) · [Pyramid](#pyramid) · [Sphere](#sphere) · [Tetrahedron](#tetrahedron) · [Vectors](#vectors)
+[Axes plane](#axes-plane) · [Complete](#complete) · [Cone section](#cone-section) · [Cube diagonal](#cube-diagonal) · [Cube section](#cube-section) · [Cylinder](#cylinder) · [Frustum](#frustum) · [Prism](#prism) · [Pyramid](#pyramid) · [Sphere](#sphere) · [Tetrahedron](#tetrahedron) · [Vectors](#vectors)
 
 ## Axes plane
 
@@ -156,6 +156,250 @@ Space geometry: cubes, prisms, pyramids, cylinders, cones and spheres with their
     "distance_O_ABC": {
       "value": 1.874085,
       "exact": "12*sqrt(41)/41"
+    }
+  }
+}
+```
+
+</details>
+
+## Complete
+
+![geometry3d / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "view": {
+      "projection": "cavalier",
+      "angle": 30,
+      "ratio": 0.5,
+      "azimuth": 30,
+      "elevation": 20
+    },
+    "scale": 1,
+    "unit": "cm",
+    "labels": true,
+    "hidden_style": "dashed",
+    "decimals": 2
+  },
+  "steps": [
+    {
+      "type": "point",
+      "id": "A",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "B",
+      "at": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "C",
+      "at": [
+        4,
+        4,
+        0
+      ]
+    },
+    {
+      "type": "point",
+      "id": "D",
+      "at": [
+        0,
+        4,
+        0
+      ]
+    },
+    {
+      "type": "pyramid",
+      "id": "P",
+      "base": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "apex": "S",
+      "height": 5
+    },
+    {
+      "type": "projection",
+      "id": "H",
+      "point": "S",
+      "onto": [
+        "A",
+        "B",
+        "C"
+      ],
+      "label_position": "below"
+    },
+    {
+      "type": "segment",
+      "points": [
+        "S",
+        "H"
+      ]
+    },
+    {
+      "type": "segment",
+      "points": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "type": "segment",
+      "points": [
+        "B",
+        "D"
+      ]
+    },
+    {
+      "type": "right_angle",
+      "at": "H",
+      "between": [
+        "S",
+        "B"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "SA",
+      "distance": [
+        "S",
+        "A"
+      ]
+    },
+    {
+      "type": "measure",
+      "name": "angle_SA_base",
+      "angle": [
+        "S",
+        "A",
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ],
+  "style": {
+    "P": {
+      "fill": "cyan!40"
+    },
+    "edges": {
+      "width": 1.1
+    },
+    "hidden_edges": {
+      "color": "gray",
+      "line": "dotted"
+    },
+    "SH": {
+      "color": "red!80!black",
+      "width": 1.4
+    },
+    "right_angle": {
+      "color": "red!80!black"
+    },
+    "SA": {
+      "color": "blue!80!black",
+      "width": 1.6
+    },
+    "S": {
+      "color": "red!80!black",
+      "label": "S"
+    },
+    "H": {
+      "label": "O"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "unit": "cm",
+  "points": {
+    "A": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "B": [
+      4.0,
+      0.0,
+      0.0
+    ],
+    "C": [
+      4.0,
+      4.0,
+      0.0
+    ],
+    "D": [
+      0.0,
+      4.0,
+      0.0
+    ],
+    "S": [
+      2.0,
+      2.0,
+      5.0
+    ],
+    "H": [
+      2.0,
+      2.0,
+      0.0
+    ]
+  },
+  "solids": {
+    "P": {
+      "kind": "pyramid",
+      "vertices": 5,
+      "edges": 8,
+      "faces": 5,
+      "volume": 26.666667,
+      "surface_area": 59.081318,
+      "edge_lengths": {
+        "DC": 4.0,
+        "CB": 4.0,
+        "BA": 4.0,
+        "AD": 4.0,
+        "BS": 5.744563,
+        "SA": 5.744563,
+        "CS": 5.744563,
+        "DS": 5.744563
+      },
+      "base_area": 16.0,
+      "height": 5.0
+    }
+  },
+  "segments": {
+    "SH": 5.0,
+    "AC": 5.656854,
+    "BD": 5.656854
+  },
+  "measures": {
+    "SA": {
+      "value": 5.744563,
+      "exact": "sqrt(33)"
+    },
+    "angle_SA_base": {
+      "value": 60.503792
     }
   }
 }

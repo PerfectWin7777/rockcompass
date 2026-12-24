@@ -209,3 +209,41 @@ total field, and the formulas used.
 - `solenoid_statement`: a solenoid, statement: find the faces and the field
 - `straight_wire`: a long straight wire and the field at M
 - `two_magnets_repel`: two magnets, like poles face to face
+
+## Complete example and appearance
+
+**Required:** the `scene` with its `type` and its data (here the `wires`, each with its
+place `at` and its `current`). Everything else has a default.
+
+```json
+{
+  "statement": false, "results": true, "width": 13, "digits": 3, "language": "en",
+  "scene": {
+    "type": "wires",
+    "wires": [{"at": [-2, 0], "current": 5, "direction": "out"}, {"at": [2, 0], "current": 5}],
+    "lines": 6, "length_unit": "cm",
+    "show": {"field_lines": true, "contributions": true, "forces": true, "currents": true}
+  },
+  "style": {
+    "field_lines": {"color": "teal", "width": 0.9},
+    "wires": {"fill": "orange!40", "size": 1.3},
+    "F_1": {"color": "blue", "width": 2},
+    "F_2": {"color": "blue", "width": 2},
+    "wire_names": {"color": "red!80!black"},
+    "I_2": {"label": "I'"},
+    "frame": {"color": "gray!50", "line": "dashed"},
+    "results": {"color": "blue"}
+  }
+}
+```
+
+- **Direction and place:** each wire has its `direction` (`out` or `in`); the lines turn
+  and the forces attract or repel accordingly. `coil_direction` turns a coil.
+- **Show or hide:** `show` turns off the lines, the forces or the currents;
+  `"F_2": false`, `"data": false` or `"wire_names": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("magnetic_field", spec)` lists
+  the names of a figure.
+- **Names:** `magnetic_field`, `arrows`, `field_lines`, `frame`, `symbols`, `current`,
+  `wires`, `wire_1`, `wire_2`, `vectors`, `force`, `F_1`, `F_2`, `wire_names`, `I_1`,
+  `I_2`, `data`, `d`, `results`, `F_1/L`, `F_2/L`.

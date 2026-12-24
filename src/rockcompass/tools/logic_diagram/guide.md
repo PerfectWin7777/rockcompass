@@ -59,3 +59,44 @@ An exercise: find the output of the circuit.
 ```json
 {"title": "Exercise: write the output of this circuit", "expression": "(A + B).C'", "statement": true}
 ```
+
+## Complete example and appearance
+
+**Required:** `outputs`, each with its `name` and its `expression`. Everything else has
+a default.
+
+```json
+{
+  "title": "Full adder", "variables": ["A", "B", "Cin"],
+  "outputs": [
+    {"name": "S", "expression": "A xor B xor Cin"},
+    {"name": "Cout", "expression": "A.B + Cin.(A xor B)"}
+  ],
+  "simplify": false, "gates": "any", "statement": false,
+  "show": {"labels": true, "result": true, "rails": true},
+  "style": {
+    "preset": "european",
+    "xor_gate": {"fill": "violet!18"},
+    "and_gate": {"fill": "cyan!20"},
+    "or_gate": {"fill": "orange!25"},
+    "gates": {"width": 1},
+    "wires": {"color": "gray!50!black"},
+    "A": {"color": "red!80!black"},
+    "cin": {"color": "blue!80!black"},
+    "S": {"label": "sum", "bold": true},
+    "junctions": {"size": 1.4}, "title": {"size": 12}
+  }
+}
+```
+
+- **Direction and place:** the signals run from left to right; `style` draws ANSI, IEC
+  or IEEE symbols.
+- **Show or hide:** `show` turns off the names of the gates, the result or the input
+  rails; `"gate_2": false` or `"junctions": false` hides one element.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("logic_diagram", spec)` lists the
+  names of a figure.
+- **Names:** `rails`, `A`, `B`, `cin`, `gates`, `xor_gate`, `gate_1`, `wires`,
+  `junctions`, `gate_labels`, `outputs`, `S`, `and_gate`, `or_gate`, `AcdotB`,
+  `AoplusB`, `cincdot_aoplusb`, `cout`, `title`...
+

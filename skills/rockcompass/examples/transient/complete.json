@@ -1,0 +1,60 @@
+{
+  "statement": false,
+  "results": true,
+  "width": 13,
+  "digits": 3,
+  "language": "en",
+  "scene": {
+    "type": "rc",
+    "process": "charge",
+    "emf": 12,
+    "resistance": 10000,
+    "capacitance": 0.0001,
+    "curves": [
+      "u_C",
+      "i"
+    ],
+    "view": "both",
+    "show": {
+      "tangent": true,
+      "marks": true,
+      "circuit": true
+    }
+  },
+  "style": {
+    "curve_u_c": {
+      "color": "blue!80!black",
+      "width": 1.8
+    },
+    "curve_i": {
+      "color": "red!80!black",
+      "width": 1.8
+    },
+    "tangent": {
+      "color": "orange!90!black",
+      "line": "dashed"
+    },
+    "guides": {
+      "color": "gray",
+      "line": "dotted"
+    },
+    "tau": {
+      "color": "black",
+      "label_size": 12
+    },
+    "grid": true,
+    "C": {
+      "color": "blue!80!black"
+    },
+    "R": {
+      "fill": "yellow!40"
+    },
+    "generator": {
+      "color": "green!45!black"
+    },
+    "results": [
+      "tau",
+      "I_0"
+    ]
+  }
+}

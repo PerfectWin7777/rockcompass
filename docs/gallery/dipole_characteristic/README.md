@@ -4,7 +4,7 @@ Current-voltage characteristics: resistors, generators, motors and electrolysers
 
 [All the tools](../README.md) · [Guide of `dipole_characteristic`](../../../src/rockcompass/tools/dipole_characteristic/guide.md)
 
-[Battery and resistor](#battery-and-resistor) · [Diode threshold](#diode-threshold) · [Lamp operating point french](#lamp-operating-point-french) · [Led with its resistor](#led-with-its-resistor) · [Measured generator fit](#measured-generator-fit) · [Motor and generator statement](#motor-and-generator-statement) · [Resistor measured french](#resistor-measured-french) · [Zener diode](#zener-diode)
+[Battery and resistor](#battery-and-resistor) · [Complete](#complete) · [Diode threshold](#diode-threshold) · [Lamp operating point french](#lamp-operating-point-french) · [Led with its resistor](#led-with-its-resistor) · [Measured generator fit](#measured-generator-fit) · [Motor and generator statement](#motor-and-generator-statement) · [Resistor measured french](#resistor-measured-french) · [Zener diode](#zener-diode)
 
 ## Battery and resistor
 
@@ -62,6 +62,133 @@ Current-voltage characteristics: resistors, generators, motors and electrolysers
       "voltage_V": 3.0,
       "current_A": 1.0,
       "power_W": 3.0
+    }
+  ]
+}
+```
+
+</details>
+
+## Complete
+
+![dipole_characteristic / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "statement": false,
+  "results": true,
+  "width": 11,
+  "digits": 3,
+  "language": "en",
+  "dipoles": [
+    {
+      "kind": "generator",
+      "resistance": 5,
+      "emf": 5,
+      "label": "G"
+    },
+    {
+      "kind": "led",
+      "resistance": 10,
+      "threshold": 1.8,
+      "label": "\\text{LED}"
+    },
+    {
+      "kind": "resistor",
+      "resistance": 100,
+      "label": "R"
+    }
+  ],
+  "axes": "I(U)",
+  "series": "R + \\text{LED}",
+  "voltage_range": [
+    0,
+    6
+  ],
+  "current_range": [
+    0,
+    0.05
+  ],
+  "show": {
+    "curves": true,
+    "operating_point": true,
+    "intercepts": true,
+    "grid": true
+  },
+  "style": {
+    "G": {
+      "color": "blue!80!black",
+      "width": 1.8
+    },
+    "LED": {
+      "color": "red!80!black",
+      "width": 1.8,
+      "label": "LED"
+    },
+    "R": {
+      "color": "gray",
+      "line": "dashed"
+    },
+    "R+LED": {
+      "color": "orange!90!black",
+      "width": 1.8
+    },
+    "P": {
+      "color": "black",
+      "fill": "yellow",
+      "size": 1.6
+    },
+    "guides": {
+      "line": "dotted"
+    },
+    "grid": {
+      "color": "gray!30"
+    },
+    "results": [
+      "U_P",
+      "I_P"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "axes": "I(U)",
+  "formulas": {
+    "generator": "U = E - r I",
+    "receiver": "U = E' + r' I",
+    "resistor": "U = R I",
+    "operating_point": "same U and same I on both curves"
+  },
+  "dipoles": [
+    {
+      "dipole": "G",
+      "kind": "generator",
+      "short_circuit_current_A": 1.0
+    },
+    {
+      "dipole": "\\text{LED}",
+      "kind": "led"
+    },
+    {
+      "dipole": "R",
+      "kind": "resistor"
+    }
+  ],
+  "operating_points": [
+    {
+      "generator": "G",
+      "receiver": "R + \\text{LED}",
+      "voltage_V": 4.861,
+      "current_A": 0.02783,
+      "power_W": 0.1353
     }
   ]
 }

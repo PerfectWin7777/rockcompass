@@ -106,3 +106,46 @@ An exercise for students:
 ```json
 {"parents": ["AaBb", "Aabb"], "statement": true}
 ```
+
+## Complete example and appearance
+
+**Required:** `parents`, two genotypes. Everything else has a default.
+
+```json
+{
+  "title": "Dihybrid cross of peas (Mendel)", "parents": ["RrYy", "RrYy"],
+  "genes": [
+    {
+      "symbol": "R", "name": "seed shape", "mode": "complete", "dominant": "round",
+      "recessive": "wrinkled"
+    },
+    {"symbol": "Y", "name": "seed colour", "dominant": "yellow", "recessive": "green"}
+  ],
+  "merge_gametes": true, "statement": false,
+  "show": {"gametes": true, "phenotypes": true, "colors": true, "ratios": true, "probabilities": false},
+  "style": {
+    "round_yellow": {"fill": "yellow!45"},
+    "round_green": {"fill": "green!30"},
+    "wrinkled_yellow": {"fill": "orange!30"},
+    "wrinkled_green": {"fill": "teal!30"},
+    "genotypes": {"bold": true},
+    "phenotypes": {"size": 7, "italic": true, "color": "black"},
+    "gametes": {"color": "blue!80!black"},
+    "frame": {"width": 1.6}, "grid": {"color": "gray"}, "title": {"size": 12}
+  }
+}
+```
+
+- **Direction and place:** the first parent is written above, the second on the left;
+  swap them in the list to exchange the gametes.
+- **Show or hide:** `show` turns off the gametes, the phenotypes, the colours or the
+  ratios; `"genotypes": false` leaves the table to fill in.
+- **Look:** each name takes a colour, `false`, or `color`, `fill`, `width`, `line`,
+  `size`, `label`, `write`, `position`... `rc.elements("punnett_square", spec)` lists
+  the names of a figure.
+- **Names:** `gametes`, `colors`, `ratios`, `round_yellow`, `phenotypes`, `genotypes`,
+  `probabilities`, `RRYY`, `phenotype_round_yellow`, `RRYy`, `RrYY`, `RrYy`,
+  `round_green`, `RRyy`, `phenotype_round_green`, `rryy`, `wrinkled_yellow`, `rrYY`,
+  `phenotype_wrinkled_yellow`, `rrYy`, `wrinkled_green`, `phenotype_wrinkled_green`,
+  `grid`, `frame`, `RY`, `frequencies`, `Ry`, `rY`, `ry`, `parents`, `parent_2`,
+  `parent_1`, `title`, `rules`.
