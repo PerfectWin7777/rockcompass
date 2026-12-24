@@ -423,7 +423,6 @@ The sinusoidal regime: Fresnel's phasors of RLC circuits, voltage and current ag
 
 ```json
 {
-  "language": "fr",
   "scene": {
     "type": "resonance",
     "R": 50,
