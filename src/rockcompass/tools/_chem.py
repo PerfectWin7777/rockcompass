@@ -16,7 +16,7 @@ from ..drafting.drawing import Box
 from ..drafting.scales import physical
 from ..errors import SpecError
 from ..render.escape import safe_math, safe_text
-from ..style import Ready, current, label_font, part, record, restored, stack, write_label
+from ..style import Ready, current, label_font, part, record, restored, stack, text_names, write_label
 from ._base import Spec, _rename_keys
 from ._physics import SMALL_TIP, TIP, Graph, PhysicsSpec, Sketch, factor, label_size, number
 from ._units import _plain as _spelled, read_number
@@ -815,9 +815,15 @@ class LabSketch(Sketch):
             font, rows = label_font("\\small", look), []
             for style, text, *names in items:
                 record(text)
+                with restored(()), part(*names, *text_names(text)):
+                    own = current(kind="text")
+                if own.get("show") is False:                       # a curve that is hidden leaves the key
+                    continue
                 text = write_label(text, look)
                 w, h = label_size(text, font)
                 rows.append((style, text, names, w + 0.06 + 0.04 * w, h))       # LaTeX sets some formulas a little wider than measured
+            if not rows:
+                return right[1]
             x, y = self._legend_place(look, right, area, max(r[3] for r in rows) + 0.75, sum(r[4] + 0.08 for r in rows))
             outside = [n for n in stack() if n != "legend"]
         color = look.get("label_color") or look.get("color")

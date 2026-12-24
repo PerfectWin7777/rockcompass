@@ -1,0 +1,2632 @@
+{
+ "titration": [
+  {
+   "text": "La courbe en noir et les tangentes en bleu clair, comme dans mon livre.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     },
+     "show": {
+      "tangents": true
+     }
+    }
+   },
+   "style": {
+    "curve": {
+     "color": "black"
+    },
+    "tangent_1": {
+     "color": "cyan"
+    },
+    "tangent_2": {
+     "color": "cyan"
+    }
+   }
+  },
+  {
+   "text": "Laisse les tangentes mais n'écris ni E, ni pH_E, ni V_E : c'est à l'élève.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     },
+     "show": {
+      "tangents": true
+     }
+    }
+   },
+   "style": {
+    "equivalence_name": {
+     "show": false
+    },
+    "ph_label": {
+     "show": false
+    },
+    "volume_label": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Aucun texte sauf les graduations.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     }
+    }
+   },
+   "style": {
+    "text": {
+     "show": false
+    },
+    "ticks": {
+     "show": true
+    }
+   }
+  },
+  {
+   "text": "Les croix des mesures plus grosses et rouges, la courbe fine en pointillés.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     },
+     "measurements": [
+      [
+       0,
+       2.83
+      ],
+      [
+       2,
+       4.03
+      ],
+      [
+       4,
+       4.42
+      ],
+      [
+       6,
+       4.71
+      ],
+      [
+       8,
+       4.98
+      ],
+      [
+       10,
+       5.31
+      ],
+      [
+       11,
+       5.55
+      ],
+      [
+       12,
+       5.94
+      ],
+      [
+       12.5,
+       6.38
+      ],
+      [
+       13,
+       10.94
+      ],
+      [
+       13.5,
+       11.47
+      ],
+      [
+       15,
+       11.94
+      ],
+      [
+       20,
+       12.38
+      ]
+     ]
+    }
+   },
+   "style": {
+    "measurements": {
+     "color": "red",
+     "size": 3
+    },
+    "curve": {
+     "width": 0.8,
+     "dash": "dotted"
+    }
+   }
+  },
+  {
+   "text": "Write the equivalence point as M instead of E, in bold.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     }
+    }
+   },
+   "style": {
+    "equivalence_name": {
+     "label": "M",
+     "bold": true
+    }
+   }
+  },
+  {
+   "text": "Put V_E under the axis, not beside the dashed line.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     }
+    }
+   },
+   "style": {
+    "volume_label": {
+     "position": "below"
+    }
+   }
+  },
+  {
+   "text": "Pas de quadrillage, et les axes plus épais.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     }
+    }
+   },
+   "style": {
+    "grid": {
+     "show": false
+    },
+    "axes": {
+     "width": 1.6
+    }
+   }
+  },
+  {
+   "text": "Les zones de virage dans les vraies couleurs de mon indicateur : violet puis vert.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     },
+     "indicators": [
+      "bromothymol_blue"
+     ]
+    }
+   },
+   "style": {
+    "indicator_acid": {
+     "fill": "violet"
+    },
+    "indicator_base": {
+     "fill": "green"
+    }
+   }
+  },
+  {
+   "text": "Corrigé en vert : la construction et les résultats, le reste en noir.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     },
+     "show": {
+      "tangents": true
+     }
+    },
+    "results": true
+   },
+   "style": {
+    "construction": {
+     "color": "green"
+    },
+    "labels": {
+     "color": "green"
+    },
+    "results": {
+     "color": "green"
+    },
+    "curve": {
+     "color": "black"
+    }
+   }
+  },
+  {
+   "text": "Larger text for the projector, 14 pt everywhere.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     }
+    }
+   },
+   "style": {
+    "text": {
+     "size": 14
+    }
+   }
+  },
+  {
+   "text": "Seulement le nom V_E, sans la valeur.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     }
+    }
+   },
+   "style": {
+    "volume_label": {
+     "text": "symbol"
+    }
+   }
+  },
+  {
+   "text": "Graduations de l'axe des volumes tous les 2 mL et du pH de 1 en 1.",
+   "spec": {
+    "scene": {
+     "type": "acid_base",
+     "analyte": {
+      "species": "CH3COOH",
+      "concentration": 0.1,
+      "volume": 10
+     },
+     "titrant": {
+      "species": "NaOH",
+      "concentration": 0.1
+     },
+     "x_step": 2,
+     "y_step": 1
+    }
+   },
+   "style": {}
+  }
+ ],
+ "acid_base_diagram": [
+  {
+   "text": "Zone acide en orange pâle, zone basique en vert pâle.",
+   "spec": {
+    "scene": {
+     "type": "predominance",
+     "acids": [
+      "CH3COOH"
+     ]
+    }
+   },
+   "style": {
+    "acid_domain": {
+     "fill": "orange!20"
+    },
+    "base_domain": {
+     "fill": "green!15"
+    }
+   }
+  },
+  {
+   "text": "Diagramme sans couleur de fond, seulement les traits.",
+   "spec": {
+    "scene": {
+     "type": "predominance",
+     "acids": [
+      "CH3COOH"
+     ]
+    }
+   },
+   "style": {
+    "domains": {
+     "fill": "none"
+    }
+   }
+  },
+  {
+   "text": "Cache la valeur du pKa mais garde le trait.",
+   "spec": {
+    "scene": {
+     "type": "predominance",
+     "acids": [
+      "CH3COOH"
+     ]
+    }
+   },
+   "style": {
+    "pka_label": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Write AH and A- instead of the formulas.",
+   "spec": {
+    "scene": {
+     "type": "predominance",
+     "acids": [
+      "CH3COOH"
+     ],
+     "transition": true
+    }
+   },
+   "style": {
+    "acid_domain_name": {
+     "label": "AH"
+    },
+    "base_domain_name": {
+     "label": "A^-"
+    }
+   }
+  },
+  {
+   "text": "Le trait du pH en bleu épais et son texte en gras.",
+   "spec": {
+    "scene": {
+     "type": "predominance",
+     "acids": [
+      "CH3COOH"
+     ],
+     "pH": [
+      4
+     ]
+    }
+   },
+   "style": {
+    "ph_line": {
+     "color": "blue",
+     "width": 2
+    },
+    "ph_label": {
+     "bold": true
+    }
+   }
+  },
+  {
+   "text": "Bigger names in the domains.",
+   "spec": {
+    "scene": {
+     "type": "predominance",
+     "acids": [
+      "CH3COOH"
+     ]
+    }
+   },
+   "style": {
+    "domain_name": {
+     "size": 13
+    }
+   }
+  },
+  {
+   "text": "Courbes de distribution en noir : pleine, tirets, points.",
+   "spec": {
+    "scene": {
+     "type": "distribution",
+     "acid": "glycine"
+    }
+   },
+   "style": {
+    "curve_1": {
+     "color": "black"
+    },
+    "curve_2": {
+     "color": "black",
+     "dash": "dashed"
+    },
+    "curve_3": {
+     "color": "black",
+     "dash": "dotted"
+    }
+   }
+  },
+  {
+   "text": "Sur l'échelle de pKa, pas les flèches « acide de plus en plus fort ».",
+   "spec": {
+    "scene": {
+     "type": "pka_scale",
+     "couples": [
+      "CH3COOH",
+      "NH4+",
+      "HF"
+     ]
+    }
+   },
+   "style": {
+    "strength_arrow": {
+     "show": false
+    },
+    "strength_name": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Le gamma en vert et pas en rouge.",
+   "spec": {
+    "scene": {
+     "type": "pka_scale",
+     "couples": [
+      "CH3COOH",
+      "NH4+"
+     ],
+     "acid": "CH3COOH",
+     "base": "NH3"
+    }
+   },
+   "style": {
+    "gamma": {
+     "color": "green"
+    },
+    "reagent_name": {
+     "color": "green"
+    }
+   }
+  },
+  {
+   "text": "pKa scale drawn from the strongest acid at the top.",
+   "spec": {
+    "scene": {
+     "type": "pka_scale",
+     "couples": [
+      "CH3COOH",
+      "NH4+",
+      "HF"
+     ],
+     "direction": "down"
+    }
+   },
+   "style": {}
+  },
+  {
+   "text": "Échelle de pKa vers le bas, les noms des couples plus petits.",
+   "spec": {
+    "scene": {
+     "type": "pka_scale",
+     "couples": [
+      "CH3COOH",
+      "NH4+",
+      "HF"
+     ],
+     "direction": "down"
+    }
+   },
+   "style": {
+    "couples": {
+     "label_size": 8
+    }
+   }
+  }
+ ],
+ "reaction_kinetics": [
+  {
+   "text": "Courbe du réactif en bleu, du produit en orange.",
+   "spec": {
+    "scene": {
+     "type": "progress",
+     "species": "A",
+     "initial": 0.5,
+     "rate_constant": 0.1,
+     "product": "B"
+    }
+   },
+   "style": {
+    "curve": {
+     "color": "blue"
+    },
+    "product_curve": {
+     "color": "orange"
+    }
+   }
+  },
+  {
+   "text": "La tangente à l'origine en pointillés rouges, sans la valeur de la vitesse.",
+   "spec": {
+    "scene": {
+     "type": "progress",
+     "species": "H2O2",
+     "unit": "mmol/L",
+     "time_unit": "min",
+     "measurements": [
+      [
+       0,
+       80
+      ],
+      [
+       5,
+       61
+      ],
+      [
+       10,
+       47
+      ],
+      [
+       15,
+       37
+      ],
+      [
+       20,
+       29
+      ],
+      [
+       30,
+       18
+      ],
+      [
+       40,
+       11.5
+      ],
+      [
+       60,
+       4.8
+      ]
+     ],
+     "final": 0,
+     "tangents": [
+      0
+     ]
+    }
+   },
+   "style": {
+    "tangent_1": {
+     "color": "red",
+     "dash": "dotted"
+    },
+    "rate_label": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Garde les traits de demi-vie sans écrire t1/2.",
+   "spec": {
+    "scene": {
+     "type": "progress",
+     "species": "N2O5",
+     "initial": 0.02,
+     "half_life": 23,
+     "time_unit": "min",
+     "show": {
+      "half_lives": 3
+     }
+    }
+   },
+   "style": {
+    "half_life_label": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Only the axes and the points, larger crosses, no curve.",
+   "spec": {
+    "scene": {
+     "type": "progress",
+     "species": "H2O2",
+     "unit": "mmol/L",
+     "time_unit": "min",
+     "measurements": [
+      [
+       0,
+       80
+      ],
+      [
+       5,
+       61
+      ],
+      [
+       10,
+       47
+      ],
+      [
+       15,
+       37
+      ],
+      [
+       20,
+       29
+      ],
+      [
+       30,
+       18
+      ],
+      [
+       40,
+       11.5
+      ],
+      [
+       60,
+       4.8
+      ]
+     ],
+     "final": 0
+    }
+   },
+   "style": {
+    "curve": {
+     "show": false
+    },
+    "measurements": {
+     "size": 3
+    }
+   }
+  },
+  {
+   "text": "Aires en gris clair pour la photocopie.",
+   "spec": {
+    "scene": {
+     "type": "boltzmann",
+     "temperatures": [
+      25,
+      325
+     ],
+     "activation_energy": 15
+    }
+   },
+   "style": {
+    "areas": {
+     "fill": "gray!25"
+    }
+   }
+  },
+  {
+   "text": "Rename the axis: 'time (min)' instead of t (min).",
+   "spec": {
+    "scene": {
+     "type": "progress",
+     "species": "H2O2",
+     "unit": "mmol/L",
+     "time_unit": "min",
+     "measurements": [
+      [
+       0,
+       80
+      ],
+      [
+       5,
+       61
+      ],
+      [
+       10,
+       47
+      ],
+      [
+       15,
+       37
+      ],
+      [
+       20,
+       29
+      ],
+      [
+       30,
+       18
+      ],
+      [
+       40,
+       11.5
+      ],
+      [
+       60,
+       4.8
+      ]
+     ],
+     "final": 0
+    }
+   },
+   "style": {
+    "x_axis_name": {
+     "label": "time (min)"
+    }
+   }
+  },
+  {
+   "text": "Results in blue, bold, under the figure.",
+   "spec": {
+    "scene": {
+     "type": "progress",
+     "order": 1,
+     "initial": 0.02,
+     "rate_constant": 0.03
+    },
+    "results": true
+   },
+   "style": {
+    "results": {
+     "color": "blue",
+     "bold": true
+    }
+   }
+  },
+  {
+   "text": "La droite de régression plus fine que les points.",
+   "spec": {
+    "scene": {
+     "type": "linear",
+     "measurements": [
+      [
+       0,
+       80
+      ],
+      [
+       5,
+       61
+      ],
+      [
+       10,
+       47
+      ],
+      [
+       15,
+       37
+      ],
+      [
+       20,
+       29
+      ],
+      [
+       30,
+       18
+      ],
+      [
+       40,
+       11.5
+      ],
+      [
+       60,
+       4.8
+      ]
+     ],
+     "orders": [
+      1
+     ],
+     "species": "H2O2",
+     "unit": "mmol/L",
+     "time_unit": "min"
+    }
+   },
+   "style": {
+    "fit_line": {
+     "width": 0.6
+    },
+    "measurements": {
+     "width": 1.4
+    }
+   }
+  },
+  {
+   "text": "R² ne doit pas apparaître, k oui.",
+   "spec": {
+    "scene": {
+     "type": "linear",
+     "measurements": [
+      [
+       0,
+       80
+      ],
+      [
+       5,
+       61
+      ],
+      [
+       10,
+       47
+      ],
+      [
+       15,
+       37
+      ],
+      [
+       20,
+       29
+      ],
+      [
+       30,
+       18
+      ],
+      [
+       40,
+       11.5
+      ],
+      [
+       60,
+       4.8
+      ]
+     ],
+     "orders": [
+      1
+     ],
+     "species": "H2O2",
+     "unit": "mmol/L",
+     "time_unit": "min"
+    }
+   },
+   "style": {
+    "R^2": false
+   }
+  },
+  {
+   "text": "Put the key at the bottom right.",
+   "spec": {
+    "scene": {
+     "type": "progress",
+     "species": "A",
+     "initial": 0.5,
+     "rate_constant": 0.1,
+     "product": "B"
+    }
+   },
+   "style": {
+    "legend": {
+     "position": "below right"
+    }
+   }
+  },
+  {
+   "text": "Le niveau C0/2 écrit à droite de la courbe.",
+   "spec": {
+    "scene": {
+     "type": "progress",
+     "order": 1,
+     "initial": 0.02,
+     "rate_constant": 0.03
+    }
+   },
+   "style": {
+    "level_label": {
+     "position": "right"
+    }
+   }
+  }
+ ],
+ "energy_profile": [
+  {
+   "text": "Chemin catalysé en vert et plein, pas en tirets.",
+   "spec": {
+    "scene": {
+     "type": "profile",
+     "activation_energy": 75,
+     "enthalpy": -196,
+     "catalysed": {
+      "activation_energy": 23
+     }
+    }
+   },
+   "style": {
+    "catalysed_curve": {
+     "color": "green",
+     "dash": "solid"
+    }
+   }
+  },
+  {
+   "text": "Flèches noires, textes noirs, seule la courbe est en couleur.",
+   "spec": {
+    "scene": {
+     "type": "profile",
+     "activation_energy": 75,
+     "enthalpy": -196,
+     "catalysed": {
+      "activation_energy": 23
+     }
+    }
+   },
+   "style": {
+    "arrows": {
+     "color": "black"
+    },
+    "labels": {
+     "color": "black"
+    }
+   }
+  },
+  {
+   "text": "Cache Ea mais garde sa flèche, l'élève écrit la valeur.",
+   "spec": {
+    "scene": {
+     "type": "profile",
+     "activation_energy": 75,
+     "enthalpy": -196,
+     "catalysed": {
+      "activation_energy": 23
+     }
+    }
+   },
+   "style": {
+    "activation_label": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Write 'activated complex' instead of transition state.",
+   "spec": {
+    "scene": {
+     "type": "profile",
+     "activation_energy": 75,
+     "enthalpy": -196,
+     "catalysed": {
+      "activation_energy": 23
+     }
+    }
+   },
+   "style": {
+    "transition_state_name": {
+     "label": "activated complex"
+    }
+   }
+  },
+  {
+   "text": "Double-headed arrows for the energies.",
+   "spec": {
+    "scene": {
+     "type": "profile",
+     "activation_energy": 75,
+     "enthalpy": -196,
+     "catalysed": {
+      "activation_energy": 23
+     }
+    }
+   },
+   "style": {
+    "arrows": {
+     "heads": "both"
+    }
+   }
+  },
+  {
+   "text": "Pas de légende, écris « avec catalyseur » sur la courbe.",
+   "spec": {
+    "scene": {
+     "type": "profile",
+     "activation_energy": 75,
+     "enthalpy": -196,
+     "catalysed": {
+      "activation_energy": 23
+     }
+    }
+   },
+   "style": {
+    "legend": {
+     "show": false
+    },
+    "catalysed_curve": {
+     "label": "avec catalyseur"
+    }
+   }
+  },
+  {
+   "text": "Niveaux du cycle en bleu, plus fins.",
+   "spec": {
+    "scene": {
+     "type": "cycle",
+     "start": "C + O2",
+     "end": "CO2",
+     "path": [
+      {
+       "to": "CO + 1/2 O2",
+       "enthalpy": -110.5
+      },
+      {
+       "enthalpy": -283
+      }
+     ],
+     "direct": {}
+    }
+   },
+   "style": {
+    "levels": {
+     "color": "blue",
+     "width": 1
+    }
+   }
+  },
+  {
+   "text": "Hide the dashed guide lines.",
+   "spec": {
+    "scene": {
+     "type": "profile",
+     "activation_energy": 75,
+     "enthalpy": -196,
+     "catalysed": {
+      "activation_energy": 23
+     }
+    }
+   },
+   "style": {
+    "guides": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "ΔrH écrit à gauche de sa flèche.",
+   "spec": {
+    "scene": {
+     "type": "profile",
+     "activation_energy": 75,
+     "enthalpy": -196,
+     "catalysed": {
+      "activation_energy": 23
+     }
+    }
+   },
+   "style": {
+    "enthalpy_label": {
+     "position": "left"
+    }
+   }
+  },
+  {
+   "text": "Axis names larger, and 'Energy (kJ/mol)' with values on the axis.",
+   "spec": {
+    "scene": {
+     "type": "profile",
+     "activation_energy": 75,
+     "enthalpy": -196,
+     "catalysed": {
+      "activation_energy": 23
+     },
+     "y_step": 50
+    }
+   },
+   "style": {
+    "axis_names": {
+     "size": 12
+    },
+    "y_axis_name": {
+     "label": "Energy (kJ/mol)"
+    }
+   }
+  },
+  {
+   "text": "Symbole seul sur les flèches, sans les valeurs.",
+   "spec": {
+    "scene": {
+     "type": "profile",
+     "activation_energy": 75,
+     "enthalpy": -196,
+     "catalysed": {
+      "activation_energy": 23
+     }
+    },
+    "results": true
+   },
+   "style": {
+    "arrows": {
+     "write": "symbol"
+    }
+   }
+  }
+ ],
+ "electrochemical_cell": [
+  {
+   "text": "La solution de cuivre plus bleue, celle de zinc sans couleur.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     },
+     "right": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     }
+    }
+   },
+   "style": {
+    "solution_right": {
+     "fill": "blue!40"
+    },
+    "solution_left": {
+     "fill": "white"
+    }
+   }
+  },
+  {
+   "text": "Pont salin en rose avec son nom écrit dessous.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     },
+     "right": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     }
+    }
+   },
+   "style": {
+    "bridge": {
+     "fill": "pink"
+    },
+    "bridge_name": {
+     "position": "below"
+    }
+   }
+  },
+  {
+   "text": "Pas de flèches ni de signes, l'élève les place.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     },
+     "right": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     }
+    }
+   },
+   "style": {
+    "arrows": {
+     "show": false
+    },
+    "signs": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Keep the electron arrow but do not write e-.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     },
+     "right": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     }
+    }
+   },
+   "style": {
+    "electron_label": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Les bornes + et − en noir, plus grandes.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     },
+     "right": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     }
+    }
+   },
+   "style": {
+    "signs": {
+     "color": "black",
+     "size": 1.6
+    }
+   }
+  },
+  {
+   "text": "Le fil en rouge côté cathode, noir côté anode.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     },
+     "right": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     }
+    }
+   },
+   "style": {
+    "wire_right": {
+     "color": "red"
+    },
+    "wire_left": {
+     "color": "black"
+    }
+   }
+  },
+  {
+   "text": "Write 'salt bridge' only, without KNO3.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     },
+     "right": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     }
+    }
+   },
+   "style": {
+    "bridge_name": {
+     "label": "salt bridge"
+    }
+   }
+  },
+  {
+   "text": "Cache les potentiels standard sous les béchers.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     },
+     "right": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     }
+    }
+   },
+   "style": {
+    "potential": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Électrodes en gris toutes les deux.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     },
+     "right": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     }
+    }
+   },
+   "style": {
+    "electrodes": {
+     "fill": "gray!40"
+    }
+   }
+  },
+  {
+   "text": "Demi-équations en vert, elles sont dans le corrigé.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     },
+     "right": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     }
+    }
+   },
+   "style": {
+    "half_equation": {
+     "color": "green"
+    },
+    "equation": {
+     "color": "green"
+    }
+   }
+  },
+  {
+   "text": "Bubbles bigger, on the cathode only.",
+   "spec": {
+    "scene": {
+     "type": "electrolysis",
+     "electrolyte": "NaCl"
+    }
+   },
+   "style": {
+    "bubbles": {
+     "size": 2
+    },
+    "bubbles_left": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Le cuivre à gauche et le zinc à droite.",
+   "spec": {
+    "scene": {
+     "type": "galvanic",
+     "left": {
+      "couple": "Cu",
+      "concentration": 0.1,
+      "solution": "CuSO4"
+     },
+     "right": {
+      "couple": "Zn",
+      "concentration": 0.1,
+      "solution": "ZnSO4"
+     }
+    }
+   },
+   "style": {}
+  }
+ ],
+ "lab_apparatus": [
+  {
+   "text": "Montage sans aucun nom, avec les traits de rappel pour que l'élève complète.",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH"
+    }
+   },
+   "style": {
+    "part_name": {
+     "show": false
+    },
+    "leader": {
+     "show": true
+    }
+   }
+  },
+  {
+   "text": "Solution de la burette en violet, celle du bécher en jaune.",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH"
+    }
+   },
+   "style": {
+    "solution_burette": {
+     "fill": "violet!40"
+    },
+    "solution_beaker": {
+     "fill": "yellow!40"
+    }
+   }
+  },
+  {
+   "text": "Numéros dans des ronds au lieu des noms.",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH"
+    },
+    "parts": "numbers",
+    "results": true
+   },
+   "style": {
+    "part_number": {
+     "marker": "circle"
+    }
+   }
+  },
+  {
+   "text": "Hide the stand and the clamp.",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH"
+    }
+   },
+   "style": {
+    "support": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Potence en bleu, agitateur en gris foncé.",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH"
+    }
+   },
+   "style": {
+    "stand": {
+     "fill": "blue!40"
+    },
+    "magnetic_stirrer": {
+     "fill": "gray!60"
+    }
+   }
+  },
+  {
+   "text": "Glass drawn thicker.",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH"
+    }
+   },
+   "style": {
+    "glassware": {
+     "width": 1.6
+    }
+   }
+  },
+  {
+   "text": "Change « erlenmeyer » en « fiole conique ».",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH",
+     "vessel": "conical_flask"
+    }
+   },
+   "style": {
+    "conical_flask": {
+     "label": "fiole conique"
+    }
+   }
+  },
+  {
+   "text": "Names in blue with thin grey leaders.",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH"
+    }
+   },
+   "style": {
+    "part_name": {
+     "color": "blue"
+    },
+    "leader": {
+     "color": "gray",
+     "width": 0.4
+    }
+   }
+  },
+  {
+   "text": "Pas de graduations sur la burette.",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH"
+    }
+   },
+   "style": {
+    "graduation": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Le nom de la burette à droite.",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH"
+    }
+   },
+   "style": {
+    "burette": {
+     "label_position": "right"
+    }
+   }
+  },
+  {
+   "text": "L'eau du réfrigérant : arrivée en bleu, sortie en rouge.",
+   "spec": {
+    "scene": {
+     "type": "reflux"
+    }
+   },
+   "style": {
+    "water_in_arrow": {
+     "color": "blue"
+    },
+    "water_out_arrow": {
+     "color": "red"
+    }
+   }
+  },
+  {
+   "text": "The stand on the right of the setup.",
+   "spec": {
+    "scene": {
+     "type": "titration",
+     "beaker": "CH3COOH",
+     "burette": "NaOH"
+    },
+    "mirror": true
+   },
+   "style": {
+    "stand": {
+     "fill": "blue!40"
+    },
+    "burette": {
+     "label_position": "left",
+     "label_color": "red"
+    },
+    "beaker": {
+     "label": "bécher de 250 mL",
+     "label_shift": [
+      0,
+      8
+     ]
+    }
+   }
+  }
+ ],
+ "stereochemistry": [
+  {
+   "text": "Le groupe OH en rouge et NH2 en bleu.",
+   "spec": {
+    "scene": {
+     "type": "center",
+     "groups": [
+      "CH3",
+      "OH",
+      "NH2",
+      "H"
+     ]
+    }
+   },
+   "style": {
+    "group_OH": {
+     "color": "red"
+    },
+    "group_NH2": {
+     "color": "blue"
+    }
+   }
+  },
+  {
+   "text": "Cache R et S, mais garde les numéros des carbones.",
+   "spec": {
+    "scene": {
+     "type": "fischer",
+     "molecule": "D-glucose"
+    }
+   },
+   "style": {
+    "configuration": {
+     "show": false
+    },
+    "atom_number": {
+     "show": true
+    }
+   }
+  },
+  {
+   "text": "Liaisons plus épaisses pour le tableau.",
+   "spec": {
+    "scene": {
+     "type": "center",
+     "molecule": "L-alanine"
+    }
+   },
+   "style": {
+    "bonds": {
+     "width": 2
+    }
+   }
+  },
+  {
+   "text": "Priority numbers in black circles.",
+   "spec": {
+    "scene": {
+     "type": "center",
+     "molecule": "L-alanine",
+     "show_priorities": true,
+     "show_rotation": true
+    }
+   },
+   "style": {
+    "priority_badge": {
+     "color": "black"
+    }
+   }
+  },
+  {
+   "text": "Miroir en trait plein bleu, sans le mot miroir.",
+   "spec": {
+    "scene": {
+     "type": "center",
+     "molecule": "L-alanine",
+     "pair": true
+    }
+   },
+   "style": {
+    "mirror": {
+     "color": "blue",
+     "dash": "solid"
+    },
+    "mirror_name": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Axial en vert, équatorial en orange.",
+   "spec": {
+    "scene": {
+     "type": "chair"
+    }
+   },
+   "style": {
+    "axial": {
+     "color": "green"
+    },
+    "equatorial": {
+     "color": "orange"
+    }
+   }
+  },
+  {
+   "text": "Names of the molecules in italics, larger.",
+   "spec": {
+    "scene": {
+     "type": "center",
+     "molecule": "L-alanine"
+    }
+   },
+   "style": {
+    "molecule_name": {
+     "italic": true,
+     "size": 14
+    }
+   }
+  },
+  {
+   "text": "Groupes avant en noir, arrière en gris (Newman).",
+   "spec": {
+    "scene": {
+     "type": "newman",
+     "molecule": "butane"
+    }
+   },
+   "style": {
+    "front": {
+     "color": "black"
+    },
+    "back": {
+     "color": "gray"
+    }
+   }
+  },
+  {
+   "text": "Hide the rotation arrow but keep the ranks.",
+   "spec": {
+    "scene": {
+     "type": "center",
+     "molecule": "L-alanine",
+     "show_priorities": true,
+     "show_rotation": true
+    }
+   },
+   "style": {
+    "rotation_arrow": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "La courbe d'énergie en bleu, minima marqués d'un point.",
+   "spec": {
+    "scene": {
+     "type": "rotation",
+     "molecule": "butane"
+    }
+   },
+   "style": {
+    "curve": {
+     "color": "blue"
+    },
+    "extremes": {
+     "marker": "dot",
+     "color": "red"
+    }
+   }
+  },
+  {
+   "text": "Le coin plein vers la gauche.",
+   "spec": {
+    "scene": {
+     "type": "center",
+     "molecule": "L-alanine",
+     "wedge": "left",
+     "show_priorities": true,
+     "show_rotation": true,
+     "pair": true
+    }
+   },
+   "style": {
+    "rotation_arrow": {
+     "color": "blue"
+    },
+    "priority_1": {
+     "color": "green"
+    }
+   }
+  }
+ ],
+ "wiring_diagram": [
+  {
+   "text": "Phase en marron, neutre en bleu clair, comme dans mon lycée.",
+   "spec": {
+    "circuit": "two_way"
+   },
+   "style": {
+    "live": {
+     "color": "brown"
+    },
+    "neutral": {
+     "color": "cyan"
+    }
+   }
+  },
+  {
+   "text": "Navettes : une orange et une violette.",
+   "spec": {
+    "circuit": "two_way"
+   },
+   "style": {
+    "traveller_1": {
+     "color": "orange"
+    },
+    "traveller_2": {
+     "color": "violet"
+    }
+   }
+  },
+  {
+   "text": "Terre en vert avec tirets jaunes.",
+   "spec": {
+    "circuit": "two_way"
+   },
+   "style": {
+    "earth": {
+     "color": "green",
+     "second_color": "yellow"
+    }
+   }
+  },
+  {
+   "text": "Schéma sans noms : ni L, ni N, ni S1.",
+   "spec": {
+    "circuit": "two_way"
+   },
+   "style": {
+    "conductor_name": {
+     "show": false
+    },
+    "device_reference": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Appareils posés, aucun fil : l'élève câble.",
+   "spec": {
+    "circuit": "two_way"
+   },
+   "style": {
+    "conductors": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Thicker wires, small junction dots.",
+   "spec": {
+    "circuit": "two_way",
+    "lamps": 3
+   },
+   "style": {
+    "conductors": {
+     "width": 2
+    },
+    "junction": {
+     "size": 0.7
+    }
+   }
+  },
+  {
+   "text": "Name the switches A and B.",
+   "spec": {
+    "circuit": "two_way"
+   },
+   "style": {
+    "S1": {
+     "label": "A"
+    },
+    "S2": {
+     "label": "B"
+    }
+   }
+  },
+  {
+   "text": "Cache 16 A et 1,5 mm².",
+   "spec": {
+    "circuit": "two_way"
+   },
+   "style": {
+    "rating": {
+     "show": false
+    },
+    "section": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Pas de cadre pointillé autour des interrupteurs.",
+   "spec": {
+    "circuit": "two_way"
+   },
+   "style": {
+    "device_frame": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Lamp in orange when it is on.",
+   "spec": {
+    "circuit": "two_way",
+    "state": [
+     0,
+     0
+    ]
+   },
+   "style": {
+    "lit_lamp": {
+     "fill": "orange"
+    }
+   }
+  },
+  {
+   "text": "Le tableau à droite et la lampe à gauche.",
+   "spec": {
+    "circuit": "two_way",
+    "mirror": true
+   },
+   "style": {
+    "live": {
+     "color": "brown",
+     "label": "Ph"
+    },
+    "E1": {
+     "color": "red"
+    }
+   }
+  },
+  {
+   "text": "La lampe en haut, les interrupteurs en bas.",
+   "spec": {
+    "circuit": "two_way",
+    "view": "developed",
+    "orientation": "vertical"
+   },
+   "style": {
+    "live": {
+     "color": "brown"
+    },
+    "S1": {
+     "label_position": "right",
+     "color": "blue"
+    }
+   }
+  }
+ ],
+ "distribution_board": [
+  {
+   "text": "Les départs éclairage en jaune, prises en bleu, cuisson en rouge.",
+   "spec": {
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ]
+   },
+   "style": {
+    "lighting": {
+     "color": "orange"
+    },
+    "sockets": {
+     "color": "blue"
+    },
+    "cooker": {
+     "color": "red"
+    }
+   }
+  },
+  {
+   "text": "Cache les calibres, garde les sections.",
+   "spec": {
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ]
+   },
+   "style": {
+    "rating": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Names of the circuits in bold and larger.",
+   "spec": {
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ]
+   },
+   "style": {
+    "circuit_name": {
+     "bold": true,
+     "size": 10
+    }
+   }
+  },
+  {
+   "text": "Barre de répartition plus épaisse.",
+   "spec": {
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ]
+   },
+   "style": {
+    "busbar": {
+     "width": 4
+    }
+   }
+  },
+  {
+   "text": "Ne montre pas le disjoncteur de branchement.",
+   "spec": {
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ]
+   },
+   "style": {
+    "main_breaker": {
+     "show": false
+    },
+    "main_name": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Name the devices D1, D2, D3 instead of Q1, Q2, Q3.",
+   "spec": {
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ]
+   },
+   "style": {
+    "Q1": {
+     "label": "D1"
+    },
+    "Q2": {
+     "label": "D2"
+    },
+    "Q3": {
+     "label": "D3"
+    }
+   }
+  },
+  {
+   "text": "Vue de face avec des modules gris clair.",
+   "spec": {
+    "view": "panel",
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ]
+   },
+   "style": {
+    "module": {
+     "fill": "gray!15"
+    },
+    "lever": {
+     "fill": "red"
+    },
+    "enclosure": {
+     "color": "blue"
+    }
+   }
+  },
+  {
+   "text": "Hide the little strokes that count the conductors.",
+   "spec": {
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ]
+   },
+   "style": {
+    "conductor_strokes": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Différentiels en vert.",
+   "spec": {
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ]
+   },
+   "style": {
+    "rcd": {
+     "color": "green"
+    }
+   }
+  },
+  {
+   "text": "Noms des circuits écrits à la verticale.",
+   "spec": {
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ]
+   },
+   "style": {
+    "circuit_name": {
+     "rotate": 90
+    }
+   }
+  },
+  {
+   "text": "Supply from the bottom, circuits going up.",
+   "spec": {
+    "circuits": [
+     "lighting",
+     "sockets",
+     "cooker"
+    ],
+    "direction": "up"
+   },
+   "style": {
+    "busbar": {
+     "color": "red"
+    },
+    "main_name": {
+     "label": "AGCP"
+    }
+   }
+  }
+ ],
+ "electrical_plan": [
+  {
+   "text": "Murs en noir plein, plus épais.",
+   "spec": {
+    "rooms": [
+     {
+      "name": "Chambre",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3,
+      "lights": 1,
+      "sockets": 3,
+      "switch": "switch"
+     }
+    ],
+    "language": "fr"
+   },
+   "style": {
+    "wall": {
+     "fill": "black"
+    }
+   }
+  },
+  {
+   "text": "Prises en bleu, lampes en rouge, interrupteurs en vert.",
+   "spec": {
+    "rooms": [
+     {
+      "name": "Chambre",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3,
+      "lights": 1,
+      "sockets": 3,
+      "switch": "switch"
+     }
+    ],
+    "language": "fr"
+   },
+   "style": {
+    "socket": {
+     "color": "blue"
+    },
+    "light": {
+     "color": "red"
+    },
+    "switch": {
+     "color": "green"
+    }
+   }
+  },
+  {
+   "text": "Liaisons en tirets rouges.",
+   "spec": {
+    "rooms": [
+     {
+      "name": "Chambre",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3,
+      "lights": 1,
+      "sockets": 3,
+      "switch": "switch"
+     }
+    ],
+    "language": "fr"
+   },
+   "style": {
+    "link": {
+     "color": "red",
+     "dash": "dashed"
+    }
+   }
+  },
+  {
+   "text": "Symbols twice as big.",
+   "spec": {
+    "rooms": [
+     {
+      "name": "Chambre",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3,
+      "lights": 1,
+      "sockets": 3,
+      "switch": "switch"
+     }
+    ],
+    "language": "fr"
+   },
+   "style": {
+    "devices": {
+     "size": 2
+    }
+   }
+  },
+  {
+   "text": "Le nom de la pièce en haut à gauche.",
+   "spec": {
+    "rooms": [
+     {
+      "name": "Chambre",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3,
+      "lights": 1,
+      "sockets": 3,
+      "switch": "switch"
+     }
+    ],
+    "language": "fr"
+   },
+   "style": {
+    "room_name": {
+     "position": "above left"
+    }
+   }
+  },
+  {
+   "text": "Hide the references but keep the room names.",
+   "spec": {
+    "rooms": [
+     {
+      "name": "Chambre",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3,
+      "lights": 1,
+      "sockets": 3,
+      "switch": "switch"
+     }
+    ],
+    "language": "fr"
+   },
+   "style": {
+    "device_reference": {
+     "show": false
+    }
+   }
+  },
+  {
+   "text": "Fond de la chambre en beige.",
+   "spec": {
+    "rooms": [
+     {
+      "name": "Chambre",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3,
+      "lights": 1,
+      "sockets": 3,
+      "switch": "switch"
+     }
+    ],
+    "language": "fr"
+   },
+   "style": {
+    "floor": {
+     "fill": "brown!10"
+    }
+   }
+  },
+  {
+   "text": "Légende à droite du plan.",
+   "spec": {
+    "rooms": [
+     {
+      "name": "Chambre",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3,
+      "lights": 1,
+      "sockets": 3,
+      "switch": "switch"
+     }
+    ],
+    "language": "fr"
+   },
+   "style": {
+    "key": {
+     "position": "right"
+    }
+   }
+  },
+  {
+   "text": "No door swing.",
+   "spec": {
+    "width": 9,
+    "rooms": [
+     {
+      "name": "Bedroom",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3.5
+     }
+    ],
+    "openings": [
+     {
+      "room": "Bedroom",
+      "side": "south",
+      "position": 0.4,
+      "width": 0.8
+     },
+     {
+      "room": "Bedroom",
+      "side": "north",
+      "position": 1.3,
+      "width": 1.4,
+      "type": "window"
+     }
+    ],
+    "devices": [
+     {
+      "kind": "light",
+      "room": "Bedroom"
+     },
+     {
+      "kind": "two_way_switch",
+      "room": "Bedroom",
+      "side": "south",
+      "position": 1.5
+     },
+     {
+      "kind": "two_way_switch",
+      "room": "Bedroom",
+      "side": "east",
+      "position": 2.2
+     },
+     {
+      "kind": "socket",
+      "room": "Bedroom",
+      "side": "east",
+      "position": 2.8,
+      "circuit": "2"
+     },
+     {
+      "kind": "socket",
+      "room": "Bedroom",
+      "side": "east",
+      "position": 0.6,
+      "circuit": "2"
+     },
+     {
+      "kind": "double_socket",
+      "room": "Bedroom",
+      "side": "west",
+      "position": 1.7,
+      "circuit": "2"
+     },
+     {
+      "kind": "data_socket",
+      "room": "Bedroom",
+      "side": "west",
+      "position": 2.6
+     }
+    ]
+   },
+   "style": {
+    "swing": {
+     "show": false
+    },
+    "window": {
+     "color": "blue"
+    },
+    "floor_1": {
+     "fill": "yellow!15"
+    },
+    "room_name": {
+     "color": "red"
+    },
+    "S1": {
+     "color": "red",
+     "label_position": "right"
+    }
+   }
+  },
+  {
+   "text": "Cotes en rouge, plus petites.",
+   "spec": {
+    "width": 9,
+    "rooms": [
+     {
+      "name": "Bedroom",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3.5
+     }
+    ],
+    "openings": [
+     {
+      "room": "Bedroom",
+      "side": "south",
+      "position": 0.4,
+      "width": 0.8
+     },
+     {
+      "room": "Bedroom",
+      "side": "north",
+      "position": 1.3,
+      "width": 1.4,
+      "type": "window"
+     }
+    ],
+    "devices": [
+     {
+      "kind": "light",
+      "room": "Bedroom"
+     },
+     {
+      "kind": "two_way_switch",
+      "room": "Bedroom",
+      "side": "south",
+      "position": 1.5
+     },
+     {
+      "kind": "two_way_switch",
+      "room": "Bedroom",
+      "side": "east",
+      "position": 2.2
+     },
+     {
+      "kind": "socket",
+      "room": "Bedroom",
+      "side": "east",
+      "position": 2.8,
+      "circuit": "2"
+     },
+     {
+      "kind": "socket",
+      "room": "Bedroom",
+      "side": "east",
+      "position": 0.6,
+      "circuit": "2"
+     },
+     {
+      "kind": "double_socket",
+      "room": "Bedroom",
+      "side": "west",
+      "position": 1.7,
+      "circuit": "2"
+     },
+     {
+      "kind": "data_socket",
+      "room": "Bedroom",
+      "side": "west",
+      "position": 2.6
+     }
+    ],
+    "dimensions": true
+   },
+   "style": {
+    "dimension": {
+     "color": "red",
+     "label_size": 7
+    },
+    "legend": false,
+    "links": false,
+    "circuit_names": false,
+    "exterior_wall": {
+     "fill": "red!40"
+    },
+    "double_socket": {
+     "color": "violet"
+    },
+    "data_socket": false
+   }
+  },
+  {
+   "text": "Remplace « prise 2P+T » par « prise de courant » dans la légende.",
+   "spec": {
+    "rooms": [
+     {
+      "name": "Chambre",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3,
+      "lights": 1,
+      "sockets": 3,
+      "switch": "switch"
+     }
+    ],
+    "language": "fr"
+   },
+   "style": {
+    "socket": {
+     "label": "prise de courant"
+    }
+   }
+  }
+ ]
+}

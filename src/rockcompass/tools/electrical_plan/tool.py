@@ -4,13 +4,20 @@ import math
 from typing import Any, Dict, List, Tuple
 
 from ...registry import register
+from ...style import POSITIONS, Ready, current, label_font, part, record, restored, wanted, write_label
 from .._base import BaseTool
+from ...drafting.drawing import Box
 from .._installation import HouseSketch, label_size, physical
+from .._physics import factor
 from ..building_plan.engine import room_inner
 from ..building_plan.tool import _Plan
 from . import engine as e
 from .schema import LIGHTS, SOCKETS, ElectricalPlanSpec
 
+#: The group of a device, for the style.
+GROUPS = {"light": ("lights",), "wall_light": ("lights",), "socket": ("sockets",), "double_socket": ("sockets",), "socket_20": ("sockets",),
+          "cooker_socket": ("sockets",), "switch": ("switch",), "dimmer": ("switch",), "two_pole_switch": ("switch",), "double_switch": ("switch",),
+          "two_way_switch": ("switch",), "intermediate_switch": ("switch",), "push_button": ("switch",)}
 NAMES = {"light": "light point", "board": "distribution board", "cooker_socket": "cooker socket"}
 
 
@@ -21,6 +28,11 @@ def circuit_name(text: str) -> str:
 
 class Plan:
     """One figure being drawn."""
+
+    @staticmethod
+    def called(kind: str) -> Tuple[str, ...]:
+        """The names of a kind of device for the style."""
+        return (*GROUPS.get(kind, ()), kind)
 
     def __init__(self, spec: ElectricalPlanSpec) -> None:
         self.spec = spec
@@ -58,13 +70,31 @@ class Plan:
         points = [p for p in points if math.dist(p, a) > 0.2 * s and math.dist(p, b) > 0.22 * s]
         self.sk.line(points, "black, line width=0.6pt, dash dot" if self.sk.mono else "blue!70!black, line width=0.6pt, dashed")
 
+    def floors(self) -> None:
+        """The ground of the rooms, when the style colours it."""
+        spec, sk, plan = self.spec, self.sk, self.plan
+        for n, r in enumerate(spec.rooms, 1):
+            with part("building", "floors", f"floor_{n}", f"floor_{r.name}"):
+                look = current(kind="fills")
+                for name in (f"floor_{n}", f"floor_{r.name}"):
+                    wanted(name, False, "building", "floors")
+                color = look.get("fill") or look.get("color")
+                if not color or color == "none" or look.get("show") is False:
+                    continue
+                x0, y0, x1, y1 = room_inner(plan.spec, r, plan.ws)
+                p, q = plan.P(x0, y0), plan.P(x1, y1)
+                sk.raw(rf"\fill[{color}] ({p[0]:.3f},{p[1]:.3f}) rectangle ({q[0]:.3f},{q[1]:.3f});")
+                sk.tints.append((Box(p[0], p[1], q[0], q[1]), color))
+
     def draw(self) -> HouseSketch:
         spec, sk, plan = self.spec, self.sk, self.plan
-        plan.walls()
-        plan.openings()
+        self.floors()
+        with part("building"):
+            plan.walls()
+            plan.openings()
         where = {id(i): self.spot(i) for i in self.items}
         by = {i.ref: i for i in self.items if i.kind in LIGHTS}
-        if spec.show_links:
+        if wanted("links", spec.show_links):
             seen = set()
             for ref, lights in e.controlled(self.items).items():
                 start = next(i for i in self.items if i.ref == ref)
@@ -78,21 +108,26 @@ class Plan:
                     key = frozenset((here, where[id(near)]))
                     if key not in seen:
                         seen.add(key)
-                        self.link(here, where[id(near)], 0.13)
+                        with part("links", f"link_{ref}"):
+                            self.link(here, where[id(near)], 0.13)
                     chain.append(near)
         labels = []
         for i in self.items:
             p = where[id(i)]
-            keep = sk.plan_symbol(i.kind, p, 90.0 if i.angle is None else i.angle, self.scale)
-            rows = []
-            if spec.show_references and i.ref:
-                rows.append(sk.t(i.ref))
+            with part("devices", *self.called(i.kind), i.ref or ""):
+                keep = sk.plan_symbol(i.kind, p, 90.0 if i.angle is None else i.angle, self.scale)
+                if current().get("show") is False:
+                    continue
+            found = []
+            if i.ref and wanted("device_reference", spec.show_references, "labels"):
+                found.append((sk.t(i.ref), ("labels", "device_references", i.ref)))
             if i.circuit:
-                rows.append(sk.t(circuit_name(i.circuit)))
-            if rows:
-                labels.append((i, p, keep, "~".join(rows)))
+                found.append((sk.t(circuit_name(i.circuit)), ("labels", "circuit_names", f"circuit_{i.circuit}")))
+            text = sk.pieces(*found, joint="~")
+            if text:
+                labels.append((i, p, keep, text, found[0][1] if len(found) == 1 else ("labels", "circuit_names", "device_references", i.ref)))
         # names after every symbol, so that each finds a free place
-        for i, p, keep, text in labels:
+        for i, p, keep, text, names in labels:
             near = 0.16 if i.kind not in LIGHTS else 0.24
             a = math.radians(i.angle if i.angle is not None else 45.0)
             u, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
@@ -105,22 +140,65 @@ class Plan:
                 spots = [((p[0] + near, p[1]), "west"), ((p[0] - near, p[1]), "east"), ((p[0], p[1] + near), "south"), ((p[0], p[1] - near), "north"),
                          ((p[0] + near, p[1] + 0.2), "west"), ((p[0] - near, p[1] + 0.2), "east"), ((p[0] + near, p[1] - 0.2), "west"),
                          ((p[0] - near, p[1] - 0.2), "east")]
-            sk.place_text(spots, text, "\\scriptsize")
-        if spec.show_room_names:
-            for r in spec.rooms:
-                x0, y0, x1, y1 = room_inner(plan.spec, r, plan.ws)
-                spots = [(plan.P(x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy), "center") for fx, fy in (
-                    (0.5, 0.5), (0.5, 0.68), (0.5, 0.32), (0.5, 0.8), (0.5, 0.2), (0.35, 0.65), (0.65, 0.35), (0.35, 0.35), (0.65, 0.65), (0.3, 0.5),
-                    (0.7, 0.5), (0.3, 0.8), (0.7, 0.8), (0.3, 0.2), (0.7, 0.2))]
-                sk.place_text(spots, rf"~\textbf{{{sk.t(r.name)}}}~", "\\footnotesize")
-        if spec.dimensions:
+            with part("devices", *names):
+                look = current(kind="text")
+                side = look.get("label_position")
+                if side:                                             # the side that the style asks for
+                    c = p
+                    if i.kind in SOCKETS and i.angle is not None:
+                        c = (p[0] + 0.22 * u[0], p[1] + 0.22 * u[1])
+                        near = 0.55 if i.kind in ("cooker_socket", "double_socket") else 0.2
+                    x, y = (("right" in side) - ("left" in side)) * near * 1.4, (("above" in side) - ("below" in side)) * near * 1.4
+                    spots = [((c[0] + x, c[1] + y), POSITIONS[side])]
+                sk.place_text(spots, text, "\\scriptsize")
+        if wanted("room_names", spec.show_room_names, "labels"):
+            for n, r in enumerate(spec.rooms, 1):
+                with part("labels", "room_names", f"room_{n}", f"room_{r.name}"):
+                    self.room_name(r)
+        if wanted("dimensions", spec.dimensions):
             plan.dimensions()
-        if spec.legend:
-            self.legend()
+        if wanted("legend", bool(spec.legend)):
+            with part("legend", "key"):
+                self.legend()
         return sk
 
+    def room_name(self, r: Any) -> None:
+        """The name of a room, where it is free, or in the corner that the style asks for."""
+        sk, plan = self.sk, self.plan
+        x0, y0, x1, y1 = room_inner(plan.spec, r, plan.ws)
+        text = rf"~\textbf{{{sk.t(r.name)}}}~"
+        look = current(kind="text")
+        if isinstance(look.get("label"), str) and look.get("label_bold") is not False:
+            record(r.name)
+            text = Ready(rf"~\textbf{{{write_label(r.name, {'label': look['label']})}}}~")
+        side = look.get("label_position")
+        if side:
+            w, h = label_size(text, label_font("\\footnotesize", look))
+            (a, b), (c, d) = plan.P(x0, y0), plan.P(x1, y1)
+            g = physical(0.2)
+            places = []
+            for down in range(5):                                # from that corner, the first place that is free
+                for along in range(5):
+                    dx, dy = 0.2 * along * max(0.0, c - a - w - 2 * g), 0.2 * down * max(0.0, d - b - h - 2 * g)
+                    # the anchor is the one of a text on that side of a point
+                    if "left" in side or "right" in side:
+                        x = a + g + w + dx if "left" in side else c - g - w - dx
+                    else:
+                        x = (a + c) / 2 + (dx if along % 2 else -dx) / 2
+                    if "above" in side or "below" in side:
+                        y = d - g - h - dy if "above" in side else b + g + h + dy
+                    else:
+                        y = (b + d) / 2 + (dy if down % 2 else -dy) / 2
+                    places.append(((x, y), POSITIONS[side]))
+            sk.place_text(places, text, "\\footnotesize")
+            return
+        spots = [(plan.P(x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy), "center") for fx, fy in (
+            (0.5, 0.5), (0.5, 0.68), (0.5, 0.32), (0.5, 0.8), (0.5, 0.2), (0.35, 0.65), (0.65, 0.35), (0.35, 0.35), (0.65, 0.65), (0.3, 0.5),
+            (0.7, 0.5), (0.3, 0.8), (0.7, 0.8), (0.3, 0.2), (0.7, 0.2))]
+        sk.place_text(spots, text, "\\footnotesize")
+
     def legend(self) -> None:
-        """The symbols and their names, in columns under the plan."""
+        """The symbols and their names, in columns under the plan, or on the side that the style asks for."""
         spec, sk = self.spec, self.sk
         kinds: List[str] = list(spec.legend) if isinstance(spec.legend, list) else []
         if not kinds:
@@ -133,22 +211,58 @@ class Plan:
         texts = [sk.t(NAMES.get(k, k.replace("_", "-", 1).replace("_", " ") if k in ("two_way_switch", "two_pole_switch") else k.replace("_", " ")))
                  for k in kinds]
         texts = [sk.t("two-way switch") if k == "two_way_switch" else sk.t("two-pole switch") if k == "two_pole_switch" else t for k, t in zip(kinds, texts)]
-        cell = max(label_size(t, "\\footnotesize")[0] for t in texts) + 1.25
+        look = current(kind="text")
+        side, shift = look.get("label_position", "below"), look.get("label_shift", (0.0, 0.0))
+        if look.get("show") is False or look.get("label") is False:
+            record(" ")
+            return
+        shown = []
+        for k, t in zip(kinds, texts):
+            with part("devices", *self.called(k)):
+                gone = current().get("show") is False
+            with part("labels", "key_names", *self.called(k)):
+                shown.append("" if gone else write_label(t, {k: v for k, v in current(kind="text").items() if k in ("label", "write")}) or "~")
+                record(t)
+        kinds, texts = [k for k, t in zip(kinds, shown) if t], [t for t in shown if t]
+        font = label_font("\\footnotesize", look)
+        cell = max([label_size(t, font)[0] for t in texts] or [0.0]) + 1.25
         columns = max(1, min(len(kinds), int((max(spec.width, box.x1 - box.x0) + 0.3) / cell)))
         row = max(physical(0.62), 0.72)
         plan = self.plan
         foot = plan.P(0, plan.miny - spec.exterior_wall / 2)[1]
-        low = min(box.y0, foot) - 0.6
-        for j, (k, t) in enumerate(zip(kinds, texts)):
-            x, y = box.x0 + (j % columns) * cell + 0.35, low - (j // columns) * row
-            at = (x, y - 0.24) if k in SOCKETS else (x + 0.2, y) if k == "wall_light" else (x, y)
-            sk.plan_symbol(k, at, 0.0 if k == "wall_light" else 90.0, 0.9)
-            sk.put_text((x + 0.5, y), t, "west", "\\footnotesize")
-        circuits = sorted({i.circuit for i in self.items if i.circuit}, key=lambda c: (len(c), c))
-        if circuits:
-            names = ", ".join(sk.t(circuit_name(c)) for c in circuits)
-            y = low - ((len(kinds) - 1) // columns + 1) * row
-            sk.put_text((box.x0 + 0.15, y), f"{names}{'~:' if spec.language == 'fr' else ':'} {sk.t('circuit of the board')}", "west", "\\footnotesize")
+        left, low = box.x0, min(box.y0, foot) - 0.6
+        count = (len(kinds) - 1) // columns + 1
+        t2 = spec.exterior_wall / 2
+        (wx0, wy0), (wx1, wy1) = plan.P(plan.minx - t2, plan.miny - t2), plan.P(plan.maxx + t2, plan.maxy + t2)
+        box = Box(min(box.x0, wx0), min(box.y0, wy0), max(box.x1, wx1), max(box.y1, wy1))
+        if "left" in side or "right" in side:                          # one column beside the plan
+            columns, count = 1, len(kinds)
+            left = box.x1 + 0.35 if "right" in side else box.x0 - 0.35 - cell
+            low = box.y1 - 0.3 if "above" in side else box.y0 + row * count - 0.3 if "below" in side else (box.y0 + box.y1 + row * (count - 1)) / 2
+        elif side == "above":
+            low = box.y1 + 0.5 + row * count
+        left, low = left + physical(shift[0] / 10), low + physical(shift[1] / 10)
+        with restored(()):
+            for j, (k, t) in enumerate(zip(kinds, texts)):
+                x, y = left + (j % columns) * cell + 0.35, low - (j // columns) * row
+                at = (x, y - 0.24) if k in SOCKETS else (x + 0.2, y) if k == "wall_light" else (x, y)
+                with part("legend", "key", "devices", *self.called(k)):
+                    self.key_symbol(k, at)
+                self.key_text((x + 0.5, y), t, ("labels", "key_names", *self.called(k)))
+            circuits = sorted({i.circuit for i in self.items if i.circuit}, key=lambda c: (len(c), c))
+            if circuits:
+                names = ", ".join(sk.t(circuit_name(c)) for c in circuits)
+                self.key_text((left + 0.15, low - count * row), f"{names}{'~:' if spec.language == 'fr' else ':'} {sk.t('circuit of the board')}",
+                              ("labels", "circuit_note"))
+
+    def key_symbol(self, kind: str, at: Tuple[float, float]) -> None:
+        with part("key_symbols"):
+            self.sk.plan_symbol(kind, at, 0.0 if kind == "wall_light" else 90.0, 0.9 / max(1.0, factor()))
+
+    def key_text(self, p: Tuple[float, float], text: str, names: Tuple[str, ...]) -> None:
+        """A text of the key: its place is already the one that the style asks for."""
+        with part("legend", "key", *names):
+            self.sk.symbol_text(p, text, "west", "\\footnotesize")
 
 
 @register

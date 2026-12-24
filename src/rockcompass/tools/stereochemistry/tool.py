@@ -9,9 +9,10 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from ...drafting.scales import physical
 from ...registry import register
+from ...style import current, label_font, part, wanted
 from .._base import BaseTool
-from .._chem import LabSketch, chem
-from .._physics import SMALL_TIP, TIP, Graph, label_size
+from .._chem import LabSketch, chem, cross
+from .._physics import SMALL_TIP, TIP, Graph, factor, label_size
 from . import engine as e
 from . import schema as s
 
@@ -43,22 +44,32 @@ class Shape(LabSketch):
         super().__init__(spec, WORDS)
         self.k = k
 
-    def bond(self, a: Point, b: Point, register: bool = True) -> None:
-        self.line([a, b], "black, line width=0.9pt, line cap=round", register=register)
+    def bond(self, a: Point, b: Point, register: bool = True, of: str = "bond", side: str = "") -> None:
+        with part("bonds", side, of):
+            self.line([a, b], "black, line width=0.9pt, line cap=round", register=register)
 
     def wedge(self, a: Point, b: Point) -> None:
         """A bond that comes to the reader."""
-        n = self._across(a, b, 0.085 * self.k)
+        with part("bonds", "wedge"):
+            self._wedge(a, b)
+
+    def _wedge(self, a: Point, b: Point) -> None:
+        look = current()                                     # a wedge has no line: its width is that of its end
+        n = self._across(a, b, 0.085 * self.k * factor() * max(1.0, look.get("width", 0.9) / 0.9) ** 0.5)
         self.raw(rf"\fill[black] ({a[0]:.3f},{a[1]:.3f}) -- ({b[0] + n[0]:.3f},{b[1] + n[1]:.3f}) -- ({b[0] - n[0]:.3f},{b[1] - n[1]:.3f}) -- cycle;")
         self.reserve((min(a[0], b[0]), min(a[1], b[1])), (max(a[0], b[0]), max(a[1], b[1])))
 
     def hashed(self, a: Point, b: Point) -> None:
         """A bond that goes behind the page."""
-        count = 7
+        with part("bonds", "hashed_bond"):
+            self._hashed(a, b)
+
+    def _hashed(self, a: Point, b: Point) -> None:
+        count = current().get("count", 7)
         for i in range(1, count + 1):
             t = i / count
             p = (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
-            n = self._across(a, b, (0.02 + 0.075 * t) * self.k)
+            n = self._across(a, b, (0.02 + 0.075 * t) * self.k * factor())
             self.line([(p[0] + n[0], p[1] + n[1]), (p[0] - n[0], p[1] - n[1])], "black, line width=0.9pt", register=i == count)
 
     @staticmethod
@@ -66,8 +77,9 @@ class Shape(LabSketch):
         d = math.dist(a, b) or 1.0
         return -(b[1] - a[1]) / d * w, (b[0] - a[0]) / d * w
 
-    def group(self, p: Point, angle: float, g: e.Group, rank: Optional[int] = None, role: str = "black", font: str = "\\small") -> None:
-        """A group at the end of a bond that arrives with ``angle``, its bonded atom at the bond."""
+    def group(self, p: Point, angle: float, g: e.Group, rank: Optional[int] = None, role: str = "black", font: str = "\\small",
+              of: str = "", side: str = "") -> None:
+        """A group at the end of a bond that arrives with ``angle``, its bonded atom at the bond; ``of``: a name of its place."""
         dx, dy = unit(angle)
         gap = physical(0.07)
         color = self._text_color(role)
@@ -82,7 +94,8 @@ class Shape(LabSketch):
             first = label_size(f"$\\mathrm{{{g.name[0]}}}$", font)[0] if g.name[0] != "(" else label_size(text, font)[0]
             anchor = "south west" if dy > 0 else "north west"
             q = (p[0] - first / 2, p[1] + (gap if dy > 0 else -gap))
-        self.put_text(q, text, anchor, font, 0.0, color)
+        with part("atoms", "groups", side, of, f"group_{g.name}"):
+            self.put_text(q, text, anchor, font, 0.0, color)
         if rank is not None:
             w, h = label_size(text, font)
             r = physical(0.15)
@@ -96,27 +109,36 @@ class Shape(LabSketch):
 
     def badge(self, c: Point, text: str) -> None:
         """A number in a circle."""
-        r = physical(0.15)
         color = self.color("path")
-        self.raw(rf"\draw[{color}, thin] ({c[0]:.3f},{c[1]:.3f}) circle ({r:.3f});")
-        self.put_text(c, text, "center", "\\scriptsize", 0.0, f"text={color}" if color != "black" else "")
+        with part("marks", "priority_badges", f"priority_{text}"):
+            r = physical(0.15) * factor()
+            self.raw(rf"\draw[{color}, thin] ({c[0]:.3f},{c[1]:.3f}) circle ({r:.3f});")
+            self.put_text(c, text, "center", "\\scriptsize", 0.0, f"text={color}" if color != "black" else "")
 
-    def turn(self, c: Point, r: float, a0: float, a1: float, role: str = "second") -> None:
+    def turn(self, c: Point, r: float, a0: float, a1: float, role: str = "second", of: str = "rotation_arrow") -> None:
         """An arrow around a point, from ``a0`` to ``a1`` degrees."""
         n = max(8, int(abs(a1 - a0) / 6))
         pts = [(c[0] + r * unit(a0 + (a1 - a0) * i / n)[0], c[1] + r * unit(a0 + (a1 - a0) * i / n)[1]) for i in range(n + 1)]
-        self.line(pts, f"{self.color(role)}, semithick, -{{{TIP}}}", register=False)
+        with part("marks", of):
+            self.line(pts, f"{self.color(role)}, semithick, -{{{TIP}}}", register=False)
 
-    def caption(self, x: float, y: float, text: str, role: str = "black", font: str = "\\small") -> float:
+    def caption(self, x: float, y: float, text: str, role: str = "black", font: str = "\\small", of: Sequence[str] = ("molecule_name",)) -> float:
         """A line of text centred at ``x``; returns its bottom."""
         if text:
-            self.put_text((x, y), text, "north", font, 0.0, self._text_color(role))
-            y -= label_size(text, font)[1] + physical(0.07)
+            with part("labels", *of):
+                look = current(kind="text")
+                if look.get("show") is False or look.get("label") is False:
+                    self.put_text((x, y), text, "north", font)               # noted, not written
+                    return y
+                self.put_text((x, y), text, "north", font, 0.0, self._text_color(role))
+            y -= label_size(text, label_font(font, look))[1] + physical(0.07)
         return y
 
     def mirror_line(self, x: float, y0: float, y1: float) -> None:
-        self.segment((x, y0), (x, y1), f"{self.color('help')}, thin, dashed", register=False)
-        self.put_text((x, y1 + physical(0.05)), self.t("mirror"), "south", "\\footnotesize", 0.0, self._text_color("help"))
+        with part("marks", "mirror"):
+            self.segment((x, y0), (x, y1), f"{self.color('help')}, thin, dashed", register=False)
+            with part("mirror_name"):
+                self.put_text((x, y1 + physical(0.05)), self.t("mirror"), "south", "\\footnotesize", 0.0, self._text_color("help"))
 
 
 def molecule_name(sk: Shape, name: Optional[str], prefix: str) -> str:
@@ -161,6 +183,8 @@ def arrange(sc: s.CenterScene) -> Tuple[List[e.Group], List[int], Optional[str]]
     if wanted and now != wanted:                                  # exchange the two groups in the plane
         found, rank = [found[1], found[0], *found[2:]], [rank[1], rank[0], *rank[2:]]
         now = wanted
+    if sc.wedge == "left":                                        # seen from the other side: the drawing is reversed and two groups change places
+        found, rank = [found[0], found[2], found[1], found[3]], [rank[0], rank[2], rank[1], rank[3]]
     return found, rank, now
 
 
@@ -173,7 +197,9 @@ def draw_center(spec: s.StereochemistrySpec) -> Shape:
     k = min(1.5, max(0.75, spec.width / natural))
     sk = Shape(spec, k)
     length = 1.15 * k
-    numbers = sc.show_priorities and not spec.statement and len(set(rank)) == 4
+    numbers = wanted("priority_badge", sc.show_priorities, "marks") and not spec.statement and len(set(rank)) == 4
+    named = wanted("configuration", sc.show_configuration, "labels") and not spec.statement
+    other = sc.wedge == "left"
     boxes = []
 
     def one(cx: float, flip: bool) -> None:
@@ -183,45 +209,48 @@ def draw_center(spec: s.StereochemistrySpec) -> Shape:
             u = unit(a)
             q = (cx + length * u[0], length * u[1])
             {"up": sk.bond, "left": sk.bond, "front": sk.wedge, "back": sk.hashed}[p]((cx, 0.0), q)
-            sk.group(q, a, g, r if numbers else None)
-        if sc.show_rotation and not spec.statement and len(set(rank)) == 4 and rank[3] == 4:
+            sk.group(q, a, g, r if numbers else None, of=f"group_{p}")
+        if wanted("rotation_arrow", sc.show_rotation, "marks") and not spec.statement and len(set(rank)) == 4 and rank[3] == 4:
             by = sorted(range(3), key=lambda i: rank[i])
             t = [(180.0 - PAPER[PLACES[i]] if flip else PAPER[PLACES[i]]) % 360 for i in by]
-            way = -1 if (hand == "R") != flip else 1
+            way = -1 if (hand == "R") == (flip == other) else 1            # the copy in the mirror turns the other way
             a1 = t[0] + way * ((way * (t[2] - t[0])) % 360)
             sk.turn((cx, 0.0), 0.56 * length, t[0] + way * 9, a1 - way * 9)
         boxes.append([b for _, b in sk.labels[start:]])
 
     def edge(k_: int, side: int) -> float:
-        values = [b.x1 if side > 0 else b.x0 for b in boxes[k_]]
+        values = [b.x1 if side > 0 else b.x0 for b in boxes[k_]] or [side * length]
         return max(values) if side > 0 else min(values)
 
-    one(0.0, False)
+    one(0.0, other)
     centres = [0.0]
     r_ = physical(0.4) if numbers else 0.0
     if sc.pair:
         far = edge(0, 1) + r_ + 0.45 * k
         sk.mirror_line(far, -0.95 * length, 1.25 * length)
-        one(2 * far, True)
+        one(2 * far, not other)
         centres.append(2 * far)
     low = sk.bounds().y0 - physical(0.12)
     for i, cx in enumerate(centres):
         h = hand if i == 0 else {"R": "S", "S": "R"}.get(hand or "")
-        shown = f"({h})" if h and sc.show_configuration and not spec.statement else ""
+        shown = f"({h})" if h and named else ""
         series = "" if not shown else asked if i == 0 else {"D": "L", "L": "D"}.get(asked, "")
         if sc.label:
             text = f"{shown} {sk.t(sc.label)}".strip() if not sc.label.startswith("$") else sk.name(sc.label)
         else:
             text = molecule_name(sk, name, series or shown) or shown
-        y = sk.caption(cx, low, text, "path" if shown and not name and not sc.label else "black")
+        alone = shown and not name and not sc.label
+        y = sk.caption(cx, low, text, "path" if alone else "black",
+                       of=("configurations", "configuration") if alone else ("configurations", "molecule_name") if shown else ("molecule_name",))
         if series and not sc.label:
-            sk.caption(cx, y, shown, "path")
+            sk.caption(cx, y, shown, "path", of=("configurations", "configuration"))
     return sk
 
 
 def facts_center(spec: s.StereochemistrySpec) -> Dict[str, Any]:
     found, rank, hand = arrange(spec.scene)
-    out: Dict[str, Any] = {"groups": {p: g.name for p, g in zip(PLACES, found)}, "configuration": hand or "none: two groups are the same",
+    places = PLACES if spec.scene.wedge == "right" else ("up", "right", "front", "back")
+    out: Dict[str, Any] = {"groups": {p: g.name for p, g in zip(places, found)}, "configuration": hand or "none: two groups are the same",
                            "chiral": hand is not None}
     if len(set(rank)) == 4:
         out["priorities"] = [g.name for _, g in sorted(zip(rank, found), key=lambda q: q[0])]
@@ -277,8 +306,10 @@ def draw_fischer(spec: s.StereochemistrySpec) -> Shape:
     side = max([label_size(f"${chem(g.name)}$")[0] for c in carbons for g in (c.left, c.right) if g] + [0.4])
     hands = max([label_size(f"${chem(g.name)}$")[0] for c in carbons for g in (c.left, c.right) if g] if len(items) > 1 else
                 [label_size(f"${chem(c.right.name)}$")[0] for c in carbons if c.right] + [0.3])
-    show = sc.show_configuration and not st
-    cell = 2 * (0.62 + side) + (0.75 if show else 0.0) + (0.45 if sc.show_numbers else 0.0)
+    show = wanted("configuration", sc.show_configuration, "labels") and not st
+    numbered = wanted("atom_number", sc.show_numbers, "marks")
+    ringed = wanted("series_ring", sc.show_series, "marks")
+    cell = 2 * (0.62 + side) + (0.75 if show else 0.0) + (0.45 if numbered else 0.0)
     k = min(1.25, max(0.8, spec.width / max(len(items) * (cell + 0.5), 4.2))) if len(items) <= 4 else 0.85
     per_row = max(2 if len(items) > 1 else 1, min(len(items), int((spec.width + 0.4) // (cell + 0.35))))
     if len(items) > per_row > 1 and per_row % 2:
@@ -296,34 +327,39 @@ def draw_fischer(spec: s.StereochemistrySpec) -> Shape:
             cx = x + side + arm
             n = len(chain)
             y0 = base - (n - 1) * step
-            sk.bond((cx, base + 0.62 * step + 0.06), (cx, y0 - 0.62 * step - 0.06))
-            sk.group((cx, base + 0.62 * step + 0.06), 90, top)
-            sk.group((cx, y0 - 0.62 * step - 0.06), 270, bottom)
+            sk.bond((cx, base + 0.62 * step + 0.06), (cx, y0 - 0.62 * step - 0.06), of="chain")
+            sk.group((cx, base + 0.62 * step + 0.06), 90, top, of="group_top")
+            sk.group((cx, y0 - 0.62 * step - 0.06), 270, bottom, of="group_bottom")
             for i, c in enumerate(chain):
                 y = base - i * step
-                if c.carbonyl:
-                    w, h = label_size("$\\mathrm{C}$")
-                    sk.raw(rf"\fill[white] ({cx - w / 2:.3f},{y - h / 2 - 0.02:.3f}) rectangle ({cx + w / 2:.3f},{y + h / 2 + 0.02:.3f});")
-                    sk.put_text((cx, y), "$\\mathrm{C}$", "center", "\\small", 0.0, "fill=white, inner sep=1pt")
-                    for d in (-0.035, 0.035):
-                        sk.bond((cx + w / 2 + 0.05, y + d * k), (cx + arm, y + d * k), register=False)
-                    sk.group((cx + arm, y), 0, e.read_group("O") if "O" in e.GROUPS else e.Group("O"))
-                    continue
-                sk.bond((cx - arm, y), (cx + arm, y))
-                sk.group((cx - arm, y), 180, c.left)
-                sk.group((cx + arm, y), 0, c.right)
-                if show and reads[i].label:
-                    sk.put_text((cx + arm + hands + physical(0.25), y), f"${reads[i].label}$", "west", "\\small", 0.0, sk._text_color("path"))
-                if sc.show_numbers:
-                    sk.put_text((cx - 0.07, y + 0.05), str(sc.first_number + i), "south east", "\\scriptsize", 0.0, sk._text_color("second"))
-            if sc.show_series and not st:
+                with part(f"carbon_{sc.first_number + i}"):
+                    if c.carbonyl:
+                        w, h = label_size("$\\mathrm{C}$")
+                        sk.raw(rf"\fill[white] ({cx - w / 2:.3f},{y - h / 2 - 0.02:.3f}) rectangle ({cx + w / 2:.3f},{y + h / 2 + 0.02:.3f});")
+                        with part("atoms", "carbon"):
+                            sk.put_text((cx, y), "$\\mathrm{C}$", "center", "\\small", 0.0, "fill=white, inner sep=1pt")
+                        for d in (-0.035, 0.035):
+                            sk.bond((cx + w / 2 + 0.05, y + d * k), (cx + arm, y + d * k), register=False, of="double_bond")
+                        sk.group((cx + arm, y), 0, e.read_group("O") if "O" in e.GROUPS else e.Group("O"))
+                        continue
+                    sk.bond((cx - arm, y), (cx + arm, y), of="side_bond")
+                    sk.group((cx - arm, y), 180, c.left, of="group_left")
+                    sk.group((cx + arm, y), 0, c.right, of="group_right")
+                    if show and reads[i].label:
+                        with part("labels", "configurations", "configuration"):
+                            sk.put_text((cx + arm + hands + physical(0.25), y), f"${reads[i].label}$", "west", "\\small", 0.0, sk._text_color("path"))
+                    if numbered:
+                        with part("marks", "atom_number"):
+                            sk.put_text((cx - 0.07, y + 0.05), str(sc.first_number + i), "south east", "\\scriptsize", 0.0, sk._text_color("second"))
+            if ringed and not st:
                 last = e.series_carbon(chain)
                 if last is not None:
                     right = chain[last].left.name == "H"
                     g = chain[last].right if right else chain[last].left
                     w = label_size(f"${chem(g.name)}$")[0]
                     c = cx + (1 if right else -1) * (arm + 0.07 + w / 2)
-                    sk.raw(rf"\draw[{sk.color('second')}, semithick] ({c:.3f},{base - last * step:.3f}) ellipse ({w / 2 + 0.13:.3f} and 0.24);")
+                    with part("marks", "series_ring"):
+                        sk.raw(rf"\draw[{sk.color('second')}, semithick] ({c:.3f},{base - last * step:.3f}) ellipse ({w / 2 + 0.13:.3f} and 0.24);")
             spots.append(cx)
             lows.append((reads, chain, kind))
             x = cx + arm + side + (0.55 if show else 0.0) + 0.7 * k
@@ -341,9 +377,9 @@ def draw_fischer(spec: s.StereochemistrySpec) -> Shape:
             else:
                 text = molecule_name(sk, shown, series or "")
             y = sk.caption(cx, low, text)
-            y = sk.caption(cx, y, code, "path")
+            y = sk.caption(cx, y, code, "path", of=("configurations", "configuration"))
             if kind == "meso" and not st:
-                y = sk.caption(cx, y, sk.t("meso"), "second")
+                y = sk.caption(cx, y, sk.t("meso"), "second", of=("meso",))
             end = min(end, y)
         for i in range(0, len(row) - 1, 2):
             if row[i][1] == row[i + 1][1] == "pair":
@@ -398,9 +434,10 @@ def newman(sk: Shape, c: Point, r: float, front: Sequence[e.Group], back: Sequen
     reach = 1.75 * r
     near = min(abs((angle % 120 + 60) % 120 - 60), 60)
     shift = (11.0 if angle % 120 <= 60 else -11.0) if near < 8 else 0.0        # the back bonds beside the front ones
-    sk.raw(rf"\draw[black, line width=0.9pt] ({c[0]:.3f},{c[1]:.3f}) circle ({r:.3f});")
+    with part("circle"):
+        sk.raw(rf"\draw[black, line width=0.9pt] ({c[0]:.3f},{c[1]:.3f}) circle ({r:.3f});")
     sk.reserve((c[0] - r * 0.75, c[1] - r * 0.75), (c[0] + r * 0.75, c[1] + r * 0.75))
-    backs: List[Tuple[List[Tuple[Point, str]], str, str]] = []
+    backs: List[Tuple[List[Tuple[Point, str]], str, str, str]] = []
     for groups, first, start in ((front, 90.0, 0.0), (back, 90.0 - angle - shift, r)):
         for i, g in enumerate(groups):
             a = (first - 120 * i) % 360
@@ -408,7 +445,8 @@ def newman(sk: Shape, c: Point, r: float, front: Sequence[e.Group], back: Sequen
             far = reach
             p = (c[0] + start * u[0], c[1] + start * u[1])
             q = (c[0] + far * u[0], c[1] + far * u[1])
-            sk.bond(p, q)
+            at = "front" if groups is front else "back"
+            sk.bond(p, q, of=f"{at}_bond", side=at)
             main = g.name != "H"
             role = ("path" if groups is front else "second") if main else "black"
             if text and groups is back and shift:                # beside the front group: turned a little, or further out
@@ -421,13 +459,15 @@ def newman(sk: Shape, c: Point, r: float, front: Sequence[e.Group], back: Sequen
                 for out in (0.0, 0.1, 0.2, -0.12, 0.3):
                     for more in (0.0, 0.1):
                         spots.append(((q[0] + t[0] * (off + more) + u[0] * out, q[1] + t[1] * (off + more) + u[1] * out), "center"))
-                backs.append((spots, word, role))
+                backs.append((spots, word, role, g.name))
             elif text:
-                sk.group(q, a, g, role=role)
+                sk.group(q, a, g, role=role, of=f"{at}_group", side=at)
             elif main:
-                sk.raw(rf"\fill[{sk.color(role)}] ({q[0]:.3f},{q[1]:.3f}) circle ({0.085:.3f});")
-    for spots, word, role in backs:
-        sk.place_text(spots, word, "\\small", options=sk._text_color(role))
+                with part("atoms", "groups", at, f"{at}_group", f"group_{g.name}"):
+                    sk.raw(rf"\fill[{sk.color(role)}] ({q[0]:.3f},{q[1]:.3f}) circle ({0.085 * factor():.3f});")
+    for spots, word, role, name in backs:
+        with part("atoms", "groups", "back", "back_group", f"group_{name}"):
+            sk.place_text(spots, word, "\\small", options=sk._text_color(role))
 
 
 def draw_newman(spec: s.StereochemistrySpec) -> Shape:
@@ -440,24 +480,26 @@ def draw_newman(spec: s.StereochemistrySpec) -> Shape:
     k = min(1.4, max(0.8, spec.width / (per_row * cell)))
     sk = Shape(spec, k)
     r *= k
+    angled = wanted("angle", sc.show_angle, "marks")
     base = 0.0
     for i in range(0, len(sc.angles), per_row):
         row = sc.angles[i:i + per_row]
         for j, angle in enumerate(row):
             c = (j * cell * k, base)
             newman(sk, c, r, front, back, angle)
-            if sc.show_angle and angle % 360:
+            if angled and angle % 360:
                 a = -((angle + 180) % 360 - 180)
-                sk.turn(c, 1.32 * r, 90.0, 90.0 + a, "third")
+                sk.turn(c, 1.32 * r, 90.0, 90.0 + a, "third", of="angle")
                 m = unit(90.0 + a / 2)
                 text = r"$\theta$" if spec.qualitative else "$\\theta = \\,?$" if st or spec.asks(r"\theta") else f"${sk.n(abs(a))}^\\circ$"
-                sk.place_text([((c[0] + f * r * m[0], c[1] + f * r * m[1]), "center") for f in (1.62, 1.9, 2.3)], text, "\\footnotesize",
-                              options=sk._text_color("third"))
+                with part("marks", "angle"):
+                    sk.place_text([((c[0] + f * r * m[0], c[1] + f * r * m[1]), "center") for f in (1.62, 1.9, 2.3)], text, "\\footnotesize",
+                                  options=sk._text_color("third"))
         low = sk.bounds().y0 - physical(0.12)
-        if sc.show_names and not st:
+        if wanted("conformation_name", sc.show_names, "labels") and not st:
             for j, angle in enumerate(row):
                 word = conformation(angle, front, back)
-                sk.caption(j * cell * k, low, sk.t(word) if word else "")
+                sk.caption(j * cell * k, low, sk.t(word) if word else "", of=("conformation_name", word))
         base = sk.bounds().y0 - 1.75 * r - 0.95 * k
     return sk
 
@@ -503,11 +545,14 @@ def draw_rotation(spec: s.StereochemistrySpec) -> Shape:
     g = Graph(sk, (0.0, 0.0), (w, h), (0.0, 360.0), (0.0, top), r"$\theta$" + (r" ($^\circ$)" if numbers else ""), "$E$" + (r" ($\mathrm{kJ/mol}$)" if numbers
               else ""), None, 5, sc.grid and numbers, False, numbers)
     for t in range(0, 361, 60):
-        sk.segment((g.x(t), -0.06), (g.x(t), 0.06), "thin", register=False)
+        with part(family=("ticks",)):
+            sk.segment((g.x(t), -0.06), (g.x(t), 0.06), "thin", register=False)
         if sc.grid and numbers and t:
-            sk.segment((g.x(t), 0.0), (g.x(t), h), f"{'black!18' if sk.mono else 'gray!30'}, very thin", register=False)
+            with part("grid"):
+                sk.segment((g.x(t), 0.0), (g.x(t), h), f"{'black!18' if sk.mono else 'gray!30'}, very thin", register=False)
         if t:
-            sk.put_text((g.x(t), -0.1), str(t), "north", "\\footnotesize")
+            with part("tick_labels"):
+                sk.put_text((g.x(t), -0.1), str(t), "north", "\\footnotesize")
     pts = []
     ends = es + [es[0]]
     for i in range(6):
@@ -516,33 +561,44 @@ def draw_rotation(spec: s.StereochemistrySpec) -> Shape:
             pts.append((60 * (i + j / 20), (a + b) / 2 + (a - b) / 2 * math.cos(math.pi * j / 20)))
     pts.append((360.0, ends[6]))
     if not (st and "curve" in spec.unknown):
-        g.curve(pts, sk.series(0))
-    if sc.show_projections:
+        with part("curves", "curve"):
+            g.curve(pts, sk.series(0))
+            sk.named_curve([g.at(*p) for p in pts], sk.series(0))
+        with part("extremes"):
+            if current().get("marker"):                      # a point on each maximum and minimum
+                for i in range(7):
+                    cross(sk, g.at(60 * i, ends[i]), style=f"{sk.series(0)}, semithick")
+    if wanted("projections", sc.show_projections):
         r = min(0.33, w / 6 / 4.6)
         y = h + 0.75 + 1.9 * r
         for i in range(7):
             x = g.x(60 * i)
-            newman(sk, (x, y), r, front, back, 60.0 * i, text=False)
-            sk.segment((x, h * ends[i] / top + 0.08), (x, y - 1.9 * r), f"{sk.color('help')}, very thin, densely dotted", register=False)
+            with part("projections"):
+                newman(sk, (x, y), r, front, back, 60.0 * i, text=False)
+            with part("projection_links"):
+                sk.segment((x, h * ends[i] / top + 0.08), (x, y - 1.9 * r), f"{sk.color('help')}, very thin, densely dotted", register=False)
         mains = [(q.name, role) for q, role in ((front[0], "path"), (back[0], "second")) if q.name != "H"]
         if mains:
             x = 0.0
             yk = y + 1.9 * r + 0.3
             for text, role in mains:
                 word = f"${chem(text)}$ ({sk.t('front' if role == 'path' else 'back')})"
-                sk.raw(rf"\fill[{sk.color(role)}] ({x:.3f},{yk:.3f}) circle (0.085);")
-                sk.put_text((x + 0.17, yk), word, "west", "\\footnotesize")
+                with part("atoms", "groups", "front_group" if role == "path" else "back_group", f"group_{text}"):
+                    sk.raw(rf"\fill[{sk.color(role)}] ({x:.3f},{yk:.3f}) circle ({0.085 * factor():.3f});")
+                with part("legend"):
+                    sk.put_text((x + 0.17, yk), word, "west", "\\footnotesize")
                 x += 0.6 + label_size(word, "\\footnotesize")[0]
     if not st and numbers:
-        for i in range(1, 6):
-            if ends[i] > 0:
-                high = ends[i] > max(ends[i - 1], ends[i + 1])
-                p = g.at(60 * i, ends[i])
-                sk.place_text([((p[0] + 0.12, p[1] + (0.1 if high else -0.1)), "south west" if high else "north west"),
-                               ((p[0], p[1] + (0.12 if high else -0.12)), "south" if high else "north")], f"${sk.n(ends[i])}$", "\\footnotesize")
-        if ends[0] > 0:
-            p = g.at(0, ends[0])
-            sk.place_text([((p[0] + 0.15, p[1] + 0.05), "south west")], f"${sk.n(ends[0])}$", "\\footnotesize")
+        with part("extremes", "extreme_values"):
+            for i in range(1, 6):
+                if ends[i] > 0:
+                    high = ends[i] > max(ends[i - 1], ends[i + 1])
+                    p = g.at(60 * i, ends[i])
+                    sk.place_text([((p[0] + 0.12, p[1] + (0.1 if high else -0.1)), "south west" if high else "north west"),
+                                   ((p[0], p[1] + (0.12 if high else -0.12)), "south" if high else "north")], f"${sk.n(ends[i])}$", "\\footnotesize")
+            if ends[0] > 0:
+                p = g.at(0, ends[0])
+                sk.place_text([((p[0] + 0.15, p[1] + 0.05), "south west")], f"${sk.n(ends[0])}$", "\\footnotesize")
     return sk
 
 
@@ -575,7 +631,8 @@ def draw_alkene(spec: s.StereochemistrySpec) -> Shape:
     forms = [alkene(sc, first)]
     if sc.pair:
         forms.append(alkene(sc, "E" if forms[0][4] == "Z" else "Z"))
-    widest = max(label_size(f"${chem(g.name)}$")[0] for g in (*forms[0][0], *forms[0][1])) + (0.4 if sc.show_priorities else 0.0)
+    ranked = wanted("priority_badge", sc.show_priorities, "marks")
+    widest = max(label_size(f"${chem(g.name)}$")[0] for g in (*forms[0][0], *forms[0][1])) + (0.4 if ranked else 0.0)
     natural = 2 * widest + 1.0 + 1.15 + 0.3
     k = min(1.4, max(0.8, spec.width / (len(forms) * (natural + 0.7))))
     sk = Shape(spec, k)
@@ -590,16 +647,18 @@ def draw_alkene(spec: s.StereochemistrySpec) -> Shape:
                 ang = (120 if j == 0 else 240) if sign < 0 else (60 if j == 0 else 300)
                 u = unit(ang)
                 sk.bond((x + 0.3 * w * u[0] + 0.1 * u[0], 0.21 * u[1] / 0.87), (x + length * u[0], length * u[1]))
-                sk.group((x + length * u[0], length * u[1]), 180 if sign < 0 else 0, g, r if sc.show_priorities and not st and hand else None)
-            sk.put_text((x, 0.0), "$\\mathrm{C}$", "center", "\\small")
+                sk.group((x + length * u[0], length * u[1]), 180 if sign < 0 else 0, g, r if ranked and not st and hand else None, of=f"group_{j + 1 + (2 if sign > 0 else 0)}")
+            with part("atoms", "carbon"):
+                sk.put_text((x, 0.0), "$\\mathrm{C}$", "center", "\\small")
         for d in (-0.05, 0.05):
-            sk.bond((cx - half + w / 2 + 0.05, d * k), (cx + half - w / 2 - 0.05, d * k), register=False)
+            sk.bond((cx - half + w / 2 + 0.05, d * k), (cx + half - w / 2 - 0.05, d * k), register=False, of="double_bond")
         centres.append((cx, hand))
     low = sk.bounds().y0 - physical(0.12)
     for cx, hand in centres:
-        code = f"({hand})" if hand and sc.show_configuration and not st else ""
+        code = f"({hand})" if hand and wanted("configuration", sc.show_configuration, "labels") and not st else ""
         name = sk.t(sc.label) if sc.label else ""
-        sk.caption(cx, low, f"{code}-{name}" if code and name else code or name, "black" if name else "path")
+        sk.caption(cx, low, f"{code}-{name}" if code and name else code or name, "black" if name else "path",
+                   of=("configurations", "molecule_name") if code and name else ("molecule_name",) if name else ("configurations", "configuration"))
     return sk
 
 
@@ -641,6 +700,11 @@ def in_chair(q: s.RingGroup, flipped: bool) -> Tuple[bool, bool]:
     return up == (axial_up != flipped), up
 
 
+def numbered(sk: Shape, spots: Sequence[Tuple[Point, str]], text: str) -> None:
+    with part("marks", "atom_number"):
+        sk.place_text(spots, text, "\\scriptsize")
+
+
 def draw_chair(spec: s.StereochemistrySpec) -> Shape:
     sc, st = spec.scene, spec.statement
     chairs = [False, True] if sc.flip else [False]
@@ -651,14 +715,16 @@ def draw_chair(spec: s.StereochemistrySpec) -> Shape:
         reach_left = 2.3 * k + max([label_size(f"${chem(s.group(q.group).name)}$")[0] for q in sc.substituents if q.position in (3, 4, 5)] or [0.0])
         if n:                                                    # the arrows, then the other chair
             edge = sk.bounds().x1 + 0.2 * k
-            sk.arrow((edge, 0.05), (edge + 1.0 * k, 0.05), "semithick", SMALL_TIP)
-            sk.arrow((edge + 1.0 * k, -0.07), (edge, -0.07), "semithick", SMALL_TIP)
+            with part("marks", "equilibrium_arrows"):
+                sk.arrow((edge, 0.05), (edge + 1.0 * k, 0.05), "semithick", SMALL_TIP)
+                sk.arrow((edge + 1.0 * k, -0.07), (edge, -0.07), "semithick", SMALL_TIP)
             cx = edge + 1.2 * k + reach_left
         else:
             cx = 0.0
         pts = chair_points(flipped)
         ring = [(cx + flat(p, k)[0], flat(p, k)[1]) for p, _, _ in pts]
-        sk.line(ring, "black, line width=1pt, line join=round", closed=True)
+        with part("bonds", "ring"):
+            sk.line(ring, "black, line width=1pt, line join=round", closed=True)
         groups = {q.position: q for q in sc.substituents}
 
         def attach(i: int, axial: bool, g: Optional[e.Group], role: str, tag: str = "") -> None:
@@ -668,12 +734,15 @@ def draw_chair(spec: s.StereochemistrySpec) -> Shape:
             end = (p[0] + size * v[0], p[1] + size * v[1], p[2] + size * v[2])
             q = (cx + flat(end, k)[0], flat(end, k)[1])
             style = f"{sk.color(role)}, line width=0.9pt" + (", dashed" if sk.mono and tag == "e" else "")
-            sk.line([ring[i], q], style)
+            kind = "axial" if axial else "equatorial"
+            with part("bonds", kind, f"{kind}_bond"):
+                sk.line([ring[i], q], style)
             ang = math.degrees(math.atan2(q[1] - ring[i][1], q[0] - ring[i][0]))
             if g:
-                sk.group(q, ang, g, role=role if g.name != "H" else "black")
+                sk.group(q, ang, g, role=role if g.name != "H" else "black", of=f"{kind}_group", side=kind)
             elif tag:
-                sk.place_text([((q[0] + 0.12 * unit(ang)[0], q[1] + 0.12 * unit(ang)[1]), "center")], tag, "\\footnotesize", options=sk._text_color(role))
+                with part("labels", kind, f"{kind}_labels"):
+                    sk.place_text([((q[0] + 0.12 * unit(ang)[0], q[1] + 0.12 * unit(ang)[1]), "center")], tag, "\\footnotesize", options=sk._text_color(role))
 
         if not groups:
             for i in range(6):
@@ -682,20 +751,21 @@ def draw_chair(spec: s.StereochemistrySpec) -> Shape:
         for i, q in groups.items():
             axial, _ = in_chair(q, flipped)
             attach(i - 1, axial, s.group(q.group), "path" if axial else "second")
-            if sc.show_hydrogens:
-                attach(i - 1, not axial, e.read_group("H"), "black")
-        if sc.show_numbers:
+            if wanted("hydrogens", sc.show_hydrogens):
+                with part("hydrogens"):
+                    attach(i - 1, not axial, e.read_group("H"), "black")
+        if wanted("atom_number", sc.show_numbers, "marks"):
             for i, p in enumerate(ring):
                 d = physical(0.2)
                 spots = [((p[0] + f * d * unit(t)[0], p[1] + f * d * unit(t)[1]), "center") for f in (0.95, 1.2) for t in range(0, 360, 20)]
                 inside = sorted(spots, key=lambda q: math.dist(q[0], (cx, 0.0)))
-                sk.later(lambda w=str(i + 1), c=inside: sk.place_text(c, w, "\\scriptsize"))
+                sk.later(lambda w=str(i + 1), c=inside: numbered(sk, c, w))
         lows.append((cx, flipped))
     low = sk.bounds().y0 - physical(0.12)
-    if sc.show_names and not st:
+    if wanted("conformation_name", sc.show_names, "labels") and not st:
         if not sc.substituents:
             text = f"a: {sk.t('axial')}\\quad e: {sk.t('equatorial')}"
-            sk.caption((lows[0][0] + lows[-1][0]) / 2, low, text)
+            sk.caption((lows[0][0] + lows[-1][0]) / 2, low, text, of=("conformation_name",))
         else:
             counts = [sum(in_chair(q, f)[0] for q in sc.substituents) for _, f in lows]
             for (cx, f), count in zip(lows, counts):
@@ -703,9 +773,9 @@ def draw_chair(spec: s.StereochemistrySpec) -> Shape:
                     text = sk.t("axial" if count else "equatorial")
                 else:
                     text = ", ".join(f"{q.position}: " + sk.t("axial" if in_chair(q, f)[0] else "equatorial") for q in sc.substituents)
-                y = sk.caption(cx, low, text)
+                y = sk.caption(cx, low, text, of=("conformation_name",))
                 if len(lows) == 2 and count == min(counts) and counts[0] != counts[1] and (_same_groups(sc) or count == 0):
-                    sk.caption(cx, y, f"({sk.t('more stable')})")
+                    sk.caption(cx, y, f"({sk.t('more stable')})", of=("stable_note",))
     return sk
 
 

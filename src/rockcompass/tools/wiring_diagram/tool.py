@@ -3,9 +3,11 @@
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
+from ...style import Ready, current, part, restored, wanted, write_label
 from .._base import BaseTool
-from .._installation import HouseSketch, label_size, physical, words_of
-from .._turn import turn
+from .._installation import HouseSketch, label_size, net_names, physical, words_of
+from .._turn import facing, turn
+from .._physics import factor
 from . import engine as e
 from .schema import WiringDiagramSpec
 
@@ -36,35 +38,76 @@ class Wiring:
     def style(self, net: str) -> str:
         return self.sk.wire_style(net, net in self.hot)
 
+    def wire(self, points: List[Point], net: str, register: bool = True) -> None:
+        self.sk.wire(points, net, net in self.hot, register)
+
+    def ink(self, net: str) -> str:
+        """The colour of the name of a conductor, as an option."""
+        return "" if self.sk.mono else "text=" + self.style(net).split(",")[0]
+
+    def called(self, d: e.Device) -> Tuple[str, ...]:
+        """The names of a device for the style, its reference left out."""
+        names = {"switch": ("switch",), "push_button": ("push_buttons",), "relay": ("relays", self.spec.circuit),
+                 "lamp": ("lamps",), "socket": ("sockets",)}.get(d.kind, ("switch", d.kind))
+        return (*names, *({"lamp": ("lit_lamps",), "socket": ("live_sockets",)}.get(d.kind, ()) if d.ref in self.on else ()))
+
+    def terminal(self, p: Point) -> None:
+        with part("terminals"):
+            self.sk.raw(rf"\draw[black, line width=0.8pt, fill=white] ({p[0]:.3f},{p[1]:.3f}) circle ({0.05 * factor():.3g});")
+
+    def junction(self, p: Point, r: float = 0.05) -> None:
+        with restored(()), part("junctions"):
+            self.sk.point(p, r)
+
+    def conductor(self, net: str, *more: str) -> Any:
+        """The part in which the name of a conductor is written."""
+        return part("conductors", "labels", "conductor_names", *(net_names(net)[:1] if net[0] in "T" else net_names(net)))
+
+    def ratings(self, place: Any, anchor: str) -> None:
+        """The rating and the section of the breaker, one under the other."""
+        for i, (what, row) in enumerate(self.protection()):
+            with part("labels", what):
+                self.sk.put_text(place(i), row, anchor, "\\small")
+
     def name(self, d: e.Device) -> str:
         word = {"switch": "switch", "double_switch": "double switch", "two_way_switch": "two-way switch", "intermediate_switch": "intermediate switch",
                 "push_button": "push button", "relay": "impulse relay" if self.spec.circuit == "impulse_relay" else "timer"}.get(d.kind, "")
-        return self.sk.t(word) if word and self.spec.show_names else ""
+        return self.sk.t(word) if word and wanted("device_name", self.spec.show_names, "labels") else ""
 
-    def protection(self) -> List[str]:
+    def protection(self) -> List[Tuple[str, str]]:
         """The rating and the section, as written beside the breaker."""
         if not self.spec.show_ratings or self.spec.qualitative:
             return []
         rows = []
-        for symbol, value, text in (("I_n", self.rating, self.sk.ampere(self.rating) if self.rating else ""),
-                                    ("S", self.section, self.sk.section(self.section) if self.section else "")):
+        for what, symbol, value, text in (("ratings", "I_n", self.rating, self.sk.ampere(self.rating) if self.rating else ""),
+                                          ("sections", "S", self.section, self.sk.section(self.section) if self.section else "")):
             asked = symbol in self.spec.unknown or symbol.replace("_", "") in self.spec.unknown
             if asked:
-                rows.append(f"${symbol} = \\,?$")
+                rows.append((what, f"${symbol} = \\,?$"))
             elif value:
-                rows.append(text)
+                rows.append((what, text))
         return rows
 
-    def captions(self, x: float, y: float, d: e.Device, room: float = 1.75) -> None:
+    def captions(self, x: float, y: float, d: e.Device, room: float = 1.75, around: Any = None) -> None:
         """The reference of a device and its name, under it."""
-        self.sk.put_text((x, y), rf"\textbf{{{d.ref}}}", "north", "\\small")
+        names = self.called(d)
+        written = self.sk.reference((x, y), d.ref, "north", names, around=around)
+        with restored(()), part("devices", "labels", "device_references", d.ref):
+            written = written and current(kind="text").get("label_position", "below") == "below"
+        drop = physical(0.36) if written else 0.0
         text = self.name(d)
+        with restored(()), part("devices", *names, d.ref):
+            gone = current().get("show") is False
+        with restored(()), part("devices", "labels", "device_names", *names[:2]):
+            text = "" if gone else write_label(text, {k: v for k, v in current(kind="text").items() if k in ("show", "label", "write")})
         if text:
             words = words_of(text)
             rows = [text] if label_size(text, "\\scriptsize")[0] < room or len(words) == 1 else \
                 [words[0], " ".join(words[1:]).replace("- ", "-")] if not words[0].endswith("two-") else [words[0] + words[1], " ".join(words[2:])]
             for i, row in enumerate(rows):
-                self.sk.put_text((x, y - physical(0.36) - i * physical(0.3)), row, "north", "\\scriptsize")
+                with restored(()), part("devices", "labels", "device_names", *names[:2]):
+                    self.sk.put_text((x, y - drop - i * physical(0.3)), Ready(row) if row != self.name(d) else row, "north",
+                                     "\\scriptsize")
 
     # -- every conductor -------------------------------------------------------------------------
     def multi_line(self) -> None:
@@ -100,6 +143,7 @@ class Wiring:
             boxes.append((d, cx, self.device(d, cx, top, k, pin)))
         # the horizontal conductors, then the drops
         key: List[Tuple[str, str, str]] = []
+        naming = wanted("conductor_name", spec.show_conductors, "conductors", "labels")
         named = set()
         for net in tracks:
             xs = pins[net]
@@ -111,16 +155,18 @@ class Wiring:
                 x0, x1 = 0.55, 1.45
                 poles = ("L", "N") if spec.standard != "BS" else ("L",)
                 if net in poles:
-                    sk.breaker((x0, y), (x1, y), self.style(net))
-                    sk.line([(a, y), (x0, y)], self.style(net), register=True)
-                    sk.line([(x1, y), (b, y)], self.style(net))
+                    with part("devices", "breakers", "Q1"):
+                        sk.breaker((x0, y), (x1, y), self.style(net), net=net, live=net in self.hot)
+                    self.wire([(a, y), (x0, y)], net)
+                    self.wire([(x1, y), (b, y)], net)
                 else:
-                    sk.line([(a, y), (b, y)], self.style(net))
-                if spec.show_conductors:
-                    sk.put_text((-0.08, y), net, "east", "\\small", 0.0, "" if sk.mono else "text=" + self.style(net).split(",")[0])
+                    self.wire([(a, y), (b, y)], net)
+                if naming:
+                    with self.conductor(net):
+                        sk.put_text((-0.08, y), net, "east", "\\small", 0.0, self.ink(net))
             elif b - a > 1e-6:
-                sk.line([(a, y), (b, y)], self.style(net))
-                if spec.show_conductors and net[0] in "TRC":
+                self.wire([(a, y), (b, y)], net)
+                if naming and net[0] in "TRC":
                     word = {"T": "traveller", "R": "switched live", "C": "control wire"}[net[0]]
                     many = net[0] == "T"
                     if spec.circuit == "switched_sockets" and net[0] == "R":
@@ -135,55 +181,69 @@ class Wiring:
                         free = [(max(a, g0 + half), min(b, g1 - half), g0, g1) for g0, g1 in zip(walls, walls[1:])]
                         free = [f for f in free if f[1] >= f[0] and min(b, f[3]) - max(a, f[2]) > 0.4]
                         at = max(free, key=lambda f: min(b, f[3]) - max(a, f[2]), default=None)
-                        color = "" if sk.mono else "text=" + self.style(net).split(",")[0]
+                        color = self.ink(net)
                         if at:
                             middle = (max(a, at[2]) + min(b, at[3])) / 2
-                            sk.put_text((min(max(middle, at[0]), at[1]), y + 0.05), text, "south", "\\scriptsize", options=color)
+                            with self.conductor(net):
+                                sk.put_text((min(max(middle, at[0]), at[1]), y + 0.05), text, "south", "\\scriptsize", options=color)
                             named.add(text)
                         elif text not in [t for _, t, _ in key]:                                              # it would hide another conductor: named under the figure
-                            key.append((self.style(net), text, color))
+                            key.append((net, text, color))
         for net, px, py in drops:
             y = level[net]
-            sk.line([(px, y), (px, py)], self.style(net))
+            self.wire([(px, y), (px, py)], net)
             xs = pins[net]
             supply = net in ("L", "N", "PE")
             corner = px == max(xs) or (not supply and px == min(xs))
             if not corner or xs.count(px) > 1:
-                sk.point((px, y), 0.05)
+                self.junction((px, y))
         if len(poles_shown := [n for n in (("L", "N") if spec.standard != "BS" else ("L",)) if n in tracks]) == 2:
-            sk.line([(0.9, level["L"] + 0.1), (0.9, level["N"] + 0.1)], "black, line width=0.6pt, densely dashed", register=False)
+            with part("devices", "breakers", "Q1", "mechanical_links"):
+                sk.line([(0.9, level["L"] + 0.1), (0.9, level["N"] + 0.1)], "black, line width=0.6pt, densely dashed", register=False)
         del poles_shown
         rows = self.protection()
-        for i, row in enumerate(reversed(rows)):
-            sk.put_text((1.0, level["L"] + 0.38 + i * physical(0.38)), row, "south", "\\small")
-        sk.put_text((1.0, level["PE" if spec.earth else "N"] - 0.12), r"\textbf{Q1}", "north", "\\small")
+        for i, (what, row) in enumerate(reversed(rows)):
+            with part("labels", what):
+                sk.put_text((1.0, level["L"] + 0.38 + i * physical(0.38)), row, "south", "\\small")
+        sk.reference((1.0, level["PE" if spec.earth else "N"] - 0.12), "Q1", "north", ("breakers",))
         key = [q for q in key if q[1] not in named]
         if key:
             box = sk.bounds()
             low, right = box.y0 - physical(0.35), box.x0
-            for style, text, color in key:
+            for net, text, color in key:
                 wide = 0.7 + label_size(text, "\\scriptsize")[0]
                 if right > box.x0 and right + wide > box.x1:
                     low, right = low - physical(0.38), box.x0
-                sk.segment((right, low), (right + 0.5, low), style, register=False)
-                sk.put_text((right + 0.6, low), text, "west", "\\scriptsize", options=color)
+                with part("legend"):
+                    self.wire([(right, low), (right + 0.5, low)], net, register=False)
+                    with self.conductor(net):
+                        sk.put_text((right + 0.6, low), text, "west", "\\scriptsize", options=color)
                 right += wide + 0.45
 
     def device(self, d: e.Device, cx: float, top: float, k: float, pin: Any) -> float:
         """A device under the conductors; its terminals are given to ``pin``. Returns its bottom."""
+        with part("devices", *self.called(d), d.ref):
+            low = self._device(d, cx, top, k, pin)
+        half = 0.3 if d.kind == "lamp" else 0.4 if d.kind == "socket" else WIDTH[d.kind] * k / 2 - 0.16
+        high = top - 0.3 if d.kind in ("lamp", "socket") else top
+        self.captions(cx, low - 0.08, d, WIDTH[d.kind] * k - 0.37, (cx - half, low, cx + half, high))
+        return low
+
+    def _device(self, d: e.Device, cx: float, top: float, k: float, pin: Any) -> float:
         sk, spec = self.sk, self.spec
         half = WIDTH[d.kind] * k / 2 - 0.16
         y0, y1 = top - 1.12, top
 
         def box(low: float) -> None:
-            sk.raw(rf"\draw[black!55, line width=0.6pt, dashed] ({cx - half:.3f},{low:.3f}) rectangle ({cx + half:.3f},{y1:.3f});")
+            with part("device_frames"):
+                sk.raw(rf"\draw[black!55, line width=0.6pt, dashed] ({cx - half:.3f},{low:.3f}) rectangle ({cx + half:.3f},{y1:.3f});")
 
-        def node(p: Point) -> None:
-            sk.raw(rf"\draw[black, line width=0.8pt, fill=white] ({p[0]:.3f},{p[1]:.3f}) circle (0.05);")
+        node = self.terminal
 
         def blade(a: Point, b: Point, net: Optional[str] = None) -> None:
             hot = net is not None and net in self.hot
-            sk.line([a, b], "black, line width=" + ("1.6pt" if hot else "1.1pt"))
+            with part("contacts"):
+                sk.line([a, b], "black, line width=" + ("1.6pt" if hot else "1.1pt"))
 
         g = 0.32 * k + 0.1
         if d.kind == "switch":
@@ -196,7 +256,8 @@ class Wiring:
         elif d.kind == "push_button":
             box(y0 + 0.2)
             a, b = pin(d.nets[0], cx - g, top - 0.72), pin(d.nets[1], cx + g, top - 0.72)
-            sk.line([(a[0], a[1] + 0.24), (b[0], b[1] + 0.24)], "black, line width=1.1pt")
+            with part("contacts"):
+                sk.line([(a[0], a[1] + 0.24), (b[0], b[1] + 0.24)], "black, line width=1.1pt")
             sk.line([(cx, a[1] + 0.24), (cx, a[1] + 0.5)], "black, line width=0.8pt")
             sk.line([(cx - 0.12, a[1] + 0.42), (cx - 0.12, a[1] + 0.5), (cx + 0.12, a[1] + 0.5), (cx + 0.12, a[1] + 0.42)], "black, line width=0.8pt")
             node(a), node(b)
@@ -236,20 +297,22 @@ class Wiring:
             node(a), node(b)
             p, q = pin(d.nets[2], cx + 0.7 * g, top - 0.6), pin(d.nets[3], cx + 2.6 * g, top - 0.6)
             m = (p[0] + q[0]) / 2
-            sk.line([p, (m - 0.25, top - 0.6)], self.style(d.nets[2]))
-            sk.line([(m + 0.25, top - 0.6), q], self.style(d.nets[3]))
-            sk.raw(rf"\draw[{INK}, fill=white] ({m - 0.25:.3f},{top - 0.78:.3f}) rectangle ({m + 0.25:.3f},{top - 0.42:.3f});")
-            sk.line([(m - 0.25, top - 0.6), (cx - 0.1, top - 0.86), (cx - 1.7 * g, top - 0.86), (cx - 1.7 * g, top - 0.4 if not self.shown[0] else top - 0.55)],
-                    "black, line width=0.5pt, densely dotted", register=False)
+            self.wire([p, (m - 0.25, top - 0.6)], d.nets[2])
+            self.wire([(m + 0.25, top - 0.6), q], d.nets[3])
+            with part("coils"):
+                sk.raw(rf"\draw[{INK}, fill=white] ({m - 0.25:.3f},{top - 0.78:.3f}) rectangle ({m + 0.25:.3f},{top - 0.42:.3f});")
+            with part("mechanical_links"):
+                sk.line([(m - 0.25, top - 0.6), (cx - 0.1, top - 0.86), (cx - 1.7 * g, top - 0.86),
+                         (cx - 1.7 * g, top - 0.4 if not self.shown[0] else top - 0.55)], "black, line width=0.5pt, densely dotted", register=False)
         elif d.kind == "lamp":
             low = top - (1.16 if spec.earth else 1.0)
             a, b = pin(d.nets[0], cx - 1.25 * g, top - 0.62), pin(d.nets[1], cx + 1.25 * g, top - 0.62)
-            sk.line([a, (cx - 0.24, a[1])], self.style(d.nets[0]))
-            sk.line([(cx + 0.24, b[1]), b], self.style(d.nets[1]))
-            sk.lamp((cx, top - 0.62), 0.24, d.ref in self.on)
+            self.wire([a, (cx - 0.24, a[1])], d.nets[0])
+            self.wire([(cx + 0.24, b[1]), b], d.nets[1])
+            low = min(low, top - 0.7 - sk.lamp((cx, top - 0.62), 0.24, d.ref in self.on))
             if spec.earth:
                 p = pin("PE", cx + 2.0 * g, top - 1.05)
-                sk.line([p, (cx, p[1]), (cx, top - 0.86)], self.style("PE"))
+                self.wire([p, (cx, p[1]), (cx, top - 0.86)], "PE")
         else:                                                            # a socket, seen from the front
             low = top - 1.1
             r = 0.36
@@ -262,9 +325,8 @@ class Wiring:
                 sk.raw(rf"\fill[black] ({q[0]:.3f},{q[1]:.3f}) circle (0.055);")
             if spec.earth:
                 p = pin("PE", cx + 1.75 * g, c[1] - 0.17)
-                sk.line([p, (cx, p[1])], self.style("PE"))
+                self.wire([p, (cx, p[1])], "PE")
                 sk.raw(rf"\fill[black] ({cx:.3f},{p[1]:.3f}) circle (0.055);")
-        self.captions(cx, low - 0.08, d, 2 * half - 0.05)
         return low
 
     # -- a single line ------------------------------------------------------------------------------
@@ -277,38 +339,42 @@ class Wiring:
         gap = 1.75 * k
         x0 = 2.1 * k
         rows = self.protection()
-        sk.breaker((0.0, 0.0), (1.1 * k, 0.0))
-        for i, row in enumerate(reversed(rows)):
-            sk.put_text((0.5 * k, 0.4 + i * physical(0.38)), row, "south", "\\small")
-        sk.put_text((0.5 * k, -0.28), r"\textbf{Q1}", "north", "\\small")
+        with part("devices", "breakers", "Q1"):
+            sk.breaker((0.0, 0.0), (1.1 * k, 0.0), net="cable")
+        for i, (what, row) in enumerate(reversed(rows)):
+            with part("labels", what):
+                sk.put_text((0.5 * k, 0.4 + i * physical(0.38)), row, "south", "\\small")
+        sk.reference((0.5 * k, -0.28), "Q1", "north", ("breakers",))
         counts = e.cuts(items, supply)
         xs = [x0 + i * gap for i in range(len(items))]
         last = 1.1 * k
         for i, (d, x) in enumerate(zip(items, xs)):
-            sk.line([(last, 0.0), (x, 0.0)], INK)
+            with part("conductors", "cable"):
+                sk.line([(last, 0.0), (x, 0.0)], INK)
             sk.strokes(((last + x) / 2, 0.0), 0.0, counts[i])
             last = x
         for i, (d, x) in enumerate(zip(items, xs)):
             up = d.kind == "lamp"
             way = 1 if up else -1
             y = way * 1.35
-            sk.line([(x, 0.0), (x, y - way * (0.2 if up else 0.12))], INK)
+            with part("conductors", "cable"):
+                sk.line([(x, 0.0), (x, y - way * (0.2 if up else 0.12))], INK)
             sk.strokes((x, way * 0.62), 90.0, len(set(d.nets)))
             if i + 1 < len(items):
-                sk.point((x, 0.0), 0.075)
-            if d.kind == "relay":
-                sk.raw(rf"\draw[{INK}, fill=white] ({x - 0.3:.3f},{y - 0.22:.3f}) rectangle ({x + 0.3:.3f},{y + 0.22:.3f});")
-                sk.put_text((x, y), "$t$" if spec.circuit == "timer" else "TL" if spec.language == "fr" else "IR", "center", "\\footnotesize", 0.0, "fill=none")
-                keep = 0.28
-            elif up:
-                sk.lamp((x, y), 0.2, d.ref in self.on)
-                keep = 0.26
-            else:
-                keep = sk.plan_symbol({"socket": "socket"}.get(d.kind, d.kind), (x, y + (0.12 if d.kind == "socket" else 0.0)), 270.0)
+                self.junction((x, 0.0), 0.075)
+            with part("devices", *self.called(d), d.ref):
+                if d.kind == "relay":
+                    sk.raw(rf"\draw[{INK}, fill=white] ({x - 0.3:.3f},{y - 0.22:.3f}) rectangle ({x + 0.3:.3f},{y + 0.22:.3f});")
+                    sk.symbol_text((x, y), "$t$" if spec.circuit == "timer" else "TL" if spec.language == "fr" else "IR", "center", "\\footnotesize", "fill=none")
+                    keep = 0.28
+                elif up:
+                    keep = sk.lamp((x, y), 0.2, d.ref in self.on) + 0.06
+                else:
+                    keep = sk.plan_symbol({"socket": "socket"}.get(d.kind, d.kind), (x, y + (0.12 if d.kind == "socket" else 0.0)), 270.0)
             if up:
-                sk.put_text((x, y + keep), rf"\textbf{{{d.ref}}}", "south", "\\small")
+                sk.reference((x, y + keep), d.ref, "south", self.called(d), around=(x - keep, y - keep, x + keep, y + keep))
             else:
-                self.captions(x, y - keep - 0.05, d)
+                self.captions(x, y - keep - 0.05, d, around=(x - keep, y - keep, x + keep, y + 0.2))
 
     # -- the principle ----------------------------------------------------------------------------------
     def developed(self) -> None:
@@ -323,25 +389,33 @@ class Wiring:
         step = 1.25
         ys: List[float] = []
 
-        def label(p: Point, text: str, side: str = "south") -> None:
-            sk.place_text([(p, side)], rf"\textbf{{{text}}}", "\\small")
+        byref = {d.ref: self.called(d) for d in self.items}
 
-        def contact(a: Point, b: Point, closed: bool, net: str) -> None:
+        def label(p: Point, text: str, low: float = 0.36) -> None:
+            """A reference over its device, which goes ``low`` under the text."""
+            wide = 0.28 if text[0] in "EX" else 0.42
+            sk.reference(p, text, "south", byref.get(text, ("switch",)), candidates=True, around=(p[0] - wide, p[1] - low, p[0] + wide, p[1]))
+
+        def contact(a: Point, b: Point, closed: bool, net: str, ref: str) -> None:
             """A contact between two points of a horizontal wire."""
-            sk.line([b, a if closed else (a[0] + 0.05, a[1] + 0.26)], "black, line width=" + ("1.6pt" if net in self.hot else "1.1pt"))
-            for q in (a, b):
-                sk.raw(rf"\draw[black, line width=0.8pt, fill=white] ({q[0]:.3f},{q[1]:.3f}) circle (0.05);")
+            with part("devices", *byref.get(ref, ("relays",) if ref[0] == "K" else ("switch",)), ref):
+                with part("contacts"):
+                    sk.line([b, a if closed else (a[0] + 0.05, a[1] + 0.26)], "black, line width=" + ("1.6pt" if net in self.hot else "1.1pt"))
+                for q in (a, b):
+                    self.terminal(q)
 
         def load(d: e.Device, a: float, yy: float, net: str) -> None:
             """A lamp (or a socket) between a net and the neutral rail."""
-            sk.line([(a, yy), (x2 - 0.24, yy)], self.style(net))
-            sk.line([(x2 + 0.24, yy), (w, yy)], self.style("N"))
-            if d.kind == "lamp":
-                sk.lamp((x2, yy), 0.24, d.ref in self.on)
-            else:
-                sk.raw(rf"\draw[{INK}, fill=white] ({x2 - 0.24:.3f},{yy - 0.17:.3f}) rectangle ({x2 + 0.24:.3f},{yy + 0.17:.3f});")
-                sk.reserve((x2 - 0.24, yy - 0.17), (x2 + 0.24, yy + 0.17))
-            label((x2, yy + 0.3), d.ref)
+            self.wire([(a, yy), (x2 - 0.24, yy)], net)
+            self.wire([(x2 + 0.24, yy), (w, yy)], "N")
+            size = 0.24
+            with part("devices", *self.called(d), d.ref):
+                if d.kind == "lamp":
+                    size = sk.lamp((x2, yy), 0.24, d.ref in self.on)
+                else:
+                    sk.raw(rf"\draw[{INK}, fill=white] ({x2 - 0.24:.3f},{yy - 0.17:.3f}) rectangle ({x2 + 0.24:.3f},{yy + 0.17:.3f});")
+                    sk.reserve((x2 - 0.24, yy - 0.17), (x2 + 0.24, yy + 0.17))
+            label((x2, yy + size + 0.06), d.ref, 2 * size + 0.12)
             ys.append(yy)
 
         def parallel(group: List[e.Device], a: float, yy: float, net: str) -> float:
@@ -349,9 +423,9 @@ class Wiring:
             for i, d in enumerate(group):
                 load(d, a, yy - i * step, net)
                 if i:
-                    sk.line([(a, yy - (i - 1) * step), (a, yy - i * step)], self.style(net))
+                    self.wire([(a, yy - (i - 1) * step), (a, yy - i * step)], net)
                     if i < len(group):
-                        sk.point((a, yy - (i - 1) * step), 0.05)
+                        self.junction((a, yy - (i - 1) * step))
             return yy - (len(group) - 1) * step
 
         sockets = [d for d in self.items if d.kind == "socket"]
@@ -363,9 +437,9 @@ class Wiring:
             y += step
         elif c in ("single_switch", "switched_sockets"):
             a, b = (x1, y), (x1 + 0.8, y)
-            sk.line([(0.0, y), a], self.style("L"))
-            contact(a, b, bool(self.shown[0]), "R1")
-            sk.line([b, (fork, y)], self.style("R1"))
+            self.wire([(0.0, y), a], "L")
+            contact(a, b, bool(self.shown[0]), "R1", "S1")
+            self.wire([b, (fork, y)], "R1")
             label(((a[0] + b[0]) / 2, y + 0.32), "S1")
             y = parallel(lamps or sockets, fork, y, "R1")
         elif c == "double_switch":
@@ -374,9 +448,9 @@ class Wiring:
             first = None
             for i, n in enumerate(groups):
                 a, b = (x1, y), (x1 + 0.8, y)
-                sk.line([(0.0, y), a], self.style("L"))
-                contact(a, b, bool(self.shown[i]), f"R{i + 1}")
-                sk.line([b, (fork, y)], self.style(f"R{i + 1}"))
+                self.wire([(0.0, y), a], "L")
+                contact(a, b, bool(self.shown[i]), f"R{i + 1}", "S1")
+                self.wire([b, (fork, y)], f"R{i + 1}")
                 label(((a[0] + b[0]) / 2, y + 0.32), f"S1.{i + 1}")
                 if first is None:
                     first = y
@@ -389,86 +463,94 @@ class Wiring:
             pitch = (right - left) / n
             d_ = 0.28
             y -= 0.1
-            sk.line([(0.0, y), (left, y)], self.style("L"))
+            self.wire([(0.0, y), (left, y)], "L")
             xs = [left + pitch * i for i in range(n)]
             wide = min(0.8, 0.55 * pitch)
             for i, sw in enumerate(switch):
                 xa, xb = xs[i], xs[i] + wide
-                pos = self.positions[sw.ref]
-                if sw.kind == "two_way_switch" and i == 0:
-                    t = [(xb, y + d_), (xb, y - d_)]
-                    sk.line([(xa, y), t[pos]], "black, line width=" + ("1.6pt" if self.hot else "1.1pt"))
-                    marks = [(xa, y), *t]
-                elif sw.kind == "two_way_switch":
-                    xa, xb = right - wide, right
-                    t = [(xa, y + d_), (xa, y - d_)]
-                    sk.line([(xb, y), t[pos]], "black, line width=" + ("1.6pt" if "R1" in self.hot else "1.1pt"))
-                    marks = [(xb, y), *t]
-                else:
-                    up, down = y + d_, y - d_
-                    pairs = ((up, down), (down, up)) if pos else ((up, up), (down, down))
-                    nets = (sw.nets[1], sw.nets[0])
-                    for (p, q), net in zip(pairs, nets):
-                        sk.line([(xa, p), (xb, q)], "black, line width=" + ("1.6pt" if net in self.hot else "1.1pt"))
-                    marks = [(xa, up), (xa, down), (xb, up), (xb, down)]
-                for q in marks:
-                    sk.raw(rf"\draw[black, line width=0.8pt, fill=white] ({q[0]:.3f},{q[1]:.3f}) circle (0.05);")
+                with part("devices", *self.called(sw), sw.ref):
+                    pos = self.positions[sw.ref]
+                    if sw.kind == "two_way_switch" and i == 0:
+                        t = [(xb, y + d_), (xb, y - d_)]
+                        with part("contacts"):
+                            sk.line([(xa, y), t[pos]], "black, line width=" + ("1.6pt" if self.hot else "1.1pt"))
+                        marks = [(xa, y), *t]
+                    elif sw.kind == "two_way_switch":
+                        xa, xb = right - wide, right
+                        t = [(xa, y + d_), (xa, y - d_)]
+                        with part("contacts"):
+                            sk.line([(xb, y), t[pos]], "black, line width=" + ("1.6pt" if "R1" in self.hot else "1.1pt"))
+                        marks = [(xb, y), *t]
+                    else:
+                        up, down = y + d_, y - d_
+                        pairs = ((up, down), (down, up)) if pos else ((up, up), (down, down))
+                        nets = (sw.nets[1], sw.nets[0])
+                        for (p, q), net in zip(pairs, nets):
+                            with part("contacts"):
+                                sk.line([(xa, p), (xb, q)], "black, line width=" + ("1.6pt" if net in self.hot else "1.1pt"))
+                        marks = [(xa, up), (xa, down), (xb, up), (xb, down)]
+                    for q in marks:
+                        self.terminal(q)
                 label(((xa + xb) / 2, y + d_ + 0.16), sw.ref)
                 if i + 1 < n:
                     nxt = xs[i + 1] if i + 2 < n else right - wide
                     for sign, net in ((1, f"T{2 * i + 1}"), (-1, f"T{2 * i + 2}")):
-                        sk.line([(xb, y + sign * d_), (nxt, y + sign * d_)], self.style(net))
-            sk.line([(right, y), (fork, y)], self.style("R1"))
+                        self.wire([(xb, y + sign * d_), (nxt, y + sign * d_)], net)
+            self.wire([(right, y), (fork, y)], "R1")
             y = parallel(lamps, fork, y, "R1")
         else:
             a, b = (x1, y), (x1 + 0.8, y)
-            sk.line([(0.0, y), a], self.style("L"))
-            contact(a, b, bool(self.shown[0]), "R1")
-            sk.line([b, (fork, y)], self.style("R1"))
+            self.wire([(0.0, y), a], "L")
+            contact(a, b, bool(self.shown[0]), "R1", "K1")
+            self.wire([b, (fork, y)], "R1")
             label(((a[0] + b[0]) / 2, y + 0.32), "K1")
             y = parallel(lamps, fork, y, "R1") - step
             coil = y
             buttons = [d for d in switch if d.kind == "push_button"]
             for i, d in enumerate(buttons):
                 a, b = (x1, y), (x1 + 0.8, y)
-                sk.line([(0.0, y), a], self.style("L"))
-                sk.line([(a[0], y + 0.2), (b[0], y + 0.2)], "black, line width=1.1pt")
-                m = (a[0] + b[0]) / 2
-                sk.line([(m, y + 0.2), (m, y + 0.42)], "black, line width=0.8pt")
-                sk.line([(m - 0.1, y + 0.42), (m + 0.1, y + 0.42)], "black, line width=0.8pt")
-                for q in (a, b):
-                    sk.raw(rf"\draw[black, line width=0.8pt, fill=white] ({q[0]:.3f},{q[1]:.3f}) circle (0.05);")
+                self.wire([(0.0, y), a], "L")
+                with part("devices", *self.called(d), d.ref):
+                    with part("contacts"):
+                        sk.line([(a[0], y + 0.2), (b[0], y + 0.2)], "black, line width=1.1pt")
+                    m = (a[0] + b[0]) / 2
+                    sk.line([(m, y + 0.2), (m, y + 0.42)], "black, line width=0.8pt")
+                    sk.line([(m - 0.1, y + 0.42), (m + 0.1, y + 0.42)], "black, line width=0.8pt")
+                    for q in (a, b):
+                        self.terminal(q)
                 label((m, y + 0.48), d.ref)
-                sk.line([b, (fork, y)], self.style("C"))
+                self.wire([b, (fork, y)], "C")
                 if i:
-                    sk.line([(fork, y + step), (fork, y)], self.style("C"))
-                    sk.point((fork, y + step), 0.05)
+                    self.wire([(fork, y + step), (fork, y)], "C")
+                    self.junction((fork, y + step))
                 ys.append(y)
                 y -= step
             y += step
-            sk.line([(fork, coil), (x2 - 0.28, coil)], self.style("C"))
-            sk.raw(rf"\draw[{INK}, fill=white] ({x2 - 0.28:.3f},{coil - 0.18:.3f}) rectangle ({x2 + 0.28:.3f},{coil + 0.18:.3f});")
+            self.wire([(fork, coil), (x2 - 0.28, coil)], "C")
+            with part("devices", "relays", spec.circuit, "K1", "coils"):
+                sk.raw(rf"\draw[{INK}, fill=white] ({x2 - 0.28:.3f},{coil - 0.18:.3f}) rectangle ({x2 + 0.28:.3f},{coil + 0.18:.3f});")
             sk.reserve((x2 - 0.28, coil - 0.18), (x2 + 0.28, coil + 0.18))
-            sk.line([(x2 + 0.28, coil), (w, coil)], self.style("N"))
+            self.wire([(x2 + 0.28, coil), (w, coil)], "N")
             label((x2, coil + 0.3), "K1")
         # the two rails
         roof = 1.75
         q_low = 0.55
-        sk.breaker((0.0, roof), (0.0, q_low), self.style("L"))
-        sk.put_text((0.0, roof + 0.05), "L", "south", "\\small", 0.0, "" if sk.mono else "text=" + self.style("L").split(",")[0])
-        sk.put_text((w, roof + 0.05), "N", "south", "\\small", 0.0, "" if sk.mono else "text=" + self.style("N").split(",")[0])
+        with part("devices", "breakers", "Q1"):
+            sk.breaker((0.0, roof), (0.0, q_low), self.style("L"), net="L", live="L" in self.hot)
+        for x, net in ((0.0, "L"), (w, "N")):
+            with self.conductor(net):
+                sk.put_text((x, roof + 0.05), net, "south", "\\small", 0.0, self.ink(net))
         marks_l = sorted({round(v, 4) for v in (ys if c in ("sockets",) else self._left_ends(ys, c, step))}, reverse=True)
         low_l = min(marks_l)
         low_n = min(self._right_ends(ys, c, step))
-        sk.line([(0.0, q_low), (0.0, low_l)], self.style("L"))
-        sk.line([(w, roof), (w, low_n)], self.style("N"))
+        self.wire([(0.0, q_low), (0.0, low_l)], "L")
+        self.wire([(w, roof), (w, low_n)], "N")
         for v in marks_l[:-1]:
-            sk.point((0.0, v), 0.05)
+            self.junction((0.0, v))
         for v in sorted(set(round(v, 4) for v in self._right_ends(ys, c, step)), reverse=True)[:-1]:
-            sk.point((w, v), 0.05)
-        text = [r"\textbf{Q1}", *self.protection()]
-        for i, row in enumerate(text):
-            sk.put_text((-0.32, 1.5 - i * physical(0.4)), row, "east", "\\small")
+            self.junction((w, v))
+        sk.reference((-0.32, 1.5), "Q1", "east", ("breakers",))
+        self.ratings(lambda i: (-0.32, 1.5 - (i + 1) * physical(0.4)), "east")
         del rows
 
     def _left_ends(self, ys: List[float], c: str, step: float) -> List[float]:
@@ -489,7 +571,8 @@ class Wiring:
 
     def draw(self) -> HouseSketch:
         spec, sk = self.spec, self.sk
-        getattr(self, spec.view)()
+        with facing("mirror" if spec.mirror else ""), facing("quarter" if spec.orientation == "vertical" else ""):
+            getattr(self, spec.view)()
         if spec.orientation == "vertical":
             turn(sk, "quarter")
         if spec.mirror:

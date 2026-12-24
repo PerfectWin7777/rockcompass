@@ -4,11 +4,12 @@ import math
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
+from ...style import Ready, current, label_font, part, record, restored, text_names, write_label
 from .._base import BaseTool
 from .._chem import exact_digits
 from .._installation import PER_RCD, SOURCES, TYPE_A, HouseSketch, label_size, physical, words_of
-from .._physics import quantity
-from .._turn import turn
+from .._physics import Point, quantity
+from .._turn import facing, turn
 from .schema import BoardCircuit, DistributionBoardSpec, Group
 
 INK = "black, line width=0.9pt"
@@ -51,6 +52,28 @@ class Board:
             "$?\\,\\mathrm{mm^2}$" if "S" in hidden or f"S{number}" in hidden else sk.section(row.section)
         return rating, section
 
+    def gone(self, *names: str) -> bool:
+        """Whether the style hides this device."""
+        with part("devices", *names):
+            return current().get("show") is False
+
+    def text(self, p: Point, text: str, anchor: str, font: str, name: str, options: str = "") -> None:
+        """A text of a circuit: the name that the style gives to the circuit does not replace it."""
+        with restored(()), part("labels", name, *text_names(text)):
+            own = write_label(text, {k: v for k, v in current(kind="text").items() if k in ("show", "label", "write")})
+        with part("labels", name):
+            record(text)
+            if own and current(kind="text").get("label") is not False:
+                self.sk.put_text(p, Ready(own), anchor, font, 0.0, options)
+
+    def bold(self, ref: str) -> Tuple[str, Tuple[str, ...]]:
+        return rf"\textbf{{{ref}}}", ("labels", "device_references", ref)
+
+    def main_texts(self) -> List[Tuple[str, Tuple[str, ...]]]:
+        """The rating and the sensitivity of the main breaker."""
+        return [(self.sk.ampere(self.spec.main_rating or 0), ("ratings", "main_rating")),
+                (f"{self.sk.n(self.main_mA)}~mA" if self.main_mA else "", ("sensitivities", "main_sensitivity"))]
+
     # -- the diagram --------------------------------------------------------------------------------
     def single_line(self) -> None:
         spec, sk = self.spec, self.sk
@@ -73,63 +96,93 @@ class Board:
         centre = total / 2
         # the supply and the main breaker
         top = 0.0
-        if spec.main_rating:
-            sk.breaker((centre, 1.5), (centre, 0.0), residual=bool(self.main_mA))
-            sk.line([(centre, 1.9), (centre, 1.5)], INK)
+        if spec.main_rating and not self.gone("main_breaker", "Q0"):
+            with part("devices", "main_breaker", "Q0"):
+                sk.breaker((centre, 1.5), (centre, 0.0), residual=bool(self.main_mA))
+            with part("conductors", "supply"):
+                sk.line([(centre, 1.9), (centre, 1.5)], INK)
             sk.strokes((centre, 1.7), 90.0, 2)
             word = "main switch" if spec.standard == "BS" else "main breaker"
-            rows = [rf"\textbf{{Q0}} {sk.t(word)}"]
+            rows = [(sk.pieces(self.bold("Q0"), (sk.t(word), ("labels", "main_name"))), ("device_references", "main_name", "Q0"))]
             if not spec.qualitative:
-                rows.append(sk.ampere(spec.main_rating) + (f", {sk.n(self.main_mA)}~mA" if self.main_mA else ""))
-            for i, row in enumerate(rows):
-                sk.put_text((centre + 0.35, 1.05 - i * physical(0.4)), row, "west", "\\small")
+                rows.append((sk.pieces(*self.main_texts(), joint=", "), ("ratings", "main_rating")))
+            for i, (row, names) in enumerate([q for q in rows if q[0]]):
+                with part("devices", "main_breaker", "Q0", "labels", *names):
+                    sk.put_text((centre + 0.35, 1.05 - i * physical(0.4)), row, "west", "\\small")
             top = 1.9
         else:
-            sk.line([(centre, 0.8), (centre, 0.0)], INK)
+            with part("conductors", "supply"):
+                sk.line([(centre, 0.8), (centre, 0.0)], INK)
         del top
         feet = [sum(xs) / len(xs) for _, xs in columns]
         ends = [min(feet + [centre]), max(feet + [centre])]
         if ends[1] - ends[0] > 1e-6:
-            sk.line([(ends[0], ybus), (ends[1], ybus)], "black, line width=1.6pt")
+            with part("conductors", "busbar"):
+                sk.line([(ends[0], ybus), (ends[1], ybus)], "black, line width=1.6pt")
         number = 0
         for k, ((g, xs), foot) in enumerate(zip(columns, feet), 1):
-            sk.breaker((foot, ybus), (foot, yrcd + 0.1), residual=True, cross=False)
-            sk.line([(foot, yrcd + 0.1), (foot, yrow)], INK)
-            rows = [rf"\textbf{{F{k}}}" + (f" {sk.t(g.name)}" if g.name else "")]
+            with part("devices", "rcd", f"F{k}"):
+                sk.breaker((foot, ybus), (foot, yrcd + 0.1), residual=True, cross=False)
+                sk.line([(foot, yrcd + 0.1), (foot, yrow)], INK)
+            rows = [(sk.pieces(self.bold(f"F{k}"), (sk.t(g.name) if g.name else "", ("labels", "rcd_names"))), ("device_references", f"F{k}"))]
             if not spec.qualitative:
                 hidden = {f"F{k}", "F"} & {str(u).replace("_", "") for u in spec.unknown}
-                rows += [f"{'?~A' if hidden else sk.ampere(spec.rcd(g))}, type {g.type}", f"{sk.n(g.sensitivity)}~mA"]
-            for i, row in enumerate(rows):
-                sk.put_text((foot + 0.3, -0.36 - i * physical(0.33)), row, "west", font)
+                rows += [(sk.pieces(("?~A" if hidden else sk.ampere(spec.rcd(g)), ("ratings", "rcd_rating")), (f"type {g.type}", ("rcd_types",)), joint=", "),
+                          ("ratings", "rcd_rating")), (sk.pieces((f"{sk.n(g.sensitivity)}~mA", ("sensitivities",))), ("sensitivities",))]
+            if self.gone("rcd", f"F{k}"):
+                rows = []
+            for i, (row, names) in enumerate([q for q in rows if q[0]]):
+                with part("devices", "rcd", f"F{k}", "labels", *names):
+                    sk.put_text((foot + 0.3, -0.36 - i * physical(0.33)), row, "west", font)
             if len(xs) > 1:
-                sk.line([(xs[0], yrow), (xs[-1], yrow)], "black, line width=1.6pt")
+                with part("conductors", "busbar"):
+                    sk.line([(xs[0], yrow), (xs[-1], yrow)], "black, line width=1.6pt")
             for c, cx in zip(g.circuits, xs):
                 number += 1
-                sk.breaker((cx, yrow), (cx, yb))
-                sk.line([(cx, yb), (cx, yend)], INK)
-                rating, section = self.written(c, number)
-                beside = pitch > 1.05
-                if spec.show_numbers:
-                    sk.put_text((cx + 0.12, -1.62), rf"\textbf{{Q{number}}}", "west", font)
-                if rating:
-                    sk.put_text((cx + 0.12, -2.14 if beside else -2.5), rating, "west", font)
-                sk.strokes((cx, -2.95), 90.0, 3 if c.kind != "spare" else 2)
-                y = yend - 0.08
-                if section:
-                    sk.put_text((cx, y), section, "north", font)
-                y -= physical(0.34) if spec.show_sections and not spec.qualitative else 0
-                name = title_of(sk, c)
-                if name:
-                    if label_size(name, font)[0] <= pitch - 0.08 or max(label_size(w, font)[0] for w in words_of(name)) <= pitch - 0.08:
-                        for row in wrap(name, pitch - 0.2, font):
-                            sk.put_text((cx, y), row, "north", font)
-                            y -= physical(0.3)
-                    else:                                             # a long word: written upwards
-                        w = label_size(name, font)[0]
-                        sk.put_text((cx, y - w / 2 - 0.05), name, "center", font, 90.0)
-                        y -= w + 0.12
-                if c.points and spec.show_points:
-                    sk.put_text((cx, y - 0.02), f"$\\times {c.points}$", "north", font)
+                with part("circuits", c.kind or "", f"circuit_{number}"):
+                    self.circuit(c, number, cx, pitch)
+
+    def circuit(self, c: BoardCircuit, number: int, cx: float, pitch: float) -> None:
+        """A breaker of the diagram and what it feeds."""
+        spec, sk = self.spec, self.sk
+        font, yrow, yb, yend = "\\scriptsize", -1.35, -2.75, -3.35
+        within = ("circuits", c.kind or "", f"circuit_{number}")
+        with part("devices", "breakers", f"Q{number}"):
+            sk.breaker((cx, yrow), (cx, yb))
+        with part("conductors", "circuit_wires"):
+            sk.line([(cx, yb), (cx, yend)], INK)
+        rating, section = self.written(c, number)
+        if spec.show_numbers:
+            sk.reference((cx + 0.12, -1.62), f"Q{number}", "west", ("breakers",), within=within, font=font)
+        if rating:
+            self.text((cx + 0.12, -2.14 if pitch > 1.05 else -2.5), rating, "west", font, "ratings")
+        sk.strokes((cx, -2.95), 90.0, 3 if c.kind != "spare" else 2)
+        y = yend - 0.08
+        if section:
+            self.text((cx, y), section, "north", font, "sections")
+        with part("labels", "sections"):
+            kept = current(kind="text").get("label") is not False and current(kind="text").get("show") is not False
+        y -= physical(0.34) if spec.show_sections and not spec.qualitative and kept else 0
+        with part("labels", "circuit_names"):
+            look = current(kind="text")
+            name, shown = title_of(sk, c), label_font(font, look)
+            written = write_label(name, {k: v for k, v in look.items() if k in ("show", "label", "write")})
+            if name and not written:
+                sk.put_text((cx, y), name, "north", font)              # noted, not written
+            name = written
+            if name:
+                level = look.get("label_angle", 0.0) == 0 and (
+                    label_size(name, shown)[0] <= pitch - 0.08 or max(label_size(w, shown)[0] for w in words_of(name)) <= pitch - 0.08)
+                if level:
+                    for row in wrap(name, pitch - 0.2, shown):
+                        sk.put_text((cx, y), Ready(row) if isinstance(name, Ready) else row, "north", font)
+                        y -= physical(0.3) * max(1.0, label_size("$X$", shown)[1] / label_size("$X$", font)[1])
+                else:                                             # a long word: written upwards
+                    w = label_size(name, shown)[0]
+                    sk.put_text((cx, y - w / 2 - 0.05), name, "center", font, 90.0)
+                    y -= w + 0.12
+        if c.points and spec.show_points:
+            self.text((cx, y - 0.02), f"$\\times {c.points}$", "north", font, "point_counts")
 
     # -- the front --------------------------------------------------------------------------------------
     def panel(self) -> None:
@@ -156,48 +209,84 @@ class Board:
         for j, row in enumerate(rows):
             y = -j * pitch
             wide = spec.modules_per_row * w
-            sk.raw(rf"\fill[black!12] (0,{y + 0.62:.3f}) rectangle ({wide:.3f},{y + 0.98:.3f});")
-            sk.raw(rf"\draw[black!45, thin] (0,{y + 0.62:.3f}) rectangle ({wide:.3f},{y + 0.98:.3f});")
+            with part("panel", "rails"):
+                sk.raw(rf"\fill[black!12] (0,{y + 0.62:.3f}) rectangle ({wide:.3f},{y + 0.98:.3f});")
+                sk.raw(rf"\draw[black!45, thin] (0,{y + 0.62:.3f}) rectangle ({wide:.3f},{y + 0.98:.3f});")
             x = 0.0
             for what, size, item, n in row:
-                a, b = x + 0.03, x + size * w - 0.03
-                m = (a + b) / 2
-                sk.raw(rf"\draw[{INK}, fill=white, rounded corners=1pt] ({a:.3f},{y:.3f}) rectangle ({b:.3f},{y + h:.3f});")
-                sk.reserve((a, y), (b, y + h))
-                if what == "breaker":
-                    rating, section = self.written(item, n)
-                    code = spec.resolve(item).curve
-                    text = rating.replace("~A", "").strip() if rating else ""
-                    sk.put_text((m, y + 1.42), rf"\textbf{{Q{n}}}", "center", font, 0.0, "fill=none")
-                    if text:
-                        sk.put_text((m, y + 1.13), f"{code}{text}", "center", "\\scriptsize", 0.0, "fill=none")
-                    under = [section] if section else []
-                    under += wrap(title_of(sk, item), size * w - 0.2, font, 4)
-                    if item.points and spec.show_points:
-                        under.append(f"$\\times {item.points}$")
-                else:
-                    code = "Q0" if what == "main" else f"F{n}"
-                    sk.put_text((m, y + 1.42), rf"\textbf{{{code}}}", "center", font, 0.0, "fill=none")
-                    if not spec.qualitative:
-                        amps = spec.main_rating if what == "main" else spec.rcd(item)
-                        mA = self.main_mA if what == "main" else item.sensitivity
-                        lines = [sk.ampere(amps)] + ([f"{sk.n(mA)}~mA"] if mA else []) + ([f"type {item.type}"] if what == "rcd" else [])
-                        for i, text in enumerate(lines):
-                            sk.put_text((m, y + 1.16 - 0.24 * i), text, "center", font, 0.0, "fill=none")
-                    under = wrap(sk.t("main switch" if spec.standard == "BS" else "main breaker"), size * w - 0.5, font, 3) if what == "main" else \
-                        [sk.t(item.name)] if item.name else []
-                lever = 0.17
-                sk.raw(rf"\draw[black, thin, fill=black!70] ({m - lever / 2:.3f},{y + 0.22:.3f}) rectangle ({m + lever / 2:.3f},{y + 0.52:.3f});")
-                for i, text in enumerate(under):
-                    sk.put_text((m, y - 0.08 - i * physical(0.25)), text, "north", font)
+                names = ("devices", "main_breaker", "Q0") if what == "main" else ("devices", "rcd", f"F{n}") if what == "rcd" else \
+                    ("circuits", item.kind or "", f"circuit_{n}", "devices", "breakers", f"Q{n}")
+                with part(*names):
+                    self.module(what, item, n, x, y, size * w, h)
                 x += size * w
         low = -(len(rows) - 1) * pitch - 1.35
-        sk.raw(rf"\draw[black, line width=1.1pt, rounded corners=3pt] (-0.25,{low:.3f}) rectangle ({spec.modules_per_row * w + 0.25:.3f},{h + 0.3:.3f});")
+        with part("panel", "enclosure"):
+            sk.raw(rf"\draw[black, line width=1.1pt, rounded corners=3pt] (-0.25,{low:.3f}) rectangle ({spec.modules_per_row * w + 0.25:.3f},{h + 0.3:.3f});")
         sk.reserve((-0.25, low), (spec.modules_per_row * w + 0.25, h + 0.3))
+
+    def module(self, what: str, item: Any, n: int, x: float, y: float, wide: float, h: float) -> None:
+        """A device on its rail, seen from the front."""
+        spec, sk = self.spec, self.sk
+        font = "\\tiny"
+        a, b = x + 0.03, x + wide - 0.03
+        m = (a + b) / 2
+        with part("modules"):
+            sk.raw(rf"\draw[{INK}, fill=white, rounded corners=1pt] ({a:.3f},{y:.3f}) rectangle ({b:.3f},{y + h:.3f});")
+        sk.reserve((a, y), (b, y + h))
+        kind = {"main": "main_breaker", "rcd": "rcd", "breaker": "breakers"}[what]
+        ref = "Q0" if what == "main" else f"F{n}" if what == "rcd" else f"Q{n}"
+        within = ("circuits", item.kind or "", f"circuit_{n}") if what == "breaker" else ()
+        sk.reference((m, y + 1.42), ref, "center", (kind,), within=within, font=font, options="fill=none")
+        under: List[Tuple[str, str]] = []
+        if what == "breaker":
+            rating, section = self.written(item, n)
+            text = rating.replace("~A", "").strip() if rating else ""
+            if text:
+                with restored(()), part(*within):
+                    self.text((m, y + 1.13), f"{spec.resolve(item).curve}{text}", "center", "\\scriptsize", "ratings", "fill=none")
+            under = [(section, "sections")] if section else []
+            under += self.rows(title_of(sk, item), "circuit_names", wide - 0.2, 4, within)
+            if item.points and spec.show_points:
+                under.append((f"$\\times {item.points}$", "point_counts"))
+        else:
+            if not spec.qualitative:
+                mA = self.main_mA if what == "main" else item.sensitivity
+                lines = [(sk.ampere(spec.main_rating if what == "main" else spec.rcd(item)), "ratings")] + ([(f"{sk.n(mA)}~mA", "sensitivities")] if mA else []) \
+                    + ([(f"type {item.type}", "rcd_types")] if what == "rcd" else [])
+                for i, (text, name) in enumerate(lines):
+                    with restored(()), part("devices", kind, ref, "labels", name):
+                        sk.put_text((m, y + 1.16 - 0.24 * i), text, "center", font, 0.0, "fill=none")
+            if what == "main":
+                under = self.rows(sk.t("main switch" if spec.standard == "BS" else "main breaker"), "main_name", wide - 0.5, 3)
+            elif item.name:
+                under = [(sk.t(item.name), "rcd_names")]
+        lever = 0.17
+        with part("levers"):
+            sk.raw(rf"\draw[black, thin, fill=black!70] ({m - lever / 2:.3f},{y + 0.22:.3f}) rectangle ({m + lever / 2:.3f},{y + 0.52:.3f});")
+        i = 0
+        for text, name in under:
+            with restored(()), part(*(within or ("devices", kind))):
+                if name in ("circuit_names", "main_name"):
+                    with part("labels", name):
+                        sk.put_text((m, y - 0.08 - i * physical(0.25)), text, "north", font)
+                else:
+                    self.text((m, y - 0.08 - i * physical(0.25)), text, "north", font, name)
+            with restored(()), part(*(within or ("devices", kind)), "labels", name):
+                i += current(kind="text").get("show") is not False and current(kind="text").get("label") is not False
+
+    def rows(self, text: str, name: str, width: float, count: int, within: Tuple[str, ...] = ()) -> List[Tuple[str, str]]:
+        """A name written under a device, on several lines."""
+        with restored(()), part(*within, "labels", name):
+            look = current(kind="text")
+            written = write_label(text, {k: v for k, v in look.items() if k in ("show", "label", "write")})
+            if text and not written:
+                return [(text, name)]
+            return [(Ready(q) if isinstance(written, Ready) else q, name) for q in wrap(written, width, label_font("\\tiny", look), count)]
 
     def draw(self) -> HouseSketch:
         spec, sk = self.spec, self.sk
-        self.panel() if spec.view == "panel" else self.single_line()
+        with facing("up" if spec.direction == "up" else ""):
+            self.panel() if spec.view == "panel" else self.single_line()
         if spec.direction == "up":
             turn(sk, "up")
         powers = [(c, i) for i, c in enumerate((c for g in self.groups for c in g.circuits), 1) if c.power]

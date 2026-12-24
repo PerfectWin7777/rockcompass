@@ -57,11 +57,13 @@ class CenterScene(Spec):
     show_rotation: bool = Field(False, description="The arrow that turns from 1 to 3, when the last group is at the back.")
     show_configuration: bool = Field(True, description="(R) or (S) under the drawing.")
     label: Optional[Text] = Field(None, description="Name written under the drawing.")
+    wedge: Literal["right", "left"] = Field("right", description="The side of the bonds that leave the page (the solid wedge and the hashed "
+                                                                 "bond). The configuration stays the same.")
 
     @model_validator(mode="before")
     @classmethod
     def _names(cls, data: Any) -> Any:
-        data = aliases(data, {"enantiomers": "pair", "mirror": "pair", "priorities": "show_priorities", "rotation": "show_rotation",
+        data = aliases(data, {"wedge_side": "wedge", "enantiomers": "pair", "mirror": "pair", "priorities": "show_priorities", "rotation": "show_rotation",
                               "substituents": "groups", "config": "configuration", "name": "molecule"})
         if isinstance(data, dict):
             places = data.get("groups") if isinstance(data.get("groups"), dict) else data

@@ -7,14 +7,16 @@ qualified person.
 """
 
 import math
+import re
 from typing import Any, Dict, List, Literal, NamedTuple, Optional, Sequence, Tuple
 
 from pydantic import Field, model_validator
 
 from ..drafting.drawing import Box
 from ..drafting.scales import physical
+from ..style import Ready, current, label_font, part, record, restored, write_label
 from ._chem import aliases
-from ._physics import PhysicsSpec, Point, Sketch, label_size
+from ._physics import PhysicsSpec, Point, Sketch, factor, label_size
 from ._units import Measured
 
 Standard = Literal["NF", "BS", "none"]
@@ -101,6 +103,18 @@ COLOURS["none"] = COLOURS["NF"]
 _MONO = {"L": "", "N": "dashed", "PE": "dash dot", "R": "", "T": "", "C": "densely dotted"}
 
 
+#: A part of a text in a colour of its own: the colour takes no room.
+_COLOURED = re.compile(r"\\textcolor\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}")
+_NETS = {"L": ("live",), "N": ("neutral",), "PE": ("earth",), "C": ("control_wires",)}
+
+
+def net_names(net: str) -> Tuple[str, ...]:
+    """The names of a conductor for the style: ``T1`` is one of the travellers, ``R1`` a switched live."""
+    role, number = net.rstrip("0123456789"), net[len(net.rstrip("0123456789")):]
+    many = {"T": "traveller", "R": "switched_live"}.get(role)
+    return (many + "s", f"{many}_{number}") if many else _NETS.get(role, (net,))
+
+
 def words_of(text: str) -> List[str]:
     """The words of a LaTeX text, cut at its spaces and after its hyphens; a formula or a group stays whole.
 
@@ -158,10 +172,90 @@ class HouseSketch(Sketch):
         """The colour of a conductor, or its dashes in black and white."""
         role = net.rstrip("0123456789")
         width = "line width=1.5pt" if live else "line width=0.9pt"
+        with restored(()), part("conductors", *net_names(net), "energised" if live else ""):
+            asked = current(kind="lines").get("color")
+        if asked:
+            return f"{asked}, {width}"
         if self.mono:
             dash = _MONO.get(role, "")
             return "black, " + width + (f", {dash}" if dash else "")
         return f"{COLOURS[self.spec.standard].get(role, 'black')}, {width}"
+
+    def wire(self, points: Sequence[Point], net: str, live: bool = False, register: bool = True) -> None:
+        """A conductor, whatever the device it goes to; a second colour is drawn in dashes over the first."""
+        with restored(()), part("conductors", *net_names(net), "energised" if live else ""):
+            style, look = self.wire_style(net, live), current(kind="lines")
+            self.line(points, style, register=register)
+            if look.get("second_color") and look.get("show") is not False:
+                self.commands.plain(rf"\draw[{look['second_color']}, line width={look.get('width', 1.5 if live else 0.9):g}pt, dashed] "
+                                    + " -- ".join(f"({x:.3f},{y:.3f})" for x, y in points) + ";")
+
+    def reference(self, p: Point, ref: str, anchor: str, shown: Sequence[str] = (), candidates: bool = False,
+                  around: Optional[Tuple[float, float, float, float]] = None, within: Sequence[str] = (), font: str = "\\small",
+                  options: str = "") -> bool:
+        """The reference of a device, in bold; nothing for a device that the style hides (``shown``: its other names).
+
+        ``around``: the box of the device, for a style that sends the reference to another side; ``within``: the groups
+        that hold the device. Returns whether it is written.
+        """
+        with restored(()), part(*within, "devices", *shown, ref):
+            if current().get("show") is False:
+                return False
+        with restored(()), part(*within, "devices", "labels", "device_references", ref):
+            look = current(kind="text")
+            side = look.get("label_position")
+            if side and around:
+                x0, y0, x1, y1 = around
+                gap = physical(0.08)
+                p = (x0 - gap if "left" in side else x1 + gap if "right" in side else (x0 + x1) / 2,
+                     y1 + gap if "above" in side else y0 - gap if "below" in side else (y0 + y1) / 2)
+            with restored(()), part("devices", "labels", "device_references", ref):
+                look = {**{k: v for k, v in look.items() if k != "label"}, **{k: v for k, v in current(kind="text").items() if k == "label"}}
+            text: str = rf"\textbf{{{ref}}}"
+            if isinstance(look.get("label"), str) and look.get("label_bold") is not False:
+                new = write_label(ref, {"label": look["label"]})
+                record(ref)
+                text = Ready(rf"\textbf{{{new}}}" if new and not new.startswith("$") else new)
+            before = len(self.texts)
+            if within and not isinstance(text, Ready):               # the name given to a circuit is not that of its breaker
+                record(text)
+                text = Ready("" if look.get("label") is False else text)
+            if candidates and not side:
+                self.place_text([(p, anchor)], text, font)
+            else:
+                self.put_text(p, text, anchor, font, 0.0, options)
+            return len(self.texts) > before
+
+    def pieces(self, *found: Tuple[str, Sequence[str]], joint: str = " ") -> str:
+        """Several texts written on one line, each as the style asks for the element it names."""
+        out = []
+        for text, names in found:
+            if not text:
+                continue
+            with part(*names):
+                look = current(kind="text")
+                record(text)
+                new = write_label(text, {k: v for k, v in look.items() if k in ("show", "label", "write")})
+                bold = text.startswith(r"\textbf{") and isinstance(look.get("label"), str) and look.get("label_bold") is not False
+                text = rf"\textbf{{{new}}}" if bold and new and not new.startswith("$") else new
+            color = look.get("label_color") or look.get("color")
+            if text:
+                out.append(rf"\textcolor{{{color}}}{{{text}}}" if color else str(text))
+        return Ready(joint.join(out))
+
+    def _box(self, p: Point, label: str, anchor: str, font: str, rotate: float) -> Box:
+        return super()._box(p, _COLOURED.sub(r"\1", label), anchor, font, rotate)
+
+    def symbol_text(self, p: Point, text: str, anchor: str = "center", font: str = "\\tiny", options: str = "") -> None:
+        """A text that belongs to a symbol or a key: it takes the colour and the size of the element, not its name nor its place."""
+        look = {k: v for k, v in current(kind="text").items() if k not in ("label", "write", "label_position", "label_shift", "label_angle")}
+        if look.get("show") is False:
+            return
+        before, self._look = self._look, look
+        try:
+            self.put_text(p, Ready(text), anchor, label_font(font, look), 0.0, options)
+        finally:
+            self._look = before
 
     def ampere(self, x: float) -> str:
         return f"{self.n(x)}~A"
@@ -182,6 +276,7 @@ class HouseSketch(Sketch):
 
     def plan_symbol(self, kind: str, p: Point, a: float = 90.0, scale: float = 1.0) -> float:
         """A symbol of an installation plan; returns the distance its label must keep."""
+        scale *= factor()
         r = 0.12 * scale
         s = 0.42 * scale
         ink = "black, line width=0.9pt"
@@ -199,7 +294,7 @@ class HouseSketch(Sketch):
             w, h = w * scale, h * scale
             self.reserve((p[0] - w / 2, p[1] - h / 2), (p[0] + w / 2, p[1] + h / 2))
             self.raw(rf"\draw[{ink}, fill=white] ({p[0] - w / 2:.3f},{p[1] - h / 2:.3f}) rectangle ({p[0] + w / 2:.3f},{p[1] + h / 2:.3f});")
-            self.put_text(p, text, "center", "\\tiny", 0.0, "fill=none")
+            self.symbol_text(p, text, options="fill=none")
 
         if kind in ("switch", "two_pole_switch", "dimmer"):
             self._arm(p, a - 30, 2 if kind == "two_pole_switch" else 1, r, s)
@@ -247,7 +342,7 @@ class HouseSketch(Sketch):
             self.line([p, top], ink)
             if kind in ("double_socket", "cooker_socket"):
                 far = (0.3 if kind == "double_socket" else 0.48) * scale
-                self.put_text((p[0] + 0.24 * scale * u[0] + far * n[0], p[1] + 0.24 * scale * u[1] + far * n[1]), "2" if kind == "double_socket" else "32A", "center", "\\tiny")
+                self.symbol_text((p[0] + 0.24 * scale * u[0] + far * n[0], p[1] + 0.24 * scale * u[1] + far * n[1]), "2" if kind == "double_socket" else "32A", "center", "\\tiny")
             return 0.5 * scale
         elif kind == "board":
             w, h = 0.62 * scale, 0.26 * scale
@@ -274,6 +369,10 @@ class HouseSketch(Sketch):
 
     def strokes(self, p: Point, a: float, count: int) -> None:
         """The number of conductors on a line drawn once: as many strokes, or a stroke and a number above four."""
+        with part("conductor_strokes"):
+            self._strokes(p, a, count)
+
+    def _strokes(self, p: Point, a: float, count: int) -> None:
         u = (math.cos(math.radians(a)), math.sin(math.radians(a)))
         s = (math.cos(math.radians(a + 60)), math.sin(math.radians(a + 60)))
         n = count if count <= 4 else 1
@@ -283,16 +382,23 @@ class HouseSketch(Sketch):
         if count > 4:
             self.put_text((p[0] + 0.2 * s[0], p[1] + 0.2 * s[1]), str(count), "south" if abs(u[0]) > 0.5 else "west", "\\scriptsize")
 
-    def breaker(self, p: Point, q: Point, style: str = "black, line width=0.9pt", residual: bool = False, cross: bool = True) -> None:
-        """A breaker on the line from ``p`` (supply) to ``q``: an open contact with a cross; a residual current device has its oval."""
+    def breaker(self, p: Point, q: Point, style: str = "black, line width=0.9pt", residual: bool = False, cross: bool = True,
+                net: str = "", live: bool = False) -> None:
+        """A breaker on the line from ``p`` (supply) to ``q``: an open contact with a cross; a residual current device has its oval.
+
+        ``net``: the conductor it is on, whose leads are drawn as this conductor is.
+        """
         d = math.dist(p, q)
         u = ((q[0] - p[0]) / d, (q[1] - p[1]) / d)
         n = (-u[1], u[0])
         m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
         a = (m[0] - 0.24 * u[0], m[1] - 0.24 * u[1])
         b = (m[0] + 0.24 * u[0], m[1] + 0.24 * u[1])
-        self.line([p, a], style)
-        self.line([b, q], style)
+        for lead in ([p, a], [b, q]):
+            if net:
+                self.wire(lead, net, live)
+            else:
+                self.line(lead, style)
         side = -1 if u[1] < -0.5 else 1                               # the blade opens to the left of a line going down
         tip = (a[0] + 0.02 * u[0] + side * 0.21 * n[0], a[1] + 0.02 * u[1] + side * 0.21 * n[1])
         self.line([b, tip], style)
@@ -311,13 +417,16 @@ class HouseSketch(Sketch):
             self.line([(c[0] + side * n[0] * (wide if abs(u[1]) > 0.5 else high), c[1] + side * n[1] * (wide if abs(u[1]) > 0.5 else high)), e, f, k],
                       "black, line width=0.6pt, densely dashed", register=False)
 
-    def lamp(self, p: Point, r: float = 0.24, lit: Optional[bool] = None) -> None:
+    def lamp(self, p: Point, r: float = 0.24, lit: Optional[bool] = None) -> float:
+        """The symbol of a lamp; returns its radius."""
+        r *= factor()
         fill = "white" if not lit else "black!12" if self.mono else "yellow!55"
         self.raw(rf"\draw[black, line width=0.9pt, fill={fill}] ({p[0]:.3f},{p[1]:.3f}) circle ({r:.3f});")
         d = r * 0.7071
         for e in (1, -1):
             self.line([(p[0] - d, p[1] - e * d), (p[0] + d, p[1] + e * d)], "black, line width=0.9pt", register=False)
         self.reserve((p[0] - r, p[1] - r), (p[0] + r, p[1] + r))
+        return r
 
 
 def spec_aliases(data: Any) -> Any:
