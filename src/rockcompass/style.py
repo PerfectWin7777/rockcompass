@@ -953,7 +953,7 @@ def shape_options(options: str, look: Mapping[str, Any], command: str = "draw", 
     filled = fill is not None and fill not in ("white", "none")
     if color:
         if command in ("draw", "filldraw") and stroke not in ("white", "none") and not (
-                filled and (stroke or "black") == "black" and fill != "black"):
+                "fill" not in look and filled and (stroke or "black") == "black" and fill != "black"):
             extra.append(("draw", color))
         if filled:
             extra.append(("fill", _tinted(color, fill)))

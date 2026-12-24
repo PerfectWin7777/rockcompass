@@ -390,3 +390,8 @@ def test_sides_said_in_other_words(written, meant):
 @pytest.mark.parametrize("text, name", [(r"$\dfrac{1}{t}$", "1/t"), (r"$\ln k$", "ln_k"), (r"$\mathrm{Zn \rightarrow Zn^{2+}}$", "Zn->Zn^2+")])
 def test_names_that_can_be_read(text, name):
     assert symbol_name(text) == name
+
+
+def test_a_filled_shape_takes_both_its_fill_and_its_outline():
+    spec = {**rc.examples("pedigree")["albinism_genotypes"], "style": {"affected": {"fill": "black"}, "c_1": {"color": "red"}}}
+    assert re.search(r"fill=black!85, draw=black.*draw=red, fill=black", rc.draw("pedigree", spec, engine="latex").tikz)

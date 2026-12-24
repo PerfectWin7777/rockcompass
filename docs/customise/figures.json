@@ -1,0 +1,568 @@
+[
+  {
+    "subject": "Forces and fields",
+    "figures": [
+      {
+        "id": "laplace_rails", "tool": "laplace_force",
+        "title": "A rod on two rails, pushed by a magnetic field",
+        "spec": {
+          "scene": {
+            "type": "rails", "current": 5, "field": 0.2, "length": 20, "mass": 0.02, "direction": "out",
+            "current_direction": "up", "distance": 10
+          }
+        },
+        "variants": [
+          {
+            "ask": "The force to the left, in blue: find the current that gives it.",
+            "set": {"scene.current_direction": null, "scene.force_direction": "left", "scene.rod_position": "far"},
+            "style": {"force": "blue"}
+          },
+          {
+            "ask": "Stand the rails upright, with the generator at the top and the force downwards.",
+            "set": {
+              "scene.current_direction": null, "scene.orientation": "vertical",
+              "scene.generator_side": "top", "scene.force_direction": "down"
+            },
+            "style": {"background": false, "rails": {"width": 3}, "field_symbols": "black"}
+          },
+          {
+            "ask": "Choose every colour and size, and call the force F_L.",
+            "style": {
+              "force": {"color": "red", "width": 3, "head": 1.6, "length": 2.8, "label": "F_L", "size": 14},
+              "rod": {"fill": "orange!70"}, "current": "green!50!black", "magnetic_field": "blue",
+              "background": {"fill": "yellow!15"},
+              "dimensions": "gray"
+            }
+          },
+          {
+            "ask": "Move and rename the texts.",
+            "style": {
+              "F": {"position": "below", "label": "F = ?"},
+              "B": {"label": "uniform B", "shift": [-30, -9]},
+              "I": {"position": "below"},
+              "L": {"label": "\\ell", "color": "red"}
+            }
+          },
+          {"ask": "The symbols without their values, in 13 pt.", "style": {"values": false, "text": {"size": 13}}},
+          {"ask": "No text at all.", "style": {"text": false}},
+          {"ask": "Leave dotted lines for the values.", "style": {"values": {"write": "blank"}}, "student": true},
+          {
+            "ask": "Hide the force, the current and the generator: the students place them.",
+            "style": {"force": false, "current": false, "final_position": false, "x": false, "generator": false},
+            "student": true
+          }
+        ]
+      },
+      {
+        "id": "electron_deflection", "tool": "charged_particle",
+        "title": "An electron between two charged plates",
+        "spec": {
+          "scene": {
+            "type": "deflection", "particle": "electron", "accelerating_voltage": 1000, "voltage": 80,
+            "gap": 2, "length": 6, "screen_distance": 15
+          }
+        },
+        "variants": [
+          {
+            "ask": "The electron goes down: the plates change sign.",
+            "set": {"scene.deviation": "down"},
+            "style": {"trajectory": "blue"}
+          },
+          {
+            "ask": "It comes in from the right, out of its gun.",
+            "set": {"scene.enters_from": "right", "scene.gun": true}
+          },
+          {
+            "ask": "A proton instead, with other colours.",
+            "set": {"scene.particle": "proton", "scene.deviation": "up"},
+            "style": {
+              "particle": {"color": "orange", "size": 1.6},
+              "trajectory": {"color": "green!60!black", "width": 2.4},
+              "electric_field": "gray", "plates": {"fill": "blue!30"},
+              "force": {"color": "red", "length": 0.7, "width": 2},
+              "screen": "brown"
+            }
+          },
+          {
+            "ask": "Show the axes, and rename the voltage and the screen.",
+            "style": {
+              "axes": true,
+              "U": {"label": "U_{AB}", "shift": [0, 2]},
+              "screen_name": {"label": "fluorescent screen", "position": "right", "shift": [2, -4]},
+              "v_0": {"position": "below"}
+            }
+          },
+          {
+            "ask": "Black and white, with a dashed path, for the photocopier.",
+            "set": {"theme": "mono"},
+            "style": {
+              "trajectory": {"line": "dashed", "width": 1.6},
+              "field_lines": {"count": 5, "width": 0.3},
+              "text": {"font": "sans"}
+            }
+          },
+          {"ask": "The symbols without their values.", "style": {"values": false, "text": {"size": 12}}},
+          {
+            "ask": "Only the plates, the particle and its path.",
+            "style": {
+              "electric_field": false, "exit_angle": false, "exit_deflection": false, "dimensions": false,
+              "extension_lines": false, "speed_data": false, "S": false, "force": false
+            },
+            "student": true
+          }
+        ]
+      },
+      {
+        "id": "inclined_plane", "tool": "mechanics",
+        "title": "A block at rest on an inclined plane",
+        "example": "free_body_incline",
+        "variants": [
+          {
+            "ask": "The weight in blue, the reaction in green, the friction in red.",
+            "style": {"P": "blue", "R_n": "green!50!black", "f": "red"},
+            "home": true
+          },
+          {
+            "ask": "The plane slopes the other way.",
+            "set": {"steps.0.rises": "left"},
+            "style": {"plane": {"fill": "brown!20"}}
+          },
+          {
+            "ask": "Without the components of the weight and without the axes.",
+            "style": {"components": false, "construction_lines": false, "axes": false}
+          },
+          {
+            "ask": "Only the plane and the block: the students draw the forces.",
+            "style": {"vectors": false, "components": false, "construction_lines": false, "axes": false},
+            "student": true
+          }
+        ]
+      },
+      {
+        "id": "two_charges", "tool": "electric_field",
+        "title": "The field of a positive and a negative charge",
+        "example": "dipole_field",
+        "variants": [
+          {
+            "ask": "Field lines in red, equipotentials in dashed blue.",
+            "style": {"field_lines": "red", "equipotentials": {"color": "blue", "line": "dashed"}}
+          },
+          {
+            "ask": "Half as many field lines, and no equipotentials.",
+            "style": {"field_lines": {"count": 8}, "equipotentials": false}
+          },
+          {
+            "ask": "Only the charges and the frame: the students sketch the lines.",
+            "style": {"field_lines": false, "equipotentials": false},
+            "student": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "subject": "Electricity",
+    "figures": [
+      {
+        "id": "mixed_circuit", "tool": "circuit", "title": "A circuit with two branches",
+        "example": "mixed_circuit_no_coordinates",
+        "variants": [
+          {
+            "ask": "The currents in red and a little larger, the lamp in yellow.",
+            "style": {"currents": {"color": "red", "label_size": 12}, "lamp": {"fill": "yellow!70"}},
+            "home": true
+          },
+          {"ask": "Call the third resistor R_x.", "style": {"R_3": {"label": "R_x", "color": "blue"}}},
+          {
+            "ask": "Do not give the currents: they are the question.",
+            "style": {"results": false, "values": {"write": "symbol"}},
+            "student": true
+          }
+        ]
+      },
+      {
+        "id": "oscilloscope", "tool": "oscilloscope", "title": "Two signals on an oscilloscope",
+        "example": "phase_shift_rc",
+        "variants": [
+          {"ask": "A green screen, like the old oscilloscopes.", "style": {"screen": {"fill": "green!15"}}},
+          {"ask": "Channel 2 off.", "style": {"signal_2": false}},
+          {
+            "ask": "Keep the settings, hide what must be read.",
+            "style": {"results": false, "measures": false},
+            "student": true
+          }
+        ]
+      },
+      {
+        "id": "two_way_switching", "tool": "wiring_diagram", "title": "One lamp, two switches",
+        "spec": {"circuit": "two_way", "language": "en"},
+        "variants": [
+          {
+            "ask": "Brown live, light blue neutral, one orange traveller and one violet.",
+            "style": {"live": "brown", "neutral": "cyan", "traveller_1": "orange", "traveller_2": "violet"}
+          },
+          {
+            "ask": "Lamp on, in orange, and switches called A and B.",
+            "set": {"state": [0, 0]},
+            "style": {"lit_lamp": {"fill": "orange"}, "S1": {"label": "A"}, "S2": {"label": "B"}}
+          },
+          {
+            "ask": "The devices without a wire: the students connect them.",
+            "style": {"conductors": false}, "student": true
+          }
+        ]
+      },
+      {
+        "id": "bedroom_wiring", "tool": "electrical_plan", "title": "The lights and sockets of two rooms",
+        "spec": {
+          "rooms": [
+            {"name": "Bedroom", "x0": 0, "y0": 0, "x1": 4, "y1": 3.5, "lights": 1, "sockets": 3},
+            {"name": "Hall", "x0": 4, "y0": 0, "x1": 6.5, "y1": 3.5, "lights": 1}
+          ],
+          "openings": [
+            {
+              "room": "Bedroom", "side": "east", "position": 1.2, "width": 0.8, "type": "door",
+              "hinge": "left", "opens_inside": true
+            },
+            {"room": "Bedroom", "side": "west", "position": 1.4, "width": 1.2, "type": "window"},
+            {"room": "Hall", "side": "south", "position": 0.8, "width": 0.9, "type": "door"}
+          ],
+          "devices": [{"kind": "socket", "room": "Hall", "side": "north", "position": 1.2, "circuit": "2"}],
+          "language": "en"
+        },
+        "variants": [
+          {
+            "ask": "Black walls, sockets in green, lamps and links in red.",
+            "style": {
+              "walls": {"fill": "black"}, "sockets": "green!50!black",
+              "lights": {"color": "red!75!black", "size": 1.4},
+              "links": {"color": "red!75!black", "line": "solid"},
+              "dimensions": false
+            }
+          },
+          {
+            "ask": "An empty plan: the students place the devices.",
+            "style": {"devices": false, "links": false, "device_references": false, "legend": false, "dimensions": false},
+            "student": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "subject": "Building",
+    "figures": [
+      {
+        "id": "house_plan", "tool": "building_plan", "title": "The plan of a house",
+        "example": "two_bedroom_house",
+        "variants": [
+          {
+            "ask": "A different colour for each bedroom.",
+            "style": {"bedroom_1": {"fill": "cyan!20"}, "bedroom_2": {"fill": "yellow!30"}},
+            "home": true
+          },
+          {
+            "ask": "Black outside walls, light partitions, brown doors.",
+            "style": {"exterior_walls": {"fill": "black"}, "interior_walls": {"fill": "gray!40"}, "doors": "brown"}
+          },
+          {"ask": "Do not write the areas: the students work them out.", "style": {"areas": false}, "student": true}
+        ]
+      },
+      {
+        "id": "simple_beam", "tool": "beam",
+        "title": "A beam with its shear force and bending moment",
+        "example": "simply_supported",
+        "variants": [
+          {
+            "ask": "Fill the shear force in yellow and the moment in light green.",
+            "style": {"shear": {"fill": "yellow!40"}, "moment": {"fill": "green!20"}}
+          },
+          {
+            "ask": "The distributed load in blue, the point load in red, acting upwards.",
+            "set": {"point_loads.0.value": -20},
+            "style": {"q": "blue", "F": "red"}
+          },
+          {
+            "ask": "Only the beam and its loads: the diagrams are the question.",
+            "style": {"diagrams": false, "reactions": {"write": "symbol"}},
+            "student": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "subject": "Chemistry",
+    "figures": [
+      {
+        "id": "weak_acid_titration", "tool": "titration",
+        "title": "Ethanoic acid titrated with sodium hydroxide",
+        "spec": {
+          "scene": {
+            "type": "acid_base",
+            "analyte": {"species": "CH3COOH", "concentration": 0.1, "volume": 10},
+            "titrant": {"species": "NaOH", "concentration": 0.1},
+            "indicators": ["phenolphthalein"],
+            "show": {"tangents": true, "half_equivalence": true}
+          },
+          "results": true
+        },
+        "variants": [
+          {
+            "ask": "A thick purple curve, black tangents, and V_eq instead of V_E.",
+            "style": {
+              "curve": {"color": "purple!80!black", "width": 2.8},
+              "tangents": {"color": "black", "line": "solid"},
+              "V_E": {"label": "V_{eq}", "color": "purple!80!black"},
+              "equivalence_point": {"color": "purple!80!black", "marker": "square", "size": 1.4}
+            },
+            "home": true
+          },
+          {"ask": "Larger text for the projector, and no grid.", "style": {"text": {"size": 13}, "grid": false}},
+          {
+            "ask": "Only the curve: the students find the equivalence.",
+            "style": {
+              "tangents": false, "middle_parallel": false, "perpendicular": false, "contact_points": false,
+              "equivalence_point": false, "equivalence_guides": false, "half_equivalence_point": false,
+              "half_equivalence_guides": false, "V_E": false, "pH_E": false, "results": false
+            },
+            "student": true
+          }
+        ]
+      },
+      {
+        "id": "daniell_cell", "tool": "electrochemical_cell", "title": "A Daniell cell",
+        "spec": {
+          "scene": {
+            "type": "galvanic",
+            "left": {"couple": "Zn2+/Zn", "concentration": 0.1, "solution": "ZnSO4"},
+            "right": {"couple": "Cu2+/Cu", "concentration": 1, "solution": "CuSO4"}
+          },
+          "results": true
+        },
+        "variants": [
+          {
+            "ask": "Other colours for the solutions and the metals, named in words.",
+            "style": {
+              "solution_left": {"fill": "green!8"},
+              "solution_right": {"fill": "cyan!45"},
+              "electrode_left": {"fill": "gray!80!blue", "label": "zinc plate"},
+              "electrode_right": {"fill": "orange!60!brown", "label": "copper plate"},
+              "electron_arrows": {"color": "green!50!black", "width": 2}
+            }
+          },
+          {
+            "ask": "No arrow, no sign, no equation: the students complete it.",
+            "style": {
+              "electron_arrows": false, "current_arrows": false, "bridge_ion_arrows": false,
+              "bridge_ion_labels": false, "notation": false, "equation": false, "signs": false,
+              "role_names": false, "half_equations": false, "potentials": false, "ions": false,
+              "results": false
+            },
+            "student": true
+          }
+        ]
+      },
+      {
+        "id": "reflux", "tool": "lab_apparatus", "title": "Heating under reflux",
+        "spec": {"scene": {"type": "reflux", "contents": "CH3COOH + C2H5OH"}},
+        "variants": [
+          {
+            "ask": "The stand on the right, in brown, a pink mixture and bold names.",
+            "set": {"mirror": true},
+            "style": {
+              "solution": {"fill": "magenta!30"},
+              "stand": {"fill": "brown!70!black"},
+              "clamp": {"fill": "brown!70!black"},
+              "cooling_water": {"fill": "cyan!35"},
+              "part_names": {"bold": true}
+            }
+          },
+          {
+            "ask": "Keep the leaders, remove the names: the students write them.",
+            "style": {"part_names": false}, "student": true
+          }
+        ]
+      },
+      {
+        "id": "energy_profile", "tool": "energy_profile",
+        "title": "A reaction with and without a catalyst",
+        "spec": {
+          "scene": {"type": "profile", "activation_energy": 75, "enthalpy": -196, "catalysed": {"activation_energy": 23}}
+        },
+        "variants": [
+          {
+            "ask": "The catalysed path in solid green.",
+            "style": {"catalysed_curve": {"color": "green!50!black", "line": "solid", "width": 2}}
+          },
+          {
+            "ask": "Keep the arrows, write the symbols alone.",
+            "style": {"arrows": {"write": "symbol"}},
+            "student": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "subject": "Mathematics",
+    "figures": [
+      {
+        "id": "square_pyramid", "tool": "geometry3d", "title": "A pyramid with a square base",
+        "example": "pyramid",
+        "variants": [
+          {
+            "ask": "Colour the pyramid in light blue, and its height in red.",
+            "style": {"P": {"fill": "cyan!30"}, "SH": {"color": "red", "width": 1.4}},
+            "home": true
+          },
+          {
+            "ask": "Hidden edges in dotted grey, and the apex called T.",
+            "style": {"hidden_edges": {"color": "gray", "line": "dotted"}, "S": {"label": "T"}}
+          },
+          {
+            "ask": "Another point of view.",
+            "set": {"config.view": {"projection": "cavalier", "angle": 60}},
+            "style": {"edges": {"width": 1.2}}
+          }
+        ]
+      },
+      {
+        "id": "cubic_function", "tool": "plot",
+        "title": "A function, its extrema and a tangent",
+        "example": "polynomial_study",
+        "variants": [
+          {
+            "ask": "The curve in red, called (C), with larger green points.",
+            "style": {"C_f": {"color": "red", "label": "(C)"}, "points": {"color": "green!50!black", "size": 1.6}}
+          },
+          {
+            "ask": "Without the tangent and without the dotted lines.",
+            "style": {"tangent_1": false, "projections": false}
+          },
+          {
+            "ask": "No numbers on the axes, no coordinates: the students read them.",
+            "style": {"tick_labels": false, "points": false, "projections": false, "title": false},
+            "student": true
+          }
+        ]
+      },
+      {
+        "id": "circumcircle", "tool": "geometry2d", "title": "A triangle and its circumcircle",
+        "example": "circumcircle",
+        "variants": [
+          {
+            "ask": "A thick red circle, perpendicular bisectors in dotted blue.",
+            "style": {
+              "c": {"color": "red", "width": 1.6},
+              "m_1": {"color": "blue", "line": "dotted", "width": 1},
+              "m_2": {"color": "blue", "line": "dotted", "width": 1}
+            }
+          },
+          {
+            "ask": "Only the triangle: the students draw the circle.",
+            "style": {
+              "c": false, "m_1": false, "m_2": false, "equal_marks": false, "right_angles": false,
+              "O": false, "OA": false, "I": false, "J": false
+            },
+            "student": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "subject": "Geography and geology",
+    "figures": [
+      {
+        "id": "population_pyramid", "tool": "age_pyramid", "title": "The population pyramid of Cameroon",
+        "example": "cameroon_expansive",
+        "variants": [
+          {
+            "ask": "Bring out the 20-24 age group in red.",
+            "style": {"age_20_24": {"fill": "red!60", "color": "red!70!black"}},
+            "home": true
+          },
+          {
+            "ask": "Men in green, women in violet, with the percentages.",
+            "style": {"male": "green!50!black", "female": "violet", "values": true}
+          },
+          {
+            "ask": "White bars to colour in, without the summary.",
+            "style": {"bars": {"fill": "white", "color": "black"}, "summary": false},
+            "student": true
+          }
+        ]
+      },
+      {
+        "id": "cameroon_map", "tool": "school_map", "title": "The cities and rivers of Cameroon",
+        "example": "cameroon_cities_rivers",
+        "variants": [
+          {
+            "ask": "The sea in blue, the land in yellow, Douala in red and larger.",
+            "style": {
+              "preset": "color", "sea": {"fill": "cyan!30"}, "land": {"fill": "yellow!20"},
+              "douala": {"fill": "red", "size": 2}
+            }
+          },
+          {"ask": "The cities without their names.", "style": {"city_names": false}, "student": true}
+        ]
+      },
+      {
+        "id": "graben", "tool": "cross_section", "title": "A graben between two faults",
+        "example": "graben_normal_faults",
+        "variants": [
+          {
+            "ask": "The ground in green, thick red faults, light blue limestones.",
+            "style": {
+              "topography": {"color": "green!50!black", "width": 2},
+              "faults": {"color": "red", "width": 2},
+              "limestone": {"fill": "cyan!25"}
+            }
+          },
+          {
+            "ask": "White layers without letters or key: the students colour them.",
+            "style": {"units": {"fill": "white"}, "labels": false, "legend": false},
+            "student": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "subject": "Biology and computing",
+    "figures": [
+      {
+        "id": "albinism", "tool": "pedigree", "title": "Albinism in a family",
+        "example": "albinism_genotypes",
+        "variants": [
+          {
+            "ask": "Affected people in black, and the proband circled in red.",
+            "style": {"affected": {"fill": "black"}, "c_1": {"color": "red", "width": 2}}
+          },
+          {
+            "ask": "Neither the genotypes nor the mode of inheritance: the students deduce them.",
+            "set": {"title": "Albinism in a family"},
+            "style": {"genotypes": false, "mode": false},
+            "student": true
+          }
+        ]
+      },
+      {
+        "id": "majority_vote", "tool": "truth_table", "title": "The majority of three votes",
+        "example": "majority_vote",
+        "variants": [
+          {
+            "ask": "Grey header, inputs in blue, true rows in green.",
+            "style": {"header": {"fill": "gray!30"}, "inputs": "blue", "highlight": {"show": true, "fill": "green!30"}}
+          },
+          {
+            "ask": "An empty column M, and no expression.",
+            "style": {"column_m": false, "results": false, "highlight": false},
+            "student": true
+          }
+        ]
+      }
+    ]
+  }
+]

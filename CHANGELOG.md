@@ -63,6 +63,8 @@ All notable changes to RockCompass are listed here. Versions follow
   Without a style the figures are the same as before.
 - Every tool has a `complete` example with its main fields and a style: the README shows it, folded
   under its figure, with what is required, how to turn the figure round and the names of its elements.
+- A page of [figures changed on request](docs/customise/README.md), by subject, before and after, with the JSON of each,
+  and a section "Change anything" in the README.
 - `circuit` solves the circuits it draws when the components have a numerical `quantity`: currents,
   voltages and powers of every branch in direct current (diodes, Zener diodes and motors included)
   and in the sinusoidal regime, readings of the meters, equivalent source between two nodes or as a component sees

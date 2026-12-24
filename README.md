@@ -84,6 +84,71 @@ Steps 2 to 5 and 8 need no engine, so validation, facts and the TikZ source work
 any machine. See [From a sentence to a figure](#from-a-sentence-to-a-figure) for four
 requests followed through every step.
 
+<!-- change-anything: start -->
+## Change anything
+
+Ask for what you want to see: each element of each figure has a name, and takes a colour, a size, another text,
+or goes away. On the left the figure as it comes, on the right after the request.
+
+**"The weight in blue, the reaction in green, the friction in red."**
+
+<p align="center">
+  <img src="docs/customise/images/inclined_plane.png" alt="A block at rest on an inclined plane, as it comes" width="48%">
+  <img src="docs/customise/images/inclined_plane_1.png" alt="The weight in blue, the reaction in green, the friction in red." width="48%">
+</p>
+
+Style: `{"P": "blue", "R_n": "green!50!black", "f": "red"}`
+
+**"The currents in red and a little larger, the lamp in yellow."**
+
+<p align="center">
+  <img src="docs/customise/images/mixed_circuit.png" alt="A circuit with two branches, as it comes" width="48%">
+  <img src="docs/customise/images/mixed_circuit_1.png" alt="The currents in red and a little larger, the lamp in yellow." width="48%">
+</p>
+
+Style: `{"currents": {"color": "red", "label_size": 12}, "lamp": {"fill": "yellow!70"}}`
+
+**"A different colour for each bedroom."**
+
+<p align="center">
+  <img src="docs/customise/images/house_plan.png" alt="The plan of a house, as it comes" width="48%">
+  <img src="docs/customise/images/house_plan_1.png" alt="A different colour for each bedroom." width="48%">
+</p>
+
+Style: `{"bedroom_1": {"fill": "cyan!20"}, "bedroom_2": {"fill": "yellow!30"}}`
+
+**"A thick purple curve, black tangents, and V_eq instead of V_E."**
+
+<p align="center">
+  <img src="docs/customise/images/weak_acid_titration.png" alt="Ethanoic acid titrated with sodium hydroxide, as it comes" width="48%">
+  <img src="docs/customise/images/weak_acid_titration_1.png" alt="A thick purple curve, black tangents, and V_eq instead of V_E." width="48%">
+</p>
+
+Style: `{"curve": {"color": "purple!80!black", "width": 2.8}, "tangents": {"color": "black", "line": "solid"}, "V_E": {"label": "V_{eq}", "color": "purple!80!black"}, "equivalence_point": {"color": "purple!80!black", "marker": "square", "size": 1.4}}`
+
+**"Colour the pyramid in light blue, and its height in red."**
+
+<p align="center">
+  <img src="docs/customise/images/square_pyramid.png" alt="A pyramid with a square base, as it comes" width="48%">
+  <img src="docs/customise/images/square_pyramid_1.png" alt="Colour the pyramid in light blue, and its height in red." width="48%">
+</p>
+
+Style: `{"P": {"fill": "cyan!30"}, "SH": {"color": "red", "width": 1.4}}`
+
+**"Bring out the 20-24 age group in red."**
+
+<p align="center">
+  <img src="docs/customise/images/population_pyramid.png" alt="The population pyramid of Cameroon, as it comes" width="48%">
+  <img src="docs/customise/images/population_pyramid_1.png" alt="Bring out the 20-24 age group in red." width="48%">
+</p>
+
+Style: `{"age_20_24": {"fill": "red!60", "color": "red!70!black"}}`
+
+**[See the 89 figures of this kind, by subject](docs/customise/README.md)**, each with its JSON to copy:
+forces the other way, figures without any text, blanks for the students, black and white for the photocopier.
+All the settings are in [Style](#style-the-look-of-every-element).
+<!-- change-anything: end -->
+
 ## Gallery
 
 Every image here was drawn by RockCompass from one of the 502 JSON examples that ship
@@ -179,7 +244,7 @@ speed, or on a machine without TeX. To install either or both, see
 
 ## Contents
 
-- [How it works](#how-it-works) and the [Gallery](#gallery)
+- [How it works](#how-it-works), [Change anything](#change-anything) and the [Gallery](#gallery)
 - [LaTeX or Typst](#latex-or-typst): figures drawn by both engines, side by side, and the measurements
 - [Quick start](#quick-start)
 - [From a sentence to a figure](#from-a-sentence-to-a-figure): six requests followed
