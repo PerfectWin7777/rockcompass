@@ -275,18 +275,18 @@ class _Draw:
                 with part(*self.unit_names(k)):
                     out.extend(ground(col, path))
                     lith = spec.units[k].lithology
-                if lith:
-                    out.append(rf"\begin{{scope}}\clip {path};")
-                    xs_t = X[thick]
-                    x_lo = max(0.0, self.XY(float(xs_t.min()), 0)[0] - 0.1)
-                    x_hi = min(self.Wf, self.XY(float(xs_t.max()), 0)[0] + 0.1)
-                    y_lo = max(0.0, self.XY(0, float(lo_c[thick].min()))[1])
-                    y_hi = min(self.Hf, self.XY(0, float(hi_c[thick].max()))[1])
-                    if x_hi > x_lo and y_hi > y_lo:
-                        ink = "white" if lith in ("coal", "lignite") else "black!80"
-                        out.extend(texture(pattern(lith, x_lo, y_lo, x_hi, y_hi, symbols=spec.symbols,
-                                                   seed=7 + k + 13 * b), ink))
-                    out.append(r"\end{scope}")
+                    if lith:
+                        out.append(rf"\begin{{scope}}\clip {path};")
+                        xs_t = X[thick]
+                        x_lo = max(0.0, self.XY(float(xs_t.min()), 0)[0] - 0.1)
+                        x_hi = min(self.Wf, self.XY(float(xs_t.max()), 0)[0] + 0.1)
+                        y_lo = max(0.0, self.XY(0, float(lo_c[thick].min()))[1])
+                        y_hi = min(self.Hf, self.XY(0, float(hi_c[thick].max()))[1])
+                        if x_hi > x_lo and y_hi > y_lo:
+                            ink = "white" if lith in ("coal", "lignite") else "black!80"
+                            out.extend(texture(pattern(lith, x_lo, y_lo, x_hi, y_hi, symbols=spec.symbols,
+                                                       seed=7 + k + 13 * b), ink))
+                        out.append(r"\end{scope}")
                 self.spot(b, k, idx)
             for k in range(1, s.n):
                 if s.raw[b][k] is None:
@@ -307,13 +307,13 @@ class _Draw:
             with part("bodies", *self.unit_names(k)):
                 out.append(rf"\fill[{self.colors[k]}] {path};")
                 lith = spec.units[k].lithology
-            if lith:
-                xs = [p[0] for p in pts]
-                ys = [p[1] for p in pts]
-                out.append(rf"\begin{{scope}}\clip {path};")
-                out.extend(texture(pattern(lith, min(xs), min(ys), max(xs), max(ys), symbols=spec.symbols,
-                                           seed=31 + k), "black!80"))
-                out.append(r"\end{scope}")
+                if lith:
+                    xs = [p[0] for p in pts]
+                    ys = [p[1] for p in pts]
+                    out.append(rf"\begin{{scope}}\clip {path};")
+                    out.extend(texture(pattern(lith, min(xs), min(ys), max(xs), max(ys), symbols=spec.symbols,
+                                               seed=31 + k), "black!80"))
+                    out.append(r"\end{scope}")
             with part("bodies", "contacts"):
                 out.append(Ink(rf"\draw[line width=0.7pt] {path};"))
             cx, cy = sum(xs := [p[0] for p in pts]) / len(pts), sum(p[1] for p in pts) / len(pts)

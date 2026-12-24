@@ -18,7 +18,8 @@ All notable changes to RockCompass are listed here. Versions follow
     `induction`, `charged_particle`);
   - so do the hatched intervals of a sign table, the unknown state of a timing diagram and the
     areas hatched in `plot`, `geometry2d` and `geometry3d`.
-  `"fill": "none"` takes a hatching away.
+- The style of a rock in a `cross_section` reaches its symbols in the section, as in the legend: its
+  `color`, its `opacity`, and `"show": false`, which left them alone in an empty layer.
 - The `fill` of the contacts of a `cross_section` no longer covers its intrusions, and the one of the
   frames of an `acid_base_diagram` no longer covers the domains.
 

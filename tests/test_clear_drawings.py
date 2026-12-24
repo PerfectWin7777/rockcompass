@@ -223,3 +223,15 @@ def test_a_lens_does_not_take_the_colour_of_its_bed():
     assert lens and "magenta" in out
     own = tikz("stratigraphic_log", "fluvial_fining_upward", mudstone={"fill": "magenta"}, coal={"fill": "cyan"})
     assert len(lines(own, "cyan", "rectangle")) >= len(lens)
+
+
+def test_the_symbols_of_a_rock_follow_its_style_in_a_section():
+    for example, rock in (("complete", "sandstone"), ("unconformity_pluton_dyke", "granite")):
+        spec = {k: v for k, v in rc.examples("cross_section")[example].items() if k != "style"}
+        before = _marks(tikz("cross_section", spec=spec))
+        hidden = _marks(tikz("cross_section", spec=spec, **{rock: False}))
+        red = tikz("cross_section", spec=spec, **{rock: {"color": "red"}})
+        assert len(hidden) < len(before) and len(_marks(red)) == len(before)
+        section = red[:red.index("Legend")]
+        assert sum("red" in line for line in _marks(section)) == len(before) - len(hidden) - \
+            sum("red" in line for line in _marks(red[red.index("Legend"):]))
