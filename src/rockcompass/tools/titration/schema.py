@@ -29,7 +29,7 @@ class CurveShow(Spec):
 
 
 class _Titration(LabPart):
-    units = {"equivalence_volume": "mL", "water": "mL", "volume_max": "mL"}
+    units = {"equivalence_volume": "mL", "water": "mL", "volume_max": "mL", "x_step": "mL"}
 
     analyte: Union[Solution, List[Solution], None] = Field(None, description=(
         "The solution titrated, in the beaker: {\"species\", \"concentration\", \"volume\"}. A list for a mixture of "
@@ -42,6 +42,8 @@ class _Titration(LabPart):
         "Measured points [volume in mL, value]. Without concentrations the curve goes through them and E is found on it."))
     volume_max: Optional[float] = Field(None, gt=0, description="End of the volume axis, in mL.")
     y_range: Optional[Tuple[float, float]] = Field(None, description="Range of the vertical axis.")
+    x_step: Optional[float] = Field(None, gt=0, description="Graduations of the horizontal axis every so many units (mL); chosen when omitted.")
+    y_step: Optional[float] = Field(None, gt=0, description="Graduations of the vertical axis every so many units: 1 for a line at each pH.")
 
     @model_validator(mode="before")
     @classmethod
@@ -49,7 +51,7 @@ class _Titration(LabPart):
         return aliases(data, {"V_E": "equivalence_volume", "VE": "equivalence_volume", "Veq": "equivalence_volume",
                               "points": "measurements", "data": "measurements", "water_added": "water",
                               "V_max": "volume_max", "v_max": "volume_max", "beaker": "analyte",
-                              "burette": "titrant", "titrand": "analyte", "ph_range": "y_range"})
+                              "burette": "titrant", "titrand": "analyte", "ph_range": "y_range", "volume_step": "x_step", "ph_step": "y_step"})
 
     @field_validator("measurements", mode="before")
     @classmethod

@@ -102,6 +102,8 @@ Percentage of each form against the pH.
 | `curves` | list of text |  | Forms drawn; all when omitted. |
 | `grid` | true/false | `true` |  |
 | `ph_range` | [number, number] | `[0.0, 14.0]` |  |
+| `x_step` | number (> 0) |  | Graduations of the horizontal axis every so many units of pH; chosen when omitted. |
+| `y_step` | number (> 0) |  | Graduations of the vertical axis every so many units of %. |
 
 ## Scene `pka_scale`
 
@@ -113,6 +115,7 @@ Couples ranked on a pKa axis, acids on one side and bases on the other.
 | `acid` | text |  | Acid of a reaction: with 'base', the gamma rule is drawn and the constant K is computed. |
 | `base` | text |  |  |
 | `water` | true/false | `true` | The couples of water, at 0 and 14. |
+| `direction` | `up`, `down` | `up` | The way the axis goes: the large pKa at the top, or at the bottom. |
 
 With `acid` and `base`, the reaction is drawn by the gamma rule and its constant
 is computed: K = 10^(pKa of the base's couple - pKa of the acid's).

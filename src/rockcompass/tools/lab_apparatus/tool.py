@@ -12,6 +12,7 @@ from .._base import BaseTool
 from .._chem import chem, formula_key, known_formula
 from .._glassware import GLASS, Bench, spread
 from .._physics import label_size, sig
+from .._turn import turn
 from ..chemistry.formula import FormulaError, parse_species
 from . import schema as s
 
@@ -836,6 +837,8 @@ class LabApparatusTool(BaseTool):
         sk = Apparatus(spec, k)
         draw(sk, spec.scene)
         key = sk.finish()
+        if spec.mirror:
+            turn(sk, "mirror")
         if key and spec.results and not spec.statement:
             sk.results = [rf"\textbf{{{n}}}~{word}" for n, word in key.items()] + sk.results
         return sk, key

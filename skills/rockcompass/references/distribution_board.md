@@ -79,6 +79,7 @@ converted, and a unit of another kind is refused.
 | `main_rating` | number (> 0, ≤ 250) | `45.0` | Main breaker or switch, in A; null for none. |
 | `main_sensitivity` | number (> 0, ≤ 1000) |  | Residual current of the main breaker, in mA; 500 with the French standard when omitted. |
 | `view` | `single_line`, `panel` | `single_line` | single_line: the diagram; panel: the front of the board, row by row. |
+| `direction` | `down`, `up` | `down` | Diagram: the supply at the top and the circuits below, or the supply at the bottom. |
 | `voltage` | number (> 0, ≤ 1000) | `230.0` |  |
 | `modules_per_row` | integer (≥ 8, ≤ 24) | `13` | Panel: width of a row, in modules of 18 mm. |
 | `show_sections` | true/false | `true` |  |

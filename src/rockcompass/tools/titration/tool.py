@@ -11,7 +11,7 @@ import numpy as np
 from ...drafting.scales import physical
 from ...registry import register
 from .._base import BaseTool
-from .._chem import LabSketch, chem, cross
+from .._chem import LabGraph, LabSketch, chem, cross
 from .._physics import Graph, clip_line, label_size
 from . import engine as e
 from . import schema as s
@@ -317,8 +317,8 @@ class Titration:
         show = not self.spec.qualitative
         unit = "" if self.spec.qualitative else f" (${self.spec.millilitre}^{{-1}}$)".replace(r"\mathrm{cm^3}^", r"\mathrm{cm^3}\,^")
         name = r"$\dfrac{\mathrm{d}" + self.y_symbol + r"}{\mathrm{d}V}$" + (unit if self.kind == "acid_base" else "")
-        g = Graph(sk, (0.0, -h - 1.35), (self.w, h), (0.0, o["end"]), (min(0.0, 1.1 * low), max(0.0, 1.1 * high)),
-                  self.x_name(), name, 8, 3, self.sc.show.grid and show, show, show)
+        g = LabGraph(sk, (0.0, -h - 1.35), (self.w, h), (0.0, o["end"]), (min(0.0, 1.1 * low), max(0.0, 1.1 * high)),
+                  self.x_name(), name, 8, 3, self.sc.show.grid and show, show, show, steps=(self.sc.x_step, None))
         ok = ~np.isnan(slope)
         g.curve(list(zip(vs[ok].tolist(), slope[ok].tolist())), f"{sk.color('third')}, very thick")
         for m in o["marks"]:
@@ -339,8 +339,8 @@ class Titration:
         y_name = f"${self.y_symbol}$" + (f" (${self.y_unit}$)" if self.y_unit and numbers else "")
         low, high = self.y_range()
         ticks = 7 if self.kind == "acid_base" else 6
-        g = Graph(sk, (0.0, 0.0), (self.w, self.h), (0.0, o["end"]), (low, high), self.x_name(), y_name, 8, ticks,
-                  show.grid and numbers, numbers, numbers)
+        g = LabGraph(sk, (0.0, 0.0), (self.w, self.h), (0.0, o["end"]), (low, high), self.x_name(), y_name, 8, ticks,
+                  show.grid and numbers, numbers, numbers, steps=(sc.x_step, sc.y_step))
         if self.kind == "acid_base" and sc.indicators:
             self.indicators(g, first)
         names = []

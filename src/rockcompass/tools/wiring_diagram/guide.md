@@ -35,6 +35,8 @@ converted, and a unit of another kind is refused.
 | `standard` | `NF`, `BS`, `none` | `NF` | Where the ratings, sections and limits come from: 'NF' (France, NF C 15-100), 'BS' (United Kingdom, BS 7671) or 'none' (only the values given). |
 | `circuit` | `single_switch`, `double_switch`, `two_way`, `intermediate`, `impulse_relay`, `timer`, `sockets`, `switched_sockets` | **required** | single_switch; double_switch (two lamps, one switch with two keys); two_way (one lamp from two places); intermediate (from three places or more); impulse_relay (push buttons); timer (push buttons, the light goes out by itself); sockets; switched_sockets. |
 | `view` | `multi_line`, `single_line`, `developed` | `multi_line` | multi_line: every conductor; single_line: one line with the number of conductors; developed: the principle, between phase and neutral. |
+| `mirror` | true/false | `false` | The supply on the right, the lamps on the left. |
+| `orientation` | `horizontal`, `vertical` | `horizontal` | vertical: the developed diagram from top to bottom, the phase above and the neutral below. |
 | `lamps` | integer or list of integer | `1` | Number of lamps in parallel; for a double switch, a list: lamps of each key. |
 | `sockets` | integer (≥ 1, ≤ 8) | `3` |  |
 | `switches` | integer (≥ 1, ≤ 6) |  | Places of control: 3 and more for 'intermediate', push buttons of a relay. |

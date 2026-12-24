@@ -812,7 +812,29 @@ class LabSketch(Sketch):
         return y
 
 
-class CornerGraph(Graph):
+class LabGraph(Graph):
+    """A graph whose graduations can be chosen: ``steps`` gives the one of each axis, None for the usual choice."""
+
+    def __init__(self, *args: Any, steps: Tuple[Optional[float], Optional[float]] = (None, None), **options: Any) -> None:
+        self.steps = steps
+        super().__init__(*args, **options)
+
+    def ticks(self, axis: int) -> List[float]:
+        step = self.steps[axis]
+        if step is None or not self.counts[axis]:
+            return super().ticks(axis)
+        lo, hi = self.xr if axis == 0 else self.yr
+        return graduations(lo, hi, step, "xy"[axis] + "_step")
+
+
+def graduations(lo: float, hi: float, step: float, field: str) -> List[float]:
+    """The multiples of ``step`` between two values."""
+    if (hi - lo) / step > 100:
+        raise SpecError(f"{field}: {step:g} would draw {(hi - lo) / step:.0f} graduations between {lo:g} and {hi:g}; take a larger step")
+    return [k * step for k in range(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)]
+
+
+class CornerGraph(LabGraph):
     """A graph whose axes start from its lower left corner, whatever the values (ln k, for instance)."""
 
     def axes(self) -> None:
@@ -847,17 +869,19 @@ def cross(sk: Sketch, p: Point, size: float = 0.075, style: str = "black, semith
 
 def couple_scale(sk: "LabSketch", rows: Sequence[Tuple[float, str, str]], pair: Optional[Tuple[Any, Any]], axis: str,
                  ends: Tuple[float, float], titles: Tuple[str, str], strengths: Sequence[Tuple[str, int]], asked: str,
-                 written: Any = None) -> float:
+                 written: Any = None, down: bool = False) -> float:
     """Couples ranked on a vertical axis, one form on each side, with the reaction of ``pair`` (the row whose left form
-    reacts, the row whose right form reacts). Returns the bottom of the figure."""
+    reacts, the row whose right form reacts); ``down``: the values grow downwards. Returns the bottom of the figure."""
     spec = sk.spec
     written = written or (lambda v: sk.n(v, 4 if abs(v) >= 10 else None))
     low, high = min(ends[0], rows[0][0]), max(ends[1], rows[-1][0])
     h = max(6.5, 0.75 * len(rows))
     row = label_size("$\\mathrm{H_2^+}$")[1] + physical(0.12)
+    if down:                                        # the values grow downwards: the rows are still laid from the bottom up
+        rows = list(reversed(rows))
 
     def y(v: float) -> float:
-        return (v - low) / (high - low) * h
+        return (high - v if down else v - low) / (high - low) * h
 
     ys = [y(v) for v, _, _ in rows]                 # names spread out where two values are close
     for _ in range(300):
@@ -873,8 +897,8 @@ def couple_scale(sk: "LabSketch", rows: Sequence[Tuple[float, str, str]], pair: 
     lw = max(label_size(f"${chem(a)}$")[0] for _, a, _ in rows)
     rw = max(label_size(f"${chem(b)}$")[0] for _, _, b in rows)
     bottom, top = min(0.0, ys[0]) - 0.45, max(h, ys[-1]) + 0.5
-    sk.arrow((0, bottom), (0, top), "thick", TIP)
-    sk.write((0, top + 0.05 + physical(0.1)), axis, "base")
+    sk.arrow(*(((0, top), (0, bottom)) if down else ((0, bottom), (0, top))), "thick", TIP)
+    sk.write(*(((0, bottom - 0.05), axis, "north") if down else ((0, top + 0.05 + physical(0.1)), axis, "base")))
     texts = ["" if spec.qualitative else "?" if spec.asks(asked) or spec.asks(a) or spec.asks(b) else f"${written(v)}$"
              for v, a, b in rows]
     vmax = max(label_size(t, "\\footnotesize")[0] if t else 0.0 for t in texts)
@@ -894,7 +918,7 @@ def couple_scale(sk: "LabSketch", rows: Sequence[Tuple[float, str, str]], pair: 
         sk.put_text((side * x, top + 0.05 + physical(0.1)), text, "base", "\\small")      # one line of writing for the three
     xs = (-0.7 - lw - 0.45, 0.7 + rw + 0.35 + vmax + 0.35)
     for (word, way), x, side in zip(strengths, xs, (-1, 1)):
-        a, b = (h * 0.15, h * 0.85) if way > 0 else (h * 0.85, h * 0.15)
+        a, b = (h * 0.15, h * 0.85) if (way > 0) is not down else (h * 0.85, h * 0.15)
         sk.arrow((x, a), (x, b), "semithick", SMALL_TIP)
         sk.put_text((x + side * 0.08, h / 2), sk.t(word), "south" if side < 0 else "north", "\\footnotesize", 90.0)
     if pair and not spec.statement:                 # the two forms that react are joined, each gives the other of its couple

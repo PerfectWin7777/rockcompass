@@ -153,6 +153,7 @@ class LabApparatusSpec(LabSpec):
     parts: Literal["names", "numbers", "none"] = Field("names", description=(
         "The parts named, numbered (for the pupils to name; the key is in the facts, and under the figure with 'results') or not "
         "labelled."))
+    mirror: bool = Field(False, description="The assembly drawn the other way round: the stand on the other side. Texts stay readable.")
     width: float = Field(12.0, ge=5, le=30, description="Width of the figure, in cm.")
 
     @model_validator(mode="before")

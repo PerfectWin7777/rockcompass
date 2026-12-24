@@ -116,11 +116,13 @@ class DistributionScene(LabPart):
     curves: Optional[List[str]] = Field(None, description="Forms drawn; all when omitted.")
     grid: bool = True
     ph_range: Tuple[float, float] = (0.0, 14.0)
+    x_step: Optional[float] = Field(None, gt=0, description="Graduations of the horizontal axis every so many units of pH; chosen when omitted.")
+    y_step: Optional[float] = Field(None, gt=0, description="Graduations of the vertical axis every so many units of %.")
 
     @model_validator(mode="before")
     @classmethod
     def _names(cls, data: Any) -> Any:
-        return aliases(data, {"acids": "acid", "couple": "acid", "species": "acid", "ph": "pH"})
+        return aliases(data, {"acids": "acid", "couple": "acid", "species": "acid", "ph": "pH", "ph_step": "x_step"})
 
     @field_validator("pH", mode="before")
     @classmethod
@@ -142,6 +144,7 @@ class PkaScaleScene(Spec):
                                                                  "drawn and the constant K is computed.")
     base: Optional[str] = Field(None, max_length=60)
     water: bool = Field(True, description="The couples of water, at 0 and 14.")
+    direction: Literal["up", "down"] = Field("up", description="The way the axis goes: the large pKa at the top, or at the bottom.")
 
     @model_validator(mode="before")
     @classmethod

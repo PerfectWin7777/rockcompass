@@ -127,6 +127,7 @@ Couples ranked by their standard potential.
 | `couples` | list of text or object (`half_cell`) | **required** |  |
 | `oxidant` | text |  | With 'reductant', the gamma rule is drawn and the constant is computed. |
 | `reductant` | text |  |  |
+| `direction` | `up`, `down` | `up` | The way the axis goes: the strong oxidants at the top, or at the bottom. |
 
 ## Rules
 

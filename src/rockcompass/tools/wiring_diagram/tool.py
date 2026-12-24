@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from ...registry import register
 from .._base import BaseTool
 from .._installation import HouseSketch, label_size, physical, words_of
+from .._turn import turn
 from . import engine as e
 from .schema import WiringDiagramSpec
 
@@ -489,6 +490,10 @@ class Wiring:
     def draw(self) -> HouseSketch:
         spec, sk = self.spec, self.sk
         getattr(self, spec.view)()
+        if spec.orientation == "vertical":
+            turn(sk, "quarter")
+        if spec.mirror:
+            turn(sk, "mirror")
         count = sum(d.kind == "lamp" for d in self.items)
         if spec.lamp_power and count and not spec.qualitative:
             power = sk.q(spec.lamp_power, "W")

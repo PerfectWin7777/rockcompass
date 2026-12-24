@@ -378,7 +378,7 @@ def draw_scale(spec: s.ElectrochemicalCellSpec) -> Bench:
     low, high = min(0.0, rows[0][0]), max(0.0, rows[-1][0])
     y = couple_scale(sk, rows, o["pair"], r"$E^\circ$" + (r" ($\mathrm{V}$)" if not spec.qualitative else ""), (low, high),
                      ("oxidants", "reductants"), (("stronger and stronger oxidant", 1), ("stronger and stronger reductant", -1)), "E0",
-                     lambda v: sk.fixed(v, 2 if spec.digits <= 3 else 3))
+                     lambda v: sk.fixed(v, 2 if spec.digits <= 3 else 3), spec.scene.direction == "down")
     if o["pair"] and not spec.statement:
         y = sk.below(f"${equation_math(*o['equation'])}$", y)
         if not spec.qualitative:

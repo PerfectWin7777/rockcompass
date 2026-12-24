@@ -49,6 +49,11 @@ All notable changes to RockCompass are listed here. Versions follow
     diagram or from the front, with remarks when a limit is passed;
   - `electrical_plan`: lights, switches, sockets and board on the plan of the rooms, placed by the
     tool when their places are not given.
+- The way these figures go, and their graduations: `mirror` for an assembly of glassware or a wiring
+  diagram, `orientation: vertical` for a developed diagram, `direction` for a distribution board fed
+  from below and for the pKa and potential scales, `x_step` and `y_step` for the titration, kinetics
+  and distribution graphs, values on the axis of an energy profile. Texts stay upright and arrows are
+  drawn again, not turned over.
 - `circuit` solves the circuits it draws when the components have a numerical `quantity`: currents,
   voltages and powers of every branch in direct current (diodes, Zener diodes and motors included)
   and in the sinusoidal regime, readings of the meters, equivalent source between two nodes or as a component sees

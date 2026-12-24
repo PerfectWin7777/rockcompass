@@ -32,7 +32,7 @@ def _timed(data: Any, unit: str) -> Any:
     """Durations and rate constants given with their own unit, in the time unit of the axis."""
     size = LAB_UNITS["s"]
     out = dict(data)
-    for name in ("half_life", "duration", "tangents"):
+    for name in ("half_life", "duration", "tangents", "x_step"):
         value = out.get(name)
         if isinstance(value, str) or isinstance(value, list) and any(isinstance(v, str) for v in value):
             read = [v if not isinstance(v, str) else v if not (read_number(v) or ("", ""))[1] else lab_value(v, "s", name) / size[unit]
@@ -118,6 +118,8 @@ class ProgressScene(LabPart):
     label: Optional[str] = Field(None, max_length=60, description="Name of the main curve, when there are several.")
     time_unit: TimeUnit = "s"
     duration: Optional[float] = Field(None, gt=0, description="End of the time axis.")
+    x_step: Optional[float] = Field(None, gt=0, description="Graduations of the horizontal axis every so many units of time; chosen when omitted.")
+    y_step: Optional[float] = Field(None, gt=0, description="Graduations of the vertical axis every so many units.")
     show: ProgressShow = Field(default_factory=ProgressShow)
 
     @model_validator(mode="before")
@@ -125,7 +127,7 @@ class ProgressScene(LabPart):
     def _names(cls, data: Any) -> Any:
         data = aliases(data, {"k": "rate_constant", "C0": "initial", "c0": "initial", "initial_concentration": "initial",
                               "points": "measurements", "data": "measurements", "t_half": "half_life", "T": "temperature",
-                              "Ea": "activation_energy", "tangent": "tangents", "reactant": "species", "t_max": "duration"})
+                              "Ea": "activation_energy", "tangent": "tangents", "reactant": "species", "t_max": "duration", "time_step": "x_step"})
         if not isinstance(data, dict):
             return data
         if isinstance(data.get("initial"), str):

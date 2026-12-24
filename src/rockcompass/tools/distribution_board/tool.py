@@ -8,6 +8,7 @@ from .._base import BaseTool
 from .._chem import exact_digits
 from .._installation import PER_RCD, SOURCES, TYPE_A, HouseSketch, label_size, physical, words_of
 from .._physics import quantity
+from .._turn import turn
 from .schema import BoardCircuit, DistributionBoardSpec, Group
 
 INK = "black, line width=0.9pt"
@@ -197,6 +198,8 @@ class Board:
     def draw(self) -> HouseSketch:
         spec, sk = self.spec, self.sk
         self.panel() if spec.view == "panel" else self.single_line()
+        if spec.direction == "up":
+            turn(sk, "up")
         powers = [(c, i) for i, c in enumerate((c for g in self.groups for c in g.circuits), 1) if c.power]
         if powers and not spec.qualitative:
             sk.data(f"$U = {sk.q(spec.voltage, 'V')}$", *[f"$P_{{{i}}} = {quantity(c.power, 'W', exact_digits(c.power, spec.digits), spec.comma)}$" for c, i in powers])

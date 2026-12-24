@@ -10,7 +10,7 @@ from ...drafting.scales import physical
 from ...errors import SpecError
 from ...registry import register
 from .._base import BaseTool
-from .._chem import LabSketch, chem
+from .._chem import LabSketch, chem, graduations
 from .._physics import TIP, label_size, sig
 from . import schema as s
 
@@ -58,6 +58,7 @@ def resolve(sc: s.ProfileScene, blank: bool) -> Dict[str, Any]:
     """The missing energies, and the paths."""
     ea, back, dh = sc.activation_energy, sc.reverse_activation_energy, sc.enthalpy
     computed: Dict[str, float] = {}
+    guessed = []                                             # heights chosen for the drawing: never written as values
     if ea is not None and back is not None:
         if dh is None:
             dh = computed["enthalpy"] = ea - back
@@ -72,6 +73,7 @@ def resolve(sc: s.ProfileScene, blank: bool) -> Dict[str, Any]:
             raise SpecError("Missing data: the 'enthalpy' of the reaction, in kJ/mol. For a drawing without values, set "
                             "'qualitative' to true and 'exothermic' to true or false.")
         dh = -45.0 if sc.exothermic is not False else 45.0
+        guessed.append("enthalpy")
     if sc.steps:
         main = _path(sc.steps, dh, blank)
         if ea is None:
@@ -81,6 +83,7 @@ def resolve(sc: s.ProfileScene, blank: bool) -> Dict[str, Any]:
             if not blank and sc.exothermic is None:
                 raise SpecError("Missing data: the 'activation_energy', in kJ/mol, or 'steps'")
             ea = max(dh, 0.0) + 60.0
+            guessed.append("activation_energy")
         if ea <= dh:
             raise SpecError(f"the activation energy ({ea:g} kJ/mol) must exceed the enthalpy of an endothermic reaction ({dh:g})")
         main = Barrier([0.0, dh], [ea], [None, None], [None])
@@ -90,12 +93,14 @@ def resolve(sc: s.ProfileScene, blank: bool) -> Dict[str, Any]:
             fast = _path(sc.catalysed.steps, dh, blank, 0.6)
         else:
             low = sc.catalysed.activation_energy or max(dh, 0.0) + 0.5 * (ea - max(dh, 0.0))
+            if not sc.catalysed.activation_energy:
+                guessed.append("catalysed")
             if low >= max(main.tops):
                 raise SpecError("a catalyst lowers the activation energy: the catalysed barrier must be below the other")
             if low <= dh:
                 raise SpecError("the catalysed barrier must stay above the products")
             fast = Barrier([0.0, dh], [low], [None, None], [None])
-    return {"ea": ea, "dh": dh, "main": main, "fast": fast, "computed": computed}
+    return {"ea": ea, "dh": dh, "main": main, "fast": fast, "computed": computed, "guessed": guessed}
 
 
 def _path(steps: List[s.Step], dh: float, blank: bool = False, size: float = 1.0) -> Barrier:
@@ -130,15 +135,22 @@ def profile_facts(spec: s.EnergyProfileSpec) -> Dict[str, Any]:
     if spec.qualitative and not valued:
         return out
     main: Barrier = o["main"]
-    out.update(enthalpy_kJ_per_mol=sig(o["dh"]), activation_energy_kJ_per_mol=sig(max(main.tops) if len(main.tops) > 1 else o["ea"]),
-               reverse_activation_energy_kJ_per_mol=sig(max(main.tops) - o["dh"]))
+    no_dh, no_ea = "enthalpy" in o["guessed"], "activation_energy" in o["guessed"]
+    if not no_dh:
+        out["enthalpy_kJ_per_mol"] = sig(o["dh"])
+    if not no_ea:
+        out["activation_energy_kJ_per_mol"] = sig(max(main.tops) if len(main.tops) > 1 else o["ea"])
+    if not no_dh and not no_ea:
+        out["reverse_activation_energy_kJ_per_mol"] = sig(max(main.tops) - o["dh"])
+    if o["guessed"]:
+        out["drawn_without_value"] = list(o["guessed"])
     if o["computed"]:
         out["computed"] = {k: sig(v) for k, v in o["computed"].items()}
     if len(main.tops) > 1:
         barriers = [t - l for t, l in zip(main.tops, main.levels)]
         out["barriers_kJ_per_mol"] = [sig(b) for b in barriers]
         out["highest_transition_state"] = 1 + int(np.argmax(main.tops))
-    if o["fast"]:
+    if o["fast"] and "catalysed" not in o["guessed"]:
         out["catalysed_activation_energy_kJ_per_mol"] = sig(max(o["fast"].tops))
     return out
 
@@ -148,7 +160,8 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
     sk = LabSketch(spec, WORDS)
     o = resolve(sc, spec.qualitative)
     main, fast, st, show = o["main"], o["fast"], spec.statement, sc.show
-    w = spec.width - 1.6
+    graded = sc.y_step is not None and not spec.qualitative
+    w = spec.width - 1.6 - (physical(0.9) if graded else 0.0)
     h = min(0.62 * w, 8.0)
     everything = main.levels + main.tops + (fast.levels + fast.tops if fast else [])
     low, high = min(everything), max(everything)
@@ -160,7 +173,19 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
     axis = {"energy": "energy", "enthalpy": "enthalpy", "gibbs": "Gibbs energy", "potential": "potential energy"}[sc.quantity]
     sk.arrow((0, 0), (0, h), "semithick", TIP)
     sk.arrow((0, 0), (w, 0), "semithick", TIP)
-    sk.write((0.12, h - 0.02), sk.t(axis), "west")
+    sk.write((0.12, h - 0.02), sk.t(axis) + (f" (${KJ}$)" if graded else ""), "west")
+    if graded:
+        if o["guessed"]:
+            raise SpecError("y_step: values on the axis need the energies themselves; not given: " + ", ".join(o["guessed"]))
+        unit = max(high - low, 1e-9) / (top - base)              # kJ/mol for a centimetre of paper
+        first, last = (sc.reactants_energy + low + (at - base) * unit for at in (0.0, h - 0.45))
+        skip = math.ceil(1.1 * label_size("$0$", "\\footnotesize")[1] * unit / sc.y_step)      # close graduations: not all of them written
+        for v in graduations(first, last, sc.y_step, "y_step"):
+            at = y(v - sc.reactants_energy)
+            sk.segment((-0.06, at), (0.06, at), "thin", register=False)
+            if round(v / sc.y_step) % skip:
+                continue
+            sk.put_text((-physical(0.1), at), f"${sk.n(v)}$", "east", "\\footnotesize")
     sk.write((w, -0.12), sk.t("reaction coordinate"), "north east")
     flat = 0.17 * w                              # the levels of the reactants and of the products
 
@@ -242,13 +267,14 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
         sk.place_text(found if side == "left" else [found[1], found[0], *found[2:]], text, "\\small", options=sk._text_color(role))
 
     valued = not spec.qualitative
+    known_dh, known_ea, known_cat = (valued and k not in o["guessed"] for k in ("enthalpy", "activation_energy", "catalysed"))
     single = len(main.tops) == 1
     x_top = at["tops"][0]
     if show.activation_energy:
         for k, x in enumerate(at["tops"]):
             here, up = main.levels[k], main.tops[k]
             symbol = "E_a" if single else f"E_{{a{k + 1}}}"
-            text = written(sk, symbol, up - here if valued else None, KJ, sc.activation_energy is not None if single else True)
+            text = written(sk, symbol, up - here if known_ea else None, KJ, sc.activation_energy is not None if single else True)
             if not text:
                 continue
             if single and (fast or y(up) - y(here) < 2.0):       # a low hill: the arrow stands on its left
@@ -266,19 +292,19 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
                 xs = x + 0.29 * w
                 sk.segment((x_top, y(here)), (xs + 0.15, y(here)), help_, register=False)
                 sk.segment((x, y(up)), (xs + 0.15, y(up)), help_, register=False)
-                measure(xs, y(here), y(up), written(sk, symbol, up - here if valued else None, KJ), "right", "second")
+                measure(xs, y(here), y(up), written(sk, symbol, up - here if known_cat else None, KJ), "right", "second")
             else:
-                measure(x, y(here), y(up), written(sk, symbol, up - here if valued else None, KJ), "right", "second")
+                measure(x, y(here), y(up), written(sk, symbol, up - here if known_cat else None, KJ), "right", "second")
     if show.reverse and single:
         x = x_top + (0.25 if not fast else 0.22) * w
         sk.segment((x_top, y(main.tops[0])), (x + 0.15, y(main.tops[0])), help_, register=False)
         sk.segment((x - 0.1, y(o["dh"])), (w - flat - 0.2, y(o["dh"])), help_, register=False)
-        measure(x, y(o["dh"]), y(main.tops[0]), written(sk, "E'_a", main.tops[0] - o["dh"] if valued else None, KJ, sc.reverse_activation_energy is not None), "right", "third")
+        measure(x, y(o["dh"]), y(main.tops[0]), written(sk, "E'_a", main.tops[0] - o["dh"] if known_dh and known_ea else None, KJ, sc.reverse_activation_energy is not None), "right", "third")
     if show.enthalpy and abs(o["dh"]) > 1e-9:
         x = w - 0.62 * flat - 0.25
         sk.segment((flat * 0.9 if o["dh"] > 0 or not single else x_top, y(0.0)), (x + 0.2, y(0.0)), help_, register=False)
         name = {"energy": r"\Delta_r H", "enthalpy": r"\Delta_r H", "gibbs": r"\Delta_r G", "potential": r"\Delta E"}[sc.quantity]
-        measure(x, y(0.0), y(o["dh"]), written(sk, name, o["dh"] if valued else None, KJ, sc.enthalpy is not None), "right", "black")
+        measure(x, y(0.0), y(o["dh"]), written(sk, name, o["dh"] if known_dh else None, KJ, sc.enthalpy is not None), "right", "black")
     if o["computed"]:
         if "enthalpy" in o["computed"]:
             sk.answer(r"\Delta_r H", o["dh"], KJ, 4)

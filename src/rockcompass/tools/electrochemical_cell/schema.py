@@ -135,6 +135,7 @@ class PotentialScaleScene(Spec):
     oxidant: Optional[str] = Field(None, max_length=60, description="With 'reductant', the gamma rule is drawn and the constant "
                                                                     "is computed.")
     reductant: Optional[str] = Field(None, max_length=60)
+    direction: Literal["up", "down"] = Field("up", description="The way the axis goes: the strong oxidants at the top, or at the bottom.")
 
     @model_validator(mode="after")
     def _pair(self) -> "PotentialScaleScene":

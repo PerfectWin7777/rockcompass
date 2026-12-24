@@ -61,7 +61,7 @@ class ProfileShow(Spec):
 class ProfileScene(LabPart):
     """The energy along a reaction."""
 
-    units = {"enthalpy": "kJ/mol", "activation_energy": "kJ/mol", "reverse_activation_energy": "kJ/mol"}
+    units = {"enthalpy": "kJ/mol", "activation_energy": "kJ/mol", "reverse_activation_energy": "kJ/mol", "y_step": "kJ/mol", "reactants_energy": "kJ/mol"}
 
     type: Literal["profile"] = "profile"
     reactants: Text = Field("", description="What is written on the first level: '2 HI', 'A + B'.")
@@ -75,6 +75,8 @@ class ProfileScene(LabPart):
     catalysed: Optional[Path] = Field(None, description="The path with a catalyst: its activation energy, or its steps.")
     exothermic: Optional[bool] = Field(None, description="A drawing without values: which way the levels go.")
     quantity: Literal["energy", "enthalpy", "gibbs", "potential"] = Field("energy", description="What the vertical axis is.")
+    y_step: Optional[float] = Field(None, gt=0, description="Values on the energy axis, every so many kJ/mol; none when omitted.")
+    reactants_energy: float = Field(0.0, ge=-5000, le=5000, description="With 'y_step': where the reactants stand on that axis, in kJ/mol.")
     show: ProfileShow = Field(default_factory=ProfileShow)
 
     @model_validator(mode="before")

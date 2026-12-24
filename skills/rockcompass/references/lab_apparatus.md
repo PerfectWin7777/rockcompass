@@ -42,6 +42,7 @@ are written as people type them: `CH3COOH`, `Fe2+`, `SO4^2-`.
 | `concentration_unit` | `mol/L`, `mol.L-1`, `mol/dm3`, `mol.dm-3`, `M` |  | How concentrations are written; mol/L in English and mol.L-1 in French when omitted. |
 | `volume_unit` | `mL`, `cm3` | `mL` | How volumes are written. |
 | `parts` | `names`, `numbers`, `none` | `names` | The parts named, numbered (for the pupils to name; the key is in the facts, and under the figure with 'results') or not labelled. |
+| `mirror` | true/false | `false` | The assembly drawn the other way round: the stand on the other side. Texts stay readable. |
 
 ## Scene `titration`
 

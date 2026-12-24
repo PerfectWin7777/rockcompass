@@ -40,6 +40,9 @@ class WiringDiagramSpec(HouseSpec):
                          "switched_sockets.")
     view: Literal["multi_line", "single_line", "developed"] = Field("multi_line", description=(
         "multi_line: every conductor; single_line: one line with the number of conductors; developed: the principle, between phase and neutral."))
+    mirror: bool = Field(False, description="The supply on the right, the lamps on the left.")
+    orientation: Literal["horizontal", "vertical"] = Field("horizontal", description=(
+        "vertical: the developed diagram from top to bottom, the phase above and the neutral below."))
     lamps: Union[int, List[int]] = Field(1, description="Number of lamps in parallel; for a double switch, a list: lamps of each key.")
     sockets: int = Field(3, ge=1, le=8)
     switches: Optional[int] = Field(None, ge=1, le=6, description="Places of control: 3 and more for 'intermediate', push buttons of a relay.")
@@ -60,7 +63,7 @@ class WiringDiagramSpec(HouseSpec):
     def _names(cls, data: Any) -> Any:
         data = aliases(data, {"type": "circuit", "scene": "circuit", "kind": "circuit", "positions": "state", "buttons": "switches", "push_buttons":
                               "switches", "places": "switches", "norm": "standard", "norme": "standard", "breaker": "rating", "cable": "section",
-                              "U": "voltage", "P": "lamp_power", "power": "lamp_power", "schema": "view", "representation": "view"})
+                              "U": "voltage", "P": "lamp_power", "power": "lamp_power", "reversed": "mirror", "schema": "view", "representation": "view"})
         if isinstance(data, dict):
             if isinstance(data.get("circuit"), dict):
                 inner = data.pop("circuit")
@@ -74,6 +77,8 @@ class WiringDiagramSpec(HouseSpec):
 
     @model_validator(mode="after")
     def _sizes(self) -> "WiringDiagramSpec":
+        if self.orientation == "vertical" and self.view != "developed":
+            raise ValueError("orientation 'vertical' is for the 'developed' view; 'mirror' turns the others the other way round")
         n = self.lamps if isinstance(self.lamps, list) else [self.lamps]
         if self.circuit == "double_switch":
             n = n if len(n) == 2 else [n[0], n[0]]

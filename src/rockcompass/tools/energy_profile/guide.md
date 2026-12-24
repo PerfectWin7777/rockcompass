@@ -62,6 +62,8 @@ The energy along a reaction.
 | `catalysed` | object (`path`) |  | The path with a catalyst: its activation energy, or its steps. |
 | `exothermic` | true/false |  | A drawing without values: which way the levels go. |
 | `quantity` | `energy`, `enthalpy`, `gibbs`, `potential` | `energy` | What the vertical axis is. |
+| `y_step` | number (> 0) |  | Values on the energy axis, every so many kJ/mol; none when omitted. |
+| `reactants_energy` | number (≥ -5000, ≤ 5000) | `0.0` | With 'y_step': where the reactants stand on that axis, in kJ/mol. |
 | `show` | object (`profile_show`) |  |  |
 
 `step`: one elementary step: a barrier, then the species it leads to.

@@ -91,6 +91,7 @@ class DistributionBoardSpec(HouseSpec):
     main_sensitivity: Optional[float] = Field(None, gt=0, le=1000, description="Residual current of the main breaker, in mA; 500 with the French "
                                                                                 "standard when omitted.")
     view: Literal["single_line", "panel"] = Field("single_line", description="single_line: the diagram; panel: the front of the board, row by row.")
+    direction: Literal["down", "up"] = Field("down", description="Diagram: the supply at the top and the circuits below, or the supply at the bottom.")
     voltage: float = Field(230.0, gt=0, le=1000)
     modules_per_row: int = Field(13, ge=8, le=24, description="Panel: width of a row, in modules of 18 mm.")
     show_sections: bool = True
@@ -119,6 +120,8 @@ class DistributionBoardSpec(HouseSpec):
 
     @model_validator(mode="after")
     def _enough(self) -> "DistributionBoardSpec":
+        if self.direction == "up" and self.view == "panel":
+            raise ValueError("direction 'up' is for the 'single_line' view")
         if not self.groups and not self.circuits:
             raise ValueError("give the 'circuits' (['lighting', 'sockets', 'cooker'...]), or the 'groups' of circuits after each residual current device")
         if self.groups and self.circuits:

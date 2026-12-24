@@ -217,3 +217,10 @@ def test_errors_say_what_is_wrong(tool, spec, words):
     with pytest.raises(SpecError) as caught:
         get_tool(tool).to_tikz(rc.validate(tool, spec))
     assert words in str(caught.value)
+
+
+def test_an_energy_nobody_gave_is_not_in_the_facts():
+    found = rc.draw("energy_profile", {"type": "profile", "exothermic": True, "activation_energy": 80, "catalysed": {}}, engine="typst").facts
+    assert found["activation_energy_kJ_per_mol"] == 80
+    assert found["drawn_without_value"] == ["enthalpy", "catalysed"]
+    assert not {"enthalpy_kJ_per_mol", "reverse_activation_energy_kJ_per_mol", "catalysed_activation_energy_kJ_per_mol"} & set(found)

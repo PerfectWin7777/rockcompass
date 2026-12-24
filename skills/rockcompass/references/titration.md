@@ -68,6 +68,8 @@ The pH against the volume added.
 | `measurements` | list of [number, number] |  | Measured points [volume in mL, value]. Without concentrations the curve goes through them and E is found on it. |
 | `volume_max` | number (> 0) |  | End of the volume axis, in mL. |
 | `y_range` | [number, number] |  | Range of the vertical axis. |
+| `x_step` | number (> 0) |  | Graduations of the horizontal axis every so many units (mL); chosen when omitted. |
+| `y_step` | number (> 0) |  | Graduations of the vertical axis every so many units: 1 for a line at each pH. |
 | `others` | list of object (`solution`) |  | More curves: the same titration with another analyte. What an item leaves out (its volume, its concentration) is that of 'analyte'. |
 | `indicators` | list of object (`indicator`) |  | Colour change zones: 'phenolphthalein', 'bromothymol_blue', 'methyl_orange'..., or {"name", "low", "high", "acid_color", "base_color"}. |
 | `pKw` | number (≥ 11, ≤ 16) | `14.0` | pKw of water; 14 at 25 degrees C. |
@@ -128,6 +130,8 @@ The conductivity against the volume added: two lines that meet at the equivalenc
 | `measurements` | list of [number, number] |  | Measured points [volume in mL, value]. Without concentrations the curve goes through them and E is found on it. |
 | `volume_max` | number (> 0) |  | End of the volume axis, in mL. |
 | `y_range` | [number, number] |  | Range of the vertical axis. |
+| `x_step` | number (> 0) |  | Graduations of the horizontal axis every so many units (mL); chosen when omitted. |
+| `y_step` | number (> 0) |  | Graduations of the vertical axis every so many units: 1 for a line at each pH. |
 | `quantity` | `conductivity`, `conductance` | `conductivity` | What the measured points are: a conductivity (mS/cm) or a conductance (mS). |
 | `corrected` | true/false | `false` | Conductivity multiplied by (V0 + V) / V0, to cancel the dilution. |
 | `molar_conductivities` | object |  | Molar conductivity of ions the table does not hold, in mS m2/mol: {"Li^+": 3.87}. |
@@ -150,6 +154,8 @@ The potential of a platinum electrode against the volume added.
 | `measurements` | list of [number, number] |  | Measured points [volume in mL, value]. Without concentrations the curve goes through them and E is found on it. |
 | `volume_max` | number (> 0) |  | End of the volume axis, in mL. |
 | `y_range` | [number, number] |  | Range of the vertical axis. |
+| `x_step` | number (> 0) |  | Graduations of the horizontal axis every so many units (mL); chosen when omitted. |
+| `y_step` | number (> 0) |  | Graduations of the vertical axis every so many units: 1 for a line at each pH. |
 | `pH` | number (≥ 0, ≤ 14) | `0.0` | pH of the beaker, for the couples that use H+. |
 | `reference` | `SHE`, `SCE`, `Ag/AgCl` |  | Reference electrode of the potentials drawn; the hydrogen electrode (SHE) when omitted. |
 | `show` | object (`curve_show`) |  |  |

@@ -9,8 +9,8 @@ from ...drafting.scales import physical
 from ...errors import SpecError
 from ...registry import register
 from .._base import BaseTool
-from .._chem import LabSketch, Mixture, Substance, chem, couple_scale, formula_key, known_formula
-from .._physics import TIP, Graph, label_size, sig
+from .._chem import LabGraph, LabSketch, Mixture, Substance, chem, couple_scale, formula_key, known_formula
+from .._physics import TIP, label_size, sig
 from . import schema as s
 
 Point = Tuple[float, float]
@@ -161,8 +161,8 @@ def draw_distribution(spec: s.AcidBaseDiagramSpec) -> LabSketch:
     wanted = None if sc.curves is None else {known_formula(c) for c in sc.curves}
     if wanted is not None and not wanted & set(forms):
         raise SpecError(f"'curves' names none of the forms {', '.join(forms)}")
-    g = Graph(sk, (0.0, 0.0), (w, h), sc.ph_range, (0.0, 100.0), r"$\mathrm{pH}$", r"$\%$", 14 if w > 8 else 7, 5, sc.grid and show, show,
-              show)
+    g = LabGraph(sk, (0.0, 0.0), (w, h), sc.ph_range, (0.0, 100.0), r"$\mathrm{pH}$", r"$\%$", 14 if w > 8 else 7, 5, sc.grid and show, show,
+                 show, steps=(sc.x_step, sc.y_step))
     phs = np.linspace(*sc.ph_range, 600)
     curves = percentages(forms, pka, phs)
     runs = []
@@ -264,7 +264,7 @@ def draw_pka_scale(spec: s.AcidBaseDiagramSpec) -> LabSketch:
     rows, r = _rows(sc), _reaction(sc)
     pair = (r["acid"], r["base"]) if r else None
     yy = couple_scale(sk, rows, pair, r"$\mathrm{p}K_a$", (0.0, 14.0), ("acids", "bases"),
-                      (("stronger and stronger acid", -1), ("stronger and stronger base", 1)), "pKa")
+                      (("stronger and stronger acid", -1), ("stronger and stronger base", 1)), "pKa", down=spec.scene.direction == "down")
     if r and not spec.statement:
         left = f"{chem(r['acid'][1])} + {chem(r['base'][2])}"
         right = f"{chem(r['acid'][2])} + {chem(r['base'][1])}"

@@ -109,6 +109,8 @@ A concentration (or an amount, a volume, a pressure) against time.
 | `label` | text |  | Name of the main curve, when there are several. |
 | `time_unit` | `s`, `ms`, `min`, `h`, `day`, `year` | `s` |  |
 | `duration` | number (> 0) |  | End of the time axis. |
+| `x_step` | number (> 0) |  | Graduations of the horizontal axis every so many units of time; chosen when omitted. |
+| `y_step` | number (> 0) |  | Graduations of the vertical axis every so many units. |
 | `show` | object (`progress_show`) |  |  |
 
 `run`: another curve of the same reaction.

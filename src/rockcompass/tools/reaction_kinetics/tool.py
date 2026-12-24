@@ -9,7 +9,7 @@ import numpy as np
 from ...drafting.scales import physical
 from ...registry import register
 from .._base import BaseTool
-from .._chem import CornerGraph, LabSketch, chem, cross
+from .._chem import CornerGraph, LabGraph, LabSketch, chem, cross
 from .._physics import Graph, clip_line, label_size, nice_step
 from . import engine as e
 from . import schema as s
@@ -71,8 +71,8 @@ class Kinetics:
                   + ([o["final"]] if sc.final else []))
         both = o["product"] is not None or sc.product
         y_name = (f"${name}$" if not both else sk.t("concentration")) + (f" (${unit}$)" if self.numbers and unit not in ("", r"\mathrm{}") else "")
-        g = Graph(sk, (0.0, 0.0), (w, h), (0.0, o["end"]), (0.0, 1.1 * top), self.time_axis(), y_name, 8, 6,
-                  show.grid and self.numbers, self.numbers, self.numbers)
+        g = LabGraph(sk, (0.0, 0.0), (w, h), (0.0, o["end"]), (0.0, 1.1 * top), self.time_axis(), y_name, 8, 6,
+                  show.grid and self.numbers, self.numbers, self.numbers, steps=(sc.x_step, sc.y_step))
         names = []
         if show.curve:
             for k, c in enumerate(o["curves"]):

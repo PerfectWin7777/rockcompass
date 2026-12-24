@@ -73,6 +73,77 @@ def test_eighty_millimetres(tool, name):
     assert not layout.get("crossed_labels") and not layout.get("overlaps")
 
 
+# ------------------------------------------------------------------ the figure the other way round
+
+def other_ways():
+    """Each figure that can be turned, with the field that turns it."""
+    for tool, name in CASES:
+        spec = rc.examples(tool)[name]
+        kind = (spec.get("scene") if isinstance(spec.get("scene"), dict) else {}).get("type", "")
+        if tool == "lab_apparatus":
+            yield tool, name, {"mirror": True}
+        if tool == "wiring_diagram":
+            yield tool, name, {"mirror": True}
+            if spec.get("view") == "developed":
+                yield tool, name, {"orientation": "vertical"}
+                yield tool, name, {"orientation": "vertical", "mirror": True}
+        if tool == "distribution_board" and spec.get("view") != "panel":
+            yield tool, name, {"direction": "up"}
+        if kind in ("pka_scale", "potential_scale"):
+            yield tool, name, {"scene": {**spec["scene"], "direction": "down"}}
+
+
+WAYS = [pytest.param(*case, id="-".join([case[0], case[1], *(k if k != "scene" else "down" for k in case[2])])) for case in other_ways()]
+
+
+def words(source):
+    """What is written on a figure, line by line."""
+    return sorted(re.findall(r"^\\node\[.*?\] at \([^)]*\) (.*);$", source, re.M))
+
+
+@pytest.mark.parametrize("tool,name,way", WAYS)
+def test_a_figure_can_go_the_other_way(tool, name, way, monkeypatch):
+    seen = {}
+    done = _physics.Sketch.done
+
+    def record(self):
+        source = done(self)
+        seen.update(crossed=self.crossed, texts=self.texts, box=self.bounds())
+        return source
+
+    monkeypatch.setattr(_physics.Sketch, "done", record)
+    example = rc.examples(tool)[name]
+    before, after = tikz(tool, copy.deepcopy(example)), tikz(tool, {**copy.deepcopy(example), **way})
+    assert before != after
+    assert words(before) == words(after)                                 # the same texts, none turned over or lost
+    assert not re.search(r"[xy]?scale\s*=\s*-", after)
+    assert seen["crossed"] == []
+    boxes = [t.grow(-0.03) for t in seen["texts"]]
+    assert [(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:] if a.x0 < b.x1 and b.x0 < a.x1 and a.y0 < b.y1 and b.y0 < a.y1] == []
+
+
+@pytest.mark.parametrize("tool,name,way", WAYS)
+def test_the_other_way_at_eighty_millimetres(tool, name, way):
+    pytest.importorskip("typst")
+    figure = rc.draw(tool, {**rc.examples(tool)[name], **way}, engine="typst", print_width=80, font_size=9)
+    figure.pdf()
+    layout = figure.facts["layout"]
+    assert layout["width_mm"] < 80.6 or layout["min_width_mm"] > 80
+    assert not layout.get("crossed_labels") and not layout.get("overlaps")
+
+
+def test_turning_twice_gives_the_figure_back():
+    from rockcompass.tools._turn import turned
+
+    source = tikz("lab_apparatus", rc.examples("lab_apparatus")["reflux_french"])
+    for way in ("mirror", "up", "quarter"):
+        again = turned(turned(source, way), way)
+        assert [re.sub(r"-?\d+\.?\d*", lambda m: f"{float(m.group()):.2f}", line) for line in again.split("\n") if "node" not in line] == \
+            [re.sub(r"-?\d+\.?\d*", lambda m: f"{float(m.group()):.2f}", line) for line in source.split("\n") if "node" not in line]
+
+
+# ------------------------------------------------------------------ labels
+
 #: Labels at the end of their own line: axial and equatorial bonds, the carbon of a Fischer projection.
 ON_A_LINE = {"stereochemistry": r"^(a|e|\$\\mathrm\{C\}\$)$"}
 
