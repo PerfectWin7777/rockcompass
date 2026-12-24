@@ -982,7 +982,7 @@ class Sketch(Drawing):
             return (m[0] + u[0] * s + n[0] * w, m[1] + u[1] * s + n[1] * w)
 
         half, high = {"battery": (0.07, 0.3), "resistor": (0.45, 0.16), "meter": (0.26, 0.26), "source": (0.26, 0.26),
-                      "switch": (0.35, 0.1), "lamp": (0.26, 0.26), "capacitor": (0.07, 0.3),
+                      "switch": (0.35, 0.22), "lamp": (0.26, 0.26), "capacitor": (0.07, 0.3),
                       "inductor": (0.6, 0.16), "wire": (0.0, 0.0)}[kind.split(":")[0]]
         half = min(half, 0.45 * length)
         c = self.color(role)

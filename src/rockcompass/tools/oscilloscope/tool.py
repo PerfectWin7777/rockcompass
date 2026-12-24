@@ -179,6 +179,8 @@ class OscilloscopeTool(BaseTool):
             sk.result("T", 1 / f, "s")
             sk.result("f", f, "Hz")
         for k, c in enumerate(o["channels"]):
-            sk.result("U_m" if len(o["channels"]) == 1 else f"U_{{m{k + 1}}}", c["peak"], "V")
+            peak = "" if c["spec"].shape == "dc" else "m"
+            several = len(o["channels"]) > 1
+            sk.result("U" + (f"_{{{peak}{k + 1 if several else ''}}}" if peak or several else ""), c["peak"], "V")
         if o["shift"]:
             sk.result("\\varphi", abs(o["shift"]), "deg")
