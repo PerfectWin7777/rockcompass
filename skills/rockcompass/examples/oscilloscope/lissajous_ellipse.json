@@ -1,0 +1,15 @@
+{
+  "mode": "xy",
+  "frequency": 100,
+  "channels": [
+    {
+      "amplitude": 4,
+      "volts_per_div": 1
+    },
+    {
+      "amplitude": 3,
+      "volts_per_div": 1,
+      "phase": 50
+    }
+  ]
+}

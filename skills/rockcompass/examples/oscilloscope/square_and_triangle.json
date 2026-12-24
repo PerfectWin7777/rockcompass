@@ -1,0 +1,17 @@
+{
+  "frequency": 1000,
+  "channels": [
+    {
+      "shape": "square",
+      "amplitude": 5,
+      "volts_per_div": 5,
+      "position": 2
+    },
+    {
+      "shape": "triangle",
+      "amplitude": 1,
+      "volts_per_div": 0.5,
+      "position": -1.8
+    }
+  ]
+}

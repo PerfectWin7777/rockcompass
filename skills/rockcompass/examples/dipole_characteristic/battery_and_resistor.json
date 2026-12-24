@@ -1,0 +1,16 @@
+{
+  "results": true,
+  "dipoles": [
+    {
+      "kind": "generator",
+      "emf": 4.5,
+      "resistance": 1.5,
+      "label": "\\text{battery}"
+    },
+    {
+      "kind": "resistor",
+      "resistance": 3,
+      "label": "R"
+    }
+  ]
+}

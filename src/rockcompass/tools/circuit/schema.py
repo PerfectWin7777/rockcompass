@@ -24,6 +24,18 @@ ComponentType = Literal[
     "ammeter",
     "voltmeter",
     "fuse",
+    "potentiometer",
+    "photoresistor",
+    "thermistor",
+    "polarized_capacitor",
+    "cell",
+    "current_source",
+    "square_generator",
+    "zener",
+    "galvanometer",
+    "ohmmeter",
+    "push_button",
+    "box",
 ]
 
 Position = Literal[
@@ -69,8 +81,26 @@ class Branch(Spec):
     component: ComponentType = "wire"
     label: Optional[str] = Field(None, description="Component name, e.g. 'R_1', 'C', 'K', 'E'.")
     value: Optional[str] = Field(None, description="Value, e.g. '100\\\\,\\\\Omega', '10\\\\,\\\\mu F', '6\\\\,V'.")
+    quantity: Optional[float] = Field(None, description=(
+        "The value as a number, in SI units: ohms, farads, henries, volts (the emf of a battery, the RMS voltage of "
+        "an AC source, the back emf of a motor, the threshold of a diode, the voltage of a Zener diode) or amperes. "
+        "The value is then written by itself, and the circuit solved. A 'value' text with its unit works too."))
+    internal_resistance: Optional[float] = Field(None, ge=0, description=(
+        "Internal resistance r of a source, a motor, a coil or a conducting diode, in ohms."))
+    phase: float = Field(0.0, description="Phase of an AC source, in degrees.")
+    wiper: Optional[str] = Field(None, description="Potentiometer: the node of its sliding contact.")
+    position: float = Field(0.5, ge=0, le=1, description="Potentiometer: place of the contact, from from_node (0) "
+                                                         "to to_node (1).")
     current: Optional[Current] = None
     voltage: Optional[Voltage] = None
+
+    @model_validator(mode="after")
+    def _quantities(self) -> "Branch":
+        if self.quantity is not None and self.quantity < 0:
+            raise ValueError("'quantity' is positive: swap from_node and to_node to turn a source round")
+        if self.wiper is not None and self.component != "potentiometer":
+            raise ValueError("only a 'potentiometer' has a 'wiper'")
+        return self
 
 
 class Marker(Spec):
@@ -90,6 +120,14 @@ class NodeLabel(Spec):
 
 class CircuitConfig(Spec):
     scale: float = Field(1.0, gt=0, description="Overall scale of the diagram.")
+    frequency: Optional[float] = Field(None, gt=0, description="Frequency of the AC sources, in Hz: the circuit is "
+                                                               "solved in the sinusoidal regime (RMS values).")
+    results: bool = Field(False, description="Write the computed values beside the current and voltage arrows and "
+                                             "the readings beside the meters.")
+    thevenin: Optional[Tuple[str, str]] = Field(None, description="Two nodes [A, B]: the emf and the internal "
+                                                                  "resistance of the equivalent source are computed.")
+    digits: int = Field(3, ge=2, le=6, description="Significant digits of the values written.")
+    decimal_comma: bool = Field(False, description="Write decimal commas in the computed values.")
 
 
 class CircuitSpec(Spec):
@@ -114,8 +152,13 @@ class CircuitSpec(Spec):
                 value = getattr(branch, end)
                 if value not in counts:
                     problems.append(f"branch {index}: {end} '{value}' is not a node")
+            if branch.wiper is not None and branch.wiper not in counts:
+                problems.append(f"branch {index}: wiper '{branch.wiper}' is not a node")
             if branch.from_node == branch.to_node:
                 problems.append(f"branch {index} starts and ends at the same node '{branch.from_node}'")
+        for node_id in self.config.thevenin or ():
+            if node_id not in counts:
+                problems.append(f"thevenin: '{node_id}' is not a node")
         for node_id in self.junction_dots:
             if node_id not in counts:
                 problems.append(f"junction dot on unknown node '{node_id}'")

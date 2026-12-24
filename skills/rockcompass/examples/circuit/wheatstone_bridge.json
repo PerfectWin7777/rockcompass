@@ -1,0 +1,133 @@
+{
+  "config": {
+    "results": true
+  },
+  "nodes": [
+    {
+      "id": "P",
+      "coords": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        4,
+        2.8
+      ]
+    },
+    {
+      "id": "Q",
+      "coords": [
+        8,
+        0
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        4,
+        -2.8
+      ]
+    },
+    {
+      "id": "M",
+      "coords": [
+        0,
+        -4.6
+      ]
+    },
+    {
+      "id": "N",
+      "coords": [
+        8,
+        -4.6
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "P",
+      "to_node": "C",
+      "component": "resistor",
+      "label": "R_1",
+      "quantity": 100
+    },
+    {
+      "from_node": "C",
+      "to_node": "Q",
+      "component": "resistor",
+      "label": "R_2",
+      "quantity": 200
+    },
+    {
+      "from_node": "P",
+      "to_node": "D",
+      "component": "resistor",
+      "label": "R_3",
+      "quantity": 150
+    },
+    {
+      "from_node": "D",
+      "to_node": "Q",
+      "component": "thermistor",
+      "label": "R_4",
+      "quantity": 320
+    },
+    {
+      "from_node": "C",
+      "to_node": "D",
+      "component": "galvanometer",
+      "current": {
+        "label": "I_G",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "N",
+      "to_node": "M",
+      "component": "battery",
+      "label": "E",
+      "quantity": 6
+    },
+    {
+      "from_node": "M",
+      "to_node": "P",
+      "component": "wire"
+    },
+    {
+      "from_node": "Q",
+      "to_node": "N",
+      "component": "wire"
+    }
+  ],
+  "junction_dots": [
+    "P",
+    "Q",
+    "C",
+    "D"
+  ],
+  "node_labels": [
+    {
+      "node_id": "P",
+      "label": "A",
+      "position": "left"
+    },
+    {
+      "node_id": "Q",
+      "label": "B",
+      "position": "right"
+    },
+    {
+      "node_id": "C",
+      "label": "C",
+      "position": "above"
+    },
+    {
+      "node_id": "D",
+      "label": "D",
+      "position": "below"
+    }
+  ]
+}

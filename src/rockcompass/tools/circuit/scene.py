@@ -98,12 +98,14 @@ class CircuitScene:
         self.points = {node.id: (float(node.coords[0]), float(node.coords[1])) for node in spec.nodes}
 
     def build(self) -> Scene:
-        from .tool import GENERATORS, RECEIVERS
+        from .tool import GENERATORS, RECEIVERS, wiper_path
 
         spec, scene = self.spec, self.scene
         with scene.scope(f"scale={spec.config.scale:g}, transform shape"):
             for branch in spec.branches:
                 self._branch(branch, branch.component in RECEIVERS, branch.component in GENERATORS)
+                if branch.wiper:
+                    scene.line(wiper_path(spec, branch), "-{Stealth[length=2mm, width=1.5mm]}")
             for node_id in spec.junction_dots:
                 scene.circle(self.points[node_id], 1.593 * PT, "draw=black, fill=black", "filldraw")
             for marker in spec.special_markers:
@@ -118,6 +120,8 @@ class CircuitScene:
                 text = safe_math(label.label)
                 if text:
                     scene.node(self.points[label.node_id], f"${text}$", label.position)
+            for x, y, text in getattr(spec, "results_texts", []):
+                scene.node((x, y), text, "anchor=north")
         return scene
 
     # -- pieces ----------------------------------------------------------------------------
@@ -157,6 +161,10 @@ class CircuitScene:
         name, value = safe_math(branch.label), safe_math(branch.value)
         if name or value:
             text = f"${name} = {value}$" if name and value else f"${name or value}$"
+            from .tool import name_below
+
+            if name_below(self.spec, branch):
+                line = _Branch(line.b, line.a)
             self._label(line, part["label"], text)
 
     def _voltage(self, line: _Branch, part: dict, forward: bool, text: str) -> None:
@@ -201,6 +209,11 @@ class CircuitScene:
     def _label(self, line: _Branch, distance: float, text: str) -> None:
         """The component's name, placed as circuitikz's straight labels are."""
         theta = round(line.angle)
+        if theta % 90:                      # a slanted branch: its name is written along it
+            turn = (theta + 90) % 180 - 90
+            side = "south" if (theta - turn) % 360 == 0 else "north"
+            self.scene.node(line.at(0, distance), text, f"anchor={side}, rotate={turn}, inner sep=1pt")
+            return
         labanc = (theta - 90) % 360
         m = theta % 180
         if m > 135:

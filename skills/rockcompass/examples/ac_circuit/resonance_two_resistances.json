@@ -1,0 +1,14 @@
+{
+  "language": "fr",
+  "scene": {
+    "type": "resonance",
+    "R": 50,
+    "L": 0.1,
+    "C": 1e-06,
+    "U": 6,
+    "other_resistances": [
+      120,
+      250
+    ]
+  }
+}

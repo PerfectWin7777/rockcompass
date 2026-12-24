@@ -1,0 +1,31 @@
+{
+  "results": true,
+  "voltage_range": [
+    0,
+    6
+  ],
+  "current_range": [
+    0,
+    0.05
+  ],
+  "series": "R + \\text{LED}",
+  "dipoles": [
+    {
+      "kind": "generator",
+      "emf": 5,
+      "resistance": 5,
+      "label": "G"
+    },
+    {
+      "kind": "led",
+      "threshold": 1.8,
+      "resistance": 10,
+      "label": "\\text{LED}"
+    },
+    {
+      "kind": "resistor",
+      "resistance": 100,
+      "label": "R"
+    }
+  ]
+}

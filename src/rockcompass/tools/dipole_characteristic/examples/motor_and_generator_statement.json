@@ -1,0 +1,1 @@
+{"statement": true, "dipoles": [{"kind": "generator", "emf": 12, "resistance": 2}, {"kind": "receiver", "emf": 6, "resistance": 3, "label": "\\text{motor}"}]}

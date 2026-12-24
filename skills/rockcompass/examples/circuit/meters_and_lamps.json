@@ -1,0 +1,114 @@
+{
+  "config": {
+    "results": true
+  },
+  "nodes": [
+    {
+      "id": "A",
+      "coords": [
+        0,
+        3.4
+      ]
+    },
+    {
+      "id": "B",
+      "coords": [
+        3.2,
+        3.4
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        5.6,
+        3.4
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        10,
+        3.4
+      ]
+    },
+    {
+      "id": "E",
+      "coords": [
+        10,
+        0
+      ]
+    },
+    {
+      "id": "G",
+      "coords": [
+        5.6,
+        0
+      ]
+    },
+    {
+      "id": "F",
+      "coords": [
+        0,
+        0
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "F",
+      "to_node": "A",
+      "component": "cell",
+      "label": "E",
+      "quantity": 4.5,
+      "internal_resistance": 1.5
+    },
+    {
+      "from_node": "A",
+      "to_node": "B",
+      "component": "switch_closed",
+      "label": "K"
+    },
+    {
+      "from_node": "B",
+      "to_node": "C",
+      "component": "ammeter"
+    },
+    {
+      "from_node": "C",
+      "to_node": "G",
+      "component": "lamp",
+      "label": "L_1",
+      "quantity": 30
+    },
+    {
+      "from_node": "C",
+      "to_node": "D",
+      "component": "wire"
+    },
+    {
+      "from_node": "D",
+      "to_node": "E",
+      "component": "lamp",
+      "label": "L_2",
+      "quantity": 20,
+      "voltage": {
+        "label": "U",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "E",
+      "to_node": "G",
+      "component": "wire"
+    },
+    {
+      "from_node": "G",
+      "to_node": "F",
+      "component": "wire"
+    }
+  ],
+  "junction_dots": [
+    "C",
+    "G"
+  ]
+}

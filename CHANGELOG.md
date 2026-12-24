@@ -18,9 +18,27 @@ All notable changes to RockCompass are listed here. Versions follow
     meter, Cotton's balance, parallel conductors;
   - `induction`: rod on rails, Lenz's law, frame through a field, alternator, changing field,
     self-induction, transformer.
+- Four tools for electricity, on the same terms:
+  - `ac_circuit`: phasors in series and in parallel, impedances, u(t) and i(t) with their shift,
+    power, resonance and bandwidth, power factor correction, three-phase systems;
+  - `transient`: charge and discharge of a capacitor, current in a coil, free oscillations of an
+    RLC circuit in its three regimes, energies;
+  - `oscilloscope`: one or two signals on a screen of 10 by 8 divisions, readings, Lissajous
+    figures;
+  - `dipole_characteristic`: current-voltage curves, measured points with their fitted line,
+    operating points.
+- `circuit` solves the circuits it draws when the components have a numerical `quantity`: currents,
+  voltages and powers of every branch in direct current (diodes, Zener diodes and motors included)
+  and in the sinusoidal regime, readings of the meters, equivalent source between two nodes.
+- `circuit`: twelve more components (potentiometer, photoresistor, thermistor, polarized capacitor,
+  cell, current source, square wave generator, Zener diode, galvanometer, ohmmeter, push button,
+  box), in LaTeX and in Typst.
 
 ### Fixed
 
+- `circuit`: the long plate of a battery, its + pole, is now at `to_node`, in agreement with its
+  voltage arrow. Version 0.2.0 drew batteries the other way round.
+- Print layout: a figure whose height was at its limit could stop above the width asked for.
 - Typst: a decimal comma written `{,}` in a formula is no longer followed by a space.
 
 - `plot`: a print width no longer fails with "'PlotSpec' object has no attribute 'width'".

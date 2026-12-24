@@ -1,0 +1,303 @@
+"""The ``transient`` tool: charge, discharge and free oscillations.
+
+Every value comes from :mod:`.engine`; this module only draws.
+"""
+
+import math
+from typing import Any, Dict, List, Tuple
+
+from ...drafting.scales import text_factor
+from ...registry import register
+from .._base import BaseTool
+from .._physics import Graph, Sketch, label_size, signal_graph
+from . import engine as e
+from . import schema as s
+
+OHM = "\\Omega"
+Point = Tuple[float, float]
+UNIT = {"u_C": "V", "u_R": "V", "u_L": "V", "i": "A", "q": "C"}
+ROLE = {"u_C": "second", "u_R": "third", "u_L": "second", "i": "path", "q": "fourth"}
+
+
+def circuit(sk: Sketch, parts: List[Tuple[str, str]], at: Point, currents: bool = True) -> None:
+    """A loop: the source (or a switch) on the left, the others along the top and the right."""
+    x, y = at
+    W, H = 3.0, 2.5
+    a, b, c, d = (x, y + H), (x + W, y + H), (x + W, y), (x, y)
+    sides = [(d, a, "left"), (a, b, "above"), (b, c, "left"), (c, d, "below")]
+    for (kind, label), (p, q, side) in zip(parts, sides[:len(parts)]):
+        if kind == "battery":
+            sk.element(kind, q, p, label, side)               # its + pole on top
+        else:
+            sk.element(kind, p, q, label, side)
+    for p, q, _ in sides[len(parts):]:
+        sk.stroke(p, q)
+    if currents:
+        sk.flow([a, b], "current", 0.12)
+        sk.tag((x + 0.12 * W, y + H), "$i$", "above", "current", distance=0.14)
+
+
+def one_curve(sk: Sketch, origin: Point, size: Tuple[float, float], name: str, f: e.Curve, end: float, blank: bool,
+              breaks: List[float], extra: List[float] = ()) -> Tuple[Graph, float, float]:
+    """A signal against time, cut where it jumps."""
+    ts = [end * k / 600 for k in range(601)]
+    for b in breaks:
+        ts += [b * (1 - 1e-9), b * (1 + 1e-9)]
+    ts = sorted(t for t in ts if t <= end)
+    ys = [f(t) for t in ts]
+    lo, hi = min(ys + list(extra)), max(ys + list(extra))
+    if hi < 1e-9 * abs(lo):
+        hi = 0.0
+    if lo > -1e-9 * abs(hi):
+        lo = 0.0
+    if blank:
+        g, fx, fy = signal_graph(sk, origin, size, (0.0, end), -1.0 if lo < 0 else 0.0, 1.0, ("t", "s"), (name, ""), 6, 0)
+        return g, fx, fy
+    g, fx, fy = signal_graph(sk, origin, size, (0.0, end), lo, hi, ("t", "s"), (name, UNIT[name]))
+    g.curve([(t / fx, y / fy) for t, y in zip(ts, ys)], f"{sk.color(ROLE[name])}, very thick")
+    return g, fx, fy
+
+
+def layout(spec: Any, shown: bool, count: int) -> Tuple[Point, Tuple[float, float], float, Point]:
+    """Origin and size of the first graph, the step to the next one, and the corner of the circuit."""
+    beside = shown and spec.width >= 11
+    h = 2.6 if count == 1 else 2.2 if count == 2 else 1.7
+    if beside:
+        return (5.6, 0.0), (spec.width - 7.2, h if count > 1 else 3.4), h + 1.0, (0.9, 0.2 if count == 1 else -0.9)
+    return (0.0, 0.0), (spec.width - 2.0, h), h + 1.0, (0.5 * spec.width - 2.5, h + 1.2)
+
+
+def exponential(spec: s.TransientSpec, o: Dict[str, Any], parts: List[Tuple[str, str]], data: List[str]) -> Sketch:
+    """The figure shared by RC and RL circuits."""
+    sc = spec.scene
+    sk = Sketch(spec)
+    st = spec.statement
+    names = list(dict.fromkeys(sc.curves))
+    origin, size, step, corner = layout(spec, sc.show.circuit, len(names))
+    if sc.show.circuit:
+        circuit(sk, parts, corner)
+    breaks = [o["turn"]] if o["turn"] else []
+    tau, y = o["tau"], origin[1]
+    for k, name in enumerate(names):
+        f = o["functions"][name]
+        g, fx, fy = one_curve(sk, (origin[0], y), size, name, f, o["end"], st, breaks)
+        y -= step
+        if st:
+            continue
+        first = f(1e-9 * tau)
+        last = f(o["turn"] * (1 - 1e-9)) if o["turn"] else f(50 * tau) if not sc.duration else f(50 * tau)
+        rising = abs(last) > abs(first)
+        if rising:
+            limit = last if not o["turn"] else o["E"] if name == "u_C" else last
+            stop = min(o["turn"] or o["end"], o["end"])
+            g.guide((0, limit / fy), (stop / fx, limit / fy))
+            text = {"u_C": "$E$", "q": "$CE$", "i": "$I$"}.get(name)
+            if text:
+                sk.place_text([((g.x(0.985 * stop / fx), g.y(limit / fy) + 0.07), "south east")], text, "\\small")
+        else:
+            limit = last if abs(last) > 1e-6 * abs(first) else 0.0
+        if k == 0 and sc.show.tangent:
+            top = (tau, limit) if rising else (tau, limit)
+            sk.segment(g.at(0, first / fy), g.at(top[0] / fx, top[1] / fy), f"{sk.color('help')}, semithick, dashed",
+                       register=False)
+        if k == 0 and sc.show.marks:
+            v = f(tau)
+            sk.point(g.at(tau / fx, v / fy), 0.055)
+            g.guide((tau / fx, 0), (tau / fx, max(v, limit) / fy))
+            g.guide((0, v / fy), (tau / fx, v / fy))
+            sk.place_text([((g.x(tau / fx) + 0.06, g.y(0) + 0.06), "south west")], r"$\tau$", "\\small")
+            share = (0.632 if rising else 0.368)
+            word = {"u_C": "E", "i": "I", "q": "CE"}.get(name, "")
+            if word:
+                p = g.at(tau / fx, v / fy)
+                number = f"{share:.2f}".replace(".", "{,}" if spec.comma else ".")
+                sk.place_text([((p[0] + 0.12, p[1] - 0.05), "north west"), ((p[0] + 0.12, p[1] + 0.08), "south west"),
+                               ((p[0] + 0.5, p[1] - 0.3), "north west")], f"${number}\\,{word}$", "\\small")
+    sk.data(*data)
+    return sk
+
+
+def draw_rc(spec: s.TransientSpec) -> Sketch:
+    sc: s.RcScene = spec.scene
+    o = e.rc(spec)
+
+    def text(symbol: str, x: Any, unit: str) -> str:
+        from .._physics import quantity
+
+        return f"${symbol}$" if spec.qualitative or x is None else f"${symbol} = {quantity(x, unit, spec.digits, spec.comma)}$"
+
+    first = ("battery", text("E", sc.emf, "V")) if sc.process != "discharge" else ("switch", "$K$")
+    parts = [first, ("resistor", text("R", sc.resistance, OHM)), ("capacitor", text("C", sc.capacitance, "F"))]
+    data = [f"$E = {quantity_(spec, sc.emf, 'V')}$"] if sc.emf and sc.process == "discharge" else []
+    if sc.time_constant:
+        data.append(rf"$\tau = {quantity_(spec, sc.time_constant, 's')}$")
+    if sc.discharge_resistance:
+        data.append(f"$R' = {quantity_(spec, sc.discharge_resistance, OHM)}$")
+    if not sc.show.circuit:
+        data = [text("E", sc.emf, "V"), text("R", sc.resistance, OHM), text("C", sc.capacitance, "F")] + \
+               ([data[-1]] if data else [])
+    sk = exponential(spec, o, parts, data)
+    if o["computed"]:
+        sk.result("C" if o["computed"] == "capacitance" else "R", o["C"] if o["computed"] == "capacitance" else o["R"],
+                  "F" if o["computed"] == "capacitance" else OHM)
+    if not sc.time_constant:
+        sk.result("\\tau", o["tau"], "s")
+    if sc.discharge_resistance:
+        sk.result("\\tau'", o["tau2"], "s")
+    sk.result("I_0", o["E"] / o["R"], "A")
+    sk.result("W", 0.5 * o["C"] * o["E"] ** 2, "J")
+    return sk
+
+
+def quantity_(spec: Any, x: float, unit: str) -> str:
+    from .._physics import quantity
+
+    return quantity(x, unit, spec.digits, spec.comma)
+
+
+def draw_rl(spec: s.TransientSpec) -> Sketch:
+    sc: s.RlScene = spec.scene
+    o = e.rl(spec)
+
+    def text(symbol: str, x: Any, unit: str) -> str:
+        return f"${symbol}$" if spec.qualitative or x is None else f"${symbol} = {quantity_(spec, x, unit)}$"
+
+    first = ("battery", text("E", sc.emf, "V")) if sc.process != "off" else ("switch", "$K$")
+    coil = "$L, r$" if sc.coil_resistance else text("L", sc.inductance, "H")
+    parts = [first, ("resistor", text("R", sc.resistance, OHM)), ("inductor", coil)]
+    data = []
+    if sc.process == "off" and sc.emf:
+        data.append(text("E", sc.emf, "V"))
+    if sc.coil_resistance:
+        data += [text("L", sc.inductance, "H")] * (sc.inductance is not None) + [text("r", sc.coil_resistance, OHM)]
+    if sc.time_constant:
+        data.append(rf"$\tau = {quantity_(spec, sc.time_constant, 's')}$")
+    if not sc.show.circuit:
+        data = [text("E", sc.emf, "V"), text("R", sc.resistance, OHM)] + data
+        if not sc.coil_resistance and sc.inductance:
+            data.append(text("L", sc.inductance, "H"))
+    sk = exponential(spec, o, parts, list(dict.fromkeys(data)))
+    if o["computed"] == "inductance":
+        sk.result("L", o["L"], "H")
+    if not sc.time_constant:
+        sk.result("\\tau", o["tau"], "s")
+    sk.result("I", o["I"], "A")
+    sk.result("W", 0.5 * o["L"] * o["I"] ** 2, "J")
+    return sk
+
+
+def draw_rlc(spec: s.TransientSpec) -> Sketch:
+    sc: s.RlcScene = spec.scene
+    sk = Sketch(spec)
+    st = spec.statement
+    o = e.rlc(spec)
+    main, end = o["main"], o["end"]
+    names = list(dict.fromkeys(sc.curves))
+    origin, size, step, corner = layout(spec, sc.show.circuit, len(names))
+
+    def text(symbol: str, x: Any, unit: str) -> str:
+        return f"${symbol}$" if spec.qualitative or x is None else f"${symbol} = {quantity_(spec, x, unit)}$"
+
+    if sc.show.circuit:
+        W, H = 3.0, 2.5
+        x, y = corner
+        sk.element("capacitor", (x, y + H), (x, y), text("C", sc.capacitance, "F"), "left")
+        sk.element("switch", (x, y + H), (x + W, y + H), "$K$", "above")
+        sk.element("inductor", (x + W, y + H), (x + W, y), text("L", sc.inductance, "H"), "left")
+        if sc.resistance or sc.other_resistances:
+            sk.element("resistor", (x + W, y), (x, y), "$R$" if sc.other_resistances else text("R", sc.resistance, OHM), "below")
+        else:
+            sk.stroke((x + W, y), (x, y))
+    y = origin[1]
+    for name in names:
+        if name == "energies":
+            curves = e.energies(o)
+            top = 0.5 * o["C"] * o["U"] ** 2
+            g, fx, fy = signal_graph(sk, (origin[0], y), size, (0.0, end), 0.0, top, ("t", "s"), ("W", "" if st else "J"),
+                                     y_ticks=0 if st else 4)
+            if not st:
+                for j, (n, f) in enumerate(curves):
+                    g.curve([(end * k / 600 / fx, f(end * k / 600) / fy) for k in range(601)], sk.series(j, "thick"))
+                x = origin[0] + size[0]
+                for j, (n, _) in enumerate(curves):
+                    w, _h = label_size(f"${n}$")
+                    yy = y + size[1] + 0.12
+                    xx = x - (len(curves) - 1 - j) * 1.35 * text_factor()
+                    sk.segment((xx - w - 0.55, yy), (xx - w - 0.08, yy), sk.series(j, "thick"), register=False)
+                    sk.write((xx, yy), f"${n}$", "east")
+            y -= step
+            continue
+        f = main["u"] if name == "u_C" else main["i"]
+        reach = [o["U"], -o["U"] * (1.0 if main["w"] and not main["a"] else 0.0)] if name == "u_C" else []
+        g, fx, fy = one_curve(sk, (origin[0], y), size, name, f, end, st, [], reach)
+        if not st and name == "u_C":
+            if o["others"]:
+                for j, other in enumerate(o["others"], 1):
+                    g.curve([(end * k / 500 / fx, other["u"](end * k / 500) / fy) for k in range(501)], sk.series((j, 0, 2, 3)[j % 4] if j == 1 else j + 1))
+                _legend(sk, spec, sc, o, (origin[0] + size[0], y + size[1] + 0.1))
+            elif main["w"]:
+                if main["a"] and sc.show.envelope:
+                    amp = o["U"] * math.hypot(1, main["a"] / main["w"])
+                    for sign in (1, -1):
+                        points = [(end * k / 200, sign * amp * math.exp(-main["a"] * end * k / 200)) for k in range(201)]
+                        g.curve([(t / fx, v / fy) for t, v in points], f"{sk.color('help')}, thin, dashed")
+                T = 2 * math.pi / main["w"]
+                if sc.show.period and 2 * T <= end * 1.001:
+                    t1, t2 = T, 2 * T
+                    top = g.y(max(f(t1), f(t2)) / fy) + 0.22
+                    for t in (t1, t2):
+                        sk.segment((g.x(t / fx), g.y(f(t) / fy)), (g.x(t / fx), top + 0.08), f"{sk.color('help')}, very thin",
+                                   register=False)
+                    label = "T" if main["a"] else "T_0"
+                    name = f"${label}$" if spec.qualitative else f"${label} = {sk.q(T, 's')}$"
+                    if label_size(name)[0] > g.x(t2 / fx) - g.x(t1 / fx) - 0.1:       # its value goes with the results
+                        name = f"${label}$"
+                    sk.measure((g.x(t1 / fx), top), (g.x(t2 / fx), top), name)
+        y -= step
+    data = [text("U_0", sc.initial_voltage, "V")]
+    if not sc.show.circuit:
+        data += [text("L", sc.inductance, "H"), text("C", sc.capacitance, "F")]
+        if sc.resistance and not sc.other_resistances:
+            data.append(text("R", sc.resistance, OHM))
+    sk.data(*data)
+    sk.result("T_0", o["T0"], "s")
+    if main["w"] and main["a"]:
+        sk.result("T", 2 * math.pi / main["w"], "s")
+    sk.result("R_c", main["critical"], OHM)
+    sk.result("W_0", 0.5 * o["C"] * o["U"] ** 2, "J")
+    return sk
+
+
+def _legend(sk: Sketch, spec: Any, sc: Any, o: Dict[str, Any], at: Point) -> None:
+    x, y = at
+    styles = [f"{sk.color('second')}, very thick"] + [sk.series((j, 0, 2, 3)[j % 4] if j == 1 else j + 1)
+                                                      for j in range(1, len(o["others"]) + 1)]
+    for j, (r, style) in enumerate(zip([sc.resistance] + [k["R"] for k in o["others"]], styles)):
+        text = f"$R = {quantity_(spec, r, OHM)}$" if not spec.qualitative else f"$R_{{{j + 1}}}$"
+        w, h = label_size(text)
+        yy = y - j * (h + 0.1)
+        sk.segment((x - w - 0.7, yy), (x - w - 0.1, yy), style, register=False)
+        sk.write((x, yy), text, "east")
+
+
+DRAW = {"rc": draw_rc, "rl": draw_rl, "rlc": draw_rlc}
+
+
+@register
+class TransientTool(BaseTool):
+    name = "transient"
+    reads_tikz = True
+    aliases = ("rc_circuit", "rl_circuit", "rlc_circuit", "capacitor_charge", "electrical_oscillations")
+    domain = "physics"
+    layout_strategy = "width"
+    layout_width_field = "width"
+    summary = ("Transient regimes: charge and discharge of a capacitor, current in a coil, free oscillations of an RLC "
+               "circuit (damped, critical, aperiodic), with time constants, periods and energies computed and the "
+               "curves of voltages and currents.")
+    spec_model = s.TransientSpec
+
+    def to_tikz(self, spec: s.TransientSpec) -> str:
+        return DRAW[spec.scene.type](spec).done()
+
+    def facts(self, spec: s.TransientSpec) -> Dict[str, Any]:
+        return getattr(e, spec.scene.type)(spec)["facts"]

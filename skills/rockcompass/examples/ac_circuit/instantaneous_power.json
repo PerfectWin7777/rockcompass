@@ -1,0 +1,11 @@
+{
+  "results": true,
+  "scene": {
+    "type": "signals",
+    "voltage": 230,
+    "current": 2,
+    "phase": 40,
+    "frequency": 50,
+    "show_power": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "results": true,
+  "frequency": 250,
+  "time_per_div": 0.0005,
+  "channels": [
+    {
+      "amplitude": 6,
+      "volts_per_div": 2,
+      "label": "u"
+    },
+    {
+      "amplitude": 4,
+      "volts_per_div": 2,
+      "phase": -45,
+      "label": "u_C"
+    }
+  ]
+}

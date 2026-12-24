@@ -1,0 +1,1 @@
+{"results": true, "scene": {"type": "power", "loads": [{"power": 4000, "power_factor": 0.7}], "voltage": 230, "target_power_factor": 0.93}}

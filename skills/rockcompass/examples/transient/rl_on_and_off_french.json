@@ -1,0 +1,12 @@
+{
+  "language": "fr",
+  "results": true,
+  "type": "rl",
+  "process": "on_off",
+  "emf": 12,
+  "resistance": 100,
+  "inductance": 0.5,
+  "curves": [
+    "i"
+  ]
+}

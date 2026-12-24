@@ -1,0 +1,15 @@
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "rlc",
+    "U0": 6,
+    "L": 0.2,
+    "C": 5e-06,
+    "curves": [
+      "u_C",
+      "i",
+      "energies"
+    ]
+  }
+}

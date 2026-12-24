@@ -1,0 +1,16 @@
+{
+  "results": true,
+  "frequency": 50,
+  "channels": [
+    {
+      "shape": "rectified",
+      "amplitude": 12,
+      "volts_per_div": 5
+    },
+    {
+      "shape": "dc",
+      "amplitude": 7.6,
+      "volts_per_div": 5
+    }
+  ]
+}

@@ -34,7 +34,15 @@ BUILTIN_TOOLS = (
     "stratigraphic_log",
     "plot",
     "project_schedule",
-    "age_pyramid", "climate_chart", "pedigree", "punnett_square", "truth_table", "karnaugh_map", "logic_diagram", "timing_diagram",
+    "ac_circuit",
+    "age_pyramid",
+    "climate_chart",
+    "pedigree",
+    "punnett_square",
+    "truth_table",
+    "karnaugh_map",
+    "logic_diagram",
+    "timing_diagram",
     "reinforced_concrete",
     "rose_diagram",
     "school_map",
@@ -44,6 +52,9 @@ BUILTIN_TOOLS = (
     "ternary",
     "timeline",
     "variation",
+    "transient",
+    "oscilloscope",
+    "dipole_characteristic",
 )
 
 _loaded = False

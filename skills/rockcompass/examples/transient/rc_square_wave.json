@@ -1,0 +1,17 @@
+{
+  "results": true,
+  "scene": {
+    "type": "rc",
+    "process": "charge_discharge",
+    "E": 5,
+    "R": 1000,
+    "C": 1e-06,
+    "curves": [
+      "u_C",
+      "i"
+    ],
+    "show": {
+      "tangent": false
+    }
+  }
+}

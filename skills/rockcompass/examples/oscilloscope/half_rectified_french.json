@@ -1,0 +1,20 @@
+{
+  "language": "fr",
+  "results": true,
+  "frequency": 50,
+  "channels": [
+    {
+      "amplitude": 10,
+      "volts_per_div": 5,
+      "position": 2,
+      "label": "u"
+    },
+    {
+      "shape": "half_rectified",
+      "amplitude": 9.4,
+      "volts_per_div": 5,
+      "position": -2,
+      "label": "u_R"
+    }
+  ]
+}

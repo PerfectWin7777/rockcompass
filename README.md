@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Exact scientific figures from validated JSON.</b><br>
-  43 drawing tools for mathematics, physics, chemistry, biology, geology, geography,
+  47 drawing tools for mathematics, physics, chemistry, biology, geology, geography,
   civil and mechanical engineering, electronics and history, drawn with LaTeX or
   Typst into PNG, PDF and SVG, with the values behind every figure.
 </p>
@@ -86,7 +86,7 @@ requests followed through every step.
 
 ## Gallery
 
-Every image here was drawn by RockCompass from one of the 310 JSON examples that ship
+Every image here was drawn by RockCompass from one of the 351 JSON examples that ship
 with it. Click an image to see its JSON and the facts computed from it.
 
 <table>
@@ -97,9 +97,11 @@ with it. Click an image to see its JSON and the facts computed from it.
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#grain_size-sandy-soil-sieve-masses"><img src="docs/gallery/grain_size/sandy_soil_sieve_masses.png" alt="grain_size: sandy_soil_sieve_masses" height="160"></a><br><sub><code>grain_size</code> · sieve analysis, Casagrande chart, USCS and GTR</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#pedigree-albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#project_schedule-site-gantt-solution"><img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="project_schedule: site_gantt_solution" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#electric_field-dipole-field"><img src="docs/gallery/electric_field/dipole_field.png" alt="electric_field: dipole_field" height="160"></a><br><sub><code>electric_field</code> · field lines and equipotentials</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#charged_particle-potassium-isotopes"><img src="docs/gallery/charged_particle/potassium_isotopes.png" alt="charged_particle: potassium_isotopes" height="160"></a><br><sub><code>charged_particle</code> · two isotopes in a mass spectrograph</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#magnetic_field-helmholtz-coils"><img src="docs/gallery/magnetic_field/helmholtz_coils.png" alt="magnetic_field: helmholtz_coils" height="160"></a><br><sub><code>magnetic_field</code> · Helmholtz coils and the field on their axis</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/gallery/README.md#laplace_force-moving-coil-meter"><img src="docs/gallery/laplace_force/moving_coil_meter.png" alt="laplace_force: moving_coil_meter" height="160"></a><br><sub><code>laplace_force</code> · moving coil meter</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#induction-loop-through-a-field"><img src="docs/gallery/induction/loop_through_a_field.png" alt="induction: loop_through_a_field" height="160"></a><br><sub><code>induction</code> · flux, emf and current of a moving frame</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#induction-transformer"><img src="docs/gallery/induction/transformer.png" alt="induction: transformer" height="160"></a><br><sub><code>induction</code> · transformer with its load</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#circuit-wheatstone-bridge"><img src="docs/gallery/circuit/wheatstone_bridge.png" alt="circuit: wheatstone_bridge" height="160"></a><br><sub><code>circuit</code> · Wheatstone bridge, solved</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#transient-rc-charge"><img src="docs/gallery/transient/rc_charge.png" alt="transient: rc_charge" height="160"></a><br><sub><code>transient</code> · charge of a capacitor</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#ac_circuit-series-rlc-phasors"><img src="docs/gallery/ac_circuit/series_rlc_phasors.png" alt="ac_circuit: series_rlc_phasors" height="160"></a><br><sub><code>ac_circuit</code> · Fresnel's construction of an RLC circuit</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/README.md#ac_circuit-resonance-two-resistances"><img src="docs/gallery/ac_circuit/resonance_two_resistances.png" alt="ac_circuit: resonance_two_resistances" height="160"></a><br><sub><code>ac_circuit</code> · sharp and flat resonance</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#oscilloscope-phase-shift-rc"><img src="docs/gallery/oscilloscope/phase_shift_rc.png" alt="oscilloscope: phase_shift_rc" height="160"></a><br><sub><code>oscilloscope</code> · two channels of an oscilloscope</sub></td><td align="center" width="33%"><a href="docs/gallery/README.md#dipole_characteristic-lamp-operating-point-french"><img src="docs/gallery/dipole_characteristic/lamp_operating_point_french.png" alt="dipole_characteristic: lamp_operating_point_french" height="160"></a><br><sub><code>dipole_characteristic</code> · operating point of a lamp</sub></td></tr>
 </table>
 
-The [full gallery](docs/gallery/README.md) shows all 310 examples with their JSON and
+The [full gallery](docs/gallery/README.md) shows all 351 examples with their JSON and
 their facts; the PNG and SVG files are in [`docs/gallery/`](docs/gallery).
 
 ## LaTeX or Typst
@@ -177,7 +179,7 @@ speed, or on a machine without TeX. To install either or both, see
 - [How it works](#how-it-works) and the [Gallery](#gallery)
 - [LaTeX or Typst](#latex-or-typst): figures drawn by both engines, side by side, and the measurements
 - [Quick start](#quick-start)
-- [From a sentence to a figure](#from-a-sentence-to-a-figure): five requests followed
+- [From a sentence to a figure](#from-a-sentence-to-a-figure): six requests followed
   from the sentence to the JSON, the LaTeX and the figure
 - [Installation](#installation)
   - [Which command to use](#which-command-to-use)
@@ -192,7 +194,7 @@ speed, or on a machine without TeX. To install either or both, see
 - [Command line](#command-line)
 - [Use it from an AI assistant](#use-it-from-an-ai-assistant):
   [MCP server](#mcp-server), [agent skill](#agent-skill)
-- [The tools](#the-tools): the 43 tools, each with its JSON
+- [The tools](#the-tools): the 47 tools, each with its JSON
 - [Examples and tests](#examples-and-tests)
 - [Writing your own tool](#writing-your-own-tool)
 - [Roadmap](#roadmap)
@@ -243,7 +245,7 @@ RockCompass does not read sentences itself. The step from a sentence to the JSON
 specification is made by you, or by an AI assistant connected through the
 [MCP server](#mcp-server) or the [agent skill](#agent-skill): the assistant reads the
 tool's guide, writes the specification, and RockCompass validates it, draws the figure
-and returns the facts. The five requests below are followed through every step.
+and returns the facts. The six requests below are followed through every step.
 
 ### 1. A beam for a mechanics exercise
 
@@ -490,6 +492,65 @@ frame goes in (counterclockwise, for 0.2 s) and while it goes out (clockwise, fr
 0.8 s), nothing flows while it is wholly inside, and the force that holds it back is 1.6 mN.
 With `"statement": true` the same specification draws the exercise: the frame, its data and
 empty axes.
+
+### 6. A circuit with two batteries
+
+**The request**
+
+> A 12 V battery of internal resistance 1 Ω in series with 100 Ω, a 6 V battery in series with
+> 220 Ω, both across a 150 Ω resistor. Draw the circuit and find the three currents.
+
+**The JSON specification** for the `circuit` tool
+
+<!-- tool: circuit -->
+```json
+{
+  "config": {"results": true},
+  "nodes": [
+    {"id": "A", "coords": [0, 3.2]}, {"id": "B", "coords": [4.4, 3.2]},
+    {"id": "C", "coords": [9.2, 3.2]}, {"id": "D", "coords": [9.2, 0]},
+    {"id": "E", "coords": [4.4, 0]}, {"id": "F", "coords": [0, 0]}
+  ],
+  "branches": [
+    {"from_node": "F", "to_node": "A", "component": "battery", "label": "E_1",
+     "quantity": 12, "internal_resistance": 1},
+    {"from_node": "A", "to_node": "B", "component": "resistor", "label": "R_1",
+     "quantity": 100, "current": {"label": "I_1"}},
+    {"from_node": "B", "to_node": "C", "component": "resistor", "label": "R_2",
+     "quantity": 220, "current": {"label": "I_2", "direction": "backward"}},
+    {"from_node": "D", "to_node": "C", "component": "battery", "label": "E_2", "quantity": 6},
+    {"from_node": "B", "to_node": "E", "component": "resistor", "label": "R_3",
+     "quantity": 150, "current": {"label": "I_3"}, "voltage": {"label": "U_3"}},
+    {"from_node": "F", "to_node": "E"}, {"from_node": "E", "to_node": "D"}
+  ],
+  "junction_dots": ["B", "E"],
+  "node_labels": [
+    {"node_id": "B", "label": "A", "position": "above"},
+    {"node_id": "E", "label": "B", "position": "below"}
+  ]
+}
+```
+
+<details>
+<summary><b>The LaTeX</b> it becomes (first lines of the TikZ)</summary>
+
+```latex
+\draw (n5) to[battery2, invert, l={$E_1 = 12\,\mathrm{V}$}] (n0);
+\draw (n0) to[R, l={$R_1 = 100\,\Omega$}, i={$I_1$}] (n1);
+\draw (n1) to[R, l={$R_2 = 220\,\Omega$}, i<={$I_2$}] (n2);
+% ... the second mesh, the arrows and the line of results
+```
+
+</details>
+
+**The figure**
+
+<p align="center"><img src="docs/gallery/circuit/two_meshes_solved.png" alt="Circuit with two batteries and three resistors, with its three currents computed" width="620"></p>
+
+**The facts**: I₁ = 50.3 mA leaves the 12 V battery and I₃ = 46.1 mA goes down through the
+150 Ω resistor. I₂ comes out negative, -4.18 mA: the current goes into the 6 V battery, which
+is being charged. The voltage between A and B is 6.92 V, and the facts give the voltage, the
+current and the power of every branch.
 
 ## Installation
 
@@ -744,7 +805,8 @@ legible as the full-width one. RockCompass finds the width by measuring the PDF
 
 - most tools scale their coordinates;
 - `plot`, `chart`, `grain_size`, `climate_chart`, `age_pyramid`, `optics`, `timeline`, `timing_diagram`,
-  `cross_section`, `stereonet`, `rose_diagram`, `electric_field`, `charged_particle`, `magnetic_field`,
+  `cross_section`, `stereonet`, `rose_diagram`, `ac_circuit`, `transient`,
+  `oscilloscope`, `dipole_characteristic`, `electric_field`, `charged_particle`, `magnetic_field`,
   `laplace_force` and `induction` are laid out again at the
   new width, so axes and ticks are placed for it;
 - technical drawings (`building_plan`, `foundation_section`, `mechanical_drawing`,
@@ -972,7 +1034,11 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 | `variation` | `variation_table` | mathematics | Variation tables: derivative sign, arrows, extrema, asymptotes, forbidden values | [guide](src/rockcompass/tools/variation/guide.md) |
 | `sign` | `sign_table` | mathematics | Sign tables: the sign of each factor and of the whole expression | [guide](src/rockcompass/tools/sign/guide.md) |
 | `graph` | `graph_drawing` | mathematics | Graphs, directed or not, weighted or not | [guide](src/rockcompass/tools/graph/guide.md) |
-| `circuit` | `electrical_circuit` | physics | Electrical circuits with CircuiTikZ | [guide](src/rockcompass/tools/circuit/guide.md) |
+| `circuit` | `electrical_circuit` | physics | Electrical circuits with 27 components, solved by Kirchhoff's laws in direct and alternating current | [guide](src/rockcompass/tools/circuit/guide.md) |
+| `ac_circuit` | `alternating_current`, `phasor_diagram`, `fresnel_diagram`, `rlc_resonance`, `power_triangle`, `three_phase` | physics | Phasors of RLC circuits, triangle of impedances, u(t) and i(t), instantaneous power, resonance, powers and their correction, three-phase systems | [guide](src/rockcompass/tools/ac_circuit/guide.md) |
+| `transient` | `rc_circuit`, `rl_circuit`, `rlc_circuit`, `capacitor_charge`, `electrical_oscillations` | physics | Charge and discharge of a capacitor, current in a coil, damped and undamped oscillations of an RLC circuit, energies | [guide](src/rockcompass/tools/transient/guide.md) |
+| `oscilloscope` | `scope`, `oscillogram`, `oscillograph`, `lissajous` | physics | The screen of an oscilloscope: sine, square, triangle, sawtooth and rectified signals, settings, readings, Lissajous figures | [guide](src/rockcompass/tools/oscilloscope/guide.md) |
+| `dipole_characteristic` | `characteristic`, `iv_curve`, `current_voltage_characteristic`, `operating_point`, `load_line` | physics | Current-voltage curves of resistors, generators, motors, diodes, LEDs, Zener diodes and lamps, measured points, operating points | [guide](src/rockcompass/tools/dipole_characteristic/guide.md) |
 | `electric_field` | `electrostatics`, `point_charges`, `coulomb`, `field_lines_of_charges`, `plane_capacitor` | physics | Point charges with computed field lines and equipotentials, the field at a point, Coulomb forces, plane capacitors, charged pendulums, dipoles | [guide](src/rockcompass/tools/electric_field/guide.md) |
 | `charged_particle` | `lorentz_force`, `particle_in_field`, `mass_spectrometer`, `electron_deflection`, `cyclotron`, `hall_effect` | physics | Electric and magnetic deflection up to a screen, circles in a magnetic field, mass spectrograph, velocity selector, cyclotron, Hall effect | [guide](src/rockcompass/tools/charged_particle/guide.md) |
 | `magnetic_field` | `magnetostatics`, `solenoid`, `bar_magnet`, `magnetic_field_lines`, `biot_savart` | physics | Field lines of wires, loops, Helmholtz coils, solenoids, bar and horseshoe magnets, compass needles, a compass in a coil | [guide](src/rockcompass/tools/magnetic_field/guide.md) |
@@ -1215,10 +1281,11 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 - **Automatic layout:** the width of the label column grows with the longest label.
 - **Facts:** `expression`, `zeros`, `forbidden_values`, `positive_on`, `negative_on`.
 
-### `circuit`: electrical circuits
+### `circuit`: electrical circuits, drawn and solved
 
 <p align="center">
   <img src="docs/gallery/circuit/series_lamp.png" alt="Series circuit with a lamp" height="170">
+  <img src="docs/gallery/circuit/two_meshes_solved.png" alt="Two meshes with their currents computed" height="170">
   <img src="docs/gallery/circuit/rlc_oscilloscope.png" alt="RLC circuit with oscilloscope channels" height="170">
 </p>
 
@@ -1245,9 +1312,14 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 ```
 
 - You place the nodes; each branch joins two nodes through one component:
-  `resistor`, `variable_resistor`, `capacitor`, `inductor`, `lamp`, `motor`, `diode`, `led`,
-  `fuse`, `battery`, `ac_generator`, `ammeter`, `voltmeter`, `switch_open`,
-  `switch_closed`, `wire`.
+  `resistor`, `variable_resistor`, `potentiometer`, `photoresistor`, `thermistor`, `capacitor`,
+  `polarized_capacitor`, `inductor`, `lamp`, `motor`, `diode`, `led`, `zener`, `fuse`, `battery`,
+  `cell`, `ac_generator`, `square_generator`, `current_source`, `ammeter`, `voltmeter`,
+  `galvanometer`, `ohmmeter`, `switch_open`, `switch_closed`, `push_button`, `box`, `wire`.
+- Give the values as numbers (`quantity`, in SI units) and the circuit is **solved**: every current,
+  voltage and power, in direct current or, with `config.frequency`, in the sinusoidal regime.
+  `config.results` writes the values of the arrows under the diagram and the readings beside the
+  meters; `config.thevenin` gives the equivalent source seen from two nodes.
 - Each branch can carry a label, a value, a current arrow and a voltage arrow, in either
   direction. Voltages follow the receiver convention on receivers and the generator
   convention on sources.
@@ -1256,7 +1328,7 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 - **Checked:** every branch joins two existing, distinct nodes; node ids are unique;
   every problem is reported at once.
 - **Facts:** `components` (count per type), `sources`, `independent_loops`,
-  `connected_parts`, `open_switch`.
+  `connected_parts`, `open_switch`, and `solution` (or `not_solved` with the reason).
 
 ### `electric_field`: electric fields, with their lines computed
 
@@ -1369,6 +1441,99 @@ insensitive, `-` and `_` are interchangeable, and each tool also answers to an a
 - **Checked:** times that increase, turns and voltages of a transformer that agree.
 - **Facts:** flux, emf, current and its direction, braking force, limit speed, peak and RMS values, induced faces,
   ratio, powers.
+
+### `ac_circuit`: alternating current
+
+<p align="center">
+  <img src="docs/gallery/ac_circuit/series_rlc_phasors.png" alt="Phasors of a series RLC circuit" height="170">
+  <img src="docs/gallery/ac_circuit/resonance_two_resistances.png" alt="Resonance curves for three resistances" height="170">
+</p>
+
+```json
+{
+  "scene": {
+    "type": "phasors", "resistance": 60, "inductance": 0.4,
+    "capacitance": 4e-5, "voltage": 120, "frequency": 50
+  },
+  "results": true
+}
+```
+
+- Scenes: `phasors`, `signals`, `resonance`, `power`, `three_phase`. `voltage` and `current` are RMS values.
+- In series the current is the reference, in parallel the voltage; a real coil has its `coil_resistance`.
+- **Checked:** the values each scene needs; the error names the missing one.
+- **Facts:** impedance, reactances, current, phase, powers, time shift, resonance frequency, bandwidth, quality
+  factor, capacitor that corrects a power factor, line and phase values.
+
+### `transient`: RC, RL and RLC circuits
+
+<p align="center">
+  <img src="docs/gallery/transient/rc_charge.png" alt="Charge of a capacitor with its circuit" height="170">
+  <img src="docs/gallery/transient/rlc_damped.png" alt="Damped oscillations with their envelope" height="170">
+</p>
+
+```json
+{
+  "scene": {
+    "type": "rc", "emf": 12, "resistance": 10000, "capacitance": 1e-4
+  },
+  "results": true
+}
+```
+
+- Scenes: `rc`, `rl`, `rlc`. The circuit is drawn beside the curves, or above them on a narrow page.
+- The tangent at the origin, the 63 % mark, the envelope and the pseudo-period can each be switched off with `show`.
+- In a statement the axes are empty, without a scale that would give the answer away.
+- **Facts:** time constant, half-life, largest current, charge and energy, periods, critical resistance, regime,
+  logarithmic decrement.
+
+### `oscilloscope`: the screen of an oscilloscope
+
+<p align="center">
+  <img src="docs/gallery/oscilloscope/phase_shift_rc.png" alt="Two sines and their time shift" height="170">
+  <img src="docs/gallery/oscilloscope/lissajous_three_two.png" alt="Lissajous figure with frequencies 3 to 2" height="170">
+</p>
+
+```json
+{
+  "frequency": 250,
+  "time_per_div": 0.0005,
+  "channels": [
+    {"amplitude": 6, "volts_per_div": 2, "label": "u"},
+    {"amplitude": 4, "volts_per_div": 2, "phase": -45, "label": "u_C"}
+  ],
+  "results": true
+}
+```
+
+- Signals are given in volts and hertz, or as read on the screen, in divisions. A setting left out is chosen in
+  the 1, 2, 5 series.
+- `mode: "xy"` draws channel 2 against channel 1.
+- **Facts:** peak, peak-to-peak, mean and RMS values, period and frequency, time shift and phase, and a note when a
+  signal leaves the screen.
+
+### `dipole_characteristic`: characteristics and operating points
+
+<p align="center">
+  <img src="docs/gallery/dipole_characteristic/lamp_operating_point_french.png" alt="Operating point of a lamp" height="170">
+  <img src="docs/gallery/dipole_characteristic/measured_generator_fit.png" alt="Measured points of a battery and the fitted line" height="170">
+</p>
+
+```json
+{
+  "dipoles": [
+    {"kind": "generator", "emf": 6, "resistance": 5, "label": "\\text{battery}"},
+    {"kind": "lamp", "label": "\\text{lamp}",
+     "points": [[0.5, 0.12], [1, 0.2], [2, 0.32], [3, 0.41], [4, 0.48], [5, 0.54], [6, 0.59]]}
+  ],
+  "results": true
+}
+```
+
+- `axes` puts the current or the voltage on the vertical axis; `series` adds receivers in series.
+- `measured` with `fit: true` draws the least squares line and gives R, or E and r.
+- **Facts:** short-circuit current, fitted values with R2, resistance of a lamp at each point, voltage, current and
+  power at each operating point.
 
 ### `graph`: graphs
 
@@ -2279,7 +2444,7 @@ blank to be drawn. `facts` gives every wave and the sequence of states.
 
 ### Examples
 
-Every tool ships with ready-made specifications, 310 in all, written to be used as they
+Every tool ships with ready-made specifications, 351 in all, written to be used as they
 are or as a starting point. They live next to each tool, in
 `src/rockcompass/tools/<tool>/examples/`, and are reached from anywhere:
 
@@ -2387,10 +2552,9 @@ mhchem, tikz-3dplot) is in
 
 Not built yet:
 
-- more tools: a circuit solver (Kirchhoff, phasors, resonance, transients),
-  pH and conductimetric titrations, molecular genetics (transcription, translation,
-  mutations, linkage maps, gels, restriction maps), probability trees, shortest paths,
-  and a second geology pack (Hjulstrom diagram, time scale, hypsometric curve, P-T paths);
+- more tools: pH and conductimetric titrations, molecular genetics (transcription,
+  translation, mutations, linkage maps, gels, restriction maps), probability trees,
+  shortest paths, and a second geology pack (Hjulstrom diagram, time scale, hypsometric curve, P-T paths);
 - `describe()`: a figure from a sentence in plain language, through a language model that
   fills a specification which RockCompass then validates;
 - figure from a photo: a photographed diagram (a blackboard, an old exam) is recognised

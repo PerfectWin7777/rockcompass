@@ -1,0 +1,101 @@
+{
+  "config": {
+    "results": true,
+    "frequency": 50
+  },
+  "nodes": [
+    {
+      "id": "A",
+      "coords": [
+        0,
+        3.2
+      ]
+    },
+    {
+      "id": "B",
+      "coords": [
+        4,
+        3.2
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        8,
+        3.2
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        8,
+        0
+      ]
+    },
+    {
+      "id": "F",
+      "coords": [
+        0,
+        0
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "F",
+      "to_node": "A",
+      "component": "ac_generator",
+      "label": "U",
+      "quantity": 230
+    },
+    {
+      "from_node": "A",
+      "to_node": "B",
+      "component": "resistor",
+      "label": "R",
+      "quantity": 100,
+      "current": {
+        "label": "I",
+        "direction": "forward"
+      },
+      "voltage": {
+        "label": "U_R",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "B",
+      "to_node": "C",
+      "component": "inductor",
+      "label": "L",
+      "quantity": 0.5,
+      "internal_resistance": 10,
+      "voltage": {
+        "label": "U_L",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "C",
+      "to_node": "D",
+      "component": "capacitor",
+      "label": "C",
+      "quantity": 2e-05,
+      "voltage": {
+        "label": "U_C",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "D",
+      "to_node": "F",
+      "component": "wire"
+    }
+  ],
+  "special_markers": [
+    {
+      "at_node": "F",
+      "marker_type": "ground"
+    }
+  ]
+}

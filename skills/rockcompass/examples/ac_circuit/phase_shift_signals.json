@@ -1,0 +1,10 @@
+{
+  "results": true,
+  "scene": {
+    "type": "signals",
+    "R": 100,
+    "L": 0.25,
+    "U": 12,
+    "f": 50
+  }
+}

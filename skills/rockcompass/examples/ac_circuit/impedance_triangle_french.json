@@ -1,0 +1,13 @@
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "phasors",
+    "scale": "impedances",
+    "R": 40,
+    "L": 0.2,
+    "r": 12,
+    "U": 24,
+    "f": 50
+  }
+}

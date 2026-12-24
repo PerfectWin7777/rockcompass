@@ -1,0 +1,22 @@
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "power",
+    "voltage": 230,
+    "loads": [
+      {
+        "P": 2000,
+        "cos_phi": 0.75
+      },
+      {
+        "P": 1500,
+        "cos_phi": 1
+      },
+      {
+        "P": 1000,
+        "cos_phi": 0.6
+      }
+    ]
+  }
+}

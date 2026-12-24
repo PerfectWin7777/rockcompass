@@ -1,14 +1,15 @@
-# `circuit`: electrical circuit diagrams
+# `circuit`: electrical circuits, drawn and solved
 
 Draws an electrical circuit with **circuitikz**, European symbols (rectangular
 resistors, looped inductors). You place the nodes; branches join them with a
-component or a plain wire.
+component or a plain wire. When the components have numerical values the circuit
+is solved: currents, voltages and powers come back in the facts.
 
 ## Specification
 
 ```json
 {
-  "config": {"scale": 1.0},
+  "config": {"results": true},
   "nodes": [
     {"id": "A", "coords": [0, 3]},
     {"id": "B", "coords": [4, 3]},
@@ -16,10 +17,10 @@ component or a plain wire.
     {"id": "D", "coords": [0, 0]}
   ],
   "branches": [
-    {"from_node": "D", "to_node": "A", "component": "battery", "label": "E", "value": "6\\,\\mathrm{V}"},
+    {"from_node": "D", "to_node": "A", "component": "battery", "label": "E", "quantity": 6},
     {"from_node": "A", "to_node": "B", "component": "switch_closed", "label": "K"},
-    {"from_node": "B", "to_node": "C", "component": "resistor", "label": "R", "value": "100\\,\\Omega"},
-    {"from_node": "C", "to_node": "D", "component": "lamp", "label": "L"}
+    {"from_node": "B", "to_node": "C", "component": "resistor", "label": "R", "quantity": 100, "current": {"label": "I"}},
+    {"from_node": "C", "to_node": "D", "component": "lamp", "label": "L", "quantity": 50}
   ],
   "node_labels": [{"node_id": "A", "label": "A", "position": "above left"}]
 }
@@ -31,13 +32,21 @@ component or a plain wire.
 | `branches[].from_node`, `to_node` | yes | The two ends of the branch. |
 | `branches[].component` | no (`"wire"`) | See the table below. |
 | `branches[].label` | no | Component name in LaTeX (`"R_1"`, `"C"`, `"K"`). Use `\\text{...}` for words. |
-| `branches[].value` | no | Value in LaTeX (`"100\\,\\Omega"`, `"10\\,\\mu\\mathrm{F}"`). Printed as `label = value`. |
+| `branches[].quantity` | no | Value as a number, in SI units: ohms, farads, henries, volts (the emf of a battery, the RMS voltage of an AC source, the back emf of a motor, the threshold of a diode, the voltage of a Zener diode) or amperes (a current source). Printed as `label = value`, and used to solve the circuit. |
+| `branches[].value` | no | Or the value as LaTeX text (`"100\\,\\Omega"`, `"R_0"`), printed as it stands. |
+| `branches[].internal_resistance` | no | r of a source, a motor, a coil or a conducting diode, in ohms. |
+| `branches[].phase` | no (`0`) | Phase of an AC source, in degrees. |
+| `branches[].wiper`, `position` | no | `potentiometer`: the node of the sliding contact, and its place from `from_node` (0) to `to_node` (1). |
 | `branches[].current` | no | `{"label": "i", "direction": "forward"}`: a current arrow; `forward` goes from `from_node` to `to_node`. |
 | `branches[].voltage` | no | `{"label": "u_R", "direction": "forward"}`: a voltage arrow. Receivers use the receiver convention (the arrow points against the current), sources the generator convention. |
 | `junction_dots` | no | Node ids where a junction dot is drawn (where three or more wires meet). |
 | `special_markers` | no | `{"at_node": "M", "marker_type": "ground"}`, or `oscilloscope_ch1` / `oscilloscope_ch2` (channel Y1 in red, Y2 in blue). |
 | `node_labels` | no | A letter next to a node: `{"node_id": "A", "label": "A", "position": "above left"}`. Positions: `above`, `below`, `left`, `right` and the four diagonals. |
 | `config.scale` | no (`1.0`) | Overall scale. |
+| `config.results` | no (`false`) | Write under the diagram the values of the named currents and voltages, and the readings beside the meters. |
+| `config.frequency` | no | Frequency in Hz: the circuit is solved in the sinusoidal regime, in RMS values. |
+| `config.thevenin` | no | Two nodes `["A", "B"]`: the emf and the internal resistance of the equivalent source are computed. |
+| `config.digits`, `config.decimal_comma` | no (`3`, `false`) | How the computed values are written. |
 
 ### Components
 
@@ -48,14 +57,19 @@ component or a plain wire.
 | `variable_resistor` | variable resistor (rheostat) |
 | `capacitor` | capacitor |
 | `inductor` | inductor (coil) |
-| `battery` | DC source (cell) |
-| `ac_generator` | AC source or signal generator |
-| `switch_open`, `switch_closed` | switch |
+| `potentiometer` | resistor with a sliding contact (`wiper`) |
+| `photoresistor`, `thermistor` | resistors that depend on light, on temperature |
+| `polarized_capacitor` | electrolytic capacitor |
+| `battery`, `cell` | DC source with several cells, with one; the + pole is at `to_node` |
+| `current_source` | current source, towards `to_node` |
+| `ac_generator`, `square_generator` | AC source, square wave generator |
+| `switch_open`, `switch_closed`, `push_button` | switches |
 | `lamp` | lamp |
 | `motor` | motor (circle with M) |
-| `diode`, `led` | diode, light-emitting diode |
-| `ammeter`, `voltmeter` | meters (circle with A or V) |
+| `diode`, `led`, `zener` | diodes; they conduct from `from_node` to `to_node` |
+| `ammeter`, `voltmeter`, `galvanometer`, `ohmmeter` | meters (circle with A, V, G or Ω) |
 | `fuse` | fuse |
+| `box` | an unknown dipole |
 
 ## Rules checked before drawing
 
@@ -68,6 +82,17 @@ node; no branch starts and ends at the same node.
 `independent_loops` (the number of independent meshes, branches - nodes +
 connected parts), `connected_parts`, and `open_switch`.
 
+With values on every component, `solution` gives for each branch its current
+(from `from_node` to `to_node`), its voltage and its power received or supplied,
+the potential of each node, and the equivalent source asked for. Otherwise
+`not_solved` says why: a missing value, a short circuit, an AC source without a
+frequency.
+
+- Direct current: steady state, so a capacitor lets nothing through and a coil
+  is its resistance. Meters are ideal. A diode is a threshold and a resistance.
+- With `config.frequency`: complex impedances, RMS values and phases.
+- A computed current or voltage is negative when it goes against its arrow.
+
 ## Method
 
 1. Place the nodes on a grid (for example 4 cm apart): one node at each corner
@@ -77,4 +102,5 @@ connected parts), `connected_parts`, and `open_switch`.
 3. Add junction dots where wires split, then the current and voltage arrows.
 
 More examples: `examples/` next to this guide (series circuit, parallel circuit
-with a motor, RLC circuit with an oscilloscope, RC charging).
+with a motor, RLC circuit with an oscilloscope, RC charging, two meshes,
+Wheatstone bridge, potentiometer, meters and lamps, LED, solved RLC circuit).

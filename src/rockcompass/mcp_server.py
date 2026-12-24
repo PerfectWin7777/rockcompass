@@ -41,7 +41,9 @@ PREVIEW_DPI = 150
 
 INSTRUCTIONS = """\
 RockCompass draws exact scientific figures (sign and variation tables,
-function plots, charts, graphs, circuits, plane and space geometry, mechanics,
+function plots, charts, graphs, electrical circuits with their currents solved,
+alternating current and phasors, RC, RL and RLC transients, oscilloscope
+screens, characteristics of dipoles, plane and space geometry, mechanics,
 optics, electric and magnetic fields, charged particles, Laplace force,
 induction, chemistry, beam diagrams, steel sections, trusses, reinforced
 concrete, building plans, foundations, floors and roofs, sheet metal

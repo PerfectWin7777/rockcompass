@@ -8,6 +8,7 @@ Regenerate this page with `python scripts/build_gallery.py`.
 
 | Tool | Examples |
 | --- | --- |
+| [`ac_circuit`](#ac_circuit) | [Impedance triangle french](#ac_circuit-impedance-triangle-french), [Instantaneous power](#ac_circuit-instantaneous-power), [Parallel rlc phasors](#ac_circuit-parallel-rlc-phasors), [Phase shift signals](#ac_circuit-phase-shift-signals), [Power factor correction](#ac_circuit-power-factor-correction), [Resonance curve](#ac_circuit-resonance-curve), [Resonance two resistances](#ac_circuit-resonance-two-resistances), [Series rlc phasors](#ac_circuit-series-rlc-phasors), [Three phase star](#ac_circuit-three-phase-star), [Workshop powers french](#ac_circuit-workshop-powers-french) |
 | [`age_pyramid`](#age_pyramid) | [Cameroon expansive](#age_pyramid-cameroon-expansive), [Country in thousands](#age_pyramid-country-in-thousands), [Japan constrictive](#age_pyramid-japan-constrictive), [Pyramid statement](#age_pyramid-pyramid-statement), [Town comparison](#age_pyramid-town-comparison) |
 | [`beam`](#beam) | [Cantilever triangular](#beam-cantilever-triangular), [Continuous beam](#beam-continuous-beam), [Exercise statement](#beam-exercise-statement), [Fixed both ends comma](#beam-fixed-both-ends-comma), [Overhang couple](#beam-overhang-couple), [Propped cantilever](#beam-propped-cantilever), [Simply supported](#beam-simply-supported) |
 | [`building_plan`](#building_plan) | [Foundation plan](#building_plan-foundation-plan), [L shaped statement comma](#building_plan-l-shaped-statement-comma), [Two bedroom house](#building_plan-two-bedroom-house) |
@@ -15,9 +16,10 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`charged_particle`](#charged_particle) | [Cyclotron proton](#charged_particle-cyclotron-proton), [Electron full circle](#charged_particle-electron-full-circle), [Electron screen](#charged_particle-electron-screen), [Electron strip screen](#charged_particle-electron-strip-screen), [Hall effect copper](#charged_particle-hall-effect-copper), [Particle hits the plate](#charged_particle-particle-hits-the-plate), [Potassium isotopes](#charged_particle-potassium-isotopes), [Proton half circle](#charged_particle-proton-half-circle), [Proton statement french](#charged_particle-proton-statement-french), [Wien filter](#charged_particle-wien-filter), [Wien filter principle](#charged_particle-wien-filter-principle) |
 | [`chart`](#chart) | [Boxplots](#chart-boxplots), [Damped oscillation](#chart-damped-oscillation), [Donut energy](#chart-donut-energy), [Grouped bars](#chart-grouped-bars), [Histogram unequal classes](#chart-histogram-unequal-classes), [Histogram with polygon](#chart-histogram-with-polygon), [Horizontal bars](#chart-horizontal-bars), [Pie budget](#chart-pie-budget), [Rlc phase shift](#chart-rlc-phase-shift), [Scatter regression](#chart-scatter-regression), [Square and triangle](#chart-square-and-triangle), [Stacked bars](#chart-stacked-bars), [Stem children](#chart-stem-children), [Temperature lines](#chart-temperature-lines) |
 | [`chemistry`](#chemistry) | [Aromatic circles](#chemistry-aromatic-circles), [Chemfig passthrough](#chemistry-chemfig-passthrough), [Combustion balanced](#chemistry-combustion-balanced), [Condensed formulas](#chemistry-condensed-formulas), [Developed formulas](#chemistry-developed-formulas), [Drugs](#chemistry-drugs), [Equilibrium](#chemistry-equilibrium), [Esterification](#chemistry-esterification), [Functional groups](#chemistry-functional-groups), [Ions and salts](#chemistry-ions-and-salts), [Redox permanganate](#chemistry-redox-permanganate), [Two step synthesis](#chemistry-two-step-synthesis) |
-| [`circuit`](#circuit) | [Parallel motor](#circuit-parallel-motor), [Rc charging](#circuit-rc-charging), [Rlc oscilloscope](#circuit-rlc-oscilloscope), [Series lamp](#circuit-series-lamp) |
+| [`circuit`](#circuit) | [Ac rlc solved](#circuit-ac-rlc-solved), [Led and resistor](#circuit-led-and-resistor), [Meters and lamps](#circuit-meters-and-lamps), [Parallel motor](#circuit-parallel-motor), [Potentiometer divider](#circuit-potentiometer-divider), [Rc charging](#circuit-rc-charging), [Rlc oscilloscope](#circuit-rlc-oscilloscope), [Series lamp](#circuit-series-lamp), [Two meshes solved](#circuit-two-meshes-solved), [Wheatstone bridge](#circuit-wheatstone-bridge) |
 | [`climate_chart`](#climate_chart) | [Cairo desert](#climate_chart-cairo-desert), [Climate statement](#climate_chart-climate-statement), [Douala monsoon](#climate_chart-douala-monsoon), [Maroua gaussen](#climate_chart-maroua-gaussen), [Moscow continental](#climate_chart-moscow-continental), [Paris oceanic](#climate_chart-paris-oceanic), [Sydney southern](#climate_chart-sydney-southern), [Yaounde savanna](#climate_chart-yaounde-savanna) |
 | [`cross_section`](#cross_section) | [Folded section](#cross_section-folded-section), [Folded section french](#cross_section-folded-section-french), [Graben normal faults](#cross_section-graben-normal-faults), [Section from map](#cross_section-section-from-map), [Statement draw section](#cross_section-statement-draw-section), [Topographic profile map](#cross_section-topographic-profile-map), [Topographic profile statement](#cross_section-topographic-profile-statement), [Unconformity pluton dyke](#cross_section-unconformity-pluton-dyke) |
+| [`dipole_characteristic`](#dipole_characteristic) | [Battery and resistor](#dipole_characteristic-battery-and-resistor), [Diode threshold](#dipole_characteristic-diode-threshold), [Lamp operating point french](#dipole_characteristic-lamp-operating-point-french), [Led with its resistor](#dipole_characteristic-led-with-its-resistor), [Measured generator fit](#dipole_characteristic-measured-generator-fit), [Motor and generator statement](#dipole_characteristic-motor-and-generator-statement), [Resistor measured french](#dipole_characteristic-resistor-measured-french), [Zener diode](#dipole_characteristic-zener-diode) |
 | [`electric_field`](#electric_field) | [Capacitor potentials](#electric_field-capacitor-potentials), [Charged pendulum](#electric_field-charged-pendulum), [Dipole couple](#electric_field-dipole-couple), [Dipole field](#electric_field-dipole-field), [Field at a point](#electric_field-field-at-a-point), [Millikan drop](#electric_field-millikan-drop), [Quadrupole](#electric_field-quadrupole), [Rod statement french](#electric_field-rod-statement-french), [Triangle statement](#electric_field-triangle-statement), [Two like charges](#electric_field-two-like-charges) |
 | [`foundation_section`](#foundation_section) | [Block wall quantities](#foundation_section-block-wall-quantities), [Concrete wall slab comma](#foundation_section-concrete-wall-slab-comma), [Numbered statement](#foundation_section-numbered-statement), [Rubble wall flat footing](#foundation_section-rubble-wall-flat-footing) |
 | [`geometry2d`](#geometry2d) | [Circumcircle](#geometry2d-circumcircle), [Hexagon and sector](#geometry2d-hexagon-and-sector), [Incircle and bisectors](#geometry2d-incircle-and-bisectors), [Pythagoras](#geometry2d-pythagoras), [Rotation](#geometry2d-rotation), [Tangents from a point](#geometry2d-tangents-from-a-point), [Vectors parallelogram](#geometry2d-vectors-parallelogram) |
@@ -32,6 +34,7 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`mechanical_drawing`](#mechanical_drawing) | [Bracket statement](#mechanical_drawing-bracket-statement), [Cover counterbored circle](#mechanical_drawing-cover-counterbored-circle), [Flange section](#mechanical_drawing-flange-section), [Guide plate iso comma](#mechanical_drawing-guide-plate-iso-comma), [Shaft with keyway](#mechanical_drawing-shaft-with-keyway), [Spindle grooves](#mechanical_drawing-spindle-grooves), [Support with boss](#mechanical_drawing-support-with-boss) |
 | [`mechanics`](#mechanics) | [Atwood machine](#mechanics-atwood-machine), [Cantilever](#mechanics-cantilever), [Floating block](#mechanics-floating-block), [Free body incline](#mechanics-free-body-incline), [Incline pulley](#mechanics-incline-pulley), [Pendulum](#mechanics-pendulum), [Projectile](#mechanics-projectile), [Satellite](#mechanics-satellite), [Simply supported beam](#mechanics-simply-supported-beam), [Spring oscillator](#mechanics-spring-oscillator) |
 | [`optics`](#optics) | [Astronomical telescope](#optics-astronomical-telescope), [Concave mirror](#optics-concave-mirror), [Converging real image](#optics-converging-real-image), [Convex mirror](#optics-convex-mirror), [Diverging lens](#optics-diverging-lens), [Exercise blank](#optics-exercise-blank), [Magnifier](#optics-magnifier), [Microscope](#optics-microscope), [Plane mirror](#optics-plane-mirror), [Prism](#optics-prism), [Prism dispersion](#optics-prism-dispersion), [Refraction air water](#optics-refraction-air-water), [Total internal reflection](#optics-total-internal-reflection) |
+| [`oscilloscope`](#oscilloscope) | [Half rectified french](#oscilloscope-half-rectified-french), [Lissajous ellipse](#oscilloscope-lissajous-ellipse), [Lissajous three two](#oscilloscope-lissajous-three-two), [Phase shift rc](#oscilloscope-phase-shift-rc), [Rectified and dc](#oscilloscope-rectified-and-dc), [Sine readings](#oscilloscope-sine-readings), [Square and triangle](#oscilloscope-square-and-triangle), [Statement french](#oscilloscope-statement-french) |
 | [`pedigree`](#pedigree) | [Albinism analysis](#pedigree-albinism-analysis), [Albinism genotypes](#pedigree-albinism-genotypes), [Cousin marriage](#pedigree-cousin-marriage), [Haemophilia x linked](#pedigree-haemophilia-x-linked), [Huntington dominant](#pedigree-huntington-dominant), [Mitochondrial leber](#pedigree-mitochondrial-leber), [Pedigree statement](#pedigree-pedigree-statement) |
 | [`plot`](#plot) | [Area between curves](#plot-area-between-curves), [Exponential logarithm](#plot-exponential-logarithm), [Polynomial study](#plot-polynomial-study), [Rational asymptotes](#plot-rational-asymptotes), [Tangent and area](#plot-tangent-and-area), [Trigonometric](#plot-trigonometric) |
 | [`project_schedule`](#project_schedule) | [House mpm weeks comma](#project_schedule-house-mpm-weeks-comma), [Site gantt blank calendar](#project_schedule-site-gantt-blank-calendar), [Site gantt solution](#project_schedule-site-gantt-solution), [Site pert solution](#project_schedule-site-pert-solution), [Site pert statement](#project_schedule-site-pert-statement), [Site precedence table](#project_schedule-site-precedence-table), [Site ranks solution](#project_schedule-site-ranks-solution), [Site workload latest](#project_schedule-site-workload-latest) |
@@ -49,8 +52,635 @@ Regenerate this page with `python scripts/build_gallery.py`.
 | [`ternary`](#ternary) | [Cas system](#ternary-cas-system), [Folk sandstones](#ternary-folk-sandstones), [Qapf granitoids](#ternary-qapf-granitoids), [Qapf statement](#ternary-qapf-statement), [Qapf volcanic series](#ternary-qapf-volcanic-series), [Shepard estuary](#ternary-shepard-estuary), [Usda soil statement](#ternary-usda-soil-statement), [Usda soil textures](#ternary-usda-soil-textures) |
 | [`timeline`](#timeline) | [African independence name events](#timeline-african-independence-name-events), [Ancient rome bc](#timeline-ancient-rome-bc), [Ancient rome statement](#timeline-ancient-rome-statement), [Cold war dates](#timeline-cold-war-dates), [French revolution days](#timeline-french-revolution-days), [Great periods bce ce](#timeline-great-periods-bce-ce) |
 | [`timing_diagram`](#timing_diagram) | [Counter t flip flops](#timing_diagram-counter-t-flip-flops), [D flip flop](#timing_diagram-d-flip-flop), [Gates half adder](#timing_diagram-gates-half-adder), [Jk falling edge](#timing_diagram-jk-falling-edge), [Ripple divider](#timing_diagram-ripple-divider), [Timing statement](#timing_diagram-timing-statement) |
+| [`transient`](#transient) | [Lc energies french](#transient-lc-energies-french), [Rc charge](#transient-rc-charge), [Rc discharge french](#transient-rc-discharge-french), [Rc square wave](#transient-rc-square-wave), [Rc statement](#transient-rc-statement), [Rl current settles](#transient-rl-current-settles), [Rl on and off french](#transient-rl-on-and-off-french), [Rlc damped](#transient-rlc-damped), [Rlc three regimes](#transient-rlc-three-regimes) |
 | [`truth_table`](#truth_table) | [Alarm true false](#truth_table-alarm-true-false), [De morgan](#truth_table-de-morgan), [From minterms](#truth_table-from-minterms), [Full adder](#truth_table-full-adder), [Majority vote](#truth_table-majority-vote), [Truth statement](#truth_table-truth-statement) |
 | [`variation`](#variation) | [Cubic inflection](#variation-cubic-inflection), [Intermediate value theorem](#variation-intermediate-value-theorem), [Logarithm](#variation-logarithm), [Rational asymptote](#variation-rational-asymptote), [Square without derivative](#variation-square-without-derivative) |
+
+## ac_circuit
+
+The sinusoidal regime: Fresnel's phasors of RLC circuits, voltage and current against time, resonance and bandwidth, triangle of powers and power factor correction, balanced three-phase systems, with impedances, phases, currents and powers computed.
+
+<a id="ac_circuit-impedance-triangle-french"></a>
+### Impedance triangle french
+
+![ac_circuit / impedance_triangle_french](ac_circuit/impedance_triangle_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "phasors",
+    "scale": "impedances",
+    "R": 40,
+    "L": 0.2,
+    "r": 12,
+    "U": 24,
+    "f": 50
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "phasors",
+  "association": "series",
+  "formulas": {
+    "impedance": "Z = sqrt((R + r)^2 + (L w - 1/(C w))^2)",
+    "phase": "tan(phi) = (L w - 1/(C w)) / (R + r)"
+  },
+  "omega_rad_per_s": 314.2,
+  "impedance_ohm": 81.56,
+  "current_A": 0.2943,
+  "voltage_V": 24.0,
+  "phase_of_voltage_over_current_deg": 50.39,
+  "character": "inductive, i lags behind u",
+  "power_factor": 0.6376,
+  "active_power_W": 4.503,
+  "reactive_power_var": 5.441,
+  "apparent_power_VA": 7.062,
+  "inductive_reactance_ohm": 62.83,
+  "vectors": [
+    {
+      "name": "R",
+      "value": 40.0,
+      "unit": "ohm",
+      "angle_deg": 0.0
+    },
+    {
+      "name": "r",
+      "value": 12.0,
+      "unit": "ohm",
+      "angle_deg": 0.0
+    },
+    {
+      "name": "L w",
+      "value": 62.83,
+      "unit": "ohm",
+      "angle_deg": 90.0
+    }
+  ],
+  "voltage_across_the_coil_V": 18.82
+}
+```
+
+</details>
+
+<a id="ac_circuit-instantaneous-power"></a>
+### Instantaneous power
+
+![ac_circuit / instantaneous_power](ac_circuit/instantaneous_power.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "signals",
+    "voltage": 230,
+    "current": 2,
+    "phase": 40,
+    "frequency": 50,
+    "show_power": true
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "signals",
+  "formulas": {
+    "voltage": "u = U sqrt(2) cos(w t + phi)",
+    "current": "i = I sqrt(2) cos(w t)",
+    "shift": "dt = phi T / 360"
+  },
+  "omega_rad_per_s": 314.2,
+  "impedance_ohm": 115.0,
+  "current_A": 2.0,
+  "voltage_V": 230.0,
+  "phase_of_voltage_over_current_deg": 40.0,
+  "character": "inductive, i lags behind u",
+  "power_factor": 0.766,
+  "active_power_W": 352.4,
+  "reactive_power_var": 295.7,
+  "apparent_power_VA": 460.0,
+  "period_s": 0.02,
+  "peak_voltage_V": 325.3,
+  "peak_current_A": 2.828,
+  "time_shift_s": 0.002222
+}
+```
+
+</details>
+
+<a id="ac_circuit-parallel-rlc-phasors"></a>
+### Parallel rlc phasors
+
+![ac_circuit / parallel_rlc_phasors](ac_circuit/parallel_rlc_phasors.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "phasors",
+    "association": "parallel",
+    "R": 100,
+    "L": 0.2,
+    "C": 2e-05,
+    "U": 230,
+    "f": 50
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "phasors",
+  "association": "parallel",
+  "formulas": {
+    "admittance": "1/Z = 1/R + 1/(r + j L w) + j C w"
+  },
+  "omega_rad_per_s": 314.2,
+  "impedance_ohm": 72.02,
+  "current_A": 3.193,
+  "voltage_V": 230.0,
+  "phase_of_voltage_over_current_deg": 43.93,
+  "character": "inductive, i lags behind u",
+  "power_factor": 0.7202,
+  "active_power_W": 529.0,
+  "reactive_power_var": 509.5,
+  "apparent_power_VA": 734.5,
+  "inductive_reactance_ohm": 62.83,
+  "capacitive_reactance_ohm": 159.2,
+  "resonance_frequency_Hz": 79.58,
+  "vectors": [
+    {
+      "name": "I_R",
+      "value": 2.3,
+      "unit": "A",
+      "angle_deg": 0.0
+    },
+    {
+      "name": "I_L",
+      "value": 3.661,
+      "unit": "A",
+      "angle_deg": -90.0
+    },
+    {
+      "name": "I_C",
+      "value": 1.445,
+      "unit": "A",
+      "angle_deg": 90.0
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="ac_circuit-phase-shift-signals"></a>
+### Phase shift signals
+
+![ac_circuit / phase_shift_signals](ac_circuit/phase_shift_signals.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "signals",
+    "R": 100,
+    "L": 0.25,
+    "U": 12,
+    "f": 50
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "signals",
+  "formulas": {
+    "voltage": "u = U sqrt(2) cos(w t + phi)",
+    "current": "i = I sqrt(2) cos(w t)",
+    "shift": "dt = phi T / 360"
+  },
+  "omega_rad_per_s": 314.2,
+  "impedance_ohm": 127.2,
+  "current_A": 0.09437,
+  "voltage_V": 12.0,
+  "phase_of_voltage_over_current_deg": 38.15,
+  "character": "inductive, i lags behind u",
+  "power_factor": 0.7864,
+  "active_power_W": 0.8906,
+  "reactive_power_var": 0.6995,
+  "apparent_power_VA": 1.132,
+  "inductive_reactance_ohm": 78.54,
+  "period_s": 0.02,
+  "peak_voltage_V": 16.97,
+  "peak_current_A": 0.1335,
+  "time_shift_s": 0.002119
+}
+```
+
+</details>
+
+<a id="ac_circuit-power-factor-correction"></a>
+### Power factor correction
+
+![ac_circuit / power_factor_correction](ac_circuit/power_factor_correction.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "power",
+    "loads": [
+      {
+        "power": 4000,
+        "power_factor": 0.7
+      }
+    ],
+    "voltage": 230,
+    "target_power_factor": 0.93
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "power",
+  "formulas": {
+    "active": "P = U I cos(phi)",
+    "reactive": "Q = U I sin(phi) = P tan(phi)",
+    "apparent": "S = U I = sqrt(P^2 + Q^2)",
+    "capacitor": "C = (Q - Q') / (w U^2)"
+  },
+  "active_power_W": 4000.0,
+  "reactive_power_var": 4081.0,
+  "apparent_power_VA": 5714.0,
+  "power_factor": 0.7,
+  "phase_deg": 45.57,
+  "line_current_A": 24.84,
+  "after_correction": {
+    "power_factor": 0.93,
+    "reactive_power_var": 1581.0,
+    "capacitor_power_var": 2500.0,
+    "capacitance_F": 0.0001504,
+    "line_current_A": 18.7
+  }
+}
+```
+
+</details>
+
+<a id="ac_circuit-resonance-curve"></a>
+### Resonance curve
+
+![ac_circuit / resonance_curve](ac_circuit/resonance_curve.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "resonance",
+    "R": 40,
+    "L": 0.1,
+    "C": 1e-06,
+    "U": 6
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "resonance",
+  "formulas": {
+    "resonance": "L C w0^2 = 1, f0 = 1 / (2 pi sqrt(L C))",
+    "bandwidth": "df = R / (2 pi L)",
+    "quality": "Q = f0 / df"
+  },
+  "resonance_frequency_Hz": 503.3,
+  "curves": [
+    {
+      "resistance_ohm": 40.0,
+      "current_at_resonance_A": 0.15,
+      "quality_factor": 7.906,
+      "bandwidth_Hz": 63.66,
+      "limits_Hz": [
+        472.5,
+        536.1
+      ],
+      "resonance": "sharp",
+      "voltage_across_C_at_resonance_V": 47.43
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="ac_circuit-resonance-two-resistances"></a>
+### Resonance two resistances
+
+![ac_circuit / resonance_two_resistances](ac_circuit/resonance_two_resistances.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "scene": {
+    "type": "resonance",
+    "R": 50,
+    "L": 0.1,
+    "C": 1e-06,
+    "U": 6,
+    "other_resistances": [
+      120,
+      250
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "resonance",
+  "formulas": {
+    "resonance": "L C w0^2 = 1, f0 = 1 / (2 pi sqrt(L C))",
+    "bandwidth": "df = R / (2 pi L)",
+    "quality": "Q = f0 / df"
+  },
+  "resonance_frequency_Hz": 503.3,
+  "curves": [
+    {
+      "resistance_ohm": 50.0,
+      "current_at_resonance_A": 0.12,
+      "quality_factor": 6.325,
+      "bandwidth_Hz": 79.58,
+      "limits_Hz": [
+        465.1,
+        544.7
+      ],
+      "resonance": "sharp",
+      "voltage_across_C_at_resonance_V": 37.95
+    },
+    {
+      "resistance_ohm": 120.0,
+      "current_at_resonance_A": 0.05,
+      "quality_factor": 2.635,
+      "bandwidth_Hz": 191.0,
+      "limits_Hz": [
+        416.8,
+        607.8
+      ],
+      "resonance": "flat",
+      "voltage_across_C_at_resonance_V": 15.81
+    },
+    {
+      "resistance_ohm": 250.0,
+      "current_at_resonance_A": 0.024,
+      "quality_factor": 1.265,
+      "bandwidth_Hz": 397.9,
+      "limits_Hz": [
+        342.2,
+        740.1
+      ],
+      "resonance": "flat",
+      "voltage_across_C_at_resonance_V": 7.589
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="ac_circuit-series-rlc-phasors"></a>
+### Series rlc phasors
+
+![ac_circuit / series_rlc_phasors](ac_circuit/series_rlc_phasors.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "phasors",
+    "R": 60,
+    "L": 0.4,
+    "C": 4e-05,
+    "U": 120,
+    "f": 50
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "phasors",
+  "association": "series",
+  "formulas": {
+    "impedance": "Z = sqrt((R + r)^2 + (L w - 1/(C w))^2)",
+    "phase": "tan(phi) = (L w - 1/(C w)) / (R + r)"
+  },
+  "omega_rad_per_s": 314.2,
+  "impedance_ohm": 75.66,
+  "current_A": 1.586,
+  "voltage_V": 120.0,
+  "phase_of_voltage_over_current_deg": 37.53,
+  "character": "inductive, i lags behind u",
+  "power_factor": 0.7931,
+  "active_power_W": 150.9,
+  "reactive_power_var": 115.9,
+  "apparent_power_VA": 190.3,
+  "inductive_reactance_ohm": 125.7,
+  "capacitive_reactance_ohm": 79.58,
+  "resonance_frequency_Hz": 39.79,
+  "vectors": [
+    {
+      "name": "U_R",
+      "value": 95.17,
+      "unit": "V",
+      "angle_deg": 0.0
+    },
+    {
+      "name": "U_L",
+      "value": 199.3,
+      "unit": "V",
+      "angle_deg": 90.0
+    },
+    {
+      "name": "U_C",
+      "value": 126.2,
+      "unit": "V",
+      "angle_deg": -90.0
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="ac_circuit-three-phase-star"></a>
+### Three phase star
+
+![ac_circuit / three_phase_star](ac_circuit/three_phase_star.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "three_phase",
+    "phase_voltage": 230,
+    "impedance": 46,
+    "power_factor": 0.8
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "three_phase",
+  "connection": "star",
+  "formulas": {
+    "voltages": "U = sqrt(3) V",
+    "power": "P = sqrt(3) U I cos(phi)",
+    "currents": "star: I = J = V / Z"
+  },
+  "phase_voltage_V": 230.0,
+  "line_voltage_V": 398.4,
+  "branch_current_A": 5.0,
+  "line_current_A": 5.0,
+  "active_power_W": 2760.0,
+  "apparent_power_VA": 3450.0,
+  "reactive_power_var": 2070.0
+}
+```
+
+</details>
+
+<a id="ac_circuit-workshop-powers-french"></a>
+### Workshop powers french
+
+![ac_circuit / workshop_powers_french](ac_circuit/workshop_powers_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "power",
+    "voltage": 230,
+    "loads": [
+      {
+        "P": 2000,
+        "cos_phi": 0.75
+      },
+      {
+        "P": 1500,
+        "cos_phi": 1
+      },
+      {
+        "P": 1000,
+        "cos_phi": 0.6
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "power",
+  "formulas": {
+    "active": "P = U I cos(phi)",
+    "reactive": "Q = U I sin(phi) = P tan(phi)",
+    "apparent": "S = U I = sqrt(P^2 + Q^2)",
+    "capacitor": "C = (Q - Q') / (w U^2)"
+  },
+  "active_power_W": 4500.0,
+  "reactive_power_var": 3097.0,
+  "apparent_power_VA": 5463.0,
+  "power_factor": 0.8237,
+  "phase_deg": 34.54,
+  "loads": [
+    {
+      "name": "1",
+      "P_W": 2000.0,
+      "Q_var": 1764.0
+    },
+    {
+      "name": "2",
+      "P_W": 1500.0,
+      "Q_var": 0.0
+    },
+    {
+      "name": "3",
+      "P_W": 1000.0,
+      "Q_var": 1333.0
+    }
+  ],
+  "line_current_A": 23.75
+}
+```
+
+</details>
 
 ## age_pyramid
 
@@ -5799,6 +6429,549 @@ Chemistry: molecules drawn from SMILES (skeletal, condensed or developed formula
 
 Electrical circuits: resistors, capacitors, coils, sources, meters, switches, oscilloscope.
 
+<a id="circuit-ac-rlc-solved"></a>
+### Ac rlc solved
+
+![circuit / ac_rlc_solved](circuit/ac_rlc_solved.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "results": true,
+    "frequency": 50
+  },
+  "nodes": [
+    {
+      "id": "A",
+      "coords": [
+        0,
+        3.2
+      ]
+    },
+    {
+      "id": "B",
+      "coords": [
+        4,
+        3.2
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        8,
+        3.2
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        8,
+        0
+      ]
+    },
+    {
+      "id": "F",
+      "coords": [
+        0,
+        0
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "F",
+      "to_node": "A",
+      "component": "ac_generator",
+      "label": "U",
+      "quantity": 230
+    },
+    {
+      "from_node": "A",
+      "to_node": "B",
+      "component": "resistor",
+      "label": "R",
+      "quantity": 100,
+      "current": {
+        "label": "I",
+        "direction": "forward"
+      },
+      "voltage": {
+        "label": "U_R",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "B",
+      "to_node": "C",
+      "component": "inductor",
+      "label": "L",
+      "quantity": 0.5,
+      "internal_resistance": 10,
+      "voltage": {
+        "label": "U_L",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "C",
+      "to_node": "D",
+      "component": "capacitor",
+      "label": "C",
+      "quantity": 2e-05,
+      "voltage": {
+        "label": "U_C",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "D",
+      "to_node": "F",
+      "component": "wire"
+    }
+  ],
+  "special_markers": [
+    {
+      "at_node": "F",
+      "marker_type": "ground"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "components": {
+    "ac_generator": 1,
+    "capacitor": 1,
+    "inductor": 1,
+    "resistor": 1
+  },
+  "sources": 1,
+  "independent_loops": 1,
+  "connected_parts": 1,
+  "open_switch": false,
+  "solution": {
+    "regime": "sinusoidal, RMS values",
+    "branches": [
+      {
+        "branch": "U",
+        "from": "F",
+        "to": "A",
+        "component": "ac_generator",
+        "current_A": 2.091,
+        "current_phase_deg": 1.081,
+        "voltage_V": 230.0,
+        "voltage_phase_deg": 180.0,
+        "power_supplied_W": 480.7
+      },
+      {
+        "branch": "R",
+        "from": "A",
+        "to": "B",
+        "component": "resistor",
+        "current_A": 2.091,
+        "current_phase_deg": 1.081,
+        "voltage_V": 209.1,
+        "voltage_phase_deg": 1.081,
+        "power_received_W": 437.0
+      },
+      {
+        "branch": "L",
+        "from": "B",
+        "to": "C",
+        "component": "inductor",
+        "current_A": 2.091,
+        "current_phase_deg": 1.081,
+        "voltage_V": 329.0,
+        "voltage_phase_deg": 87.44,
+        "power_received_W": 43.7
+      },
+      {
+        "branch": "C",
+        "from": "C",
+        "to": "D",
+        "component": "capacitor",
+        "current_A": 2.091,
+        "current_phase_deg": 1.081,
+        "voltage_V": 332.7,
+        "voltage_phase_deg": -88.92
+      }
+    ],
+    "potentials_V": {
+      "A": 230.0,
+      "B": 21.35,
+      "C": 332.7,
+      "D": 0.0,
+      "F": 0.0
+    },
+    "power_supplied_W": 480.7,
+    "frequency_Hz": 50.0,
+    "impedance_ohm": 110.0,
+    "phase_of_voltage_over_current_deg": -1.081,
+    "apparent_power_VA": 480.8,
+    "reactive_power_var": -9.07,
+    "power_factor": 0.9998
+  }
+}
+```
+
+</details>
+
+<a id="circuit-led-and-resistor"></a>
+### Led and resistor
+
+![circuit / led_and_resistor](circuit/led_and_resistor.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "results": true
+  },
+  "nodes": [
+    {
+      "id": "A",
+      "coords": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "B",
+      "coords": [
+        4,
+        3
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        0,
+        0
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "D",
+      "to_node": "A",
+      "component": "battery",
+      "label": "E",
+      "quantity": 9
+    },
+    {
+      "from_node": "A",
+      "to_node": "B",
+      "component": "resistor",
+      "label": "R",
+      "quantity": 470,
+      "current": {
+        "label": "I",
+        "direction": "forward"
+      },
+      "voltage": {
+        "label": "U_R",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "B",
+      "to_node": "C",
+      "component": "led",
+      "label": "D",
+      "quantity": 1.8,
+      "voltage": {
+        "label": "U_D",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "C",
+      "to_node": "D",
+      "component": "wire"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "components": {
+    "battery": 1,
+    "led": 1,
+    "resistor": 1
+  },
+  "sources": 1,
+  "independent_loops": 1,
+  "connected_parts": 1,
+  "open_switch": false,
+  "solution": {
+    "regime": "direct current, steady state",
+    "branches": [
+      {
+        "branch": "E",
+        "from": "D",
+        "to": "A",
+        "component": "battery",
+        "current_A": 0.01532,
+        "voltage_V": -9.0,
+        "power_supplied_W": 0.1379
+      },
+      {
+        "branch": "R",
+        "from": "A",
+        "to": "B",
+        "component": "resistor",
+        "current_A": 0.01532,
+        "voltage_V": 7.2,
+        "power_received_W": 0.1103
+      },
+      {
+        "branch": "D",
+        "from": "B",
+        "to": "C",
+        "component": "led",
+        "current_A": 0.01532,
+        "voltage_V": 1.8,
+        "power_received_W": 0.02757,
+        "state": "conducting"
+      }
+    ],
+    "potentials_V": {
+      "A": 9.0,
+      "B": 1.8,
+      "C": 0.0,
+      "D": 0.0
+    },
+    "power_supplied_W": 0.1379
+  }
+}
+```
+
+</details>
+
+<a id="circuit-meters-and-lamps"></a>
+### Meters and lamps
+
+![circuit / meters_and_lamps](circuit/meters_and_lamps.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "results": true
+  },
+  "nodes": [
+    {
+      "id": "A",
+      "coords": [
+        0,
+        3.4
+      ]
+    },
+    {
+      "id": "B",
+      "coords": [
+        3.2,
+        3.4
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        5.6,
+        3.4
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        10,
+        3.4
+      ]
+    },
+    {
+      "id": "E",
+      "coords": [
+        10,
+        0
+      ]
+    },
+    {
+      "id": "G",
+      "coords": [
+        5.6,
+        0
+      ]
+    },
+    {
+      "id": "F",
+      "coords": [
+        0,
+        0
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "F",
+      "to_node": "A",
+      "component": "cell",
+      "label": "E",
+      "quantity": 4.5,
+      "internal_resistance": 1.5
+    },
+    {
+      "from_node": "A",
+      "to_node": "B",
+      "component": "switch_closed",
+      "label": "K"
+    },
+    {
+      "from_node": "B",
+      "to_node": "C",
+      "component": "ammeter"
+    },
+    {
+      "from_node": "C",
+      "to_node": "G",
+      "component": "lamp",
+      "label": "L_1",
+      "quantity": 30
+    },
+    {
+      "from_node": "C",
+      "to_node": "D",
+      "component": "wire"
+    },
+    {
+      "from_node": "D",
+      "to_node": "E",
+      "component": "lamp",
+      "label": "L_2",
+      "quantity": 20,
+      "voltage": {
+        "label": "U",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "E",
+      "to_node": "G",
+      "component": "wire"
+    },
+    {
+      "from_node": "G",
+      "to_node": "F",
+      "component": "wire"
+    }
+  ],
+  "junction_dots": [
+    "C",
+    "G"
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "components": {
+    "ammeter": 1,
+    "cell": 1,
+    "lamp": 2,
+    "switch_closed": 1
+  },
+  "sources": 1,
+  "independent_loops": 2,
+  "connected_parts": 1,
+  "open_switch": false,
+  "solution": {
+    "regime": "direct current, steady state",
+    "branches": [
+      {
+        "branch": "E",
+        "from": "F",
+        "to": "A",
+        "component": "cell",
+        "current_A": 0.3333,
+        "voltage_V": -4.0,
+        "power_supplied_W": 1.333
+      },
+      {
+        "branch": "K",
+        "from": "A",
+        "to": "B",
+        "component": "switch_closed",
+        "current_A": 0.3333,
+        "voltage_V": 0.0
+      },
+      {
+        "branch": "ammeter_1",
+        "from": "B",
+        "to": "C",
+        "component": "ammeter",
+        "current_A": 0.3333,
+        "voltage_V": 0.0
+      },
+      {
+        "branch": "L_1",
+        "from": "C",
+        "to": "G",
+        "component": "lamp",
+        "current_A": 0.1333,
+        "voltage_V": 4.0,
+        "power_received_W": 0.5333
+      },
+      {
+        "branch": "L_2",
+        "from": "D",
+        "to": "E",
+        "component": "lamp",
+        "current_A": 0.2,
+        "voltage_V": 4.0,
+        "power_received_W": 0.8
+      }
+    ],
+    "potentials_V": {
+      "A": 4.0,
+      "B": 4.0,
+      "C": 4.0,
+      "D": 4.0,
+      "E": 0.0,
+      "G": 0.0,
+      "F": 0.0
+    },
+    "power_supplied_W": 1.333,
+    "equivalent_resistance_ohm": 12.0
+  }
+}
+```
+
+</details>
+
 <a id="circuit-parallel-motor"></a>
 ### Parallel motor
 
@@ -5940,7 +7113,202 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
   "sources": 1,
   "independent_loops": 2,
   "connected_parts": 1,
-  "open_switch": false
+  "open_switch": false,
+  "not_solved": "M has no value"
+}
+```
+
+</details>
+
+<a id="circuit-potentiometer-divider"></a>
+### Potentiometer divider
+
+![circuit / potentiometer_divider](circuit/potentiometer_divider.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "results": true,
+    "thevenin": [
+      "C",
+      "G"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "A",
+      "coords": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "B",
+      "coords": [
+        3.4,
+        4
+      ]
+    },
+    {
+      "id": "G",
+      "coords": [
+        3.4,
+        0
+      ]
+    },
+    {
+      "id": "F",
+      "coords": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        7.4,
+        2
+      ]
+    },
+    {
+      "id": "H",
+      "coords": [
+        7.4,
+        0
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "F",
+      "to_node": "A",
+      "component": "battery",
+      "label": "E",
+      "quantity": 12
+    },
+    {
+      "from_node": "A",
+      "to_node": "B",
+      "component": "wire"
+    },
+    {
+      "from_node": "B",
+      "to_node": "G",
+      "component": "potentiometer",
+      "label": "P",
+      "quantity": 1000,
+      "wiper": "C",
+      "position": 0.5
+    },
+    {
+      "from_node": "C",
+      "to_node": "D",
+      "component": "wire"
+    },
+    {
+      "from_node": "D",
+      "to_node": "H",
+      "component": "resistor",
+      "label": "R",
+      "quantity": 1000,
+      "voltage": {
+        "label": "U",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "H",
+      "to_node": "G",
+      "component": "wire"
+    },
+    {
+      "from_node": "G",
+      "to_node": "F",
+      "component": "wire"
+    }
+  ],
+  "junction_dots": [
+    "G"
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "components": {
+    "battery": 1,
+    "potentiometer": 1,
+    "resistor": 1
+  },
+  "sources": 1,
+  "independent_loops": 1,
+  "connected_parts": 1,
+  "open_switch": false,
+  "solution": {
+    "regime": "direct current, steady state",
+    "branches": [
+      {
+        "branch": "E",
+        "from": "F",
+        "to": "A",
+        "component": "battery",
+        "current_A": 0.0144,
+        "voltage_V": -12.0,
+        "power_supplied_W": 0.1728
+      },
+      {
+        "branch": "P",
+        "from": "B",
+        "to": "G",
+        "component": "potentiometer",
+        "current_A": 0.0144,
+        "current_after_the_wiper_A": 0.0096,
+        "voltage_V": 12.0
+      },
+      {
+        "branch": "R",
+        "from": "D",
+        "to": "H",
+        "component": "resistor",
+        "current_A": 0.0048,
+        "voltage_V": 4.8,
+        "power_received_W": 0.02304
+      }
+    ],
+    "potentials_V": {
+      "A": 12.0,
+      "B": 12.0,
+      "G": 0.0,
+      "F": 0.0,
+      "C": 4.8,
+      "D": 4.8,
+      "H": 0.0
+    },
+    "power_supplied_W": 0.1728,
+    "equivalent_resistance_ohm": 833.3,
+    "thevenin": {
+      "between": [
+        "C",
+        "G"
+      ],
+      "emf_V": 4.8,
+      "resistance_ohm": 200.0,
+      "short_circuit_current_A": 0.024
+    }
+  }
 }
 ```
 
@@ -6042,7 +7410,8 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
   "sources": 1,
   "independent_loops": 1,
   "connected_parts": 1,
-  "open_switch": true
+  "open_switch": true,
+  "not_solved": "R has no value"
 }
 ```
 
@@ -6188,7 +7557,8 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
   "sources": 1,
   "independent_loops": 1,
   "connected_parts": 1,
-  "open_switch": false
+  "open_switch": false,
+  "not_solved": "\\text{Signal generator} has no value"
 }
 ```
 
@@ -6294,7 +7664,452 @@ Electrical circuits: resistors, capacitors, coils, sources, meters, switches, os
   "sources": 1,
   "independent_loops": 1,
   "connected_parts": 1,
-  "open_switch": false
+  "open_switch": false,
+  "not_solved": "L has no value"
+}
+```
+
+</details>
+
+<a id="circuit-two-meshes-solved"></a>
+### Two meshes solved
+
+![circuit / two_meshes_solved](circuit/two_meshes_solved.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "results": true
+  },
+  "nodes": [
+    {
+      "id": "A",
+      "coords": [
+        0,
+        3.2
+      ]
+    },
+    {
+      "id": "B",
+      "coords": [
+        4.4,
+        3.2
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        9.2,
+        3.2
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        9.2,
+        0
+      ]
+    },
+    {
+      "id": "E",
+      "coords": [
+        4.4,
+        0
+      ]
+    },
+    {
+      "id": "F",
+      "coords": [
+        0,
+        0
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "F",
+      "to_node": "A",
+      "component": "battery",
+      "label": "E_1",
+      "quantity": 12,
+      "internal_resistance": 1
+    },
+    {
+      "from_node": "A",
+      "to_node": "B",
+      "component": "resistor",
+      "label": "R_1",
+      "quantity": 100,
+      "current": {
+        "label": "I_1"
+      }
+    },
+    {
+      "from_node": "B",
+      "to_node": "C",
+      "component": "resistor",
+      "label": "R_2",
+      "quantity": 220,
+      "current": {
+        "label": "I_2",
+        "direction": "backward"
+      }
+    },
+    {
+      "from_node": "D",
+      "to_node": "C",
+      "component": "battery",
+      "label": "E_2",
+      "quantity": 6
+    },
+    {
+      "from_node": "B",
+      "to_node": "E",
+      "component": "resistor",
+      "label": "R_3",
+      "quantity": 150,
+      "current": {
+        "label": "I_3"
+      },
+      "voltage": {
+        "label": "U_3"
+      }
+    },
+    {
+      "from_node": "F",
+      "to_node": "E"
+    },
+    {
+      "from_node": "E",
+      "to_node": "D"
+    }
+  ],
+  "junction_dots": [
+    "B",
+    "E"
+  ],
+  "node_labels": [
+    {
+      "node_id": "B",
+      "label": "A",
+      "position": "above"
+    },
+    {
+      "node_id": "E",
+      "label": "B",
+      "position": "below"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "components": {
+    "battery": 2,
+    "resistor": 3
+  },
+  "sources": 2,
+  "independent_loops": 2,
+  "connected_parts": 1,
+  "open_switch": false,
+  "solution": {
+    "regime": "direct current, steady state",
+    "branches": [
+      {
+        "branch": "E_1",
+        "from": "F",
+        "to": "A",
+        "component": "battery",
+        "current_A": 0.05031,
+        "voltage_V": -11.95,
+        "power_supplied_W": 0.6011
+      },
+      {
+        "branch": "R_1",
+        "from": "A",
+        "to": "B",
+        "component": "resistor",
+        "current_A": 0.05031,
+        "voltage_V": 5.031,
+        "power_received_W": 0.2531
+      },
+      {
+        "branch": "R_2",
+        "from": "B",
+        "to": "C",
+        "component": "resistor",
+        "current_A": 0.004178,
+        "voltage_V": 0.9191,
+        "power_received_W": 0.00384
+      },
+      {
+        "branch": "E_2",
+        "from": "D",
+        "to": "C",
+        "component": "battery",
+        "current_A": -0.004178,
+        "voltage_V": -6.0,
+        "power_supplied_W": -0.02507
+      },
+      {
+        "branch": "R_3",
+        "from": "B",
+        "to": "E",
+        "component": "resistor",
+        "current_A": 0.04613,
+        "voltage_V": 6.919,
+        "power_received_W": 0.3192
+      }
+    ],
+    "potentials_V": {
+      "A": 11.95,
+      "B": 6.919,
+      "C": 6.0,
+      "D": 0.0,
+      "E": 0.0,
+      "F": 0.0
+    },
+    "power_supplied_W": 0.5761
+  }
+}
+```
+
+</details>
+
+<a id="circuit-wheatstone-bridge"></a>
+### Wheatstone bridge
+
+![circuit / wheatstone_bridge](circuit/wheatstone_bridge.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "config": {
+    "results": true
+  },
+  "nodes": [
+    {
+      "id": "P",
+      "coords": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        4,
+        2.8
+      ]
+    },
+    {
+      "id": "Q",
+      "coords": [
+        8,
+        0
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        4,
+        -2.8
+      ]
+    },
+    {
+      "id": "M",
+      "coords": [
+        0,
+        -4.6
+      ]
+    },
+    {
+      "id": "N",
+      "coords": [
+        8,
+        -4.6
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "P",
+      "to_node": "C",
+      "component": "resistor",
+      "label": "R_1",
+      "quantity": 100
+    },
+    {
+      "from_node": "C",
+      "to_node": "Q",
+      "component": "resistor",
+      "label": "R_2",
+      "quantity": 200
+    },
+    {
+      "from_node": "P",
+      "to_node": "D",
+      "component": "resistor",
+      "label": "R_3",
+      "quantity": 150
+    },
+    {
+      "from_node": "D",
+      "to_node": "Q",
+      "component": "thermistor",
+      "label": "R_4",
+      "quantity": 320
+    },
+    {
+      "from_node": "C",
+      "to_node": "D",
+      "component": "galvanometer",
+      "current": {
+        "label": "I_G",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "N",
+      "to_node": "M",
+      "component": "battery",
+      "label": "E",
+      "quantity": 6
+    },
+    {
+      "from_node": "M",
+      "to_node": "P",
+      "component": "wire"
+    },
+    {
+      "from_node": "Q",
+      "to_node": "N",
+      "component": "wire"
+    }
+  ],
+  "junction_dots": [
+    "P",
+    "Q",
+    "C",
+    "D"
+  ],
+  "node_labels": [
+    {
+      "node_id": "P",
+      "label": "A",
+      "position": "left"
+    },
+    {
+      "node_id": "Q",
+      "label": "B",
+      "position": "right"
+    },
+    {
+      "node_id": "C",
+      "label": "C",
+      "position": "above"
+    },
+    {
+      "node_id": "D",
+      "label": "D",
+      "position": "below"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "components": {
+    "battery": 1,
+    "galvanometer": 1,
+    "resistor": 3,
+    "thermistor": 1
+  },
+  "sources": 1,
+  "independent_loops": 3,
+  "connected_parts": 1,
+  "open_switch": false,
+  "solution": {
+    "regime": "direct current, steady state",
+    "branches": [
+      {
+        "branch": "R_1",
+        "from": "P",
+        "to": "C",
+        "component": "resistor",
+        "current_A": 0.01966,
+        "voltage_V": 1.966,
+        "power_received_W": 0.03867
+      },
+      {
+        "branch": "R_2",
+        "from": "C",
+        "to": "Q",
+        "component": "resistor",
+        "current_A": 0.02017,
+        "voltage_V": 4.034,
+        "power_received_W": 0.08135
+      },
+      {
+        "branch": "R_3",
+        "from": "P",
+        "to": "D",
+        "component": "resistor",
+        "current_A": 0.01311,
+        "voltage_V": 1.966,
+        "power_received_W": 0.02578
+      },
+      {
+        "branch": "R_4",
+        "from": "D",
+        "to": "Q",
+        "component": "thermistor",
+        "current_A": 0.01261,
+        "voltage_V": 4.034,
+        "power_received_W": 0.05084
+      },
+      {
+        "branch": "galvanometer_1",
+        "from": "C",
+        "to": "D",
+        "component": "galvanometer",
+        "current_A": -0.0005042,
+        "voltage_V": 0.0
+      },
+      {
+        "branch": "E",
+        "from": "N",
+        "to": "M",
+        "component": "battery",
+        "current_A": 0.03277,
+        "voltage_V": -6.0,
+        "power_supplied_W": 0.1966
+      }
+    ],
+    "potentials_V": {
+      "P": 6.0,
+      "C": 4.034,
+      "Q": 0.0,
+      "D": 4.034,
+      "M": 6.0,
+      "N": 0.0
+    },
+    "power_supplied_W": 0.1966,
+    "equivalent_resistance_ohm": 183.1
+  }
 }
 ```
 
@@ -11159,6 +12974,607 @@ Topographic profiles and geological cross-sections, built from what is given: po
   ],
   "warnings": [
     "the vertical scale is exaggerated 2 times: dips look steeper than they are"
+  ]
+}
+```
+
+</details>
+
+## dipole_characteristic
+
+Current-voltage characteristics: resistors, generators, motors and electrolysers, diodes, LEDs, Zener diodes, lamps, measured points with their fitted line, receivers in series, and the operating point computed where a generator meets a receiver.
+
+<a id="dipole_characteristic-battery-and-resistor"></a>
+### Battery and resistor
+
+![dipole_characteristic / battery_and_resistor](dipole_characteristic/battery_and_resistor.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "dipoles": [
+    {
+      "kind": "generator",
+      "emf": 4.5,
+      "resistance": 1.5,
+      "label": "\\text{battery}"
+    },
+    {
+      "kind": "resistor",
+      "resistance": 3,
+      "label": "R"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "axes": "I(U)",
+  "formulas": {
+    "generator": "U = E - r I",
+    "receiver": "U = E' + r' I",
+    "resistor": "U = R I",
+    "operating_point": "same U and same I on both curves"
+  },
+  "dipoles": [
+    {
+      "dipole": "\\text{battery}",
+      "kind": "generator",
+      "short_circuit_current_A": 3.0
+    },
+    {
+      "dipole": "R",
+      "kind": "resistor"
+    }
+  ],
+  "operating_points": [
+    {
+      "generator": "\\text{battery}",
+      "receiver": "R",
+      "voltage_V": 3.0,
+      "current_A": 1.0,
+      "power_W": 3.0
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="dipole_characteristic-diode-threshold"></a>
+### Diode threshold
+
+![dipole_characteristic / diode_threshold](dipole_characteristic/diode_threshold.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "voltage_range": [
+    -1,
+    1.5
+  ],
+  "current_range": [
+    -0.02,
+    0.1
+  ],
+  "dipoles": [
+    {
+      "kind": "diode",
+      "threshold": 0.6,
+      "resistance": 5,
+      "label": "\\text{diode}"
+    },
+    {
+      "kind": "resistor",
+      "resistance": 15,
+      "label": "R"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "axes": "I(U)",
+  "formulas": {
+    "generator": "U = E - r I",
+    "receiver": "U = E' + r' I",
+    "resistor": "U = R I",
+    "operating_point": "same U and same I on both curves"
+  },
+  "dipoles": [
+    {
+      "dipole": "\\text{diode}",
+      "kind": "diode"
+    },
+    {
+      "dipole": "R",
+      "kind": "resistor"
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="dipole_characteristic-lamp-operating-point-french"></a>
+### Lamp operating point french
+
+![dipole_characteristic / lamp_operating_point_french](dipole_characteristic/lamp_operating_point_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "dipoles": [
+    {
+      "kind": "generator",
+      "emf": 6,
+      "resistance": 5,
+      "label": "\\text{pile}"
+    },
+    {
+      "kind": "lamp",
+      "points": [
+        [
+          0.5,
+          0.12
+        ],
+        [
+          1,
+          0.2
+        ],
+        [
+          2,
+          0.32
+        ],
+        [
+          3,
+          0.41
+        ],
+        [
+          4,
+          0.48
+        ],
+        [
+          5,
+          0.54
+        ],
+        [
+          6,
+          0.59
+        ]
+      ],
+      "label": "\\text{lampe}"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "axes": "I(U)",
+  "formulas": {
+    "generator": "U = E - r I",
+    "receiver": "U = E' + r' I",
+    "resistor": "U = R I",
+    "operating_point": "same U and same I on both curves"
+  },
+  "dipoles": [
+    {
+      "dipole": "\\text{pile}",
+      "kind": "generator",
+      "short_circuit_current_A": 1.2
+    },
+    {
+      "dipole": "\\text{lampe}",
+      "kind": "lamp",
+      "resistances_ohm": [
+        {
+          "at_V": 0.5,
+          "R": 4.167
+        },
+        {
+          "at_V": 1.0,
+          "R": 5.0
+        },
+        {
+          "at_V": 2.0,
+          "R": 6.25
+        },
+        {
+          "at_V": 3.0,
+          "R": 7.317
+        },
+        {
+          "at_V": 4.0,
+          "R": 8.333
+        },
+        {
+          "at_V": 5.0,
+          "R": 9.259
+        },
+        {
+          "at_V": 6.0,
+          "R": 10.17
+        }
+      ]
+    }
+  ],
+  "operating_points": [
+    {
+      "generator": "\\text{pile}",
+      "receiver": "\\text{lampe}",
+      "voltage_V": 3.699,
+      "current_A": 0.4603,
+      "power_W": 1.702
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="dipole_characteristic-led-with-its-resistor"></a>
+### Led with its resistor
+
+![dipole_characteristic / led_with_its_resistor](dipole_characteristic/led_with_its_resistor.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "voltage_range": [
+    0,
+    6
+  ],
+  "current_range": [
+    0,
+    0.05
+  ],
+  "series": "R + \\text{LED}",
+  "dipoles": [
+    {
+      "kind": "generator",
+      "emf": 5,
+      "resistance": 5,
+      "label": "G"
+    },
+    {
+      "kind": "led",
+      "threshold": 1.8,
+      "resistance": 10,
+      "label": "\\text{LED}"
+    },
+    {
+      "kind": "resistor",
+      "resistance": 100,
+      "label": "R"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "axes": "I(U)",
+  "formulas": {
+    "generator": "U = E - r I",
+    "receiver": "U = E' + r' I",
+    "resistor": "U = R I",
+    "operating_point": "same U and same I on both curves"
+  },
+  "dipoles": [
+    {
+      "dipole": "G",
+      "kind": "generator",
+      "short_circuit_current_A": 1.0
+    },
+    {
+      "dipole": "\\text{LED}",
+      "kind": "led"
+    },
+    {
+      "dipole": "R",
+      "kind": "resistor"
+    }
+  ],
+  "operating_points": [
+    {
+      "generator": "G",
+      "receiver": "R + \\text{LED}",
+      "voltage_V": 4.861,
+      "current_A": 0.02783,
+      "power_W": 0.1353
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="dipole_characteristic-measured-generator-fit"></a>
+### Measured generator fit
+
+![dipole_characteristic / measured_generator_fit](dipole_characteristic/measured_generator_fit.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "axes": "U(I)",
+  "dipoles": [
+    {
+      "kind": "measured",
+      "fit": true,
+      "points": [
+        [
+          4.5,
+          0
+        ],
+        [
+          4.38,
+          0.1
+        ],
+        [
+          4.27,
+          0.2
+        ],
+        [
+          4.14,
+          0.3
+        ],
+        [
+          4.03,
+          0.4
+        ],
+        [
+          3.9,
+          0.5
+        ]
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "axes": "U(I)",
+  "formulas": {
+    "generator": "U = E - r I",
+    "receiver": "U = E' + r' I",
+    "resistor": "U = R I",
+    "operating_point": "same U and same I on both curves"
+  },
+  "dipoles": [
+    {
+      "dipole": "measured_1",
+      "kind": "measured",
+      "fit": "generator: U = E - r I",
+      "emf_V": 4.502,
+      "internal_resistance_ohm": 1.194,
+      "R2": 0.9995
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="dipole_characteristic-motor-and-generator-statement"></a>
+### Motor and generator statement
+
+![dipole_characteristic / motor_and_generator_statement](dipole_characteristic/motor_and_generator_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "statement": true,
+  "dipoles": [
+    {
+      "kind": "generator",
+      "emf": 12,
+      "resistance": 2
+    },
+    {
+      "kind": "receiver",
+      "emf": 6,
+      "resistance": 3,
+      "label": "\\text{motor}"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "axes": "I(U)",
+  "formulas": {
+    "generator": "U = E - r I",
+    "receiver": "U = E' + r' I",
+    "resistor": "U = R I",
+    "operating_point": "same U and same I on both curves"
+  },
+  "dipoles": [
+    {
+      "dipole": "generator_1",
+      "kind": "generator",
+      "short_circuit_current_A": 6.0
+    },
+    {
+      "dipole": "\\text{motor}",
+      "kind": "receiver"
+    }
+  ],
+  "operating_points": [
+    {
+      "generator": "generator_1",
+      "receiver": "\\text{motor}",
+      "voltage_V": 9.6,
+      "current_A": 1.2,
+      "power_W": 11.52
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="dipole_characteristic-resistor-measured-french"></a>
+### Resistor measured french
+
+![dipole_characteristic / resistor_measured_french](dipole_characteristic/resistor_measured_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "axes": "U(I)",
+  "dipoles": [
+    {
+      "kind": "measured",
+      "fit": true,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          1.02,
+          0.0045
+        ],
+        [
+          2.05,
+          0.0091
+        ],
+        [
+          2.9,
+          0.0133
+        ],
+        [
+          4.1,
+          0.0182
+        ],
+        [
+          5.0,
+          0.0225
+        ]
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "axes": "U(I)",
+  "formulas": {
+    "generator": "U = E - r I",
+    "receiver": "U = E' + r' I",
+    "resistor": "U = R I",
+    "operating_point": "same U and same I on both curves"
+  },
+  "dipoles": [
+    {
+      "dipole": "measured_1",
+      "kind": "measured",
+      "fit": "U = E' + R I",
+      "resistance_ohm": 222.4,
+      "voltage_at_zero_current_V": 0.005534,
+      "R2": 0.9996
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="dipole_characteristic-zener-diode"></a>
+### Zener diode
+
+![dipole_characteristic / zener_diode](dipole_characteristic/zener_diode.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "voltage_range": [
+    -7,
+    2
+  ],
+  "current_range": [
+    -0.05,
+    0.05
+  ],
+  "dipoles": [
+    {
+      "kind": "zener",
+      "threshold": 5.1,
+      "resistance": 5,
+      "label": "\\text{Zener}"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "axes": "I(U)",
+  "formulas": {
+    "generator": "U = E - r I",
+    "receiver": "U = E' + r' I",
+    "resistor": "U = R I",
+    "operating_point": "same U and same I on both curves"
+  },
+  "dipoles": [
+    {
+      "dipole": "\\text{Zener}",
+      "kind": "zener"
+    }
   ]
 }
 ```
@@ -23603,6 +26019,576 @@ Geometrical optics: thin lenses and lens systems with their characteristic rays 
   "reflection_deg": 55.0,
   "critical_angle_deg": 41.810315,
   "total_internal_reflection": true
+}
+```
+
+</details>
+
+## oscilloscope
+
+The screen of an oscilloscope with one or two signals (sine, square, triangle, sawtooth, rectified), its sensitivities and time base, the period, peak and phase shift read on it, or a Lissajous figure.
+
+<a id="oscilloscope-half-rectified-french"></a>
+### Half rectified french
+
+![oscilloscope / half_rectified_french](oscilloscope/half_rectified_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "frequency": 50,
+  "channels": [
+    {
+      "amplitude": 10,
+      "volts_per_div": 5,
+      "position": 2,
+      "label": "u"
+    },
+    {
+      "shape": "half_rectified",
+      "amplitude": 9.4,
+      "volts_per_div": 5,
+      "position": -2,
+      "label": "u_R"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "mode": "time",
+  "formulas": {
+    "period": "T = divisions x time base",
+    "peak": "Um = divisions x sensitivity",
+    "rms": "U = Um / sqrt(2) for a sine",
+    "phase": "phi = 360 dt / T"
+  },
+  "time_per_div_s": 0.005,
+  "channels": [
+    {
+      "channel": 1,
+      "shape": "sine",
+      "volts_per_div": 5.0,
+      "peak_V": 10.0,
+      "peak_div": 2.0,
+      "mean_V": 0.0,
+      "rms_V": 7.071,
+      "peak_to_peak_V": 20.0,
+      "period_s": 0.02,
+      "period_div": 4.0,
+      "frequency_Hz": 50.0
+    },
+    {
+      "channel": 2,
+      "shape": "half_rectified",
+      "volts_per_div": 5.0,
+      "peak_V": 9.4,
+      "peak_div": 1.88,
+      "mean_V": 2.992,
+      "rms_V": 4.7,
+      "peak_to_peak_V": 9.4,
+      "period_s": 0.02,
+      "period_div": 4.0,
+      "frequency_Hz": 50.0
+    }
+  ],
+  "phase_of_1_over_2_deg": 0.0,
+  "time_shift_s": 0.0,
+  "time_shift_div": 0.0
+}
+```
+
+</details>
+
+<a id="oscilloscope-lissajous-ellipse"></a>
+### Lissajous ellipse
+
+![oscilloscope / lissajous_ellipse](oscilloscope/lissajous_ellipse.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "mode": "xy",
+  "frequency": 100,
+  "channels": [
+    {
+      "amplitude": 4,
+      "volts_per_div": 1
+    },
+    {
+      "amplitude": 3,
+      "volts_per_div": 1,
+      "phase": 50
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "mode": "xy",
+  "formulas": {
+    "period": "T = divisions x time base",
+    "peak": "Um = divisions x sensitivity",
+    "rms": "U = Um / sqrt(2) for a sine",
+    "phase": "phi = 360 dt / T"
+  },
+  "time_per_div_s": 0.005,
+  "channels": [
+    {
+      "channel": 1,
+      "shape": "sine",
+      "volts_per_div": 1.0,
+      "peak_V": 4.0,
+      "peak_div": 4.0,
+      "mean_V": 0.0,
+      "rms_V": 2.828,
+      "peak_to_peak_V": 8.0,
+      "period_s": 0.01,
+      "period_div": 2.0,
+      "frequency_Hz": 100.0
+    },
+    {
+      "channel": 2,
+      "shape": "sine",
+      "volts_per_div": 1.0,
+      "peak_V": 3.0,
+      "peak_div": 3.0,
+      "mean_V": 0.0,
+      "rms_V": 2.121,
+      "peak_to_peak_V": 6.0,
+      "period_s": 0.01,
+      "period_div": 2.0,
+      "frequency_Hz": 100.0
+    }
+  ],
+  "phase_of_1_over_2_deg": -50.0,
+  "time_shift_s": 0.001389,
+  "time_shift_div": 0.2778,
+  "frequency_ratio_2_over_1": 1.0,
+  "lissajous": "an ellipse"
+}
+```
+
+</details>
+
+<a id="oscilloscope-lissajous-three-two"></a>
+### Lissajous three two
+
+![oscilloscope / lissajous_three_two](oscilloscope/lissajous_three_two.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "mode": "xy",
+  "frequency": 200,
+  "channels": [
+    {
+      "amplitude": 4,
+      "volts_per_div": 1
+    },
+    {
+      "amplitude": 3.5,
+      "volts_per_div": 1,
+      "frequency": 300,
+      "phase": 90
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "mode": "xy",
+  "formulas": {
+    "period": "T = divisions x time base",
+    "peak": "Um = divisions x sensitivity",
+    "rms": "U = Um / sqrt(2) for a sine",
+    "phase": "phi = 360 dt / T"
+  },
+  "time_per_div_s": 0.002,
+  "channels": [
+    {
+      "channel": 1,
+      "shape": "sine",
+      "volts_per_div": 1.0,
+      "peak_V": 4.0,
+      "peak_div": 4.0,
+      "mean_V": 0.0,
+      "rms_V": 2.828,
+      "peak_to_peak_V": 8.0,
+      "period_s": 0.005,
+      "period_div": 2.5,
+      "frequency_Hz": 200.0
+    },
+    {
+      "channel": 2,
+      "shape": "sine",
+      "volts_per_div": 1.0,
+      "peak_V": 3.5,
+      "peak_div": 3.5,
+      "mean_V": 0.0,
+      "rms_V": 2.475,
+      "peak_to_peak_V": 7.0,
+      "period_s": 0.003333,
+      "period_div": 1.667,
+      "frequency_Hz": 300.0
+    }
+  ],
+  "frequency_ratio_2_over_1": 1.5
+}
+```
+
+</details>
+
+<a id="oscilloscope-phase-shift-rc"></a>
+### Phase shift rc
+
+![oscilloscope / phase_shift_rc](oscilloscope/phase_shift_rc.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "frequency": 250,
+  "time_per_div": 0.0005,
+  "channels": [
+    {
+      "amplitude": 6,
+      "volts_per_div": 2,
+      "label": "u"
+    },
+    {
+      "amplitude": 4,
+      "volts_per_div": 2,
+      "phase": -45,
+      "label": "u_C"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "mode": "time",
+  "formulas": {
+    "period": "T = divisions x time base",
+    "peak": "Um = divisions x sensitivity",
+    "rms": "U = Um / sqrt(2) for a sine",
+    "phase": "phi = 360 dt / T"
+  },
+  "time_per_div_s": 0.0005,
+  "channels": [
+    {
+      "channel": 1,
+      "shape": "sine",
+      "volts_per_div": 2.0,
+      "peak_V": 6.0,
+      "peak_div": 3.0,
+      "mean_V": 0.0,
+      "rms_V": 4.243,
+      "peak_to_peak_V": 12.0,
+      "period_s": 0.004,
+      "period_div": 8.0,
+      "frequency_Hz": 250.0
+    },
+    {
+      "channel": 2,
+      "shape": "sine",
+      "volts_per_div": 2.0,
+      "peak_V": 4.0,
+      "peak_div": 2.0,
+      "mean_V": 0.0,
+      "rms_V": 2.828,
+      "peak_to_peak_V": 8.0,
+      "period_s": 0.004,
+      "period_div": 8.0,
+      "frequency_Hz": 250.0
+    }
+  ],
+  "phase_of_1_over_2_deg": 45.0,
+  "time_shift_s": 0.0005,
+  "time_shift_div": 1.0
+}
+```
+
+</details>
+
+<a id="oscilloscope-rectified-and-dc"></a>
+### Rectified and dc
+
+![oscilloscope / rectified_and_dc](oscilloscope/rectified_and_dc.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "frequency": 50,
+  "channels": [
+    {
+      "shape": "rectified",
+      "amplitude": 12,
+      "volts_per_div": 5
+    },
+    {
+      "shape": "dc",
+      "amplitude": 7.6,
+      "volts_per_div": 5
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "mode": "time",
+  "formulas": {
+    "period": "T = divisions x time base",
+    "peak": "Um = divisions x sensitivity",
+    "rms": "U = Um / sqrt(2) for a sine",
+    "phase": "phi = 360 dt / T"
+  },
+  "time_per_div_s": 0.005,
+  "channels": [
+    {
+      "channel": 1,
+      "shape": "rectified",
+      "volts_per_div": 5.0,
+      "peak_V": 12.0,
+      "peak_div": 2.4,
+      "mean_V": 7.639,
+      "rms_V": 8.485,
+      "peak_to_peak_V": 12.0,
+      "period_s": 0.01,
+      "period_div": 2.0,
+      "frequency_Hz": 100.0
+    },
+    {
+      "channel": 2,
+      "shape": "dc",
+      "volts_per_div": 5.0,
+      "peak_V": 7.6,
+      "peak_div": 1.52,
+      "mean_V": 7.6,
+      "rms_V": 7.6
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="oscilloscope-sine-readings"></a>
+### Sine readings
+
+![oscilloscope / sine_readings](oscilloscope/sine_readings.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "channels": [
+    {
+      "amplitude_div": 3,
+      "volts_per_div": 2
+    }
+  ],
+  "period_div": 4,
+  "time_per_div": 0.005
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "mode": "time",
+  "formulas": {
+    "period": "T = divisions x time base",
+    "peak": "Um = divisions x sensitivity",
+    "rms": "U = Um / sqrt(2) for a sine",
+    "phase": "phi = 360 dt / T"
+  },
+  "time_per_div_s": 0.005,
+  "channels": [
+    {
+      "channel": 1,
+      "shape": "sine",
+      "volts_per_div": 2.0,
+      "peak_V": 6.0,
+      "peak_div": 3.0,
+      "mean_V": 0.0,
+      "rms_V": 4.243,
+      "peak_to_peak_V": 12.0,
+      "period_s": 0.02,
+      "period_div": 4.0,
+      "frequency_Hz": 50.0
+    }
+  ]
+}
+```
+
+</details>
+
+<a id="oscilloscope-square-and-triangle"></a>
+### Square and triangle
+
+![oscilloscope / square_and_triangle](oscilloscope/square_and_triangle.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "frequency": 1000,
+  "channels": [
+    {
+      "shape": "square",
+      "amplitude": 5,
+      "volts_per_div": 5,
+      "position": 2
+    },
+    {
+      "shape": "triangle",
+      "amplitude": 1,
+      "volts_per_div": 0.5,
+      "position": -1.8
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "mode": "time",
+  "formulas": {
+    "period": "T = divisions x time base",
+    "peak": "Um = divisions x sensitivity",
+    "rms": "U = Um / sqrt(2) for a sine",
+    "phase": "phi = 360 dt / T"
+  },
+  "time_per_div_s": 0.0005,
+  "channels": [
+    {
+      "channel": 1,
+      "shape": "square",
+      "volts_per_div": 5.0,
+      "peak_V": 5.0,
+      "peak_div": 1.0,
+      "mean_V": 0.0,
+      "rms_V": 5.0,
+      "peak_to_peak_V": 10.0,
+      "period_s": 0.001,
+      "period_div": 2.0,
+      "frequency_Hz": 1000.0
+    },
+    {
+      "channel": 2,
+      "shape": "triangle",
+      "volts_per_div": 0.5,
+      "peak_V": 1.0,
+      "peak_div": 2.0,
+      "mean_V": 0.0,
+      "rms_V": 0.5774,
+      "peak_to_peak_V": 2.0,
+      "period_s": 0.001,
+      "period_div": 2.0,
+      "frequency_Hz": 1000.0
+    }
+  ],
+  "phase_of_1_over_2_deg": 0.0,
+  "time_shift_s": 0.0,
+  "time_shift_div": 0.0
+}
+```
+
+</details>
+
+<a id="oscilloscope-statement-french"></a>
+### Statement french
+
+![oscilloscope / statement_french](oscilloscope/statement_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "statement": true,
+  "period_div": 5,
+  "time_per_div": 0.002,
+  "channels": [
+    {
+      "amplitude_div": 2.5,
+      "volts_per_div": 0.5
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "mode": "time",
+  "formulas": {
+    "period": "T = divisions x time base",
+    "peak": "Um = divisions x sensitivity",
+    "rms": "U = Um / sqrt(2) for a sine",
+    "phase": "phi = 360 dt / T"
+  },
+  "time_per_div_s": 0.002,
+  "channels": [
+    {
+      "channel": 1,
+      "shape": "sine",
+      "volts_per_div": 0.5,
+      "peak_V": 1.25,
+      "peak_div": 2.5,
+      "mean_V": 0.0,
+      "rms_V": 0.8839,
+      "peak_to_peak_V": 2.5,
+      "period_s": 0.01,
+      "period_div": 5.0,
+      "frequency_Hz": 100.0
+    }
+  ]
 }
 ```
 
@@ -43611,6 +46597,466 @@ Timing diagrams of logic signals: inputs and clocks as waves, outputs computed f
       "states_after_edges": "01011"
     }
   }
+}
+```
+
+</details>
+
+## transient
+
+Transient regimes: charge and discharge of a capacitor, current in a coil, free oscillations of an RLC circuit (damped, critical, aperiodic), with time constants, periods and energies computed and the curves of voltages and currents.
+
+<a id="transient-lc-energies-french"></a>
+### Lc energies french
+
+![transient / lc_energies_french](transient/lc_energies_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "rlc",
+    "U0": 6,
+    "L": 0.2,
+    "C": 5e-06,
+    "curves": [
+      "u_C",
+      "i",
+      "energies"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rlc",
+  "regime": "undamped oscillations",
+  "formulas": {
+    "period": "T0 = 2 pi sqrt(L C)",
+    "critical_resistance": "Rc = 2 sqrt(L / C)",
+    "equation": "L C u'' + R C u' + u = 0",
+    "energy": "W = C u^2 / 2 + L i^2 / 2"
+  },
+  "natural_period_s": 0.006283,
+  "natural_frequency_Hz": 159.2,
+  "critical_resistance_ohm": 400.0,
+  "initial_energy_J": 9e-05,
+  "period_s": 0.006283,
+  "largest_current_A": 0.03
+}
+```
+
+</details>
+
+<a id="transient-rc-charge"></a>
+### Rc charge
+
+![transient / rc_charge](transient/rc_charge.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "rc",
+    "E": 12,
+    "R": 10000,
+    "C": 0.0001
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rc",
+  "process": "charge",
+  "formulas": {
+    "time_constant": "tau = R C",
+    "charge": "u_C = E (1 - exp(-t/tau)), i = (E/R) exp(-t/tau)",
+    "discharge": "u_C = E exp(-t/tau), i = -(E/R) exp(-t/tau)",
+    "energy": "W = C E^2 / 2"
+  },
+  "time_constant_s": 1.0,
+  "largest_current_A": 0.0012,
+  "u_C_at_tau_V": 7.585,
+  "charge_at_99_percent_after_s": 4.605,
+  "largest_charge_C": 0.0012,
+  "energy_stored_J": 0.0072,
+  "half_life_s": 0.6931
+}
+```
+
+</details>
+
+<a id="transient-rc-discharge-french"></a>
+### Rc discharge french
+
+![transient / rc_discharge_french](transient/rc_discharge_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "scene": {
+    "type": "rc",
+    "process": "discharge",
+    "E": 6,
+    "R": 2200,
+    "tau": 0.0484,
+    "curves": [
+      "u_C"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rc",
+  "process": "discharge",
+  "formulas": {
+    "time_constant": "tau = R C",
+    "charge": "u_C = E (1 - exp(-t/tau)), i = (E/R) exp(-t/tau)",
+    "discharge": "u_C = E exp(-t/tau), i = -(E/R) exp(-t/tau)",
+    "energy": "W = C E^2 / 2"
+  },
+  "time_constant_s": 0.0484,
+  "largest_current_A": 0.002727,
+  "u_C_at_tau_V": 2.207,
+  "charge_at_99_percent_after_s": 0.2229,
+  "largest_charge_C": 0.000132,
+  "energy_stored_J": 0.000396,
+  "half_life_s": 0.03355,
+  "computed": {
+    "capacitance": 2.2e-05
+  }
+}
+```
+
+</details>
+
+<a id="transient-rc-square-wave"></a>
+### Rc square wave
+
+![transient / rc_square_wave](transient/rc_square_wave.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "rc",
+    "process": "charge_discharge",
+    "E": 5,
+    "R": 1000,
+    "C": 1e-06,
+    "curves": [
+      "u_C",
+      "i"
+    ],
+    "show": {
+      "tangent": false
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rc",
+  "process": "charge_discharge",
+  "formulas": {
+    "time_constant": "tau = R C",
+    "charge": "u_C = E (1 - exp(-t/tau)), i = (E/R) exp(-t/tau)",
+    "discharge": "u_C = E exp(-t/tau), i = -(E/R) exp(-t/tau)",
+    "energy": "W = C E^2 / 2"
+  },
+  "time_constant_s": 0.001,
+  "largest_current_A": 0.005,
+  "u_C_at_tau_V": 3.161,
+  "charge_at_99_percent_after_s": 0.004605,
+  "largest_charge_C": 5e-06,
+  "energy_stored_J": 1.25e-05,
+  "half_life_s": 0.0006931
+}
+```
+
+</details>
+
+<a id="transient-rc-statement"></a>
+### Rc statement
+
+![transient / rc_statement](transient/rc_statement.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "statement": true,
+  "scene": {
+    "type": "rc",
+    "E": 9,
+    "R": 4700,
+    "C": 2.2e-05,
+    "curves": [
+      "u_C",
+      "i"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rc",
+  "process": "charge",
+  "formulas": {
+    "time_constant": "tau = R C",
+    "charge": "u_C = E (1 - exp(-t/tau)), i = (E/R) exp(-t/tau)",
+    "discharge": "u_C = E exp(-t/tau), i = -(E/R) exp(-t/tau)",
+    "energy": "W = C E^2 / 2"
+  },
+  "time_constant_s": 0.1034,
+  "largest_current_A": 0.001915,
+  "u_C_at_tau_V": 5.689,
+  "charge_at_99_percent_after_s": 0.4762,
+  "largest_charge_C": 0.000198,
+  "energy_stored_J": 0.000891,
+  "half_life_s": 0.07167
+}
+```
+
+</details>
+
+<a id="transient-rl-current-settles"></a>
+### Rl current settles
+
+![transient / rl_current_settles](transient/rl_current_settles.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "rl",
+    "E": 6,
+    "R": 50,
+    "r": 10,
+    "L": 0.3
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rl",
+  "process": "on",
+  "formulas": {
+    "time_constant": "tau = L / (R + r)",
+    "on": "i = (E/(R + r)) (1 - exp(-t/tau))",
+    "off": "i = (E/(R + r)) exp(-t/tau)",
+    "energy": "W = L I^2 / 2"
+  },
+  "time_constant_s": 0.005,
+  "steady_current_A": 0.1,
+  "current_at_tau_A": 0.06321,
+  "energy_stored_J": 0.0015,
+  "settled_99_percent_after_s": 0.02303,
+  "steady_voltage_of_the_coil_V": 1.0
+}
+```
+
+</details>
+
+<a id="transient-rl-on-and-off-french"></a>
+### Rl on and off french
+
+![transient / rl_on_and_off_french](transient/rl_on_and_off_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "language": "fr",
+  "results": true,
+  "type": "rl",
+  "process": "on_off",
+  "emf": 12,
+  "resistance": 100,
+  "inductance": 0.5,
+  "curves": [
+    "i"
+  ]
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rl",
+  "process": "on_off",
+  "formulas": {
+    "time_constant": "tau = L / (R + r)",
+    "on": "i = (E/(R + r)) (1 - exp(-t/tau))",
+    "off": "i = (E/(R + r)) exp(-t/tau)",
+    "energy": "W = L I^2 / 2"
+  },
+  "time_constant_s": 0.005,
+  "steady_current_A": 0.12,
+  "current_at_tau_A": 0.07585,
+  "energy_stored_J": 0.0036,
+  "settled_99_percent_after_s": 0.02303
+}
+```
+
+</details>
+
+<a id="transient-rlc-damped"></a>
+### Rlc damped
+
+![transient / rlc_damped](transient/rlc_damped.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "results": true,
+  "scene": {
+    "type": "rlc",
+    "U0": 10,
+    "R": 40,
+    "L": 0.1,
+    "C": 1e-06
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rlc",
+  "regime": "damped oscillations",
+  "formulas": {
+    "period": "T0 = 2 pi sqrt(L C)",
+    "critical_resistance": "Rc = 2 sqrt(L / C)",
+    "equation": "L C u'' + R C u' + u = 0",
+    "energy": "W = C u^2 / 2 + L i^2 / 2"
+  },
+  "natural_period_s": 0.001987,
+  "natural_frequency_Hz": 503.3,
+  "critical_resistance_ohm": 632.5,
+  "initial_energy_J": 5e-05,
+  "pseudo_period_s": 0.001991,
+  "logarithmic_decrement": 0.3982,
+  "maxima_V": [
+    6.715,
+    4.51,
+    3.028
+  ],
+  "largest_current_A": 0.02874
+}
+```
+
+</details>
+
+<a id="transient-rlc-three-regimes"></a>
+### Rlc three regimes
+
+![transient / rlc_three_regimes](transient/rlc_three_regimes.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "rlc",
+    "U0": 10,
+    "R": 80,
+    "L": 0.1,
+    "C": 1e-06,
+    "other_resistances": [
+      632.46,
+      2000
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "scene": "rlc",
+  "regime": "damped oscillations",
+  "formulas": {
+    "period": "T0 = 2 pi sqrt(L C)",
+    "critical_resistance": "Rc = 2 sqrt(L / C)",
+    "equation": "L C u'' + R C u' + u = 0",
+    "energy": "W = C u^2 / 2 + L i^2 / 2"
+  },
+  "natural_period_s": 0.001987,
+  "natural_frequency_Hz": 503.3,
+  "critical_resistance_ohm": 632.5,
+  "initial_energy_J": 5e-05,
+  "pseudo_period_s": 0.002003,
+  "logarithmic_decrement": 0.8012,
+  "maxima_V": [
+    4.488,
+    2.014,
+    0.9039
+  ],
+  "largest_current_A": 0.0263,
+  "other_resistances": [
+    {
+      "resistance_ohm": 632.46,
+      "regime": "critical"
+    },
+    {
+      "resistance_ohm": 2000.0,
+      "regime": "aperiodic"
+    }
+  ]
 }
 ```
 

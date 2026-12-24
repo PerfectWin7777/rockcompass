@@ -1,0 +1,124 @@
+{
+  "config": {
+    "results": true
+  },
+  "nodes": [
+    {
+      "id": "A",
+      "coords": [
+        0,
+        3.2
+      ]
+    },
+    {
+      "id": "B",
+      "coords": [
+        4.4,
+        3.2
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        9.2,
+        3.2
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        9.2,
+        0
+      ]
+    },
+    {
+      "id": "E",
+      "coords": [
+        4.4,
+        0
+      ]
+    },
+    {
+      "id": "F",
+      "coords": [
+        0,
+        0
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "F",
+      "to_node": "A",
+      "component": "battery",
+      "label": "E_1",
+      "quantity": 12,
+      "internal_resistance": 1
+    },
+    {
+      "from_node": "A",
+      "to_node": "B",
+      "component": "resistor",
+      "label": "R_1",
+      "quantity": 100,
+      "current": {
+        "label": "I_1"
+      }
+    },
+    {
+      "from_node": "B",
+      "to_node": "C",
+      "component": "resistor",
+      "label": "R_2",
+      "quantity": 220,
+      "current": {
+        "label": "I_2",
+        "direction": "backward"
+      }
+    },
+    {
+      "from_node": "D",
+      "to_node": "C",
+      "component": "battery",
+      "label": "E_2",
+      "quantity": 6
+    },
+    {
+      "from_node": "B",
+      "to_node": "E",
+      "component": "resistor",
+      "label": "R_3",
+      "quantity": 150,
+      "current": {
+        "label": "I_3"
+      },
+      "voltage": {
+        "label": "U_3"
+      }
+    },
+    {
+      "from_node": "F",
+      "to_node": "E"
+    },
+    {
+      "from_node": "E",
+      "to_node": "D"
+    }
+  ],
+  "junction_dots": [
+    "B",
+    "E"
+  ],
+  "node_labels": [
+    {
+      "node_id": "B",
+      "label": "A",
+      "position": "above"
+    },
+    {
+      "node_id": "E",
+      "label": "B",
+      "position": "below"
+    }
+  ]
+}

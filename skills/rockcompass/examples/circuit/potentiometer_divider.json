@@ -1,0 +1,112 @@
+{
+  "config": {
+    "results": true,
+    "thevenin": [
+      "C",
+      "G"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "A",
+      "coords": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "B",
+      "coords": [
+        3.4,
+        4
+      ]
+    },
+    {
+      "id": "G",
+      "coords": [
+        3.4,
+        0
+      ]
+    },
+    {
+      "id": "F",
+      "coords": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "C",
+      "coords": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "D",
+      "coords": [
+        7.4,
+        2
+      ]
+    },
+    {
+      "id": "H",
+      "coords": [
+        7.4,
+        0
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "from_node": "F",
+      "to_node": "A",
+      "component": "battery",
+      "label": "E",
+      "quantity": 12
+    },
+    {
+      "from_node": "A",
+      "to_node": "B",
+      "component": "wire"
+    },
+    {
+      "from_node": "B",
+      "to_node": "G",
+      "component": "potentiometer",
+      "label": "P",
+      "quantity": 1000,
+      "wiper": "C",
+      "position": 0.5
+    },
+    {
+      "from_node": "C",
+      "to_node": "D",
+      "component": "wire"
+    },
+    {
+      "from_node": "D",
+      "to_node": "H",
+      "component": "resistor",
+      "label": "R",
+      "quantity": 1000,
+      "voltage": {
+        "label": "U",
+        "direction": "forward"
+      }
+    },
+    {
+      "from_node": "H",
+      "to_node": "G",
+      "component": "wire"
+    },
+    {
+      "from_node": "G",
+      "to_node": "F",
+      "component": "wire"
+    }
+  ],
+  "junction_dots": [
+    "G"
+  ]
+}
