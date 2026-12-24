@@ -97,9 +97,12 @@ def test_y_range_is_computed_when_missing():
     assert low <= 0 and high >= 4
 
 
-def test_explicit_ticks():
+@pytest.mark.parametrize("expression, moved", [("cos(x)", False), ("sin(x)", True)])
+def test_explicit_ticks(expression, moved):
+    """The labels asked for, on the axis, or beside a curve that runs through their place (sin x is zero at pi)."""
     figure = rc.draw("plot", {
         "config": {"x_range": [0, 7], "x_ticks": [[3.14159, "\\pi"], [6.28319, "2\\pi"]]},
-        "elements": [{"type": "function", "expression": "sin(x)"}],
+        "elements": [{"type": "function", "expression": expression}],
     })
-    assert "xticklabels={{$\\pi$},{$2\\pi$}}" in figure.tikz
+    assert ("xticklabels={{$\\pi$},{$2\\pi$}}" in figure.tikz) != moved
+    assert "$\\pi$" in figure.tikz and "$2\\pi$" in figure.tikz
