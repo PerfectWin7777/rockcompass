@@ -201,7 +201,8 @@ class HouseSketch(Sketch):
             self.line([(top[0] - R * n[0], top[1] - R * n[1]), (top[0] + R * n[0], top[1] + R * n[1])], ink)
             self.line([p, top], ink)
             if kind in ("double_socket", "cooker_socket"):
-                self.put_text((p[0] + 0.24 * scale * u[0] + 0.3 * n[0] * scale, p[1] + 0.24 * scale * u[1] + 0.3 * n[1] * scale), "2" if kind == "double_socket" else "32A", "center", "\\tiny")
+                far = (0.3 if kind == "double_socket" else 0.48) * scale
+                self.put_text((p[0] + 0.24 * scale * u[0] + far * n[0], p[1] + 0.24 * scale * u[1] + far * n[1]), "2" if kind == "double_socket" else "32A", "center", "\\tiny")
             return 0.5 * scale
         elif kind == "board":
             w, h = 0.62 * scale, 0.26 * scale
