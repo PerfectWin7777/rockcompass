@@ -12,7 +12,7 @@ Quick start::
     rc.draw("sign", spec, print_width="80mm", font_size=9)  # for a book column
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 from .api import describe_tools, draw, examples, guide, schema, validate
 from .errors import (

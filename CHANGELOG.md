@@ -64,8 +64,6 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Fixed
 
-- `circuit`: the long plate of a battery, its + pole, is now at `to_node`, in agreement with its
-  voltage arrow. Versions 0.1.0 to 0.2.0 drew the battery of `circuit` the other way round.
 - Figures can be drawn from several threads: the first drawings of a server no longer race for the
   registry, and pdfium is used by one thread at a time.
 - Gallery: a page for each tool and a short table of the tools. As a single page it had grown past
@@ -80,6 +78,21 @@ All notable changes to RockCompass are listed here. Versions follow
 - Print layout: a line that runs through a label is now seen. The page is looked at without its
   text and `facts["layout"]["crossed_labels"]` counts the labels that a line crosses at the print
   width but not at the natural size; `overlaps` still counts texts that touch.
+
+## 0.2.1
+
+### Fixed
+
+- `circuit`: batteries were drawn with their poles reversed, with LaTeX and with Typst, in every
+  version up to 0.2.0. The long thin plate, the + pole, is now at `to_node`, in agreement with
+  the voltage arrow and with the current that leaves the battery.
+  **Your figures change:** every `battery` is turned round. A description that goes from the -
+  pole to the + pole, like the examples of the guide, is now drawn right with no change. If you
+  had swapped `from_node` and `to_node` to get the right picture, swap them back; a `forward`
+  `current` or `voltage` on the battery then points to its + pole.
+- `circuit`, LaTeX only: a `forward` current on a `battery` or an `ac_generator` was drawn towards
+  `from_node`. It now goes from `from_node` to `to_node`, as the guide says and as Typst already
+  drew it. `backward` is unchanged.
 
 ## 0.2.0
 

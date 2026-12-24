@@ -1453,7 +1453,7 @@ Any other circuit is given by its nodes and its branches:
   internal resistances, frequency, cursor of a potentiometer, threshold of a diode.
 - Each branch can carry a label, a value, a current arrow and a voltage arrow, in either
   direction. Voltages follow the receiver convention on receivers and the generator
-  convention on sources.
+  convention on sources. The + pole of a battery, its long plate, is at `to_node`.
 - `special_markers` adds a ground or oscilloscope channels 1 and 2; `junction_dots` and
   `node_labels` mark and name nodes.
 - **Checked:** every branch joins two existing, distinct nodes; node ids are unique;
