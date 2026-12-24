@@ -5,6 +5,7 @@ from typing import Any, Callable, Dict, List, NamedTuple, Optional, Sequence, Tu
 
 import numpy as np
 
+from ...drafting.scales import physical
 from ...errors import SpecError
 from .._chem import (CONDUCTIVITY, NERNST, PRECIPITATES, Mixture, Solution, Substance, formula_key, line_fit, smooth,
                      substance)
@@ -161,6 +162,9 @@ def frame(spec: s.TitrationSpec) -> Tuple[float, float]:
     w = spec.width - 2.3 - (2.9 if show.species and isinstance(spec.scene, s.AcidBaseScene) else 0.0)
     names = [item.written(spec.language) for item in getattr(spec.scene, "indicators", [])]      # written beside the graph
     w -= max([label_size(n, "\\footnotesize")[0] - 1.0 for n in names] + [0.0])
+    solutes = getattr(spec.scene, "solutes", [])
+    several = isinstance(spec.scene, s.AcidBaseScene) and any(q.species and len(q.solute().pka) > 1 for q in solutes)
+    w = max(w, physical(6.8 if several and not spec.statement else 3.5))       # the labels need this room, whatever the width asked for
     return w, min(0.72 * w, 9.5)
 
 

@@ -98,7 +98,8 @@ class Wiring:
         for d, cx in spots:
             boxes.append((d, cx, self.device(d, cx, top, k, pin)))
         # the horizontal conductors, then the drops
-        end = max(p for ps in pins.values() for p in ps)
+        key: List[Tuple[str, str, str]] = []
+        named = set()
         for net in tracks:
             xs = pins[net]
             if not xs:
@@ -126,13 +127,20 @@ class Wiring:
                     if word and (not many or net == "T1"):
                         text = sk.t(word) + ("s" if many else "")
                         # over the conductor, in the widest stretch that no other wire crosses
-                        walls = sorted([a, b] + [q for n, q, low in drops if level[n] > y > low and a < q < b])
-                        g0, g1 = max(zip(walls, walls[1:]), key=lambda g: g[1] - g[0])
-                        spots = [(((g0 + g1) / 2, y + 0.05), "south")] if g1 - g0 > label_size(text, "\\scriptsize")[0] + 0.1 else []
-                        spots += [((a + f / 24 * (b - a), y + dy), side) for dy, side in ((0.05, "south"), (-0.05, "north")) for f in
-                                 (12, 10, 14, 8, 16, 6, 18, 4, 20)] + [((b + 0.1, y), "west"), ((a - 0.1, y), "east")]
+                        # (the text may go past the ends of its own conductor, whose drops are under it)
+                        half = 0.55 * label_size(text, "\\scriptsize")[0] + physical(0.14)
+                        walls = sorted(q for n, q, low in drops if level[n] > y > low)
+                        walls = [walls[0] - 9.0 if walls else a - 9.0, *walls, walls[-1] + 9.0 if walls else b + 9.0]
+                        free = [(max(a, g0 + half), min(b, g1 - half), g0, g1) for g0, g1 in zip(walls, walls[1:])]
+                        free = [f for f in free if f[1] >= f[0] and min(b, f[3]) - max(a, f[2]) > 0.4]
+                        at = max(free, key=lambda f: min(b, f[3]) - max(a, f[2]), default=None)
                         color = "" if sk.mono else "text=" + self.style(net).split(",")[0]
-                        sk.later(lambda t=text, c=spots, o=color: sk.place_text(c, t, "\\scriptsize", options=o))
+                        if at:
+                            middle = (max(a, at[2]) + min(b, at[3])) / 2
+                            sk.put_text((min(max(middle, at[0]), at[1]), y + 0.05), text, "south", "\\scriptsize", options=color)
+                            named.add(text)
+                        elif text not in [t for _, t, _ in key]:                                              # it would hide another conductor: named under the figure
+                            key.append((self.style(net), text, color))
         for net, px, py in drops:
             y = level[net]
             sk.line([(px, y), (px, py)], self.style(net))
@@ -148,7 +156,17 @@ class Wiring:
         for i, row in enumerate(reversed(rows)):
             sk.put_text((1.0, level["L"] + 0.38 + i * physical(0.38)), row, "south", "\\small")
         sk.put_text((1.0, level["PE" if spec.earth else "N"] - 0.12), r"\textbf{Q1}", "north", "\\small")
-        del end
+        key = [q for q in key if q[1] not in named]
+        if key:
+            box = sk.bounds()
+            low, right = box.y0 - physical(0.35), box.x0
+            for style, text, color in key:
+                wide = 0.7 + label_size(text, "\\scriptsize")[0]
+                if right > box.x0 and right + wide > box.x1:
+                    low, right = low - physical(0.38), box.x0
+                sk.segment((right, low), (right + 0.5, low), style, register=False)
+                sk.put_text((right + 0.6, low), text, "west", "\\scriptsize", options=color)
+                right += wide + 0.45
 
     def device(self, d: e.Device, cx: float, top: float, k: float, pin: Any) -> float:
         """A device under the conductors; its terminals are given to ``pin``. Returns its bottom."""
@@ -486,6 +504,7 @@ class WiringDiagramTool(BaseTool):
     aliases = ("house_wiring", "lighting_circuit", "two_way_switching", "va_et_vient", "socket_circuit", "domestic_wiring", "electrical_installation")
     domain = "engineering"
     layout_strategy = "width"
+    layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Circuits of a dwelling: single, double and two-way switching, intermediate switches, impulse relay, timer, sockets; every conductor, "
                "a single line with the number of conductors, or the principle. The positions of the switches tell which lamps are on.")

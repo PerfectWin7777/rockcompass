@@ -70,6 +70,8 @@ All notable changes to RockCompass are listed here. Versions follow
   what GitHub displays, and the last tools of the list were missing from it.
 - `grain_size`, `stratigraphic_log` and `cross_section` write decimal commas in French figures;
   `decimal_sign` chooses the other sign.
+- Print layout: the chemistry and installation figures stop at the width where a line would run through a label,
+  as they already did for labels that overlap, and say so.
 - Print layout: a figure whose height was at its limit could stop above the width asked for.
 - Typst: a decimal comma written `{,}` in a formula is no longer followed by a space.
 

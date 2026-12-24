@@ -120,7 +120,7 @@ class Board:
                 name = title_of(sk, c)
                 if name:
                     if label_size(name, font)[0] <= pitch - 0.08 or max(label_size(w, font)[0] for w in name.replace("-", "- ").split(" ")) <= pitch - 0.08:
-                        for row in wrap(name, pitch - 0.08, font):
+                        for row in wrap(name, pitch - 0.2, font):
                             sk.put_text((cx, y), row, "north", font)
                             y -= physical(0.3)
                     else:                                             # a long word: written upwards
@@ -171,7 +171,7 @@ class Board:
                     if text:
                         sk.put_text((m, y + 1.13), f"{code}{text}", "center", "\\scriptsize", 0.0, "fill=none")
                     under = [section] if section else []
-                    under += wrap(title_of(sk, item), size * w - 0.12, font, 4)
+                    under += wrap(title_of(sk, item), size * w - 0.2, font, 4)
                     if item.points and spec.show_points:
                         under.append(f"$\\times {item.points}$")
                 else:
@@ -264,6 +264,7 @@ class DistributionBoardTool(BaseTool):
     aliases = ("consumer_unit", "electrical_panel", "breaker_panel", "fuse_box", "tableau_electrique", "schema_unifilaire", "one_line_diagram")
     domain = "engineering"
     layout_strategy = "width"
+    layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Distribution board of a dwelling: main breaker, residual current devices, breakers, cable sections and circuits, as a single-line diagram "
                "or seen from the front. Ratings and sections come from the usual circuits of the standard chosen, or from the user.")

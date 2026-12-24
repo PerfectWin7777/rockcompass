@@ -628,19 +628,27 @@ def _avoid_overlaps(tool, layout, fitter, natural, value, target, facts):
     figure, width = fitter.at(value)
     if value == fitter.natural or width >= pdf_width_mm(natural.pdf()) - TOLERANCE_MM:
         return value
-    overlaps = new_overlaps(natural.pdf(), figure.pdf())
+
+    def spoilt(candidate):
+        """Labels that overlap and, for the tools that ask for it, labels that a line runs through."""
+        found = new_overlaps(natural.pdf(), candidate.pdf())
+        if not found and getattr(tool, "layout_clear_labels", False):
+            found = new_crossings(natural.pdf(), candidate.pdf())
+        return found
+
+    overlaps = spoilt(figure)
     if overlaps and not layout.allow_overlap:
         good, bad = fitter.natural, value
         for _ in range(5):
             middle = (good + bad) / 2
-            if new_overlaps(natural.pdf(), fitter.at(middle)[0].pdf()):
+            if spoilt(fitter.at(middle)[0]):
                 bad = middle
             else:
                 good = middle
         value = good
         width = fitter.at(value)[1]
         facts["min_width_mm"] = round(width, 1)
-        _warn(f"At {target:.1f} mm some labels of the '{tool.name}' figure would overlap: it stops at "
+        _warn(f"At {target:.1f} mm some labels of the '{tool.name}' figure would overlap or be crossed by a line: it stops at "
               f"{width:.1f} mm. Use a smaller font_size, or allow_overlap to force the width.")
         overlaps = 0
     facts["overlaps"] = overlaps

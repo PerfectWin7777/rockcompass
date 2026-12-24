@@ -331,16 +331,20 @@ def titration(sk: Apparatus, sc: s.TitrationSetup) -> None:
                     sk.line(sk.pts([(p + q, yb), (p + q, yb + 0.26)]), "black, line width=1.2pt", register=False)
             else:
                 sk.line(sk.pts([(p + d, yb), (p + d, yb + 0.26)]), "black, line width=1.2pt", register=False)
-        sk.block(mx - 0.75, 0.0, mx + 0.75, 2.0, sk.tone("gray!18", "black!7"))
-        sk.block(mx - 0.58, 1.1, mx + 0.58, 1.75, sk.tone("green!14", "white"))
-        shown = sc.reading or {"pH": "pH", "conductivity": "mS/cm", "potential": "mV"}[sc.probe]
-        sk.put_text(sk.P(mx, 1.42), sk.t(shown.replace(".", "," if sk.spec.comma else ".")), "center", "\\small", 0.0, "fill=none")
+        shown = sk.t((sc.reading or {"pH": "pH", "conductivity": "mS/cm", "potential": "mV"}[sc.probe]).replace(".", "," if sk.spec.comma else "."))
+        across, high = label_size(shown)
+        screen = max(0.58, (across / 2 + 0.06) / sk.k)               # the screen holds its reading, however small the drawing
+        tall = max(0.325, (high / 2 + 0.03) / sk.k)
+        body = screen + 0.17
+        sk.block(mx - body, 0.0, mx + body, 2.0, sk.tone("gray!18", "black!7"))
+        sk.block(mx - screen, 1.425 - tall, mx + screen, 1.425 + tall, sk.tone("green!14", "white"))
+        sk.put_text(sk.P(mx, 1.42), shown, "center", "\\small", 0.0, "fill=none")
         for q in (-0.35, 0.0, 0.35):
             sk.ball(mx + q, 0.5, 0.1, "white", "black, thin")
         a, b = {"pH": ("pH electrode", "pH meter"), "conductivity": ("conductivity cell", "conductivity meter"),
                 "potential": ("platinum and reference electrodes", "millivoltmeter")}[sc.probe]
         sk.name_part(a, p + (0.13 if double else 0.0) + 0.09, rim + 0.7, "right")
-        sk.name_part(b, mx + 0.75, 0.8, "right")
+        sk.name_part(b, mx + body, 0.8, "right")
     side = "left"
     sk.name_part("conical flask" if cone else "beaker", x - (0.75 if cone else 1.05), y + (0.6 if cone else 1.5), side)
     if sc.beaker:
@@ -817,6 +821,7 @@ class LabApparatusTool(BaseTool):
     aliases = ("laboratory_setup", "lab_setup", "glassware", "titration_setup", "reflux_setup", "distillation", "montage")
     domain = "chemistry"
     layout_strategy = "width"
+    layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Laboratory assemblies in section, their parts named or numbered: titration with a burette and a meter, heating under "
                "reflux, simple and fractional distillation, filtration, separating funnel, collection of a gas, steps of a dilution.")

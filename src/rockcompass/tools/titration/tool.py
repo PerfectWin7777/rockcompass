@@ -82,7 +82,12 @@ class Titration:
                 sk.t(item.label) if item.label else (f"${chem(self._formula(item))}$" if item.species else "")
             text = "\\; ".join(parts)
             if name and text:
-                items.append(f"{name}{sk.colon} {text}")
+                line = f"{name}{sk.colon} {text}"
+                if len(parts) > 2 and label_size(line)[0] > self.w + 1.0:      # its constants go to the next line
+                    line, rest = f"{name}{sk.colon} " + "\\; ".join(parts[:2]), "\\; ".join(parts[2:])
+                    items.extend((line, rest))
+                else:
+                    items.append(line)
             elif name or text:
                 items.append(name or text)
 
@@ -359,7 +364,9 @@ class Titration:
         if names:
             rising = self._rising(o["marks"][0].v)
             h = sum(label_size(n)[1] + 0.08 for _, n in names)
-            sk.legend(names, (self.w - 0.15, (0.35 + h) if rising else self.h - 0.15))
+            free = self.w - g.at(o["marks"][0].v, 0)[0] > max(label_size(n)[0] for _, n in names) + 1.1
+            top = self.h + physical(0.5) + h if not free else 0.35 + h if rising else self.h - 0.15      # above the graph when the curve is in the way
+            sk.legend(names, (self.w - 0.15, top))
         if show.species and self.kind == "acid_base" and not st:
             self.bar(g)
         if show.derivative and self.kind != "conductivity" and show.curve:
@@ -436,6 +443,7 @@ class TitrationTool(BaseTool):
                "dosage", "neutralization_curve")
     domain = "chemistry"
     layout_strategy = "width"
+    layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Titration curves computed from the solutions: pH (strong and weak acids and bases, polyacids, mixtures), "
                "conductivity and electrode potential, with the equivalence, the method of tangents, the derivative, the "

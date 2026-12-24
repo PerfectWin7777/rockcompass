@@ -70,6 +70,7 @@ def test_eighty_millimetres(tool, name):
     figure.pdf()
     layout = figure.facts["layout"]
     assert layout["width_mm"] < 80.6 or layout["min_width_mm"] > 80      # or the figure says how wide it has to be
+    assert not layout.get("crossed_labels") and not layout.get("overlaps")
 
 
 #: Labels at the end of their own line: axial and equatorial bonds, the carbon of a Fischer projection.

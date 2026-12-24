@@ -158,6 +158,7 @@ class ElectricalPlanTool(BaseTool):
     aliases = ("house_electrical_plan", "architectural_wiring_plan", "installation_plan", "plan_electrique", "lighting_plan", "socket_plan")
     domain = "engineering"
     layout_strategy = "width"
+    layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Electrical plan of a dwelling: lights, switches, sockets, board and detectors with their symbols on the plan of the rooms, dashed links "
                "from the switches to their lights, legend and counts. Places not given are found: switches at the doors, sockets spread.")

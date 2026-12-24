@@ -191,16 +191,21 @@ class Kinetics:
                 mult = "" if n == 1 else str(n)
                 x_name = f"{mult}t_{{1/2}}" if sc.order == 1 or n == 1 else f"t_{{{n}}}"
                 text = sk.put(x_name, t, rf"\mathrm{{{self.time}}}") if n == 1 else f"${x_name}$"
-                if show.half_lives > 1:
+                if show.half_lives > 1 or n == 1 and self.short(g):
                     text = f"${x_name}$"                 # the value goes with the results
                 spots = [((p[0] + gap, 0.09), "south west"), ((p[0] - gap, 0.09), "south east"), ((p[0] + gap, 0.5), "south west"),
                          ((p[0] - gap, 0.5), "south east"), ((p[0] + gap, 1.0), "south west"), ((p[0] - gap, 1.0), "south east")]
                 sk.later(lambda c=spots, v=text: sk.place_text(c, v, "\\small"))
-                if c["k"] is not None and n < 4:
+                apart = g.y(c["initial"] / 2 ** n) - g.y(c["initial"] / 2 ** (n + 1))
+                if c["k"] is not None and n < 4 and (n == 1 or apart > physical(0.32)):
                     sk.place_text([((gap, p[1] + 0.6 * gap), "south west"), ((gap, p[1] - 0.6 * gap), "north west")],
                                   f"${name}_0/{2 ** n}$", "\\small")
         for k, q in enumerate(o["tangents"], 1):
             self.tangent(g, q, k)
+
+    def short(self, g: Graph) -> bool:
+        """Names alone on a small graph whose values are written under it."""
+        return bool(self.spec.results) and g.size[0] < 7.0
 
     def tangent(self, g: Graph, q: Dict[str, float], k: int) -> None:
         """A tangent cut by the axes, with the rate it gives."""
@@ -225,12 +230,12 @@ class Kinetics:
         sk.point(p, 0.06, "third")
         tail = f"_{k}" if many else ""
         spec = self.spec
-        text = sk.put(f"v{tail}", q["rate"], per(self.y_unit(), self.time, spec))
+        text = f"$v{tail}$" if self.short(g) else sk.put(f"v{tail}", q["rate"], per(self.y_unit(), self.time, spec))
         n = np.array([-m * ky, kx])
         n = n / np.hypot(*n) * (1 if n[1] > 0 else -1)
         gap = 0.12
         found = []
-        for f in (0.45, 0.25, 0.65, 0.1):
+        for f in (0.68, 0.25, 0.45, 0.1) if self.short(g) else (0.45, 0.25, 0.65, 0.1):
             for run in runs[:1]:
                 a, b = np.array(run[0]), np.array(run[-1])
                 c = np.array(p) + (b - np.array(p)) * f if np.hypot(*(b - p)) > 1 else np.array(p)
@@ -358,7 +363,8 @@ class Kinetics:
             g.curve(list(zip(xs.tolist(), f(xs).tolist())), sk.series(k))
             text = sk.put("T" if len(fs) == 1 else f"T_{k + 1}", t, r"^\circ\mathrm{C}")
             names.append((sk.series(k), text))
-        sk.legend(names, (w - 0.1, h - 0.1))
+        beside = max((g.x(x) for x in place.values()), default=0.0) + physical(1.5) < w - 1.0 - max(label_size(n)[0] for _, n in names)
+        sk.legend(names, (w - 0.1, h - 0.1 if beside else h + physical(0.5) + sum(label_size(n)[1] + 0.08 for _, n in names)))
         for symbol, x in place.items():
             p = g.x(x)
             top_ = 0.62 * h if symbol == "E_a" or len(place) == 1 else 0.62 * h - physical(0.75)
@@ -386,6 +392,7 @@ class ReactionKineticsTool(BaseTool):
     aliases = ("kinetics", "rate_curve", "chemical_kinetics", "concentration_time", "arrhenius_plot", "maxwell_boltzmann")
     domain = "chemistry"
     layout_strategy = "width"
+    layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Chemical kinetics: a concentration against time for orders 0, 1 and 2 or through measured points, half-lives, "
                "the rate from a tangent, other temperatures or concentrations, the straight line that tells the order, "

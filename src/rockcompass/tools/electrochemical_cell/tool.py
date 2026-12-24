@@ -124,17 +124,22 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
     if not st:
         a, b = (ex[0], ex[1]) if plus == 1 else (ex[1], ex[0])
         way = 1 if b > a else -1
-        length = 0.13 * w
+        half = (ex[1] - ex[0]) / 2                     # from an electrode to the symbol in the middle of the wire
+        length = min(0.13 * w, 0.8 * half - 0.4)
+        start = max(0.12, min(0.12 * w, half - 0.45 - length))
         if show.electrons:
-            x = a + way * 0.12 * w
+            x = a + way * start
             sk.way((x, wire + 0.18), (x + way * length, wire + 0.18), f"${chem('e^-')}$", "minus", "above")
         if show.current:
-            x = b - way * 0.12 * w
+            x = b - way * start
             sk.way((x, wire + 0.18), (x - way * length, wire + 0.18), "$I$", "current", "above")
     # the bridge
+    dissolved = [[f"${chem(i)}$" for i in _solution_ions(h, c)[:3]] for h, c in zip(cells, o["couples"])] if show.ions else [[], []]
+    bx0, bx1, t = cl + 0.26 * bw, cr - 0.26 * bw, 0.34
+    clear = bx0 - t / 2 - ex[0] - (0.42 if any(c.red in e.GASES or c.ox in e.GASES for c in o["couples"]) else 0.22)
+    beside = porous or all(label_size(i)[0] + 0.1 < clear and 0.95 + label_size(i)[0] / 2 < bx0 - t / 2 - ex[0] for i in sum(dissolved, []))
     if not porous:
-        bx0, bx1 = cl + 0.26 * bw, cr - 0.26 * bw
-        y0, y1, t = 0.95, bh + 0.65, 0.34
+        y0, y1 = 0.95 if beside else 1.4, bh + 0.65
         r = 0.35
         outer = [(bx0 - t / 2, y0), (bx0 - t / 2, y1 - r), (bx0 - t / 2 + r, y1), (bx1 + t / 2 - r, y1), (bx1 + t / 2, y1 - r), (bx1 + t / 2, y0)]
         inner = [(bx1 - t / 2, y0), (bx1 - t / 2, y1 - t - 0.1), (bx1 - t / 2 - 0.1, y1 - t), (bx0 + t / 2 + 0.1, y1 - t),
@@ -158,11 +163,13 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
             except Exception:
                 ions = []
             y = y1 - t - 0.32
+            gap = (cr - cl - bw) / 2 - 0.22                    # to the lip of a beaker
+            wide = gap > 0.95
             for ion in ions[:2]:
                 toward = 1 if (e.charge_of(ion) > 0) == (plus == 1) else -1
-                a = xm + toward * 0.06 * room if room > 2.2 else xm - toward * 0.25
-                sk.way((a, y), (a + toward * min(0.9, 0.32 * room), y), f"${chem(ion)}$", "help", "below")
-                if room <= 2.2:
+                a = xm + toward * 0.06 * room if wide else xm - toward * min(0.3, gap)
+                sk.way((a, y), (a + toward * min(0.9, 0.32 * room, gap - 0.06 * room if wide else 2 * min(0.3, gap)), y), f"${chem(ion)}$", "help", "below")
+                if not wide:
                     y -= 0.75
     else:
         sk.place_text([((w / 2, -0.12), "north")], sk.t("porous wall"), "\\small")
@@ -177,13 +184,26 @@ def draw_galvanic(spec: s.ElectrochemicalCellSpec) -> CellBench:
                 sk.place_text([((a - toward * 0.06, 0.75), "west" if toward < 0 else "east")], f"${chem(inner[0])}$", "\\small",
                               options=sk._text_color("help"))
     # the ions in the beakers
-    if show.ions:
-        for k, (h, c, x) in enumerate(zip(cells, o["couples"], ex)):
-            into = 1 if k == 0 else -1
-            y = 1.75
-            for ion in _solution_ions(h, c)[:3]:
-                sk.put_text((x + into * (0.95 if not porous else 1.15), y), f"${chem(ion)}$", "center", "\\small", 0.0, "fill=none")
-                y -= 0.55
+    for k, (names, x) in enumerate(zip(dissolved, ex)):
+        into = 1 if k == 0 else -1
+        if beside:
+            for n, ion in enumerate(names):
+                sk.put_text((x + into * (0.95 if not porous else 1.15), 1.75 - 0.55 * n), ion, "center", "\\small", 0.0, "fill=none")
+            continue
+        # under the end of the bridge, side by side or one under the other
+        gas = any(q in e.GASES for q in (o["couples"][k].red, o["couples"][k].ox))
+        near, wall = x + into * (0.42 if gas else 0.22), (cl if k == 0 else cr) + into * bw / 2
+        room = abs(wall - near)
+        wide = [label_size(i)[0] for i in names]
+        if sum(wide) + 0.12 * (len(names) + 1) < room:
+            step = (room - sum(wide)) / (len(names) + 1)
+            at = near
+            for ion, u in zip(names, wide):
+                sk.put_text((at + into * (step + u / 2), 0.7), ion, "center", "\\small", 0.0, "fill=none")
+                at += into * (step + u)
+        else:
+            for n, ion in enumerate(names):
+                sk.put_text(((near + wall) / 2, 1.05 - 0.45 * n), ion, "center", "\\small", 0.0, "fill=none")
     # under each beaker: concentrations, potentials, half-equations
     ends = []
     for k, (h, c, x) in enumerate(zip(cells, o["couples"], (cl, cr))):
@@ -382,6 +402,7 @@ class ElectrochemicalCellTool(BaseTool):
     aliases = ("galvanic_cell", "voltaic_cell", "daniell_cell", "electrolysis", "electrolytic_cell", "redox_scale", "potential_scale")
     domain = "chemistry"
     layout_strategy = "width"
+    layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Electrochemistry: galvanic cells with their salt bridge, polarity, electrons, half-equations and emf (Nernst), "
                "electrolysis with its products and Faraday's law, and the scale of standard potentials with the gamma rule.")

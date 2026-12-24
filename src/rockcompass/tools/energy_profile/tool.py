@@ -212,7 +212,11 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
     if fast:
         n0 = sk.t(sc.catalysed.label) if sc.catalysed.label else sk.t("with a catalyst")
         items = [(f"{sk.color('path')}, very thick", sk.t("without a catalyst")), (dashed, n0)]
-        sk.legend(items, (w, h + 0.1))
+        above = h + 0.1
+        peak = [label_size(t)[0] / 2 for t in [formula_text(main.states[0]) if main.states[0] else sk.t("transition state")]]
+        if show.transition_state and w - max(label_size(t)[0] for _, t in items) - 1.0 < at["tops"][-1] + peak[0]:
+            above = max(above, y(max(main.tops)) + physical(0.6) + sum(label_size(t)[1] + 0.08 for _, t in items))      # above the name of the summit
+        sk.legend(items, (w, above))
     if st and spec.qualitative:
         return sk
     help_ = f"{sk.color('help')}, thin, dashed"
@@ -230,7 +234,7 @@ def draw_profile(spec: s.EnergyProfileSpec) -> LabSketch:
             found += [((x - gap, q), "east"), ((x + gap, q), "west")]
         found += [((x, max(a, b) + physical(0.55)), "south"), ((x, min(a, b) - gap), "north")]
         if abs(b - a) < physical(0.5) and role == "black":      # too low for a text: beside the arrow, clear of its lower line
-            found = [((x + 0.32, min(a, b) - gap), "north west"), ((x, min(a, b) - gap), "north"), *found]
+            found = [((x + 0.32, min(a, b) - gap), "north west"), ((x, min(a, b) - gap), "north"), ((w - 0.12, m), "west"), *found]
             side = "left"
         elif abs(b - a) < physical(0.5):                        # or over the upper line
             found = [((x - 0.12, max(a, b) + gap), "south west"), ((x, max(a, b) + gap), "south"), *found]
@@ -394,12 +398,14 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
     for k, (leg, value) in enumerate(zip(sc.path, o["values"])):
         a, b = spans[k], spans[k + 1]
         lo, hi = max(a[0], b[0]), min(a[1], b[1])
+        beside = [label_size(texts[i])[0] for i in range(n + 1) if texts[i] and (monotone or i < peak and k < peak or i > peak and k >= peak)]
+        clear = max(beside, default=0.0) + 0.1 + physical(0.18)      # the arrows pass beside the names of the levels
         if monotone:
-            x = 0.3 * w
+            x = max(0.3 * w, x_left + clear)
         elif k + 1 <= peak:
-            x = lo + 0.42 * (hi - lo) if hi > lo else x_mid
+            x = max(lo + 0.42 * (hi - lo) if hi > lo else x_mid, min(x_left + clear, x_mid - 0.35))
         else:
-            x = lo + 0.55 * (hi - lo) if hi > lo else x_mid
+            x = min(lo + 0.55 * (hi - lo) if hi > lo else x_mid, max(x_right - clear, x_mid + 0.4))
         arrow_between(x, ys[k], ys[k + 1], leg, value, computed == k, k, "right")
     x = 0.86 * w if monotone else None
     if x is None:
@@ -427,6 +433,7 @@ class EnergyProfileTool(BaseTool):
     aliases = ("reaction_profile", "enthalpy_diagram", "born_haber_cycle", "hess_cycle", "activation_energy_diagram")
     domain = "chemistry"
     layout_strategy = "width"
+    layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Energies of a reaction: its profile with the activation energies, the enthalpy, several steps and a catalysed "
                "path, and enthalpy cycles (Hess, Born-Haber, bond energies) where the missing value is computed.")

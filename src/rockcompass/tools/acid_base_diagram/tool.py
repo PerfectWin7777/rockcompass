@@ -296,6 +296,7 @@ class AcidBaseDiagramTool(BaseTool):
     aliases = ("predominance_diagram", "species_distribution", "speciation_diagram", "pka_scale", "ph_scale")
     domain = "chemistry"
     layout_strategy = "width"
+    layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Acid-base diagrams: predominance domains on a pH axis, distribution curves of the forms of a polyacid with "
                "the percentages at a pH, colours of an indicator, and a pKa scale with the gamma rule and the constant of "

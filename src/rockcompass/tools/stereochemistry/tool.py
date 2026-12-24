@@ -745,6 +745,7 @@ class StereochemistryTool(BaseTool):
     aliases = ("stereo", "cram", "fischer_projection", "newman_projection", "enantiomers", "chair_conformation", "stereoisomers")
     domain = "chemistry"
     layout_strategy = "width"
+    layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Molecules in space: an asymmetric carbon with wedges and its mirror image, Fischer projections of sugars and amino acids, Newman "
                "projections, the energy of a rotation, Z and E isomers, cyclohexane chairs. R, S, Z and E are computed from the groups.")
