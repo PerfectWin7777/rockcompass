@@ -370,7 +370,7 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
     computed = o["computed"]
 
     def leg_text(leg: s.Leg, value: float, hidden: bool, index: int) -> str:
-        symbol = sk.name(leg.symbol).strip("$") if leg.symbol else (r"\Delta_r H" if index < 0 else rf"\Delta H_{{{index + 1}}}")
+        symbol = sk.name(leg.symbol.replace("$", "")).strip("$") if leg.symbol else (r"\Delta_r H" if index < 0 else rf"\Delta H_{{{index + 1}}}")
         asked = hidden and st or spec.asks(leg.symbol or symbol)
         value_text = f"${symbol} = \\,?$" if asked and not spec.qualitative else written(sk, symbol, value, unit)
         return value_text
@@ -415,7 +415,7 @@ def draw_cycle(spec: s.EnergyProfileSpec) -> LabSketch:
     sk.write((x_left - 0.55, ys.max() + 0.85), "$H$", "south")
     if computed is not None:
         leg = sc.direct if computed == "direct" else sc.path[computed]
-        symbol = sk.name(leg.symbol).strip("$") if leg.symbol else (r"\Delta_r H" if computed == "direct" else rf"\Delta H_{{{computed + 1}}}")
+        symbol = sk.name(leg.symbol.replace("$", "")).strip("$") if leg.symbol else (r"\Delta_r H" if computed == "direct" else rf"\Delta H_{{{computed + 1}}}")
         sk.answer(symbol, o["total"] if computed == "direct" else o["values"][computed], unit, 4)
     return sk
 

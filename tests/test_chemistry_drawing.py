@@ -163,3 +163,15 @@ def test_no_text_of_a_specification_reaches_latex_as_a_command(tool, name):
             except SpecError:
                 continue
             assert "\\input{" not in source, path
+
+
+@pytest.mark.parametrize("symbol", ["a$b$", "$n$ and $x^2$", "$\\frac{1$", "50 % # &"])
+def test_a_symbol_with_dollars_stays_one_formula(symbol):
+    """The symbols of these two tools are written inside a longer formula."""
+    for tool, spec in (("reaction_kinetics", {"type": "progress", "measurements": [[0, 1], [1, 0.6], [2, 0.3]], "symbol": symbol}),
+                       ("energy_profile", {"type": "cycle", "start": "A", "end": "B", "direct": {"symbol": symbol}, "path": [
+                           {"enthalpy": 10, "symbol": symbol}, {"enthalpy": -30}]})):
+        for line in tikz(tool, spec).splitlines():
+            assert line.replace("\\$", "").count("$") % 2 == 0 and "$$" not in line
+            for formula in re.findall(r"\$([^$]*)\$", re.sub(r"\\[${}]", "", line)):
+                assert formula.count("{") == formula.count("}")

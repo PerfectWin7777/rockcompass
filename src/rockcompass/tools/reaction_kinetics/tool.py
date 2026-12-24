@@ -51,7 +51,7 @@ class Kinetics:
 
     def y_symbol(self, species: Any = None, symbol: Any = None) -> str:
         if symbol:
-            return self.sk.name(symbol).strip("$")
+            return self.sk.name(symbol.replace("$", "")).strip("$")
         return rf"[{chem(species)}]" if species else "C"
 
     def time_axis(self) -> str:
