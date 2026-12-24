@@ -5,6 +5,7 @@ import math
 from typing import Any, Dict, List, Tuple
 
 from ...registry import register
+from ...style import part, wanted
 from .._physics import Graph, PhysicsTool, Sketch, axis_name, clip_line, prefix_for, unit_vector
 from .engine import GENERATORS, solve
 from .schema import DipoleCharacteristicSpec
@@ -47,18 +48,19 @@ class DipoleCharacteristicTool(PhysicsTool):
             return g.at(i / fi, u / fu) if flip else g.at(u / fu, i / fi)
 
         a, b = (0.0, 0.0), size
-        ends: List[Tuple[List[Point], str, str]] = []
+        ends: List[Tuple[List[Point], str, str, str]] = []
         for k, (d, name, points) in enumerate(zip(o["dipoles"], o["names"], o["curves"])):
             role = ("path", "second", "third", "fourth", "force")[k % 5]
             style = sk.series(k) if k < 4 else f"{sk.color(role)}, very thick"
             drawn = [at(*q) for q in points]
             if d.kind in ("measured", "lamp"):
                 for u, i in d.points:
-                    x, y = at(u, i)
-                    if -0.01 <= x <= b[0] + 0.01 and -0.01 <= y <= b[1] + 0.01:
-                        for s in (1, -1):
-                            sk.segment((x - 0.08, y - 0.08 * s), (x + 0.08, y + 0.08 * s), f"{sk.color(role)}, thick",
-                                       register=False)
+                    with part("measured_points", f"dipole_{k + 1}"):
+                        x, y = at(u, i)
+                        if -0.01 <= x <= b[0] + 0.01 and -0.01 <= y <= b[1] + 0.01:
+                            for s in (1, -1):
+                                sk.segment((x - 0.08, y - 0.08 * s), (x + 0.08, y + 0.08 * s), f"{sk.color(role)}, thick",
+                                           register=False)
             if d.kind == "measured":
                 if k in o["fits"] and not st:
                     slope, start = o["fits"][k]
@@ -69,23 +71,26 @@ class DipoleCharacteristicTool(PhysicsTool):
             if st and d.kind not in ("measured", "lamp") and any(x.kind in GENERATORS for x in o["dipoles"]) \
                     and d.kind in GENERATORS:
                 drawn = []                                   # the load line is the student's to draw
-            if not spec.show.curves:
+            if not wanted("curves", spec.show.curves, f"dipole_{k + 1}"):
                 continue
             for run in clip_line(drawn, a, b) if len(drawn) > 1 else []:
-                sk.line(run, style)
+                with part(f"dipole_{k + 1}", family=("curves",)):
+                    sk.line(run, style)
                 text = sk.name(d.label) if d.label else ""
                 if d.label is None and d.kind == "resistor" and len(o["dipoles"]) > 1:       # curves told apart
                     text = f"$R_{{{k + 1}}}$" if spec.symbolic else f"$R = {sk.q(d.resistance, chr(92) + 'Omega')}$"
-                ends.append((run, text, role))
-        if o["total"] and not st and spec.show.curves:
+                ends.append((run, text, role, f"dipole_{k + 1}"))
+        if o["total"] and not st and wanted("series", spec.show.curves, "curves"):
             for run in clip_line([at(*q) for q in o["total"]], a, b):
-                sk.line(run, f"{sk.color('force')}, very thick, dashed")
-                ends.append((run, sk.name(spec.series), "force"))
+                with part("series", family=("curves",)):
+                    sk.line(run, f"{sk.color('force')}, very thick, dashed")
+                ends.append((run, sk.name(spec.series), "force", "series"))
         if not st and spec.show.curves:
             self._marks(sk, spec, o, g, at, show)
-        for run, text, role in ends:
+        for run, text, role, name in ends:
             if text:
-                self._name(sk, run, text, role)
+                with part("curve_names", name):
+                    self._name(sk, run, text, role)
         for k, (slope, start) in o["fits"].items():
             if slope < 0:
                 sk.result("E", start, "V")
@@ -129,18 +134,21 @@ class DipoleCharacteristicTool(PhysicsTool):
     def _marks(sk: Sketch, spec: DipoleCharacteristicSpec, o: Dict[str, Any], g: Graph, at: Any, show: bool) -> None:
         help_ = f"{sk.color('help')}, thin, dashed"
         for d in o["dipoles"]:
-            if d.kind == "generator" and spec.show.intercepts:
-                p = at(d.emf, 0.0)
-                sk.point(p, 0.05)
-                sk.tag(p, "$E$", "above right")
-                if d.resistance:
-                    q = at(0.0, d.emf / d.resistance)
-                    if q[0] <= g.size[0] + 0.01 and q[1] <= g.size[1] + 0.01:
-                        sk.point(q, 0.05)
-                        sk.tag(q, "$I_{cc}$" if sk.spec.language == "fr" else "$I_{sc}$", "above right")
+            if d.kind == "generator" and wanted("intercepts", spec.show.intercepts):
+                with part("intercepts"):
+                    p = at(d.emf, 0.0)
+                    sk.point(p, 0.05)
+                    sk.tag(p, "$E$", "above right")
+                    if d.resistance:
+                        q = at(0.0, d.emf / d.resistance)
+                        if q[0] <= g.size[0] + 0.01 and q[1] <= g.size[1] + 0.01:
+                            sk.point(q, 0.05)
+                            sk.tag(q, "$I_{cc}$" if sk.spec.language == "fr" else "$I_{sc}$", "above right")
         for n, (_, _, (u, i)) in enumerate(o["points"], 1):
             p = at(u, i)
-            sk.segment(at(0.0, i), p, help_, register=False)
-            sk.segment(at(u, 0.0), p, help_, register=False)
-            sk.point(p, 0.07)
-            sk.tag(p, "$P$" if len(o["points"]) == 1 else f"$P_{{{n}}}$", "above right")
+            with part("guides"):
+                sk.segment(at(0.0, i), p, help_, register=False)
+                sk.segment(at(u, 0.0), p, help_, register=False)
+            with part("operating_point"):
+                sk.point(p, 0.07)
+                sk.tag(p, "$P$" if len(o["points"]) == 1 else f"$P_{{{n}}}$", "above right")

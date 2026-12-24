@@ -213,6 +213,8 @@ def _build(
         elif figure_tool.has_scene():
             try:
                 scene, active = drawn(lambda: figure_tool.to_scene(validated), style)
+                if tikz is not None and (active.style.looks or active.style.lists):      # both engines draw the looks asked for
+                    tikz = scene.tikz()
             except TikzReadError as exc:
                 if chosen == "typst":
                     warnings.warn(

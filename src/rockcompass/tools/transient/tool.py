@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Tuple
 
 from ...drafting.scales import text_factor
 from ...registry import register
+from ...style import part, symbol_name, wanted
 from .._physics import Graph, PhysicsTool, Sketch, label_size, signal_graph
 from . import engine as e
 from . import schema as s
@@ -34,16 +35,19 @@ def circuit(sk: Sketch, parts: List[Tuple[str, str]], at: Point, currents: bool 
     W, H = 3.0, 2.5
     a, b, c, d = (x, y + H), (x + W, y + H), (x + W, y), (x, y)
     sides = [(d, a, "left"), (a, b, "above"), (b, c, "left"), (c, d, "below")]
-    for (kind, label), (p, q, side) in zip(parts, sides[:len(parts)]):
-        if kind == "battery":
-            sk.element(kind, q, p, label, side)               # its + pole on top
-        else:
-            sk.element(kind, p, q, label, side)
-    for p, q, _ in sides[len(parts):]:
-        sk.stroke(p, q)
+    with part("circuit"):
+        for (kind, label), (p, q, side) in zip(parts, sides[:len(parts)]):
+            if kind == "battery":
+                sk.element(kind, q, p, label, side)               # its + pole on top
+            else:
+                sk.element(kind, p, q, label, side)
+    with part("circuit", "wires"):
+        for p, q, _ in sides[len(parts):]:
+            sk.stroke(p, q)
     if currents:
-        sk.flow([a, b], "current", 0.12)
-        sk.tag((x + 0.12 * W, y + H), "$i$", "above", "current", distance=0.14)
+        with part("circuit", "current"):
+            sk.flow([a, b], "current", 0.12)
+            sk.tag((x + 0.12 * W, y + H), "$i$", "above", "current", distance=0.14)
 
 
 def one_curve(sk: Sketch, origin: Point, size: Tuple[float, float], name: str, f: e.Curve, end: float, blank: bool,
@@ -63,7 +67,8 @@ def one_curve(sk: Sketch, origin: Point, size: Tuple[float, float], name: str, f
         g, fx, fy = signal_graph(sk, origin, size, (0.0, end), -1.0 if lo < 0 else 0.0, 1.0, ("t", "s"), (name, ""), 6, 0)
         return g, fx, fy
     g, fx, fy = signal_graph(sk, origin, size, (0.0, end), lo, hi, ("t", "s"), (name, UNIT[name]))
-    g.curve([(t / fx, y / fy) for t, y in zip(ts, ys)], f"{sk.color(role_of(sk.spec.scene, name))}, very thick")
+    with part(f"curve_{symbol_name(name)}"):
+        g.curve([(t / fx, y / fy) for t, y in zip(ts, ys)], f"{sk.color(role_of(sk.spec.scene, name))}, very thick")
     return g, fx, fy
 
 
@@ -82,7 +87,7 @@ def exponential(spec: s.TransientSpec, o: Dict[str, Any], parts: List[Tuple[str,
     sk = Sketch(spec)
     st = spec.statement
     names = list(dict.fromkeys(sc.curves))
-    shown = sc.show.circuit and sc.view != "graph"
+    shown = wanted("circuit", sc.show.circuit) and sc.view != "graph"
     if sc.other_resistances and (st or sc.view == "circuit") and not spec.symbolic:       # no curves to name them
         sk.given(*[f"$R_{{{j}}} = {quantity_(spec, r, OHM)}$" for j, r in enumerate([o["R"], *sc.other_resistances], 1)])
     if sc.view == "circuit":
@@ -102,16 +107,18 @@ def exponential(spec: s.TransientSpec, o: Dict[str, Any], parts: List[Tuple[str,
             continue
         if k == 0 and sc.points:
             role = sk.color("path" if sk.color(role_of(sc, name)) != sk.color("path") else "second")
-            for t, value in sc.points:
-                a, b = g.at(t / fx, value / fy)
-                if t <= o["end"] * 1.001:
-                    for s_ in (1, -1):
-                        sk.segment((a - 0.08, b - 0.08 * s_), (a + 0.08, b + 0.08 * s_), f"{role}, thick", register=False)
+            with part("measured_points"):
+                for t, value in sc.points:
+                    a, b = g.at(t / fx, value / fy)
+                    if t <= o["end"] * 1.001:
+                        for s_ in (1, -1):
+                            sk.segment((a - 0.08, b - 0.08 * s_), (a + 0.08, b + 0.08 * s_), f"{role}, thick", register=False)
         if o["others"]:
             for j, other in enumerate(o["others"], 1):
-                end = o["end"]
-                g.curve([(end * n / 400 / fx, other["functions"][name](end * n / 400) / fy) for n in range(401)],
-                        series_of(sk, j))
+                with part(f"curve_{symbol_name(name)}", f"curve_{j + 1}"):
+                    end = o["end"]
+                    g.curve([(end * n / 400 / fx, other["functions"][name](end * n / 400) / fy) for n in range(401)],
+                            series_of(sk, j))
             if k == 0:
                 row = label_size("$R$")[1] + 0.1
                 high = (len(o["others"]) + 1) * row
@@ -121,7 +128,8 @@ def exponential(spec: s.TransientSpec, o: Dict[str, Any], parts: List[Tuple[str,
                            if size[0] * n / 60 >= left]
                 spots = [k / 20 for k in range(int(20 * (size[1] + 1.2))) if k / 20 - high >= 0.1]
                 free = [t for t in spots if not any(t - high - 0.12 < h < t + 0.12 for h in heights)]
-                _legend(sk, spec, sc, o, (g.origin[0] + size[0], g.origin[1] + (free or [size[1] + high])[0] - 0.05))
+                with part("legend"):
+                    _legend(sk, spec, sc, o, (g.origin[0] + size[0], g.origin[1] + (free or [size[1] + high])[0] - 0.05))
         first = f(1e-9 * tau)
         last = f(o["turn"] * (1 - 1e-9)) if o["turn"] else f(50 * tau) if not sc.duration else f(50 * tau)
         rising = abs(last) > abs(first)
@@ -130,29 +138,32 @@ def exponential(spec: s.TransientSpec, o: Dict[str, Any], parts: List[Tuple[str,
         elif rising:
             limit = last if not o["turn"] else o["E"] if name == "u_C" else last
             stop = min(o["turn"] or o["end"], o["end"])
-            g.guide((0, limit / fy), (stop / fx, limit / fy))
-            text = {"u_C": "$E$", "q": "$CE$", "i": "$I$"}.get(name)
-            if text:
-                sk.place_text([((g.x(0.985 * stop / fx), g.y(limit / fy) + 0.07), "south east")], text, "\\small")
+            with part("limit"):
+                g.guide((0, limit / fy), (stop / fx, limit / fy))
+                text = {"u_C": "$E$", "q": "$CE$", "i": "$I$"}.get(name)
+                if text:
+                    sk.place_text([((g.x(0.985 * stop / fx), g.y(limit / fy) + 0.07), "south east")], text, "\\small")
         else:
             limit = last if abs(last) > 1e-6 * abs(first) else 0.0
-        if k == 0 and sc.show.tangent and not o["others"]:
-            top = (tau, limit) if rising else (tau, limit)
-            sk.segment(g.at(0, first / fy), g.at(top[0] / fx, top[1] / fy), f"{sk.color('help')}, semithick, dashed",
-                       register=False)
-        if k == 0 and sc.show.marks and not o["others"]:
-            v = f(tau)
-            sk.point(g.at(tau / fx, v / fy), 0.055)
-            g.guide((tau / fx, 0), (tau / fx, max(v, limit) / fy))
-            g.guide((0, v / fy), (tau / fx, v / fy))
-            sk.place_text([((g.x(tau / fx) + 0.06, g.y(0) + 0.06), "south west")], r"$\tau$", "\\small")
-            share = (0.632 if rising else 0.368)
-            word = {"u_C": "E", "i": "I", "q": "CE"}.get(name, "")
-            if word:
-                p = g.at(tau / fx, v / fy)
-                number = f"{share:.2f}".replace(".", "{,}" if spec.comma else ".")
-                sk.place_text([((p[0] + 0.12, p[1] - 0.05), "north west"), ((p[0] + 0.12, p[1] + 0.08), "south west"),
-                               ((p[0] + 0.5, p[1] - 0.3), "north west")], f"${number}\\,{word}$", "\\small")
+        if k == 0 and wanted("tangent", sc.show.tangent) and not o["others"]:
+            with part("tangent"):
+                top = (tau, limit) if rising else (tau, limit)
+                sk.segment(g.at(0, first / fy), g.at(top[0] / fx, top[1] / fy), f"{sk.color('help')}, semithick, dashed",
+                           register=False)
+        if k == 0 and wanted("marks", sc.show.marks) and not o["others"]:
+            with part("marks"):
+                v = f(tau)
+                sk.point(g.at(tau / fx, v / fy), 0.055)
+                g.guide((tau / fx, 0), (tau / fx, max(v, limit) / fy))
+                g.guide((0, v / fy), (tau / fx, v / fy))
+                sk.place_text([((g.x(tau / fx) + 0.06, g.y(0) + 0.06), "south west")], r"$\tau$", "\\small")
+                share = (0.632 if rising else 0.368)
+                word = {"u_C": "E", "i": "I", "q": "CE"}.get(name, "")
+                if word:
+                    p = g.at(tau / fx, v / fy)
+                    number = f"{share:.2f}".replace(".", "{,}" if spec.comma else ".")
+                    sk.place_text([((p[0] + 0.12, p[1] - 0.05), "north west"), ((p[0] + 0.12, p[1] + 0.08), "south west"),
+                                   ((p[0] + 0.5, p[1] - 0.3), "north west")], f"${number}\\,{word}$", "\\small")
     sk.data(*data)
     return sk
 
@@ -245,7 +256,7 @@ def draw_rlc(spec: s.TransientSpec) -> Sketch:
     o = e.rlc(spec)
     main, end = o["main"], o["end"]
     names = list(dict.fromkeys(sc.curves))
-    shown = sc.show.circuit and sc.view != "graph"
+    shown = wanted("circuit", sc.show.circuit) and sc.view != "graph"
     origin, size, step, corner = layout(spec, shown, len(names))
     if sc.view == "circuit":
         names, corner = [], (0.0, 0.0)
@@ -254,15 +265,16 @@ def draw_rlc(spec: s.TransientSpec) -> Sketch:
         return f"${symbol}$" if spec.symbolic or x is None else f"${symbol} = {quantity_(spec, x, unit)}$"
 
     if shown:
-        W, H = 3.0, 2.5
-        x, y = corner
-        sk.element("capacitor", (x, y + H), (x, y), text("C", sc.capacitance, "F"), "left")
-        sk.element("switch", (x, y + H), (x + W, y + H), "$K$", "above")
-        sk.element("inductor", (x + W, y + H), (x + W, y), text("L", sc.inductance, "H"), "left")
-        if sc.resistance or sc.other_resistances:
-            sk.element("resistor", (x + W, y), (x, y), "$R$" if sc.other_resistances else text("R", sc.resistance, OHM), "below")
-        else:
-            sk.stroke((x + W, y), (x, y))
+        with part("circuit"):
+            W, H = 3.0, 2.5
+            x, y = corner
+            sk.element("capacitor", (x, y + H), (x, y), text("C", sc.capacitance, "F"), "left")
+            sk.element("switch", (x, y + H), (x + W, y + H), "$K$", "above")
+            sk.element("inductor", (x + W, y + H), (x + W, y), text("L", sc.inductance, "H"), "left")
+            if sc.resistance or sc.other_resistances:
+                sk.element("resistor", (x + W, y), (x, y), "$R$" if sc.other_resistances else text("R", sc.resistance, OHM), "below")
+            else:
+                sk.stroke((x + W, y), (x, y))
     y = origin[1]
     for name in names:
         if name == "energies":
@@ -272,14 +284,16 @@ def draw_rlc(spec: s.TransientSpec) -> Sketch:
                                      y_ticks=0 if st else 4)
             if not st:
                 for j, (n, f) in enumerate(curves):
-                    g.curve([(end * k / 600 / fx, f(end * k / 600) / fy) for k in range(601)], sk.series(j, "thick"))
+                    with part(f"curve_{symbol_name(n)}"):
+                        g.curve([(end * k / 600 / fx, f(end * k / 600) / fy) for k in range(601)], sk.series(j, "thick"))
                 x = origin[0] + size[0]
                 for j, (n, _) in enumerate(curves):
-                    w, _h = label_size(f"${n}$")
-                    yy = y + size[1] + 0.12
-                    xx = x - (len(curves) - 1 - j) * 1.35 * text_factor()
-                    sk.segment((xx - w - 0.55, yy), (xx - w - 0.08, yy), sk.series(j, "thick"), register=False)
-                    sk.write((xx, yy), f"${n}$", "east")
+                    with part("legend", f"curve_{symbol_name(n)}"):
+                        w, _h = label_size(f"${n}$")
+                        yy = y + size[1] + 0.12
+                        xx = x - (len(curves) - 1 - j) * 1.35 * text_factor()
+                        sk.segment((xx - w - 0.55, yy), (xx - w - 0.08, yy), sk.series(j, "thick"), register=False)
+                        sk.write((xx, yy), f"${n}$", "east")
             y -= step
             continue
         f = main["u"] if name == "u_C" else main["i"]
@@ -288,26 +302,30 @@ def draw_rlc(spec: s.TransientSpec) -> Sketch:
         if not st and name == "u_C":
             if o["others"]:
                 for j, other in enumerate(o["others"], 1):
-                    g.curve([(end * k / 500 / fx, other["u"](end * k / 500) / fy) for k in range(501)], series_of(sk, j))
-                _legend(sk, spec, sc, o, (origin[0] + size[0], y + size[1] + 0.1))
+                    with part(f"curve_{symbol_name(name)}", f"curve_{j + 1}"):
+                        g.curve([(end * k / 500 / fx, other["u"](end * k / 500) / fy) for k in range(501)], series_of(sk, j))
+                with part("legend"):
+                    _legend(sk, spec, sc, o, (origin[0] + size[0], y + size[1] + 0.1))
             elif main["w"]:
-                if main["a"] and sc.show.envelope:
-                    amp = o["U"] * math.hypot(1, main["a"] / main["w"])
-                    for sign in (1, -1):
-                        points = [(end * k / 200, sign * amp * math.exp(-main["a"] * end * k / 200)) for k in range(201)]
-                        g.curve([(t / fx, v / fy) for t, v in points], f"{sk.color('help')}, thin, dashed")
+                if main["a"] and wanted("envelope", sc.show.envelope):
+                    with part("envelope"):
+                        amp = o["U"] * math.hypot(1, main["a"] / main["w"])
+                        for sign in (1, -1):
+                            points = [(end * k / 200, sign * amp * math.exp(-main["a"] * end * k / 200)) for k in range(201)]
+                            g.curve([(t / fx, v / fy) for t, v in points], f"{sk.color('help')}, thin, dashed")
                 T = 2 * math.pi / main["w"]
-                if sc.show.period and 2 * T <= end * 1.001:
-                    t1, t2 = T, 2 * T
-                    top = g.y(max(f(t1), f(t2)) / fy) + 0.22
-                    for t in (t1, t2):
-                        sk.segment((g.x(t / fx), g.y(f(t) / fy)), (g.x(t / fx), top + 0.08), f"{sk.color('help')}, very thin",
-                                   register=False)
-                    label = "T" if main["a"] else "T_0"
-                    name = f"${label}$" if spec.symbolic else f"${label} = {sk.q(T, 's')}$"
-                    if label_size(name)[0] > g.x(t2 / fx) - g.x(t1 / fx) - 0.1:       # its value goes with the results
-                        name = f"${label}$"
-                    sk.measure((g.x(t1 / fx), top), (g.x(t2 / fx), top), name)
+                if wanted("period", sc.show.period) and 2 * T <= end * 1.001:
+                    with part("period"):
+                        t1, t2 = T, 2 * T
+                        top = g.y(max(f(t1), f(t2)) / fy) + 0.22
+                        for t in (t1, t2):
+                            sk.segment((g.x(t / fx), g.y(f(t) / fy)), (g.x(t / fx), top + 0.08), f"{sk.color('help')}, very thin",
+                                       register=False)
+                        label = "T" if main["a"] else "T_0"
+                        name = f"${label}$" if spec.symbolic else f"${label} = {sk.q(T, 's')}$"
+                        if label_size(name)[0] > g.x(t2 / fx) - g.x(t1 / fx) - 0.1:       # its value goes with the results
+                            name = f"${label}$"
+                        sk.measure((g.x(t1 / fx), top), (g.x(t2 / fx), top), name)
         y -= step
     data = [text("U_0", sc.initial_voltage, "V")]
     if not shown:
@@ -332,8 +350,9 @@ def _legend(sk: Sketch, spec: Any, sc: Any, o: Dict[str, Any], at: Point) -> Non
         text = f"$R_{{{j + 1}}}$" if spec.symbolic else f"$R_{{{j + 1}}} = {quantity_(spec, r, OHM)}$"
         w, h = label_size(text)
         yy = y - j * (h + 0.1)
-        sk.segment((x - w - 0.7, yy), (x - w - 0.1, yy), style, register=False)
-        sk.write((x, yy), text, "east")
+        with part(f"curve_{j + 1}"):
+            sk.segment((x - w - 0.7, yy), (x - w - 0.1, yy), style, register=False)
+            sk.write((x, yy), text, "east")
 
 
 DRAW = {"rc": draw_rc, "rl": draw_rl, "rlc": draw_rlc}

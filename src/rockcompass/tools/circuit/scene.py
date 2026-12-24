@@ -11,6 +11,7 @@ from typing import Sequence, Tuple
 
 from ...render.escape import math_label, safe_math
 from ...scene import P, Scene
+from ...style import part, symbol_name
 from .schema import Branch, CircuitSpec
 from .shapes import AMERICAN, COMPONENTS
 
@@ -56,6 +57,16 @@ def _anchor_for_voltage(direction: int, below: bool) -> str:
         if low < direction < high:
             return under if below else over
     return "north" if below else "south"
+
+
+def element_names(branch: Branch) -> Tuple[str, ...]:
+    """The kind of a component, and its own name: ``("resistor", "R_1")``."""
+    if branch.component == "wire":
+        return ("wires",)
+    own = symbol_name(f"${safe_math(branch.label)}$") if branch.label else ""
+    kind = branch.component
+    group = ("switch",) if kind.startswith("switch") else ("generator",) if kind in ("battery", "cell") else ()
+    return (*group, kind, own) if own and own != kind else (*group, kind)
 
 
 class _Branch:
@@ -105,26 +116,33 @@ class CircuitScene:
             for branch in spec.branches:
                 self._branch(branch, branch.component in RECEIVERS, branch.component in GENERATORS)
                 if branch.wiper:
-                    scene.line(wiper_path(spec, branch), "-{Stealth[length=2mm, width=1.5mm]}")
+                    with part(*element_names(branch)), part("wiper"):
+                        scene.line(wiper_path(spec, branch), "-{Stealth[length=2mm, width=1.5mm]}")
             for node_id in spec.junction_dots:
-                scene.circle(self.points[node_id], 1.593 * PT, "draw=black, fill=black", "filldraw")
+                with part("junctions", f"node_{node_id}"):
+                    scene.circle(self.points[node_id], 1.593 * PT, "draw=black, fill=black", "filldraw")
             for marker in spec.special_markers:
                 at = self.points[marker.at_node]
                 if marker.marker_type == "ground":
-                    self._ground(at)
+                    with part("ground"):
+                        self._ground(at)
                 else:
                     colour, channel = channel_style(spec, marker)
-                    scene.node(at, f"\\textbf{{Y$_{channel}$}}", f"above=6pt, color={colour}")
-                    scene.draw(P().move(at).line((at[0], at[1] + 0.4)), f"{colour}, ->, thick")
+                    with part("oscilloscope", f"channel_{channel}"):
+                        scene.node(at, f"\\textbf{{Y$_{channel}$}}", f"above=6pt, color={colour}")
+                        scene.draw(P().move(at).line((at[0], at[1] + 0.4)), f"{colour}, ->, thick")
             for label in spec.node_labels:
                 text = safe_math(label.label)
                 if text:
-                    scene.node(self.points[label.node_id], f"${text}$", label.position)
+                    with part("node_labels"):
+                        scene.node(self.points[label.node_id], f"${text}$", label.position)
             for x, y, text in getattr(spec, "results_texts", []):
-                scene.node((x, y), text, "anchor=north")
+                with part("results"):
+                    scene.node((x, y), text, "anchor=north")
             if getattr(spec, "title_text", None):
                 x, y, text = spec.title_text
-                scene.node((x, y), text, "anchor=south")
+                with part("title"):
+                    scene.node((x, y), text, "anchor=south")
         return scene
 
     # -- pieces ----------------------------------------------------------------------------
@@ -138,31 +156,37 @@ class CircuitScene:
 
     def _branch(self, branch: Branch, receiver: bool, generator: bool) -> None:
         scene = self.scene
-        part = COMPONENTS[branch.component]
+        shape = COMPONENTS[branch.component]
         if self.spec.config.symbols == "american":
-            part = AMERICAN.get(branch.component, part)
+            shape = AMERICAN.get(branch.component, shape)
         line = _Branch(self.points[branch.from_node], self.points[branch.to_node])
-        half = part["half"]
+        half = shape["half"]
         # The wire up to the component and on from it, then the component itself.
         if half > 0:
-            scene.draw(P().move(line.a).line(line.at(-half)).move(line.at(half)).line(line.b))
+            with part("wires"):
+                scene.draw(P().move(line.a).line(line.at(-half)).move(line.at(half)).line(line.b))
         else:
-            scene.line([line.a, line.b])
-        for kind, width, ops in part["shapes"]:
-            path = _path(line, ops)
-            if kind == "fill":
-                scene.fill(path, "black")
-            else:
-                scene.draw(path, f"line width={width:g}pt")
-        if part["text"]:
-            scene.node(line.mid, part["text"], "anchor=center")
-        if branch.voltage and safe_math(branch.voltage.label) and part["voltage"]:
+            with part("wires"):
+                scene.line([line.a, line.b])
+        with part(*element_names(branch)):
+            for kind, width, ops in shape["shapes"]:
+                path = _path(line, ops)
+                if kind == "fill":
+                    scene.fill(path, "black")
+                else:
+                    scene.draw(path, f"line width={width:g}pt")
+            if shape["text"]:
+                with part("letter"):
+                    scene.node(line.mid, shape["text"], "anchor=center")
+        if branch.voltage and safe_math(branch.voltage.label) and shape["voltage"]:
             forward = branch.voltage.direction == "forward"
             if receiver:
                 forward = not forward
-            self._voltage(line, part, forward, math_label(branch.voltage.label))
+            with part("voltages", symbol_name(f"${safe_math(branch.voltage.label)}$")):
+                self._voltage(line, shape, forward, math_label(branch.voltage.label))
         if branch.current and safe_math(branch.current.label):
-            self._current(line, half, branch.current.direction == "forward", math_label(branch.current.label))
+            with part("currents", symbol_name(f"${safe_math(branch.current.label)}$")):
+                self._current(line, half, branch.current.direction == "forward", math_label(branch.current.label))
         name, value = safe_math(branch.label), safe_math(branch.value)
         if name or value:
             text = f"${name} = {value}$" if name and value else f"${name or value}$"
@@ -170,7 +194,8 @@ class CircuitScene:
 
             if name_below(self.spec, branch):
                 line = _Branch(line.b, line.a)
-            self._label(line, part["label"], text)
+            with part(*element_names(branch)):
+                self._label(line, shape["label"], text)
 
     def _voltage(self, line: _Branch, part: dict, forward: bool, text: str) -> None:
         """circuitikz's straight voltage arrow beside the component, and its name."""
