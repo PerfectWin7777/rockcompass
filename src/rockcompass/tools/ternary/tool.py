@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from ...registry import register
 from ...render.escape import safe_text
 from ...scene import Cell, P, Ref, Scene, Table
+from ...style import part, table_cell, wanted
 from .._base import BaseTool
 from ..stereonet.schema import COLORS
 from ..stereonet.tool import add_marker, symbol
@@ -52,9 +53,11 @@ class _Diagram:
         self.labels = show.field_labels
         if self.labels == "auto":
             self.labels = self.tpl.labels
-        self.grid = self.tpl.grid if show.grid is None else show.grid
-        self.ticks = self.tpl.ticks if show.ticks is None else show.ticks
-        self.key = (self.labels == "numbers" and bool(self.tpl.fields)) if show.key is None else show.key
+        shown = wanted("field_labels", self.labels != "none")
+        self.labels = "none" if not shown else "names" if self.labels == "none" else self.labels
+        self.grid = wanted("grid", self.tpl.grid if show.grid is None else show.grid)
+        self.ticks = wanted("ticks", self.tpl.ticks if show.ticks is None else show.ticks)
+        self.key = wanted("key", (self.labels == "numbers" and bool(self.tpl.fields)) if show.key is None else show.key)
         self.apices = list(spec.apices) if spec.apices else list(self.tpl.apices)
 
     # -- frame -------------------------------------------------------------
@@ -69,61 +72,76 @@ class _Diagram:
                 v = k / 10
                 for a, b in (((v, 1 - v, 0), (v, 0, 1 - v)), ((1 - v, v, 0), (0, v, 1 - v)),
                              ((1 - v, 0, v), (0, 1 - v, v))):
-                    scene.line([xy(half, a, self.s), xy(half, b, self.s)], "gray!40, line width=0.25pt")
+                    with part("grid"):
+                        scene.line([xy(half, a, self.s), xy(half, b, self.s)], "gray!40, line width=0.25pt")
 
     def tick_labels(self, scene: Scene) -> None:
         s = self.s
         f = r"font=\scriptsize\sffamily, text=black!70"
         for k in range(0, 11):
-            v = k / 10
-            # top component along the left edge
-            x, y = xy("upper", (v, 1 - v, 0), s)
-            scene.node((x - 0.08, y), str(k * 10), f"{f}, anchor=east")
-            # left component along the bottom edge (increasing to the left)
-            x, y = xy("upper", (0, v, 1 - v), s)
-            scene.node((x + 0.05, y - 0.08), str(k * 10), f"{f}, anchor=north, rotate=60")
-            # right component along the right edge (increasing downwards)
-            x, y = xy("upper", (1 - v, 0, v), s)
-            scene.node((x + 0.08, y + 0.05), str(k * 10), f"{f}, anchor=west")
+            with part("ticks", "tick_labels"):
+                v = k / 10
+                # top component along the left edge
+                x, y = xy("upper", (v, 1 - v, 0), s)
+                scene.node((x - 0.08, y), str(k * 10), f"{f}, anchor=east")
+                # left component along the bottom edge (increasing to the left)
+                x, y = xy("upper", (0, v, 1 - v), s)
+                scene.node((x + 0.05, y - 0.08), str(k * 10), f"{f}, anchor=north, rotate=60")
+                # right component along the right edge (increasing downwards)
+                x, y = xy("upper", (1 - v, 0, v), s)
+                scene.node((x + 0.08, y + 0.05), str(k * 10), f"{f}, anchor=west")
         titles = self.tpl.axis_titles if self.spec.template != "custom" else tuple(f"{a} (%)" for a in self.apices)
         if titles:
             T = [chem(t) for t in titles]
             h = self.h
-            scene.node((-s / 4 - 0.85, h / 2 + 0.43), T[0], r"font=\small\sffamily, rotate=60, anchor=south")
-            scene.node((0, -0.95), T[1], r"font=\small\sffamily, anchor=north")
-            scene.node((s / 4 + 0.85, h / 2 + 0.43), T[2], r"font=\small\sffamily, rotate=-60, anchor=south")
+            with part("axis_titles", self.apices[0]):
+                scene.node((-s / 4 - 0.85, h / 2 + 0.43), T[0], r"font=\small\sffamily, rotate=60, anchor=south")
+            with part("axis_titles", self.apices[1]):
+                scene.node((0, -0.95), T[1], r"font=\small\sffamily, anchor=north")
+            with part("axis_titles", self.apices[2]):
+                scene.node((s / 4 + 0.85, h / 2 + 0.43), T[2], r"font=\small\sffamily, rotate=-60, anchor=south")
 
     def frame(self, scene: Scene) -> None:
         T, L, R, F = self.corners()
-        scene.line([T, L, R], "line width=1pt, line join=round", closed=True)
-        if self.tpl.double:
-            scene.line([L, F, R], "line width=1pt, line join=round")
+        with part("frame"):
+            scene.line([T, L, R], "line width=1pt, line join=round", closed=True)
+            if self.tpl.double:
+                scene.line([L, F, R], "line width=1pt, line join=round")
         f = r"font=\bfseries\sffamily"
         a = [chem(x) for x in self.apices]
-        scene.node((T[0], T[1] + 0.12), a[0], f"{f}, anchor=south")
+        with part("apices", self.apices[0]):
+            scene.node((T[0], T[1] + 0.12), a[0], f"{f}, anchor=south")
         if self.ticks:
-            scene.node((L[0] - 0.25, L[1] - 0.05), a[1], f"{f}, anchor=north east")
-            scene.node((R[0] + 0.25, R[1] - 0.05), a[2], f"{f}, anchor=north west")
+            with part("apices", self.apices[1]):
+                scene.node((L[0] - 0.25, L[1] - 0.05), a[1], f"{f}, anchor=north east")
+            with part("apices", self.apices[2]):
+                scene.node((R[0] + 0.25, R[1] - 0.05), a[2], f"{f}, anchor=north west")
         elif self.tpl.double:
-            scene.node((L[0] - 0.12, L[1]), a[1], f"{f}, anchor=east")
-            scene.node((R[0] + 0.12, R[1]), a[2], f"{f}, anchor=west")
-            scene.node((F[0], F[1] - 0.12), a[3], f"{f}, anchor=north")
+            with part("apices", self.apices[1]):
+                scene.node((L[0] - 0.12, L[1]), a[1], f"{f}, anchor=east")
+            with part("apices", self.apices[2]):
+                scene.node((R[0] + 0.12, R[1]), a[2], f"{f}, anchor=west")
+            with part("apices", self.apices[3]):
+                scene.node((F[0], F[1] - 0.12), a[3], f"{f}, anchor=north")
         else:
-            scene.node((L[0] - 0.05, L[1] - 0.05), a[1], f"{f}, anchor=north east")
-            scene.node((R[0] + 0.05, R[1] - 0.05), a[2], f"{f}, anchor=north west")
+            with part("apices", self.apices[1]):
+                scene.node((L[0] - 0.05, L[1] - 0.05), a[1], f"{f}, anchor=north east")
+            with part("apices", self.apices[2]):
+                scene.node((R[0] + 0.05, R[1] - 0.05), a[2], f"{f}, anchor=north west")
 
     # -- fields ------------------------------------------------------------
     def fields(self, scene: Scene) -> None:
         shapes = field_shapes(self.spec)
         show = self.spec.show
-        if show.fill:
+        if wanted("field_fills", show.fill):
             for i, sh in enumerate(shapes):
                 c = COLORS[FILLS[i % len(FILLS)]]
-                for poly in sh.polygons:
-                    scene.fill(P.poly(poly, closed=True), f"{c}!10!white")
+                with part("fields", "field_fills", sh.field.name):
+                    for poly in sh.polygons:
+                        scene.fill(P.poly(poly, closed=True), f"{c}!10!white")
         if self.grid:
             self.grid_lines(scene)
-        if show.fields:
+        if wanted("boundaries", show.fields):
             seen = set()
             for sh in shapes:
                 for poly in sh.polygons:
@@ -134,7 +152,8 @@ class _Diagram:
                         if key in seen or key[0] == key[1]:
                             continue
                         seen.add(key)
-                        scene.line([a, b], "black!75, line width=0.5pt")
+                        with part("boundaries"):
+                            scene.line([a, b], "black!75, line width=0.5pt")
         if self.labels != "none" and shapes:
             numbers = self.labels == "numbers"
             for sh in shapes:
@@ -144,17 +163,19 @@ class _Diagram:
                     text = safe_text(fd.name)
                 font = r"\scriptsize\sffamily" if numbers else r"\scriptsize\sffamily\itshape"
                 x, y = sh.label_xy
-                if fd.outside:
-                    # straight out to the side of the triangle at the label's height
-                    edge = (self.h - max(y, 0.0)) / self.h * self.s / 2 if y >= 0 else self.s / 2
-                    sign = 1 if fd.outside == "right" else -1
-                    tx = sign * (edge + 0.9)
-                    ty = y + 0.25
-                    scene.line([(x, y), (tx - sign * 0.05, ty)], "black!55, line width=0.3pt")
-                    anchor = "west" if sign > 0 else "east"
-                    scene.node((tx, ty), text, f"font={font}, anchor={anchor}, text=black!80")
-                else:
-                    scene.node((x, y), text, f"font={font}, align=center, text=black!80, inner sep=1pt")
+                with part("field_labels", sh.field.name, f"label_{sh.field.name}"):
+                    if fd.outside:
+                        # straight out to the side of the triangle at the label's height
+                        edge = (self.h - max(y, 0.0)) / self.h * self.s / 2 if y >= 0 else self.s / 2
+                        sign = 1 if fd.outside == "right" else -1
+                        tx = sign * (edge + 0.9)
+                        ty = y + 0.25
+                        with part("leaders"):
+                            scene.line([(x, y), (tx - sign * 0.05, ty)], "black!55, line width=0.3pt")
+                        anchor = "west" if sign > 0 else "east"
+                        scene.node((tx, ty), text, f"font={font}, anchor={anchor}, text=black!80")
+                    else:
+                        scene.node((x, y), text, f"font={font}, align=center, text=black!80, inner sep=1pt")
 
     # -- points ------------------------------------------------------------
     def color_of(self, i: int) -> str:
@@ -167,41 +188,45 @@ class _Diagram:
     def lines(self, scene: Scene) -> None:
         from .engine import normalise
         for ln in self.spec.lines:
-            ends = []
-            for v in (ln.start, ln.end):
-                half, fr, _pct, _t = normalise(self.tpl, v)
-                ends.append(xy(half, fr, self.s))
-            style = {"solid": "", "dashed": ", dashed", "dotted": ", dotted",
-                     "arrow": ", -{Stealth[length=2.5mm]}"}[ln.style]
-            col = COLORS[ln.color]
-            scene.line(ends, f"{col}, line width=0.9pt{style}")
-            if ln.label:
-                # the label sits on the middle of the segment, along it, above it
-                (x0, y0), (x1, y1) = ends
-                angle = math.degrees(math.atan2(y1 - y0, x1 - x0))
-                if angle > 90 or angle < -90:
-                    angle += 180 if angle < 0 else -180
-                scene.node(((x0 + x1) / 2, (y0 + y1) / 2), safe_text(ln.label),
-                           f"rotate={angle:.4f}, anchor=south, font=\\scriptsize\\sffamily")
+            with part("segments", *([ln.label] if ln.label else [])):
+                ends = []
+                for v in (ln.start, ln.end):
+                    half, fr, _pct, _t = normalise(self.tpl, v)
+                    ends.append(xy(half, fr, self.s))
+                style = {"solid": "", "dashed": ", dashed", "dotted": ", dotted",
+                         "arrow": ", -{Stealth[length=2.5mm]}"}[ln.style]
+                col = COLORS[ln.color]
+                scene.line(ends, f"{col}, line width=0.9pt{style}")
+                if ln.label:
+                    # the label sits on the middle of the segment, along it, above it
+                    (x0, y0), (x1, y1) = ends
+                    angle = math.degrees(math.atan2(y1 - y0, x1 - x0))
+                    if angle > 90 or angle < -90:
+                        angle += 180 if angle < 0 else -180
+                    scene.node(((x0 + x1) / 2, (y0 + y1) / 2), safe_text(ln.label),
+                               f"rotate={angle:.4f}, anchor=south, font=\\scriptsize\\sffamily")
 
     def points(self, scene: Scene) -> None:
         if self.spec.connect and len(self.placed) > 1:
             for a, b in zip(self.placed[:-1], self.placed[1:]):
-                scene.line([(a.x, a.y), (b.x, b.y)], "black!65, line width=0.7pt, -{Stealth[length=2mm]}, "
-                           "shorten >=1.2mm, shorten <=1.2mm")
+                with part("path_arrows"):
+                    scene.line([(a.x, a.y), (b.x, b.y)], "black!65, line width=0.7pt, -{Stealth[length=2mm]}, "
+                               "shorten >=1.2mm, shorten <=1.2mm")
         for i, p in enumerate(self.placed):
-            add_marker(scene, self.marker_of(i), p.x, p.y, self.color_of(i), 0.085)
-            if self.spec.show.point_labels and self.spec.points[i].label:
-                anchor, dx, dy = _ANCHORS[self.spec.points[i].position]
-                scene.node((p.x + 0.05 * dx, p.y + 0.05 * dy), chem(p.label),
-                           f"font=\\scriptsize\\bfseries\\sffamily, text={self.color_of(i)}!75!black, "
-                           f"anchor={anchor}, inner sep=1.5pt")
+            with part("points", p.label):
+                add_marker(scene, self.marker_of(i), p.x, p.y, self.color_of(i), 0.085)
+                if wanted("point_labels", self.spec.show.point_labels) and self.spec.points[i].label:
+                    anchor, dx, dy = _ANCHORS[self.spec.points[i].position]
+                    with part("point_labels"):
+                        scene.node((p.x + 0.05 * dx, p.y + 0.05 * dy), chem(p.label),
+                                   f"font=\\scriptsize\\bfseries\\sffamily, text={self.color_of(i)}!75!black, "
+                                   f"anchor={anchor}, inner sep=1.5pt")
 
     # -- table -------------------------------------------------------------
     def table(self) -> Tuple[Optional[Table], Optional[Table]]:
         spec = self.spec
         rows = None
-        if spec.points and spec.show.table:
+        if spec.points and wanted("table", spec.show.table):
             classified = bool(self.tpl.fields)
             head = composition_header(self.tpl, self.placed)
             rows = Table(r"@{}c@{\hspace{4pt}}l l" + (" l" if classified else "") + "@{}")
@@ -211,9 +236,10 @@ class _Diagram:
             rows.add(*hdr)
             rows.rule()
             for i, p in enumerate(self.placed):
-                sym = "" if spec.statement else symbol(self.marker_of(i), self.color_of(i))
+                with part("points", p.label):
+                    sym = "" if spec.statement else symbol(self.marker_of(i), self.color_of(i))
                 comp = composition_text(self.tpl, p, head == "Composition")
-                row = [sym, chem(p.label), comp]
+                row = [sym, table_cell(chem(p.label), "table", p.label), table_cell(comp, "table", "compositions", p.label)]
                 if classified:
                     if spec.statement:
                         row.append(BLANK)
@@ -221,14 +247,14 @@ class _Diagram:
                         row.append(r"\textit{outside the fields}")
                     else:
                         num = _num(p.field.id) + " " if self.labels == "numbers" else ""
-                        row.append(f"{num}{safe_text(p.field.name)}")
+                        row.append(table_cell(f"{num}{safe_text(p.field.name)}", "table", "field_names", p.label))
                 rows.add(*row)
         key = None
         if self.key and self.tpl.fields:
             key = Table(r"@{}r@{\hspace{5pt}}l@{}")
             key.add(Cell(r"\textbf{Fields}", span=2, spec="@{}l"))
             for fd in self.tpl.fields:
-                key.add(_num(fd.id), safe_text(fd.name))
+                key.add(table_cell(_num(fd.id), "key", fd.name), table_cell(safe_text(fd.name), "key", fd.name))
         return rows, key
 
     def draw(self) -> Scene:
@@ -245,21 +271,25 @@ class _Diagram:
         right = self.s / 2 + (1.6 if self.ticks else 0.9)
         top = self.h
         if rows is not None:
-            scene.node((right, top), rows, "anchor=north west, font=\\footnotesize\\sffamily, inner sep=0pt",
-                       name="rctable")
+            with part("table"):
+                scene.node((right, top), rows, "anchor=north west, font=\\footnotesize\\sffamily, inner sep=0pt",
+                           name="rctable")
         if key is not None:
             at = Ref("rctable", "south west", yshift="-0.45cm") if rows is not None else (right, top)
-            scene.node(at, key, "anchor=north west, font=\\scriptsize\\sffamily, inner sep=0pt")
+            with part("key"):
+                scene.node(at, key, "anchor=north west, font=\\scriptsize\\sffamily, inner sep=0pt")
         bottom = -self.h if self.tpl.double else 0.0
         notes = []
         if self.tpl.note:
             notes.append(safe_text(self.tpl.note))
         title = spec.title if spec.title is not None else (self.tpl.title or None)
         if title:
-            scene.node((0, self.h + 0.75), chem(title), "font=\\bfseries\\sffamily, anchor=south")
+            with part("title"):
+                scene.node((0, self.h + 0.75), chem(title), "font=\\bfseries\\sffamily, anchor=south")
         if notes:
             y = bottom - (1.5 if self.ticks else 0.7)
-            scene.node((0, y), " ".join(notes), "font=\\scriptsize\\sffamily\\itshape, text=black!70, anchor=north")
+            with part("notes"):
+                scene.node((0, y), " ".join(notes), "font=\\scriptsize\\sffamily\\itshape, text=black!70, anchor=north")
         return scene
 
 

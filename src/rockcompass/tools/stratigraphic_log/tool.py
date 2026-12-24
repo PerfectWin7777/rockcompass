@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from ...drafting.numbers import signed
 from ...drafting.scales import text_factor
 from ...registry import register
+from ...style import Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import Section, facts, ics_color, nice_step, pack, width_fraction
@@ -179,6 +180,11 @@ def _text_width(layers, key: str, minimum: float) -> float:
     return min(3.0, max(minimum, 0.13 * longest + 0.3))
 
 
+def lay_names(bed, i: int) -> Tuple[str, str]:
+    """The two names of a bed: its rock, and its own name or number from the base."""
+    return bed.layer.lithology, bed.layer.name or f"layer_{i + 1}"
+
+
 class _Log:
     def __init__(self, spec: StratigraphicLogSpec) -> None:
         self.spec = spec
@@ -190,7 +196,7 @@ class _Log:
         self.H = self.sec.drawn_height
         self.W = spec.column_width
         self.cols: List[Tuple[str, float, float, Any]] = []   # (kind, x0, width, data)
-        self.out: List[str] = []
+        self.out: List[str] = Parts()
 
     # -- geometry ----------------------------------------------------------
     def num(self, v: float) -> str:
@@ -261,22 +267,22 @@ class _Log:
             x += width
 
         ages = [lay for lay in spec.layers if lay.age_base is not None or lay.age_top is not None]
-        if ages and show.ages and show.chronostratigraphy:
+        if ages and wanted("ages", show.ages) and wanted("chronostratigraphy", show.chronostratigraphy):
             add("ages", 0.9)
-        if show.chronostratigraphy:
+        if wanted("chronostratigraphy", show.chronostratigraphy):
             for key in ("system", "series", "stage"):
                 if sec.groups(key) or any(getattr(lay, key) for lay in spec.layers):
                     add(key, 0.75)
-        if show.lithostratigraphy:
+        if wanted("lithostratigraphy", show.lithostratigraphy):
             for key in ("formation", "member"):
                 if sec.groups(key):
                     add(key, 0.75)
         if spec.marks:
             longest = max((len(m.label or "") for m in spec.marks), default=0)
             add("marks", max(1.1, 0.55 + 0.095 * min(longest, 20)))
-        if show.axis:
+        if wanted("axis", show.axis):
             add("axis", 1.0)
-        if show.names and any(b.layer.name for b in sec.beds):
+        if wanted("names", show.names) and any(b.layer.name for b in sec.beds):
             longest = max(len(b.layer.name or "") for b in sec.beds)
             add("names", max(0.6, 0.2 + 0.1 * min(longest, 8)))
         add("lithology", self.W + 0.3)
@@ -284,15 +290,15 @@ class _Log:
             self.trend_lanes = trend_lanes(spec.trends)
             add("trends", 0.25 + 0.55 * (max(self.trend_lanes, default=0) + 1))
         nsym = max((len(b.layer.structures) + len(b.layer.fossils) for b in sec.beds), default=0)
-        if show.structures and nsym:
+        if wanted("structures", show.structures) and nsym:
             add("structures", max(1.0, 0.42 * min(nsym, 4) + 0.2))
         for c in spec.curves:
             add("curve", spec.curve_width, c)
-        if show.facies and sec.groups("facies"):
+        if wanted("facies", show.facies) and sec.groups("facies"):
             add("facies", _text_width(spec.layers, "facies", 1.1))
-        if show.environment and sec.groups("environment"):
+        if wanted("environment", show.environment) and sec.groups("environment"):
             add("environment", _text_width(spec.layers, "environment", 2.2))
-        if show.description and (any(b.layer.description or b.layer.color for b in sec.beds) or sec.hiatuses
+        if wanted("description", show.description) and (any(b.layer.description or b.layer.color for b in sec.beds) or sec.hiatuses
                                  or show.thickness):
             add("description", spec.description_width)
         self.total_width = x
@@ -333,7 +339,7 @@ class _Log:
         top = self.headers()
         self.title(top)
         bottom = self.grain_axis()
-        if self.spec.show.legend and "legend" not in self.blank:
+        if wanted("legend", self.spec.show.legend) and "legend" not in self.blank:
             self.legend(bottom - 0.35)
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
@@ -344,43 +350,46 @@ class _Log:
         blank_lith = "lithology" in self.blank
         out.append(rf"\begin{{scope}}[shift={{({_f(x0)},0)}}]")
         for i, bed in enumerate(sec.beds):
-            lay = bed.layer
-            poly = self.polygon(i)
-            path = " -- ".join(_p(q) for q in poly) + " -- cycle"
-            if blank_lith:
-                continue
-            xs = [q[0] for q in poly]
-            ys = [q[1] for q in poly]
-            box = (min(xs), min(ys), max(xs), max(ys))
-            tint = TINTS.get(lay.lithology, "white") if spec.colors else "white"
-            if lay.lithology == "coal":
-                tint = "black"
-            ink = "white" if lay.lithology in ("coal", "lignite") else "black"
-            out.append(rf"\begin{{scope}}\clip {path};")
-            if tint != "white":
-                out.append(rf"\fill[{tint}] {_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))};")
-            seed = bed.index
-            if lay.secondary and lay.mix == "interbedded":
-                self.interbeds(bed, box, seed)
-            else:
-                out.extend(render(pattern(lay.lithology, *box, symbols=spec.symbols, seed=seed), ink))
-                if lay.secondary:
-                    r = lay.ratio if lay.ratio is not None else 0.3
-                    if lay.mix == "mixed":
-                        out.extend(render(secondary(lay.secondary, "mixed", *box, ratio=r, symbols=spec.symbols,
-                                                    seed=seed), ink))
-                    else:
-                        for shape in lens_shapes(box[0], box[1], box[2], box[3], r, lay.mix == "nodules", seed):
-                            sp = " -- ".join(_p(q) for q in shape) + " -- cycle"
-                            st = TINTS.get(lay.secondary, "white") if spec.colors else "white"
-                            out.append(rf"\begin{{scope}}\clip {sp};\fill[{st if st != 'white' else 'white'}] "
-                                       rf"{_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))};")
-                            sx = [q[0] for q in shape]
-                            sy = [q[1] for q in shape]
-                            out.extend(render(pattern(lay.secondary, min(sx), min(sy), max(sx), max(sy),
-                                                      symbols=spec.symbols, seed=seed + 7), "black"))
-                            out.append(rf"\end{{scope}}\draw[line width=0.4pt] {sp};")
-            out.append(r"\end{scope}")
+            with part("layers", lay_names(bed, i)[0], lay_names(bed, i)[1]):
+                lay = bed.layer
+                poly = self.polygon(i)
+                path = " -- ".join(_p(q) for q in poly) + " -- cycle"
+                if blank_lith:
+                    continue
+                xs = [q[0] for q in poly]
+                ys = [q[1] for q in poly]
+                box = (min(xs), min(ys), max(xs), max(ys))
+                tint = TINTS.get(lay.lithology, "white") if spec.colors else "white"
+                if lay.lithology == "coal":
+                    tint = "black"
+                ink = "white" if lay.lithology in ("coal", "lignite") else "black"
+                out.append(rf"\begin{{scope}}\clip {path};")
+                if tint != "white":
+                    out.append(rf"\fill[{tint}] {_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))};")
+                seed = bed.index
+                if lay.secondary and lay.mix == "interbedded":
+                    self.interbeds(bed, box, seed)
+                else:
+                    out.extend(render(pattern(lay.lithology, *box, symbols=spec.symbols, seed=seed), ink))
+                    if lay.secondary:
+                        r = lay.ratio if lay.ratio is not None else 0.3
+                        if lay.mix == "mixed":
+                            with part(lay.secondary):
+                                out.extend(render(secondary(lay.secondary, "mixed", *box, ratio=r, symbols=spec.symbols,
+                                                            seed=seed), ink))
+                        else:
+                            for shape in lens_shapes(box[0], box[1], box[2], box[3], r, lay.mix == "nodules", seed):
+                                with part(lay.secondary):
+                                    sp = " -- ".join(_p(q) for q in shape) + " -- cycle"
+                                    st = TINTS.get(lay.secondary, "white") if spec.colors else "white"
+                                    out.append(rf"\begin{{scope}}\clip {sp};\fill[{st if st != 'white' else 'white'}] "
+                                               rf"{_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))};")
+                                    sx = [q[0] for q in shape]
+                                    sy = [q[1] for q in shape]
+                                    out.extend(render(pattern(lay.secondary, min(sx), min(sy), max(sx), max(sy),
+                                                              symbols=spec.symbols, seed=seed + 7), "black"))
+                                    out.append(rf"\end{{scope}}\draw[line width=0.4pt] {sp};")
+                out.append(r"\end{scope}")
         self.outline()
         out.append(r"\end{scope}")
 
@@ -399,46 +408,53 @@ class _Log:
             y_mid = y + unit * (1 - r)
             y_top = y + unit
             for lith, a, b in ((lay.lithology, y, y_mid), (lay.secondary, y_mid, y_top)):
-                if b - a <= 1e-6:
-                    continue
-                t = TINTS.get(lith, "white") if spec.colors else "white"
-                if lith == "coal":
-                    t = "black"
-                out.append(rf"\begin{{scope}}\clip {_p((box[0], a))} rectangle {_p((box[2], b))};")
-                if t != "white":
-                    out.append(rf"\fill[{t}] {_p((box[0], a))} rectangle {_p((box[2], b))};")
-                out.extend(render(pattern(lith, box[0], a, box[2], b, symbols=spec.symbols, seed=seed + k),
-                                  "white" if lith in ("coal", "lignite") else "black"))
-                out.append(r"\end{scope}")
-            out.append(rf"\draw[line width=0.25pt] {_p((box[0], y_mid))} -- {_p((box[2], y_mid))};")
-            if k:
-                out.append(rf"\draw[line width=0.25pt] {_p((box[0], y))} -- {_p((box[2], y))};")
+                with part(lith):
+                    if b - a <= 1e-6:
+                        continue
+                    t = TINTS.get(lith, "white") if spec.colors else "white"
+                    if lith == "coal":
+                        t = "black"
+                    out.append(rf"\begin{{scope}}\clip {_p((box[0], a))} rectangle {_p((box[2], b))};")
+                    if t != "white":
+                        out.append(rf"\fill[{t}] {_p((box[0], a))} rectangle {_p((box[2], b))};")
+                    out.extend(render(pattern(lith, box[0], a, box[2], b, symbols=spec.symbols, seed=seed + k),
+                                      "white" if lith in ("coal", "lignite") else "black"))
+                    out.append(r"\end{scope}")
+            with part("bed_lines"):
+                out.append(rf"\draw[line width=0.25pt] {_p((box[0], y_mid))} -- {_p((box[2], y_mid))};")
+                if k:
+                    out.append(rf"\draw[line width=0.25pt] {_p((box[0], y))} -- {_p((box[2], y))};")
             y = y_top
         _ = tint2
 
     def outline(self) -> None:
         out, sec = self.out, self.sec
         lw = "line width=0.6pt"
-        out.append(rf"\draw[{lw}] (0,0) -- (0,{_f(self.H)});")
+        with part("outline"):
+            out.append(rf"\draw[{lw}] (0,0) -- (0,{_f(self.H)});")
         n = len(sec.beds)
         for i, bed in enumerate(sec.beds):
-            wb, wt = self.widths(bed)
-            out.append(rf"\draw[{lw}] {_p((wb, bed.y0))} -- {_p((wt, bed.y1))};")
+            with part("outline"):
+                wb, wt = self.widths(bed)
+                out.append(rf"\draw[{lw}] {_p((wb, bed.y0))} -- {_p((wt, bed.y1))};")
         for i in range(n + 1):
             below = self.widths(sec.beds[i - 1])[1] if i > 0 else 0.0
             above = self.widths(sec.beds[i])[0] if i < n else 0.0
             lo, hi = min(below, above), max(below, above)
             if i == 0:
-                out.append(rf"\draw[{lw}] (0,0) -- {_p((above, 0))};")
-                continue
+                with part("outline"):
+                    out.append(rf"\draw[{lw}] (0,0) -- {_p((above, 0))};")
+                    continue
             if i == n:
-                out.append(rf"\draw[{lw}] {_p((0, self.H))} -- {_p((below, self.H))};")
-                continue
+                with part("outline"):
+                    out.append(rf"\draw[{lw}] {_p((0, self.H))} -- {_p((below, self.H))};")
+                    continue
             kind = self.contact(i)
             if "limits" in self.blank:
                 if hi - lo > 1e-6:
-                    y = sec.beds[i].y0
-                    out.append(rf"\draw[{lw}] {_p((lo, y))} -- {_p((hi, y))};")
+                    with part("outline"):
+                        y = sec.beds[i].y0
+                        out.append(rf"\draw[{lw}] {_p((lo, y))} -- {_p((hi, y))};")
                 continue
             pts = self.curve(i, 0.0, hi)
             ylo = pts[0][1]
@@ -451,17 +467,21 @@ class _Log:
             style = {"sharp": lw, "gradational": "line width=0.5pt, dashed", "erosional": "line width=0.8pt",
                      "unconformity": "line width=1.1pt", "fault": "line width=1pt, red!70!black",
                      "uncertain": "line width=0.5pt, densely dotted"}[kind]
-            if len(inner) > 1:
-                out.append(rf"\draw[{style}] " + " -- ".join(_p(q) for q in inner) + ";")
-            if len(outer) > 1 and hi - lo > 1e-6:
-                out.append(rf"\draw[{lw}] " + " -- ".join(_p(q) for q in outer) + ";")
+            with part(("contacts", kind)[0], kind):
+                if len(inner) > 1:
+                    out.append(rf"\draw[{style}] " + " -- ".join(_p(q) for q in inner) + ";")
+            with part("outline"):
+                if len(outer) > 1 and hi - lo > 1e-6:
+                    out.append(rf"\draw[{lw}] " + " -- ".join(_p(q) for q in outer) + ";")
             y = sec.beds[i].y0
-            if kind == "fault":
-                for xx, s in ((hi * 0.3, 1), (hi * 0.7, -1)):
-                    out.append(rf"\draw[red!70!black, line width=0.6pt, -{{Stealth[length=1.2mm, harpoon]}}] "
-                               rf"{_p((xx - s * 0.15, y + s * 0.08))} -- {_p((xx + s * 0.15, y + s * 0.08))};")
-            if kind == "uncertain":
-                out.append(rf"\node[font=\scriptsize, fill=white, inner sep=0.5pt] at {_p((hi + 0.12, y))} {{?}};")
+            with part("contacts", "fault", "fault_arrows"):
+                if kind == "fault":
+                    for xx, s in ((hi * 0.3, 1), (hi * 0.7, -1)):
+                        out.append(rf"\draw[red!70!black, line width=0.6pt, -{{Stealth[length=1.2mm, harpoon]}}] "
+                                   rf"{_p((xx - s * 0.15, y + s * 0.08))} -- {_p((xx + s * 0.15, y + s * 0.08))};")
+            with part("contacts", "uncertain"):
+                if kind == "uncertain":
+                    out.append(rf"\node[font=\scriptsize, fill=white, inner sep=0.5pt] at {_p((hi + 0.12, y))} {{?}};")
 
     def hiatus_lines(self) -> None:
         """A wavy line across the margin columns at each hiatus and unconformity."""
@@ -475,15 +495,17 @@ class _Log:
         x1 = left[-1][1] + left[-1][2]
         for i, bed in enumerate(self.sec.beds):
             if i and self.contact(i) == "unconformity" and "limits" not in self.blank:
-                y = bed.y0
-                n = max(2, int((x1 - x0) / 0.05))
-                pts = [(x0 + (x1 - x0) * k / n, y + 0.05 * math.sin(2 * math.pi * (x0 + (x1 - x0) * k / n) / 0.4))
-                       for k in range(n + 1)]
-                self.out.append(r"\draw[line width=1.1pt] " + " -- ".join(_p(q) for q in pts) + ";")
+                with part("contacts", "unconformity"):
+                    y = bed.y0
+                    n = max(2, int((x1 - x0) / 0.05))
+                    pts = [(x0 + (x1 - x0) * k / n, y + 0.05 * math.sin(2 * math.pi * (x0 + (x1 - x0) * k / n) / 0.4))
+                           for k in range(n + 1)]
+                    self.out.append(r"\draw[line width=1.1pt] " + " -- ".join(_p(q) for q in pts) + ";")
 
     # margin columns
     def frame(self, x0: float, w: float) -> None:
-        self.out.append(rf"\draw[line width=0.4pt] {_p((x0, 0))} rectangle {_p((x0 + w, self.H))};")
+        with part("frame"):
+            self.out.append(rf"\draw[line width=0.4pt] {_p((x0, 0))} rectangle {_p((x0 + w, self.H))};")
 
     def text_column(self, kind: str, x0: float, w: float) -> None:
         out, sec = self.out, self.sec
@@ -495,29 +517,32 @@ class _Log:
             y0, y1 = sec.y(a), sec.y(b)
             if kind in ("system", "series", "stage") and not blanked:
                 color = self.chrono_color(kind, a, b, v)
-                if color:
-                    out.append(rf"\fill[fill={color}] {_p((x0, y0))} rectangle {_p((x0 + w, y1))};")
-            out.append(rf"\draw[line width=0.4pt] {_p((x0, y0))} -- {_p((x0 + w, y0))} {_p((x0, y1))} -- "
-                       rf"{_p((x0 + w, y1))};")
+                with part(kind, v):
+                    if color:
+                        out.append(rf"\fill[fill={color}] {_p((x0, y0))} rectangle {_p((x0 + w, y1))};")
+            with part("frame"):
+                out.append(rf"\draw[line width=0.4pt] {_p((x0, y0))} -- {_p((x0 + w, y0))} {_p((x0, y1))} -- "
+                           rf"{_p((x0 + w, y1))};")
             if blanked:
                 continue
             text = safe_text(v, 60)
             h = y1 - y0
-            if rotated:
-                length = 0.14 * len(v) + 0.1
-                if h < 0.25:
-                    continue
-                scale = min(1.0, (h - 0.08) / length)
-                node = rf"\scalebox{{{_f(max(scale, 0.35))}}}{{{text}}}"
-                out.append(rf"\node[rotate=90, font=\scriptsize, inner sep=0] at {_p((x0 + w / 2, (y0 + y1) / 2))} "
-                           rf"{{{node}}};")
-            else:
-                lines = max(1, math.ceil(len(v) * 0.13 / max(w - 0.15, 0.3)))
-                font = r"\scriptsize" if lines * 0.3 < h else r"\tiny"
-                if lines * 0.22 > h + 0.1:
-                    continue
-                out.append(rf"\node[font={font}, align=center, text width={_f(w - 0.15)}cm, inner sep=0] at "
-                           rf"{_p((x0 + w / 2, (y0 + y1) / 2))} {{{text}}};")
+            with part(kind, v):
+                if rotated:
+                    length = 0.14 * len(v) + 0.1
+                    if h < 0.25:
+                        continue
+                    scale = min(1.0, (h - 0.08) / length)
+                    node = rf"\scalebox{{{_f(max(scale, 0.35))}}}{{{text}}}"
+                    out.append(rf"\node[rotate=90, font=\scriptsize, inner sep=0] at {_p((x0 + w / 2, (y0 + y1) / 2))} "
+                               rf"{{{node}}};")
+                else:
+                    lines = max(1, math.ceil(len(v) * 0.13 / max(w - 0.15, 0.3)))
+                    font = r"\scriptsize" if lines * 0.3 < h else r"\tiny"
+                    if lines * 0.22 > h + 0.1:
+                        continue
+                    out.append(rf"\node[font={font}, align=center, text width={_f(w - 0.15)}cm, inner sep=0] at "
+                               rf"{_p((x0 + w / 2, (y0 + y1) / 2))} {{{text}}};")
         self.frame(x0, w)
 
     def chrono_color(self, kind: str, a: float, b: float, v: str) -> Optional[str]:
@@ -557,38 +582,41 @@ class _Log:
                 uniq.append((y, v))
         ys = pack([(y, 0.26) for y, _ in uniq], 0.13, self.H - 0.13, 0.02)
         for (y, v), yy in zip(uniq, ys):
-            out.append(rf"\draw[line width=0.3pt] {_p((x0 + w - 0.12, y))} -- {_p((x0 + w, y))};")
-            if abs(yy - y) > 0.02:
-                out.append(rf"\draw[black!50, line width=0.25pt] {_p((x0 + w - 0.12, y))} -- {_p((x0 + w - 0.2, yy))};")
-            out.append(rf"\node[anchor=east, font=\tiny, inner sep=1pt] at {_p((x0 + w - 0.18, yy))} {{{self.num(v)}}};")
+            with part("ages", f"age_{_num(v)}"):
+                out.append(rf"\draw[line width=0.3pt] {_p((x0 + w - 0.12, y))} -- {_p((x0 + w, y))};")
+                if abs(yy - y) > 0.02:
+                    out.append(rf"\draw[black!50, line width=0.25pt] {_p((x0 + w - 0.12, y))} -- {_p((x0 + w - 0.2, yy))};")
+                out.append(rf"\node[anchor=east, font=\tiny, inner sep=1pt] at {_p((x0 + w - 0.18, yy))} {{{self.num(v)}}};")
 
     def marks(self, x0: float, w: float) -> None:
         out, sec = self.out, self.sec
         xa = x0 + w - 0.12
         ys = pack([(sec.y(m.height), 0.24) for m in self.spec.marks], 0.0, self.H, 0.02)
         for m, yy in zip(self.spec.marks, ys):
-            y = sec.y(m.height)
-            out.append(rf"\draw[black!60, line width=0.25pt] {_p((xa - 0.28, yy))} -- {_p((xa - 0.18, y))} -- "
-                       rf"{_p((x0 + w, y))};")
-            sym = {
-                "sample": rf"\fill {_p((xa, y))} -- ++(-0.16,0.08) -- ++(0,-0.16) -- cycle;",
-                "photo": rf"\draw[line width=0.4pt] {_p((xa - 0.17, y - 0.06))} rectangle {_p((xa, y + 0.06))}; "
-                         rf"\draw[line width=0.4pt] {_p((xa - 0.085, y))} circle (0.035);",
-                "fault": rf"\draw[red!70!black, line width=0.6pt] {_p((xa - 0.18, y - 0.08))} -- {_p((xa, y + 0.08))};",
-                "fossil_bed": rf"\node[star, star points=5, fill=black, inner sep=0, minimum size=0.16cm] at "
-                              rf"{_p((xa - 0.08, y))} {{}};",
-                "key_bed": rf"\fill {_p((xa, y))} -- ++(-0.18,0.07) -- ++(0.05,-0.07) -- ++(-0.05,-0.07) -- cycle;",
-                "note": rf"\draw[line width=0.4pt] {_p((xa - 0.08, y))} circle (0.06);",
-            }[m.kind]
-            out.append(sym)
-            if m.label:
-                out.append(rf"\node[anchor=east, font=\tiny, inner sep=1pt] at {_p((xa - 0.28, yy))} "
-                           rf"{{{safe_text(m.label, 20)}}};")
+            with part("marks", m.kind, *([m.label] if m.label else [])):
+                y = sec.y(m.height)
+                out.append(rf"\draw[black!60, line width=0.25pt] {_p((xa - 0.28, yy))} -- {_p((xa - 0.18, y))} -- "
+                           rf"{_p((x0 + w, y))};")
+                sym = {
+                    "sample": rf"\fill {_p((xa, y))} -- ++(-0.16,0.08) -- ++(0,-0.16) -- cycle;",
+                    "photo": rf"\draw[line width=0.4pt] {_p((xa - 0.17, y - 0.06))} rectangle {_p((xa, y + 0.06))}; "
+                             rf"\draw[line width=0.4pt] {_p((xa - 0.085, y))} circle (0.035);",
+                    "fault": rf"\draw[red!70!black, line width=0.6pt] {_p((xa - 0.18, y - 0.08))} -- {_p((xa, y + 0.08))};",
+                    "fossil_bed": rf"\node[star, star points=5, fill=black, inner sep=0, minimum size=0.16cm] at "
+                                  rf"{_p((xa - 0.08, y))} {{}};",
+                    "key_bed": rf"\fill {_p((xa, y))} -- ++(-0.18,0.07) -- ++(0.05,-0.07) -- ++(-0.05,-0.07) -- cycle;",
+                    "note": rf"\draw[line width=0.4pt] {_p((xa - 0.08, y))} circle (0.06);",
+                }[m.kind]
+                out.append(sym)
+                if m.label:
+                    out.append(rf"\node[anchor=east, font=\tiny, inner sep=1pt] at {_p((xa - 0.28, yy))} "
+                               rf"{{{safe_text(m.label, 20)}}};")
 
     def axis(self, x0: float, w: float) -> None:
         out, sec, spec = self.out, self.sec, self.spec
         xa = x0 + w - 0.05
-        out.append(rf"\draw[line width=0.5pt] {_p((xa, 0))} -- {_p((xa, self.H))};")
+        with part("axis"):
+            out.append(rf"\draw[line width=0.5pt] {_p((xa, 0))} -- {_p((xa, self.H))};")
         T = sec.total
         lo, hi = sorted((sec.label(0.0), sec.label(T)))
         step = nice_step(hi - lo, max(3, int(self.H / 1.3)))
@@ -599,23 +627,27 @@ class _Log:
             ticks.append((v, h))
             v += step
         for v, h in ticks:
-            y = sec.y(h)
-            out.append(rf"\draw[line width=0.4pt] {_p((xa, y))} -- {_p((xa - 0.12, y))} "
-                       rf"node[left, font=\scriptsize, inner sep=1.5pt] {{{self.num(v)}}};")
+            with part("axis", "tick_labels"):
+                y = sec.y(h)
+                out.append(rf"\draw[line width=0.4pt] {_p((xa, y))} -- {_p((xa - 0.12, y))} "
+                           rf"node[left, font=\scriptsize, inner sep=1.5pt] {{{self.num(v)}}};")
         # minor ticks
         v = math.ceil(lo / (step / 2) - 1e-9) * (step / 2)
         while v <= hi + 1e-9:
-            h = (v - spec.origin) if spec.axis == "height" else T - (v - spec.origin)
-            out.append(rf"\draw[line width=0.3pt] {_p((xa, sec.y(h)))} -- {_p((xa - 0.06, sec.y(h)))};")
-            v += step / 2
+            with part("axis", "ticks"):
+                h = (v - spec.origin) if spec.axis == "height" else T - (v - spec.origin)
+                out.append(rf"\draw[line width=0.3pt] {_p((xa, sec.y(h)))} -- {_p((xa - 0.06, sec.y(h)))};")
+                v += step / 2
 
     def names(self, x0: float, w: float) -> None:
         out, sec = self.out, self.sec
         for bed in sec.beds:
             if bed.layer.name and bed.y1 - bed.y0 > 0.16:
-                out.append(rf"\node[font=\tiny, inner sep=0] at {_p((x0 + w / 2, (bed.y0 + bed.y1) / 2))} "
-                           rf"{{{safe_text(bed.layer.name, 8)}}};")
-            out.append(rf"\draw[line width=0.3pt] {_p((x0, bed.y1))} -- {_p((x0 + w, bed.y1))};")
+                with part("names"):
+                    out.append(rf"\node[font=\tiny, inner sep=0] at {_p((x0 + w / 2, (bed.y0 + bed.y1) / 2))} "
+                               rf"{{{safe_text(bed.layer.name, 8)}}};")
+            with part("frame"):
+                out.append(rf"\draw[line width=0.3pt] {_p((x0, bed.y1))} -- {_p((x0 + w, bed.y1))};")
         self.frame(x0, w)
 
     def trends(self, x0: float, w: float) -> None:
@@ -626,17 +658,18 @@ class _Log:
         lanes = max(self.trend_lanes, default=0) + 1
         lane_w = (w - 0.25) / lanes
         for t, lane in zip(self.spec.trends, self.trend_lanes):
-            y0, y1 = sec.y(t.base), sec.y(t.top)
-            cx = x0 + 0.125 + lane_w * (lane + 0.5)
-            half = 0.55 * 0.38
-            if t.kind in NARROW_UP:
-                pts = [(cx - half, y0), (cx + half, y0), (cx, y1)]
-            else:
-                pts = [(cx, y0), (cx + half, y1), (cx - half, y1)]
-            out.append(rf"\filldraw[fill={TREND_FILL[t.kind]}, line width=0.4pt] " + " -- ".join(_p(q) for q in pts)
-                       + " -- cycle;")
-            if t.label and y1 - y0 > 0.5:
-                out.append(rf"\node[rotate=90, font=\tiny] at {_p((cx, (y0 + y1) / 2))} {{{safe_text(t.label, 30)}}};")
+            with part("trends", t.kind, *([t.label] if t.label else [])):
+                y0, y1 = sec.y(t.base), sec.y(t.top)
+                cx = x0 + 0.125 + lane_w * (lane + 0.5)
+                half = 0.55 * 0.38
+                if t.kind in NARROW_UP:
+                    pts = [(cx - half, y0), (cx + half, y0), (cx, y1)]
+                else:
+                    pts = [(cx, y0), (cx + half, y1), (cx - half, y1)]
+                out.append(rf"\filldraw[fill={TREND_FILL[t.kind]}, line width=0.4pt] " + " -- ".join(_p(q) for q in pts)
+                           + " -- cycle;")
+                if t.label and y1 - y0 > 0.5:
+                    out.append(rf"\node[rotate=90, font=\tiny] at {_p((cx, (y0 + y1) / 2))} {{{safe_text(t.label, 30)}}};")
         self.frame(x0, w)
 
     def structures(self, x0: float, w: float) -> None:
@@ -651,11 +684,12 @@ class _Log:
                 rows = math.ceil(len(items) / per_row)
                 s = max(0.16, min(0.34, h / rows * 0.85))
                 for k, name in enumerate(items):
-                    r, c = divmod(k, per_row)
-                    n_in_row = min(per_row, len(items) - r * per_row)
-                    cx = x0 + w / 2 + (c - (n_in_row - 1) / 2) * (s + 0.07)
-                    cy = (bed.y0 + bed.y1) / 2 + ((rows - 1) / 2 - r) * (s + 0.05)
-                    out.extend(render(glyph(name, cx, cy, s)))
+                    with part("structures", name):
+                        r, c = divmod(k, per_row)
+                        n_in_row = min(per_row, len(items) - r * per_row)
+                        cx = x0 + w / 2 + (c - (n_in_row - 1) / 2) * (s + 0.07)
+                        cy = (bed.y0 + bed.y1) / 2 + ((rows - 1) / 2 - r) * (s + 0.05)
+                        out.extend(render(glyph(name, cx, cy, s)))
         self.frame(x0, w)
 
     def curve_column(self, x0: float, w: float, c) -> None:
@@ -689,33 +723,40 @@ class _Log:
         while every < len(values) and _crowded([(X(v), _num(v)) for v in values[::every]]):
             every += 1
         for i, v in enumerate(values):
-            out.append(rf"\draw[black!15, line width=0.3pt] {_p((X(v), 0))} -- {_p((X(v), self.H))};")
+            with part("grid"):
+                out.append(rf"\draw[black!15, line width=0.3pt] {_p((X(v), 0))} -- {_p((X(v), self.H))};")
             if i % every == 0:
-                out.append(rf"\node[font=\tiny, anchor=north] at {_p((X(v), -0.02))} {{{self.num(v)}}};")
+                with part("tick_labels"):
+                    out.append(rf"\node[font=\tiny, anchor=north] at {_p((X(v), -0.02))} {{{self.num(v)}}};")
         pts = sorted(c.points)
         path = [(X(max(lo, min(hi, val))), sec.y(h)) for h, val in pts]
-        if c.style == "bars":
-            for (xx, yy) in path:
-                out.append(rf"\draw[blue!60!black, line width=1.2pt] {_p((X(lo) if not c.reverse else X(hi), yy))} "
-                           rf"-- {_p((xx, yy))};")
-            return
+        with part("curves", c.name):
+            if c.style == "bars":
+                for (xx, yy) in path:
+                    out.append(rf"\draw[blue!60!black, line width=1.2pt] {_p((X(lo) if not c.reverse else X(hi), yy))} "
+                               rf"-- {_p((xx, yy))};")
+                return
         if c.fill:
             base = x0 + pad if not c.reverse else x0 + w - pad
-            out.append(rf"\fill[green!25] {_p((base, path[0][1]))} -- " + " -- ".join(_p(q) for q in path)
-                       + rf" -- {_p((base, path[-1][1]))} -- cycle;")
-        if c.style in ("line", "line_points"):
-            out.append(r"\draw[blue!60!black, line width=0.7pt] " + " -- ".join(_p(q) for q in path) + ";")
-        if c.style in ("points", "line_points"):
-            out.append(r"\fill[blue!60!black] " + " ".join(f"{_p(q)} circle (0.04)" for q in path) + ";")
+            with part("curves", c.name, f"{c.name}_area"):
+                out.append(rf"\fill[green!25] {_p((base, path[0][1]))} -- " + " -- ".join(_p(q) for q in path)
+                           + rf" -- {_p((base, path[-1][1]))} -- cycle;")
+        with part("curves", c.name):
+            if c.style in ("line", "line_points"):
+                out.append(r"\draw[blue!60!black, line width=0.7pt] " + " -- ".join(_p(q) for q in path) + ";")
+            if c.style in ("points", "line_points"):
+                out.append(r"\fill[blue!60!black] " + " ".join(f"{_p(q)} circle (0.04)" for q in path) + ";")
 
     def description(self, x0: float, w: float) -> None:
         out, sec, spec = self.out, self.sec, self.spec
         self.frame(x0, w)
-        for bed in sec.beds:
-            out.append(rf"\draw[black!25, line width=0.25pt] {_p((x0, bed.y1))} -- {_p((x0 + 0.15, bed.y1))};")
+        with part("frame"):
+            for bed in sec.beds:
+                out.append(rf"\draw[black!25, line width=0.25pt] {_p((x0, bed.y1))} -- {_p((x0 + 0.15, bed.y1))};")
         if "description" in self.blank:
-            for bed in sec.beds[:-1]:
-                out.append(rf"\draw[black!35, line width=0.3pt] {_p((x0, bed.y1))} -- {_p((x0 + w, bed.y1))};")
+            with part("frame"):
+                for bed in sec.beds[:-1]:
+                    out.append(rf"\draw[black!35, line width=0.3pt] {_p((x0, bed.y1))} -- {_p((x0 + w, bed.y1))};")
             return
         items = []
         for bed in sec.beds:
@@ -723,22 +764,22 @@ class _Log:
             parts = []
             if lay.description:
                 parts.append(safe_text(lay.description, 300))
-            if lay.color and spec.show.color:
+            if lay.color and wanted("rock_color", spec.show.color):
                 parts.append(r"\textit{" + safe_text(lay.color, 40) + "}")
-            if spec.show.thickness:
+            if wanted("thickness", spec.show.thickness):
                 parts.append(f"({self.num(bed.thickness)} {spec.unit})")
             if lay.lithology == "covered" and not lay.description:
                 parts.insert(0, r"\textit{" + self.words["covered"] + "}")
             if not parts:
                 continue
-            items.append(((bed.y0 + bed.y1) / 2, " ".join(parts), False))
+            items.append(((bed.y0 + bed.y1) / 2, " ".join(parts), lay_names(bed, bed.index)[1]))
         for h, lay, _ in sec.hiatuses:
             text = r"\textbf{" + self.words["hiatus"] + "}"
             if lay.label:
                 text += ": " + safe_text(lay.label, 80)
             if lay.age_base is not None and lay.age_top is not None:
                 text += f" ({self.num(lay.age_base - lay.age_top)} {self.words['missing']})"
-            items.append((sec.y(h), text, True))
+            items.append((sec.y(h), text, "hiatus"))
         if not items:
             return
         tw = w - 0.2
@@ -749,17 +790,19 @@ class _Log:
             heights.append(math.ceil(plain / per_line) * 0.29 + 0.04)
         ys = pack([(y, hh) for (y, _, _), hh in zip(items, heights)], 0.0, self.H, 0.04)
         for (y, text, hiatus), yy, hh in zip(items, ys, heights):
-            if abs(yy - y) > 0.08:
-                out.append(rf"\draw[black!45, line width=0.3pt] {_p((x0, y))} -- {_p((x0 + 0.08, y))} -- "
-                           rf"{_p((x0 + 0.1, yy))};")
-            out.append(rf"\node[anchor=west, font=\scriptsize, text width={_f(tw - 0.05)}cm, align=left, inner sep=0, "
-                       rf"text depth=0pt] at {_p((x0 + 0.15, yy))} {{{text}}};")
+            with part("leaders"):
+                if abs(yy - y) > 0.08:
+                    out.append(rf"\draw[black!45, line width=0.3pt] {_p((x0, y))} -- {_p((x0 + 0.08, y))} -- "
+                               rf"{_p((x0 + 0.1, yy))};")
+            with part("description", f"description_{hiatus}" if hiatus != "hiatus" else hiatus):
+                out.append(rf"\node[anchor=west, font=\scriptsize, text width={_f(tw - 0.05)}cm, align=left, inner sep=0, "
+                           rf"text depth=0pt] at {_p((x0 + 0.15, yy))} {{{text}}};")
 
     # headers, title, axis, legend
     def headers(self) -> float:
         out = self.out
         spec = self.spec
-        if not spec.show.headers:
+        if not wanted("headers", spec.show.headers):
             return self.H + 0.1
         rotated = any(w < 1.2 for k, _, w, _ in self.cols if k not in ("lithology",))
         hb = 1.9 if rotated else 0.7
@@ -771,14 +814,16 @@ class _Log:
                 label = self.words["depth" if spec.axis == "depth" else "height"] + f" ({spec.unit})"
             else:
                 label = self.words[kind]
-            out.append(rf"\draw[line width=0.4pt] {_p((x0, y0))} rectangle {_p((x0 + w, y1))};")
+            with part("headers", "frame"):
+                out.append(rf"\draw[line width=0.4pt] {_p((x0, y0))} rectangle {_p((x0 + w, y1))};")
             fit = min(1.0, (w - 0.12) / max(0.2, 0.17 * text_factor() * len(label)))
-            if (w < 1.2 or fit < 0.75) and hb > 1:
-                out.append(rf"\node[rotate=90, font=\scriptsize\bfseries, anchor=west, inner sep=0] at "
-                           rf"{_p((x0 + w / 2, y0 + 0.12))} {{\scalebox{{{_f(min(1, (hb - 0.25) / max(0.2, 0.19 * text_factor() * len(label))))}}}{{{label}}}}};")
-            else:
-                out.append(rf"\node[font=\scriptsize\bfseries, align=center] at "
-                           rf"{_p((x0 + w / 2, (y0 + y1) / 2))} {{\scalebox{{{_f(fit)}}}{{{label}}}}};")
+            with part("headers", f"header_{data.name if kind == 'curve' else kind}"):
+                if (w < 1.2 or fit < 0.75) and hb > 1:
+                    out.append(rf"\node[rotate=90, font=\scriptsize\bfseries, anchor=west, inner sep=0] at "
+                               rf"{_p((x0 + w / 2, y0 + 0.12))} {{\scalebox{{{_f(min(1, (hb - 0.25) / max(0.2, 0.19 * text_factor() * len(label))))}}}{{{label}}}}};")
+                else:
+                    out.append(rf"\node[font=\scriptsize\bfseries, align=center] at "
+                               rf"{_p((x0 + w / 2, (y0 + y1) / 2))} {{\scalebox{{{_f(fit)}}}{{{label}}}}};")
         return y1
 
     def title(self, y: float) -> None:
@@ -786,11 +831,13 @@ class _Log:
         cx = self.total_width / 2
         y += 0.2
         if spec.location:
-            self.out.append(rf"\node[anchor=south, font=\footnotesize, text=black!70] at {_p((cx, y))} "
-                            rf"{{{safe_text(spec.location, 80)}}};")
+            with part("location"):
+                self.out.append(rf"\node[anchor=south, font=\footnotesize, text=black!70] at {_p((cx, y))} "
+                                rf"{{{safe_text(spec.location, 80)}}};")
             y += 0.45
         if spec.title:
-            self.out.append(rf"\node[anchor=south, font=\bfseries] at {_p((cx, y))} {{{safe_text(spec.title, 80)}}};")
+            with part("title"):
+                self.out.append(rf"\node[anchor=south, font=\bfseries] at {_p((cx, y))} {{{safe_text(spec.title, 80)}}};")
 
     def grain_axis(self) -> float:
         lith = self.col("lithology")
@@ -799,7 +846,7 @@ class _Log:
         for kind, x0, w, data in self.cols:
             if kind == "curve":
                 bottom = min(bottom, -0.35)
-        if not lith or gs == "none" or not self.spec.show.grain_axis:
+        if not lith or gs == "none" or not wanted("grain_axis", self.spec.show.grain_axis):
             return bottom
         out = self.out
         x0 = lith[1]
@@ -810,8 +857,9 @@ class _Log:
             rows.append("carbonate")
         y = 0.0
         for k in range(11):
-            x = x0 + width_fraction(k) * self.W
-            out.append(rf"\draw[black!35, line width=0.3pt] {_p((x, 0))} -- {_p((x, -0.08))};")
+            with part("grain_axis", "ticks"):
+                x = x0 + width_fraction(k) * self.W
+                out.append(rf"\draw[black!35, line width=0.3pt] {_p((x, 0))} -- {_p((x, -0.08))};")
         for row in rows:
             labels = list(enumerate(CLASTIC_ROW)) if row == "clastic" else list(CARBONATE_ROW.items())
             # a narrow column (a log fitted to a print width): the labels stand upright
@@ -825,35 +873,40 @@ class _Log:
             if row == "clastic":
                 for k, lab in labels[::every]:
                     x = x0 + width_fraction(k) * self.W
-                    out.append(rf"\node[font=\tiny, inner sep=0, {place}] at {_p((x, y - 0.12))} {{{lab}}};")
+                    with part("grain_axis", "clastic_scale"):
+                        out.append(rf"\node[font=\tiny, inner sep=0, {place}] at {_p((x, y - 0.12))} {{{lab}}};")
                 y -= depth
             else:
                 for k, lab in labels[::every]:
                     x = x0 + width_fraction(k) * self.W
-                    out.append(rf"\node[font=\tiny, inner sep=0, {place}, text=cyan!50!black] at "
-                               rf"{_p((x, y - 0.12))} {{{lab}}};")
+                    with part("grain_axis", "carbonate_scale"):
+                        out.append(rf"\node[font=\tiny, inner sep=0, {place}, text=cyan!50!black] at "
+                                   rf"{_p((x, y - 0.12))} {{{lab}}};")
                 first_x = x0 + width_fraction(2) * self.W
                 word = self.words['carbonate']
                 # the row's name stands left of its first letter, outside the column if there is no room
                 name_x = first_x - 0.15
                 if _crowded([(name_x - len(word) * 0.05 * text_factor(), word), (first_x, labels[0][1] * 2)]):
                     name_x = min(name_x, x0 - 0.05)
-                out.append(rf"\node[font=\tiny, anchor=north east, inner sep=0, text=cyan!50!black] at "
-                           rf"{_p((name_x, y - 0.12))} {{{word}}};")
+                with part("grain_axis", "carbonate_scale"):
+                    out.append(rf"\node[font=\tiny, anchor=north east, inner sep=0, text=cyan!50!black] at "
+                               rf"{_p((name_x, y - 0.12))} {{{word}}};")
                 y -= depth
         if "clastic" in rows:
             groups = [(x0 + width_fraction(a) * self.W, x0 + width_fraction(b) * self.W, self.words[lab])
                       for lab, a, b in (("mud", 0, 1), ("sand", 2, 6), ("gravel", 7, 10))]
             # a narrow column: the group names stand upright under their brackets
-            upright = _crowded([((xa + xb) / 2, word) for xa, xb, word in groups])
+            with part("grain_axis", "grain_groups"):
+                upright = _crowded([((xa + xb) / 2, word) for xa, xb, word in groups])
             place = "rotate=90, anchor=east" if upright else "anchor=north"
             for xa, xb, word in groups:
                 out.append(rf"\draw[black!50, line width=0.3pt] {_p((xa, y - 0.05))} -- {_p((xa, y - 0.1))} -- "
                            rf"{_p((xb, y - 0.1))} -- {_p((xb, y - 0.05))};")
                 out.append(rf"\node[font=\tiny, {place}, inner sep=1pt] at {_p(((xa + xb) / 2, y - 0.1))} {{{word}}};")
             y -= (0.1 * max(len(w) for _, _, w in groups) + 0.25) * text_factor() if upright else 0.35
-        out.append(rf"\node[font=\scriptsize\bfseries, anchor=north] at {_p((x0 + self.W / 2 + 0.15, y - 0.05))} "
-                   rf"{{{self.words['grain']}}};")
+        with part("grain_axis", "grain_title"):
+            out.append(rf"\node[font=\scriptsize\bfseries, anchor=north] at {_p((x0 + self.W / 2 + 0.15, y - 0.05))} "
+                       rf"{{{self.words['grain']}}};")
         return min(bottom, y - 0.45)
 
     def legend(self, top: float) -> None:
@@ -890,57 +943,59 @@ class _Log:
         width = max(self.total_width, 9.0)
         cell = 3.3
         per_row = max(1, int(width // cell))
-        out.append(rf"\node[font=\scriptsize\bfseries, anchor=north west] at {_p((0, top))} {{{self.words['legend']}}};")
+        with part("legend", "legend_title"):
+            out.append(rf"\node[font=\scriptsize\bfseries, anchor=north west] at {_p((0, top))} {{{self.words['legend']}}};")
         y = top - 0.45
         for k, (kind, key) in enumerate(entries):
-            r, c = divmod(k, per_row)
-            x = c * cell
-            yy = y - r * 0.55
-            bx0, by0, bx1, by1 = x, yy - 0.4, x + 0.7, yy
-            if kind == "lith":
-                tint = TINTS.get(key, "white") if spec.colors else "white"
-                if key == "coal":
-                    tint = "black"
-                out.append(rf"\begin{{scope}}\clip {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
-                if tint != "white":
-                    out.append(rf"\fill[{tint}] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
-                out.extend(render(pattern(key, bx0, by0, bx1, by1, symbols=spec.symbols, seed=1),
-                                  "white" if key in ("coal", "lignite") else "black"))
-                out.append(r"\end{scope}")
-                out.append(rf"\draw[line width=0.4pt] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
-                label = name_of(key, self.lang)
-            elif kind == "glyph":
-                out.extend(render(glyph(key, (bx0 + bx1) / 2, (by0 + by1) / 2, 0.34)))
-                label = name_of(key, self.lang)
-            elif kind == "contact":
-                ym = (by0 + by1) / 2
-                if key in ("erosional", "unconformity"):
-                    pts = [(bx0 + 0.7 * t / 14, ym + 0.05 * math.sin(2 * math.pi * t / 14 * (1.6 if key == "erosional" else 2.5)))
-                           for t in range(15)]
-                    out.append(rf"\draw[line width={'0.8' if key == 'erosional' else '1.1'}pt] "
-                               + " -- ".join(_p(q) for q in pts) + ";")
+            with part("legend", key):
+                r, c = divmod(k, per_row)
+                x = c * cell
+                yy = y - r * 0.55
+                bx0, by0, bx1, by1 = x, yy - 0.4, x + 0.7, yy
+                if kind == "lith":
+                    tint = TINTS.get(key, "white") if spec.colors else "white"
+                    if key == "coal":
+                        tint = "black"
+                    out.append(rf"\begin{{scope}}\clip {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
+                    if tint != "white":
+                        out.append(rf"\fill[{tint}] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
+                    out.extend(render(pattern(key, bx0, by0, bx1, by1, symbols=spec.symbols, seed=1),
+                                      "white" if key in ("coal", "lignite") else "black"))
+                    out.append(r"\end{scope}")
+                    out.append(rf"\draw[line width=0.4pt] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
+                    label = name_of(key, self.lang)
+                elif kind == "glyph":
+                    out.extend(render(glyph(key, (bx0 + bx1) / 2, (by0 + by1) / 2, 0.34)))
+                    label = name_of(key, self.lang)
+                elif kind == "contact":
+                    ym = (by0 + by1) / 2
+                    if key in ("erosional", "unconformity"):
+                        pts = [(bx0 + 0.7 * t / 14, ym + 0.05 * math.sin(2 * math.pi * t / 14 * (1.6 if key == "erosional" else 2.5)))
+                               for t in range(15)]
+                        out.append(rf"\draw[line width={'0.8' if key == 'erosional' else '1.1'}pt] "
+                                   + " -- ".join(_p(q) for q in pts) + ";")
+                    else:
+                        style = {"gradational": "dashed, line width=0.5pt", "fault": "red!70!black, line width=1pt",
+                                 "uncertain": "densely dotted, line width=0.5pt"}[key]
+                        out.append(rf"\draw[{style}] {_p((bx0, ym))} -- {_p((bx1, ym))};")
+                    label = self.words[key]
                 else:
-                    style = {"gradational": "dashed, line width=0.5pt", "fault": "red!70!black, line width=1pt",
-                             "uncertain": "densely dotted, line width=0.5pt"}[key]
-                    out.append(rf"\draw[{style}] {_p((bx0, ym))} -- {_p((bx1, ym))};")
-                label = self.words[key]
-            else:
-                ym = (by0 + by1) / 2
-                xa = bx0 + 0.45
-                sym = {
-                    "sample": rf"\fill {_p((xa, ym))} -- ++(-0.16,0.08) -- ++(0,-0.16) -- cycle;",
-                    "photo": rf"\draw {_p((xa - 0.17, ym - 0.06))} rectangle {_p((xa, ym + 0.06))};",
-                    "fault": rf"\draw[red!70!black, line width=0.6pt] {_p((xa - 0.18, ym - 0.08))} -- "
-                             rf"{_p((xa, ym + 0.08))};",
-                    "fossil_bed": rf"\node[star, star points=5, fill=black, inner sep=0, minimum size=0.16cm] at "
-                                  rf"{_p((xa - 0.08, ym))} {{}};",
-                    "key_bed": rf"\fill {_p((xa, ym))} -- ++(-0.18,0.07) -- ++(0.05,-0.07) -- ++(-0.05,-0.07) -- cycle;",
-                    "note": rf"\draw {_p((xa - 0.08, ym))} circle (0.06);",
-                }[key]
-                out.append(sym)
-                label = self.words[key]
-            out.append(rf"\node[anchor=west, font=\scriptsize, text width={_f(cell - 0.95)}cm, inner sep=0] at "
-                       rf"{_p((bx1 + 0.12, (by0 + by1) / 2))} {{{label}}};")
+                    ym = (by0 + by1) / 2
+                    xa = bx0 + 0.45
+                    sym = {
+                        "sample": rf"\fill {_p((xa, ym))} -- ++(-0.16,0.08) -- ++(0,-0.16) -- cycle;",
+                        "photo": rf"\draw {_p((xa - 0.17, ym - 0.06))} rectangle {_p((xa, ym + 0.06))};",
+                        "fault": rf"\draw[red!70!black, line width=0.6pt] {_p((xa - 0.18, ym - 0.08))} -- "
+                                 rf"{_p((xa, ym + 0.08))};",
+                        "fossil_bed": rf"\node[star, star points=5, fill=black, inner sep=0, minimum size=0.16cm] at "
+                                      rf"{_p((xa - 0.08, ym))} {{}};",
+                        "key_bed": rf"\fill {_p((xa, ym))} -- ++(-0.18,0.07) -- ++(0.05,-0.07) -- ++(-0.05,-0.07) -- cycle;",
+                        "note": rf"\draw {_p((xa - 0.08, ym))} circle (0.06);",
+                    }[key]
+                    out.append(sym)
+                    label = self.words[key]
+                out.append(rf"\node[anchor=west, font=\scriptsize, text width={_f(cell - 0.95)}cm, inner sep=0] at "
+                           rf"{_p((bx1 + 0.12, (by0 + by1) / 2))} {{{label}}};")
 
 
 @register

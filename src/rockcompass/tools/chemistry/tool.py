@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
 from ...render.escape import safe_mixed
+from ...style import table_cell
 from .._base import BaseTool
 from . import schema as s
 from .draw import MoleculeDrawing, with_explicit_hydrogens
@@ -28,7 +29,7 @@ class Built:
     def __init__(self, item: s.Structure, config: s.ChemistryConfig, key: str):
         self.item = item
         self.key = key
-        self.lines: List[str] = []
+        self.lines: List[Tuple[Tuple[str, ...], str]] = []
         self.facts: Dict[str, Any] = {}
         self.overlaps = 0
         if item.label:
@@ -66,10 +67,15 @@ class Built:
             self.facts["layout_warning"] = (f"{self.overlaps} pair(s) of atoms are drawn too close; try 'rotate', "
                                             "'flip', another 'style', or the 'chemfig' field")
 
+    def names(self) -> Tuple[str, ...]:
+        """The names of the molecule: its label, its formula."""
+        formula = self.item.formula or self.facts.get("formula")
+        return ("molecules", *(str(n) for n in (formula, self.item.label) if n))
+
     def content(self) -> str:
         item = self.item
         if item.smiles:
-            body = "\n".join(self.lines)
+            body = "\n".join(line for _, line in self.lines)
             # The atoms' nodes are centred on their atoms: they must not take the anchor of the
             # node the picture sits in (anchor=west in a reaction scheme).
             return ("\\begin{tikzpicture}[baseline=(current bounding box.center), "
@@ -168,8 +174,8 @@ def _equation(spec: s.ChemistrySpec) -> Tuple[str, Dict[str, Any]]:
     return body, facts
 
 
-def equation_text(spec: s.ChemistrySpec) -> Tuple[str, Dict[str, Any]]:
-    """The equation's text (mhchem) and its facts."""
+def equation_text(spec: s.ChemistrySpec, styled: bool = False) -> Tuple[str, Dict[str, Any]]:
+    """The equation's text (mhchem) and its facts (``styled``: each species with its own look)."""
     scene = spec.scene
     eq = scene._equation
     coefs = scene._coefficients
@@ -192,6 +198,8 @@ def equation_text(spec: s.ChemistrySpec) -> Tuple[str, Dict[str, Any]]:
             arrow += f"[{{{condition(eq.below)}}}]"
     size = "" if scene.size == "normal" else f"\\{scene.size} "
     text = f"{size}\\ce{{{parts[0]} {arrow} {parts[1]}}}"
+    if styled:
+        text = _styled_equation(eq, scene.show_states, arrow, size) or text
     report = balance_report(eq)
     species = []
     for t in terms:
@@ -209,6 +217,34 @@ def equation_text(spec: s.ChemistrySpec) -> Tuple[str, Dict[str, Any]]:
     facts["mass"] = {"reactants": round(sum(float(t.coef) * t.species.molar_mass for t in eq.left), 3),
                      "products": round(sum(float(t.coef) * t.species.molar_mass for t in eq.right), 3)}
     return text, facts
+
+
+def _styled_equation(eq: Any, states: bool, arrow: str, size: str) -> str:
+    """The equation written piece by piece when the style says something of a species, a coefficient or the arrow."""
+    changed = False
+
+    def piece(text: str, *names: str) -> str:
+        nonlocal changed
+        new = table_cell(text, "equation", *names)
+        changed = changed or new != text
+        return new
+
+    sides = []
+    for group, side in (("reactants", eq.left), ("products", eq.right)):
+        texts = []
+        for t in side:
+            raw = t.species.text + (f"({t.species.state})" if t.species.state and states else "")
+            names = (group, "species", t.species.text)
+            coef = "" if t.coefficient is None or t.coefficient == 1 else \
+                piece(_amount(t.coefficient), group, t.species.text, "coefficients") + "\\,"
+            texts.append(coef + piece(f"\\ce{{{mhchem(raw)}}}", *names))
+        sides.append((" " + piece("$+$", "plus") + " ").join(texts))
+    middle = piece(f"\\ce{{{arrow}}}", "arrow")
+    return f"{size}{sides[0]} {middle} {sides[1]}" if changed else ""
+
+
+def _amount(x: Fraction) -> str:
+    return str(x.numerator) if x.denominator == 1 else f"\\ce{{{_frac(x)}}}"
 
 
 def _frac(x: Fraction) -> str:

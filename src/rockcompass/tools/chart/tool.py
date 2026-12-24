@@ -11,6 +11,7 @@ import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from ...registry import register
+from ...style import Parts, part
 from ...render.escape import safe_mixed
 from .._base import BaseTool
 from . import stats
@@ -481,7 +482,7 @@ def _pie_labels(labels: List[Tuple[float, str]], r: float, gap: float = 0.42) ->
     Each label sits at the height of its slice's middle; labels on the same side that would be
     closer than ``gap`` are spread out, and a thin leader line joins each label to its slice.
     Returns the TikZ lines and the height of the highest label."""
-    out: List[str] = []
+    out: List[str] = Parts()
     top = -math.inf
     for side in (1, -1):
         items = []
@@ -506,8 +507,10 @@ def _pie_labels(labels: List[Tuple[float, str]], r: float, gap: float = 0.42) ->
             bx, by = (r + 0.25) * math.cos(math.radians(middle)), (r + 0.25) * math.sin(math.radians(middle))
             ex = side * max(abs(bx) + 0.2, r * 0.55 + 0.6)
             anchor = "west" if side == 1 else "east"
-            out.append(f"  \\draw[gray, thin] ({_n(ax)},{_n(ay)}) -- ({_n(bx)},{_n(by)}) -- ({_n(ex)},{_n(y)});")
-            out.append(f"  \\node[anchor={anchor}, font=\\small, inner sep=2pt] at ({_n(ex)},{_n(y)}) {{{text}}};")
+            with part("leaders"):
+                out.append(f"  \\draw[gray, thin] ({_n(ax)},{_n(ay)}) -- ({_n(bx)},{_n(by)}) -- ({_n(ex)},{_n(y)});")
+            with part("slice_labels"):
+                out.append(f"  \\node[anchor={anchor}, font=\\small, inner sep=2pt] at ({_n(ex)},{_n(y)}) {{{text}}};")
     return out, top
 
 
@@ -515,7 +518,7 @@ def _pie(chart: PieChart, axis: _Axis) -> Tuple[List[str], Dict[str, Any]]:
     d = axis.c.decimals
     r = chart.radius
     total = sum(s.value for s in chart.slices)
-    lines = [r"\begin{tikzpicture}"]
+    lines = Parts([r"\begin{tikzpicture}"])
     angle = chart.start_angle
     facts: Dict[str, Any] = {"total": _r(total), "slices": []}
     inner = 0.5 * r if chart.donut else 0.0
@@ -524,11 +527,12 @@ def _pie(chart: PieChart, axis: _Axis) -> Tuple[List[str], Dict[str, Any]]:
         sweep = 360 * s.value / total
         start, end = angle, angle - sweep
         color = axis.color(i, s.color)
-        if len(chart.slices) == 1:
-            lines.append(f"  \\filldraw[fill={color}, draw=white, thick] (0,0) circle[radius={_n(r)}];")
-        else:
-            lines.append(f"  \\filldraw[fill={color}, draw=white, thick] (0,0) -- ({_n(start)}:{_n(r)}) "
-                         f"arc[start angle={_n(start)}, end angle={_n(end)}, radius={_n(r)}] -- cycle;")
+        with part("slices", s.label):
+            if len(chart.slices) == 1:
+                lines.append(f"  \\filldraw[fill={color}, draw=white, thick] (0,0) circle[radius={_n(r)}];")
+            else:
+                lines.append(f"  \\filldraw[fill={color}, draw=white, thick] (0,0) -- ({_n(start)}:{_n(r)}) "
+                             f"arc[start angle={_n(start)}, end angle={_n(end)}, radius={_n(r)}] -- cycle;")
         middle = (start + end) / 2
         numbers = []
         percent = 100 * s.value / total
@@ -542,18 +546,21 @@ def _pie(chart: PieChart, axis: _Axis) -> Tuple[List[str], Dict[str, Any]]:
         if numbers and sweep >= 22:
             inside = (0.5 * (r + inner) + 0.05 * r) if chart.donut else 0.62 * r
             stacked = " \\\\ ".join(numbers)
-            lines.append(f"  \\node[font=\\small, white, align=center] at ({_n(middle)}:{_n(inside)}) {{{stacked}}};")
+            with part("slice_values", f"value_{i + 1}"):
+                lines.append(f"  \\node[font=\\small, white, align=center] at ({_n(middle)}:{_n(inside)}) {{{stacked}}};")
         elif numbers:
             label = f"{label} ({', '.join(numbers)})"
         outside.append((middle, label))
         facts["slices"].append({"label": s.label, "value": _r(s.value), "percentage": _r(percent), "angle": _r(sweep)})
         angle = end
     if chart.donut:
-        lines.append(f"  \\fill[white] (0,0) circle[radius={_n(inner)}];")
+        with part("hole"):
+            lines.append(f"  \\fill[white] (0,0) circle[radius={_n(inner)}];")
     label_lines, top = _pie_labels(outside, r)
     lines.extend(label_lines)
     if axis.c.title:
-        lines.append(f"  \\node[font=\\bfseries] at (0,{_n(max(r + 0.6, top + 0.55))}) {{{axis.text(axis.c.title)}}};")
+        with part("title"):
+            lines.append(f"  \\node[font=\\bfseries] at (0,{_n(max(r + 0.6, top + 0.55))}) {{{axis.text(axis.c.title)}}};")
     lines.append(r"\end{tikzpicture}")
     return lines, facts
 

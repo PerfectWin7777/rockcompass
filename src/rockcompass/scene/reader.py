@@ -154,6 +154,7 @@ class _PathReader:
         self.start: Optional[Point] = None
         self.previous: Optional[Point] = None     # start of the last segment (for ``midway``)
         self.extra_options: List[str] = []
+        self.steps: Dict[str, str] = {}           # step, xstep, ystep of a grid
 
     def _coordinate(self) -> Point:
         """A point: ``(x,y)``, ``(a:r)``, a named coordinate, ``++(dx,dy)`` or ``+(dx,dy)``."""
@@ -362,14 +363,13 @@ class _PathReader:
                 self._keep_current = None
                 self._replace_move_with(("rect", self.current, q))
             elif s.eat("grid"):
-                step = 1.0
+                steps = dict(self.steps)
                 if s.peek("["):
-                    for key, value in split(s.options()):
-                        if key == "step" and value:
-                            step = self._num(value)
+                    steps.update({k: v for k, v in split(s.options()) if k in ("step", "xstep", "ystep") and v})
+                both = steps.get("step", "1")
                 q = self._coordinate()
                 self._keep_current = None
-                self._grid(self.current, q, step)
+                self._grid(self.current, q, self._num(steps.get("xstep", both)), self._num(steps.get("ystep", both)))
             elif s.eat("circle"):
                 r = self._radius()
                 self._replace_move_with(("circle", self.current, r))
@@ -399,21 +399,21 @@ class _PathReader:
             self.current = self._keep_current
             self._keep_current = None
 
-    def _grid(self, a: Point, b: Point, step: float) -> None:
-        """``(a) grid (b)``: lines at multiples of ``step`` inside the rectangle."""
+    def _grid(self, a: Point, b: Point, xstep: float, ystep: float) -> None:
+        """``(a) grid (b)``: lines at multiples of the steps inside the rectangle."""
         ops = self.path.ops
         if ops and ops[-1][0] == "move" and ops[-1][1] == a:
             ops.pop()
         x0, x1 = sorted((a[0], b[0]))
         y0, y1 = sorted((a[1], b[1]))
-        eps = 1e-6 * step
-        k = math.ceil((x0 - eps) / step)
-        while k * step <= x1 + eps:
-            self.path.move((k * step, y0)).line((k * step, y1))
+        eps = 1e-6 * min(xstep, ystep)
+        k = math.ceil((x0 - eps) / xstep)
+        while k * xstep <= x1 + eps:
+            self.path.move((k * xstep, y0)).line((k * xstep, y1))
             k += 1
-        k = math.ceil((y0 - eps) / step)
-        while k * step <= y1 + eps:
-            self.path.move((x0, k * step)).line((x1, k * step))
+        k = math.ceil((y0 - eps) / ystep)
+        while k * ystep <= y1 + eps:
+            self.path.move((x0, k * ystep)).line((x1, k * ystep))
             k += 1
         self.current = b
 
@@ -963,6 +963,7 @@ def _from_tikz(text: str) -> Scene:
             command = _PATH_COMMANDS[word]
             options = s.options()
             reader = _PathReader(s, names, shapes, _apply(states[-1], options))
+            reader.steps = {k: v for k, v in split(options) if k in ("step", "xstep", "ystep") and v}
             reader.read()
             path, options, extras = _decorate(reader.path, options)
             if word == r"\shade" or word == r"\shadedraw":

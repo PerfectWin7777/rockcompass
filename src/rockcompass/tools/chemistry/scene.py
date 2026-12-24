@@ -11,6 +11,7 @@ from typing import List, Optional, Tuple
 
 from ...scene import Matrix, Node, Ref, Scene
 from ...scene.reader import TikzReadError, from_tikz
+from ...style import Parts, no_styling, part, table_cell
 from . import schema as s
 from .tool import Built, build_structures, condition, equation_text
 
@@ -19,7 +20,12 @@ _LATEX_TIP = "Latex[length=2.4mm, width=1.8mm]"
 
 
 def _picture(built: Built) -> Scene:
-    picture = from_tikz("\\begin{tikzpicture}\n" + "\n".join(built.lines) + "\n\\end{tikzpicture}")
+    lines = Parts()
+    for names, line in built.lines:
+        with part(*names):
+            lines.append(line)
+    with no_styling():                                                       # the lines have their looks
+        picture = from_tikz("\\begin{tikzpicture}\n" + "\n".join(lines) + "\n\\end{tikzpicture}")
     picture.baseline = "(current bounding box.center)"
     return picture
 
@@ -48,7 +54,9 @@ def molecules(spec: s.ChemistrySpec) -> Scene:
     for r in range(math.ceil(len(built) / cols)):
         row = []
         for b in built[r * cols:(r + 1) * cols]:
-            content = _with_caption(_main(b), b.caption(spec.config))
+            with part(*b.names()):
+                caption = table_cell(b.caption(spec.config), "captions", f"name_{b.item.label or b.key}")
+                content = _with_caption(_main(b), caption)
             row.append(Node((0.0, 0.0), content, "align=center, inner sep=1pt", b.key))
         rows.append(row)
     scene = Scene()
@@ -58,7 +66,8 @@ def molecules(spec: s.ChemistrySpec) -> Scene:
 
 def equation(spec: s.ChemistrySpec) -> Scene:
     scene = Scene()
-    scene.node((0.0, 0.0), equation_text(spec)[0], "inner sep=1pt")
+    with part("equation"):
+        scene.node((0.0, 0.0), equation_text(spec, styled=True)[0], "inner sep=1pt")
     return scene
 
 
@@ -106,32 +115,41 @@ def reaction(spec: s.ChemistrySpec) -> Scene:
             b = built[f"s{i}x{k}"]
             if k > 0:
                 k_node += 1
-                chain.place("$+$", f"plus{k_node}", 0.25)
-            main = _main(b)
+                with part("plus"):
+                    chain.place("$+$", f"plus{k_node}", 0.25)
+            with part(*b.names()):
+                main = _main(b)
             if item.coefficient:
                 k_node += 1
                 coef = item.coefficient
                 text = f"${coef}$" if "/" not in coef else "$\\frac{%s}{%s}$" % tuple(coef.split("/", 1))
-                chain.place(text, f"coef{k_node}", 0.25)
-                chain.place(main, b.key, 0.08)
+                with part("coefficients"):
+                    chain.place(text, f"coef{k_node}", 0.25)
+                with part(*b.names()):
+                    chain.place(main, b.key, 0.08)
             else:
-                chain.place(main, b.key, 0.25)
+                with part(*b.names()):
+                    chain.place(main, b.key, 0.25)
             names.append((b.key, b))
         if i < len(scene_spec.arrows):
             arrow = scene_spec.arrows[i]
-            _arrow(scene, chain, arrow.kind, arrow.length)
+            with part("arrows", f"arrow_{i + 1}"):
+                _arrow(scene, chain, arrow.kind, arrow.length)
             off = "5pt" if arrow.kind == "<=>" else "2pt"
             middle = chain.at(0.3 + arrow.length / 2)
             if arrow.above:
-                scene.node(middle, condition(arrow.above), f"above={off}, inner sep=1pt, font=\\small")
+                with part("conditions", f"above_{i + 1}"):
+                    scene.node(middle, condition(arrow.above), f"above={off}, inner sep=1pt, font=\\small")
             if arrow.below:
-                scene.node(middle, condition(arrow.below), f"below={off}, inner sep=1pt, font=\\small")
+                with part("conditions", f"below_{i + 1}"):
+                    scene.node(middle, condition(arrow.below), f"below={off}, inner sep=1pt, font=\\small")
             chain.offset += 0.3 + arrow.length + 0.05
-    captions = [(key, b.caption(spec.config)) for key, b in names if b.caption(spec.config)]
+    captions = [(key, b.caption(spec.config), b.item.label or key) for key, b in names if b.caption(spec.config)]
     if captions:
         scene.node(Ref("current bounding box", "south"), "", "inner sep=0pt, outer sep=0pt", "low")
-        for key, cap in captions:
-            scene.node(Ref(key, "south", y_of=Ref("low", "center")), cap, "anchor=north, font=\\small, align=center")
+        for key, cap, name in captions:
+            with part("captions", f"name_{name}"):
+                scene.node(Ref(key, "south", y_of=Ref("low", "center")), cap, "anchor=north, font=\\small, align=center")
     return scene
 
 

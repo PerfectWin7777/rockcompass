@@ -6,6 +6,7 @@ import math
 from typing import Any, Dict, List, Sequence
 
 from ...registry import register
+from ...style import Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import (MARKER_R, Marker, Resolved, base_map, facts, graticule_step, nice_scale, place_markers,
@@ -60,83 +61,104 @@ class _Map:
         spec, base, show = self.spec, self.base, self.spec.show
         sea, land, ctx, ctx_border, lake, lake_border, river = _STYLES[spec.style]
         W, H = base.width, base.height
-        out: List[str] = [
+        out: List[str] = Parts([
             r"\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily, line join=round, line cap=round]",
             r"\tikzset{rc marker/.style={circle, draw=black, fill=white, line width=0.7pt, inner sep=0pt,"
             rf" minimum size={2 * MARKER_R:.2f}cm, font=\scriptsize\bfseries\sffamily}},"
             r" rc halo/.style={fill=white, fill opacity=0.75, text opacity=1, inner sep=1pt, rounded corners=1pt}}",
-        ]
+        ])
         frame = self._frame()
-        out.append(rf"\fill[{sea}] {_path(frame)};")
+        with part("sea"):
+            out.append(rf"\fill[{sea}] {_path(frame)};")
         out.append(r"\begin{scope}")
         out.append(rf"\clip {_path(frame)};")
         # Neighbouring land
         for area in base.context:
             for ring in area.rings:
-                out.append(rf"\filldraw[fill={ctx}, draw={ctx_border}, line width=0.3pt] {_path(ring)};")
+                with part("context", area.name):
+                    out.append(rf"\filldraw[fill={ctx}, draw={ctx_border}, line width=0.3pt] {_path(ring)};")
         # Coast line: a thick stroke whose inner half the land fill then covers
         for area in base.areas:
             for ring in area.rings:
-                out.append(rf"\draw[line width=1.3pt, black!85] {_path(ring)};")
+                with part("coast"):
+                    out.append(rf"\draw[line width=1.3pt, black!85] {_path(ring)};")
         fills = {h.area.id: COLORS[h.color or "orange"] for h in self.highlights if h.area is not None}
         for area in base.areas:
             for ring in area.rings:
-                out.append(rf"\fill[{fills.get(area.id, land)}] {_path(ring)};")
+                with part("areas", *(["highlights"] if area.id in fills else ["land"]), area.name):
+                    out.append(rf"\fill[{fills.get(area.id, land)}] {_path(ring)};")
         for area in base.context:
             if area.id in fills:
                 for ring in area.rings:
-                    out.append(rf"\filldraw[fill={fills[area.id]}, draw={ctx_border}, line width=0.3pt] {_path(ring)};")
-        if show.borders:
+                    with part("areas", "highlights", area.name):
+                        out.append(rf"\filldraw[fill={fills[area.id]}, draw={ctx_border}, line width=0.3pt] {_path(ring)};")
+        if wanted("borders", show.borders):
             for area in base.areas:
                 for ring in area.rings:
-                    out.append(rf"\draw[line width=0.35pt, black!75] {_path(ring)};")
+                    with part("borders", f"border_{area.name}"):
+                        out.append(rf"\draw[line width=0.35pt, black!75] {_path(ring)};")
         # Waters
         marked_rivers = {m.place.river for m in self.markers if m.place.river}
         marked_lakes = {m.place.lake for m in self.markers if m.place.lake}
         for name, lines in base.rivers:
-            if show.rivers or name in marked_rivers:
+            if wanted("rivers", show.rivers) or name in marked_rivers:
                 width = 0.8 if name in marked_rivers else 0.55
                 for line in lines:
-                    out.append(rf"\draw[{river}, line width={width}pt] {_path(line, close=False)};")
+                    with part("rivers", name):
+                        out.append(rf"\draw[{river}, line width={width}pt] {_path(line, close=False)};")
         for name, rings in base.lakes:
-            if self.lakes or name in marked_lakes:
+            if wanted("lakes", self.lakes) or name in marked_lakes:
                 for ring in rings:
-                    out.append(rf"\filldraw[fill={lake}, draw={lake_border}, line width=0.3pt] {_path(ring)};")
-        if show.graticule:
-            out += self._graticule()
-        if show.place_names:
-            out += self._place_names()
+                    with part("lakes", name):
+                        out.append(rf"\filldraw[fill={lake}, draw={lake_border}, line width=0.3pt] {_path(ring)};")
+        if wanted("graticule", show.graticule):
+            with part("graticule"):
+                out += self._graticule()
+        if wanted("place_names", show.place_names):
+            with part("place_names"):
+                out += self._place_names()
         out.append(r"\end{scope}")
-        out.append(rf"\draw[line width=0.8pt] {_path(frame)};")
-        if show.graticule:
-            out += self._graticule_labels()
+        with part("frame"):
+            out.append(rf"\draw[line width=0.8pt] {_path(frame)};")
+        if wanted("graticule", show.graticule):
+            with part("graticule", "graticule_labels"):
+                out += self._graticule_labels()
         # Cities
         for city, (anchor, px, py, _box) in zip(self.cities, self.city_labels):
-            x, y = city.anchor
-            shape = "rectangle, minimum size=4pt" if self._is_capital(city) else "circle, minimum size=3.6pt"
-            out.append(rf"\node[{shape}, fill=black, inner sep=0pt] at ({x:.2f},{y:.2f}) {{}};")
-            out.append(rf"\node[rc halo, anchor={anchor}, font=\scriptsize\sffamily] at ({px:.2f},{py:.2f}) "
-                       rf"{{{_tex(city.name, 40)}}};")
+            with part("cities", *(["capitals"] if self._is_capital(city) else []), city.name):
+                x, y = city.anchor
+                shape = "rectangle, minimum size=4pt" if self._is_capital(city) else "circle, minimum size=3.6pt"
+                out.append(rf"\node[{shape}, fill=black, inner sep=0pt] at ({x:.2f},{y:.2f}) {{}};")
+                with part("city_names"):
+                    out.append(rf"\node[rc halo, anchor={anchor}, font=\scriptsize\sffamily] at ({px:.2f},{py:.2f}) "
+                               rf"{{{_tex(city.name, 40)}}};")
         # Markers
         for m in self.markers:
-            ax, ay = m.place.anchor
-            mx, my = m.at
-            if m.leader:
-                out.append(rf"\draw[line width=0.6pt] ({ax:.2f},{ay:.2f}) -- ({mx:.2f},{my:.2f});")
-                out.append(rf"\fill ({ax:.2f},{ay:.2f}) circle (1.6pt);")
-            out.append(rf"\node[rc marker] at ({mx:.2f},{my:.2f}) {{{m.label}}};")
-        if self.north:
-            out += self._north_arrow(W, H)
-        if self.scale:
-            out += self._scale_bar()
+            with part("markers", f"marker_{m.label}"):
+                ax, ay = m.place.anchor
+                mx, my = m.at
+                if m.leader:
+                    with part("leaders"):
+                        out.append(rf"\draw[line width=0.6pt] ({ax:.2f},{ay:.2f}) -- ({mx:.2f},{my:.2f});")
+                        out.append(rf"\fill ({ax:.2f},{ay:.2f}) circle (1.6pt);")
+                out.append(rf"\node[rc marker] at ({mx:.2f},{my:.2f}) {{{m.label}}};")
+        if wanted("north_arrow", self.north):
+            with part("north_arrow"):
+                out += self._north_arrow(W, H)
+        if wanted("scale_bar", self.scale):
+            with part("scale_bar"):
+                out += self._scale_bar()
         if spec.title:
-            out.append(rf"\node[anchor=south, font=\large\bfseries\sffamily] at ({W / 2:.2f},{H + 0.25:.2f}) "
-                       rf"{{{_tex(spec.title, 90)}}};")
+            with part("title"):
+                out.append(rf"\node[anchor=south, font=\large\bfseries\sffamily] at ({W / 2:.2f},{H + 0.25:.2f}) "
+                           rf"{{{_tex(spec.title, 90)}}};")
         y = -0.65 if show.graticule else -0.25
-        out.append(rf"\node[anchor=north east, font=\tiny\sffamily, text=gray] at ({W:.2f},{y:.2f}) "
-                   r"{Outlines: Natural Earth};")
-        if show.legend:
-            out += self._legend(y - 0.45)
+        with part("source"):
+            out.append(rf"\node[anchor=north east, font=\tiny\sffamily, text=gray] at ({W:.2f},{y:.2f}) "
+                       r"{Outlines: Natural Earth};")
+        if wanted("legend", show.legend):
+            with part("legend"):
+                out += self._legend(y - 0.45)
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
 
@@ -253,7 +275,7 @@ class _Map:
         return None, None
 
     def _place_names(self) -> List[str]:
-        out = []
+        out = Parts()
         base = self.base
         small = base.name == "world"
         for area in base.areas:
@@ -283,8 +305,9 @@ class _Map:
                     break
             font = r"\tiny" if small else r"\scriptsize"
             body = BREAK.join(_tex(part, 40) for part in name.split(BREAK))
-            out.append(rf"\node[align=center, font={font}\sffamily, inner sep=0pt] at ({x:.2f},{y:.2f}) "
-                       rf"{{{body}}};")
+            with part(f"name_{area.name}"):
+                out.append(rf"\node[align=center, font={font}\sffamily, inner sep=0pt] at ({x:.2f},{y:.2f}) "
+                           rf"{{{body}}};")
         return out
 
     def _north_arrow(self, W: float, H: float) -> List[str]:
@@ -314,30 +337,31 @@ class _Map:
         ]
 
     def _legend(self, top: float) -> List[str]:
-        out: List[str] = []
+        out: List[str] = Parts()
         spec, W = self.spec, self.base.width
-        rows: List[str] = []
+        rows: List[Tuple[str, str, str]] = []
         for m in self.markers:
             text = r"\rule{2.6cm}{0.4pt}" if spec.statement else _tex(m.place.name, 40)
-            rows.append((rf"\node[rc marker] at (#x,#y) {{{m.label}}};", text))
+            rows.append((rf"\node[rc marker] at (#x,#y) {{{m.label}}};", text, f"marker_{m.label}"))
         named = [h for h in self.highlights if spec.highlight[self.highlights.index(h)].name]
         colours = {h.color or "orange" for h in self.highlights}
         if self.highlights and (named or len(colours) > 1):
             for h in self.highlights:
                 rows.append((rf"\filldraw[fill={COLORS[h.color or 'orange']}, line width=0.3pt] (#x-0.22,#y-0.15) "
-                             r"rectangle (#x+0.22,#y+0.15);", _tex(h.name, 40)))
+                             r"rectangle (#x+0.22,#y+0.15);", _tex(h.name, 40), h.name))
         if not rows:
             return out
-        longest = max(len(text) if not text.startswith("\\rule") else 14 for _s, text in rows)
+        longest = max(len(text) if not text.startswith("\\rule") else 14 for _s, text, _n in rows)
         cols = max(1, min(4, int(W // (0.17 * longest + 1.0))))
         col_w = W / cols
         per_col = math.ceil(len(rows) / cols)
-        for k, (symbol, text) in enumerate(rows):
+        for k, (symbol, text, name) in enumerate(rows):
             c, r = divmod(k, per_col)
             x, y = c * col_w + MARKER_R, top - MARKER_R - r * 0.62
-            out.append(symbol.replace("#x", f"{x:.2f}").replace("#y", f"{y:.2f}"))
-            out.append(rf"\node[anchor=west, font=\small\sffamily, inner sep=1pt] at ({x + MARKER_R + 0.12:.2f},"
-                       rf"{y:.2f}) {{{text}}};")
+            with part(name):
+                out.append(symbol.replace("#x", f"{x:.2f}").replace("#y", f"{y:.2f}"))
+                out.append(rf"\node[anchor=west, font=\small\sffamily, inner sep=1pt] at ({x + MARKER_R + 0.12:.2f},"
+                           rf"{y:.2f}) {{{text}}};")
         return out
 
 

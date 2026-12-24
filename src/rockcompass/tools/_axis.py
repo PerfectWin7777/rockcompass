@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Callable, List, Optional, Sequence, Tuple
 
 from ..scene import P, Ref, Scene, Table
+from ..style import current, part, restored, stack, table_cell
 
 PT = 2.54 / 72.27                 # centimetres per TeX point
 TICK_LENGTH = 0.15                # major tick length, cm
@@ -115,6 +116,7 @@ class LegendEntry:
     mark: Optional[str] = None
     mark_options: str = ""
     mark_size: float = MARK_SIZE
+    names: Tuple[str, ...] = ()   # the element it stands for: its sample takes the same look
 
 
 @dataclass
@@ -191,18 +193,20 @@ class Axis:
     def draw_background(self, scene: Scene) -> None:
         """The axis box in the bounding box, the grid, ticks, axis lines and tick labels."""
         scene.path(P().rect((0, 0), (self.w, self.h)))
-        if self.grid in ("major", "both"):
-            if self.grid_axes in ("x", "both"):
-                for x, _ in self.xticks:
-                    px = self.p(x, 0)[0]
-                    scene.line([(px, 0), (px, self.h)], self.grid_options)
-            if self.grid_axes in ("y", "both"):
-                for y, _ in self.yticks:
-                    py = self.p(0, y)[1]
-                    scene.line([(0, py), (self.w, py)], self.grid_options)
+        with part("grid"):
+            if self.grid in ("major", "both"):
+                if self.grid_axes in ("x", "both"):
+                    for x, _ in self.xticks:
+                        px = self.p(x, 0)[0]
+                        scene.line([(px, 0), (px, self.h)], self.grid_options)
+                if self.grid_axes in ("y", "both"):
+                    for y, _ in self.yticks:
+                        py = self.p(0, y)[1]
+                        scene.line([(0, py), (self.w, py)], self.grid_options)
         if self.lines == "none":
             return
-        self._draw_ticks(scene)
+        with part("axis", "ticks"):
+            self._draw_ticks(scene)
         self._draw_axis_lines(scene)
         self._draw_tick_labels(scene)
 
@@ -238,13 +242,16 @@ class Axis:
         return 0.0, 0.0
 
     def _draw_axis_lines(self, scene: Scene) -> None:
-        if self.boxed:
-            scene.draw(P().rect((0, 0), (self.w, self.h)))
-            return
+        with part("axis"):
+            if self.boxed:
+                scene.draw(P().rect((0, 0), (self.w, self.h)))
+                return
         ax, ay = self._axis_position()
         tip = "-stealth" if self.arrows else ""
-        scene.line([(0, ay), (self.w, ay)], tip)
-        scene.line([(ax, 0), (ax, self.h)], tip)
+        with part("axis", "x_axis"):
+            scene.line([(0, ay), (self.w, ay)], tip)
+        with part("axis", "y_axis"):
+            scene.line([(ax, 0), (ax, self.h)], tip)
 
     def _label_text(self, value: float, label: Optional[str]) -> str:
         if label is not None:
@@ -262,13 +269,15 @@ class Axis:
                     continue
                 px = self.p(x, 0)[0]
                 extra = f", {self.x_tick_label_options}" if self.x_tick_label_options else ""
-                scene.node((px, ay - off), self._label_text(x, label), f"{font}anchor=north{extra}")
+                with part("axis", "x_axis", "tick_labels"):
+                    scene.node((px, ay - off), self._label_text(x, label), f"{font}anchor=north{extra}")
         with scene.scope(f"local bounding box={GROUP_Y}"):
             for y, label in self.yticks:
                 if middle and abs(y - self.y0) < 1e-9 * (self.y_max - self.y_min) and label is None:
                     continue
                 py = self.p(0, y)[1]
-                scene.node((ax - off, py), self._label_text(y, label), f"{font}anchor=east")
+                with part("axis", "y_axis", "tick_labels"):
+                    scene.node((ax - off, py), self._label_text(y, label), f"{font}anchor=east")
 
     def has_tick_labels(self, axis: str) -> bool:
         ticks = self.xticks if axis == "x" else self.yticks
@@ -288,29 +297,35 @@ class Axis:
         if self.lines == "middle" and middle_style:
             ax, ay = self._axis_position()
             off = TICK_LENGTH / 2
-            if xlabel:
-                scene.node((self.w, ay - off), xlabel, "anchor=west")
-            if ylabel:
-                scene.node((ax - off, self.h), ylabel, "anchor=south")
+            with part("axis_labels", "x_label"):
+                if xlabel:
+                    scene.node((self.w, ay - off), xlabel, "anchor=west")
+            with part("axis_labels", "y_label"):
+                if ylabel:
+                    scene.node((ax - off, self.h), ylabel, "anchor=south")
             return
-        if xlabel:
-            if self.has_tick_labels("x"):
-                at = Ref(GROUP_X, "south", x=self.w / 2)
-            else:
-                at = (self.w / 2, -self._tick_offset())
-            scene.node(at, xlabel, "anchor=north")
-        if ylabel:
-            if self.has_tick_labels("y"):
-                at = Ref(GROUP_Y, "west", y=self.h / 2)
-            else:
-                at = (-self._tick_offset(), self.h / 2)
-            scene.node(at, ylabel, "anchor=south, rotate=90")
+        with part("axis_labels", "x_label"):
+            if xlabel:
+                if self.has_tick_labels("x"):
+                    at = Ref(GROUP_X, "south", x=self.w / 2)
+                else:
+                    at = (self.w / 2, -self._tick_offset())
+                scene.node(at, xlabel, "anchor=north")
+        with part("axis_labels", "y_label"):
+            if ylabel:
+                if self.has_tick_labels("y"):
+                    at = Ref(GROUP_Y, "west", y=self.h / 2)
+                else:
+                    at = (-self._tick_offset(), self.h / 2)
+                scene.node(at, ylabel, "anchor=south, rotate=90")
 
     def draw_title(self, scene: Scene, title: str, yshift_pt: float = 6.0) -> None:
         if title:
-            scene.node((self.w / 2, self.h + yshift_pt * PT), title, "anchor=south")
+            with part("title"):
+                scene.node((self.w / 2, self.h + yshift_pt * PT), title, "anchor=south")
 
     def add_legend(self, entry: LegendEntry) -> None:
+        entry.names = entry.names or stack()
         self.legend.append(entry)
 
     def draw_legend(self, scene: Scene, position: str = "north east", align: str = "left",
@@ -321,23 +336,34 @@ class Axis:
         image, 2pt from the image to its text, 5pt from the text to the frame (a line's
         image is half its line width longer at each end).
         """
-        if not self.legend:
+        entries = []
+        for k, entry in enumerate(self.legend, start=1):
+            with restored(entry.names):
+                if current().get("show") is False:                           # its curve is hidden
+                    continue
+                image = legend_image(entry)
+            entries.append((image, table_cell(entry.text, "legend", f"legend_{k}")))
+        if not entries:
             return
+        with part("legend"):
+            self._legend_box(scene, entries, position, align, font)
+
+    def _legend_box(self, scene: Scene, entries: List[Tuple[Scene, str]], position: str, align: str, font: str) -> None:
         cell = {"left": "l", "right": "r"}.get(align, "c")
         box = "draw=black, fill=white, inner xsep=0pt, inner ysep=2pt" + (f", font={font}" if font else "")
         if position == "below":
             # One row: image and text pairs, 0.4cm apart (legend columns=-1, column sep=0.4cm).
-            columns = "@{\\hspace{0.4cm}}".join(f"c@{{\\hspace{{2pt}}}}{cell}" for _ in self.legend)
+            columns = "@{\\hspace{0.4cm}}".join(f"c@{{\\hspace{{2pt}}}}{cell}" for _ in entries)
             table = Table("@{\\hspace{3pt}}" + columns + "@{\\hspace{5pt}}")
             row = []
-            for entry in self.legend:
-                row += [legend_image(entry), entry.text]
+            for entry in entries:
+                row += entry
             table.add(*row)
             scene.node(self.rel(0.5, -0.2), table, f"anchor=north, {box}")
             return
         table = Table("@{\\hspace{3pt}}c@{\\hspace{2pt}}" + cell + "@{\\hspace{5pt}}")
-        for entry in self.legend:
-            table.add(legend_image(entry), entry.text)
+        for entry in entries:
+            table.add(*entry)
         places = {
             "north east": ((0.97, 0.97), "north east"),
             "north west": ((0.03, 0.97), "north west"),

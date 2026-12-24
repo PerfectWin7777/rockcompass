@@ -13,7 +13,7 @@ from .drafting.scales import capped_scales, layout_context
 from .figure import Figure
 from .layout import Layout, fit, resolve, split_spec
 from .registry import all_tools, get_tool
-from .style import Element, Style, Styling, drawn, split_style, unknown_message, unknown_names
+from .style import Element, Style, Styling, drawn, split_style, undrawn_names, unknown_message, unknown_names
 from .scene import Scene
 from .scene.reader import TikzReadError, from_tikz
 
@@ -151,6 +151,10 @@ def _checked(figure: Figure) -> Figure:
         bad = unknown_names(style, known)
         if bad:
             raise SpecError(unknown_message(figure.tool, bad, known))
+    if not getattr(figure.spec, "statement", False):
+        for name in undrawn_names(style, figure._styling):
+            warnings.warn(f"The style gives a look to '{name}', which this figure does not draw: "
+                          f'add "show": true to it.', RockCompassWarning, stacklevel=3)
     return figure
 
 

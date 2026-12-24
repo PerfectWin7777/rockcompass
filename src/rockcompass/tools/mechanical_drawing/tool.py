@@ -384,6 +384,8 @@ class _Sheet:
         info = facts(self.spec, self.model)
         xs = [bx.x1 for bx in self.d.texts] + [p[0] for seg in self.d.segments for p in seg]
         ys = [bx.y0 for bx in self.d.texts] + [p[1] for seg in self.d.segments for p in seg]
+        if not xs:                                                           # everything is hidden
+            return
         mass = f"{self.nf.num(info['mass_kg'], 3)} kg" if self.spec.show.mass else ""
         rows = [("Part", self.spec.name), ("Material", self.spec.material.replace("_", " ")),
                 ("Scale", scale_fraction(self.scale)), ("Mass", mass)]

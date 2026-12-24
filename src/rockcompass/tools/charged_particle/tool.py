@@ -649,7 +649,8 @@ def draw_selector(spec: s.ChargedParticleSpec) -> Sketch:
         sk.vector((xe, y), (0, r["ey"]), 0.8, data[0], "E", side="left")
         sk.write((a[0] + 0.1, H - 0.1), data[1], "north west", "B")
     else:
-        sk.write(((a[0] + b[0]) / 2, H + 0.42), "\\quad ".join(data), "south")
+        with part("data"):
+            sk.write(((a[0] + b[0]) / 2, H + 0.42), "\\quad ".join(data), "south")
     if sc.gap is not None or spec.symbolic:
         sk.measure((a[0] - 0.3, -H), (a[0] - 0.3, H), length_label(sk, "d", sc.gap, sc.length_unit))
     if sc.length is not None and not spec.symbolic:

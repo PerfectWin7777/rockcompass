@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from ...registry import register
+from ...style import Parts, part, swatch, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..climate_chart.engine import nice_step
@@ -55,34 +56,46 @@ class _Pyramid:
     def xf(self, v: float) -> float:
         return GAP / 2 + v / self.top * self.hw
 
+    @staticmethod
+    def side(side: str) -> str:
+        return "male" if side == "left" else "female"
+
     def draw(self) -> str:
         spec, show = self.spec, self.spec.show
         n, h, hw = self.n, self.h, self.hw
         H = n * h
         filled = not spec.statement
-        out = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily]"]
+        out = Parts([r"\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily]"])
         # grid and axis
         k = int(round(self.top / self.step))
         for j in range(k + 1):
             v = j * self.step
             for x in (self.xm(v), self.xf(v)):
-                if show.grid and j > 0:
-                    out.append(rf"\draw[black!12] ({x:.3f},0) -- ({x:.3f},{H:.3f});")
-                out.append(rf"\draw ({x:.3f},0) -- ({x:.3f},-0.1) node[below, font=\footnotesize] {{{_num(v)}}};")
-        out.append(rf"\draw[line width=0.7pt] ({self.xm(self.top):.3f},0) -- ({self.xm(0):.3f},0);")
-        out.append(rf"\draw[line width=0.7pt] ({self.xf(0):.3f},0) -- ({self.xf(self.top):.3f},0);")
+                if wanted("grid", show.grid) and j > 0:
+                    with part("grid"):
+                        out.append(rf"\draw[black!12] ({x:.3f},0) -- ({x:.3f},{H:.3f});")
+                with part("axis", "tick_labels"):
+                    out.append(rf"\draw ({x:.3f},0) -- ({x:.3f},-0.1) node[below, font=\footnotesize] {{{_num(v)}}};")
+        with part("axis"):
+            out.append(rf"\draw[line width=0.7pt] ({self.xm(self.top):.3f},0) -- ({self.xm(0):.3f},0);")
+            out.append(rf"\draw[line width=0.7pt] ({self.xf(0):.3f},0) -- ({self.xf(self.top):.3f},0);")
         unit = r"\% of the population" if self.percent else "Population"
         if not self.percent and spec.unit_label:
             unit += f" ({safe_text(spec.unit_label)})"
-        out.append(rf"\node[font=\small] at (0,-0.85) {{{unit}}};")
+        with part("axis", "axis_title"):
+            out.append(rf"\node[font=\small] at (0,-0.85) {{{unit}}};")
         # ages
         for i, lab in enumerate(self.labels):
-            out.append(rf"\node[font=\scriptsize] at (0,{(i + 0.5) * h:.3f}) {{{safe_text(lab)}}};")
-        out.append(rf"\node[font=\scriptsize\bfseries, anchor=south] at (0,{H + 0.05:.3f}) {{Age}};")
-        out.append(rf"\node[font=\small\bfseries, text={self.col[0]}!80!black, anchor=south] at "
-                   rf"({-GAP / 2 - hw / 2:.3f},{H + 0.05:.3f}) {{{safe_text(spec.labels[0])}}};")
-        out.append(rf"\node[font=\small\bfseries, text={self.col[1]}!80!black, anchor=south] at "
-                   rf"({GAP / 2 + hw / 2:.3f},{H + 0.05:.3f}) {{{safe_text(spec.labels[1])}}};")
+            with part("ages", f"age_{lab}"):
+                out.append(rf"\node[font=\scriptsize] at (0,{(i + 0.5) * h:.3f}) {{{safe_text(lab)}}};")
+        with part("age_title"):
+            out.append(rf"\node[font=\scriptsize\bfseries, anchor=south] at (0,{H + 0.05:.3f}) {{Age}};")
+        with part("male", "male_title"):
+            out.append(rf"\node[font=\small\bfseries, text={self.col[0]}!80!black, anchor=south] at "
+                       rf"({-GAP / 2 - hw / 2:.3f},{H + 0.05:.3f}) {{{safe_text(spec.labels[0])}}};")
+        with part("female", "female_title"):
+            out.append(rf"\node[font=\small\bfseries, text={self.col[1]}!80!black, anchor=south] at "
+                       rf"({GAP / 2 + hw / 2:.3f},{H + 0.05:.3f}) {{{safe_text(spec.labels[1])}}};")
         if filled:
             bh = 0.86 * h
             for i in range(n):
@@ -90,38 +103,48 @@ class _Pyramid:
                 for v, x, c, side in ((self.m[i], self.xm(self.m[i]), self.col[0], "left"),
                                       (self.f[i], self.xf(self.f[i]), self.col[1], "right")):
                     x0 = -GAP / 2 if side == "left" else GAP / 2
-                    if v > 0:
-                        out.append(rf"\fill[{c}!45!white, draw={c}!75!black, line width=0.3pt] ({x0:.3f},{y0:.3f}) "
-                                   rf"rectangle ({x:.3f},{y0 + bh:.3f});")
-                    if show.values:
-                        out.append(rf"\node[{side}, font=\tiny, inner sep=1.5pt] at ({x:.3f},{y0 + bh / 2:.3f}) "
-                                   rf"{{{_num(v)}}};")
+                    with part("bars", self.side(side), f"{self.side(side)}_{self.labels[i]}"):
+                        if v > 0:
+                            out.append(rf"\fill[{c}!45!white, draw={c}!75!black, line width=0.3pt] ({x0:.3f},{y0:.3f}) "
+                                       rf"rectangle ({x:.3f},{y0 + bh:.3f});")
+                    if wanted("values", show.values):
+                        with part(self.side(side), "values"):
+                            out.append(rf"\node[{side}, font=\tiny, inner sep=1.5pt] at ({x:.3f},{y0 + bh / 2:.3f}) "
+                                       rf"{{{_num(v)}}};")
             if self.cm is not None:
                 for vals, fx in ((self.cm, self.xm), (self.cf, self.xf)):
                     pts = []
                     for i, v in enumerate(vals):
                         pts.append(f"({fx(v):.3f},{i * h:.3f})")
                         pts.append(f"({fx(v):.3f},{(i + 1) * h:.3f})")
-                    out.append(r"\draw[black, line width=1.1pt] " + " -- ".join(pts) + ";")
+                    with part("comparison"):
+                        out.append(r"\draw[black, line width=1.1pt] " + " -- ".join(pts) + ";")
         # title and summary
         yt = H + 0.6
-        if show.summary and filled:
-            out.append(rf"\node[anchor=south, font=\footnotesize, text=black!70] at (0,{yt:.3f}) "
-                       rf"{{{self._summary()}}};")
+        if wanted("summary", show.summary) and filled:
+            with part("summary"):
+                out.append(rf"\node[anchor=south, font=\footnotesize, text=black!70] at (0,{yt:.3f}) "
+                           rf"{{{self._summary()}}};")
             yt += 0.42
         if spec.subtitle:
-            out.append(rf"\node[anchor=south, font=\small] at (0,{yt:.3f}) {{{safe_text(spec.subtitle)}}};")
+            with part("subtitle"):
+                out.append(rf"\node[anchor=south, font=\small] at (0,{yt:.3f}) {{{safe_text(spec.subtitle)}}};")
             yt += 0.45
         if spec.title:
-            out.append(rf"\node[anchor=south, font=\bfseries] at (0,{yt:.3f}) {{{safe_text(spec.title)}}};")
-        if filled and show.legend and self.cm is not None:
-            out.append(rf"\node[font=\scriptsize] at (0,-1.4) {{\tikz\fill[{self.col[0]}!45!white, "
-                       rf"draw={self.col[0]}!75!black] (0,0) rectangle (0.25,0.2);\,\tikz\fill[{self.col[1]}!45!white,"
-                       rf" draw={self.col[1]}!75!black] (0,0) rectangle (0.25,0.2); "
-                       rf"{safe_text(spec.subtitle or 'Population')}\quad "
-                       rf"\tikz\draw[line width=1.1pt] (0,0.1) -- (0.4,0.1); {safe_text(spec.compare.label)}}};")
-        if show.table or spec.statement:
-            out.append(self._table(H))
+            with part("title"):
+                out.append(rf"\node[anchor=south, font=\bfseries] at (0,{yt:.3f}) {{{safe_text(spec.title)}}};")
+        if filled and wanted("legend", show.legend) and self.cm is not None:
+            male = swatch(rf"\tikz\fill[{self.col[0]}!45!white, draw={self.col[0]}!75!black] (0,0) rectangle "
+                          "(0.25,0.2);", "bars", "male")
+            female = swatch(rf"\tikz\fill[{self.col[1]}!45!white, draw={self.col[1]}!75!black] (0,0) rectangle "
+                            "(0.25,0.2);", "bars", "female")
+            line = swatch(r"\tikz\draw[line width=1.1pt] (0,0.1) -- (0.4,0.1);", "comparison")
+            with part("legend"):
+                out.append(rf"\node[font=\scriptsize] at (0,-1.4) {{{male}\,{female} "
+                           rf"{safe_text(spec.subtitle or 'Population')}\quad {line} {safe_text(spec.compare.label)}}};")
+        if wanted("table", show.table) or spec.statement:
+            with part("table"):
+                out.append(self._table(H))
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
 
@@ -143,8 +166,11 @@ class _Pyramid:
     def _table(self, H: float) -> str:
         spec = self.spec
         unit = r"\%" if spec.unit == "percent" else (safe_text(spec.unit_label) if spec.unit_label else "")
-        head = rf"Age & {safe_text(spec.labels[0])} & {safe_text(spec.labels[1])} \\ \hline"
-        rows = [f"{safe_text(a)} & {_num(m)} & {_num(f)} " + r"\\" for a, m, f in
+        male, female = (table_cell(safe_text(t), "table", "header", s) for t, s in zip(spec.labels, ("male", "female")))
+        head = rf"{table_cell('Age', 'table', 'header')} & {male} & {female} \\ \hline"
+        rows = [" & ".join((table_cell(safe_text(a), "table", "ages", f"age_{a}"),
+                            table_cell(_num(m), "table", "cells", "male", f"male_{a}"),
+                            table_cell(_num(f), "table", "cells", "female", f"female_{a}"))) + r" \\" for a, m, f in
                 zip(reversed(self.labels), reversed(spec.male), reversed(spec.female))]
         tab = r"\begin{tabular}{l|rr}" + head + " ".join(rows) + r"\hline Total & " + _num(sum(spec.male)) + " & " + \
             _num(sum(spec.female)) + r"\end{tabular}"

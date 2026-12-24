@@ -31,6 +31,7 @@ apply the style by themselves, for LaTeX and Typst alike.
 import difflib
 import json
 import re
+import unicodedata
 import warnings
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -61,6 +62,10 @@ GENERAL = {"all": "everything", "lines": "every line", "fills": "every filled ar
 #: Elements that are texts only: ``color`` and ``size`` are those of the text.
 TEXTS = {"text", "title", "results", "data", "values", "words", "labels", "legend", "names", "tick_labels", "notes",
          "caption", "header", "headers"}
+#: The options that make an empty node visible.
+_DRAWN = {"draw", "fill", "shade", "ball color", "double", "pattern", "path picture"}
+#: Of these, the blocks: hidden, they go with their frames and their samples of colour.
+BLOCKS = {"title", "legend", "notes", "tick_labels", "caption", "header", "headers"}
 
 _GREEK = {"alpha", "beta", "gamma", "delta", "epsilon", "theta", "lambda", "mu", "nu", "rho", "sigma", "tau", "phi",
           "varphi", "omega", "eta", "pi", "psi", "xi", "kappa", "chi", "zeta", "Delta", "Phi", "Omega", "Psi", "Sigma",
@@ -218,7 +223,7 @@ def symbol_name(text: str) -> str:
         s = s[1:].split("$")[0]
     s = s.split(" = ")[0].split("=")[0].strip()
     s = re.sub(r"\\(?:vec|overrightarrow|bar|overline)\{((?:[^{}]|\{[^{}]*\})*)\}|\\vec\s*", lambda m: m[1] or "", s)
-    s = re.sub(r"\\(?:mathrm|mathbf|text|textbf|mathit)\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\\(?:mathrm|mathbf|text|textbf|mathit|mathcal|mathbb)\{([^{}]*)\}", r"\1", s)
     s = re.sub(r"\\(?:left|right)|\|", "", s)
     s = re.sub(r"\\(" + "|".join(sorted(_GREEK, key=len, reverse=True)) + r")\s*(?=\\?[A-Za-z])", r"\1_", s)
     s = re.sub(r"[{}\s]|\\[,;:!]", "", s).replace("\\", "")
@@ -235,10 +240,17 @@ def _key(name: str) -> str:
     head = plain.split("_")[0].rstrip("'")
     if len(head) <= 1 or head in _GREEK or text.startswith(("$", "\\")) or len(head) == 2 and head != head.lower():
         return plain
+    if re.fullmatch(r"[A-Za-z]{2,8}", text) and re.search(r"[A-Z]", text[1:]) and not text.isupper():
+        return text                                                       # a genotype XRXr, a formula NaCl
     if re.fullmatch(r"[A-Z][A-Z0-9']{2,}(?:_[0-9.]+)?", plain):            # the triangle ABC
         return plain
-    if re.search(r"[^\w\s\-]", text):                       # e^-, O'
+    if not re.search(r"[\\$=+^]", text) and re.search(r"[^\W\d_]{4}", text) and re.search(r"[,;:/()]", text):
+        text = re.sub(r"[\s,;:/()]+", "_", text).strip("_")                # round, yellow; basanite / tephrite
+    if re.match(r"[^\W\d_]['\u2019][^\W\d_]{3,}", text):         # N'Kapa: a word
+        text = text.replace("'", "").replace("\u2019", "")
+    elif re.search(r"[^\w\s\-]", text):                     # e^-, O'
         return plain
+    text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
     return re.sub(r"[\s\-]+", "_", text.lower()).replace("colour", "color").replace("centre", "center")
 
 
@@ -309,7 +321,7 @@ class Style:
                 continue
             if key == "values" and look.get("show") is False:           # the symbols stay, the numbers go
                 look = {**{k: v for k, v in look.items() if k != "show"}, "write": "symbol", "numbers": False}
-            style.looks[key] = _as_text(look) if key in TEXTS else look
+            style.looks[key] = _as_text(look, key in BLOCKS) if key in TEXTS else look
         if problems:
             raise SpecError(f"Invalid style ({len(problems)} problem(s)):\n" + "\n".join(problems))
         return style
@@ -326,15 +338,17 @@ class Style:
         return out
 
 
-def _as_text(look: Dict[str, Any]) -> Dict[str, Any]:
-    """The look of a group of texts: its colour and size are those of the texts."""
+def _as_text(look: Dict[str, Any], block: bool = False) -> Dict[str, Any]:
+    """The look of a group of texts: its colour and size are those of the texts (a ``block`` is hidden whole)."""
     out = dict(look)
     if "color" in out:
         out.setdefault("label_color", out.pop("color"))
     if "size" in out:
         out.setdefault("label_size", max(4.0, out.pop("size")))
     if "show" in out:
-        out["label"] = out.pop("show") or False
+        out["label"] = out.get("show") or False
+        if not block:
+            out.pop("show")
     return out
 
 
@@ -436,6 +450,8 @@ class Styling:
         self.moved: List[Any] = []
         self.stack: List[str] = []
         self.elements: Dict[str, Element] = {}
+        #: The node styles that the figure defines and that draw or fill a shape: ``rc marker``.
+        self.frames: Dict[str, str] = {}
         self.used: Set[Tuple[str, str]] = set()
         self._cache: Dict[Tuple[str, ...], Dict[str, Any]] = {}
         self._words = {w: key for key in self.style.looks for w in _same_word(key)}
@@ -477,6 +493,9 @@ class Styling:
         for group in self.stack[:-1]:
             if group != name and group not in element.groups:
                 element.groups.append(group)
+                if group in self.elements:
+                    self.elements[group].drawn = True
+        element.drawn = True
         if text and text not in element.texts:
             element.texts.append(text)
 
@@ -575,10 +594,7 @@ def wanted(name: str, default: bool = True, *groups: str) -> bool:
     key = _key(name)
     element = active.elements.setdefault(key, Element(key, [_key(g) for g in groups], drawn=False))
     show = active.look((*(_key(g) for g in groups), key)).get("show") if active.style.looks else None
-    chosen = default if show is None else show
-    if chosen:
-        element.drawn = True
-    return chosen
+    return default if show is None else show
 
 
 def record(text: str = "") -> None:
@@ -742,10 +758,15 @@ def table_cell(text: str, *names: str, hide: bool = False) -> str:
     if active is None:
         return text
     with part(*names):
-        active.record(_plain_cell(text))
+        if text:
+            active.record(_plain_cell(text))
+        elif active.stack:                                        # an empty cell: only its ground can be seen
+            active.elements.setdefault(active.stack[-1], Element(active.stack[-1], active.stack[:-1], drawn=False))
         look = active.look(active.names("text"))
     if not look:
         return text
+    if not text and look.get("fill") not in (None, "none"):
+        return f"\\cellcolor{{{look['fill']}}}"
     gone = look.get("show") is False or look.get("label") is False
     new = "" if gone else str(write_label(text, look))
     if not new:
@@ -760,6 +781,15 @@ def table_cell(text: str, *names: str, hide: bool = False) -> str:
     if look.get("fill") and look["fill"] != "none":
         new = f"\\cellcolor{{{look['fill']}}}{new}"
     return new
+
+
+def swatch(picture: str, *names: str) -> str:
+    """A small ``\\tikz`` sample written in a text (a legend), with the look of the element it stands for."""
+    active = _STYLING.get()
+    if active is None:
+        return picture
+    with part(*names):
+        return "" if active.look(active.names()).get("show") is False else restyled(picture, active)
 
 
 #: A colour written by the tool itself around the text of a cell.
@@ -837,6 +867,12 @@ def shape_options(options: str, look: Mapping[str, Any], command: str = "draw", 
         if "opacity" in look:
             pairs.append(("opacity", f"{look['opacity']:g}"))
         return _joined(pairs)
+    ball = look.get("fill") or look.get("color")
+    if ball and any(key == "ball color" for key, _ in pairs):     # a shaded ball
+        pairs = [(key, ball if key == "ball color" else value) for key, value in pairs]
+    if "color" in look and any(key == "double" and value not in (None, "white") for key, value in pairs):
+        pairs = [(key, look["color"] if key == "double" else value) for key, value in pairs]
+        look = {k: v for k, v in look.items() if k != "color"}
     stroke = fill = None
     for key, value in pairs:
         if value is None and _bare_color(key):
@@ -927,6 +963,7 @@ def node_options(options: str, look: Mapping[str, Any], default_font: str = "", 
 # -- TikZ commands ------------------------------------------------------------------------------------
 
 _COMMAND = re.compile(r"\\(draw|filldraw|fill|shadedraw|shade|pattern|path|node|clip|coordinate)(?![A-Za-z])")
+_NODE_STYLE = re.compile(r"([A-Za-z][\w ]*)/\.style=(?=\{)")
 _INNER_NODE = re.compile(r"\bnode\b\s*(?=[\[({]|at\b)")
 
 
@@ -995,11 +1032,20 @@ class Parts(List[str]):
         if "\\begin{tikzpicture}" in command and not self.font:
             m = re.search(r"(?<![\w.])font=((?:\\[A-Za-z]+)+)", command)
             self.font = m.group(1) if m else ""
+        if "/.style=" in command:
+            for m in _NODE_STYLE.finditer(command):
+                body = command[m.end() + 1:_group(command, m.end(), "{", "}") - 1]
+                kept = [(k, v) for k, v in _pairs(body) if k in ("draw", "fill", "line width")]
+                if any(k != "line width" for k, _ in kept):
+                    active.frames[m.group(1).strip()] = _joined(kept)
         out = restyled(command, active, self.font)
         if out:
             super().append(out)
 
     def extend(self, commands: Iterable[str]) -> None:
+        if isinstance(commands, Parts):                                      # they took their looks already
+            super().extend(commands)
+            return
         for command in commands:
             self.append(command)
 
@@ -1110,13 +1156,19 @@ def _node(text: str, active: Styling, font: str) -> Optional[str]:
         return text
     close = _group(rest, brace, "{", "}")
     where, content, tail = rest[:brace], rest[brace + 1:close - 1], rest[close:]
+    frame = next((active.frames[k] for k, _ in _pairs(options) if k in active.frames), "") if active.frames else ""
     if not content.strip():                       # a symbol: a logic gate, a dot
         _named(active, "lines")
         look = active.look(active.names("lines"))
         if not look:
             return text
         gone = [("opacity", "0")] if look.get("show") is False else []
-        new = shape_options(options, look, "draw", True)
+        if not frame and " port" not in options and not _DRAWN & {k for k, _ in _pairs(options)}:
+            return text                                                  # nothing to see: a place, an empty text
+        if ("fill", None) in _pairs(frame):                              # a dot of the current colour
+            color = look.get("fill") or look.get("color")
+            return f"[{_joined([*_pairs(options), *([(color, None)] if color else []), *gone])}]{where}{{{content}}}{tail}"
+        new = shape_options(f"{options}, {frame}" if frame else options, look, "draw", True)
         if " port" in options and "color" in look:                       # circuitikz draws its symbols in ``color``
             gone.append(("color", look["color"]))
         if " port" in options and "width" in look:                       # and twice as thick as the line width
@@ -1127,6 +1179,8 @@ def _node(text: str, active: Styling, font: str) -> Optional[str]:
         look = active.look(active.names("text"))
     if not look:
         return text
+    if frame and any(k in look for k in ("color", "fill", "width", "line")):
+        options = f"{options}, {frame}"
     if "\\begin{" in content:                     # a table or a small picture: moved or hidden as a whole
         new = "" if look.get("show") is False or look.get("label") is False else content
     else:
@@ -1170,6 +1224,9 @@ def styled_item(item: Any) -> Any:
         return item
     if hasattr(item, "content"):                                             # a text, a table or a small picture
         content = item.content
+        if isinstance(content, str) and not content.strip() and " port" not in item.options and \
+                not _DRAWN & {k for k, _ in _pairs(item.options)}:
+            return item                                                      # only a place
         with part(*(text_names(content) if isinstance(content, str) else ())):
             active.record(content if isinstance(content, str) else "")
             look = active.look(active.names("text"))
@@ -1187,7 +1244,8 @@ def styled_item(item: Any) -> Any:
         item.content = str(new) if isinstance(new, str) else new
         item.options = node_options(item.options, look)
         return item
-    active.record()
+    if active.stack:
+        active.record()
     return None if active.look(active.names()).get("show") is False else item
 
 
@@ -1218,6 +1276,19 @@ def unknown_names(style: Style, known: Iterable[str]) -> List[Tuple[str, List[st
         lower = {n.lower(): n for n in names}
         close = difflib.get_close_matches(key.lower(), list(lower), n=3, cutoff=0.55)
         out.append((written, [lower[c] for c in close]))
+    return out
+
+
+def undrawn_names(style: Style, active: Styling) -> List[str]:
+    """The names a style gives a look to, though the figure leaves them out."""
+    out = []
+    for key, written in style.asked.items():
+        look = style.looks.get(key)
+        if not look or "show" in look or look.get("label") is not None:
+            continue
+        same = [e for name, e in active.elements.items() if name == key or name in _same_word(key)]
+        if same and not any(e.drawn for e in same) and not any(key in e.groups for e in active.elements.values()):
+            out.append(written)
     return out
 
 

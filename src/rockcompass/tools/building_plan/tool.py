@@ -10,7 +10,7 @@ from typing import Any, Dict, Tuple
 
 from ...drafting import Box, Drawing, NumberFormat, choose_scale, paper_factor, pt, scale_fraction
 from ...registry import register
-from ...style import part, wanted
+from ...style import part, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import facts, is_exterior, opening_geometry, room_inner, walls
@@ -179,9 +179,9 @@ class _Plan:
             x0, y0, x1, y1 = room_inner(spec, r, self.ws)
             lines = []
             if wanted("room_names", spec.show.room_names):
-                lines.append(rf"\textbf{{{safe_text(r.name, 24)}}}")
+                lines.append(table_cell(rf"\textbf{{{safe_text(r.name, 24)}}}", "rooms", r.name, "room_names"))
             if wanted("areas", spec.show.areas):
-                lines.append(rf"{self.m((x1 - x0) * (y1 - y0))} m$^2$")
+                lines.append(table_cell(rf"{self.m((x1 - x0) * (y1 - y0))} m$^2$", "rooms", r.name, "areas"))
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
             qx, qy = (x1 - x0) / 4, (y1 - y0) / 4
             spots = [(cx, cy), (cx, cy + qy), (cx, cy - qy), (cx - qx, cy), (cx + qx, cy),

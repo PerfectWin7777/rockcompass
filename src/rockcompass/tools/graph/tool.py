@@ -5,6 +5,7 @@ from typing import Any, Dict, List
 from ...registry import register
 from ...render.escape import math_label
 from ...scene import Ref, Scene
+from ...style import part
 from .._base import BaseTool
 from .schema import Edge, GraphSpec
 
@@ -61,9 +62,11 @@ class GraphTool(BaseTool):
         for node in spec.nodes:
             # tkz-graph's Art style shows no labels (NoLabel).
             label = "" if spec.style == "Art" else math_label(node.label)
-            scene.node((node.x, node.y), label, f"outer sep=0pt, {_VERTEX[spec.style]}", names[node.id])
+            with part("vertices", node.id, *([node.label] if node.label else [])):
+                scene.node((node.x, node.y), label, f"outer sep=0pt, {_VERTEX[spec.style]}", names[node.id])
         for edge in spec.edges:
-            self._edge(scene, spec.style, edge, Ref(names[edge.source], ""), Ref(names[edge.target], ""))
+            with part("edges", f"edge_{edge.source}_{edge.target}"):
+                self._edge(scene, spec.style, edge, Ref(names[edge.source], ""), Ref(names[edge.target], ""))
         return scene
 
     @staticmethod

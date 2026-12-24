@@ -11,6 +11,7 @@ import numpy as np
 from ...registry import register
 from ...render.escape import math_label, safe_mixed
 from ...scene import Ref, Scene
+from ...style import part, wanted
 from .._axis import PT, Axis, AxisTicks, LegendEntry, draw_mark, sample_pieces, smooth_path
 from .._base import BaseTool
 
@@ -328,6 +329,10 @@ class _Plot:
         return [f"  \\node[{', '.join(options)}] at (axis cs:{_num(el.at[0])},{_num(el.at[1])}) {{{safe_mixed(el.text)}}};"]
 
 
+#: The group of each kind of element, and the name of one of them (followed by its number).
+_ELEMENT_NAMES = {"function": ("curves", "curve"), "asymptote": ("asymptotes", "asymptote"),
+                  "tangent": ("tangents", "tangent"), "area": ("areas", "area"), "points": ("points", "points"),
+                  "text": ("texts", "text")}
 _OPPOSITE = {
     "north": "south", "south": "north", "east": "west", "west": "east",
     "above": "south", "below": "north", "left": "east", "right": "west",
@@ -460,8 +465,14 @@ class _PlotScene:
     def build(self) -> Scene:
         c, axis, scene = self.plot.config, self.axis, self.scene
         axis.draw_background(scene)
+        counts: Dict[str, int] = {}
         for element in self.plot.spec.elements:
-            getattr(self, element.type)(element)
+            group, name = _ELEMENT_NAMES[element.type]
+            counts[name] = counts.get(name, 0) + 1
+            label = getattr(element, "label", None)
+            label = getattr(label, "text", label) or getattr(element, "legend", None)
+            with part(group, f"{name}_{counts[name]}", *([label] if label else [])):
+                getattr(self, element.type)(element)
         axis.draw_labels(scene, safe_mixed(c.x_label), safe_mixed(c.y_label))
         if c.title:
             axis.draw_title(scene, safe_mixed(c.title), 6.0 + (1.5 * 4.30554 if c.axes == "middle" else 0.0))
@@ -547,7 +558,8 @@ class _PlotScene:
         self._legend(el.legend, options)
         self._curve_label(el.label, f, a, b, el.style.color)
         if el.mark_point:
-            draw_mark(self.scene, "*", self.axis.p(el.at_x, info["_value"]), 1.6, el.style.color)
+            with part("tangent_point"):
+                draw_mark(self.scene, "*", self.axis.p(el.at_x, info["_value"]), 1.6, el.style.color)
 
     def area(self, el: AreaElement) -> None:
         a, b = el.domain
@@ -579,13 +591,17 @@ class _PlotScene:
         style = el.style
         if el.projections:
             for x, y in el.coordinates:
-                self.scene.line([self.axis.p(x, 0), self.axis.p(x, y), self.axis.p(0, y)], "dotted, gray")
-        for x, y in el.coordinates:
-            draw_mark(self.scene, style.mark or "*", self.axis.p(x, y), 2.0, style.color)
+                with part("projections"):
+                    self.scene.line([self.axis.p(x, 0), self.axis.p(x, y), self.axis.p(0, y)], "dotted, gray")
+        labels = list(el.labels or []) + [None] * len(el.coordinates)
+        for (x, y), label in zip(el.coordinates, labels):
+            with part(*([label] if label else [])):
+                draw_mark(self.scene, style.mark or "*", self.axis.p(x, y), 2.0, style.color)
         for (x, y), label in zip(el.coordinates, el.labels or []):
-            if label:
-                self.scene.node(self.axis.p(x, y), math_label(label),
-                                f"anchor={_opposite(el.label_anchor)}, {style.color}")
+            with part(label or ""):
+                if label:
+                    self.scene.node(self.axis.p(x, y), math_label(label),
+                                    f"anchor={_opposite(el.label_anchor)}, {style.color}")
 
     def text(self, el: TextElement) -> None:
         options = [f"anchor={el.anchor}", el.color]

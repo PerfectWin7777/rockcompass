@@ -299,6 +299,8 @@ class _Figure:
         d = self.d
         xs = [p for seg in d.segments for p in (seg[0][0], seg[1][0])] + [b.x0 for b in d.texts] + [b.x1 for b in d.texts]
         ys = [p for seg in d.segments for p in (seg[0][1], seg[1][1])] + [b.y0 for b in d.texts]
+        if not xs:                                                           # everything is hidden
+            return d.to_tikz()
         cx, bottom = (min(xs) + max(xs)) / 2, min(ys) - 0.25
         title = safe_text(self.spec.title, 80) if self.spec.title else "Section through the wall foundation"
         with part("title"):

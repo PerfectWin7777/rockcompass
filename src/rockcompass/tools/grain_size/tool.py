@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from ...drafting.numbers import signed
 from ...registry import register
+from ...style import Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import CLASSES, Analysis, a_line, analyse, facts, sample_facts, u_line
@@ -90,7 +91,7 @@ class _Draw:
         self.blank = set(spec.blanks())
         self.analyses: List[Analysis] = analyse(spec)
         self.facts = [sample_facts(a, spec) for a in self.analyses]
-        self.out: List[str] = []
+        self.out: List[str] = Parts()
         self.W, self.H = spec.width, spec.height
         sizes = [d for a in self.analyses for d, _ in a.points]
         if spec.x_range:
@@ -132,33 +133,40 @@ class _Draw:
         out.append(r"\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily]")
         y_bottom = -1.25
         if self.grading:
-            self.grid()
-            if self.spec.show.fractions:
-                self.class_band()
+            with part("grid"):
+                self.grid()
+            if wanted("fractions", self.spec.show.fractions):
+                with part("fractions"):
+                    self.class_band()
             self.curves()
             self.frame()
-            if self.spec.show.histogram:
-                y_bottom = self.histogram(y_bottom - 0.2)
+            if wanted("histogram", self.spec.show.histogram):
+                with part("histogram"):
+                    y_bottom = self.histogram(y_bottom - 0.2)
         x_right = self.W + 2.5 if self.grading else 0.0
         if self.plasticity:
-            self.casagrande(x_right, 0.0 if self.grading else 0.0)
+            with part("plasticity_chart"):
+                self.casagrande(x_right, 0.0 if self.grading else 0.0)
         if self.spec.title:
             width = (x_right + 7.5) if self.plasticity else self.W
             top = (self.H + (1.3 if self.spec.show.fractions else 0.6)) if self.grading else 7.6
-            if self.spec.show.sieve_numbers and self.grading:
+            if wanted("sieve_numbers", self.spec.show.sieve_numbers) and self.grading:
                 top += 0.45
-            out.append(rf"\node[font=\bfseries, anchor=south] at {_p((width / 2, top))} "
-                       rf"{{{safe_text(self.spec.title, 80)}}};")
+            with part("title"):
+                out.append(rf"\node[font=\bfseries, anchor=south] at {_p((width / 2, top))} "
+                           rf"{{{safe_text(self.spec.title, 80)}}};")
         y = y_bottom
-        if self.spec.show.results and "results" not in self.blank:
-            y = self.results(y)
-        if (self.spec.show.table or self.spec.statement) and any(a.rows for a in self.analyses):
-            y = self.tables(y - 0.3)
+        if wanted("results", self.spec.show.results) and "results" not in self.blank:
+            with part("results"):
+                y = self.results(y)
+        if (wanted("table", self.spec.show.table) or self.spec.statement) and any(a.rows for a in self.analyses):
+            with part("table"):
+                y = self.tables(y - 0.3)
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
 
     def grid(self) -> None:
-        if not self.spec.show.grid:
+        if not wanted("grid", self.spec.show.grid):
             return
         major, minor = [], []
         e = math.floor(math.log10(self.lo))
@@ -172,7 +180,8 @@ class _Draw:
         for p in range(10, 100, 10):
             major.append(f"{_p((0, self.Y(p)))} -- {_p((self.W, self.Y(p)))}")
         if minor:
-            self.out.append(r"\draw[black!10, line width=0.25pt] " + " ".join(minor) + ";")
+            with part("minor_grid"):
+                self.out.append(r"\draw[black!10, line width=0.25pt] " + " ".join(minor) + ";")
         self.out.append(r"\draw[black!25, line width=0.4pt] " + " ".join(major) + ";")
 
     def class_band(self) -> None:
@@ -190,8 +199,9 @@ class _Draw:
             fill = {"boulders": "black!12", "cobbles": "black!8", "gravel": "orange!18", "pebbles": "orange!18",
                     "granules": "orange!12", "sand": "yellow!22", "silt": "green!12", "clay": "brown!15",
                     "fines": "green!12"}.get(main, "white")
-            out.append(rf"\filldraw[fill={fill}, draw=black!60, line width=0.3pt] {_p((xa, y0))} rectangle "
-                       rf"{_p((xb, y1))};")
+            with part(name):
+                out.append(rf"\filldraw[fill={fill}, draw=black!60, line width=0.3pt] {_p((xa, y0))} rectangle "
+                           rf"{_p((xb, y1))};")
             label = self.w["classes"].get(name, name)
             width = xb - xa
             words = label.split()
@@ -201,22 +211,25 @@ class _Draw:
                 text = words[0] + r"\\" + " ".join(words[1:])
             else:
                 text = short if width > 0.12 * len(short) else ""
-            if text:
-                out.append(rf"\node[font=\tiny, align=center] at {_p(((xa + xb) / 2, (y0 + y1) / 2))} {{{text}}};")
+            with part(name):
+                if text:
+                    out.append(rf"\node[font=\tiny, align=center] at {_p(((xa + xb) / 2, (y0 + y1) / 2))} {{{text}}};")
             if lo > self.lo:
                 bounds.append(self.X(lo))
         if bounds:
-            self.out.append(r"\draw[black!45, dashed, line width=0.3pt] " +
-                            " ".join(f"{_p((x, 0))} -- {_p((x, self.H))}" for x in bounds) + ";")
-        if self.spec.show.sieve_numbers:
+            with part("fraction_limits"):
+                self.out.append(r"\draw[black!45, dashed, line width=0.3pt] " +
+                                " ".join(f"{_p((x, 0))} -- {_p((x, self.H))}" for x in bounds) + ";")
+        if wanted("sieve_numbers", self.spec.show.sieve_numbers):
             for name, d in ASTM_SIEVES.items():
                 if not name.startswith("no") or not self.lo <= d <= self.hi:
                     continue
                 if name not in ("no4", "no10", "no20", "no40", "no60", "no100", "no200"):
                     continue
                 x = self.X(d)
-                out.append(rf"\draw[line width=0.3pt] {_p((x, y1))} -- {_p((x, y1 + 0.1))};")
-                out.append(rf"\node[font=\tiny, anchor=south] at {_p((x, y1 + 0.08))} {{\#{name[2:]}}};")
+                with part("sieve_numbers"):
+                    out.append(rf"\draw[line width=0.3pt] {_p((x, y1))} -- {_p((x, y1 + 0.1))};")
+                    out.append(rf"\node[font=\tiny, anchor=south] at {_p((x, y1 + 0.08))} {{\#{name[2:]}}};")
 
     def curves(self) -> None:
         out = self.out
@@ -228,18 +241,21 @@ class _Draw:
                 pts = [(self.X(d), self.Y(p)) for d, p in a.curve.sampled()
                        if self.lo * (1 - 1e-9) <= d <= self.hi * (1 + 1e-9)]
                 if len(pts) >= 2:
-                    out.append(rf"\draw[{c}, line width=1pt, line join=round] " +
-                               " -- ".join(_p(q) for q in pts) + ";")
-            if self.spec.show.points and not hide_points:
+                    with part("curves", a.sample.name):
+                        out.append(rf"\draw[{c}, line width=1pt, line join=round] " +
+                                   " -- ".join(_p(q) for q in pts) + ";")
+            if wanted("points", self.spec.show.points) and not hide_points:
                 mark = MARKS[i % len(MARKS)]
                 hydro = {round(d, 9) for d, _ in (a.sample.hydrometer or [])}
                 for d, p in a.points:
                     if self.lo <= d <= self.hi:
                         m = "o" if round(d, 9) in hydro else mark
-                        out.append(self._mark(m, (self.X(d), self.Y(p)), c))
-            if self.spec.show.d_values and "d_values" not in self.blank and not hide_curve and \
+                        with part("points", f"{a.sample.name}_points"):
+                            out.append(self._mark(m, (self.X(d), self.Y(p)), c))
+            if wanted("d_values", self.spec.show.d_values) and "d_values" not in self.blank and not hide_curve and \
                     len(self.analyses) <= 2 and a.curve is not None:
-                self.d_lines(a, c, i)
+                with part("d_values"):
+                    self.d_lines(a, c, i)
 
     def _mark(self, mark: str, q: Tuple[float, float], c: str) -> str:
         r = 0.06
@@ -269,38 +285,49 @@ class _Draw:
             if d is None or not self.lo <= d <= self.hi:
                 continue
             x, y = self.X(d), self.Y(p)
-            out.append(rf"\draw[{c}, dashed, line width=0.45pt] {_p((x_axis, y))} -- {_p((x, y))} -- "
-                       rf"{_p((x, 0))};")
-            out.append(rf"\fill[{c}] {_p((x, y))} circle (0.035);")
+            with part(f"D_{p}"):
+                out.append(rf"\draw[{c}, dashed, line width=0.45pt] {_p((x_axis, y))} -- {_p((x, y))} -- "
+                           rf"{_p((x, 0))};")
+                out.append(rf"\fill[{c}] {_p((x, y))} circle (0.035);")
             label = rf"$D_{{{p}}}={self.mm(d)}$"
             anchor = "south west" if left else "south east"
             dy = 0.02 + 0.3 * i
-            out.append(rf"\node[font=\tiny, text={c}, anchor={anchor}, inner sep=1pt, fill=white, "
-                       rf"fill opacity=0.8, text opacity=1] at {_p((x, y + dy))} {{{label}}};")
+            with part(f"D_{p}"):
+                out.append(rf"\node[font=\tiny, text={c}, anchor={anchor}, inner sep=1pt, fill=white, "
+                           rf"fill opacity=0.8, text opacity=1] at {_p((x, y + dy))} {{{label}}};")
 
     def frame(self) -> None:
         out = self.out
         W, H = self.W, self.H
-        out.append(rf"\draw[line width=0.6pt] {_p((0, 0))} rectangle {_p((W, H))};")
+        with part("frame"):
+            out.append(rf"\draw[line width=0.6pt] {_p((0, 0))} rectangle {_p((W, H))};")
         e = math.floor(math.log10(self.lo))
         while 10 ** e <= self.hi * (1 + 1e-9):
             d = 10 ** e
             if self.lo * (1 - 1e-9) <= d:
                 x = self.X(d)
-                out.append(rf"\draw[line width=0.5pt] {_p((x, 0))} -- {_p((x, -0.1))};")
-                out.append(rf"\node[font=\tiny, anchor=north] at {_p((x, -0.12))} {{{self.mm(d)}}};")
+                with part("axis", "ticks"):
+                    out.append(rf"\draw[line width=0.5pt] {_p((x, 0))} -- {_p((x, -0.1))};")
+                with part("axis", "tick_labels"):
+                    out.append(rf"\node[font=\tiny, anchor=north] at {_p((x, -0.12))} {{{self.mm(d)}}};")
             e += 1
         for p in range(0, 101, 10):
             y = self.Y(p)
-            out.append(rf"\draw[line width=0.5pt] {_p((0, y))} -- {_p((-0.1, y))} {_p((W, y))} -- "
-                       rf"{_p((W + 0.1, y))};")
-            out.append(rf"\node[font=\tiny, anchor=east] at {_p((-0.12, y))} {{{p}}};")
-            out.append(rf"\node[font=\tiny, anchor=west] at {_p((W + 0.12, y))} {{{100 - p}}};")
-        out.append(rf"\node[font=\scriptsize, anchor=north] at {_p((W / 2, -0.45))} {{{self.w['size']}}};")
-        out.append(rf"\node[font=\scriptsize, rotate=90, anchor=south] at {_p((-0.6, H / 2))} "
-                   rf"{{{self.w['passing']}}};")
-        out.append(rf"\node[font=\scriptsize, rotate=-90, anchor=south] at {_p((W + 0.6, H / 2))} "
-                   rf"{{{self.w['retained']}}};")
+            with part("axis", "ticks"):
+                out.append(rf"\draw[line width=0.5pt] {_p((0, y))} -- {_p((-0.1, y))} {_p((W, y))} -- "
+                           rf"{_p((W + 0.1, y))};")
+            with part("axis", "tick_labels"):
+                out.append(rf"\node[font=\tiny, anchor=east] at {_p((-0.12, y))} {{{p}}};")
+            with part("axis", "tick_labels", "retained_axis"):
+                out.append(rf"\node[font=\tiny, anchor=west] at {_p((W + 0.12, y))} {{{100 - p}}};")
+        with part("axis", "size_axis"):
+            out.append(rf"\node[font=\scriptsize, anchor=north] at {_p((W / 2, -0.45))} {{{self.w['size']}}};")
+        with part("axis", "passing_axis"):
+            out.append(rf"\node[font=\scriptsize, rotate=90, anchor=south] at {_p((-0.6, H / 2))} "
+                       rf"{{{self.w['passing']}}};")
+        with part("axis", "retained_axis"):
+            out.append(rf"\node[font=\scriptsize, rotate=-90, anchor=south] at {_p((W + 0.6, H / 2))} "
+                       rf"{{{self.w['retained']}}};")
         if len(self.analyses) > 1 or self.spec.samples[0].name != "Sample":
             n = sum(1 for a in self.analyses if a.curve is not None or a.points)
             bw, bh = 3.2, 0.38 * n + 0.2
@@ -316,20 +343,21 @@ class _Draw:
                     anchor, x, y = spot[:3]
                     break
             for i, s in enumerate(self.spec.samples):
-                if self.analyses[i].curve is None and not self.analyses[i].points:
-                    continue
-                c = self.color(i)
-                if anchor == "east":
-                    out.append(rf"\node[font=\scriptsize, anchor=east, fill=white, inner sep=1pt] at "
-                               rf"{_p((x - 0.55, y))} {{{safe_text(s.name, 40)}}};")
-                    out.append(rf"\draw[{c}, line width=1pt] {_p((x - 0.5, y))} -- {_p((x, y))};")
-                    out.append(self._mark(MARKS[i % len(MARKS)], (x - 0.25, y), c))
-                else:
-                    out.append(rf"\draw[{c}, line width=1pt] {_p((x, y))} -- {_p((x + 0.5, y))};")
-                    out.append(self._mark(MARKS[i % len(MARKS)], (x + 0.25, y), c))
-                    out.append(rf"\node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at "
-                               rf"{_p((x + 0.55, y))} {{{safe_text(s.name, 40)}}};")
-                y -= 0.38
+                with part("legend", f"legend_{s.name}"):
+                    if self.analyses[i].curve is None and not self.analyses[i].points:
+                        continue
+                    c = self.color(i)
+                    if anchor == "east":
+                        out.append(rf"\node[font=\scriptsize, anchor=east, fill=white, inner sep=1pt] at "
+                                   rf"{_p((x - 0.55, y))} {{{safe_text(s.name, 40)}}};")
+                        out.append(rf"\draw[{c}, line width=1pt] {_p((x - 0.5, y))} -- {_p((x, y))};")
+                        out.append(self._mark(MARKS[i % len(MARKS)], (x - 0.25, y), c))
+                    else:
+                        out.append(rf"\draw[{c}, line width=1pt] {_p((x, y))} -- {_p((x + 0.5, y))};")
+                        out.append(self._mark(MARKS[i % len(MARKS)], (x + 0.25, y), c))
+                        out.append(rf"\node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at "
+                                   rf"{_p((x + 0.55, y))} {{{safe_text(s.name, 40)}}};")
+                    y -= 0.38
 
     def histogram(self, top: float) -> float:
         out = self.out
@@ -351,23 +379,28 @@ class _Draw:
         ymax = step * math.ceil(mx / step)
         n = len(self.analyses)
         for i, lo, hi, v in bars:
-            if not (self.lo <= lo and hi <= self.hi):
-                continue
-            xa, xb = sorted((self.X(lo), self.X(hi)))
-            wbar = (xb - xa) / n
-            x0 = xa + i * wbar
-            c = self.color(i)
-            out.append(rf"\filldraw[fill={c}!35, draw={c}, line width=0.4pt] {_p((x0, base))} rectangle "
-                       rf"{_p((x0 + wbar, base + h * v / ymax))};")
-        out.append(rf"\draw[line width=0.5pt] {_p((0, base))} rectangle {_p((self.W, top))};")
+            with part("bars", f"{self.analyses[i].sample.name}_bars"):
+                if not (self.lo <= lo and hi <= self.hi):
+                    continue
+                xa, xb = sorted((self.X(lo), self.X(hi)))
+                wbar = (xb - xa) / n
+                x0 = xa + i * wbar
+                c = self.color(i)
+                out.append(rf"\filldraw[fill={c}!35, draw={c}, line width=0.4pt] {_p((x0, base))} rectangle "
+                           rf"{_p((x0 + wbar, base + h * v / ymax))};")
+        with part("frame"):
+            out.append(rf"\draw[line width=0.5pt] {_p((0, base))} rectangle {_p((self.W, top))};")
         v = 0.0
         while v <= ymax + 1e-9:
             y = base + h * v / ymax
-            out.append(rf"\draw[line width=0.4pt] {_p((0, y))} -- {_p((-0.1, y))};")
-            out.append(rf"\node[font=\tiny, anchor=east] at {_p((-0.12, y))} {{{self.num(v, 0)}}};")
+            with part("ticks"):
+                out.append(rf"\draw[line width=0.4pt] {_p((0, y))} -- {_p((-0.1, y))};")
+            with part("tick_labels"):
+                out.append(rf"\node[font=\tiny, anchor=east] at {_p((-0.12, y))} {{{self.num(v, 0)}}};")
             v += step
-        out.append(rf"\node[font=\scriptsize, rotate=90, anchor=south] at {_p((-0.6, base + h / 2))} "
-                   rf"{{{self.w['freq']}}};")
+        with part("frequency_axis"):
+            out.append(rf"\node[font=\scriptsize, rotate=90, anchor=south] at {_p((-0.6, base + h / 2))} "
+                       rf"{{{self.w['freq']}}};")
         return base - 0.3
 
     # -- Casagrande chart -------------------------------------------------------------
@@ -389,47 +422,63 @@ class _Draw:
             g.append(f"{_p(P(ll, 0))} -- {_p(P(ll, pimax))}")
         for pi in range(10, int(pimax), 10):
             g.append(f"{_p(P(0, pi))} -- {_p(P(llmax, pi))}")
-        out.append(r"\draw[black!15, line width=0.3pt] " + " ".join(g) + ";")
+        with part("grid"):
+            out.append(r"\draw[black!15, line width=0.3pt] " + " ".join(g) + ";")
         # CL-ML band between PI 4 and 7, left of the A-line
         ll4, ll7 = 20 + 4 / 0.73, 20 + 7 / 0.73
-        out.append(rf"\fill[black!12] {_p(P(4 / 0.9 + 8, 4))} -- {_p(P(ll4, 4))} -- {_p(P(ll7, 7))} -- "
-                   rf"{_p(P(7 / 0.9 + 8, 7))} -- cycle;")
+        with part("cl_ml_band"):
+            out.append(rf"\fill[black!12] {_p(P(4 / 0.9 + 8, 4))} -- {_p(P(ll4, 4))} -- {_p(P(ll7, 7))} -- "
+                       rf"{_p(P(7 / 0.9 + 8, 7))} -- cycle;")
         # A-line and U-line
         a_end = min(llmax, 20 + pimax / 0.73)
-        out.append(rf"\draw[line width=0.9pt] {_p(P(ll4, 4))} -- {_p(P(a_end, a_line(a_end)))};")
+        with part("a_line"):
+            out.append(rf"\draw[line width=0.9pt] {_p(P(ll4, 4))} -- {_p(P(a_end, a_line(a_end)))};")
         u_end = min(llmax, 8 + pimax / 0.9)
-        out.append(rf"\draw[line width=0.6pt, dashed] {_p(P(7 / 0.9 + 8, 7))} -- {_p(P(u_end, u_line(u_end)))};")
-        out.append(rf"\draw[line width=0.6pt] {_p(P(50, 0))} -- {_p(P(50, pimax))};")
+        with part("u_line"):
+            out.append(rf"\draw[line width=0.6pt, dashed] {_p(P(7 / 0.9 + 8, 7))} -- {_p(P(u_end, u_line(u_end)))};")
+        with part("ll_50"):
+            out.append(rf"\draw[line width=0.6pt] {_p(P(50, 0))} -- {_p(P(50, pimax))};")
         ang_a = math.degrees(math.atan2(0.73 * sy, sx))
         ang_u = math.degrees(math.atan2(0.9 * sy, sx))
         la = min(a_end - 12, 85)
-        out.append(rf"\node[font=\tiny, rotate={_f(ang_a)}, anchor=north] at {_p(P(la, a_line(la)))} "
-                   rf"{{{self.w['aline']}}};")
+        with part("a_line"):
+            out.append(rf"\node[font=\tiny, rotate={_f(ang_a)}, anchor=north] at {_p(P(la, a_line(la)))} "
+                       rf"{{{self.w['aline']}}};")
         lu = min(u_end - 8, 62)
-        out.append(rf"\node[font=\tiny, rotate={_f(ang_u)}, anchor=south] at {_p(P(lu, u_line(lu)))} "
-                   rf"{{{self.w['uline']}}};")
+        with part("u_line"):
+            out.append(rf"\node[font=\tiny, rotate={_f(ang_u)}, anchor=south] at {_p(P(lu, u_line(lu)))} "
+                       rf"{{{self.w['uline']}}};")
         fr = self.spec.language == "fr"
         zones = [("CL", 38, 22), ("CH", 72, 44), ("ML", 41, 2.2), ("MH", 78, 16), ("CL-ML", 17, 5.5)]
         for code, ll, pi in zones:
             if ll > llmax or pi > pimax:
                 continue
             text = FR_ZONES[code] if fr else code + (" or OL" if code == "ML" else " or OH" if code == "MH" else "")
-            if code == "CL-ML":
-                out.append(rf"\node[font=\tiny, anchor=east] at {_p(P(ll - 1, pi))} {{{text}}};")
-            else:
-                out.append(rf"\node[font=\scriptsize] at {_p(P(ll, pi))} {{{text}}};")
-        out.append(rf"\draw[line width=0.6pt] {_p(P(0, 0))} rectangle {_p(P(llmax, pimax))};")
+            with part("zones", code):
+                if code == "CL-ML":
+                    out.append(rf"\node[font=\tiny, anchor=east] at {_p(P(ll - 1, pi))} {{{text}}};")
+                else:
+                    out.append(rf"\node[font=\scriptsize] at {_p(P(ll, pi))} {{{text}}};")
+        with part("frame"):
+            out.append(rf"\draw[line width=0.6pt] {_p(P(0, 0))} rectangle {_p(P(llmax, pimax))};")
         for ll in range(0, int(llmax) + 1, 10):
-            out.append(rf"\draw[line width=0.4pt] {_p(P(ll, 0))} -- {_p((x0 + ll * sx, y0 - 0.1))};")
-            out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0 + ll * sx, y0 - 0.12))} {{{ll}}};")
+            with part("ticks"):
+                out.append(rf"\draw[line width=0.4pt] {_p(P(ll, 0))} -- {_p((x0 + ll * sx, y0 - 0.1))};")
+            with part("tick_labels"):
+                out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0 + ll * sx, y0 - 0.12))} {{{ll}}};")
         for pi in range(0, int(pimax) + 1, 10):
-            out.append(rf"\draw[line width=0.4pt] {_p(P(0, pi))} -- {_p((x0 - 0.1, y0 + pi * sy))};")
-            out.append(rf"\node[font=\tiny, anchor=east] at {_p((x0 - 0.12, y0 + pi * sy))} {{{pi}}};")
-        out.append(rf"\node[font=\scriptsize, anchor=north] at {_p((x0 + W / 2, y0 - 0.45))} {{{self.w['ll']}}};")
-        out.append(rf"\node[font=\scriptsize, rotate=90, anchor=south] at {_p((x0 - 0.6, y0 + H / 2))} "
-                   rf"{{{self.w['pi']}}};")
-        out.append(rf"\node[font=\scriptsize\bfseries, anchor=south] at {_p((x0 + W / 2, y0 + H + 0.05))} "
-                   rf"{{{self.w['chart']}}};")
+            with part("ticks"):
+                out.append(rf"\draw[line width=0.4pt] {_p(P(0, pi))} -- {_p((x0 - 0.1, y0 + pi * sy))};")
+            with part("tick_labels"):
+                out.append(rf"\node[font=\tiny, anchor=east] at {_p((x0 - 0.12, y0 + pi * sy))} {{{pi}}};")
+        with part("ll_axis"):
+            out.append(rf"\node[font=\scriptsize, anchor=north] at {_p((x0 + W / 2, y0 - 0.45))} {{{self.w['ll']}}};")
+        with part("pi_axis"):
+            out.append(rf"\node[font=\scriptsize, rotate=90, anchor=south] at {_p((x0 - 0.6, y0 + H / 2))} "
+                       rf"{{{self.w['pi']}}};")
+        with part("chart_title"):
+            out.append(rf"\node[font=\scriptsize\bfseries, anchor=south] at {_p((x0 + W / 2, y0 + H + 0.05))} "
+                       rf"{{{self.w['chart']}}};")
         if "plasticity" in self.blank:
             return
         for i, s in enumerate(self.spec.samples):
@@ -437,9 +486,10 @@ class _Draw:
                 continue
             q = P(s.liquid_limit, s.plasticity_index)
             c = self.color(i)
-            out.append(self._mark(MARKS[i % len(MARKS)], q, c))
-            out.append(rf"\node[font=\tiny, text={c}, anchor=south west, inner sep=1.5pt] at {_p(q)} "
-                       rf"{{{safe_text(s.name, 40)}}};")
+            with part("soils", s.name):
+                out.append(self._mark(MARKS[i % len(MARKS)], q, c))
+                out.append(rf"\node[font=\tiny, text={c}, anchor=south west, inner sep=1.5pt] at {_p(q)} "
+                           rf"{{{safe_text(s.name, 40)}}};")
 
     # -- texts -------------------------------------------------------------------------
     def tr(self, text: str) -> str:
@@ -530,8 +580,9 @@ class _Draw:
                 continue
             c = self.color(i)
             text = rf"\textbf{{\textcolor{{{c}}}{{{safe_text(a.sample.name, 40)}}}}}: " + "; ".join(parts) + "."
-            out.append(rf"\node[font=\scriptsize, anchor=north west, text width={_f(width)}cm, align=left, "
-                       rf"inner sep=0pt] at {_p((0, y))} {{{text}}};")
+            with part(f"results_{a.sample.name}"):
+                out.append(rf"\node[font=\scriptsize, anchor=north west, text width={_f(width)}cm, align=left, "
+                           rf"inner sep=0pt] at {_p((0, y))} {{{text}}};")
             plain = re.sub(r"\\[a-zA-Z]+|[{}$\\_^]", "", text)
             lines = max(1, math.ceil(len(plain) / (width * 7.8)))
             y -= 0.42 * lines + 0.15
@@ -556,15 +607,18 @@ class _Draw:
                 x = 0.0
                 y -= (n + 1) * rh + 0.4
             c = self.color(i)
-            out.append(rf"\node[font=\scriptsize\bfseries, text={c}, anchor=south west] at {_p((x, y))} "
-                       rf"{{{safe_text(s.name, 40)}}};")
+            with part(f"table_{s.name}"):
+                out.append(rf"\node[font=\scriptsize\bfseries, text={c}, anchor=south west] at {_p((x, y))} "
+                           rf"{{{safe_text(s.name, 40)}}};")
             yy = y
             cx = x
-            for col, wd in zip(cols, widths):
-                out.append(rf"\node[font=\tiny\bfseries, anchor=north] at {_p((cx + wd / 2, yy - 0.04))} {{{col}}};")
-                cx += wd
-            out.append(rf"\draw[line width=0.4pt] {_p((x, yy))} -- {_p((x + sum(widths), yy))} "
-                       rf"{_p((x, yy - rh))} -- {_p((x + sum(widths), yy - rh))};")
+            with part("headers"):
+                for col, wd in zip(cols, widths):
+                    out.append(rf"\node[font=\tiny\bfseries, anchor=north] at {_p((cx + wd / 2, yy - 0.04))} {{{col}}};")
+                    cx += wd
+            with part("rules"):
+                out.append(rf"\draw[line width=0.4pt] {_p((x, yy))} -- {_p((x + sum(widths), yy))} "
+                           rf"{_p((x, yy - rh))} -- {_p((x + sum(widths), yy - rh))};")
             yy -= rh
             for r in a.rows:
                 cells = [self.w["pan"] if r["size"] == 0 else self.mm(r["size"])]
@@ -576,23 +630,28 @@ class _Draw:
                     cells += [self.num(r["retained_percent"], 1), self.num(r["cumulative_retained_percent"], 1),
                               self.num(r["passing"], 1)]
                 cx = x
-                for cell, wd in zip(cells, widths):
-                    out.append(rf"\node[font=\tiny, anchor=north] at {_p((cx + wd / 2, yy - 0.06))} {{{cell}}};")
-                    cx += wd
+                with part("cells"):
+                    for cell, wd in zip(cells, widths):
+                        out.append(rf"\node[font=\tiny, anchor=north] at {_p((cx + wd / 2, yy - 0.06))} {{{cell}}};")
+                        cx += wd
                 yy -= rh
             if mass:
                 cells = [self.w["total"], self.num(a.total, 2)]
                 cx = x
-                for cell, wd in zip(cells, widths):
-                    out.append(rf"\node[font=\tiny\bfseries, anchor=north] at {_p((cx + wd / 2, yy - 0.06))} "
-                               rf"{{{cell}}};")
-                    cx += wd
+                with part("total_row"):
+                    for cell, wd in zip(cells, widths):
+                        out.append(rf"\node[font=\tiny\bfseries, anchor=north] at {_p((cx + wd / 2, yy - 0.06))} "
+                                   rf"{{{cell}}};")
+                        cx += wd
                 yy -= rh
-            out.append(rf"\draw[line width=0.4pt] {_p((x, yy))} -- {_p((x + sum(widths), yy))};")
-            out.append(rf"\draw[black!50, line width=0.3pt] {_p((x, y))} rectangle {_p((x + sum(widths), yy))};")
+            with part("rules"):
+                out.append(rf"\draw[line width=0.4pt] {_p((x, yy))} -- {_p((x + sum(widths), yy))};")
+            with part("rules"):
+                out.append(rf"\draw[black!50, line width=0.3pt] {_p((x, y))} rectangle {_p((x + sum(widths), yy))};")
             if hide and s.has_plasticity:
-                out.append(rf"\node[font=\tiny, anchor=north west] at {_p((x, yy - 0.08))} "
-                           rf"{{LL $={self.num(s.liquid_limit)}$\,\%, PI $={self.num(s.plasticity_index)}$\,\%}};")
+                with part("limits"):
+                    out.append(rf"\node[font=\tiny, anchor=north west] at {_p((x, yy - 0.08))} "
+                               rf"{{LL $={self.num(s.liquid_limit)}$\,\%, PI $={self.num(s.plasticity_index)}$\,\%}};")
             x += sum(widths) + 0.5
         return y
 

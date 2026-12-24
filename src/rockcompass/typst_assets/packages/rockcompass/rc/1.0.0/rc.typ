@@ -106,7 +106,7 @@
     x1 = w - g.w / 2
   }
   let t = 0.4pt * k
-  items.push((x: dx + x0, y: yb + a + t / 2, body: rect(width: x1 - x0, height: t, fill: black, stroke: none)))
+  items.push((x: dx + x0, y: yb + a + t / 2, body: rect(width: x1 - x0, height: t, fill: text.fill, stroke: none)))
   let hi = top
   let lo = yb
   if e.up != none {
@@ -208,7 +208,7 @@
   box(width: w + 2.4pt, height: hi - lo, baseline: -lo, {
     place(top + left, dx: 1.2pt + (w - mn.w) / 2, dy: hi - yn - mn.h, box(num))
     place(top + left, dx: 1.2pt + (w - md.w) / 2, dy: hi - yd - md.h, box(den))
-    place(top + left, dx: 1.2pt, dy: hi - a - 0.2pt * k, rect(width: w, height: 0.4pt * k, fill: black, stroke: none))
+    place(top + left, dx: 1.2pt, dy: hi - a - 0.2pt * k, rect(width: w, height: 0.4pt * k, fill: text.fill, stroke: none))
   })
 }
 

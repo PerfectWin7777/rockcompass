@@ -12,6 +12,7 @@ from typing import Any, Dict, List
 
 from ...drafting import NumberFormat
 from ...registry import register
+from ...style import Parts, part, swatch, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import Schedule, build_pert, calendar_days, compute_schedule, layered_layout, workload_profile
@@ -62,31 +63,33 @@ class _Figure:
     # -- tables ----------------------------------------------------------
     def precedence_table(self) -> str:
         spec, show, s = self.spec, self.show, self.s
-        has_workers = show.workers and any(t.workers is not None for t in spec.tasks)
-        has_labels = show.labels and any(t.label for t in spec.tasks)
+        has_workers = wanted("workers", show.workers) and any(t.workers is not None for t in spec.tasks)
+        has_labels = wanted("descriptions", show.labels) and any(t.label for t in spec.tasks)
         cols, head = [], []
         if spec.rank_column:
-            cols.append("c"); head.append(r"\textbf{Rank}")
-        cols.append("c"); head.append(r"\textbf{Task}")
+            cols.append("c"); head.append(table_cell(r"\textbf{Rank}", "header"))
+        cols.append("c"); head.append(table_cell(r"\textbf{Task}", "header"))
         if has_labels:
-            cols.append("p{5.2cm}"); head.append(r"\textbf{Description}")
-        cols.append("c"); head.append(r"\textbf{Predecessors}")
+            cols.append("p{5.2cm}"); head.append(table_cell(r"\textbf{Description}", "header"))
+        cols.append("c"); head.append(table_cell(r"\textbf{Predecessors}", "header"))
         cols.append("c")
-        head.append(rf"\begin{{tabular}}{{@{{}}c@{{}}}}\textbf{{Duration}}\\\textbf{{({spec.duration_unit})}}\end{{tabular}}")
+        head.append(table_cell(rf"\begin{{tabular}}{{@{{}}c@{{}}}}\textbf{{Duration}}\\\textbf{{({spec.duration_unit})}}"
+                               r"\end{tabular}", "header"))
         if has_workers:
-            cols.append("c"); head.append(r"\textbf{Workers}")
+            cols.append("c"); head.append(table_cell(r"\textbf{Workers}", "header"))
         rows = []
         for t in spec.tasks:
             cells = []
             if spec.rank_column:
-                cells.append(str(s.ranks[t.id]) if show.ranks else "")
-            cells.append(_tex(t.id))
+                cells.append(table_cell(str(s.ranks[t.id]), "ranks", t.id) if wanted("ranks", show.ranks) else "")
+            cells.append(table_cell(_tex(t.id), "tasks", t.id))
             if has_labels:
-                cells.append(_tex(t.label or ""))
-            cells.append(", ".join(_tex(p) for p in t.predecessors) if t.predecessors else "--")
-            cells.append(self.n(t.duration))
+                cells.append(table_cell(_tex(t.label or ""), "descriptions", t.id))
+            cells.append(table_cell(", ".join(_tex(p) for p in t.predecessors) if t.predecessors else "--",
+                                    "predecessors", t.id))
+            cells.append(table_cell(self.n(t.duration), "durations", t.id))
             if has_workers:
-                cells.append("" if t.workers is None else str(t.workers))
+                cells.append(table_cell("" if t.workers is None else str(t.workers), "workers", t.id))
             rows.append(" & ".join(cells) + r" \\ \hline")
         return (r"\renewcommand{\arraystretch}{1.35}"
                 + rf"\begin{{tabular}}{{|{'|'.join(cols)}|}}\hline "
@@ -97,8 +100,9 @@ class _Figure:
         for t in self.s.order:
             by_rank.setdefault(self.s.ranks[t], []).append(t)
         n = max(by_rank)
-        head = " & ".join(ordinal(r) for r in range(1, n + 1))
-        cells = " & ".join((", ".join(_tex(t) for t in by_rank[r]) if self.show.ranks else r"\rule{0pt}{0.9cm}")
+        shown = wanted("ranks", self.show.ranks)
+        head = " & ".join(table_cell(ordinal(r), "header", f"rank_{r}") for r in range(1, n + 1))
+        cells = " & ".join((", ".join(table_cell(_tex(t), "tasks", f"rank_{r}", t) for t in by_rank[r]) if shown else r"\rule{0pt}{0.9cm}")
                            for r in range(1, n + 1))
         return (r"\renewcommand{\arraystretch}{1.45}"
                 + rf"\begin{{tabular}}{{|l|{'c|' * n}}}\hline \textbf{{Rank}} & {head} \\ \hline "
@@ -107,48 +111,58 @@ class _Figure:
     # -- networks --------------------------------------------------------
     def pert(self) -> str:
         s, show = self.s, self.show
+        critical = wanted("critical_path", show.critical_path)
         net = build_pert(s)
         coords, bends, _ = layered_layout(net.nodes, [(a.source, a.target) for a in net.arcs])
         levels = max(x for x, _ in coords.values()) + 1
         sx = max(1.75, min(2.6, 21.0 / levels))
         sy = 1.45 if levels > 9 else 1.55
         r = 0.42 if sx >= 2.2 else 0.38
-        out = [r"\begin{tikzpicture}[>={Stealth[length=2.6mm]}, font=\small]",
-               rf"\tikzset{{rc event/.style={{circle, draw, line width=0.7pt, minimum size={2 * r}cm, inner sep=0pt}}}}"]
+        out = Parts([r"\begin{tikzpicture}[>={Stealth[length=2.6mm]}, font=\small]",
+               rf"\tikzset{{rc event/.style={{circle, draw, line width=0.7pt, minimum size={2 * r}cm, inner sep=0pt}}}}"])
         for n in net.nodes:
-            x, y = coords[n]
-            X, Y = x * sx, y * sy
-            style = "rc event, line width=1.3pt" if show.critical_path and n in net.critical_nodes else "rc event"
-            out.append(rf"\node[{style}] (n{n}) at ({X:.2f},{Y:.2f}) {{}};")
-            out.append(rf"\draw ({X - r:.2f},{Y:.2f}) -- ({X + r:.2f},{Y:.2f}); "
-                       rf"\draw ({X:.2f},{Y:.2f}) -- ({X:.2f},{Y - r:.2f});")
-            out.append(rf"\node at ({X:.2f},{Y + r * 0.45:.2f}) {{\textbf{{{n}}}}};")
-            if show.dates:
-                out.append(rf"\node[font=\scriptsize] at ({X - r * 0.45:.2f},{Y - r * 0.45:.2f}) {{{self.n(net.earliest[n])}}};")
-                out.append(rf"\node[font=\scriptsize] at ({X + r * 0.45:.2f},{Y - r * 0.45:.2f}) {{{self.n(net.latest[n])}}};")
+            with part("events", *(["critical_path"] if critical and n in net.critical_nodes else []), f"event_{n}"):
+                x, y = coords[n]
+                X, Y = x * sx, y * sy
+                style = "rc event, line width=1.3pt" if critical and n in net.critical_nodes else "rc event"
+                out.append(rf"\node[{style}] (n{n}) at ({X:.2f},{Y:.2f}) {{}};")
+                out.append(rf"\draw ({X - r:.2f},{Y:.2f}) -- ({X + r:.2f},{Y:.2f}); "
+                           rf"\draw ({X:.2f},{Y:.2f}) -- ({X:.2f},{Y - r:.2f});")
+                with part("event_numbers"):
+                    out.append(rf"\node at ({X:.2f},{Y + r * 0.45:.2f}) {{\textbf{{{n}}}}};")
+                if wanted("dates", show.dates):
+                    with part("dates"):
+                        with part("earliest_dates"):
+                            out.append(rf"\node[font=\scriptsize] at ({X - r * 0.45:.2f},{Y - r * 0.45:.2f}) {{{self.n(net.earliest[n])}}};")
+                        with part("latest_dates"):
+                            out.append(rf"\node[font=\scriptsize] at ({X + r * 0.45:.2f},{Y - r * 0.45:.2f}) {{{self.n(net.latest[n])}}};")
         for idx, arc in enumerate(net.arcs):
             bend = bends.get((idx, arc.source, arc.target), [])
-            crit = show.critical_path and arc.critical and arc.task is not None
+            crit = critical and arc.critical and arc.task is not None
             style = ("->, dashed, line width=0.6pt" if arc.task is None
                      else ("->, line width=1.6pt" if crit else "->, line width=0.7pt"))
-            out.append(rf"\draw[{style}, rounded corners=6pt] "
-                       rf"{_edge_path(f'n{arc.source}', f'n{arc.target}', bend, sx, sy)};")
+            with part("dummy_tasks" if arc.task is None else "tasks", *(["critical_path"] if crit else []), arc.task or "dummy_tasks"):
+                out.append(rf"\draw[{style}, rounded corners=6pt] "
+                           rf"{_edge_path(f'n{arc.source}', f'n{arc.target}', bend, sx, sy)};")
             if arc.task is not None:
-                text = (rf"{_tex(arc.task)}\,({self.n(s.durations[arc.task])})" if show.durations
+                with_time = wanted("durations", show.durations)
+                text = (rf"{_tex(arc.task)}\,({self.n(s.durations[arc.task])})" if with_time
                         else _tex(arc.task))
                 if crit:
                     text = rf"\textbf{{{text}}}"
                 mx, my, angle = _label_anchor(coords[arc.source], coords[arc.target], bend, sx, sy)
-                out.append(rf"\node[above, rotate={angle:.1f}, inner sep=2pt, font=\footnotesize] "
-                           rf"at ({mx:.2f},{my:.2f}) {{{text}}};")
+                with part("tasks", *(["critical_path"] if crit else []), arc.task, "task_labels"):
+                    out.append(rf"\node[above, rotate={angle:.1f}, inner sep=2pt, font=\footnotesize] "
+                               rf"at ({mx:.2f},{my:.2f}) {{{text}}};")
         bottom = min([coords[n][1] * sy - r for n in net.nodes]
                      + [y * sy for pts in bends.values() for _, y in pts]) - 0.45
         legend = [r"Event: number at the top; earliest date (bottom left); latest date (bottom right)"] \
-            if show.dates else []
+            if wanted("dates", show.dates) else []
         if any(a.task is None for a in net.arcs):
-            legend.append(r"\tikz\draw[dashed, ->] (0,0) -- (0.6,0); dummy task")
+            legend.append(swatch(r"\tikz\draw[dashed, ->] (0,0) -- (0.6,0);", "dummy_tasks") + " dummy task")
         if legend:
-            out.append(rf"\node[anchor=north west, font=\scriptsize] at ({-r:.2f},{bottom:.2f}) {{{SEP.join(legend)}}};")
+            with part("legend"):
+                out.append(rf"\node[anchor=north west, font=\scriptsize] at ({-r:.2f},{bottom:.2f}) {{{SEP.join(legend)}}};")
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
 
@@ -167,7 +181,8 @@ class _Figure:
         levels = max(x for x, _ in coords.values()) + 1
         sx, sy = max(2.2, min(2.9, 24.0 / levels)), 1.65
         w, h = 1.5, 1.0
-        crit = set(s.critical_tasks) if show.critical_path else set()
+        critical = wanted("critical_path", show.critical_path)
+        crit = set(s.critical_tasks) if critical else set()
         total = s.total_duration
 
         def early(n):
@@ -176,37 +191,44 @@ class _Figure:
         def late(n):
             return 0.0 if n == START else (total if n == END else s.latest_start[n])
 
-        out = [r"\begin{tikzpicture}[>={Stealth[length=2.5mm]}, font=\small]"]
+        out = Parts([r"\begin{tikzpicture}[>={Stealth[length=2.5mm]}, font=\small]"])
         for n in nodes:
-            x, y = coords[n]
-            X, Y = x * sx, y * sy
-            lw = "1.3pt" if (n in crit or (show.critical_path and n in (START, END))) else "0.7pt"
-            title = {START: "Start", END: "End"}.get(n) or _tex(n)
-            out.append(rf"\node[draw, line width={lw}, minimum width={w}cm, minimum height={h}cm, inner sep=0pt] "
-                       rf"({names[n]}) at ({X:.2f},{Y:.2f}) {{}};")
-            out.append(rf"\draw[line width=0.5pt] ({X - w / 2:.2f},{Y:.2f}) -- ({X + w / 2:.2f},{Y:.2f}); "
-                       rf"\draw[line width=0.5pt] ({X:.2f},{Y:.2f}) -- ({X:.2f},{Y - h / 2:.2f});")
-            out.append(rf"\node at ({X:.2f},{Y + h / 4:.2f}) {{\textbf{{{title}}}}};")
-            if show.dates:
-                out.append(rf"\node[font=\scriptsize] at ({X - w / 4:.2f},{Y - h / 4:.2f}) {{{self.n(early(n))}}};")
-                out.append(rf"\node[font=\scriptsize] at ({X + w / 4:.2f},{Y - h / 4:.2f}) {{{self.n(late(n))}}};")
+            with part("tasks", *(["critical_path"] if n in crit else []), {START: "start", END: "end"}.get(n, n)):
+                x, y = coords[n]
+                X, Y = x * sx, y * sy
+                lw = "1.3pt" if (n in crit or (critical and n in (START, END))) else "0.7pt"
+                title = {START: "Start", END: "End"}.get(n) or _tex(n)
+                out.append(rf"\node[draw, line width={lw}, minimum width={w}cm, minimum height={h}cm, inner sep=0pt] "
+                           rf"({names[n]}) at ({X:.2f},{Y:.2f}) {{}};")
+                out.append(rf"\draw[line width=0.5pt] ({X - w / 2:.2f},{Y:.2f}) -- ({X + w / 2:.2f},{Y:.2f}); "
+                           rf"\draw[line width=0.5pt] ({X:.2f},{Y:.2f}) -- ({X:.2f},{Y - h / 2:.2f});")
+                with part("task_names"):
+                    out.append(rf"\node at ({X:.2f},{Y + h / 4:.2f}) {{\textbf{{{title}}}}};")
+                if wanted("dates", show.dates):
+                    with part("dates", "earliest_dates"):
+                        out.append(rf"\node[font=\scriptsize] at ({X - w / 4:.2f},{Y - h / 4:.2f}) {{{self.n(early(n))}}};")
+                    with part("dates", "latest_dates"):
+                        out.append(rf"\node[font=\scriptsize] at ({X + w / 4:.2f},{Y - h / 4:.2f}) {{{self.n(late(n))}}};")
         for idx, (a, b) in enumerate(edges):
             bend = bends.get((idx, a, b), [])
             finish = 0.0 if a == START else s.earliest_finish[a]
-            on_crit = (show.critical_path and (a in crit or a == START) and (b in crit or b == END)
+            on_crit = (critical and (a in crit or a == START) and (b in crit or b == END)
                        and abs(finish - early(b)) < 1e-9)
-            out.append(rf"\draw[->, line width={'1.5pt' if on_crit else '0.7pt'}, rounded corners=6pt] "
-                       rf"{_edge_path(names[a], names[b], bend, sx, sy)};")
-            if show.durations:
+            with part("arrows", *(["critical_path"] if on_crit else [])):
+                out.append(rf"\draw[->, line width={'1.5pt' if on_crit else '0.7pt'}, rounded corners=6pt] "
+                           rf"{_edge_path(names[a], names[b], bend, sx, sy)};")
+            if wanted("durations", show.durations):
                 weight = 0 if a == START else s.durations[a]
                 mx, my, angle = _label_anchor(coords[a], coords[b], bend, sx, sy)
-                out.append(rf"\node[above, rotate={angle:.1f}, inner sep=2pt, font=\footnotesize] "
-                           rf"at ({mx:.2f},{my:.2f}) {{{self.n(weight)}}};")
-        if show.dates:
+                with part("durations"):
+                    out.append(rf"\node[above, rotate={angle:.1f}, inner sep=2pt, font=\footnotesize] "
+                               rf"at ({mx:.2f},{my:.2f}) {{{self.n(weight)}}};")
+        if wanted("dates", show.dates):
             bottom = min([coords[n][1] * sy - h / 2 for n in nodes]
                          + [y * sy for pts in bends.values() for _, y in pts]) - 0.45
-            out.append(rf"\node[anchor=north west, font=\scriptsize] at ({-w / 2:.2f},{bottom:.2f}) "
-                       r"{Task: name at the top; earliest start (bottom left); latest start (bottom right)};")
+            with part("legend"):
+                out.append(rf"\node[anchor=north west, font=\scriptsize] at ({-w / 2:.2f},{bottom:.2f}) "
+                           r"{Task: name at the top; earliest start (bottom left); latest start (bottom right)};")
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
 
@@ -216,13 +238,15 @@ class _Figure:
 
     def time_axis(self, columns: int, cw: float, top: float) -> List[str]:
         spec = self.spec
-        out = []
+        out = Parts()
         days = calendar_days(spec.calendar, columns) if spec.duration_unit == "days" else [None] * columns
         if days[0] is not None:
             for k, d in enumerate(days):
                 x = (k + 0.5) * cw
-                out.append(rf"\node[font=\tiny] at ({x:.3f},{top + 0.22:.2f}) {{{DAY_LETTERS[d.weekday()]}}};")
-                out.append(rf"\node[font=\tiny] at ({x:.3f},{top + 0.55:.2f}) {{{d.day}}};")
+                with part("days"):
+                    out.append(rf"\node[font=\tiny] at ({x:.3f},{top + 0.22:.2f}) {{{DAY_LETTERS[d.weekday()]}}};")
+                with part("days"):
+                    out.append(rf"\node[font=\tiny] at ({x:.3f},{top + 0.55:.2f}) {{{d.day}}};")
             start = 0
             for k in range(1, columns + 1):
                 if k == columns or days[k].month != days[start].month:
@@ -230,21 +254,27 @@ class _Figure:
                     width = (k - start) * cw
                     month = MONTHS[days[start].month - 1]
                     label = f"{month} {days[start].year}" if width > 2.2 else (month[:3] if width > 0.7 else "")
-                    out.append(rf"\node[font=\scriptsize] at ({mid:.3f},{top + 0.95:.2f}) {{{label}}};")
+                    with part("months"):
+                        out.append(rf"\node[font=\scriptsize] at ({mid:.3f},{top + 0.95:.2f}) {{{label}}};")
                     if k < columns:
-                        out.append(rf"\draw[line width=0.6pt] ({k * cw:.3f},{top}) -- ({k * cw:.3f},{top + 1.15:.2f});")
+                        with part("frame"):
+                            out.append(rf"\draw[line width=0.6pt] ({k * cw:.3f},{top}) -- ({k * cw:.3f},{top + 1.15:.2f});")
                     start = k
-            out.append(rf"\draw[line width=0.5pt] (0,{top}) rectangle ({columns * cw:.3f},{top + 1.15:.2f}); "
-                       rf"\draw (0,{top + 0.75:.2f}) -- ({columns * cw:.3f},{top + 0.75:.2f});")
+            with part("frame"):
+                out.append(rf"\draw[line width=0.5pt] (0,{top}) rectangle ({columns * cw:.3f},{top + 1.15:.2f}); "
+                           rf"\draw (0,{top + 0.75:.2f}) -- ({columns * cw:.3f},{top + 0.75:.2f});")
         else:
             step = 1 if columns <= 32 else (2 if columns <= 60 else 5)
             for k in range(columns):
                 if (k + 1) % step == 0 or k == 0:
-                    out.append(rf"\node[font=\scriptsize] at ({(k + 0.5) * cw:.3f},{top + 0.28:.2f}) {{{k + 1}}};")
-            out.append(rf"\node[font=\scriptsize\bfseries] at ({columns * cw / 2:.3f},{top + 0.78:.2f}) "
-                       rf"{{{UNIT_TITLES[spec.duration_unit]}}};")
-            out.append(rf"\draw[line width=0.5pt] (0,{top}) rectangle ({columns * cw:.3f},{top + 1.05:.2f}); "
-                       rf"\draw (0,{top + 0.56:.2f}) -- ({columns * cw:.3f},{top + 0.56:.2f});")
+                    with part("days"):
+                        out.append(rf"\node[font=\scriptsize] at ({(k + 0.5) * cw:.3f},{top + 0.28:.2f}) {{{k + 1}}};")
+            with part("time_title"):
+                out.append(rf"\node[font=\scriptsize\bfseries] at ({columns * cw / 2:.3f},{top + 0.78:.2f}) "
+                           rf"{{{UNIT_TITLES[spec.duration_unit]}}};")
+            with part("frame"):
+                out.append(rf"\draw[line width=0.5pt] (0,{top}) rectangle ({columns * cw:.3f},{top + 1.05:.2f}); "
+                           rf"\draw (0,{top + 0.56:.2f}) -- ({columns * cw:.3f},{top + 0.56:.2f});")
         return out
 
     def gantt(self) -> str:
@@ -255,46 +285,57 @@ class _Figure:
         rh = 0.55
         tasks = [t.id for t in spec.tasks]
         labels = {t.id: t.label for t in spec.tasks}
-        has_labels = show.labels and any(labels.values())
+        has_labels = wanted("descriptions", show.labels) and any(labels.values())
         lab_w = 4.6 if has_labels else 1.55
         n = len(tasks)
-        crit = set(s.critical_tasks) if show.critical_path else set()
-        out = [r"\begin{tikzpicture}[font=\small]"]
+        critical = wanted("critical_path", show.critical_path)
+        crit = set(s.critical_tasks) if critical else set()
+        out = Parts([r"\begin{tikzpicture}[font=\small]"])
         for k in range(1, columns):
-            out.append(rf"\draw[gray!55, line width=0.3pt] ({k * cw:.3f},0) -- ({k * cw:.3f},{-n * rh:.3f});")
+            with part("grid"):
+                out.append(rf"\draw[gray!55, line width=0.3pt] ({k * cw:.3f},0) -- ({k * cw:.3f},{-n * rh:.3f});")
         for i in range(n + 1):
-            out.append(rf"\draw[line width=0.45pt] ({-lab_w:.2f},{-i * rh:.3f}) -- ({columns * cw:.3f},{-i * rh:.3f});")
-        out.append(rf"\draw[line width=0.7pt] ({-lab_w:.2f},0) rectangle ({columns * cw:.3f},{-n * rh:.3f}); "
-                   rf"\draw[line width=0.7pt] (0,0) -- (0,{-n * rh:.3f});")
-        out.append(rf"\node[font=\small\bfseries] at ({-lab_w / 2:.2f},0.5) {{Tasks}};")
-        out.append(rf"\draw[line width=0.5pt] ({-lab_w:.2f},0) rectangle (0,1.05);")
-        out += self.time_axis(columns, cw, 0.0)
+            with part("frame", "rows"):
+                out.append(rf"\draw[line width=0.45pt] ({-lab_w:.2f},{-i * rh:.3f}) -- ({columns * cw:.3f},{-i * rh:.3f});")
+        with part("frame"):
+            out.append(rf"\draw[line width=0.7pt] ({-lab_w:.2f},0) rectangle ({columns * cw:.3f},{-n * rh:.3f}); "
+                       rf"\draw[line width=0.7pt] (0,0) -- (0,{-n * rh:.3f});")
+        with part("tasks_title"):
+            out.append(rf"\node[font=\small\bfseries] at ({-lab_w / 2:.2f},0.5) {{Tasks}};")
+        with part("frame"):
+            out.append(rf"\draw[line width=0.5pt] ({-lab_w:.2f},0) rectangle (0,1.05);")
+        with part("time_axis"):
+            out += self.time_axis(columns, cw, 0.0)
         starts = s.latest_start if latest else s.earliest_start
         for i, t in enumerate(tasks):
             y = -(i + 0.5) * rh
             text = rf"\textbf{{{_tex(t)}}}" + (rf" {_tex(labels[t] or '')}" if has_labels else "")
             anchor, x0 = ("west", -lab_w + 0.1) if has_labels else ("center", -lab_w / 2)
-            out.append(rf"\node[anchor={anchor}, font=\footnotesize] at ({x0:.2f},{y:.3f}) {{{text}}};")
-            if not show.bars:
+            with part("tasks", t, "task_names"):
+                out.append(rf"\node[anchor={anchor}, font=\footnotesize] at ({x0:.2f},{y:.3f}) {{{text}}};")
+            if not wanted("bars", show.bars):
                 continue
             start = starts[t]
             end = start + s.durations[t]
             fill = "black!80" if t in crit else "gray!45"
             box = rf"({start * cw:.3f},{y - rh * 0.22:.3f}) rectangle ({end * cw:.3f},{y + rh * 0.22:.3f})"
-            out.append(rf"\fill[{fill}] {box}; \draw[line width=0.5pt] {box};")
-            if show.floats and not latest and s.total_float[t] > 1e-9:
+            with part("bars", *(["critical_path"] if t in crit else []), t):
+                out.append(rf"\fill[{fill}] {box}; \draw[line width=0.5pt] {box};")
+            if wanted("floats", show.floats) and not latest and s.total_float[t] > 1e-9:
                 m_end = end + s.total_float[t]
-                out.append(rf"\draw[dashed, line width=0.6pt] ({end * cw:.3f},{y:.3f}) -- ({m_end * cw:.3f},{y:.3f}); "
-                           rf"\draw[line width=0.6pt] ({m_end * cw:.3f},{y - rh * 0.18:.3f}) -- "
-                           rf"({m_end * cw:.3f},{y + rh * 0.18:.3f});")
-        if show.bars and (show.critical_path or (show.floats and not latest)):
+                with part("floats", f"float_{t}"):
+                    out.append(rf"\draw[dashed, line width=0.6pt] ({end * cw:.3f},{y:.3f}) -- ({m_end * cw:.3f},{y:.3f}); "
+                               rf"\draw[line width=0.6pt] ({m_end * cw:.3f},{y - rh * 0.18:.3f}) -- "
+                               rf"({m_end * cw:.3f},{y + rh * 0.18:.3f});")
+        if wanted("bars", show.bars) and (wanted("critical_path", show.critical_path) or (wanted("floats", show.floats) and not latest)):
             legend = []
-            if show.critical_path:
-                legend.append(r"\tikz\fill[black!80] (0,0) rectangle (0.45,0.18); critical task")
-            legend.append(r"\tikz\fill[gray!45] (0,0) rectangle (0.45,0.18); task")
-            if show.floats and not latest:
-                legend.append(r"\tikz\draw[dashed] (0,0.09) -- (0.45,0.09); total float")
-            out.append(rf"\node[anchor=west, font=\scriptsize] at ({-lab_w:.2f},{-n * rh - 0.45:.3f}) {{{SEP.join(legend)}}};")
+            if wanted("critical_path", show.critical_path):
+                legend.append(swatch(r"\tikz\fill[black!80] (0,0) rectangle (0.45,0.18);", "bars", "critical_path") + " critical task")
+            legend.append(swatch(r"\tikz\fill[gray!45] (0,0) rectangle (0.45,0.18);", "bars") + " task")
+            if wanted("floats", show.floats) and not latest:
+                legend.append(swatch(r"\tikz\draw[dashed] (0,0.09) -- (0.45,0.09);", "floats") + " total float")
+            with part("legend"):
+                out.append(rf"\node[anchor=west, font=\scriptsize] at ({-lab_w:.2f},{-n * rh - 0.45:.3f}) {{{SEP.join(legend)}}};")
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
 
@@ -311,25 +352,32 @@ class _Figure:
         ymax = int(math.ceil(ymax / ystep) * ystep)
         cw = max(0.26, min(0.62, 15.0 / columns))
         yh = min(0.45, 8.0 / ymax)
-        out = [r"\begin{tikzpicture}[font=\small]",
-               rf"\draw[gray!50, line width=0.3pt, xstep={cw:.3f}, ystep={yh * ystep:.3f}] (0,0) grid "
-               rf"({columns * cw:.3f},{ymax * yh:.3f});",
-               rf"\draw[->, line width=0.7pt] (0,0) -- ({columns * cw + 0.5:.3f},0) node[right, font=\footnotesize] "
-               rf"{{t ({self.spec.duration_unit})}};",
-               rf"\draw[->, line width=0.7pt] (0,0) -- (0,{ymax * yh + 0.5:.3f}) node[above, font=\footnotesize] "
-               r"{Workers};"]
+        out = Parts([r"\begin{tikzpicture}[font=\small]"])
+        with part("grid"):
+            out.append(rf"\draw[gray!50, line width=0.3pt, xstep={cw:.3f}, ystep={yh * ystep:.3f}] (0,0) grid "
+                       rf"({columns * cw:.3f},{ymax * yh:.3f});")
+        with part("axis", "time_axis"):
+            out.append(rf"\draw[->, line width=0.7pt] (0,0) -- ({columns * cw + 0.5:.3f},0) node[right, "
+                       rf"font=\footnotesize] {{t ({self.spec.duration_unit})}};")
+        with part("axis", "workers_axis"):
+            out.append(rf"\draw[->, line width=0.7pt] (0,0) -- (0,{ymax * yh + 0.5:.3f}) node[above, "
+                       r"font=\footnotesize] {Workers};")
         tstep = 1 if columns <= 32 else (2 if columns <= 60 else 5)
         for k in range(0, columns + 1, tstep):
-            out.append(rf"\draw ({k * cw:.3f},0) -- ({k * cw:.3f},-0.08) node[below, font=\scriptsize] {{{k}}};")
+            with part("axis", "tick_labels"):
+                out.append(rf"\draw ({k * cw:.3f},0) -- ({k * cw:.3f},-0.08) node[below, font=\scriptsize] {{{k}}};")
         for v in range(0, ymax + 1, ystep):
-            out.append(rf"\draw (0,{v * yh:.3f}) -- (-0.08,{v * yh:.3f}) node[left, font=\scriptsize] {{{v}}};")
-        if self.show.curve:
+            with part("axis", "tick_labels"):
+                out.append(rf"\draw (0,{v * yh:.3f}) -- (-0.08,{v * yh:.3f}) node[left, font=\scriptsize] {{{v}}};")
+        if wanted("curve", self.show.curve):
             path = ["(0,0)"]
             for k, v in enumerate(profile):
                 path += [f"({k * cw:.3f},{v * yh:.3f})", f"({(k + 1) * cw:.3f},{v * yh:.3f})"]
             path.append(f"({columns * cw:.3f},0)")
-            out.append(rf"\fill[gray!25] {' -- '.join(path)} -- cycle;")
-            out.append(rf"\draw[line width=1.1pt] {' -- '.join(path)};")
+            with part("curve", "area"):
+                out.append(rf"\fill[gray!25] {' -- '.join(path)} -- cycle;")
+            with part("curve"):
+                out.append(rf"\draw[line width=1.1pt] {' -- '.join(path)};")
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
 

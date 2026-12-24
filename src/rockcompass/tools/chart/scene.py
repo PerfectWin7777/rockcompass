@@ -12,6 +12,7 @@ from typing import List, Optional, Sequence, Tuple
 
 from ...render.escape import safe_mixed
 from ...scene import P, Scene
+from ...style import no_styling, part, stack
 from .._axis import Axis, AxisTicks, LegendEntry, draw_mark, smooth_path
 from . import stats
 from .schema import DEFAULT_PALETTE, ChartSpec
@@ -69,6 +70,7 @@ class ChartScene:
     def legend(self, name: Optional[str], entry: LegendEntry) -> None:
         if self.c.legend and name:
             entry.text = self.text(name)
+            entry.names = stack()
             self.entries.append(entry)
 
     def finish(self, x_label: str = "", y_label: str = "", middle: bool = False) -> Scene:
@@ -113,6 +115,10 @@ class ChartScene:
     def node(self, x: float, y: float, text: str, options: str) -> None:
         self.scene.node(self.p(x, y), text, options)
 
+    def series(self, index: int, name: Optional[str]):
+        """The part of one series: its number, and its own name when it has one."""
+        return part("series", f"series_{index + 1}", *([name] if name else []))
+
     # -- charts -------------------------------------------------------------------------------
     def build(self) -> Scene:
         return getattr(self, "_" + self.chart.type)()
@@ -131,12 +137,12 @@ class ChartScene:
                 value = s.values[i]
                 if chart.stacked:
                     a, b = i + 1 - chart.bar_width / 2, i + 1 + chart.bar_width / 2
-                    rects.append((a, b, base, base + value, colors[j], value))
+                    rects.append((a, b, base, base + value, colors[j], value, i, j))
                     base += value
                 else:
                     w = chart.bar_width / k
                     a = i + 1 - chart.bar_width / 2 + j * w
-                    rects.append((a, a + w, 0.0, value, colors[j], value))
+                    rects.append((a, a + w, 0.0, value, colors[j], value, i, j))
             totals[i] = base
         values = [r[3] for r in rects] + [r[2] for r in rects]
         v_range = (self.c.x_range if chart.horizontal else self.c.y_range) or _value_range(min(values), max(values))
@@ -154,29 +160,33 @@ class ChartScene:
             rotate = "rotate=35, anchor=north east" if max(len(c) for c in chart.categories) > 10 and n > 4 else ""
             self.frame(c_range, v_range, "y", x_ticks=ticks, x_marks=False, x_label_options=rotate)
         for j, s in enumerate(chart.series):
-            self.legend(s.name, LegendEntry("", image="area", options=f"fill={colors[j]}, draw={mix(colors[j], 60, 'black')}"))
+            with self.series(j, s.name):
+                self.legend(s.name, LegendEntry("", image="area", options=f"fill={colors[j]}, draw={mix(colors[j], 60, 'black')}"))
 
         def at(value: float, place: float) -> Tuple[float, float]:
             return (value, place) if chart.horizontal else (place, value)
 
-        for a, b, low, high, color, value in rects:
+        for a, b, low, high, color, value, i, j in rects:
             middle = pos((a + b) / 2)
             p, q = middle - (b - a) / 2, middle + (b - a) / 2
-            self.scene.rect(self.p(*at(low, p)), self.p(*at(high, q)),
-                            f"fill={color}, draw={mix(color, 60, 'black')}", "filldraw")
+            with part("bars", chart.categories[i], f"series_{j + 1}", *([chart.series[j].name] if chart.series[j].name else [])):
+                self.scene.rect(self.p(*at(low, p)), self.p(*at(high, q)),
+                                f"fill={color}, draw={mix(color, 60, 'black')}", "filldraw")
             if not chart.value_labels:
                 continue
-            if chart.stacked:
-                if abs(high - low) > 0.06 * (v_range[1] - v_range[0]):
-                    self.node(*at((low + high) / 2, middle), _math(value, d), "font=\\scriptsize, white")
-            elif chart.horizontal:
-                self.node(*at(value, middle), _math(value, d), f"anchor={'west' if value >= 0 else 'east'}, font=\\footnotesize")
-            else:
-                self.node(*at(value, middle), _math(value, d), f"anchor={'south' if value >= 0 else 'north'}, font=\\footnotesize")
+            with part("value_labels", chart.categories[i]):
+                if chart.stacked:
+                    if abs(high - low) > 0.06 * (v_range[1] - v_range[0]):
+                        self.node(*at((low + high) / 2, middle), _math(value, d), "font=\\scriptsize, white")
+                elif chart.horizontal:
+                    self.node(*at(value, middle), _math(value, d), f"anchor={'west' if value >= 0 else 'east'}, font=\\footnotesize")
+                else:
+                    self.node(*at(value, middle), _math(value, d), f"anchor={'south' if value >= 0 else 'north'}, font=\\footnotesize")
         if chart.stacked and chart.value_labels:
             for i, total in enumerate(totals):
                 anchor = "west" if chart.horizontal else "south"
-                self.node(*at(total, pos(i + 1)), _math(total, d), f"anchor={anchor}, font=\\footnotesize\\bfseries")
+                with part("value_labels", "totals"):
+                    self.node(*at(total, pos(i + 1)), _math(total, d), f"anchor={anchor}, font=\\footnotesize\\bfseries")
         return self.finish()
 
     def _stem(self) -> Scene:
@@ -192,16 +202,21 @@ class ChartScene:
         self.frame(x_range, y_range, "y", x_ticks=x_ticks)
         k = len(chart.series)
         for j, s in enumerate(chart.series):
-            color = self.color(j, s.color)
-            shift = (j - (k - 1) / 2) * 0.12 * gap
-            points = [(x + shift, v) for x, v in zip(chart.x, s.values)]
-            for x, v in points:
-                self.scene.line([self.p(x, 0), self.p(x, v)], f"draw={color}, very thick")
-            self.marks(points, s.mark, color)
-            self.legend(s.name, self.mark_entry(s.mark, color, None))
-            if chart.value_labels:
+            with self.series(j, s.name):
+                color = self.color(j, s.color)
+                shift = (j - (k - 1) / 2) * 0.12 * gap
+                points = [(x + shift, v) for x, v in zip(chart.x, s.values)]
                 for x, v in points:
-                    self.node(x, v, _math(v, d), f"anchor={'south' if v >= 0 else 'north'}, font=\\footnotesize, yshift=1pt")
+                    with part("stems"):
+                        self.scene.line([self.p(x, 0), self.p(x, v)], f"draw={color}, very thick")
+                with part("points"):
+                    self.marks(points, s.mark, color)
+                with part("points"):
+                    self.legend(s.name, self.mark_entry(s.mark, color, None))
+                if chart.value_labels:
+                    for x, v in points:
+                        with part("value_labels"):
+                            self.node(x, v, _math(v, d), f"anchor={'south' if v >= 0 else 'north'}, font=\\footnotesize, yshift=1pt")
         return self.finish()
 
     def _histogram(self) -> Scene:
@@ -219,18 +234,21 @@ class ChartScene:
         bounds = sorted({b.lower for b in bars} | {b.upper for b in bars})
         x_ticks = AxisTicks(explicit=[(x, None) for x in bounds]) if not self.c.x_step else None
         self.frame(x_range, y_range, "y", x_ticks=x_ticks)
-        for b in bars:
-            self.scene.rect(self.p(b.lower, 0), self.p(b.upper, b.height), f"fill={chart.color}, draw=black", "filldraw")
+        for k, b in enumerate(bars, start=1):
+            with part("bars", f"class_{k}"):
+                self.scene.rect(self.p(b.lower, 0), self.p(b.upper, b.height), f"fill={chart.color}, draw=black", "filldraw")
             if chart.value_labels:
-                self.node((b.lower + b.upper) / 2, b.height, _math(b.count, d), "anchor=south, font=\\footnotesize")
+                with part("value_labels", f"value_{k}"):
+                    self.node((b.lower + b.upper) / 2, b.height, _math(b.count, d), "anchor=south, font=\\footnotesize")
         if chart.polygon:
             first, last = bars[0], bars[-1]
             points = [(first.lower - (first.upper - first.lower) / 2, 0.0)]
             points += [((b.lower + b.upper) / 2, b.height) for b in bars]
             points.append((last.upper + (last.upper - last.lower) / 2, 0.0))
             color = "red!80!black"
-            self.scene.line([self.p(x, y) for x, y in points], f"draw={color}, thick")
-            self.marks(points, "*", color, size=1.5)
+            with part("polygon"):
+                self.scene.line([self.p(x, y) for x, y in points], f"draw={color}, thick")
+                self.marks(points, "*", color, size=1.5)
         return self.finish(y_label="Frequency density" if density else "Count")
 
     def _line(self) -> Scene:
@@ -243,15 +261,18 @@ class ChartScene:
         y_range = self.c.y_range or _pad(min(ys), max(ys), 0.12)
         self.frame(x_range, y_range, "both")
         for j, s in enumerate(chart.series):
-            color = self.color(j, s.color)
-            options = self.plot_options(color, s.line)
-            points = [self.p(x, y) for x, y in s.points]
-            if s.smooth and len(points) > 2:
-                self.scene.draw(smooth_path(points), options)
-            else:
-                self.scene.line(points, options)
-            self.marks(s.points, s.mark, color)
-            self.legend(s.name, self.mark_entry(s.mark, color, options))
+            with self.series(j, s.name):
+                color = self.color(j, s.color)
+                options = self.plot_options(color, s.line)
+                points = [self.p(x, y) for x, y in s.points]
+                with part("curves"):
+                    if s.smooth and len(points) > 2:
+                        self.scene.draw(smooth_path(points), options)
+                    else:
+                        self.scene.line(points, options)
+                with part("points"):
+                    self.marks(s.points, s.mark, color)
+                self.legend(s.name, self.mark_entry(s.mark, color, options))
         return self.finish()
 
     def _scatter(self) -> Scene:
@@ -264,9 +285,12 @@ class ChartScene:
         y_range = self.c.y_range or _pad(min(ys), max(ys), 0.12)
         self.frame(x_range, y_range, "both")
         for j, s in enumerate(chart.series):
-            color = self.color(j, s.color)
-            self.marks(s.points, s.mark, color)
-            self.legend(s.name, self.mark_entry(s.mark, color, None))
+            with self.series(j, s.name):
+                color = self.color(j, s.color)
+                with part("points"):
+                    self.marks(s.points, s.mark, color)
+                with part("points"):
+                    self.legend(s.name, self.mark_entry(s.mark, color, None))
         reg = chart.regression
         if reg and reg.show:
             fit = stats.regression(points)
@@ -274,14 +298,17 @@ class ChartScene:
             equation = f"y = {num(fit.slope, max(d, 2))}x {sign} {num(abs(fit.intercept), max(d, 2))}"
             a, b = x_range
             options = f"draw={reg.color}, thick"
-            self.scene.line([self.p(a, fit.slope * a + fit.intercept), self.p(b, fit.slope * b + fit.intercept)], options)
+            with part("regression"):
+                self.scene.line([self.p(a, fit.slope * a + fit.intercept), self.p(b, fit.slope * b + fit.intercept)], options)
             if self.c.legend and reg.equation_in_legend:
-                self.entries.append(LegendEntry(f"${equation}$", options=options))
+                with part("regression"):
+                    self.entries.append(LegendEntry(f"${equation}$", options=options, names=stack()))
             if reg.mean_point:
-                draw_mark(self.scene, "square*", self.p(fit.mean_x, fit.mean_y), 2.2,
-                          f"draw={reg.color}, fill={reg.color}")
-                self.node(fit.mean_x, fit.mean_y, self.text(reg.mean_point_label),
-                          f"anchor=north west, {reg.color}, font=\\small")
+                with part("regression", "mean_point"):
+                    draw_mark(self.scene, "square*", self.p(fit.mean_x, fit.mean_y), 2.2,
+                              f"draw={reg.color}, fill={reg.color}")
+                    self.node(fit.mean_x, fit.mean_y, self.text(reg.mean_point_label),
+                              f"anchor=north west, {reg.color}, font=\\small")
         return self.finish()
 
     def _boxplot(self) -> Scene:
@@ -308,22 +335,29 @@ class ChartScene:
 
         h, cap = 0.25, 0.12
         for i, (b, s) in enumerate(zip(boxes, chart.series)):
-            color = self.color(i, s.color)
-            dark = mix(color, 70, "black")
-            p = k - i if chart.horizontal else i + 1
-            self.scene.rect(P_(b.q1, p - h), P_(b.q3, p + h), f"fill={mix(color, 20, 'white')}, draw={dark}, thick", "filldraw")
-            self.scene.line([P_(b.median, p - h), P_(b.median, p + h)], f"draw={dark}, very thick")
-            for end, edge in ((b.whisker_low, b.q1), (b.whisker_high, b.q3)):
-                self.scene.line([P_(edge, p), P_(end, p)], f"draw={dark}, thick")
-                self.scene.line([P_(end, p - cap), P_(end, p + cap)], f"draw={dark}, thick")
-            for v in b.outliers:
-                self.scene.circle(P_(v, p), 2 * PT, f"draw={dark}, fill=white", "filldraw")
-            if chart.show_mean and b.mean is not None:
-                self.scene.node(P_(b.mean, p), "$\\times$", f"{dark}, inner sep=0pt")
-            if chart.value_labels:
-                anchor = "north" if chart.horizontal else "east"
-                for value in sorted({b.whisker_low, b.q1, b.median, b.q3, b.whisker_high}):
-                    self.scene.node(P_(value, p - h - 0.02), _math(value, d), f"anchor={anchor}, font=\\scriptsize, inner sep=2pt")
+            with part("series", f"series_{i + 1}", *([b.name] if b.name else [])):
+                color = self.color(i, s.color)
+                dark = mix(color, 70, "black")
+                p = k - i if chart.horizontal else i + 1
+                with part("boxes"):
+                    self.scene.rect(P_(b.q1, p - h), P_(b.q3, p + h), f"fill={mix(color, 20, 'white')}, draw={dark}, thick", "filldraw")
+                with part("medians"):
+                    self.scene.line([P_(b.median, p - h), P_(b.median, p + h)], f"draw={dark}, very thick")
+                for end, edge in ((b.whisker_low, b.q1), (b.whisker_high, b.q3)):
+                    with part("whiskers"):
+                        self.scene.line([P_(edge, p), P_(end, p)], f"draw={dark}, thick")
+                        self.scene.line([P_(end, p - cap), P_(end, p + cap)], f"draw={dark}, thick")
+                for v in b.outliers:
+                    with part("outliers"):
+                        self.scene.circle(P_(v, p), 2 * PT, f"draw={dark}, fill=white", "filldraw")
+                if chart.show_mean and b.mean is not None:
+                    with part("means"):
+                        self.scene.node(P_(b.mean, p), "$\\times$", f"{dark}, inner sep=0pt")
+                if chart.value_labels:
+                    anchor = "north" if chart.horizontal else "east"
+                    for value in sorted({b.whisker_low, b.q1, b.median, b.q3, b.whisker_high}):
+                        with part("value_labels"):
+                            self.scene.node(P_(value, p - h - 0.02), _math(value, d), f"anchor={anchor}, font=\\scriptsize, inner sep=2pt")
         return self.finish()
 
     def _periodic(self) -> Scene:
@@ -344,28 +378,32 @@ class ChartScene:
             for j, s in enumerate(chart.signals):
                 for sign in (1, -1):
                     level = s.offset + sign * s.amplitude
-                    scene.line([self.p(t0 * scale, level), self.p(t1 * scale, level)],
-                               f"densely dotted, draw={self.color(j, s.color)}")
+                    with self.series(j, s.name), part("amplitude_lines"):
+                        scene.line([self.p(t0 * scale, level), self.p(t1 * scale, level)],
+                                   f"densely dotted, draw={self.color(j, s.color)}")
         for j, s in enumerate(chart.signals):
-            color = self.color(j, s.color)
-            options = self.plot_options(color, s.line)
-            if s.waveform in ("sine", "cosine"):
-                samples = int(min(1500, max(200, 60 * (t1 - t0) / s.T)))
-                points = []
-                for i in range(samples):
-                    t = t0 + (t1 - t0) * i / (samples - 1)
-                    points.append(self.p(t * scale, stats.signal_value(s, t)))
-            else:
-                points = [self.p(t * scale, v) for t, v in stats.polyline(s, t0, t1)]
-            scene.line(points, options)
-            self.legend(s.name, LegendEntry("", options=options))
-            if s.envelope:
-                for sign in (1, -1):
-                    pts = []
-                    for i in range(80):
-                        t = t0 + (t1 - t0) * i / 79
-                        pts.append(self.p(t * scale, s.offset + sign * s.amplitude * math.exp(-t / s.damping)))
-                    scene.line(pts, f"draw={color}, dashed, thin")
+            with self.series(j, s.name):
+                color = self.color(j, s.color)
+                options = self.plot_options(color, s.line)
+                if s.waveform in ("sine", "cosine"):
+                    samples = int(min(1500, max(200, 60 * (t1 - t0) / s.T)))
+                    points = []
+                    for i in range(samples):
+                        t = t0 + (t1 - t0) * i / (samples - 1)
+                        points.append(self.p(t * scale, stats.signal_value(s, t)))
+                else:
+                    points = [self.p(t * scale, v) for t, v in stats.polyline(s, t0, t1)]
+                with part("curves"):
+                    scene.line(points, options)
+                    self.legend(s.name, LegendEntry("", options=options))
+                if s.envelope:
+                    for sign in (1, -1):
+                        pts = []
+                        for i in range(80):
+                            t = t0 + (t1 - t0) * i / 79
+                            pts.append(self.p(t * scale, s.offset + sign * s.amplitude * math.exp(-t / s.damping)))
+                        with part("envelope"):
+                            scene.line(pts, f"draw={color}, dashed, thin")
         if chart.period_mark:
             s = chart.signals[0]
             start = _next_peak(s, t0 + 0.2 * (t1 - t0))
@@ -374,8 +412,9 @@ class ChartScene:
             if start + s.T <= t1:
                 y = s.offset + s.amplitude * 1.12
                 a, b = start * scale, (start + s.T) * scale
-                self._span(a, b, y, stats.signal_value(s, start), stats.signal_value(s, start + s.T),
-                           f"$T = {num(s.T * scale, d)}$ {unit_text}", "above")
+                with part("period_mark", "T"):
+                    self._span(a, b, y, stats.signal_value(s, start), stats.signal_value(s, start + s.T),
+                               f"$T = {num(s.T * scale, d)}$ {unit_text}", "above")
         if chart.phase_shift:
             names = [s.name for s in chart.signals]
             ref, other = (chart.signals[names.index(n)] for n in chart.phase_shift.between)
@@ -390,14 +429,16 @@ class ChartScene:
                 if max(a, b) <= t1:
                     text = (f"$\\Delta t = {num(abs(shift) * scale, d)}$ {unit_text}, "
                             f"$\\varphi = {num(math.degrees(abs(delta)), 1)}^\\circ$")
-                    self._span(a * scale, b * scale, top * 1.2, stats.signal_value(ref, a),
-                               stats.signal_value(other, b), text, "above=2pt")
+                    with part("phase_shift"):
+                        self._span(a * scale, b * scale, top * 1.2, stats.signal_value(ref, a),
+                                   stats.signal_value(other, b), text, "above=2pt")
         return self.finish(x_label=f"$t$ ({unit_text})", y_label="$u$" if not self.c.y_label else "", middle=True)
 
     def _span(self, a: float, b: float, y: float, ya: float, yb: float, text: str, above: str) -> None:
         """Dotted guides from the signal up to ``y`` and an arrow between them, with its text."""
-        self.scene.line([self.p(a, ya), self.p(a, y)], "densely dotted, gray")
-        self.scene.line([self.p(b, yb), self.p(b, y)], "densely dotted, gray")
+        with part("guides"):
+            self.scene.line([self.p(a, ya), self.p(a, y)], "densely dotted, gray")
+            self.scene.line([self.p(b, yb), self.p(b, y)], "densely dotted, gray")
         self.scene.draw(P().move(self.p(a, y)).line(self.p(b, y)), "<->, >=stealth, thick")
         middle = self.p((a + b) / 2, y)
         # A node on the thick arrow: its outer sep is half that line width.
@@ -407,4 +448,6 @@ class ChartScene:
         from ...scene.reader import from_tikz
         from .tool import _render
 
-        return from_tikz("\n".join(_render(self.spec)[0]))
+        lines = _render(self.spec)[0]
+        with no_styling():                                                   # the lines have their looks
+            return from_tikz("\n".join(lines))

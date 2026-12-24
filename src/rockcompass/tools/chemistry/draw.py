@@ -66,6 +66,17 @@ class Label:
     charge: str
 
 
+class _Named:
+    """Lines of TikZ, each kept with the names of what it draws."""
+
+    def __init__(self) -> None:
+        self.items: List[Tuple[Tuple[str, ...], str]] = []
+        self.names: Tuple[str, ...] = ()
+
+    def append(self, line: str) -> None:
+        self.items.append((self.names, line))
+
+
 class MoleculeDrawing:
     def __init__(self, mol: Molecule, layout: Layout, display: str, bond_length: float,
                  aromatic: str = "kekule", prefix: str = "a"):
@@ -199,9 +210,10 @@ class MoleculeDrawing:
         return 1 if total > 0 else -1
 
     # ------------------------------------------------------------ TikZ
-    def tikz(self, shift: Point = (0.0, 0.0), indent: str = "  ") -> List[str]:
+    def tikz(self, shift: Point = (0.0, 0.0), indent: str = "  ") -> List[Tuple[Tuple[str, ...], str]]:
+        """The lines of the drawing, each with the names of the bond or atom it draws."""
         sx, sy = shift
-        lines: List[str] = []
+        lines = _Named()
         q = lambda pt: f"({_n(pt[0] + sx)},{_n(pt[1] + sy)})"
         style = "line width=0.6pt, line cap=round"
         for bd in self.mol.bonds:
@@ -214,6 +226,9 @@ class MoleculeDrawing:
             nx, ny = -dy / length, dx / length
             key = (min(a, b), max(a, b))
             order = 1 if key in self.circle_bonds else bd.order
+            lines.names = ("bonds", {1: "single_bonds", 2: "double_bonds", 3: "triple_bonds"}.get(order, "bonds"),
+                           "bond_" + "_".join(sorted((self.mol.atoms[a].element, self.mol.atoms[b].element))),
+                           f"bond_{self.mol.bonds.index(bd) + 1}")
             if order == 1:
                 lines.append(f"{indent}\\draw[{style}] {q(s)} -- {q(e)};")
             elif order == 3:
@@ -246,6 +261,7 @@ class MoleculeDrawing:
                     for sign in (1, -1):
                         o = (nx * g * sign, ny * g * sign)
                         lines.append(f"{indent}\\draw[{style}] {q((s[0] + o[0], s[1] + o[1]))} -- {q((e[0] + o[0], e[1] + o[1]))};")
+        lines.names = ("bonds", "aromatic_circles")
         for ring in self.circles:
             n = len(ring)
             cx = sum(self.p(k)[0] for k in ring) / n
@@ -254,6 +270,7 @@ class MoleculeDrawing:
             lines.append(f"{indent}\\draw[line width=0.6pt] {q((cx, cy))} circle ({_n(apothem * 0.62)});")
         for i, label in self.labels.items():
             name = f"{self.prefix}{i}"
+            lines.names = ("atoms", self.mol.atoms[i].element, f"atom_{i + 1}")
             lines.append(f"{indent}\\node[inner sep=0pt, outer sep=0pt] ({name}) at {q(self.p(i))} {{\\strut {label.element}}};")
             tail = ""
             if label.hydrogens:
@@ -275,7 +292,7 @@ class MoleculeDrawing:
                 lines.append(f"{indent}\\node[inner sep=0pt, outer sep=0pt, anchor=base east] at ({name}.base west) {{{tail}}};")
                 if label.charge:
                     lines.append(f"{indent}\\node[inner sep=0pt, outer sep=0pt, anchor=base west] at ({name}.base east) {{$^{{{label.charge}}}$}};")
-        return lines
+        return lines.items
 
     def _free_angle(self, i: int) -> float:
         """Direction (degrees) of the widest gap between the bonds of atom i, upper right first."""

@@ -82,7 +82,7 @@ class Ce:
         from .latex import _script_size, font_args
 
         self.reader = reader
-        self.font = replace(font, family="serif", bold=False, italic=False, smallcaps=False)
+        self.font = replace(font, family="serif", italic=False, smallcaps=False)
         self.base = font
         self.size = font.size
         self.script = _script_size(font.size)

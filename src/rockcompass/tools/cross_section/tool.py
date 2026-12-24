@@ -9,6 +9,7 @@ import numpy as np
 
 from ...drafting.numbers import signed
 from ...registry import register
+from ...style import Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..stratigraphic_log.symbols import TINTS, pattern
@@ -77,7 +78,7 @@ class _Draw:
         self.s = Section(spec)
         self.lang = spec.language
         self.w = WORDS[self.lang]
-        self.out: List[str] = []
+        self.out: List[str] = Parts()
         blanks = spec.blanks()
         if spec.statement and spec.blank is None:
             blanks = ("topography",) if not self.s.geology else ("depth",)
@@ -125,29 +126,34 @@ class _Draw:
     def draw(self) -> str:
         s, spec, out = self.s, self.spec, self.out
         out.append(r"\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily]")
-        if spec.show.grid:
-            self.grid()
+        if wanted("grid", spec.show.grid):
+            with part("grid"):
+                self.grid()
         show_geo = s.geology and "geology" not in self.blank and "depth" not in self.blank
         if show_geo:
             self.geology()
         elif "topography" not in self.blank and not s.geology:
-            self.ground()
-        if spec.show.surface_geology and not show_geo and "geology" not in self.blank and \
+            with part("ground"):
+                self.ground()
+        if wanted("surface_geology", spec.show.surface_geology) and not show_geo and "geology" not in self.blank and \
                 "topography" not in self.blank:
-            self.strip()
+            with part("surface_geology"):
+                self.strip()
         if s.faults and "geology" not in self.blank:
             self.faults(full=show_geo and "faults" not in self.blank)
         if "topography" not in self.blank:
-            out.append(r"\draw[line width=1.1pt, line join=round] " + _path(self.surface_pts(2)) + ";")
+            with part("topography"):
+                out.append(r"\draw[line width=1.1pt, line join=round] " + _path(self.surface_pts(2)) + ";")
             self.profile_marks()
             self.surface_marks(show_geo)
             self.places()
         elif "profile" in s.inputs and len(s.px) <= 60:
-            self.paper_strip()
+            with part("paper_strip"):
+                self.paper_strip()
         self.wells()
         self.frame()
         bottom = self.notes()
-        if spec.show.legend and "legend" not in self.blank:
+        if wanted("legend", spec.show.legend) and "legend" not in self.blank:
             self.legend(bottom - 0.25)
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
@@ -202,8 +208,14 @@ class _Draw:
             xs = np.linspace(a, b, max(3, int((b - a) / s.L * 120)))
             top = [self.XY(x, float(s.topo(x))) for x in xs]
             bot = [(x, y - band) for x, y in reversed(top)]
-            out.append(rf"\filldraw[fill={self.unit_color(v)}, draw=black, line width=0.3pt] "
-                       f"{_path(top + bot)} -- cycle;")
+            with part("units", v):
+                out.append(rf"\filldraw[fill={self.unit_color(v)}, draw=black, line width=0.3pt] "
+                           f"{_path(top + bot)} -- cycle;")
+
+    def unit_names(self, k: int) -> List[str]:
+        """The names of a unit: its rock, then its own name."""
+        unit = self.spec.units[k]
+        return ["units"] + ([unit.lithology] if unit.lithology else []) + [unit.name]
 
     def unit_color(self, name: str) -> str:
         s = self.s
@@ -244,7 +256,8 @@ class _Draw:
             out.append(r"\begin{scope}")
             out.append(rf"\clip {_path(self.block_poly(b))} -- cycle;")
             if b in s.unknown_blocks:
-                out.append(rf"\fill[black!6] {_p((0, 0))} rectangle {_p((self.Wf, self.Hf))};")
+                with part("unknown_block"):
+                    out.append(rf"\fill[black!6] {_p((0, 0))} rectangle {_p((self.Wf, self.Hf))};")
                 out.append(r"\end{scope}")
                 continue
             for k in range(s.n):
@@ -259,9 +272,10 @@ class _Draw:
                 ys = [p[1] for p in poly]
                 path = _path(poly) + " -- cycle"
                 col = self.colors[k]
-                if col != "white":
-                    out.append(rf"\fill[{col}] {path};")
-                lith = spec.units[k].lithology
+                with part(*self.unit_names(k)):
+                    if col != "white":
+                        out.append(rf"\fill[{col}] {path};")
+                    lith = spec.units[k].lithology
                 if lith:
                     out.append(rf"\begin{{scope}}\clip {path};")
                     xs_t = X[thick]
@@ -282,7 +296,8 @@ class _Draw:
                 uncon = spec.units[k].unconformity
                 style = "line width=1.1pt, decorate, decoration={snake, amplitude=0.5pt, segment length=4pt}" \
                     if uncon else "line width=0.55pt"
-                out.append(rf"\draw[{style}] " + _path([self.XY(x, v) for x, v in zip(X, z)]) + ";")
+                with part("contacts", "unconformity" if uncon else f"base_{spec.units[k].name}"):
+                    out.append(rf"\draw[{style}] " + _path([self.XY(x, v) for x, v in zip(X, z)]) + ";")
             out.append(r"\end{scope}")
         for d in spec.dykes:
             self.dyke(d)
@@ -290,8 +305,9 @@ class _Draw:
             k = s.index[body.unit]
             pts = [self.XY(x * s.f, z) for x, z in body.points]
             path = _path(pts) + " -- cycle"
-            out.append(rf"\fill[{self.colors[k]}] {path};")
-            lith = spec.units[k].lithology
+            with part("bodies", *self.unit_names(k)):
+                out.append(rf"\fill[{self.colors[k]}] {path};")
+                lith = spec.units[k].lithology
             if lith:
                 xs = [p[0] for p in pts]
                 ys = [p[1] for p in pts]
@@ -299,13 +315,15 @@ class _Draw:
                 out.extend(render(pattern(lith, min(xs), min(ys), max(xs), max(ys), symbols=spec.symbols,
                                           seed=31 + k), "black!80"))
                 out.append(r"\end{scope}")
-            out.append(rf"\draw[line width=0.7pt] {path};")
+            with part("bodies", "contacts"):
+                out.append(rf"\draw[line width=0.7pt] {path};")
             cx, cy = sum(xs := [p[0] for p in pts]) / len(pts), sum(p[1] for p in pts) / len(pts)
-            if spec.show.labels and "labels" not in self.blank:
-                out.append(rf"\node[font=\scriptsize\bfseries, fill=white, fill opacity=0.7, text opacity=1, "
-                           rf"inner sep=1pt] at {_p((cx, cy))} {{{safe_text(body.unit, 20)}}};")
+            if wanted("labels", spec.show.labels) and "labels" not in self.blank:
+                with part("labels", f"label_{body.unit}"):
+                    out.append(rf"\node[font=\scriptsize\bfseries, fill=white, fill opacity=0.7, text opacity=1, "
+                               rf"inner sep=1pt] at {_p((cx, cy))} {{{safe_text(body.unit, 20)}}};")
         out.append(r"\end{scope}")
-        if spec.show.labels and "labels" not in self.blank:
+        if wanted("labels", spec.show.labels) and "labels" not in self.blank:
             self.unit_labels()
 
     def spot(self, b: int, k: int, idx) -> None:
@@ -334,8 +352,9 @@ class _Draw:
                 continue
             placed.append((X, Y))
             name = safe_text(self.spec.units[k].name, 20)
-            self.out.append(rf"\node[font=\scriptsize\bfseries, fill=white, fill opacity=0.75, text opacity=1, "
-                            rf"inner sep=1pt, rounded corners=1pt] at {_p((X, Y))} {{{name}}};")
+            with part("labels", f"label_{self.spec.units[k].name}"):
+                self.out.append(rf"\node[font=\scriptsize\bfseries, fill=white, fill opacity=0.75, text opacity=1, "
+                                rf"inner sep=1pt, rounded corners=1pt] at {_p((X, Y))} {{{name}}};")
 
     def dyke(self, d) -> None:
         s, out = self.s, self.out
@@ -350,44 +369,48 @@ class _Draw:
         pts = [self.XY(float(fl.x_at(zt)) - half, zt), self.XY(float(fl.x_at(zt)) + half, zt),
                self.XY(float(fl.x_at(zb)) + half, zb), self.XY(float(fl.x_at(zb)) - half, zb)]
         path = _path(pts) + " -- cycle"
-        out.append(rf"\fill[{self.colors[k]}] {path};")
-        lith = self.spec.units[k].lithology
-        if lith:
-            xs = [p[0] for p in pts]
-            out.append(rf"\begin{{scope}}\clip {path};")
-            out.extend(render(pattern(lith, min(xs), 0, max(xs), self.Hf, symbols=self.spec.symbols, seed=3 + k),
-                              "black!80"))
-            out.append(r"\end{scope}")
-        out.append(rf"\draw[line width=0.6pt] {_path(pts[:1] + pts[3:])} {_path(pts[1:3])};".replace(
-            ") (", ") (", 1))
+        with part("dykes", *self.unit_names(k)):
+            out.append(rf"\fill[{self.colors[k]}] {path};")
+            lith = self.spec.units[k].lithology
+            if lith:
+                xs = [p[0] for p in pts]
+                out.append(rf"\begin{{scope}}\clip {path};")
+                out.extend(render(pattern(lith, min(xs), 0, max(xs), self.Hf, symbols=self.spec.symbols, seed=3 + k),
+                                  "black!80"))
+                out.append(r"\end{scope}")
+        with part("dykes", "contacts"):
+            out.append(rf"\draw[line width=0.6pt] {_path(pts[:1] + pts[3:])} {_path(pts[1:3])};".replace(
+                ") (", ") (", 1))
 
     def faults(self, full: bool) -> None:
         s, out = self.s, self.out
         surf = self.surface_pts(2)
         for fl in s.faults:
-            if full:
-                zs = np.linspace(fl.z0, s.bottom, 40)
-                pts = [self.XY(float(fl.x_at(z)), z) for z in zs]
-                pts = [(min(max(x, 0), self.Wf), y) for x, y in pts]
-                out.append(r"\begin{scope}")
-                out.append(rf"\clip {_path(surf)} -- {_p((surf[-1][0], 0))} -- {_p((surf[0][0], 0))} -- cycle;")
-                out.append(rf"\draw[{FAULT_COLOR}, line width=1.4pt] {_path(pts)};")
-                out.append(r"\end{scope}")
-                if fl.delta is not None and abs(fl.delta) > 1e-9:
-                    self.fault_arrows(fl)
-                elif fl.delta is None:
-                    zm = fl.z0 - 0.35 * (fl.z0 - s.bottom)
-                    X, Y = self.XY(float(fl.x_at(zm)), zm)
-                    out.append(rf"\node[font=\scriptsize\bfseries, text={FAULT_COLOR}, fill=white, inner sep=1pt] "
-                               rf"at {_p((X, Y))} {{?}};")
-            else:
+            with part("faults", fl.label or ("F" if len(s.faults) == 1 else f"F_{s.faults.index(fl) + 1}")):
+                if full:
+                    zs = np.linspace(fl.z0, s.bottom, 40)
+                    pts = [self.XY(float(fl.x_at(z)), z) for z in zs]
+                    pts = [(min(max(x, 0), self.Wf), y) for x, y in pts]
+                    out.append(r"\begin{scope}")
+                    out.append(rf"\clip {_path(surf)} -- {_p((surf[-1][0], 0))} -- {_p((surf[0][0], 0))} -- cycle;")
+                    out.append(rf"\draw[{FAULT_COLOR}, line width=1.4pt] {_path(pts)};")
+                    out.append(r"\end{scope}")
+                    if fl.delta is not None and abs(fl.delta) > 1e-9:
+                        with part("fault_arrows"):
+                            self.fault_arrows(fl)
+                    elif fl.delta is None:
+                        zm = fl.z0 - 0.35 * (fl.z0 - s.bottom)
+                        X, Y = self.XY(float(fl.x_at(zm)), zm)
+                        out.append(rf"\node[font=\scriptsize\bfseries, text={FAULT_COLOR}, fill=white, inner sep=1pt] "
+                                   rf"at {_p((X, Y))} {{?}};")
+                else:
+                    X, Y = self.XY(fl.x, fl.z0)
+                    out.append(rf"\draw[{FAULT_COLOR}, line width=1.4pt] {_p((X, Y + 0.05))} -- {_p((X, Y - 0.35))};")
                 X, Y = self.XY(fl.x, fl.z0)
-                out.append(rf"\draw[{FAULT_COLOR}, line width=1.4pt] {_p((X, Y + 0.05))} -- {_p((X, Y - 0.35))};")
-            X, Y = self.XY(fl.x, fl.z0)
-            label = safe_text(fl.label, 20) if fl.label else ("F" if len(s.faults) == 1 else
-                                                              f"F{s.faults.index(fl) + 1}")
-            out.append(rf"\node[font=\scriptsize\bfseries, text={FAULT_COLOR}, anchor=south] at "
-                       rf"{_p((X, Y + 0.12))} {{{label}}};")
+                label = safe_text(fl.label, 20) if fl.label else ("F" if len(s.faults) == 1 else
+                                                                  f"F{s.faults.index(fl) + 1}")
+                out.append(rf"\node[font=\scriptsize\bfseries, text={FAULT_COLOR}, anchor=south] at "
+                           rf"{_p((X, Y + 0.12))} {{{label}}};")
 
     def fault_arrows(self, fl) -> None:
         """Half arrows on both sides of a fault, showing which block went down."""
@@ -420,17 +443,19 @@ class _Draw:
         if "profile" not in s.inputs:
             return
         pts = [self.XY(x, z) for x, z in zip(s.px, s.pz)]
-        if spec.show.points:
-            out.append(r"\fill " + " ".join(f"{_p(q)} circle (0.045)" for q in pts) + ";")
-        if spec.show.slopes and len(pts) <= 60:
+        if wanted("points", spec.show.points):
+            with part("points"):
+                out.append(r"\fill " + " ".join(f"{_p(q)} circle (0.045)" for q in pts) + ";")
+        if wanted("slopes", spec.show.slopes) and len(pts) <= 60:
             for (x0, z0), (x1, z1), a, b in zip(zip(s.px, s.pz), zip(s.px[1:], s.pz[1:]), pts, pts[1:]):
                 if b[0] - a[0] < 0.55:
                     continue
                 pct = 100 * (z1 - z0) / (x1 - x0)
                 ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
                 mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-                out.append(rf"\node[font=\tiny, rotate={_f(ang)}, anchor=south, inner sep=1.5pt, "
-                           rf"text=black!70] at {_p(mid)} {{{signed(f'{pct:+.1f}', self.spec)}\,\%}};")
+                with part("slopes"):
+                    out.append(rf"\node[font=\tiny, rotate={_f(ang)}, anchor=south, inner sep=1.5pt, "
+                               rf"text=black!70] at {_p(mid)} {{{signed(f'{pct:+.1f}', self.spec)}\,\%}};")
 
     def paper_strip(self) -> None:
         """The points of the profile on a strip along the distance axis, to plot the profile by hand."""
@@ -439,7 +464,8 @@ class _Draw:
         for x, z in zip(s.px, s.pz):
             X = self.XY(x, z)[0]
             ticks.append(f"{_p((X, 0))} -- {_p((X, 0.14))}")
-            out.append(rf"\node[font=\tiny, rotate=90, anchor=west, inner sep=1pt] at {_p((X, 0.15))} {{{self.fmt(z)}}};")
+            with part("altitudes"):
+                out.append(rf"\node[font=\tiny, rotate=90, anchor=west, inner sep=1pt] at {_p((X, 0.15))} {{{self.fmt(z)}}};")
         out.append(r"\draw[line width=0.4pt, black!80] " + " ".join(ticks) + ";")
 
     def surface_marks(self, show_geo: bool) -> None:
@@ -448,93 +474,102 @@ class _Draw:
             return
         for c in s.contacts:
             X, Y = self.XY(c.x, c.z)
-            if spec.show.surface_dips and "dips" not in self.blank:
+            if wanted("surface_dips", spec.show.surface_dips) and "dips" not in self.blank:
                 ang = math.atan(c.slope * s.sy / s.sx)
                 dx, dy = 0.45 * math.cos(ang), 0.45 * math.sin(ang)
                 if dy > 0:
                     dx, dy = -dx, -dy
-                if not show_geo:
-                    out.append(rf"\draw[line width=0.9pt] {_p((X, Y))} -- {_p((X + dx, Y + dy))};")
-                else:
-                    out.append(rf"\draw[line width=0.5pt, densely dotted] {_p((X, Y))} -- {_p((X + dx, Y + dy))};")
-                if c.dip is not None:
-                    out.append(rf"\node[font=\tiny, anchor=south, inner sep=1pt] at {_p((X, Y + 0.08))} "
-                               rf"{{{self.fmt(round(c.dip))}\textdegree}};")
+                with part("surface_dips"):
+                    if not show_geo:
+                        out.append(rf"\draw[line width=0.9pt] {_p((X, Y))} -- {_p((X + dx, Y + dy))};")
+                    else:
+                        out.append(rf"\draw[line width=0.5pt, densely dotted] {_p((X, Y))} -- {_p((X + dx, Y + dy))};")
+                    if c.dip is not None:
+                        out.append(rf"\node[font=\tiny, anchor=south, inner sep=1pt] at {_p((X, Y + 0.08))} "
+                                   rf"{{{self.fmt(round(c.dip))}\textdegree}};")
             elif not show_geo:
-                out.append(rf"\draw[line width=0.6pt] {_p((X, Y + 0.08))} -- {_p((X, Y - 0.12))};")
-        if not show_geo and spec.show.labels and "labels" not in self.blank and "geology" not in self.blank:
+                with part("contacts"):
+                    out.append(rf"\draw[line width=0.6pt] {_p((X, Y + 0.08))} -- {_p((X, Y - 0.12))};")
+        if not show_geo and wanted("labels", spec.show.labels) and "labels" not in self.blank and "geology" not in self.blank:
             for a, b, v in s.surface_runs():
                 if v is None or (b - a) * s.sx < 0.45:
                     continue
                 xm = (a + b) / 2
                 X, Y = self.XY(xm, float(s.topo(xm)))
-                out.append(rf"\node[font=\tiny\bfseries, anchor=south, inner sep=1pt] at {_p((X, Y + 0.32))} "
-                           rf"{{{safe_text(v, 16)}}};")
+                with part("labels", f"label_{v}"):
+                    out.append(rf"\node[font=\tiny\bfseries, anchor=south, inner sep=1pt] at {_p((X, Y + 0.32))} "
+                               rf"{{{safe_text(v, 16)}}};")
 
     def places(self) -> None:
         s, out = self.s, self.out
         items = [(x, lab, "point") for x, lab in s.plabels] + \
                 [(p.x * s.f, p.label, p.kind) for p in self.spec.places]
         for x, label, kind in items:
-            if not (s.x0 - 1e-9 <= x <= s.x1 + 1e-9):
-                continue
-            X, Y = self.XY(x, float(s.topo(x)))
-            if kind == "summit":
-                out.append(rf"\fill {_p((X - 0.09, Y + 0.08))} -- {_p((X + 0.09, Y + 0.08))} -- "
-                           rf"{_p((X, Y + 0.24))} -- cycle;")
-                dy = 0.28
-            elif kind == "village":
-                out.append(rf"\filldraw[fill=white, line width=0.5pt] {_p((X - 0.08, Y + 0.06))} rectangle "
-                           rf"{_p((X + 0.08, Y + 0.22))};")
-                dy = 0.26
-            elif kind == "river":
-                out.append(rf"\fill[blue!70] {_p((X, Y))} circle (0.07);")
-                dy = 0.12
-            elif kind == "road":
-                out.append(rf"\draw[line width=0.6pt] {_p((X - 0.06, Y + 0.04))} -- {_p((X - 0.06, Y + 0.2))} "
-                           rf"{_p((X + 0.06, Y + 0.04))} -- {_p((X + 0.06, Y + 0.2))};")
-                dy = 0.24
-            else:
-                out.append(rf"\draw[line width=0.5pt] {_p((X, Y))} -- {_p((X, Y + 0.18))};")
-                dy = 0.2
-            out.append(rf"\node[font=\tiny, anchor=south, inner sep=1pt, align=center] at {_p((X, Y + dy + 0.18))} "
-                       rf"{{{safe_text(label, 30)}}};")
+            with part("places", kind, label):
+                if not (s.x0 - 1e-9 <= x <= s.x1 + 1e-9):
+                    continue
+                X, Y = self.XY(x, float(s.topo(x)))
+                if kind == "summit":
+                    out.append(rf"\fill {_p((X - 0.09, Y + 0.08))} -- {_p((X + 0.09, Y + 0.08))} -- "
+                               rf"{_p((X, Y + 0.24))} -- cycle;")
+                    dy = 0.28
+                elif kind == "village":
+                    out.append(rf"\filldraw[fill=white, line width=0.5pt] {_p((X - 0.08, Y + 0.06))} rectangle "
+                               rf"{_p((X + 0.08, Y + 0.22))};")
+                    dy = 0.26
+                elif kind == "river":
+                    out.append(rf"\fill[blue!70] {_p((X, Y))} circle (0.07);")
+                    dy = 0.12
+                elif kind == "road":
+                    out.append(rf"\draw[line width=0.6pt] {_p((X - 0.06, Y + 0.04))} -- {_p((X - 0.06, Y + 0.2))} "
+                               rf"{_p((X + 0.06, Y + 0.04))} -- {_p((X + 0.06, Y + 0.2))};")
+                    dy = 0.24
+                else:
+                    out.append(rf"\draw[line width=0.5pt] {_p((X, Y))} -- {_p((X, Y + 0.18))};")
+                    dy = 0.2
+                out.append(rf"\node[font=\tiny, anchor=south, inner sep=1pt, align=center] at {_p((X, Y + dy + 0.18))} "
+                           rf"{{{safe_text(label, 30)}}};")
 
     def wells(self) -> None:
         s, spec, out = self.s, self.spec, self.out
         for w in spec.wells:
-            x = w.x * s.f
-            collar = float(s.topo(x))
-            floor = collar - w.depth if w.depth else s.bottom
-            X, Y0 = self.XY(x, collar)
-            _, Y1 = self.XY(x, max(floor, s.bottom))
-            out.append(rf"\draw[line width=1.3pt, blue!60!black] {_p((X, Y0 + 0.25))} -- {_p((X, Y1))};")
-            out.append(rf"\fill[blue!60!black] {_p((X, Y0 + 0.25))} circle (0.07);")
-            if w.label:
-                out.append(rf"\node[font=\tiny\bfseries, anchor=south, text=blue!60!black] at "
-                           rf"{_p((X, Y0 + 0.3))} {{{safe_text(w.label, 20)}}};")
-            if "wells" in self.blank or "depth" in self.blank or "geology" in self.blank:
-                continue
-            for t in s.well_tops(x, w.depth):
-                _, Y = self.XY(x, t["elevation"])
-                out.append(rf"\draw[line width=0.5pt] {_p((X - 0.1, Y))} -- {_p((X + 0.1, Y))};")
-                out.append(rf"\node[font=\tiny, anchor=west, fill=white, fill opacity=0.75, text opacity=1, "
-                           rf"inner sep=0.5pt] at {_p((X + 0.12, Y))} {{{self.fmt(round(t['depth']))}}};")
+            with part("wells", *([w.label] if w.label else [])):
+                x = w.x * s.f
+                collar = float(s.topo(x))
+                floor = collar - w.depth if w.depth else s.bottom
+                X, Y0 = self.XY(x, collar)
+                _, Y1 = self.XY(x, max(floor, s.bottom))
+                out.append(rf"\draw[line width=1.3pt, blue!60!black] {_p((X, Y0 + 0.25))} -- {_p((X, Y1))};")
+                out.append(rf"\fill[blue!60!black] {_p((X, Y0 + 0.25))} circle (0.07);")
+                if w.label:
+                    out.append(rf"\node[font=\tiny\bfseries, anchor=south, text=blue!60!black] at "
+                               rf"{_p((X, Y0 + 0.3))} {{{safe_text(w.label, 20)}}};")
+                if "wells" in self.blank or "depth" in self.blank or "geology" in self.blank:
+                    continue
+                for t in s.well_tops(x, w.depth):
+                    with part("well_tops"):
+                        _, Y = self.XY(x, t["elevation"])
+                        out.append(rf"\draw[line width=0.5pt] {_p((X - 0.1, Y))} -- {_p((X + 0.1, Y))};")
+                        out.append(rf"\node[font=\tiny, anchor=west, fill=white, fill opacity=0.75, text opacity=1, "
+                                   rf"inner sep=0.5pt] at {_p((X + 0.12, Y))} {{{self.fmt(round(t['depth']))}}};")
 
     def frame(self) -> None:
         s, spec, out = self.s, self.spec, self.out
         W, H = self.Wf, self.Hf
-        out.append(rf"\draw[line width=0.6pt] {_p((0, 0))} rectangle {_p((W, H))};")
+        with part("frame"):
+            out.append(rf"\draw[line width=0.6pt] {_p((0, 0))} rectangle {_p((W, H))};")
         zu = spec.elevation_unit
         z = math.ceil(s.bottom / s.zstep) * s.zstep
         ticks = []
         while z <= s.top + 1e-9:
             y = self.XY(s.x0, z)[1]
             ticks.append(f"{_p((0, y))} -- {_p((-0.1, y))}")
-            out.append(rf"\node[font=\tiny, anchor=east] at {_p((-0.12, y))} {{{self.fmt(z)}}};")
-            if spec.show.right_axis:
+            with part("axis", "tick_labels"):
+                out.append(rf"\node[font=\tiny, anchor=east] at {_p((-0.12, y))} {{{self.fmt(z)}}};")
+            if wanted("right_axis", spec.show.right_axis):
                 ticks.append(f"{_p((W, y))} -- {_p((W + 0.1, y))}")
-                out.append(rf"\node[font=\tiny, anchor=west] at {_p((W + 0.12, y))} {{{self.fmt(z)}}};")
+                with part("axis", "tick_labels", "right_axis"):
+                    out.append(rf"\node[font=\tiny, anchor=west] at {_p((W + 0.12, y))} {{{self.fmt(z)}}};")
             z += s.zstep
         dstep, conv = self.dist_step()
         unit = self.dist_unit()[0]
@@ -542,49 +577,59 @@ class _Draw:
         while d <= s.L * conv + 1e-9:
             x = d / conv * s.sx
             ticks.append(f"{_p((x, 0))} -- {_p((x, -0.1))}")
-            out.append(rf"\node[font=\tiny, anchor=north] at {_p((x, -0.12))} {{{self.fmt(round(d, 6))}}};")
+            with part("axis", "tick_labels"):
+                out.append(rf"\node[font=\tiny, anchor=north] at {_p((x, -0.12))} {{{self.fmt(round(d, 6))}}};")
             d += dstep
-        out.append(r"\draw[line width=0.5pt] " + " ".join(ticks) + ";")
-        out.append(rf"\node[font=\scriptsize, rotate=90, anchor=south] at {_p((-0.85, H / 2))} "
-                   rf"{{{self.w['elevation']} ({zu})}};")
-        out.append(rf"\node[font=\scriptsize, anchor=north] at {_p((W / 2, -0.42))} "
-                   rf"{{{self.w['distance']} ({unit})}};")
+        with part("axis", "ticks"):
+            out.append(r"\draw[line width=0.5pt] " + " ".join(ticks) + ";")
+        with part("axis", "elevation_axis"):
+            out.append(rf"\node[font=\scriptsize, rotate=90, anchor=south] at {_p((-0.85, H / 2))} "
+                       rf"{{{self.w['elevation']} ({zu})}};")
+        with part("axis", "distance_axis"):
+            out.append(rf"\node[font=\scriptsize, anchor=north] at {_p((W / 2, -0.42))} "
+                       rf"{{{self.w['distance']} ({unit})}};")
         a, b = safe_text(spec.start_label, 12), safe_text(spec.end_label, 12)
         if s.azimuth is not None:
             a += rf" \footnotesize({compass(s.azimuth + 180)})"
             b += rf" \footnotesize({compass(s.azimuth)})"
-        out.append(rf"\node[font=\bfseries, anchor=south west] at {_p((0, H + 0.05))} {{{a}}};")
-        out.append(rf"\node[font=\bfseries, anchor=south east] at {_p((W, H + 0.05))} {{{b}}};")
+        with part("ends", "start_label"):
+            out.append(rf"\node[font=\bfseries, anchor=south west] at {_p((0, H + 0.05))} {{{a}}};")
+        with part("ends", "end_label"):
+            out.append(rf"\node[font=\bfseries, anchor=south east] at {_p((W, H + 0.05))} {{{b}}};")
         if spec.title or spec.location:
             text = safe_text(spec.title or "", 80)
             if spec.location:
                 text += (r" \quad " if text else "") + rf"{{\normalfont\footnotesize {safe_text(spec.location, 80)}}}"
-            out.append(rf"\node[font=\bfseries, anchor=south] at {_p((W / 2, H + 0.5))} {{{text}}};")
+            with part("title"):
+                out.append(rf"\node[font=\bfseries, anchor=south] at {_p((W / 2, H + 0.5))} {{{text}}};")
 
     def notes(self) -> float:
         s, spec, out = self.s, self.spec, self.out
         y = -0.95
         parts = []
-        if spec.show.exaggeration:
+        if wanted("exaggeration", spec.show.exaggeration):
             parts.append(rf"{self.w['ve']} $\times${self.fmt(round(s.ve, 2))}")
             parts.append(rf"{self.w['hscale']} 1:{self.fmt(nice(s.hscale) if abs(nice(s.hscale) - s.hscale) < 0.005 * s.hscale else round(s.hscale))}, "
                          rf"{self.w['vscale']} 1:{self.fmt(round(s.vscale))}")
-        if spec.show.scale_bar:
+        if wanted("scale_bar", spec.show.scale_bar):
             unit, conv = self.dist_unit()
             target = s.L * conv / 4
             length = nice(target, "down")
             cm = length / conv * s.sx
             x0 = 0.0
-            out.append(rf"\fill {_p((x0, y))} rectangle {_p((x0 + cm / 2, y - 0.08))};")
-            out.append(rf"\draw[line width=0.4pt] {_p((x0, y))} rectangle {_p((x0 + cm, y - 0.08))};")
-            out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0, y - 0.1))} {{0}};")
-            out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0 + cm, y - 0.1))} {{{self.fmt(length)} {unit}}};")
+            with part("scale_bar"):
+                out.append(rf"\fill {_p((x0, y))} rectangle {_p((x0 + cm / 2, y - 0.08))};")
+                out.append(rf"\draw[line width=0.4pt] {_p((x0, y))} rectangle {_p((x0 + cm, y - 0.08))};")
+                out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0, y - 0.1))} {{0}};")
+                out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0 + cm, y - 0.1))} {{{self.fmt(length)} {unit}}};")
             if parts:
-                out.append(rf"\node[font=\tiny, anchor=west] at {_p((x0 + cm + 0.6, y - 0.04))} "
-                           rf"{{{'; '.join(parts)}}};")
+                with part("exaggeration"):
+                    out.append(rf"\node[font=\tiny, anchor=west] at {_p((x0 + cm + 0.6, y - 0.04))} "
+                               rf"{{{'; '.join(parts)}}};")
             return y - 0.45
         if parts:
-            out.append(rf"\node[font=\tiny, anchor=west] at {_p((0, y))} {{{'; '.join(parts)}}};")
+            with part("exaggeration"):
+                out.append(rf"\node[font=\tiny, anchor=west] at {_p((0, y))} {{{'; '.join(parts)}}};")
             return y - 0.3
         return y + 0.3
 
@@ -631,46 +676,48 @@ class _Draw:
         longest = max(chars(kind, key) for kind, key in entries)
         cell = min(max(self.Wf, 8), max(3.2, 1.0 + 0.155 * longest))
         per_row = max(1, int(max(self.Wf, 8) // cell))
-        out.append(rf"\node[font=\scriptsize\bfseries, anchor=north west] at {_p((0, top))} {{{self.w['legend']}}};")
+        with part("legend", "legend_title"):
+            out.append(rf"\node[font=\scriptsize\bfseries, anchor=north west] at {_p((0, top))} {{{self.w['legend']}}};")
         y = top - 0.45
         for i, (kind, key) in enumerate(entries):
-            r, c = divmod(i, per_row)
-            x = c * cell
-            yy = y - r * 0.55
-            bx0, by0, bx1, by1 = x, yy - 0.4, x + 0.7, yy
-            ym = (by0 + by1) / 2
-            if kind in ("unit", "map"):
-                col = self.colors[key] if kind == "unit" else self.unit_color(key)
-                out.append(rf"\begin{{scope}}\clip {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
-                if col != "white":
-                    out.append(rf"\fill[{col}] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
-                if kind == "unit" and spec.units[key].lithology:
-                    lith = spec.units[key].lithology
-                    out.extend(render(pattern(lith, bx0, by0, bx1, by1, symbols=spec.symbols, seed=1),
-                                      "white" if lith in ("coal", "lignite") else "black!80"))
-                out.append(r"\end{scope}")
-                out.append(rf"\draw[line width=0.4pt] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
-                if kind == "unit":
-                    u = spec.units[key]
-                    text = rf"\textbf{{{safe_text(u.name, 20)}}}"
-                    if u.label:
-                        text += " " + safe_text(u.label, 60)
-                    elif u.lithology:
-                        text += " " + name_of(u.lithology, self.lang).lower()
-                    if u.age:
-                        text += rf" \textit{{({safe_text(u.age, 40)})}}"
+            with part("legend", *(self.unit_names(key) if kind == "unit" else [key if kind == "map" else {"fault": "faults"}.get(kind, kind)])):
+                r, c = divmod(i, per_row)
+                x = c * cell
+                yy = y - r * 0.55
+                bx0, by0, bx1, by1 = x, yy - 0.4, x + 0.7, yy
+                ym = (by0 + by1) / 2
+                if kind in ("unit", "map"):
+                    col = self.colors[key] if kind == "unit" else self.unit_color(key)
+                    out.append(rf"\begin{{scope}}\clip {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
+                    if col != "white":
+                        out.append(rf"\fill[{col}] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
+                    if kind == "unit" and spec.units[key].lithology:
+                        lith = spec.units[key].lithology
+                        out.extend(render(pattern(lith, bx0, by0, bx1, by1, symbols=spec.symbols, seed=1),
+                                          "white" if lith in ("coal", "lignite") else "black!80"))
+                    out.append(r"\end{scope}")
+                    out.append(rf"\draw[line width=0.4pt] {_p((bx0, by0))} rectangle {_p((bx1, by1))};")
+                    if kind == "unit":
+                        u = spec.units[key]
+                        text = rf"\textbf{{{safe_text(u.name, 20)}}}"
+                        if u.label:
+                            text += " " + safe_text(u.label, 60)
+                        elif u.lithology:
+                            text += " " + name_of(u.lithology, self.lang).lower()
+                        if u.age:
+                            text += rf" \textit{{({safe_text(u.age, 40)})}}"
+                    else:
+                        text = safe_text(key, 40)
+                elif kind == "fault":
+                    out.append(rf"\draw[{FAULT_COLOR}, line width=1.4pt] {_p((bx0 + 0.15, by0))} -- "
+                               rf"{_p((bx1 - 0.15, by1))};")
+                    text = self.w["fault"]
                 else:
-                    text = safe_text(key, 40)
-            elif kind == "fault":
-                out.append(rf"\draw[{FAULT_COLOR}, line width=1.4pt] {_p((bx0 + 0.15, by0))} -- "
-                           rf"{_p((bx1 - 0.15, by1))};")
-                text = self.w["fault"]
-            else:
-                out.append(rf"\draw[line width=1.1pt, decorate, decoration={{snake, amplitude=0.5pt, "
-                           rf"segment length=4pt}}] {_p((bx0, ym))} -- {_p((bx1, ym))};")
-                text = self.w["unconformity"]
-            out.append(rf"\node[anchor=west, font=\scriptsize, text width={_f(cell - 0.95)}cm, inner sep=0] at "
-                       rf"{_p((bx1 + 0.12, ym))} {{{text}}};")
+                    out.append(rf"\draw[line width=1.1pt, decorate, decoration={{snake, amplitude=0.5pt, "
+                               rf"segment length=4pt}}] {_p((bx0, ym))} -- {_p((bx1, ym))};")
+                    text = self.w["unconformity"]
+                out.append(rf"\node[anchor=west, font=\scriptsize, text width={_f(cell - 0.95)}cm, inner sep=0] at "
+                           rf"{_p((bx1 + 0.12, ym))} {{{text}}};")
 
 
 @register
