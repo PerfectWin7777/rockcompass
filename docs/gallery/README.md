@@ -11186,12 +11186,12 @@ Electric fields: field lines, equipotentials and Coulomb forces of point charges
     "points": [
       {
         "distance": 1,
-        "label": "M",
+        "label": "A",
         "along": 0.35
       },
       {
         "distance": 3,
-        "label": "N",
+        "label": "B",
         "along": 0.55
       }
     ],
@@ -11226,11 +11226,11 @@ Electric fields: field lines, equipotentials and Coulomb forces of point charges
   "energy_J": 4.427e-07,
   "points": [
     {
-      "name": "M",
+      "name": "A",
       "potential_V": 100.0
     },
     {
-      "name": "N",
+      "name": "B",
       "potential_V": 300.0
     }
   ]

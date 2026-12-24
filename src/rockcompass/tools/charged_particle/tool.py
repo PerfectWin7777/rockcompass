@@ -453,6 +453,7 @@ def draw_selector(spec: s.ChargedParticleSpec) -> Sketch:
             sk.line(points, sk.series(i))
             end = points[-1]
             if row["hit"] is None:
+                leaves = end[1]
                 u = unit_vector(k, row["slope"] * ky)
                 tip = (end[0] + 1.3 * u[0], end[1] + 1.3 * u[1])
                 sk.line([end, tip], sk.series(i))
@@ -466,20 +467,20 @@ def draw_selector(spec: s.ChargedParticleSpec) -> Sketch:
             else:
                 text = f"$v = {sk.q(row['v'], 'm/s')}$"
             if row["hit"] is None:
-                ends.append([end[1], end, text, role])
+                ends.append([end[1], end, text, role, leaves])
             else:
                 way = 1 if end[1] > 0 else -1
                 sk.place_text([((end[0], end[1] + 0.4 * way), "south" if way > 0 else "north")], text, "\\small",
                               options=sk._text_color(role))
         # the names of the speeds, one under the other beside the ends of the paths
-        ends.sort(key=lambda item: item[0])
+        ends.sort(key=lambda item: item[4])
         room = 0.42 * text_factor()
         for n in range(1, len(ends)):
             ends[n][0] = max(ends[n][0], ends[n - 1][0] + room)
         if ends:
             shift = sum(item[1][1] - item[0] for item in ends) / len(ends)
             x = max(item[1][0] for item in ends) + 0.12
-            for y, _, text, role in ends:
+            for y, _, text, role, _ in ends:
                 sk.write((x, y + shift), text, "west", role)
     p = sc.particle
     at = (0.35, 0)

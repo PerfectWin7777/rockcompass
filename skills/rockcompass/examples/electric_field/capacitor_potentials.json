@@ -7,12 +7,12 @@
     "points": [
       {
         "distance": 1,
-        "label": "M",
+        "label": "A",
         "along": 0.35
       },
       {
         "distance": 3,
-        "label": "N",
+        "label": "B",
         "along": 0.55
       }
     ],
