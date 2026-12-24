@@ -9,15 +9,38 @@ computed with the Cahn-Ingold-Prelog rules, from the structure drawn.
 
 ```json
 {
-  "language": "fr",
+  "title": "The two enantiomers of lactic acid",
   "scene": {
     "type": "center",
     "molecule": "lactic acid",
     "configuration": "R",
-    "pair": true
+    "pair": true,
+    "wedge": "right",
+    "show_priorities": true,
+    "show_rotation": true,
+    "show_configuration": true
+  },
+  "statement": false,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "bonds": {"width": 1.1},
+    "wedge": {"color": "black", "size": 1.1},
+    "hashed_bond": {"color": "gray!80!black", "count": 8},
+    "group_OH": {"color": "red!80!black", "bold": true},
+    "group_COOH": {"color": "blue!70!black"},
+    "group_CH3": {"color": "black"},
+    "priority_badges": {"color": "orange!90!black", "size": 1},
+    "rotation_arrow": {"color": "teal", "width": 1, "head": 1.1},
+    "mirror": {"color": "gray", "line": "dashed"},
+    "mirror_name": {"italic": true},
+    "molecule_name": {"size": 10},
+    "text": {"size": 10, "font": "serif"}
   }
 }
 ```
+
+Only the data of the exercise are required; every other field has a default.
 
 A specification has one `scene`, chosen by its `type`, and the shared fields
 below. The fields of the scene can also be written at the top level, with
@@ -58,6 +81,7 @@ A tetrahedral carbon in perspective: two bonds in the plane, one to the front, o
 | `show_rotation` | true/false | `false` | The arrow that turns from 1 to 3, when the last group is at the back. |
 | `show_configuration` | true/false | `true` | (R) or (S) under the drawing. |
 | `label` | text |  | Name written under the drawing. |
+| `wedge` | `right`, `left` | `right` | The side of the bonds that leave the page (the solid wedge and the hashed bond). The configuration stays the same. |
 
 `group`: a substituent the tool does not know, or one with its own priority.
 
@@ -159,6 +183,22 @@ Cyclohexane as a chair, and its other chair.
 | `group` | text or object (`group`) | **required** | 'CH3', 'OH', 'COOH', 'C6H5'... or {"name", "smiles", "priority"}. |
 | `place` | `up`, `down`, `axial`, `equatorial` | `equatorial` | Side of the ring, or place in the first chair. |
 
+## Look
+
+Every element of the figure has a name. In the `style`, a name takes a colour (`"wedge": "red"`), `false` to hide it, or an
+object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+wins, and `rockcompass elements stereochemistry SPEC.json` lists the names of a figure.
+
+| Part of the figure | Names |
+|---|---|
+| Every scene | `bonds`, `groups`, each group by its formula (`group_OH`, `group_CH3`), `configuration`, `molecule_name`, `marks` |
+| Scene `center` | `bond`, `wedge`, `hashed_bond` (`count`: its strokes), `group_up`, `group_left`, `group_front`, `group_back`, `priority_badges` (`priority_1`...), `rotation_arrow`, `mirror`, `mirror_name` |
+| Scene `fischer` | `chain`, `side_bond`, `double_bond`, `group_top`, `group_bottom`, `group_left`, `group_right`, `carbon_2`... (a whole row), `atom_number`, `series_ring`, `meso`, `mirror` |
+| Scenes `newman` and `rotation` | `front`, `back` (their bonds and groups), `front_bond`, `back_bond`, `circle`, `angle`, `conformation_name`; `curve`, `extremes` (a `marker` shows them), `extreme_values`, `projections`, `projection_links`, `legend` |
+| Scenes `alkene` and `chair` | `double_bond`, `carbon`, `group_1` to `group_4`; `ring`, `axial`, `equatorial` (their bonds, groups and letters), `hydrogens`, `atom_number`, `equilibrium_arrows`, `conformation_name`, `stable_note` |
+| In every figure | `title`, `data`, `results`, `text`, `labels`, `values`, `lines`, `fills`, `all`, and each symbol written |
+
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
@@ -171,7 +211,7 @@ Cyclohexane as a chair, and its other chair.
 - `qualitative: true` draws the shapes with symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 
 ## Facts
 
@@ -185,6 +225,7 @@ substituents of a chair.
 - `but_2_ene_isomers`: the two isomers of but-2-ene
 - `butane_newman_french`: four conformations of butane, in French
 - `butane_rotation_energy`: the energy of butane against its dihedral angle
+- `complete`: every main field and the look of each element, as shown at the top of this guide.
 - `d_glucose`: D-glucose with its numbers
 - `fructose_mirror`: fructose and its mirror image
 - `l_alanine_french`: an amino acid, in French

@@ -10,10 +10,47 @@ neutral. The positions of the switches tell which lamps are on.
 
 ```json
 {
-  "language": "fr",
-  "circuit": "two_way"
+  "title": "One lamp from two places",
+  "circuit": "two_way",
+  "view": "multi_line",
+  "state": [1, 1],
+  "lamps": 1,
+  "standard": "NF",
+  "rating": 16,
+  "section": 1.5,
+  "lamp_power": "60 W",
+  "voltage": "230 V",
+  "orientation": "horizontal",
+  "mirror": false,
+  "earth": true,
+  "show_ratings": true,
+  "show_names": true,
+  "show_conductors": true,
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 15,
+  "language": "en",
+  "style": {
+    "live": {"color": "brown", "label": "L"},
+    "neutral": {"color": "blue!75!black"},
+    "earth": {"color": "green!60!black", "second_color": "yellow"},
+    "travellers": {"color": "orange!90!black"},
+    "switched_live": {"color": "violet"},
+    "energised": {"width": 2},
+    "lit_lamp": {"fill": "yellow!70"},
+    "device_frames": {"color": "gray", "line": "dashed"},
+    "contacts": {"width": 1.4},
+    "terminals": {"size": 1.1, "fill": "white"},
+    "S1": {"label": "S1"},
+    "device_references": {"bold": true, "size": 9},
+    "device_names": {"italic": true},
+    "ratings": {"color": "red!80!black"}
+  }
 }
 ```
+
+Only the data of the exercise are required; every other field has a default.
 
 A number can also be a text with its unit: `"16 A"`, `"2,5 mm²"`, `"3 kW"`. It is
 converted, and a unit of another kind is refused.
@@ -50,6 +87,23 @@ converted, and a unit of another kind is refused.
 | `show_conductors` | true/false | `true` | The names of the conductors: phase, neutral, earth, travellers. |
 | `earth` | true/false | `true` | The protective conductor. |
 
+## Look
+
+Every element of the figure has a name. In the `style`, a name takes a colour (`"live": "red"`), `false` to hide it, or an
+object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+wins, and `rockcompass elements wiring_diagram SPEC.json` lists the names of a figure.
+
+| Part of the figure | Names |
+|---|---|
+| Conductors | `live`, `neutral`, `earth` (`second_color` draws it in two colours), `travellers` (`traveller_1`...), `switched_lives` (`switched_live_1`...), `control_wires`, `energised` (what is live), `cable` (the single line), `junctions`, `conductor_strokes`, `conductor_names`; `conductors` for all of them |
+| Devices | `switch`, `double_switch`, `two_way_switch`, `intermediate_switch`, `push_buttons`, `lamps`, `lit_lamps`, `sockets`, `relays`, `coils`, `breakers`, and each one by its mark: `S1`, `E1`, `X1`, `K1`, `Q1` |
+| Their parts | `device_frames`, `contacts`, `terminals`, `mechanical_links` |
+| What is written | `device_references`, `device_names`, `ratings`, `sections`, `legend` |
+| In every figure | `title`, `data`, `results`, `text`, `labels`, `values`, `lines`, `fills`, `all`, and each symbol written |
+
+The `label` of a mark renames it (`"S1": {"label": "A"}`), its `position` sends it to another side of the device.
+
 ## Rules
 
 - These are teaching diagrams. The tool checks the few limits listed below and
@@ -74,7 +128,7 @@ converted, and a unit of another kind is refused.
 - `qualitative: true` draws the shapes with symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 
 ## Sources
 
@@ -96,6 +150,7 @@ current for a power given, and remarks when a value goes past a limit.
 
 ## Examples
 
+- `complete`: every main field and the look of each element, as shown at the top of this guide.
 - `double_switch_french`: two lamps with a double switch, in French
 - `four_places_principle`: four places of control, the lamp on
 - `impulse_relay_french`: an impulse relay with three push buttons, in French

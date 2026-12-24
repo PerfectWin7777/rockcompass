@@ -4,7 +4,7 @@ Titration curves computed from the solutions: pH (strong and weak acids and base
 
 [All the tools](../README.md) · [Guide of `titration`](../../../src/rockcompass/tools/titration/guide.md)
 
-[Ammonia concentration french](#ammonia-concentration-french) · [Chloride silver nitrate french](#chloride-silver-nitrate-french) · [Conductivity hydrochloric acid](#conductivity-hydrochloric-acid) · [Iron permanganate](#iron-permanganate) · [Phosphoric acid](#phosphoric-acid) · [Strong acid indicators french](#strong-acid-indicators-french) · [Three acids compared](#three-acids-compared) · [Vinegar measured french](#vinegar-measured-french) · [Vinegar statement](#vinegar-statement) · [Weak acid tangents](#weak-acid-tangents)
+[Ammonia concentration french](#ammonia-concentration-french) · [Chloride silver nitrate french](#chloride-silver-nitrate-french) · [Complete](#complete) · [Conductivity hydrochloric acid](#conductivity-hydrochloric-acid) · [Iron permanganate](#iron-permanganate) · [Phosphoric acid](#phosphoric-acid) · [Strong acid indicators french](#strong-acid-indicators-french) · [Three acids compared](#three-acids-compared) · [Vinegar measured french](#vinegar-measured-french) · [Vinegar statement](#vinegar-statement) · [Weak acid tangents](#weak-acid-tangents)
 
 ## Ammonia concentration french
 
@@ -145,6 +145,156 @@ Titration curves computed from the solutions: pH (strong and weak acids and base
   "computed": {
     "analyte_concentration_mol_L": 0.0124
   }
+}
+```
+
+</details>
+
+## Complete
+
+![titration / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Titration of ethanoic acid by sodium hydroxide",
+  "scene": {
+    "type": "acid_base",
+    "analyte": {
+      "species": "CH3COOH",
+      "concentration": "0.1 mol/L",
+      "volume": "10 mL"
+    },
+    "titrant": {
+      "species": "NaOH",
+      "concentration": "0.1 mol/L"
+    },
+    "volume_max": "20 mL",
+    "x_step": "2 mL",
+    "y_range": [
+      0,
+      14
+    ],
+    "y_step": 2,
+    "indicators": [
+      "phenolphthalein"
+    ],
+    "show": {
+      "curve": true,
+      "points": false,
+      "equivalence": true,
+      "values": true,
+      "half_equivalence": true,
+      "tangents": true,
+      "derivative": false,
+      "species": true,
+      "grid": true
+    }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve": {
+      "color": "blue!70!black",
+      "width": 1.8
+    },
+    "tangents": {
+      "color": "orange!90!black",
+      "line": "dashed",
+      "width": 0.8
+    },
+    "equivalence_point": {
+      "color": "red!80!black",
+      "size": 1.3
+    },
+    "equivalence_guides": {
+      "color": "red!80!black",
+      "line": "dotted"
+    },
+    "half_equivalence_guides": {
+      "color": "teal",
+      "line": "dotted"
+    },
+    "V_E": {
+      "color": "red!80!black"
+    },
+    "indicators": {
+      "opacity": 0.8
+    },
+    "grid": {
+      "color": "gray!30",
+      "width": 0.3
+    },
+    "axis_names": {
+      "size": 11
+    },
+    "tick_labels": {
+      "size": 8
+    },
+    "text": {
+      "size": 9,
+      "font": "serif"
+    },
+    "results": [
+      "V_E",
+      "pH_E"
+    ]
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "reaction": [
+    "CH3COOH + OH^- -> CH3COO^- + H2O"
+  ],
+  "initial_pH": 2.88,
+  "equivalences": [
+    {
+      "volume_mL": 10.0,
+      "pH": 8.73,
+      "jump": true,
+      "forms": "CH3COO^-"
+    }
+  ],
+  "pKa_used": {
+    "CH3COOH": [
+      4.76
+    ]
+  },
+  "half_equivalences": [
+    {
+      "volume_mL": 5.0,
+      "pH": 4.76,
+      "pKa": 4.76
+    }
+  ],
+  "tangents": [
+    {
+      "volume_mL": 10.0,
+      "pH": 8.69
+    }
+  ],
+  "indicators": [
+    {
+      "name": "phenolphthalein",
+      "zone": [
+        8.2,
+        10.0
+      ],
+      "suitable": true,
+      "equivalence_mL": 10.0,
+      "holds_the_equivalence_pH": true
+    }
+  ]
 }
 ```
 

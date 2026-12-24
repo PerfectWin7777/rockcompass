@@ -1,0 +1,111 @@
+{
+  "title": "Lights and sockets of a bedroom and its hall",
+  "standard": "NF",
+  "rooms": [
+    {
+      "name": "Bedroom",
+      "x0": 0,
+      "y0": 0,
+      "x1": 4,
+      "y1": 3.5,
+      "lights": 1,
+      "sockets": 3
+    },
+    {
+      "name": "Hall",
+      "x0": 4,
+      "y0": 0,
+      "x1": 6.5,
+      "y1": 3.5,
+      "lights": 1
+    }
+  ],
+  "openings": [
+    {
+      "room": "Bedroom",
+      "side": "east",
+      "position": 1.2,
+      "width": 0.8,
+      "type": "door",
+      "hinge": "left",
+      "opens_inside": true
+    },
+    {
+      "room": "Bedroom",
+      "side": "west",
+      "position": 1.4,
+      "width": 1.2,
+      "type": "window"
+    },
+    {
+      "room": "Hall",
+      "side": "south",
+      "position": 0.8,
+      "width": 0.9,
+      "type": "door"
+    }
+  ],
+  "devices": [
+    {
+      "kind": "socket",
+      "room": "Hall",
+      "side": "north",
+      "position": 1.2,
+      "circuit": "2"
+    }
+  ],
+  "exterior_wall": 0.2,
+  "interior_wall": 0.1,
+  "show_links": true,
+  "show_references": true,
+  "show_room_names": true,
+  "dimensions": true,
+  "legend": true,
+  "statement": false,
+  "width": 15,
+  "language": "en",
+  "style": {
+    "walls": {
+      "fill": "gray!70"
+    },
+    "floor_1": {
+      "fill": "yellow!12"
+    },
+    "floor_2": {
+      "fill": "blue!6"
+    },
+    "doors": {
+      "color": "brown"
+    },
+    "windows": {
+      "color": "blue!60!black"
+    },
+    "lights": {
+      "color": "orange!90!black",
+      "size": 1.1
+    },
+    "sockets": {
+      "color": "blue!75!black"
+    },
+    "switch": {
+      "color": "red!80!black"
+    },
+    "links": {
+      "color": "red!60!black",
+      "line": "dashed",
+      "width": 0.7
+    },
+    "room_names": {
+      "size": 10
+    },
+    "device_references": {
+      "size": 8
+    },
+    "dimensions": {
+      "color": "gray!80!black"
+    },
+    "legend": {
+      "position": "right"
+    }
+  }
+}

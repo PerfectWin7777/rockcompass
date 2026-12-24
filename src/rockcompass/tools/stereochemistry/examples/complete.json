@@ -1,0 +1,30 @@
+{
+  "title": "The two enantiomers of lactic acid",
+  "scene": {
+    "type": "center",
+    "molecule": "lactic acid",
+    "configuration": "R",
+    "pair": true,
+    "wedge": "right",
+    "show_priorities": true,
+    "show_rotation": true,
+    "show_configuration": true
+  },
+  "statement": false,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "bonds": {"width": 1.1},
+    "wedge": {"color": "black", "size": 1.1},
+    "hashed_bond": {"color": "gray!80!black", "count": 8},
+    "group_OH": {"color": "red!80!black", "bold": true},
+    "group_COOH": {"color": "blue!70!black"},
+    "group_CH3": {"color": "black"},
+    "priority_badges": {"color": "orange!90!black", "size": 1},
+    "rotation_arrow": {"color": "teal", "width": 1, "head": 1.1},
+    "mirror": {"color": "gray", "line": "dashed"},
+    "mirror_name": {"italic": true},
+    "molecule_name": {"size": 10},
+    "text": {"size": 10, "font": "serif"}
+  }
+}

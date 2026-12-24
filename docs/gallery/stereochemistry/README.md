@@ -4,7 +4,7 @@ Molecules in space: an asymmetric carbon with wedges and its mirror image, Fisch
 
 [All the tools](../README.md) · [Guide of `stereochemistry`](../../../src/rockcompass/tools/stereochemistry/guide.md)
 
-[Axial equatorial](#axial-equatorial) · [But 2 ene isomers](#but-2-ene-isomers) · [Butane newman french](#butane-newman-french) · [Butane rotation energy](#butane-rotation-energy) · [D glucose](#d-glucose) · [Fructose mirror](#fructose-mirror) · [L alanine french](#l-alanine-french) · [Lactic acid pair french](#lactic-acid-pair-french) · [Methylcyclohexane flip french](#methylcyclohexane-flip-french) · [Priorities and rotation](#priorities-and-rotation) · [Tartaric acid isomers french](#tartaric-acid-isomers-french) · [Z e priorities](#z-e-priorities)
+[Axial equatorial](#axial-equatorial) · [But 2 ene isomers](#but-2-ene-isomers) · [Butane newman french](#butane-newman-french) · [Butane rotation energy](#butane-rotation-energy) · [Complete](#complete) · [D glucose](#d-glucose) · [Fructose mirror](#fructose-mirror) · [L alanine french](#l-alanine-french) · [Lactic acid pair french](#lactic-acid-pair-french) · [Methylcyclohexane flip french](#methylcyclohexane-flip-french) · [Priorities and rotation](#priorities-and-rotation) · [Tartaric acid isomers french](#tartaric-acid-isomers-french) · [Z e priorities](#z-e-priorities)
 
 ## Axial equatorial
 
@@ -178,6 +178,104 @@ Molecules in space: an asymmetric carbon with wedges and its mirror image, Fisch
   },
   "barrier_kJ_per_mol": 19.0,
   "source": "strain of eclipsed and gauche groups: H/H 4.0, H/CH3 6.0, CH3/CH3 11.0, gauche CH3/CH3 3.8 kJ/mol (OpenStax, Organic Chemistry)"
+}
+```
+
+</details>
+
+## Complete
+
+![stereochemistry / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "The two enantiomers of lactic acid",
+  "scene": {
+    "type": "center",
+    "molecule": "lactic acid",
+    "configuration": "R",
+    "pair": true,
+    "wedge": "right",
+    "show_priorities": true,
+    "show_rotation": true,
+    "show_configuration": true
+  },
+  "statement": false,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "bonds": {
+      "width": 1.1
+    },
+    "wedge": {
+      "color": "black",
+      "size": 1.1
+    },
+    "hashed_bond": {
+      "color": "gray!80!black",
+      "count": 8
+    },
+    "group_OH": {
+      "color": "red!80!black",
+      "bold": true
+    },
+    "group_COOH": {
+      "color": "blue!70!black"
+    },
+    "group_CH3": {
+      "color": "black"
+    },
+    "priority_badges": {
+      "color": "orange!90!black",
+      "size": 1
+    },
+    "rotation_arrow": {
+      "color": "teal",
+      "width": 1,
+      "head": 1.1
+    },
+    "mirror": {
+      "color": "gray",
+      "line": "dashed"
+    },
+    "mirror_name": {
+      "italic": true
+    },
+    "molecule_name": {
+      "size": 10
+    },
+    "text": {
+      "size": 10,
+      "font": "serif"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "groups": {
+    "up": "CH3",
+    "left": "COOH",
+    "front": "OH",
+    "back": "H"
+  },
+  "configuration": "R",
+  "chiral": true,
+  "priorities": [
+    "OH",
+    "COOH",
+    "CH3",
+    "H"
+  ],
+  "mirror_image": "S",
+  "relation": "enantiomers"
 }
 ```
 

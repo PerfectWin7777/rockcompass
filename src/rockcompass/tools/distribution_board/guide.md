@@ -10,51 +10,62 @@ current devices, whose rating is computed, and powers give the currents.
 
 ```json
 {
-  "language": "fr",
-  "circuits": [
+  "title": "The board of a small flat",
+  "view": "single_line",
+  "direction": "down",
+  "standard": "NF",
+  "main_rating": 45,
+  "main_sensitivity": 500,
+  "voltage": "230 V",
+  "groups": [
     {
-      "kind": "cooker"
+      "name": "kitchen",
+      "rating": 63,
+      "type": "A",
+      "sensitivity": 30,
+      "circuits": [
+        {"kind": "cooker", "rating": 32, "section": 6},
+        {"kind": "washing_machine", "rating": 20, "section": 2.5},
+        {"kind": "sockets", "points": 8, "rating": 20, "section": 2.5}
+      ]
     },
     {
-      "kind": "washing_machine"
-    },
-    {
-      "kind": "lighting",
-      "points": 8
-    },
-    {
-      "kind": "lighting",
-      "points": 6,
-      "name": "éclairage chambres"
-    },
-    {
-      "kind": "sockets",
-      "points": 8
-    },
-    {
-      "kind": "sockets",
-      "points": 7,
-      "name": "prises chambres"
-    },
-    {
-      "kind": "kitchen_sockets",
-      "points": 6
-    },
-    {
-      "kind": "dishwasher"
-    },
-    {
-      "kind": "oven"
-    },
-    {
-      "kind": "water_heater"
-    },
-    {
-      "kind": "ventilation"
+      "name": "rooms",
+      "rating": 63,
+      "type": "AC",
+      "sensitivity": 30,
+      "circuits": [
+        {"kind": "lighting", "points": 8, "rating": 16, "section": 1.5},
+        {"kind": "water_heater", "rating": 20, "section": 2.5, "power": "2200 W"}
+      ]
     }
-  ]
+  ],
+  "show_numbers": true,
+  "show_sections": true,
+  "show_points": true,
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 16,
+  "language": "en",
+  "style": {
+    "busbar": {"width": 2.6, "color": "orange!80!black"},
+    "supply": {"width": 1.4},
+    "main_name": {"label": "main breaker"},
+    "rcd": {"color": "blue!70!black"},
+    "breakers": {"width": 1.1},
+    "cooker": {"color": "red!75!black"},
+    "lighting": {"color": "teal"},
+    "circuit_wires": {"width": 1.2},
+    "conductor_strokes": {"show": true, "size": 1},
+    "ratings": {"bold": true},
+    "sections": {"color": "gray!80!black"},
+    "circuit_names": {"size": 8, "italic": true}
+  }
 }
 ```
+
+Only the data of the exercise are required; every other field has a default.
 
 A number can also be a text with its unit: `"16 A"`, `"2,5 mm²"`, `"3 kW"`. It is
 converted, and a unit of another kind is refused.
@@ -108,6 +119,22 @@ converted, and a unit of another kind is refused.
 | `power` | number (> 0, ≤ 60000) |  | Power used, in W: the current is computed and compared with the rating. |
 | `curve` | `B`, `C`, `D` |  |  |
 
+## Look
+
+Every element of the figure has a name. In the `style`, a name takes a colour (`"busbar": "red"`), `false` to hide it, or an
+object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+wins, and `rockcompass elements distribution_board SPEC.json` lists the names of a figure.
+
+| Part of the figure | Names |
+|---|---|
+| Conductors | `supply`, `busbar`, `circuit_wires`, `conductor_strokes` |
+| Devices | `main_breaker` (`Q0`), `rcd` (`F1`, `F2`...), `breakers` (`Q1`, `Q2`...) |
+| A whole circuit | its kind (`lighting`, `sockets`, `cooker`...) or its number (`circuit_1`): the breaker, the wire and the texts. Its `label` is the name of the circuit |
+| What is written | `device_references`, `main_name`, `rcd_names`, `ratings`, `sections`, `rcd_types`, `sensitivities`, `circuit_names` (`rotate`: 90 writes them upwards), `point_counts` |
+| View `panel` | `enclosure`, `rails`, `modules`, `levers` |
+| In every figure | `title`, `data`, `results`, `text`, `labels`, `values`, `lines`, `fills`, `all`, and each symbol written |
+
 ## Rules
 
 - These are teaching diagrams. The tool checks the few limits listed below and
@@ -134,7 +161,7 @@ converted, and a unit of another kind is refused.
 - `qualitative: true` draws the shapes with symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 
 ## Sources
 
@@ -161,6 +188,7 @@ after one of them.
 
 ## Examples
 
+- `complete`: every main field and the look of each element, as shown at the top of this guide.
 - `flat_french`: a flat with eleven circuits, in French
 - `flat_panel_french`: the same board from the front, in French
 - `small_board_with_powers`: powers and the currents they give

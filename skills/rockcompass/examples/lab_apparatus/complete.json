@@ -1,0 +1,62 @@
+{
+  "title": "Making an ester under reflux",
+  "scene": {
+    "type": "reflux",
+    "contents": "CH3COOH + C2H5OH",
+    "contents_color": "yellow",
+    "heating": "mantle",
+    "guard": false
+  },
+  "parts": "names",
+  "mirror": false,
+  "statement": false,
+  "results": false,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "glassware": {
+      "width": 1.1
+    },
+    "condenser": {
+      "label": "bulb condenser"
+    },
+    "cooling_water": {
+      "fill": "cyan!18"
+    },
+    "solution": {
+      "fill": "yellow!45"
+    },
+    "water_in_arrow": {
+      "color": "blue!75!black",
+      "width": 1.2
+    },
+    "water_out_arrow": {
+      "color": "red!75!black",
+      "width": 1.2
+    },
+    "heating_mantle": {
+      "fill": "gray!35"
+    },
+    "stand": {
+      "fill": "gray!55"
+    },
+    "clamp": {
+      "label_position": "left"
+    },
+    "boiling_chips": {
+      "show": true,
+      "fill": "black!50"
+    },
+    "part_names": {
+      "size": 9,
+      "color": "black"
+    },
+    "leaders": {
+      "color": "gray!70",
+      "width": 0.4
+    },
+    "leader_dots": {
+      "size": 1
+    }
+  }
+}

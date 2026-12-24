@@ -9,27 +9,37 @@ a table; others are given.
 
 ```json
 {
-  "language": "fr",
+  "title": "The three forms of glycine",
   "scene": {
-    "type": "predominance",
-    "acids": [
-      {
-        "species": "CH3COOH",
-        "label": "acide éthanoïque"
-      },
-      {
-        "species": "NH3",
-        "label": "ammoniac"
-      },
-      {
-        "species": "H2CO3",
-        "label": "dioxyde de carbone"
-      }
-    ],
-    "transition": true
+    "type": "distribution",
+    "acid": {"species": "glycine"},
+    "pH": [3, 9],
+    "ph_range": [0, 14],
+    "x_step": 1,
+    "y_step": 20,
+    "crossings": true,
+    "grid": true
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve_1": {"color": "red!80!black", "width": 1.8},
+    "curve_2": {"color": "gray!80!black", "width": 1.8},
+    "curve_3": {"color": "blue!75!black", "width": 1.8},
+    "ph_lines": {"color": "orange!90!black", "line": "dashed"},
+    "crossing_points": {"color": "black", "size": 1.3},
+    "grid": {"color": "gray!30", "width": 0.3},
+    "axis_names": {"size": 11},
+    "tick_labels": {"size": 8},
+    "text": {"size": 9, "font": "serif"}
   }
 }
 ```
+
+Only the data of the exercise are required; every other field has a default.
 
 A specification has one `scene`, chosen by its `type`, and the shared fields
 below. The fields of the scene can also be written at the top level, with
@@ -120,6 +130,20 @@ Couples ranked on a pKa axis, acids on one side and bases on the other.
 With `acid` and `base`, the reaction is drawn by the gamma rule and its constant
 is computed: K = 10^(pKa of the base's couple - pKa of the acid's).
 
+## Look
+
+Every element of the figure has a name. In the `style`, a name takes a colour (`"curve_1": "red"`), `false` to hide it, or an
+object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+wins, and `rockcompass elements acid_base_diagram SPEC.json` lists the names of a figure.
+
+| Part of the figure | Names |
+|---|---|
+| Scene `predominance` | `domains` (`domain_1`..., `acid_domain`, `middle_domains`, `base_domain`), `domain_names`, `frames`, `limits`, `pka_labels`, `mixed_zones`, `ph_lines`, `ph_labels`, `row_names`, `indicators` |
+| Scene `distribution` | `curves` (`curve_1`...), `curve_names`, `crossing_points`, `crossing_guides`, `ph_lines`, `ph_labels`, `reading_points`, `percentages`, `grid` |
+| Scene `pka_scale` | `axis`, `axis_name`, `couples` (`couple_1`...), `acid_names`, `base_names`, `couple_values`, `couple_ticks`, `reagent_names`, `gamma`, `strengths`, `headings`, `equation`, `constant` |
+| In every figure | `title`, `data`, `results`, `text`, `labels`, `values`, `lines`, `fills`, `all`, and each symbol written |
+
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
@@ -132,7 +156,7 @@ is computed: K = 10^(pKa of the base's couple - pKa of the acid's).
 - `qualitative: true` draws the shapes with symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 
 ## Facts
 
@@ -142,6 +166,7 @@ pH where two curves cross, the constant of the reaction.
 ## Examples
 
 - `bromothymol_blue_french`: the colours of bromothymol blue, in French
+- `complete`: every main field and the look of each element, as shown at the top of this guide.
 - `ethanoic_acid_domains`: ethanoic acid with a pH marked
 - `glycine_distribution_french`: distribution of glycine, in French
 - `phosphoric_distribution`: the four forms of phosphoric acid in per cent

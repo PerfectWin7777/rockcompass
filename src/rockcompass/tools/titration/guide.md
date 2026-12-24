@@ -10,25 +10,51 @@ indicators are found on it.
 
 ```json
 {
-  "results": true,
+  "title": "Titration of ethanoic acid by sodium hydroxide",
   "scene": {
     "type": "acid_base",
-    "analyte": {
-      "species": "CH3COOH",
-      "concentration": 0.1,
-      "volume": 10
-    },
-    "titrant": {
-      "species": "NaOH",
-      "concentration": 0.1
-    },
+    "analyte": {"species": "CH3COOH", "concentration": "0.1 mol/L", "volume": "10 mL"},
+    "titrant": {"species": "NaOH", "concentration": "0.1 mol/L"},
+    "volume_max": "20 mL",
+    "x_step": "2 mL",
+    "y_range": [0, 14],
+    "y_step": 2,
+    "indicators": ["phenolphthalein"],
     "show": {
+      "curve": true,
+      "points": false,
+      "equivalence": true,
+      "values": true,
+      "half_equivalence": true,
       "tangents": true,
-      "half_equivalence": true
+      "derivative": false,
+      "species": true,
+      "grid": true
     }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve": {"color": "blue!70!black", "width": 1.8},
+    "tangents": {"color": "orange!90!black", "line": "dashed", "width": 0.8},
+    "equivalence_point": {"color": "red!80!black", "size": 1.3},
+    "equivalence_guides": {"color": "red!80!black", "line": "dotted"},
+    "half_equivalence_guides": {"color": "teal", "line": "dotted"},
+    "V_E": {"color": "red!80!black"},
+    "indicators": {"opacity": 0.8},
+    "grid": {"color": "gray!30", "width": 0.3},
+    "axis_names": {"size": 11},
+    "tick_labels": {"size": 8},
+    "text": {"size": 9, "font": "serif"},
+    "results": ["V_E", "pH_E"]
   }
 }
 ```
+
+Only the data of the exercise are required; every other field has a default.
 
 A specification has one `scene`, chosen by its `type`, and the shared fields
 below. The fields of the scene can also be written at the top level, with
@@ -175,6 +201,22 @@ The potential of a platinum electrode against the volume added.
 The potential is that of the couple in excess (Nernst), at the `pH` given for the
 couples that use H+; it is written on the figure when it counts.
 
+## Look
+
+Every element of the figure has a name. In the `style`, a name takes a colour (`"curve": "red"`), `false` to hide it, or an
+object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+wins, and `rockcompass elements titration SPEC.json` lists the names of a figure.
+
+| Part of the figure | Names |
+|---|---|
+| The curve | `curve` (`curve_1` to `curve_3` when several are compared), `measurements` (their `marker`: `cross`, `dot`, `circle`, `square`, `plus`, `star`), `derivative_curve`, `regression_lines` (`line_1`, `line_2`) |
+| The equivalence | `equivalence_point`, `equivalence_name`, `equivalence_guides`, `half_equivalence_point`, `half_equivalence_guides`, `volume_labels`, `ph_labels`, `pka_labels` |
+| The construction | `tangents` (`tangent_1`, `tangent_2`), `middle_parallel`, `perpendicular`, `contact_points`, `equal_marks`; `construction` for all of it |
+| Beside the curve | `indicators` (each by its name: `phenolphthalein`), `indicator_names`, `indicator_limits`, `species` (`species_1`...), `species_names`, `legend` |
+| The graph | `axes`, `x_axis_name`, `y_axis_name`, `ticks`, `tick_labels`, `grid` |
+| In every figure | `title`, `data`, `results`, `text`, `labels`, `values`, `lines`, `fills`, `all`, and each symbol written |
+
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
@@ -187,7 +229,7 @@ couples that use H+; it is written on the figure when it counts.
 - `qualitative: true` draws the shapes with symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 
 ## Facts
 
@@ -199,6 +241,7 @@ that suit the titration, the balanced equation and the potentials used.
 
 - `ammonia_concentration_french`: ammonia by hydrochloric acid, its concentration computed, in French
 - `chloride_silver_nitrate_french`: chloride ions by silver nitrate, followed by conductivity, in French
+- `complete`: every main field and the look of each element, as shown at the top of this guide.
 - `conductivity_hydrochloric_acid`: hydrochloric acid by soda, the two straight lines
 - `iron_permanganate`: iron(II) by permanganate, the potential
 - `phosphoric_acid`: two equivalences, the derivative and the species

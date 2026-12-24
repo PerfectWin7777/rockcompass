@@ -86,7 +86,7 @@ requests followed through every step.
 
 ## Gallery
 
-Every image here was drawn by RockCompass from one of the 445 JSON examples that ship
+Every image here was drawn by RockCompass from one of the 457 JSON examples that ship
 with it. Click an image to see its JSON and the facts computed from it.
 
 <table>
@@ -105,7 +105,7 @@ with it. Click an image to see its JSON and the facts computed from it.
 </table>
 
 The [full gallery](docs/gallery/README.md) has a page for each tool: its examples, their JSON
-and their facts, 445 in all, with the PNG and SVG files beside them.
+and their facts, 457 in all, with the PNG and SVG files beside them.
 
 ## LaTeX or Typst
 
@@ -2452,182 +2452,468 @@ everywhere, and what enters a computation is written on the figure.
 ### `titration`: titration curves
 
 <p align="center">
-  <img src="docs/gallery/titration/phosphoric_acid.png" alt="Phosphoric acid with its two equivalences, the derivative and the species" height="170">
-  <img src="docs/gallery/titration/weak_acid_tangents.png" alt="Ethanoic acid with the parallel tangents" height="170">
+  <img src="docs/gallery/titration/complete.png" alt="Titration of ethanoic acid with the parallel tangents, the equivalence and the colour range of phenolphthalein" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "statement": true,
-  "unknown": ["C_A"],
+  "title": "Titration of ethanoic acid by sodium hydroxide",
   "scene": {
     "type": "acid_base",
-    "analyte": {"species": "CH3COOH", "volume": 10},
-    "titrant": {"species": "NaOH", "concentration": 0.1},
-    "measurements": [
-      [0.0, 2.83],
-      [1.0, 3.7],
-      [2.0, 4.03],
-      [4.0, 4.42],
-      [6.0, 4.71],
-      [8.0, 4.98],
-      [10.0, 5.31],
-      [11.0, 5.55],
-      [12.0, 5.94],
-      [12.5, 6.38],
-      [13.0, 10.94],
-      [13.5, 11.47],
-      [14.0, 11.7],
-      [15.0, 11.94],
-      [17.0, 12.19],
-      [20.0, 12.38]
-    ]
+    "analyte": {"species": "CH3COOH", "concentration": "0.1 mol/L", "volume": "10 mL"},
+    "titrant": {"species": "NaOH", "concentration": "0.1 mol/L"},
+    "volume_max": "20 mL",
+    "x_step": "2 mL",
+    "y_range": [0, 14],
+    "y_step": 2,
+    "indicators": ["phenolphthalein"],
+    "show": {
+      "curve": true,
+      "points": false,
+      "equivalence": true,
+      "values": true,
+      "half_equivalence": true,
+      "tangents": true,
+      "derivative": false,
+      "species": true,
+      "grid": true
+    }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve": {"color": "blue!70!black", "width": 1.8},
+    "tangents": {"color": "orange!90!black", "line": "dashed", "width": 0.8},
+    "equivalence_point": {"color": "red!80!black", "size": 1.3},
+    "equivalence_guides": {"color": "red!80!black", "line": "dotted"},
+    "half_equivalence_guides": {"color": "teal", "line": "dotted"},
+    "V_E": {"color": "red!80!black"},
+    "indicators": {"opacity": 0.8},
+    "grid": {"color": "gray!30", "width": 0.3},
+    "axis_names": {"size": 11},
+    "tick_labels": {"size": 8},
+    "text": {"size": 9, "font": "serif"},
+    "results": ["V_E", "pH_E"]
   }
 }
 ```
 
-- The curve comes from the charge balance of the whole solution, dilution included, not from three pieces of formula.
-- With `measurements` and no concentration the curve goes through the points, and the equivalence is found on it.
-- `conductivity` and `redox` scenes give the two straight lines and the potential.
+</details>
+
+**Required:** the `scene` with its `type`, the `analyte` and the `titrant` (here two concentrations and one volume),
+or `measurements`. Everything else has a default: write only what you want to change.
+
+- **Data:** a value left out is found: the concentration of the `analyte` from `measurements` or from
+  `equivalence_volume`, the volumes from the rest.
+- **Graduations:** `x_step`, `y_step`, `volume_max` and `y_range` set the axes.
+- **Show or hide:** the `show` object switches the constructions on: `tangents`, `derivative`, `half_equivalence`,
+  `species`, `points`, `grid`. `false` on any name of the style hides it.
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`, `marker`, `label`, `position`,
+  `shift`... See [Style](#style-the-look-of-every-element).
+- **Names in this scene:** `curve`, `measurements`, `equivalence_point`, `equivalence_guides`,
+  `half_equivalence_point`, `half_equivalence_guides`, `tangents` (`tangent_1`, `tangent_2`), `middle_parallel`,
+  `perpendicular`, `contact_points`, `derivative_curve`, `indicators`, `indicator_names`, `species`, `legend`, and
+  every symbol written: `V_E`, `pH_E`, `pK_a`, `E`.
+- **Scenes:** `acid_base` (one acid or base with one or several acidities, or a list in `analyte` to compare up to
+  three curves), `conductivity` (two straight lines), `redox` (the potential).
+- **Checked:** the curve comes from the charge balance of the whole solution, dilution included, not from three pieces
+  of formula.
 - **Facts:** equivalence volumes and pH, the concentration found, the indicators that suit, the reaction.
 
 ### `acid_base_diagram`: predominance, distribution and pKa scales
 
 <p align="center">
-  <img src="docs/gallery/acid_base_diagram/phosphoric_distribution.png" alt="The four forms of phosphoric acid in per cent" height="170">
-  <img src="docs/gallery/acid_base_diagram/pka_scale_gamma.png" alt="The gamma rule on a pKa scale" height="170">
+  <img src="docs/gallery/acid_base_diagram/complete.png" alt="Percentages of the three forms of glycine against pH, read at pH 3 and pH 9" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "language": "fr",
+  "title": "The three forms of glycine",
   "scene": {
-    "type": "predominance",
-    "acids": [
-      {"species": "CH3COOH", "label": "acide éthanoïque"},
-      {"species": "NH3", "label": "ammoniac"},
-      {"species": "H2CO3", "label": "dioxyde de carbone"}
-    ],
-    "transition": true
+    "type": "distribution",
+    "acid": {"species": "glycine"},
+    "pH": [3, 9],
+    "ph_range": [0, 14],
+    "x_step": 1,
+    "y_step": 20,
+    "crossings": true,
+    "grid": true
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve_1": {"color": "red!80!black", "width": 1.8},
+    "curve_2": {"color": "gray!80!black", "width": 1.8},
+    "curve_3": {"color": "blue!75!black", "width": 1.8},
+    "ph_lines": {"color": "orange!90!black", "line": "dashed"},
+    "crossing_points": {"color": "black", "size": 1.3},
+    "grid": {"color": "gray!30", "width": 0.3},
+    "axis_names": {"size": 11},
+    "tick_labels": {"size": 8},
+    "text": {"size": 9, "font": "serif"}
   }
 }
 ```
 
-- `distribution` draws the percentage of every form, `pka_scale` ranks the couples and draws a reaction by the gamma rule.
-- The pKa of the usual acids are known; `forms` and `pKa` give others.
+</details>
+
+**Required:** the `scene` with its `type` and the `acid` (or `acids`, or the `couples` of a scale). Everything else
+has a default: write only what you want to change.
+
+- **Data:** the pKa of the usual acids are known; `pKa` and `forms` give those of another acid. `pH` reads the diagram
+  at one or several values.
+- **Direction:** `direction` turns a pKa scale upside down, its arrows drawn again; `x_step`, `y_step` and `ph_range`
+  set the graduations.
+- **Show or hide:** `crossings`, `transition`, `grid`; `false` on any name of the style hides it
+  (`"percentages": false`).
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`, `label`, `position`, `shift`... See
+  [Style](#style-the-look-of-every-element).
+- **Names in this scene:** `curve_1`, `curve_2`..., `curve_names`, `crossing_points`, `crossing_guides`, `pka_labels`,
+  `ph_lines`, `ph_labels`, `reading_points`, `percentages`, `axes`, `grid`, `tick_labels`, and every symbol written:
+  `pK_a1`, `pH_1`.
+- **Scenes:** `predominance` (the domains of one or several acids, colours of an indicator), `distribution` (the
+  percentage of every form), `pka_scale` (couples ranked, a reaction by the gamma rule).
 - **Facts:** the form that dominates and the percentages at a pH, the constant of a reaction.
 
 ### `reaction_kinetics`: rates, orders and activation energies
 
 <p align="center">
-  <img src="docs/gallery/reaction_kinetics/first_order_half_lives.png" alt="Successive half-lives of a first order reaction" height="170">
-  <img src="docs/gallery/reaction_kinetics/energy_distribution.png" alt="Energies of the molecules at two temperatures" height="170">
+  <img src="docs/gallery/reaction_kinetics/complete.png" alt="Concentration of hydrogen peroxide against time through measured points, with two tangents and the half-life" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "width": 17,
+  "title": "Hydrogen peroxide left in a solution",
   "scene": {
-    "type": "linear",
-    "orders": [0, 1, 2],
-    "species": "NO2",
-    "measurements": [[0, 0.01], [50, 0.00787], [100, 0.00649], [200, 0.00481], [300, 0.0038]]
+    "type": "progress",
+    "species": "H2O2",
+    "unit": "mmol/L",
+    "time_unit": "min",
+    "measurements": [[0, 80], [5, 61], [10, 47], [15, 37], [20, 29], [30, 18], [40, 11.5], [60, 4.8]],
+    "final": 0,
+    "duration": 60,
+    "tangents": [0, 20],
+    "x_step": 10,
+    "y_step": 20,
+    "show": {
+      "curve": true,
+      "points": true,
+      "half_life": true,
+      "limit": false,
+      "grid": true
+    }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve": {"color": "blue!70!black", "width": 1.8},
+    "measurements": {"color": "black", "marker": "cross", "size": 1.2},
+    "tangent_1": {"color": "red!80!black", "width": 0.9},
+    "tangent_2": {"color": "teal", "width": 0.9},
+    "half_life_guides": {"color": "orange!90!black", "line": "dashed"},
+    "grid": {"color": "gray!30", "width": 0.3},
+    "axis_names": {"size": 11},
+    "tick_labels": {"size": 8},
+    "text": {"size": 9, "font": "serif"}
   }
 }
 ```
 
-- `progress` draws a concentration against time from a rate law or through measured points, with tangents and half-lives.
-- `arrhenius` finds the activation energy, `boltzmann` draws the energies of the molecules.
+</details>
+
+**Required:** the `scene` with its `type`, and either `measurements` or a rate law (`order`, `k` or `half_life`,
+`initial`). Everything else has a default: write only what you want to change.
+
+- **Data:** `tangents` lists the times where a rate is read; `final` is the value the curve tends to.
+- **Graduations:** `x_step`, `y_step` and `duration` set the axes.
+- **Show or hide:** the `show` object: `half_life`, `limit`, `points`, `curve`, `grid`. `false` on any name of the
+  style hides it.
+- **Look:** each name takes a colour, or `color`, `width`, `line`, `size`, `marker`, `label`, `position`, `shift`...
+  See [Style](#style-the-look-of-every-element).
+- **Names in this scene:** `curve` (`curve_1`... for several), `product_curve`, `measurements`, `tangents`
+  (`tangent_1`, `tangent_2`), `contact_points`, `rate_labels`, `half_life_guides`, `half_life_points`, `legend`,
+  `axes`, `grid`, `tick_labels`, and every symbol written: `v_1`, `t_1/2`.
+- **Scenes:** `progress` (a concentration against time), `linear` (the graphs that test the orders 0, 1 and 2),
+  `arrhenius` (the activation energy), `boltzmann` (the energies of the molecules).
 - **Facts:** k, half-lives, rates, R² of each order, Ea and A.
 
 ### `energy_profile`: energy profiles and enthalpy cycles
 
 <p align="center">
-  <img src="docs/gallery/energy_profile/two_steps.png" alt="Two steps with an intermediate" height="170">
-  <img src="docs/gallery/energy_profile/born_haber_sodium_chloride.png" alt="Born-Haber cycle of sodium chloride" height="170">
+  <img src="docs/gallery/energy_profile/complete.png" alt="Energy profile of a reaction with and without a catalyst, with its activation energies and enthalpy" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "title": "Hydrogen peroxide, with and without a catalyst",
   "scene": {
     "type": "profile",
-    "reactants": "H2 + I2",
-    "products": "2 HI",
-    "activation_energy": 173,
-    "enthalpy": -9.4,
-    "show": {"reverse": true}
+    "reactants": "2 H2O2",
+    "products": "2 H2O + O2",
+    "activation_energy": 75,
+    "enthalpy": -196,
+    "catalysed": {"activation_energy": 23, "label": "with iodide ions"},
+    "quantity": "energy",
+    "reactants_energy": 0,
+    "y_step": 50,
+    "show": {
+      "activation_energy": true,
+      "reverse": false,
+      "enthalpy": true,
+      "transition_state": true
+    }
+  },
+  "statement": false,
+  "qualitative": false,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve": {"color": "black", "width": 1.8},
+    "catalysed_curve": {"color": "teal", "width": 1.6, "line": "dashed"},
+    "activation_arrow": {"color": "red!80!black", "width": 1.1},
+    "catalysed_arrow": {"color": "teal", "width": 1.1},
+    "enthalpy_arrow": {"color": "blue!70!black", "width": 1.1},
+    "transition_state_names": {"italic": true},
+    "guides": {"color": "gray!60", "line": "dotted"},
+    "axis_names": {"size": 11},
+    "tick_labels": {"size": 8},
+    "text": {"size": 9, "font": "serif"}
   }
 }
 ```
 
-- Of Ea, Ea' and ΔH, two give the third; `catalysed` adds the path with a catalyst, `steps` draws intermediates.
-- `cycle` computes the enthalpy left out of a Hess, bond energy or Born-Haber cycle.
+</details>
+
+**Required:** the `scene` with its `type`; every energy has a default height, so a profile without numbers can be
+drawn. Everything else has a default: write only what you want to change.
+
+- **Data:** of Ea, Ea' and ΔH, two give the third. `catalysed` adds the path with a catalyst, `steps` draws the
+  intermediates.
+- **Graduations:** `y_step` writes values on the axis, from `reactants_energy`.
+- **Show or hide:** the `show` object: `activation_energy`, `reverse`, `enthalpy`, `transition_state`. `false` on any
+  name of the style hides it.
+- **Look:** each name takes a colour, or `color`, `width`, `line`, `head`, `label`, `write`, `position`, `shift`...
+  See [Style](#style-the-look-of-every-element).
+- **Names in this scene:** `curve`, `catalysed_curve`, `activation_arrow`, `catalysed_arrow`, `reverse_arrow`,
+  `enthalpy_arrow`, `guides`, `reactants`, `products`, `intermediates`, `transition_state_names`, `legend`, `axes`,
+  `tick_labels`, and every symbol written: `E_a`, `Delta_rH`.
+- **Scenes:** `profile`, and `cycle`, which computes the enthalpy left out of a Hess, bond energy or Born-Haber cycle.
 - **Facts:** every enthalpy and barrier, the rate-determining step.
 
 ### `electrochemical_cell`: cells, electrolysis and potential scales
 
 <p align="center">
-  <img src="docs/gallery/electrochemical_cell/daniell_cell.png" alt="Daniell cell with its emf" height="170">
-  <img src="docs/gallery/electrochemical_cell/copper_sulfate_electrolysis.png" alt="Electrolysis of copper sulfate with the mass deposited" height="170">
+  <img src="docs/gallery/electrochemical_cell/complete.png" alt="Daniell cell with its salt bridge, its half-equations and its emf" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "results": true,
+  "title": "A Daniell cell",
   "scene": {
     "type": "galvanic",
-    "left": {"couple": "Zn", "concentration": 0.1, "solution": "ZnSO4"},
-    "right": {"couple": "Cu", "concentration": 0.1, "solution": "CuSO4"}
+    "left": {"couple": "Zn2+/Zn", "concentration": "0.1 mol/L", "solution": "ZnSO4"},
+    "right": {"couple": "Cu2+/Cu", "concentration": "1 mol/L", "solution": "CuSO4"},
+    "separator": "bridge",
+    "bridge": "KNO3",
+    "load": "voltmeter",
+    "show": {
+      "electrons": true,
+      "current": true,
+      "ions": true,
+      "polarity": true,
+      "names": true,
+      "equations": true,
+      "notation": true,
+      "potentials": true
+    }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "electrode_left": {"fill": "gray!45"},
+    "electrode_right": {"fill": "orange!70!brown"},
+    "solution_left": {"fill": "gray!12"},
+    "solution_right": {"fill": "blue!28"},
+    "bridge": {"fill": "yellow!35"},
+    "glassware": {"width": 1.1},
+    "wires": {"width": 1.2},
+    "electron_arrows": {"color": "blue!75!black", "width": 1.2, "head": 1.2},
+    "current_arrows": {"color": "red!80!black", "width": 1.2, "head": 1.2},
+    "signs": {"size": 1.2},
+    "role_names": {"bold": true},
+    "text": {"size": 9, "font": "serif"}
   }
 }
 ```
 
-- Half-equations, polarity, the way of the electrons and Nernst's equation are worked out from the two couples.
-- `emf` with a concentration left out gives the concentration.
-- `electrolysis` chooses the reactions at the electrodes and computes masses and gases; `potential_scale` draws the gamma rule.
+</details>
+
+**Required:** the `scene` with its `type` and the two couples, `left` and `right` (the `electrolyte` or `metal` of an
+electrolysis). Everything else has a default: write only what you want to change.
+
+- **Data:** half-equations, polarity, the way of the electrons and Nernst's equation are worked out from the two
+  couples. `emf` with a concentration left out gives the concentration.
+- **Direction:** exchange `left` and `right`, and every sign and arrow follows; `direction` turns a potential scale
+  upside down.
+- **Show or hide:** the `show` object: `electrons`, `current`, `ions`, `polarity`, `names`, `equations`, `notation`,
+  `potentials`. `false` on any name of the style hides it.
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`, `head`, `label`, `position`,
+  `shift`... See [Style](#style-the-look-of-every-element).
+- **Names in this scene:** `electrode_left`, `electrode_right`, `electrode_names`, `solution_left`, `solution_right`,
+  `beakers`, `glassware`, `bridge`, `bridge_name`, `bridge_ion_arrows`, `porous_wall`, `wires`, `meter`,
+  `electron_arrows`, `current_arrows`, `signs`, `role_names` (`anode`, `cathode`), `ions`, `concentrations`,
+  `potentials`, `half_equations`, `notation`, `equation`.
+- **Scenes:** `galvanic`, `electrolysis` (the reactions at the electrodes, masses and gases), `potential_scale`
+  (couples ranked, the gamma rule).
 - **Facts:** emf, potentials, reaction and constant, charge, masses, volumes.
 
 ### `lab_apparatus`: laboratory setups
 
 <p align="center">
-  <img src="docs/gallery/lab_apparatus/fractional_distillation.png" alt="Fractional distillation" height="170">
-  <img src="docs/gallery/lab_apparatus/hydrogen_over_water.png" alt="Hydrogen collected over water" height="170">
+  <img src="docs/gallery/lab_apparatus/complete.png" alt="Heating under reflux with every part named, water in blue and red" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "parts": "numbers",
-  "results": true,
-  "width": 9,
-  "scene": {"type": "reflux"}
+  "title": "Making an ester under reflux",
+  "scene": {
+    "type": "reflux",
+    "contents": "CH3COOH + C2H5OH",
+    "contents_color": "yellow",
+    "heating": "mantle",
+    "guard": false
+  },
+  "parts": "names",
+  "mirror": false,
+  "statement": false,
+  "results": false,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "glassware": {"width": 1.1},
+    "condenser": {"label": "bulb condenser"},
+    "cooling_water": {"fill": "cyan!18"},
+    "solution": {"fill": "yellow!45"},
+    "water_in_arrow": {"color": "blue!75!black", "width": 1.2},
+    "water_out_arrow": {"color": "red!75!black", "width": 1.2},
+    "heating_mantle": {"fill": "gray!35"},
+    "stand": {"fill": "gray!55"},
+    "clamp": {"label_position": "left"},
+    "boiling_chips": {"show": true, "fill": "black!50"},
+    "part_names": {"size": 9, "color": "black"},
+    "leaders": {"color": "gray!70", "width": 0.4},
+    "leader_dots": {"size": 1}
+  }
 }
 ```
 
-- `parts` writes the names, numbers with a key, or nothing; `statement: true` leaves the key out.
-- `dilution` draws the four steps and computes the volume to take.
+</details>
+
+**Required:** the `scene` with its `type`. Everything else has a default: write only what you want to change.
+
+- **Direction:** `mirror` puts the stand on the other side; the names and the way of the water are drawn again.
+- **Show or hide:** `parts` writes the `names`, `numbers` with a key, or nothing (`none`). `false` on any name hides
+  the part and its label (`"stand": false`, `"boiling_chips": false`).
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`, and `label`, `position`, `shift`
+  for what is written beside it. See [Style](#style-the-look-of-every-element).
+- **Names in this scene:** `condenser`, `round_bottom_flask`, `heating_mantle`, `lab_jack`, `stand`, `clamp`,
+  `boiling_chips`, `solution`, `cooling_water`, `water_in_arrow`, `water_out_arrow`, and the groups `glassware`,
+  `support`, `heating`, `small_parts`, `contents`, `arrows`, `part_names`, `part_numbers`, `leaders`, `leader_dots`.
+- **Scenes:** `titration`, `reflux`, `distillation`, `filtration`, `vacuum_filtration`, `separating_funnel`,
+  `gas_collection`, `dilution` (its four steps, with the volume to take).
 - **Facts:** the key, the dilution factor, the liquid on top.
 
 ### `stereochemistry`: molecules in space
 
 <p align="center">
-  <img src="docs/gallery/stereochemistry/butane_rotation_energy.png" alt="Energy of butane against its dihedral angle" height="170">
-  <img src="docs/gallery/stereochemistry/fructose_mirror.png" alt="Fischer projections of D and L-fructose" height="170">
+  <img src="docs/gallery/stereochemistry/complete.png" alt="The two enantiomers of lactic acid with the ranks of their groups and the way they turn" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
+  "title": "The two enantiomers of lactic acid",
   "scene": {
     "type": "center",
-    "groups": ["H", "Br", "C2H5", "CH3"],
-    "configuration": "S",
+    "molecule": "lactic acid",
+    "configuration": "R",
+    "pair": true,
+    "wedge": "right",
     "show_priorities": true,
-    "show_rotation": true
+    "show_rotation": true,
+    "show_configuration": true
+  },
+  "statement": false,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "bonds": {"width": 1.1},
+    "wedge": {"color": "black", "size": 1.1},
+    "hashed_bond": {"color": "gray!80!black", "count": 8},
+    "group_OH": {"color": "red!80!black", "bold": true},
+    "group_COOH": {"color": "blue!70!black"},
+    "group_CH3": {"color": "black"},
+    "priority_badges": {"color": "orange!90!black", "size": 1},
+    "rotation_arrow": {"color": "teal", "width": 1, "head": 1.1},
+    "mirror": {"color": "gray", "line": "dashed"},
+    "mirror_name": {"italic": true},
+    "molecule_name": {"size": 10},
+    "text": {"size": 10, "font": "serif"}
   }
 }
 ```
 
-- R and S, Z and E come from the Cahn-Ingold-Prelog rules applied to the structure drawn.
-- `fischer`, `newman`, `rotation`, `alkene` and `chair` draw the other views; many molecules have a name.
+</details>
+
+**Required:** the `scene` with its `type` and a `molecule`, or its groups. Everything else has a default: write only
+what you want to change.
+
+- **Data:** R and S, Z and E come from the Cahn-Ingold-Prelog rules applied to the structure drawn; many molecules
+  have a name.
+- **Direction:** `wedge: "left"` puts the bonds that leave the page on the other side: two groups change places and
+  the configuration stays.
+- **Show or hide:** `show_priorities`, `show_rotation`, `show_configuration`; `false` on any name of the style hides
+  it.
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`, `count`, `bold`, `label`,
+  `shift`... See [Style](#style-the-look-of-every-element).
+- **Names in this scene:** `bonds`, `bond`, `wedge`, `hashed_bond`, `groups`, each group by its formula (`group_OH`,
+  `group_COOH`) or its place (`group_up`, `group_front`), `priority_badges`, `rotation_arrow`, `mirror`,
+  `mirror_name`, `configuration`, `molecule_name`.
+- **Scenes:** `center` (a carbon with wedges), `fischer`, `newman`, `rotation` (the energy against the angle),
+  `alkene`, `chair`.
 - **Facts:** configurations, priorities, meso compounds, stereoisomers, energies of the conformations.
 
 ### `beam`: beams, reactions, shear force and bending moment
@@ -2823,21 +3109,72 @@ everywhere, and what enters a computation is written on the figure.
 ### `wiring_diagram`: circuits of a dwelling
 
 <p align="center">
-  <img src="docs/gallery/wiring_diagram/two_way_lit.png" alt="Two-way switching with the lamp on" height="170">
-  <img src="docs/gallery/wiring_diagram/four_places_principle.png" alt="Four places of control, the principle" height="170">
+  <img src="docs/gallery/wiring_diagram/complete.png" alt="Two-way switching with the lamp on and every conductor in its colour" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "circuit": "intermediate",
-  "switches": 3,
-  "width": 16
+  "title": "One lamp from two places",
+  "circuit": "two_way",
+  "view": "multi_line",
+  "state": [1, 1],
+  "lamps": 1,
+  "standard": "NF",
+  "rating": 16,
+  "section": 1.5,
+  "lamp_power": "60 W",
+  "voltage": "230 V",
+  "orientation": "horizontal",
+  "mirror": false,
+  "earth": true,
+  "show_ratings": true,
+  "show_names": true,
+  "show_conductors": true,
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 15,
+  "language": "en",
+  "style": {
+    "live": {"color": "brown", "label": "L"},
+    "neutral": {"color": "blue!75!black"},
+    "earth": {"color": "green!60!black", "second_color": "yellow"},
+    "travellers": {"color": "orange!90!black"},
+    "switched_live": {"color": "violet"},
+    "energised": {"width": 2},
+    "lit_lamp": {"fill": "yellow!70"},
+    "device_frames": {"color": "gray", "line": "dashed"},
+    "contacts": {"width": 1.4},
+    "terminals": {"size": 1.1, "fill": "white"},
+    "S1": {"label": "S1"},
+    "device_references": {"bold": true, "size": 9},
+    "device_names": {"italic": true},
+    "ratings": {"color": "red!80!black"}
+  }
 }
 ```
 
-- `view` draws every conductor (`multi_line`), one line with the number of conductors (`single_line`) or the principle (`developed`).
-- `state` gives the positions of the switches: the live path is thicker and the lamps that are on are filled.
-- Ratings, sections and colours follow `standard`: `NF` (France, the default), `BS` (United Kingdom) or `none`.
+</details>
+
+**Required:** the `circuit`. Everything else has a default: write only what you want to change.
+
+- **Data:** `state` gives the positions of the switches: the live path is thicker and the lamps that are on are
+  filled. Ratings and sections follow `standard`: `NF` (France, the default), `BS` (United Kingdom) or `none`.
+- **Direction:** `mirror` puts the supply on the right; `orientation: "vertical"` draws the `developed` view from top
+  to bottom.
+- **Show or hide:** `earth`, `show_ratings`, `show_names`, `show_conductors`; `false` on any name of the style hides
+  it (`"conductors": false` leaves the devices to wire).
+- **Look:** each name takes a colour, or `color`, `second_color`, `fill`, `width`, `line`, `size`, `label`,
+  `position`, `shift`... See [Style](#style-the-look-of-every-element).
+- **Names:** `live`, `neutral`, `earth`, `travellers` (`traveller_1`, `traveller_2`), `switched_live`, `control_wire`,
+  `energised`, `conductors`, `conductor_names`, `junctions`; `switch`, `two_way_switch`, `lamps`, `lit_lamp`,
+  `sockets`, `relays`, `coils`, `breakers`, each device by its mark (`S1`, `E1`, `Q1`), `device_frames`, `contacts`,
+  `terminals`, `device_references`, `device_names`, `ratings`, `sections`.
+- **Views:** `multi_line` (every conductor), `single_line` (one line with the number of conductors), `developed` (the
+  principle).
 - **Facts:** the truth table of the switches, the conductors at each device, remarks when a limit is passed.
 
 These are teaching diagrams, not documents of conformity: the [guide](src/rockcompass/tools/wiring_diagram/guide.md)
@@ -2846,68 +3183,159 @@ lists the sources and what is not checked.
 ### `distribution_board`: the board of a dwelling
 
 <p align="center">
-  <img src="docs/gallery/distribution_board/uk_consumer_unit.png" alt="A British consumer unit" height="170">
-  <img src="docs/gallery/distribution_board/small_board_with_powers.png" alt="A small board with powers and currents" height="170">
+  <img src="docs/gallery/distribution_board/complete.png" alt="Single-line diagram of a small board: main breaker, two residual current devices and five circuits" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "width": 12,
-  "results": true,
+  "title": "The board of a small flat",
+  "view": "single_line",
+  "direction": "down",
+  "standard": "NF",
+  "main_rating": 45,
+  "main_sensitivity": 500,
+  "voltage": "230 V",
   "groups": [
     {
+      "name": "kitchen",
+      "rating": 63,
       "type": "A",
+      "sensitivity": 30,
       "circuits": [
-        {"kind": "oven", "power": 3000},
-        {"kind": "water_heater", "power": 2200},
-        {"kind": "lighting", "power": 480, "points": 8}
+        {"kind": "cooker", "rating": 32, "section": 6},
+        {"kind": "washing_machine", "rating": 20, "section": 2.5},
+        {"kind": "sockets", "points": 8, "rating": 20, "section": 2.5}
+      ]
+    },
+    {
+      "name": "rooms",
+      "rating": 63,
+      "type": "AC",
+      "sensitivity": 30,
+      "circuits": [
+        {"kind": "lighting", "points": 8, "rating": 16, "section": 1.5},
+        {"kind": "water_heater", "rating": 20, "section": 2.5, "power": "2200 W"}
       ]
     }
-  ]
+  ],
+  "show_numbers": true,
+  "show_sections": true,
+  "show_points": true,
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 16,
+  "language": "en",
+  "style": {
+    "busbar": {"width": 2.6, "color": "orange!80!black"},
+    "supply": {"width": 1.4},
+    "main_name": {"label": "main breaker"},
+    "rcd": {"color": "blue!70!black"},
+    "breakers": {"width": 1.1},
+    "cooker": {"color": "red!75!black"},
+    "lighting": {"color": "teal"},
+    "circuit_wires": {"width": 1.2},
+    "conductor_strokes": {"show": true, "size": 1},
+    "ratings": {"bold": true},
+    "sections": {"color": "gray!80!black"},
+    "circuit_names": {"size": 8, "italic": true}
+  }
 }
 ```
 
-- The list of the circuits is enough: ratings, sections and residual current devices are filled in from the standard.
-- `view: "panel"` draws the front of the board, module by module.
-- **Facts:** every breaker, the currents, the rating each residual current device needs, and remarks: too many points, a section too small, a wrong type.
+</details>
+
+**Required:** the `circuits`, or the `groups` that hold them. Everything else has a default: write only what you want
+to change.
+
+- **Data:** the list of the circuits is enough: ratings, sections and residual current devices are filled in from the
+  `standard`.
+- **Direction:** `direction: "up"` feeds the board from below, the circuits going up.
+- **Show or hide:** `show_numbers`, `show_sections`, `show_points`; `false` on any name of the style hides it
+  (`"main_breaker": false`).
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`, `label`, `rotate`, `position`,
+  `shift`... See [Style](#style-the-look-of-every-element).
+- **Names:** `supply`, `busbar`, `circuit_wires`, `conductor_strokes`; `main_breaker`, `main_name`, `rcd` (`F1`,
+  `F2`), `breakers` (`Q1`, `Q2`...); a whole circuit by its kind (`lighting`, `cooker`) or its number (`circuit_1`);
+  `device_references`, `ratings`, `sections`, `rcd_types`, `sensitivities`, `circuit_names`, `point_counts`; on the
+  panel `enclosure`, `rails`, `modules`, `levers`.
+- **Views:** `single_line`, and `panel`, the front of the board module by module.
+- **Facts:** every breaker, the currents, the rating each residual current device needs, and remarks: too many points,
+  a section too small, a wrong type.
 
 A teaching diagram, as above.
 
 ### `electrical_plan`: the installation on the plan
 
 <p align="center">
-  <img src="docs/gallery/electrical_plan/bedroom_two_way.png" alt="A bedroom with two-way switches" height="170">
-  <img src="docs/gallery/electrical_plan/corridor_three_switches.png" alt="A corridor with three places of control" height="170">
+  <img src="docs/gallery/electrical_plan/complete.png" alt="Plan of a bedroom and a hall with coloured lights, switches, sockets and a legend on the right" height="230">
 </p>
+
+<details>
+<summary>Full JSON</summary>
 
 ```json
 {
-  "width": 9,
-  "rooms": [{"name": "Bedroom", "x0": 0, "y0": 0, "x1": 4, "y1": 3.5}],
+  "title": "Lights and sockets of a bedroom and its hall",
+  "standard": "NF",
+  "rooms": [
+    {"name": "Bedroom", "x0": 0, "y0": 0, "x1": 4, "y1": 3.5, "lights": 1, "sockets": 3},
+    {"name": "Hall", "x0": 4, "y0": 0, "x1": 6.5, "y1": 3.5, "lights": 1}
+  ],
   "openings": [
-    {"room": "Bedroom", "side": "south", "position": 0.4, "width": 0.8},
-    {"room": "Bedroom", "side": "north", "position": 1.3, "width": 1.4, "type": "window"}
+    {"room": "Bedroom", "side": "east", "position": 1.2, "width": 0.8, "type": "door", "hinge": "left", "opens_inside": true},
+    {"room": "Bedroom", "side": "west", "position": 1.4, "width": 1.2, "type": "window"},
+    {"room": "Hall", "side": "south", "position": 0.8, "width": 0.9, "type": "door"}
   ],
   "devices": [
-    {"kind": "light", "room": "Bedroom"},
-    {"kind": "two_way_switch", "room": "Bedroom", "side": "south", "position": 1.5},
-    {"kind": "two_way_switch", "room": "Bedroom", "side": "east", "position": 2.2},
-    {"kind": "socket", "room": "Bedroom", "side": "east", "position": 2.8, "circuit": "2"},
-    {"kind": "socket", "room": "Bedroom", "side": "east", "position": 0.6, "circuit": "2"},
-    {
-      "kind": "double_socket",
-      "room": "Bedroom",
-      "side": "west",
-      "position": 1.7,
-      "circuit": "2"
-    },
-    {"kind": "data_socket", "room": "Bedroom", "side": "west", "position": 2.6}
-  ]
+    {"kind": "socket", "room": "Hall", "side": "north", "position": 1.2, "circuit": "2"}
+  ],
+  "exterior_wall": 0.2,
+  "interior_wall": 0.1,
+  "show_links": true,
+  "show_references": true,
+  "show_room_names": true,
+  "dimensions": true,
+  "legend": true,
+  "statement": false,
+  "width": 15,
+  "language": "en",
+  "style": {
+    "walls": {"fill": "gray!70"},
+    "floor_1": {"fill": "yellow!12"},
+    "floor_2": {"fill": "blue!6"},
+    "doors": {"color": "brown"},
+    "windows": {"color": "blue!60!black"},
+    "lights": {"color": "orange!90!black", "size": 1.1},
+    "sockets": {"color": "blue!75!black"},
+    "switch": {"color": "red!80!black"},
+    "links": {"color": "red!60!black", "line": "dashed", "width": 0.7},
+    "room_names": {"size": 10},
+    "device_references": {"size": 8},
+    "dimensions": {"color": "gray!80!black"},
+    "legend": {"position": "right"}
+  }
 }
 ```
 
-- `"lights": 1, "sockets": 4` in a room is enough: switches go beside the doors, sockets along the walls. `devices` places them where you want.
-- Rooms and openings are those of `building_plan`; `legend` with no device draws a plan to complete.
+</details>
+
+**Required:** the `rooms`, with their corners. `"lights": 1, "sockets": 4` in a room is enough for the rest.
+Everything else has a default: write only what you want to change.
+
+- **Data:** switches go beside the doors, sockets along the walls; `devices` places them where you want. Rooms and
+  openings are those of `building_plan`.
+- **Show or hide:** `show_links`, `show_references`, `show_room_names`, `dimensions`, `legend` (with no device, a plan
+  to complete); `false` on any name of the style hides it (`"swing": false`).
+- **Look:** each name takes a colour, or `color`, `fill`, `width`, `line`, `size`, `label`, `position`, `shift`... The
+  `legend` goes to a side with `position`. See [Style](#style-the-look-of-every-element).
+- **Names:** `walls` (`exterior_walls`, `interior_walls`), `floors` (`floor_1`, or `floor_hall` by the name of the
+  room), `doors`, `swing`, `windows`, `dimensions`; `lights`, `switch`, `sockets` and each kind (`two_way_switch`,
+  `cooker_socket`, `smoke_detector`), each device by its mark (`E1`, `S1`, `X1`), `links` (`link_S1`),
+  `device_references`, `circuit_names`, `room_names` (`room_1`), `legend`, `key_names`.
 - **Facts:** devices of each room, lights of each switch, points of each circuit, remarks.
 
 A teaching diagram, as above: places and heights are not checked.
@@ -3021,7 +3449,7 @@ A teaching diagram, as above: places and heights are not checked.
 
 ### Examples
 
-Every tool ships with ready-made specifications, 445 in all, written to be used as they
+Every tool ships with ready-made specifications, 457 in all, written to be used as they
 are or as a starting point. They live next to each tool, in
 `src/rockcompass/tools/<tool>/examples/`, and are reached from anywhere:
 

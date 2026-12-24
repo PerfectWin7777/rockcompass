@@ -96,15 +96,19 @@ class Shape(LabSketch):
             q = (p[0] - first / 2, p[1] + (gap if dy > 0 else -gap))
         with part("atoms", "groups", side, of, f"group_{g.name}"):
             self.put_text(q, text, anchor, font, 0.0, color)
+            look = current(kind="text")
         if rank is not None:
-            w, h = label_size(text, font)
+            w, h = label_size(text, label_font(font, look))
+            w *= 1.08 if look.get("label_bold") else 1.0
             r = physical(0.15)
+            with part("marks", "priority_badges", f"priority_{rank}"):
+                scale = factor()
             if anchor == "east":
-                c = (q[0] - w - r - 0.04, q[1])
+                c = (q[0] - w - r * scale - 0.04, q[1])
             elif anchor == "west":
-                c = (q[0] + w + r + 0.04, q[1])
+                c = (q[0] + w + r * scale + 0.04, q[1])
             else:
-                c = (q[0] + w + r + 0.04, q[1] + (h / 2 if dy > 0 else -h / 2))
+                c = (q[0] + w + r * scale + 0.04, q[1] + (h / 2 if dy > 0 else -h / 2))
             self.badge(c, str(rank))
 
     def badge(self, c: Point, text: str) -> None:

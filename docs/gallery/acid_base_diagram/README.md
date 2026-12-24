@@ -4,7 +4,7 @@ Acid-base diagrams: predominance domains on a pH axis, distribution curves of th
 
 [All the tools](../README.md) · [Guide of `acid_base_diagram`](../../../src/rockcompass/tools/acid_base_diagram/guide.md)
 
-[Bromothymol blue french](#bromothymol-blue-french) · [Ethanoic acid domains](#ethanoic-acid-domains) · [Glycine distribution french](#glycine-distribution-french) · [Phosphoric distribution](#phosphoric-distribution) · [Phosphoric domains statement](#phosphoric-domains-statement) · [Pka scale french](#pka-scale-french) · [Pka scale gamma](#pka-scale-gamma) · [Three couples french](#three-couples-french)
+[Bromothymol blue french](#bromothymol-blue-french) · [Complete](#complete) · [Ethanoic acid domains](#ethanoic-acid-domains) · [Glycine distribution french](#glycine-distribution-french) · [Phosphoric distribution](#phosphoric-distribution) · [Phosphoric domains statement](#phosphoric-domains-statement) · [Pka scale french](#pka-scale-french) · [Pka scale gamma](#pka-scale-gamma) · [Three couples french](#three-couples-french)
 
 ## Bromothymol blue french
 
@@ -61,6 +61,120 @@ Acid-base diagrams: predominance domains on a pH axis, distribution curves of th
           "to_pH": null
         }
       ]
+    }
+  ]
+}
+```
+
+</details>
+
+## Complete
+
+![acid_base_diagram / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "The three forms of glycine",
+  "scene": {
+    "type": "distribution",
+    "acid": {
+      "species": "glycine"
+    },
+    "pH": [
+      3,
+      9
+    ],
+    "ph_range": [
+      0,
+      14
+    ],
+    "x_step": 1,
+    "y_step": 20,
+    "crossings": true,
+    "grid": true
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve_1": {
+      "color": "red!80!black",
+      "width": 1.8
+    },
+    "curve_2": {
+      "color": "gray!80!black",
+      "width": 1.8
+    },
+    "curve_3": {
+      "color": "blue!75!black",
+      "width": 1.8
+    },
+    "ph_lines": {
+      "color": "orange!90!black",
+      "line": "dashed"
+    },
+    "crossing_points": {
+      "color": "black",
+      "size": 1.3
+    },
+    "grid": {
+      "color": "gray!30",
+      "width": 0.3
+    },
+    "axis_names": {
+      "size": 11
+    },
+    "tick_labels": {
+      "size": 8
+    },
+    "text": {
+      "size": 9,
+      "font": "serif"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "forms": [
+    "H3NCH2COOH^+",
+    "H3NCH2COO",
+    "H2NCH2COO^-"
+  ],
+  "pKa": [
+    2.35,
+    9.78
+  ],
+  "largest_percent": {
+    "H3NCH2COO": 100.0
+  },
+  "at_pH": [
+    {
+      "pH": 3.0,
+      "dominant": "H3NCH2COO",
+      "percent": {
+        "H3NCH2COOH^+": 18.3,
+        "H3NCH2COO": 81.7,
+        "H2NCH2COO^-": 1.36e-05
+      }
+    },
+    {
+      "pH": 9.0,
+      "dominant": "H3NCH2COO",
+      "percent": {
+        "H3NCH2COOH^+": 1.92e-05,
+        "H3NCH2COO": 85.8,
+        "H2NCH2COO^-": 14.2
+      }
     }
   ]
 }

@@ -10,78 +10,49 @@ sockets spread along the walls.
 
 ```json
 {
-  "width": 9,
+  "title": "Lights and sockets of a bedroom and its hall",
+  "standard": "NF",
   "rooms": [
-    {
-      "name": "Bedroom",
-      "x0": 0,
-      "y0": 0,
-      "x1": 4,
-      "y1": 3.5
-    }
+    {"name": "Bedroom", "x0": 0, "y0": 0, "x1": 4, "y1": 3.5, "lights": 1, "sockets": 3},
+    {"name": "Hall", "x0": 4, "y0": 0, "x1": 6.5, "y1": 3.5, "lights": 1}
   ],
   "openings": [
-    {
-      "room": "Bedroom",
-      "side": "south",
-      "position": 0.4,
-      "width": 0.8
-    },
-    {
-      "room": "Bedroom",
-      "side": "north",
-      "position": 1.3,
-      "width": 1.4,
-      "type": "window"
-    }
+    {"room": "Bedroom", "side": "east", "position": 1.2, "width": 0.8, "type": "door", "hinge": "left", "opens_inside": true},
+    {"room": "Bedroom", "side": "west", "position": 1.4, "width": 1.2, "type": "window"},
+    {"room": "Hall", "side": "south", "position": 0.8, "width": 0.9, "type": "door"}
   ],
   "devices": [
-    {
-      "kind": "light",
-      "room": "Bedroom"
-    },
-    {
-      "kind": "two_way_switch",
-      "room": "Bedroom",
-      "side": "south",
-      "position": 1.5
-    },
-    {
-      "kind": "two_way_switch",
-      "room": "Bedroom",
-      "side": "east",
-      "position": 2.2
-    },
-    {
-      "kind": "socket",
-      "room": "Bedroom",
-      "side": "east",
-      "position": 2.8,
-      "circuit": "2"
-    },
-    {
-      "kind": "socket",
-      "room": "Bedroom",
-      "side": "east",
-      "position": 0.6,
-      "circuit": "2"
-    },
-    {
-      "kind": "double_socket",
-      "room": "Bedroom",
-      "side": "west",
-      "position": 1.7,
-      "circuit": "2"
-    },
-    {
-      "kind": "data_socket",
-      "room": "Bedroom",
-      "side": "west",
-      "position": 2.6
-    }
-  ]
+    {"kind": "socket", "room": "Hall", "side": "north", "position": 1.2, "circuit": "2"}
+  ],
+  "exterior_wall": 0.2,
+  "interior_wall": 0.1,
+  "show_links": true,
+  "show_references": true,
+  "show_room_names": true,
+  "dimensions": true,
+  "legend": true,
+  "statement": false,
+  "width": 15,
+  "language": "en",
+  "style": {
+    "walls": {"fill": "gray!70"},
+    "floor_1": {"fill": "yellow!12"},
+    "floor_2": {"fill": "blue!6"},
+    "doors": {"color": "brown"},
+    "windows": {"color": "blue!60!black"},
+    "lights": {"color": "orange!90!black", "size": 1.1},
+    "sockets": {"color": "blue!75!black"},
+    "switch": {"color": "red!80!black"},
+    "links": {"color": "red!60!black", "line": "dashed", "width": 0.7},
+    "room_names": {"size": 10},
+    "device_references": {"size": 8},
+    "dimensions": {"color": "gray!80!black"},
+    "legend": {"position": "right"}
+  }
 }
 ```
+
+Only the data of the exercise are required; every other field has a default.
 
 A number can also be a text with its unit: `"16 A"`, `"2,5 mm²"`, `"3 kW"`. It is
 converted, and a unit of another kind is refused.
@@ -154,6 +125,21 @@ converted, and a unit of another kind is refused.
 | `controls` | list of text |  | Switch: the references of the lights it controls, those of its room when omitted; [] for none. |
 | `circuit` | text |  | Number of its circuit, written beside it. |
 
+## Look
+
+Every element of the figure has a name. In the `style`, a name takes a colour (`"links": "red"`), `false` to hide it, or an
+object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+wins, and `rockcompass elements electrical_plan SPEC.json` lists the names of a figure.
+
+| Part of the figure | Names |
+|---|---|
+| The building | `walls` (`exterior_walls`, `interior_walls`), `floors` (`floor_1`..., or by the name of the room: `floor_hall`), `doors` (`door_1`...), `swing`, `windows`, `dimensions`, `extension_lines` |
+| Devices | `lights`, `switch`, `sockets`, each kind (`wall_light`, `two_way_switch`, `double_socket`, `cooker_socket`, `data_socket`, `smoke_detector`, `board`) and each one by its mark (`E1`, `S1`, `X1`); `size` enlarges the symbol |
+| Links and texts | `links` (`link_S1`), `device_references`, `circuit_names`, `room_names` (`room_1`..., `position`: `above left` for a corner) |
+| The legend | `legend` (`position`: `right`, `left`, `above`), `key_symbols`, `key_names`; the `label` of a kind (`"socket": {"label": "outlet"}`) is its name there |
+| In every figure | `title`, `data`, `results`, `text`, `labels`, `values`, `lines`, `fills`, `all`, and each symbol written |
+
 ## Rules
 
 - These are teaching diagrams. The tool checks the few limits listed below and
@@ -181,7 +167,7 @@ converted, and a unit of another kind is refused.
 - `qualitative: true` draws the shapes with symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 
 ## Sources
 
@@ -204,6 +190,7 @@ alone, too many points on a circuit.
 ## Examples
 
 - `bedroom_two_way`: a bedroom with two-way switches and one circuit of sockets
+- `complete`: every main field and the look of each element, as shown at the top of this guide.
 - `corridor_three_switches`: a corridor with three places of control
 - `flat_french`: a whole flat, switches and sockets placed by the tool, in French
 - `plan_to_complete_french`: a plan and its legend for the student to complete, in French

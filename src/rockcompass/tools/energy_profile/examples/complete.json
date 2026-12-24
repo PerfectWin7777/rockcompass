@@ -1,0 +1,37 @@
+{
+  "title": "Hydrogen peroxide, with and without a catalyst",
+  "scene": {
+    "type": "profile",
+    "reactants": "2 H2O2",
+    "products": "2 H2O + O2",
+    "activation_energy": 75,
+    "enthalpy": -196,
+    "catalysed": {"activation_energy": 23, "label": "with iodide ions"},
+    "quantity": "energy",
+    "reactants_energy": 0,
+    "y_step": 50,
+    "show": {
+      "activation_energy": true,
+      "reverse": false,
+      "enthalpy": true,
+      "transition_state": true
+    }
+  },
+  "statement": false,
+  "qualitative": false,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve": {"color": "black", "width": 1.8},
+    "catalysed_curve": {"color": "teal", "width": 1.6, "line": "dashed"},
+    "activation_arrow": {"color": "red!80!black", "width": 1.1},
+    "catalysed_arrow": {"color": "teal", "width": 1.1},
+    "enthalpy_arrow": {"color": "blue!70!black", "width": 1.1},
+    "transition_state_names": {"italic": true},
+    "guides": {"color": "gray!60", "line": "dotted"},
+    "axis_names": {"size": 11},
+    "tick_labels": {"size": 8},
+    "text": {"size": 9, "font": "serif"}
+  }
+}

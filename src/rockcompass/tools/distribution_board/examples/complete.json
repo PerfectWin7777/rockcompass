@@ -1,0 +1,54 @@
+{
+  "title": "The board of a small flat",
+  "view": "single_line",
+  "direction": "down",
+  "standard": "NF",
+  "main_rating": 45,
+  "main_sensitivity": 500,
+  "voltage": "230 V",
+  "groups": [
+    {
+      "name": "kitchen",
+      "rating": 63,
+      "type": "A",
+      "sensitivity": 30,
+      "circuits": [
+        {"kind": "cooker", "rating": 32, "section": 6},
+        {"kind": "washing_machine", "rating": 20, "section": 2.5},
+        {"kind": "sockets", "points": 8, "rating": 20, "section": 2.5}
+      ]
+    },
+    {
+      "name": "rooms",
+      "rating": 63,
+      "type": "AC",
+      "sensitivity": 30,
+      "circuits": [
+        {"kind": "lighting", "points": 8, "rating": 16, "section": 1.5},
+        {"kind": "water_heater", "rating": 20, "section": 2.5, "power": "2200 W"}
+      ]
+    }
+  ],
+  "show_numbers": true,
+  "show_sections": true,
+  "show_points": true,
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 16,
+  "language": "en",
+  "style": {
+    "busbar": {"width": 2.6, "color": "orange!80!black"},
+    "supply": {"width": 1.4},
+    "main_name": {"label": "main breaker"},
+    "rcd": {"color": "blue!70!black"},
+    "breakers": {"width": 1.1},
+    "cooker": {"color": "red!75!black"},
+    "lighting": {"color": "teal"},
+    "circuit_wires": {"width": 1.2},
+    "conductor_strokes": {"show": true, "size": 1},
+    "ratings": {"bold": true},
+    "sections": {"color": "gray!80!black"},
+    "circuit_names": {"size": 8, "italic": true}
+  }
+}

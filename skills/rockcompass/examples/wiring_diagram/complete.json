@@ -1,0 +1,75 @@
+{
+  "title": "One lamp from two places",
+  "circuit": "two_way",
+  "view": "multi_line",
+  "state": [
+    1,
+    1
+  ],
+  "lamps": 1,
+  "standard": "NF",
+  "rating": 16,
+  "section": 1.5,
+  "lamp_power": "60 W",
+  "voltage": "230 V",
+  "orientation": "horizontal",
+  "mirror": false,
+  "earth": true,
+  "show_ratings": true,
+  "show_names": true,
+  "show_conductors": true,
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 15,
+  "language": "en",
+  "style": {
+    "live": {
+      "color": "brown",
+      "label": "L"
+    },
+    "neutral": {
+      "color": "blue!75!black"
+    },
+    "earth": {
+      "color": "green!60!black",
+      "second_color": "yellow"
+    },
+    "travellers": {
+      "color": "orange!90!black"
+    },
+    "switched_live": {
+      "color": "violet"
+    },
+    "energised": {
+      "width": 2
+    },
+    "lit_lamp": {
+      "fill": "yellow!70"
+    },
+    "device_frames": {
+      "color": "gray",
+      "line": "dashed"
+    },
+    "contacts": {
+      "width": 1.4
+    },
+    "terminals": {
+      "size": 1.1,
+      "fill": "white"
+    },
+    "S1": {
+      "label": "S1"
+    },
+    "device_references": {
+      "bold": true,
+      "size": 9
+    },
+    "device_names": {
+      "italic": true
+    },
+    "ratings": {
+      "color": "red!80!black"
+    }
+  }
+}

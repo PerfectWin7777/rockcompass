@@ -8,19 +8,45 @@ cycle (Hess, bond energies, Born-Haber) whose missing value is computed.
 
 ```json
 {
-  "language": "fr",
+  "title": "Hydrogen peroxide, with and without a catalyst",
   "scene": {
     "type": "profile",
     "reactants": "2 H2O2",
     "products": "2 H2O + O2",
     "activation_energy": 75,
     "enthalpy": -196,
-    "catalysed": {
-      "activation_energy": 23
+    "catalysed": {"activation_energy": 23, "label": "with iodide ions"},
+    "quantity": "energy",
+    "reactants_energy": 0,
+    "y_step": 50,
+    "show": {
+      "activation_energy": true,
+      "reverse": false,
+      "enthalpy": true,
+      "transition_state": true
     }
+  },
+  "statement": false,
+  "qualitative": false,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve": {"color": "black", "width": 1.8},
+    "catalysed_curve": {"color": "teal", "width": 1.6, "line": "dashed"},
+    "activation_arrow": {"color": "red!80!black", "width": 1.1},
+    "catalysed_arrow": {"color": "teal", "width": 1.1},
+    "enthalpy_arrow": {"color": "blue!70!black", "width": 1.1},
+    "transition_state_names": {"italic": true},
+    "guides": {"color": "gray!60", "line": "dotted"},
+    "axis_names": {"size": 11},
+    "tick_labels": {"size": 8},
+    "text": {"size": 9, "font": "serif"}
   }
 }
 ```
+
+Only the data of the exercise are required; every other field has a default.
 
 A specification has one `scene`, chosen by its `type`, and the shared fields
 below. The fields of the scene can also be written at the top level, with
@@ -122,6 +148,20 @@ Two ways from one state to another: Hess's law, a Born-Haber cycle, bond energie
 One enthalpy of the cycle can be left out: it is computed. When all are given they
 must agree.
 
+## Look
+
+Every element of the figure has a name. In the `style`, a name takes a colour (`"curve": "red"`), `false` to hide it, or an
+object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+wins, and `rockcompass elements energy_profile SPEC.json` lists the names of a figure.
+
+| Part of the figure | Names |
+|---|---|
+| Scene `profile` | `curve`, `catalysed_curve`, `activation_arrow`, `catalysed_arrow`, `reverse_arrow`, `enthalpy_arrow`, their labels (`activation_label`, `catalysed_label`, `reverse_label`, `enthalpy_label`), `guides`, `reactants`, `products`, `intermediates` (`intermediate_1`...), `transition_state_names`, `legend` |
+| Scene `cycle` | `levels` (`level_1`...), `level_names`, `rising_arrows`, `falling_arrows`, `direct_arrow`, `step_1`..., `step_names`, `step_values` |
+| The graph | `energy_axis`, `reaction_axis`, `x_axis_name`, `y_axis_name`, `ticks`, `tick_labels` |
+| In every figure | `title`, `data`, `results`, `text`, `labels`, `values`, `lines`, `fills`, `all`, and each symbol written |
+
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
@@ -134,7 +174,7 @@ must agree.
 - `qualitative: true` draws the shapes with symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 
 ## Facts
 
@@ -146,6 +186,7 @@ takes heat, the rate-determining step, and the enthalpy computed by a cycle.
 - `bond_energies_french`: an enthalpy from bond energies, in French
 - `born_haber_sodium_chloride`: Born-Haber cycle of sodium chloride
 - `catalysed_french`: with and without a catalyst, in French
+- `complete`: every main field and the look of each element, as shown at the top of this guide.
 - `endothermic_without_values_french`: an endothermic reaction, symbols only, in French
 - `hess_carbon_monoxide_french`: Hess's law for carbon monoxide, in French
 - `hydrogen_iodide`: values of the decomposition of hydrogen iodide

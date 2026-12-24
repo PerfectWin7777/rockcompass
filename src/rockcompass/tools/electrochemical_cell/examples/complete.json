@@ -1,0 +1,40 @@
+{
+  "title": "A Daniell cell",
+  "scene": {
+    "type": "galvanic",
+    "left": {"couple": "Zn2+/Zn", "concentration": "0.1 mol/L", "solution": "ZnSO4"},
+    "right": {"couple": "Cu2+/Cu", "concentration": "1 mol/L", "solution": "CuSO4"},
+    "separator": "bridge",
+    "bridge": "KNO3",
+    "load": "voltmeter",
+    "show": {
+      "electrons": true,
+      "current": true,
+      "ions": true,
+      "polarity": true,
+      "names": true,
+      "equations": true,
+      "notation": true,
+      "potentials": true
+    }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "electrode_left": {"fill": "gray!45"},
+    "electrode_right": {"fill": "orange!70!brown"},
+    "solution_left": {"fill": "gray!12"},
+    "solution_right": {"fill": "blue!28"},
+    "bridge": {"fill": "yellow!35"},
+    "glassware": {"width": 1.1},
+    "wires": {"width": 1.2},
+    "electron_arrows": {"color": "blue!75!black", "width": 1.2, "head": 1.2},
+    "current_arrows": {"color": "red!80!black", "width": 1.2, "head": 1.2},
+    "signs": {"size": 1.2},
+    "role_names": {"bold": true},
+    "text": {"size": 9, "font": "serif"}
+  }
+}

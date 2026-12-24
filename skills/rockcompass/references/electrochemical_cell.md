@@ -9,22 +9,48 @@ the gamma rule. The half-equations are written by the tool.
 
 ```json
 {
-  "results": true,
+  "title": "A Daniell cell",
   "scene": {
     "type": "galvanic",
-    "left": {
-      "couple": "Zn",
-      "concentration": 0.1,
-      "solution": "ZnSO4"
-    },
-    "right": {
-      "couple": "Cu",
-      "concentration": 0.1,
-      "solution": "CuSO4"
+    "left": {"couple": "Zn2+/Zn", "concentration": "0.1 mol/L", "solution": "ZnSO4"},
+    "right": {"couple": "Cu2+/Cu", "concentration": "1 mol/L", "solution": "CuSO4"},
+    "separator": "bridge",
+    "bridge": "KNO3",
+    "load": "voltmeter",
+    "show": {
+      "electrons": true,
+      "current": true,
+      "ions": true,
+      "polarity": true,
+      "names": true,
+      "equations": true,
+      "notation": true,
+      "potentials": true
     }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "electrode_left": {"fill": "gray!45"},
+    "electrode_right": {"fill": "orange!70!brown"},
+    "solution_left": {"fill": "gray!12"},
+    "solution_right": {"fill": "blue!28"},
+    "bridge": {"fill": "yellow!35"},
+    "glassware": {"width": 1.1},
+    "wires": {"width": 1.2},
+    "electron_arrows": {"color": "blue!75!black", "width": 1.2, "head": 1.2},
+    "current_arrows": {"color": "red!80!black", "width": 1.2, "head": 1.2},
+    "signs": {"size": 1.2},
+    "role_names": {"bold": true},
+    "text": {"size": 9, "font": "serif"}
   }
 }
 ```
+
+Only the data of the exercise are required; every other field has a default.
 
 A specification has one `scene`, chosen by its `type`, and the shared fields
 below. The fields of the scene can also be written at the top level, with
@@ -129,6 +155,21 @@ Couples ranked by their standard potential.
 | `reductant` | text |  |  |
 | `direction` | `up`, `down` | `up` | The way the axis goes: the strong oxidants at the top, or at the bottom. |
 
+## Look
+
+Every element of the figure has a name. In the `style`, a name takes a colour (`"electron_arrows": "red"`), `false` to hide it, or an
+object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+wins, and `rockcompass elements electrochemical_cell SPEC.json` lists the names of a figure.
+
+| Part of the figure | Names |
+|---|---|
+| The cell | `electrodes` (`electrode_left`, `electrode_right`), `electrode_names`, `solutions` (`solution_left`, `solution_right`, `electrolyte`), `surfaces`, `beakers`, `tank`, `tubes`, `glassware`, `bridge`, `bridge_plugs`, `bridge_name`, `porous_wall`, `wall_name`, `bubbles` |
+| The circuit | `wires`, `meter`, `resistor`, `generator`, `electron_arrows`, `electron_labels`, `current_arrows`, `current_labels`, `signs` (`sign_minus`, `sign_plus`), `role_names` (`anode`, `cathode`) |
+| What is written | `ions` (`ions_left`, `ions_right`), `bridge_ion_arrows`, `bridge_ion_labels`, `ion_arrows`, `gas_names`, `concentrations`, `potentials`, `half_equations`, `notation`, `equation` |
+| Scene `potential_scale` | `axis`, `axis_name`, `couples` (`couple_1`...), `oxidant_names`, `reductant_names`, `couple_values`, `couple_ticks`, `reagent_names`, `gamma`, `strengths`, `headings` |
+| In every figure | `title`, `data`, `results`, `text`, `labels`, `values`, `lines`, `fills`, `all`, and each symbol written |
+
 ## Rules
 
 - The standard potentials are at 25 °C and are written on the figure; `E0` replaces
@@ -143,7 +184,7 @@ Couples ranked by their standard potential.
 - `qualitative: true` draws the shapes with symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 
 ## Facts
 
@@ -154,6 +195,7 @@ of gas, and the concentration computed from a voltage.
 ## Examples
 
 - `brine_french`: electrolysis of brine, in French
+- `complete`: every main field and the look of each element, as shown at the top of this guide.
 - `copper_refining`: copper with electrodes that dissolve
 - `copper_sulfate_electrolysis`: copper deposited, its mass computed
 - `daniell_cell`: the Daniell cell and its emf

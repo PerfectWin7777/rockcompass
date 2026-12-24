@@ -4,7 +4,162 @@ Circuits of a dwelling: single, double and two-way switching, intermediate switc
 
 [All the tools](../README.md) · [Guide of `wiring_diagram`](../../../src/rockcompass/tools/wiring_diagram/guide.md)
 
-[Double switch french](#double-switch-french) · [Four places principle](#four-places-principle) · [Impulse relay french](#impulse-relay-french) · [Impulse relay principle french](#impulse-relay-principle-french) · [Single switch](#single-switch) · [Sockets french](#sockets-french) · [Sockets single line](#sockets-single-line) · [Three places](#three-places) · [Two way french](#two-way-french) · [Two way lit](#two-way-lit) · [Two way principle french](#two-way-principle-french) · [Two way single line french](#two-way-single-line-french)
+[Complete](#complete) · [Double switch french](#double-switch-french) · [Four places principle](#four-places-principle) · [Impulse relay french](#impulse-relay-french) · [Impulse relay principle french](#impulse-relay-principle-french) · [Single switch](#single-switch) · [Sockets french](#sockets-french) · [Sockets single line](#sockets-single-line) · [Three places](#three-places) · [Two way french](#two-way-french) · [Two way lit](#two-way-lit) · [Two way principle french](#two-way-principle-french) · [Two way single line french](#two-way-single-line-french)
+
+## Complete
+
+![wiring_diagram / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "One lamp from two places",
+  "circuit": "two_way",
+  "view": "multi_line",
+  "state": [
+    1,
+    1
+  ],
+  "lamps": 1,
+  "standard": "NF",
+  "rating": 16,
+  "section": 1.5,
+  "lamp_power": "60 W",
+  "voltage": "230 V",
+  "orientation": "horizontal",
+  "mirror": false,
+  "earth": true,
+  "show_ratings": true,
+  "show_names": true,
+  "show_conductors": true,
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 15,
+  "language": "en",
+  "style": {
+    "live": {
+      "color": "brown",
+      "label": "L"
+    },
+    "neutral": {
+      "color": "blue!75!black"
+    },
+    "earth": {
+      "color": "green!60!black",
+      "second_color": "yellow"
+    },
+    "travellers": {
+      "color": "orange!90!black"
+    },
+    "switched_live": {
+      "color": "violet"
+    },
+    "energised": {
+      "width": 2
+    },
+    "lit_lamp": {
+      "fill": "yellow!70"
+    },
+    "device_frames": {
+      "color": "gray",
+      "line": "dashed"
+    },
+    "contacts": {
+      "width": 1.4
+    },
+    "terminals": {
+      "size": 1.1,
+      "fill": "white"
+    },
+    "S1": {
+      "label": "S1"
+    },
+    "device_references": {
+      "bold": true,
+      "size": 9
+    },
+    "device_names": {
+      "italic": true
+    },
+    "ratings": {
+      "color": "red!80!black"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "circuit": "two_way",
+  "devices": {
+    "S1": "two_way_switch",
+    "S2": "two_way_switch",
+    "E1": "lamp"
+  },
+  "standard": "NF C 15-100, table 10-1F",
+  "breaker_A": 16.0,
+  "section_mm2": 1.5,
+  "conductors_at_each_device": {
+    "S1": 3,
+    "S2": 3,
+    "E1": 3
+  },
+  "truth_table": {
+    "positions_of": [
+      "S1",
+      "S2"
+    ],
+    "on": [
+      {
+        "positions": [
+          0,
+          0
+        ],
+        "lamps_on": [
+          "E1"
+        ]
+      },
+      {
+        "positions": [
+          0,
+          1
+        ],
+        "lamps_on": []
+      },
+      {
+        "positions": [
+          1,
+          0
+        ],
+        "lamps_on": []
+      },
+      {
+        "positions": [
+          1,
+          1
+        ],
+        "lamps_on": [
+          "E1"
+        ]
+      }
+    ]
+  },
+  "on": [
+    "E1"
+  ],
+  "current_A": 0.2609,
+  "power_W": 60.0,
+  "note": "teaching diagram: not a document of conformity"
+}
+```
+
+</details>
 
 ## Double switch french
 

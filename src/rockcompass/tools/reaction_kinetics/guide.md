@@ -9,55 +9,46 @@ its activation energy; the energies of the molecules at several temperatures.
 
 ```json
 {
-  "language": "fr",
-  "results": true,
+  "title": "Hydrogen peroxide left in a solution",
   "scene": {
     "type": "progress",
     "species": "H2O2",
     "unit": "mmol/L",
     "time_unit": "min",
-    "measurements": [
-      [
-        0,
-        80
-      ],
-      [
-        5,
-        61
-      ],
-      [
-        10,
-        47
-      ],
-      [
-        15,
-        37
-      ],
-      [
-        20,
-        29
-      ],
-      [
-        30,
-        18
-      ],
-      [
-        40,
-        11.5
-      ],
-      [
-        60,
-        4.8
-      ]
-    ],
+    "measurements": [[0, 80], [5, 61], [10, 47], [15, 37], [20, 29], [30, 18], [40, 11.5], [60, 4.8]],
     "final": 0,
-    "tangents": [
-      0,
-      20
-    ]
+    "duration": 60,
+    "tangents": [0, 20],
+    "x_step": 10,
+    "y_step": 20,
+    "show": {
+      "curve": true,
+      "points": true,
+      "half_life": true,
+      "limit": false,
+      "grid": true
+    }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve": {"color": "blue!70!black", "width": 1.8},
+    "measurements": {"color": "black", "marker": "cross", "size": 1.2},
+    "tangent_1": {"color": "red!80!black", "width": 0.9},
+    "tangent_2": {"color": "teal", "width": 0.9},
+    "half_life_guides": {"color": "orange!90!black", "line": "dashed"},
+    "grid": {"color": "gray!30", "width": 0.3},
+    "axis_names": {"size": 11},
+    "tick_labels": {"size": 8},
+    "text": {"size": 9, "font": "serif"}
   }
 }
 ```
+
+Only the data of the exercise are required; every other field has a default.
 
 A specification has one `scene`, chosen by its `type`, and the shared fields
 below. The fields of the scene can also be written at the top level, with
@@ -178,6 +169,21 @@ How many molecules have each energy, and the share above the activation energy.
 | `catalysed_energy` | number (> 0, ≤ 1000) |  | Activation energy with a catalyst, in kJ/mol. |
 | `shade` | true/false | `true` | Fill the area of the molecules that can react. |
 
+## Look
+
+Every element of the figure has a name. In the `style`, a name takes a colour (`"curve": "red"`), `false` to hide it, or an
+object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+wins, and `rockcompass elements reaction_kinetics SPEC.json` lists the names of a figure.
+
+| Part of the figure | Names |
+|---|---|
+| Scene `progress` | `curve` (`curve_1`...), `product_curve`, `measurements`, `tangents`, `contact_points`, `rate_labels`, `half_life_guides`, `half_life_points`, `half_life_labels`, `level_labels`, `legend` |
+| Scenes `linear` and `arrhenius` | `measurements`, `fit_line` (`line_1`, `line_2`, `line_3`), `fit_labels`, `graph_names`, `slope` |
+| Scene `boltzmann` | `curves` (`curve_1`...), `areas`, `catalysed_area`, `energy_lines` (`activation_line`, `catalysed_line`), `energy_labels`, `legend` |
+| The graph | `axes`, `x_axis_name`, `y_axis_name`, `ticks`, `tick_labels`, `grid` |
+| In every figure | `title`, `data`, `results`, `text`, `labels`, `values`, `lines`, `fills`, `all`, and each symbol written |
+
 ## Rules
 
 - Give the data of the exercise and nothing else: what follows from them is
@@ -190,7 +196,7 @@ How many molecules have each energy, and the share above the activation energy.
 - `qualitative: true` draws the shapes with symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 
 ## Facts
 
@@ -201,6 +207,7 @@ pre-exponential factor, share of the molecules above the activation energy.
 ## Examples
 
 - `arrhenius_line`: the Arrhenius line and its activation energy
+- `complete`: every main field and the look of each element, as shown at the top of this guide.
 - `energy_distribution`: energies of the molecules at two temperatures, with a catalyst
 - `first_order_half_lives`: successive half-lives of a first order reaction
 - `first_order_line_french`: ln C against time, in French

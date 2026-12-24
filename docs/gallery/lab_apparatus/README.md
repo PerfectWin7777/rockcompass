@@ -4,7 +4,7 @@ Laboratory assemblies in section, their parts named or numbered: titration with 
 
 [All the tools](../README.md) · [Guide of `lab_apparatus`](../../../src/rockcompass/tools/lab_apparatus/guide.md)
 
-[Buchner french](#buchner-french) · [Dilution french](#dilution-french) · [Filtration](#filtration) · [Fractional distillation](#fractional-distillation) · [Hydrogen over water](#hydrogen-over-water) · [Indicator titration french](#indicator-titration-french) · [Ph titration](#ph-titration) · [Reflux french](#reflux-french) · [Reflux numbered](#reflux-numbered) · [Separating funnel french](#separating-funnel-french) · [Steam distillation french](#steam-distillation-french)
+[Buchner french](#buchner-french) · [Complete](#complete) · [Dilution french](#dilution-french) · [Filtration](#filtration) · [Fractional distillation](#fractional-distillation) · [Hydrogen over water](#hydrogen-over-water) · [Indicator titration french](#indicator-titration-french) · [Ph titration](#ph-titration) · [Reflux french](#reflux-french) · [Reflux numbered](#reflux-numbered) · [Separating funnel french](#separating-funnel-french) · [Steam distillation french](#steam-distillation-french)
 
 ## Buchner french
 
@@ -31,6 +31,89 @@ Laboratory assemblies in section, their parts named or numbered: titration with 
 ```json
 {
   "assembly": "vacuum_filtration"
+}
+```
+
+</details>
+
+## Complete
+
+![lab_apparatus / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Making an ester under reflux",
+  "scene": {
+    "type": "reflux",
+    "contents": "CH3COOH + C2H5OH",
+    "contents_color": "yellow",
+    "heating": "mantle",
+    "guard": false
+  },
+  "parts": "names",
+  "mirror": false,
+  "statement": false,
+  "results": false,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "glassware": {
+      "width": 1.1
+    },
+    "condenser": {
+      "label": "bulb condenser"
+    },
+    "cooling_water": {
+      "fill": "cyan!18"
+    },
+    "solution": {
+      "fill": "yellow!45"
+    },
+    "water_in_arrow": {
+      "color": "blue!75!black",
+      "width": 1.2
+    },
+    "water_out_arrow": {
+      "color": "red!75!black",
+      "width": 1.2
+    },
+    "heating_mantle": {
+      "fill": "gray!35"
+    },
+    "stand": {
+      "fill": "gray!55"
+    },
+    "clamp": {
+      "label_position": "left"
+    },
+    "boiling_chips": {
+      "show": true,
+      "fill": "black!50"
+    },
+    "part_names": {
+      "size": 9,
+      "color": "black"
+    },
+    "leaders": {
+      "color": "gray!70",
+      "width": 0.4
+    },
+    "leader_dots": {
+      "size": 1
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "assembly": "reflux"
 }
 ```
 

@@ -4,7 +4,7 @@ Electrochemistry: galvanic cells with their salt bridge, polarity, electrons, ha
 
 [All the tools](../README.md) · [Guide of `electrochemical_cell`](../../../src/rockcompass/tools/electrochemical_cell/guide.md)
 
-[Brine french](#brine-french) · [Copper refining](#copper-refining) · [Copper sulfate electrolysis](#copper-sulfate-electrolysis) · [Daniell cell](#daniell-cell) · [Daniell statement french](#daniell-statement-french) · [Gamma rule](#gamma-rule) · [Hydrogen electrode](#hydrogen-electrode) · [Porous wall french](#porous-wall-french) · [Potential scale french](#potential-scale-french) · [Water electrolyser french](#water-electrolyser-french)
+[Brine french](#brine-french) · [Complete](#complete) · [Copper refining](#copper-refining) · [Copper sulfate electrolysis](#copper-sulfate-electrolysis) · [Daniell cell](#daniell-cell) · [Daniell statement french](#daniell-statement-french) · [Gamma rule](#gamma-rule) · [Hydrogen electrode](#hydrogen-electrode) · [Porous wall french](#porous-wall-french) · [Potential scale french](#potential-scale-french) · [Water electrolyser french](#water-electrolyser-french)
 
 ## Brine french
 
@@ -47,6 +47,119 @@ Electrochemistry: galvanic cells with their salt bridge, polarity, electrons, ha
   "reaction": "2 Cl^- + 2 H2O -> Cl2 + H2 + 2 HO^-",
   "electrons": 2,
   "note": "the reactions are the ones usually observed; give 'anode' or 'cathode' for others"
+}
+```
+
+</details>
+
+## Complete
+
+![electrochemical_cell / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "A Daniell cell",
+  "scene": {
+    "type": "galvanic",
+    "left": {
+      "couple": "Zn2+/Zn",
+      "concentration": "0.1 mol/L",
+      "solution": "ZnSO4"
+    },
+    "right": {
+      "couple": "Cu2+/Cu",
+      "concentration": "1 mol/L",
+      "solution": "CuSO4"
+    },
+    "separator": "bridge",
+    "bridge": "KNO3",
+    "load": "voltmeter",
+    "show": {
+      "electrons": true,
+      "current": true,
+      "ions": true,
+      "polarity": true,
+      "names": true,
+      "equations": true,
+      "notation": true,
+      "potentials": true
+    }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "electrode_left": {
+      "fill": "gray!45"
+    },
+    "electrode_right": {
+      "fill": "orange!70!brown"
+    },
+    "solution_left": {
+      "fill": "gray!12"
+    },
+    "solution_right": {
+      "fill": "blue!28"
+    },
+    "bridge": {
+      "fill": "yellow!35"
+    },
+    "glassware": {
+      "width": 1.1
+    },
+    "wires": {
+      "width": 1.2
+    },
+    "electron_arrows": {
+      "color": "blue!75!black",
+      "width": 1.2,
+      "head": 1.2
+    },
+    "current_arrows": {
+      "color": "red!80!black",
+      "width": 1.2,
+      "head": 1.2
+    },
+    "signs": {
+      "size": 1.2
+    },
+    "role_names": {
+      "bold": true
+    },
+    "text": {
+      "size": 9,
+      "font": "serif"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "positive_electrode": "right",
+  "cathode": "Cu^2+/Cu",
+  "anode": "Zn^2+/Zn",
+  "standard_potentials_V": {
+    "Zn^2+/Zn": -0.7618,
+    "Cu^2+/Cu": 0.34
+  },
+  "potentials_V": {
+    "left": -0.7914,
+    "right": 0.34
+  },
+  "emf_V": 1.131,
+  "standard_emf_V": 1.102,
+  "electrons": 2,
+  "reaction": "Zn + Cu^2+ -> Zn^2+ + Cu",
+  "log10_K": 37.25
 }
 ```
 

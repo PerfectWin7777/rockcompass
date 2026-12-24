@@ -186,6 +186,6 @@ def test_the_words_of_a_latex_text():
 @pytest.mark.parametrize("name", ["مساحة بين منحنيين AB", "الدالة $f(x)=x^2$ متزايدة على [0 ; 1]"])
 def test_arabic_names_stay_in_one_group(name):
     for spec in rc.examples("distribution_board").values():
-        spec = {**spec, "circuits": [{"kind": "lighting", "name": name}] * 11, "groups": None}
+        spec = {**spec, "circuits": [{"kind": "lighting", "name": name}] * 11, "groups": None, "style": None}
         for line in rc.draw("distribution_board", {k: v for k, v in spec.items() if v is not None}, engine="latex").tikz.splitlines():
             assert line.count("{") == line.count("}")

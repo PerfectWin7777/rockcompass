@@ -4,7 +4,7 @@ Energies of a reaction: its profile with the activation energies, the enthalpy, 
 
 [All the tools](../README.md) · [Guide of `energy_profile`](../../../src/rockcompass/tools/energy_profile/guide.md)
 
-[Bond energies french](#bond-energies-french) · [Born haber sodium chloride](#born-haber-sodium-chloride) · [Catalysed french](#catalysed-french) · [Endothermic without values french](#endothermic-without-values-french) · [Hess carbon monoxide french](#hess-carbon-monoxide-french) · [Hydrogen iodide](#hydrogen-iodide) · [Two steps](#two-steps)
+[Bond energies french](#bond-energies-french) · [Born haber sodium chloride](#born-haber-sodium-chloride) · [Catalysed french](#catalysed-french) · [Complete](#complete) · [Endothermic without values french](#endothermic-without-values-french) · [Hess carbon monoxide french](#hess-carbon-monoxide-french) · [Hydrogen iodide](#hydrogen-iodide) · [Two steps](#two-steps)
 
 ## Bond energies french
 
@@ -170,6 +170,99 @@ Energies of a reaction: its profile with the activation energies, the enthalpy, 
     "enthalpy": -196,
     "catalysed": {
       "activation_energy": 23
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "reaction": "exothermic",
+  "enthalpy_kJ_per_mol": -196.0,
+  "activation_energy_kJ_per_mol": 75.0,
+  "reverse_activation_energy_kJ_per_mol": 271.0,
+  "catalysed_activation_energy_kJ_per_mol": 23.0
+}
+```
+
+</details>
+
+## Complete
+
+![energy_profile / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Hydrogen peroxide, with and without a catalyst",
+  "scene": {
+    "type": "profile",
+    "reactants": "2 H2O2",
+    "products": "2 H2O + O2",
+    "activation_energy": 75,
+    "enthalpy": -196,
+    "catalysed": {
+      "activation_energy": 23,
+      "label": "with iodide ions"
+    },
+    "quantity": "energy",
+    "reactants_energy": 0,
+    "y_step": 50,
+    "show": {
+      "activation_energy": true,
+      "reverse": false,
+      "enthalpy": true,
+      "transition_state": true
+    }
+  },
+  "statement": false,
+  "qualitative": false,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve": {
+      "color": "black",
+      "width": 1.8
+    },
+    "catalysed_curve": {
+      "color": "teal",
+      "width": 1.6,
+      "line": "dashed"
+    },
+    "activation_arrow": {
+      "color": "red!80!black",
+      "width": 1.1
+    },
+    "catalysed_arrow": {
+      "color": "teal",
+      "width": 1.1
+    },
+    "enthalpy_arrow": {
+      "color": "blue!70!black",
+      "width": 1.1
+    },
+    "transition_state_names": {
+      "italic": true
+    },
+    "guides": {
+      "color": "gray!60",
+      "line": "dotted"
+    },
+    "axis_names": {
+      "size": 11
+    },
+    "tick_labels": {
+      "size": 8
+    },
+    "text": {
+      "size": 9,
+      "font": "serif"
     }
   }
 }

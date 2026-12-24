@@ -4,7 +4,195 @@ Distribution board of a dwelling: main breaker, residual current devices, breake
 
 [All the tools](../README.md) · [Guide of `distribution_board`](../../../src/rockcompass/tools/distribution_board/guide.md)
 
-[Flat french](#flat-french) · [Flat panel french](#flat-panel-french) · [Small board with powers](#small-board-with-powers) · [Statement french](#statement-french) · [Uk consumer unit](#uk-consumer-unit)
+[Complete](#complete) · [Flat french](#flat-french) · [Flat panel french](#flat-panel-french) · [Small board with powers](#small-board-with-powers) · [Statement french](#statement-french) · [Uk consumer unit](#uk-consumer-unit)
+
+## Complete
+
+![distribution_board / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "The board of a small flat",
+  "view": "single_line",
+  "direction": "down",
+  "standard": "NF",
+  "main_rating": 45,
+  "main_sensitivity": 500,
+  "voltage": "230 V",
+  "groups": [
+    {
+      "name": "kitchen",
+      "rating": 63,
+      "type": "A",
+      "sensitivity": 30,
+      "circuits": [
+        {
+          "kind": "cooker",
+          "rating": 32,
+          "section": 6
+        },
+        {
+          "kind": "washing_machine",
+          "rating": 20,
+          "section": 2.5
+        },
+        {
+          "kind": "sockets",
+          "points": 8,
+          "rating": 20,
+          "section": 2.5
+        }
+      ]
+    },
+    {
+      "name": "rooms",
+      "rating": 63,
+      "type": "AC",
+      "sensitivity": 30,
+      "circuits": [
+        {
+          "kind": "lighting",
+          "points": 8,
+          "rating": 16,
+          "section": 1.5
+        },
+        {
+          "kind": "water_heater",
+          "rating": 20,
+          "section": 2.5,
+          "power": "2200 W"
+        }
+      ]
+    }
+  ],
+  "show_numbers": true,
+  "show_sections": true,
+  "show_points": true,
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 16,
+  "language": "en",
+  "style": {
+    "busbar": {
+      "width": 2.6,
+      "color": "orange!80!black"
+    },
+    "supply": {
+      "width": 1.4
+    },
+    "main_name": {
+      "label": "main breaker"
+    },
+    "rcd": {
+      "color": "blue!70!black"
+    },
+    "breakers": {
+      "width": 1.1
+    },
+    "cooker": {
+      "color": "red!75!black"
+    },
+    "lighting": {
+      "color": "teal"
+    },
+    "circuit_wires": {
+      "width": 1.2
+    },
+    "conductor_strokes": {
+      "show": true,
+      "size": 1
+    },
+    "ratings": {
+      "bold": true
+    },
+    "sections": {
+      "color": "gray!80!black"
+    },
+    "circuit_names": {
+      "size": 8,
+      "italic": true
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "standard": "NF C 15-100, table 10-1F",
+  "main_A": 45.0,
+  "circuits": [
+    {
+      "breaker": "Q1",
+      "after": "F1",
+      "circuit": "cooker",
+      "rating_A": 32.0,
+      "section_mm2": 6.0
+    },
+    {
+      "breaker": "Q2",
+      "after": "F1",
+      "circuit": "washing machine",
+      "rating_A": 20.0,
+      "section_mm2": 2.5
+    },
+    {
+      "breaker": "Q3",
+      "after": "F1",
+      "circuit": "sockets",
+      "rating_A": 20.0,
+      "section_mm2": 2.5,
+      "points": 8
+    },
+    {
+      "breaker": "Q4",
+      "after": "F2",
+      "circuit": "lighting",
+      "rating_A": 16.0,
+      "section_mm2": 1.5,
+      "points": 8
+    },
+    {
+      "breaker": "Q5",
+      "after": "F2",
+      "circuit": "water heater",
+      "rating_A": 20.0,
+      "section_mm2": 2.5,
+      "power_W": 2200.0,
+      "current_A": 9.565
+    }
+  ],
+  "residual_current_devices": [
+    {
+      "ref": "F1",
+      "rating_A": 63.0,
+      "needed_A": 36.0,
+      "type": "A",
+      "sensitivity_mA": 30.0,
+      "breakers": 3
+    },
+    {
+      "ref": "F2",
+      "rating_A": 63.0,
+      "needed_A": 28.0,
+      "type": "AC",
+      "sensitivity_mA": 30.0,
+      "breakers": 2
+    }
+  ],
+  "total_power_W": 2200.0,
+  "total_current_A": 9.565,
+  "note": "teaching diagram: not a document of conformity"
+}
+```
+
+</details>
 
 ## Flat french
 

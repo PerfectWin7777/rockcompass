@@ -813,22 +813,25 @@ class LabSketch(Sketch):
                 record(" ")
                 return right[1]
             font, rows = label_font("\\small", look), []
-            for style, text, *names in items:
+            for number, (style, text, *names) in enumerate(items, 1):
                 record(text)
                 with restored(()), part(*names, *text_names(text)):
                     own = current(kind="text")
-                if own.get("show") is False:                       # a curve that is hidden leaves the key
+                with part(f"legend_{number}"):
+                    row = dict(current(kind="text"))
+                if own.get("show") is False or row.get("show") is False:        # a curve that is hidden leaves the key
+                    record(text)
                     continue
-                text = write_label(text, look)
+                text = write_label(text, row)
                 w, h = label_size(text, font)
-                rows.append((style, text, names, w + 0.06 + 0.04 * w, h))       # LaTeX sets some formulas a little wider than measured
+                rows.append((number, style, text, names, w + 0.06 + 0.04 * w, h))       # LaTeX sets some formulas a little wider than measured
             if not rows:
                 return right[1]
-            x, y = self._legend_place(look, right, area, max(r[3] for r in rows) + 0.75, sum(r[4] + 0.08 for r in rows))
+            x, y = self._legend_place(look, right, area, max(r[4] for r in rows) + 0.75, sum(r[5] + 0.08 for r in rows))
             outside = [n for n in stack() if n != "legend"]
         color = look.get("label_color") or look.get("color")
         with restored(outside):
-            for number, (style, text, names, w, h) in enumerate(rows, 1):
+            for number, style, text, names, w, h in rows:
                 y -= h / 2
                 with part(*names):
                     self.segment((x - w - 0.75, y), (x - w - 0.1, y), style, register=False)

@@ -9,13 +9,39 @@ dilution, whose missing value is computed.
 
 ```json
 {
-  "language": "fr",
+  "title": "Making an ester under reflux",
   "scene": {
     "type": "reflux",
-    "contents": "CH3COOH + C2H5OH"
+    "contents": "CH3COOH + C2H5OH",
+    "contents_color": "yellow",
+    "heating": "mantle",
+    "guard": false
+  },
+  "parts": "names",
+  "mirror": false,
+  "statement": false,
+  "results": false,
+  "width": 13,
+  "language": "en",
+  "style": {
+    "glassware": {"width": 1.1},
+    "condenser": {"label": "bulb condenser"},
+    "cooling_water": {"fill": "cyan!18"},
+    "solution": {"fill": "yellow!45"},
+    "water_in_arrow": {"color": "blue!75!black", "width": 1.2},
+    "water_out_arrow": {"color": "red!75!black", "width": 1.2},
+    "heating_mantle": {"fill": "gray!35"},
+    "stand": {"fill": "gray!55"},
+    "clamp": {"label_position": "left"},
+    "boiling_chips": {"show": true, "fill": "black!50"},
+    "part_names": {"size": 9, "color": "black"},
+    "leaders": {"color": "gray!70", "width": 0.4},
+    "leader_dots": {"size": 1}
   }
 }
 ```
+
+Only the data of the exercise are required; every other field has a default.
 
 A specification has one `scene`, chosen by its `type`, and the shared fields
 below. The fields of the scene can also be written at the top level, with
@@ -149,6 +175,25 @@ The steps of a dilution: pipette, flask, water, mark.
 | `pipette` | number (> 0) |  | Volume taken, in mL. Of the four values, three give the fourth. |
 | `contents_color` | text |  |  |
 
+## Look
+
+Every element of the figure has a name. In the `style`, a name takes a colour (`"stand": "red"`), `false` to hide it, or an
+object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+wins, and `rockcompass elements lab_apparatus SPEC.json` lists the names of a figure.
+
+| Part of the figure | Names |
+|---|---|
+| Glassware | `burette`, `beaker`, `conical_flask`, `round_bottom_flask`, `condenser`, `column`, `funnel`, `separating_funnel`, `dropping_funnel`, `vacuum_flask`, `safety_flask`, `cylinder`, `volumetric_flask`, `pipette`, `receiver`, `adapter`, `delivery_tube`, `trough`; `glassware` for all of it |
+| Support and heating | `stand`, `clamp`, `ring`, `lab_jack` (`support`); `heating_mantle`, `hot_plate`, `water_bath`, `magnetic_stirrer` (`heating`) |
+| Small parts | `stopcock`, `stopper`, `stirring_bar`, `boiling_chips`, `thermometer`, `glass_rod`, `filter_paper`, `rubber_cone`, `electrode`, `cable`, `meter`, `hose`, `mark` |
+| Contents | `solution`, `solution_burette`, `solution_beaker`, `solution_funnel`, `solution_diluted`, `distillate`, `filtrate`, `residue`, `layer_upper`, `layer_lower`, `oil`, `gas`, `water`, `cooling_water`, `bubbles`, `drops`, `solid` |
+| Arrows and texts | `water_in_arrow`, `water_out_arrow`, `pump_arrow`, `pour_arrow`; `part_names`, `part_numbers` (`marker`: `circle` or `square` frames them), `leaders`, `leader_dots`, `graduations`, `graduation_values`, `meter_reading`, `temperature`, `step_texts` |
+| In every figure | `title`, `data`, `results`, `text`, `labels`, `values`, `lines`, `fills`, `all`, and each symbol written |
+
+The `label` of a part is its name on the figure, its `position` (`left` or `right`) the column of that name, `"part_names": false` with
+`"leaders": true` leaves the lines for the reader to complete.
+
 ## Rules
 
 - `parts: "numbers"` writes numbers on the figure and the key under it;
@@ -165,7 +210,7 @@ The steps of a dilution: pipette, flask, water, mark.
 - `qualitative: true` draws the shapes with symbols and needs no numbers.
 - `results: true` writes the main computed values under the figure.
 - `language: "fr"` translates the words of the figure and writes decimal
-  commas; `monochrome: true` replaces colours by greys and dashes.
+  commas; `monochrome: true` replaces colours by greys and dashes, and keeps the colours that the `style` gives.
 
 ## Facts
 
@@ -175,6 +220,7 @@ factor, which liquid is on top.
 ## Examples
 
 - `buchner_french`: vacuum filtration, in French
+- `complete`: every main field and the look of each element, as shown at the top of this guide.
 - `dilution_french`: the four steps of a dilution, in French
 - `filtration`: filtration through paper
 - `fractional_distillation`: fractional distillation with a Vigreux column

@@ -4,7 +4,7 @@ Chemical kinetics: a concentration against time for orders 0, 1 and 2 or through
 
 [All the tools](../README.md) · [Guide of `reaction_kinetics`](../../../src/rockcompass/tools/reaction_kinetics/guide.md)
 
-[Arrhenius line](#arrhenius-line) · [Energy distribution](#energy-distribution) · [First order half lives](#first-order-half-lives) · [First order line french](#first-order-line-french) · [Hydrogen peroxide french](#hydrogen-peroxide-french) · [Iodine statement french](#iodine-statement-french) · [Reactant and product](#reactant-and-product) · [Three temperatures french](#three-temperatures-french) · [Which order](#which-order)
+[Arrhenius line](#arrhenius-line) · [Complete](#complete) · [Energy distribution](#energy-distribution) · [First order half lives](#first-order-half-lives) · [First order line french](#first-order-line-french) · [Hydrogen peroxide french](#hydrogen-peroxide-french) · [Iodine statement french](#iodine-statement-french) · [Reactant and product](#reactant-and-product) · [Three temperatures french](#three-temperatures-french) · [Which order](#which-order)
 
 ## Arrhenius line
 
@@ -56,6 +56,143 @@ Chemical kinetics: a concentration against time for orders 0, 1 and 2 or through
   "activation_energy_kJ_per_mol": 101.3,
   "pre_exponential_factor": 21800000000000.0,
   "gas_constant_J_per_K_mol": 8.314
+}
+```
+
+</details>
+
+## Complete
+
+![reaction_kinetics / complete](complete.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "title": "Hydrogen peroxide left in a solution",
+  "scene": {
+    "type": "progress",
+    "species": "H2O2",
+    "unit": "mmol/L",
+    "time_unit": "min",
+    "measurements": [
+      [
+        0,
+        80
+      ],
+      [
+        5,
+        61
+      ],
+      [
+        10,
+        47
+      ],
+      [
+        15,
+        37
+      ],
+      [
+        20,
+        29
+      ],
+      [
+        30,
+        18
+      ],
+      [
+        40,
+        11.5
+      ],
+      [
+        60,
+        4.8
+      ]
+    ],
+    "final": 0,
+    "duration": 60,
+    "tangents": [
+      0,
+      20
+    ],
+    "x_step": 10,
+    "y_step": 20,
+    "show": {
+      "curve": true,
+      "points": true,
+      "half_life": true,
+      "limit": false,
+      "grid": true
+    }
+  },
+  "statement": false,
+  "results": true,
+  "digits": 3,
+  "width": 14,
+  "language": "en",
+  "style": {
+    "curve": {
+      "color": "blue!70!black",
+      "width": 1.8
+    },
+    "measurements": {
+      "color": "black",
+      "marker": "cross",
+      "size": 1.2
+    },
+    "tangent_1": {
+      "color": "red!80!black",
+      "width": 0.9
+    },
+    "tangent_2": {
+      "color": "teal",
+      "width": 0.9
+    },
+    "half_life_guides": {
+      "color": "orange!90!black",
+      "line": "dashed"
+    },
+    "grid": {
+      "color": "gray!30",
+      "width": 0.3
+    },
+    "axis_names": {
+      "size": 11
+    },
+    "tick_labels": {
+      "size": 8
+    },
+    "text": {
+      "size": 9,
+      "font": "serif"
+    }
+  }
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "half_reaction_time": 13.36,
+  "time_unit": "min",
+  "final_value": 0.0,
+  "rates": [
+    {
+      "t": 0.0,
+      "value": 80.0,
+      "slope": -4.3,
+      "rate": 4.3
+    },
+    {
+      "t": 20.0,
+      "value": 29.0,
+      "slope": -1.331,
+      "rate": 1.331
+    }
+  ]
 }
 ```
 
