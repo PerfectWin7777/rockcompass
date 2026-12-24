@@ -276,6 +276,7 @@ class _Figure:
             ya, yb = sorted((lv.sloped_top, lv.ground))
             d.dimension((xg, self.P(0, ya)[1]), (xg, self.P(0, yb)[1]), 0, self.cm(abs(s.ground_above_footing)),
                         "arrows", FONT, extension_lines=False)
+            d.segments.append(((xg, self.P(0, ya)[1] - 0.45), (xg, self.P(0, yb)[1] + 0.45)))       # its arrows are outside
 
     def broken_dimension(self, a: Point, b: Point, value: float) -> None:
         """Dimension of the broken wall: the true height on a line drawn with a break mark."""
@@ -294,8 +295,8 @@ class _Figure:
         sgn = -self.m
         beside = getattr(self, "x_depth", x) + sgn * 0.1                             # out of the dimension of its depth
         with part("ground_name"):
-            first = [((beside, g + 0.06), "south east" if sgn < 0 else "south west")] if hasattr(self, "x_depth") else []
-            self.d.place_text(first + [((x, g + 0.06), "south west" if sgn < 0 else "south east"),
+            self.d.place_text([((x, g + 0.06), "south west" if sgn < 0 else "south east"),
+                               ((beside, g + 0.06), "south east" if sgn < 0 else "south west"),
                                ((x + sgn * 0.5, g + 0.06), "south"), ((x + sgn * 0.9, g + 0.06), "south"),
                                ((x, g + 0.4), "south west" if sgn < 0 else "south east")], "NGL", FONT)
         d = self.d
