@@ -187,7 +187,8 @@ Cyclohexane as a chair, and its other chair.
 
 Every element of the figure has a name. In the `style`, a name takes a colour (`"wedge": "red"`), `false` to hide it, or an
 object: `color`, `fill`, `width` (pt), `line` (`solid`, `dashed`, `dotted`), `size`, `head`, `opacity`, `label` (another
-name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. The most precise name
+name), `position` and `shift` (where its name goes), `label_color`, `label_size`, `bold`, `italic`. `size` is a factor for a
+point or a symbol (`1` is its usual size, `1.5` already stands out) and a size in pt for a text. The most precise name
 wins, and `rockcompass elements stereochemistry SPEC.json` lists the names of a figure.
 
 | Part of the figure | Names |

@@ -7,7 +7,7 @@
     "activation_energy": 75,
     "enthalpy": -196,
     "catalysed": {
-      "activation_energy": 23,
+      "activation_energy": 56,
       "label": "with iodide ions"
     },
     "quantity": "energy",

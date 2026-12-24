@@ -169,7 +169,8 @@ Energies of a reaction: its profile with the activation energies, the enthalpy, 
     "activation_energy": 75,
     "enthalpy": -196,
     "catalysed": {
-      "activation_energy": 23
+      "activation_energy": 23,
+      "label": "avec la catalase"
     }
   }
 }
@@ -207,7 +208,7 @@ Energies of a reaction: its profile with the activation energies, the enthalpy, 
     "activation_energy": 75,
     "enthalpy": -196,
     "catalysed": {
-      "activation_energy": 23,
+      "activation_energy": 56,
       "label": "with iodide ions"
     },
     "quantity": "energy",
@@ -278,7 +279,7 @@ Energies of a reaction: its profile with the activation energies, the enthalpy, 
   "enthalpy_kJ_per_mol": -196.0,
   "activation_energy_kJ_per_mol": 75.0,
   "reverse_activation_energy_kJ_per_mol": 271.0,
-  "catalysed_activation_energy_kJ_per_mol": 23.0
+  "catalysed_activation_energy_kJ_per_mol": 56.0
 }
 ```
 

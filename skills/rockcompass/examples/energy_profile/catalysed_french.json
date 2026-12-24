@@ -7,7 +7,8 @@
     "activation_energy": 75,
     "enthalpy": -196,
     "catalysed": {
-      "activation_energy": 23
+      "activation_energy": 23,
+      "label": "avec la catalase"
     }
   }
 }

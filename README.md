@@ -3890,7 +3890,7 @@ has a default: write only what you want to change.
     "products": "2 H2O + O2",
     "activation_energy": 75,
     "enthalpy": -196,
-    "catalysed": {"activation_energy": 23, "label": "with iodide ions"},
+    "catalysed": {"activation_energy": 56, "label": "with iodide ions"},
     "quantity": "energy",
     "reactants_energy": 0,
     "y_step": 50,

@@ -166,3 +166,18 @@ def test_the_word_curve_is_about_the_main_curve():
     one = _looks("energy_profile", curve={"color": "green", "label": "alone"})
     both = _looks("energy_profile", curves="green")
     assert 0 < one.count("draw=green") < both.count("draw=green") and one.count("{alone}") == 1
+
+
+def test_no_name_is_crossed_by_the_line_of_a_ph_that_is_read():
+    spec = rc.examples("acid_base_diagram")["complete"]
+    line = re.search(r"dash dot[^;]*\] \(([\d.]+),", rc.draw("acid_base_diagram", spec, engine="latex").tikz)
+    x = float(line.group(1))
+    for name in ("COOH", "2.35"):
+        at = re.search(r"\\node\[anchor=west[^;]*?at \(([\d.]+),[^;]*" + name, rc.draw("acid_base_diagram", spec, engine="latex").tikz)
+        assert float(at.group(1)) > x
+
+
+@pytest.mark.parametrize("tool", list(REQUESTS))
+def test_the_guide_opens_on_the_complete_example(tool):
+    guide = (Path(rc.__file__).parent / "tools" / tool / "guide.md").read_text(encoding="utf-8")
+    assert json.loads(re.search(r"```json\n(.*?)```", guide, re.S).group(1)) == rc.examples(tool)["complete"]

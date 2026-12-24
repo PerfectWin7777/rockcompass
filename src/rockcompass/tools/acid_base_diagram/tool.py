@@ -206,6 +206,13 @@ def draw_distribution(spec: s.AcidBaseDiagramSpec) -> LabSketch:
         with part("curves", f"curve_{k + 1}"):
             g.curve(pts, style)
         runs.append((k, form, ys))
+    def past(start: float, size: float, side: int) -> float:
+        """Where a text starts so that no line of a pH that is read runs through it."""
+        for x in sorted((g.x(v) for v in sc.pH), reverse=side < 0):
+            if min(start, start + side * size) - 0.06 < x < max(start, start + side * size) + 0.06:
+                start = x + side * 0.12
+        return start
+
     for k, form, ys in runs:                    # the name of a form at the top of its curve
         top = np.flatnonzero(ys >= 0.995 * ys.max())
         best = int(top[len(top) // 2])
@@ -217,7 +224,11 @@ def draw_distribution(spec: s.AcidBaseDiagramSpec) -> LabSketch:
             for level in (0.8, 0.65, 0.9, 0.35):
                 j = int(np.argmin(np.abs(ys - level * ys.max())))
                 q = g.at(float(phs[j]), float(ys[j]))
-                found.insert(0 if level == 0.8 else len(found), ((q[0] + side * 0.12, q[1]), "west" if side > 0 else "east"))
+                start = past(q[0] + side * 0.12, 2 * room, side)
+                here = slice(*sorted((j, int(np.argmin(np.abs(phs - g.xr[0] - (start - g.x(g.xr[0])) / (g.x(1) - g.x(0))))))))
+                if any(np.any(other[here] > ys[j]) and np.any(other[here] < ys[j]) for i, _, other in runs if i != k):
+                    start = q[0] + side * 0.12                                    # not beyond another curve
+                found.insert(0 if level == 0.8 else len(found), ((start, q[1]), "west" if side > 0 else "east"))
         with part("curves", f"curve_{k + 1}", "curve_names", f"curve_{k + 1}_name"):
             sk.place_text(found,
                           f"${chem(form)}$" if not (st and spec.asks(form)) else "?", "\\small",
@@ -234,8 +245,10 @@ def draw_distribution(spec: s.AcidBaseDiagramSpec) -> LabSketch:
             with part("crossing_points"):
                 sk.point(g.at(k, y), 0.055)
             with part("labels", "pka_labels"):
-                sk.place_text([((g.x(k) + 0.28, g.y(y)), "west"), ((g.x(k) - 0.28, g.y(y)), "east"), ((g.x(k) + 0.08, 0.12), "south west"), ((g.x(k) - 0.08, 0.12), "south east"),
-                               ((g.x(k) + 0.08, 0.55), "south west")], sk.pk(pka_name(n, len(pka) > 1), k), "\\small")
+                constant = sk.pk(pka_name(n, len(pka) > 1), k)
+                far = label_size(constant)[0]
+                sk.place_text([((past(g.x(k) + 0.28, far, 1), g.y(y)), "west"), ((past(g.x(k) - 0.28, far, -1), g.y(y)), "east"), ((g.x(k) + 0.08, 0.12), "south west"), ((g.x(k) - 0.08, 0.12), "south east"),
+                               ((g.x(k) + 0.08, 0.55), "south west")], constant, "\\small")
     for n, ph in enumerate(sc.pH, 1):
         symbol = r"\mathrm{pH}" if len(sc.pH) == 1 else rf"\mathrm{{pH}}_{n}"
         with part("reading", "ph_lines"):
