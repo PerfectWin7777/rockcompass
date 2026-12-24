@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from ...style import symbol_name
 from . import engine as g
 from . import schema as s
 
@@ -32,6 +33,21 @@ class Draw:
     label: Optional[str] = None
     position: str = "auto"
     extra: Dict[str, Any] = field(default_factory=dict)
+    names: List[str] = field(default_factory=list)      # what a style calls it
+
+
+def _names(st: Any) -> List[str]:
+    """What a style calls the drawings of a step: its kind, its ``id`` or its points, the symbol of its label."""
+    names = ["notes" if st.type == "text" else st.type + "s" if st.type in ("segment", "line", "vector", "plane", "face")
+             else st.type]
+    points = getattr(st, "points", None) or getattr(st, "plane", None)
+    own = getattr(st, "id", None) or ("".join(map(str, points)) if points and st.type != "text" else "")
+    if own:
+        names.append(str(own))
+    label = getattr(st, "label", None)
+    if label and len(label) < 25:
+        names.append(symbol_name(label if "$" in label else f"${label}$"))
+    return list(dict.fromkeys(names))
 
 
 @dataclass
@@ -96,8 +112,11 @@ class Builder:
     # -- steps ---------------------------------------------------------------
     def run(self, steps: List[Any]) -> None:
         for index, st in enumerate(steps):
+            before = len(self.scene.draws)
             try:
                 getattr(self, "_" + st.type)(st)
+                for draw in self.scene.draws[before:]:
+                    draw.names = _names(st) + draw.names
             except _Skip:
                 self._mark_failed(st)
             except (g.Geometry3DError, ZeroDivisionError, np.linalg.LinAlgError) as error:
@@ -295,10 +314,10 @@ class Builder:
         self.add_point(a_name, sol.c + sol.r * sol.e1, dot=st.show_radius, show_label=st.show_radius)
         self.scene.solids[st.id] = sol
         if st.show_axis:
-            self.scene.draws.append(Draw("curve", [sol.c, top], color=st.style.color, thickness="thin"))
+            self.scene.draws.append(Draw("curve", [sol.c, top], color=st.style.color, thickness="thin", names=["axis"]))
         if st.show_radius:
             self.scene.draws.append(Draw("curve", [sol.c, sol.c + sol.r * sol.e1], color=st.style.color,
-                                         thickness="thin"))
+                                         thickness="thin", names=["radius"]))
             if kind == "cone" and rt == 0:
                 self.scene.draws.append(Draw("right_angle", [sol.c, top, sol.c + sol.r * sol.e1],
                                              color=st.style.color, extra={"size": 0.12 * min(sol.r, sol.h)}))
@@ -318,7 +337,7 @@ class Builder:
         if st.show_radius:
             self.add_point(a_name, sol.c + sol.r * g.vec((1.0, 0.0, 0.0)), dot=True)
             self.scene.draws.append(Draw("curve", [sol.c, self.scene.points[a_name]], color=st.style.color,
-                                         thickness="thin"))
+                                         thickness="thin", names=["radius"]))
 
     # -- drawing ---------------------------------------------------------------
     def _segment(self, st: s.SegmentStep):

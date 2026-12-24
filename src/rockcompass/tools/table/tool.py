@@ -4,6 +4,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from ...registry import register
+from ...style import table_cell
 from ...render.escape import safe_mixed, safe_text, strip_dollars
 from .._base import BaseTool
 from .schema import TableSpec
@@ -47,13 +48,19 @@ class TableTool(BaseTool):
         grid = spec.style == "classic_grid"
         lines: List[str] = [r"\begin{table}[H]", r"\centering"]
         if spec.table_config and spec.table_config.title:
-            lines.append(f"\\caption*{{{safe_text(spec.table_config.title, max_length=0)}}}")
+            title = table_cell(safe_text(spec.table_config.title, max_length=0), "title", hide=True)
+            if title:
+                lines.append(f"\\caption*{{{title}}}")
         lines.append(f"\\begin{{tabular}}{{{self._alignments(spec)}}}")
         lines.append(r"\hline" if grid else r"\toprule")
         for index, row in enumerate(spec.rows):
+            place = ("header",) if row.type == "header" else ("footer",) if row.type == "footer" else ("cells",)
             cells = [_cell(cell) for cell in row.cells]
             if row.type == "header" and spec.bold_header:
                 cells = [f"\\textbf{{{cell}}}" if not cell.startswith("$") else cell for cell in cells]
+            names = [f"{chr(65 + k)}{index + 1}" if k < 26 else "" for k in range(len(cells))]       # B3, as in a sheet
+            cells = [table_cell(cell, *place, f"row_{index + 1}", f"column_{k}", names[k - 1])
+                     for k, cell in enumerate(cells, 1)]
             last = index == len(spec.rows) - 1
             next_is_footer = not last and spec.rows[index + 1].type == "footer"
             lines.append(" & ".join(cells) + r" \\")

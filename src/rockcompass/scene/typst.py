@@ -11,7 +11,7 @@ Lengths are computed in TeX points and written in Typst points.
 
 import math
 import re
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from .latex import TEX_PT, baseline_skip, family_name, font_args, line_skips, pt, rgb, split_lines, string, to_markup
 from .model import Between, Cell, Link, Matrix, Node, P, Path, Ref, Scene, Scope, Table
@@ -1261,8 +1261,10 @@ class Writer:
                     align, lpad, rpad = cols[col][0], cols[col][2], cols[last][3]
                 else:
                     align, lpad, rpad = "l", sep, sep
+                body, own_fill = _cell_color(body, st)
                 markup = self.content(body, st)
-                cells.append(f'([{markup}], {span}, "{align}", {pt(lpad)}, {pt(rpad)})')
+                own_text = f", {self._color(own_fill)}" if own_fill is not None else ""
+                cells.append(f'([{markup}], {span}, "{align}", {pt(lpad)}, {pt(rpad)}{own_text})')
                 col += span
             fill_text = f", fill: {self._color(fill)}" if fill is not None else ""
             rows.append("(cells: (" + ", ".join(cells) + ("," if len(cells) == 1 else "") + ")" + fill_text + ")")
@@ -1275,6 +1277,19 @@ class Writer:
         axis = 0.25 * st.font.size
         return (f"rc-tabular(({col_text}), ({rules_text},), ({', '.join(rows)}{',' if len(rows) == 1 else ''}), "
                 f"strut: ({pt(strut[0])}, {pt(strut[1])}), valign: \"{valign}\", axis: {pt(axis)}, skip: {pt(skip)})")
+
+
+_CELLCOLOR = re.compile(r"^\s*\\cellcolor\s*\{([^}]*)\}")
+
+
+def _cell_color(content: Any, st: State):
+    """A cell that opens with colortbl's ``\\cellcolor{c}``: the cell without it, and c."""
+    head = content[0] if isinstance(content, list) and content else content
+    m = _CELLCOLOR.match(head) if isinstance(head, str) else None
+    if not m:
+        return content, None
+    rest = head[m.end():]
+    return [rest] + list(content[1:]) if isinstance(content, list) else rest, mix(m.group(1), st.colors)
 
 
 _ROWCOLOR = re.compile(r"^\s*\\rowcolor\s*\{([^}]*)\}")

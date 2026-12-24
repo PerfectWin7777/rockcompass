@@ -994,7 +994,7 @@ def _from_tikz(text: str) -> Scene:
                 if name:
                     names[name] = at
                     shapes[name] = _PortShape(port, center)
-                for item in port.items(center, _picture_point(states[-1])):
+                for item in port.items(center, _picture_point(states[-1]), split(options)):
                     if isinstance(item, Node):
                         item.content = read_content(item.content)
                     stack[-1].append(item)

@@ -236,8 +236,18 @@ class Port:
         x, y = self.anchors[name.strip()]
         return (center_pt[0] + x * _BP, center_pt[1] + y * _BP)
 
-    def items(self, center_pt: Point, from_pt: Callable[[Point], Point]) -> List[object]:
-        """The gate's scene items, in picture coordinates (``from_pt`` maps points to them)."""
+    def items(self, center_pt: Point, from_pt: Callable[[Point], Point],
+              options: List[Tuple[str, Optional[str]]] = ()) -> List[object]:
+        """The gate's scene items, in picture coordinates (``from_pt`` maps points to them).
+
+        Of the node's ``options``, its colours, line width and opacity go to the lines of the gate.
+        """
+        fill = next((v for k, v in reversed(options) if k == "fill" and v and v != "none"), None)
+        own = "".join(f", {k}={v}" for k, v in options if k in ("draw", "opacity") and v)
+        width = next((v for k, v in reversed(options) if k == "line width" and v), None)
+        if width:                                                       # circuitikz draws a gate twice as thick
+            own += f", line width={2 * float(width.replace('pt', '')):g}pt"
+        color = next((v for k, v in reversed(options) if k in ("color", "draw") and v and v != "none"), None)
         def place(p: Point) -> Point:
             return from_pt((center_pt[0] + p[0] * _BP, center_pt[1] + p[1] * _BP))
 
@@ -252,10 +262,13 @@ class Port:
                 else:
                     moved.ops.append(op)
             if weight == "bubble":
-                out.append(Path(moved, f"{_THICK}, fill=white", "filldraw"))
+                out.append(Path(moved, f"{_THICK}{own}, fill=white", "filldraw"))
+            elif fill and weight != "thin" and ("close",) in path.ops:
+                out.append(Path(moved, f"{_THICK}{own}, fill={fill}", "filldraw"))
             else:
-                out.append(Path(moved, _THIN if weight == "thin" else _THICK, "draw"))
+                out.append(Path(moved, (_THIN if weight == "thin" else _THICK) + own, "draw"))
         if self.label is not None:
             at, text = self.label
-            out.append(Node(place(at), text, "inner sep=0pt, font=\\normalsize"))
+            out.append(Node(place(at), text, "inner sep=0pt, font=\\normalsize" + (f", text={color}" if color else "")
+                            + "".join(f", {k}={v}" for k, v in options if k == "opacity")))
         return out

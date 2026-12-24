@@ -230,7 +230,7 @@
     if "cells" in r {
       let cells = ()
       let col = 0
-      for (body, span, al, lp, rp) in r.cells {
+      for (body, span, al, lp, rp, ..own) in r.cells {
         let c = if col < n and cols.at(col).width != none and span == 1 {
           // A p{} cell: a justified paragraph whose first baseline sits on the
           // row's baseline, lines `skip` apart, as LaTeX sets a \parbox[t].
@@ -245,7 +245,7 @@
           (body: box(width: w, height: m.h + extra + m.d, place(top + left, dy: m.h, par-body)),
            w: w, h: m.h, d: extra + m.d)
         } else { rc-lines((body,)) }
-        cells.push((col: col, span: span, align: al, lp: lp, rp: rp, m: c))
+        cells.push((col: col, span: span, align: al, lp: lp, rp: rp, m: c, fill: own.at(0, default: none)))
         if span == 1 and col < n { widths.at(col) = calc.max(widths.at(col), c.w) }
         col += span
       }
@@ -299,6 +299,10 @@
         if r.fill != none { place(top + left, dy: y, rect(width: W, height: heights.at(i), fill: r.fill, stroke: none)) }
         for c in r.cells {
           let last = calc.min(c.col + c.span, n) - 1
+          // colortbl's \cellcolor
+          if c.fill != none {
+            place(top + left, dx: xs.at(c.col), dy: y, rect(width: ends.at(last) - xs.at(c.col), height: heights.at(i), fill: c.fill, stroke: none))
+          }
           let x0 = xs.at(c.col) + c.lp
           let x1 = ends.at(last) - c.rp
           let free = x1 - x0 - c.m.w

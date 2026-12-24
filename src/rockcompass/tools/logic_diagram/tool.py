@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Tuple
 
 from ...registry import register
+from ...style import Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..truth_table.boolean import parse, to_tex, var_tex
@@ -44,6 +45,7 @@ class _Diagram:
         self.inv = needs_inverters(spec)
         self.port = {"american": "american", "european": "european", "ieee": "ieeestd"}[spec.style]
         self.counter = 0
+        self.drawn = 0
 
     # -- layout -------------------------------------------------------------
     def place(self, item, cursor: List[float]) -> float:
@@ -65,7 +67,7 @@ class _Diagram:
 
     def draw(self) -> str:
         spec = self.spec
-        out = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily, every node/.style={font=\small}]"]
+        out = Parts([r"\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily, every node/.style={font=\small}]"])
         # rails: each variable, then its complement right after it
         rails: List[Tuple[str, int]] = []
         for v in self.order:
@@ -101,15 +103,17 @@ class _Diagram:
                 used.add(r)
         if spec.show.rails:
             for (v, b), x in rail_x.items():
-                if b == 1:
-                    out.append(rf"\node[anchor=south] at ({x:.3f},{top + 0.05:.3f}) {{${var_tex(v)}$}};")
-                    out.append(rf"\draw ({x:.3f},{top:.3f}) -- ({x:.3f},{bottom:.3f});")
-                else:
-                    xp = rail_x[(v, 1)]
-                    yn = top - 0.45
-                    out.append(self.inverter(xp, x, yn))
-                    out.append(rf"\draw ({x:.3f},{yn:.3f}) -- ({x:.3f},{bottom:.3f});")
-                    out.append(rf"\node[anchor=south] at ({x:.3f},{top + 0.05:.3f}) {{${_lit_tex((v, 0))}$}};")
+                with part("rails", v if b == 1 else f"not_{v}"):
+                    if b == 1:
+                        out.append(rf"\node[anchor=south] at ({x:.3f},{top + 0.05:.3f}) {{${var_tex(v)}$}};")
+                        out.append(rf"\draw ({x:.3f},{top:.3f}) -- ({x:.3f},{bottom:.3f});")
+                    else:
+                        xp = rail_x[(v, 1)]
+                        yn = top - 0.45
+                        with part("inverters"):
+                            out.append(self.inverter(xp, x, yn))
+                        out.append(rf"\draw ({x:.3f},{yn:.3f}) -- ({x:.3f},{bottom:.3f});")
+                        out.append(rf"\node[anchor=south] at ({x:.3f},{top + 0.05:.3f}) {{${_lit_tex((v, 0))}$}};")
         # gates, deepest level last
         for name, root, expr, y in roots:
             gates = all_gates(root)
@@ -119,10 +123,13 @@ class _Diagram:
                 g.x = x_gates + (g.level - 1) * COL + 0.9
             for g in gates:
                 self.counter += 1
+                self.drawn += 1
                 g.id = f"g{self.counter}"
-                out.append(self.gate_node(g))
+                with part("gates", f"{g.kind}_gate", f"gate_{self.drawn}"):
+                    out.append(self.gate_node(g))
             for g in gates:
-                out.extend(self.wires(g, rail_x))
+                for line in self.wires(g, rail_x):
+                    out.plain(line)
             # output
             xo = x_gates + (depth - 1) * COL + 0.6 + 1.6 if depth else x_gates + 1.0
             nm = var_tex(name) if name.replace("_", "").isalnum() else safe_text(name)
@@ -131,16 +138,19 @@ class _Diagram:
             else:
                 start = f"({rail_x.get(root, 0.0):.3f},{y:.3f})" if spec.show.rails else f"(0,{y:.3f})"
                 if spec.show.rails:
-                    out.append(rf"\fill {start} circle (1.4pt);")
+                    with part("wires"):
+                        out.append(rf"\fill {start} circle (1.4pt);")
             label = nm
             if spec.show.result and not spec.statement:
                 label = rf"{nm} = {self.result_tex(root, expr)}"
             elif spec.statement:
                 label = rf"{nm} = \ ?"
-            out.append(rf"\draw {start} -- ({xo:.3f},{y:.3f}) node[right] {{${label}$}};")
+            with part("outputs", name):
+                out.append(rf"\draw {start} -- ({xo:.3f},{y:.3f}) node[right] {{${label}$}};")
         if spec.title:
-            out.append(rf"\node[anchor=south, font=\bfseries] at (current bounding box.north) "
-                       rf"{{{safe_text(spec.title)}}};")
+            with part("title"):
+                out.append(rf"\node[anchor=south, font=\bfseries] at (current bounding box.north) "
+                           rf"{{{safe_text(spec.title)}}};")
         out.append(r"\end{tikzpicture}")
         return "\n".join(o for o in out if o)
 
@@ -211,38 +221,42 @@ class _Diagram:
         return {p: round(0.25 + 0.5 * abs(i - mid) / far, 3) for i, p in enumerate(pins)}
 
     def wires(self, g: Gate, rail_x) -> List[str]:
-        out: List[str] = []
+        out: List[str] = Parts()
         srcs = list(zip(g.inputs, g.src))  # type: ignore[attr-defined]
         order = sorted(range(len(srcs)), key=lambda k: -srcs[k][1])
         tied = len(g.inputs) == 1 and g.kind != "not"
         turn = self.turns([pin for pin, k in enumerate(order, start=1) if isinstance(srcs[k][0], Gate)])
         for pin, k in enumerate(order, start=1):
-            item, ys = srcs[k]
-            if g.kind == "not":
-                target = f"({g.id}.in)"
-            else:
-                target = f"({g.id}.in {pin})"
-            jog = 0.22 + 0.13 * ((pin - 1) % 3)
-            if isinstance(item, Gate):
-                if tied:
-                    out.append(self.tie(g.id, f"({item.id}.out)", 0.12))
+            with part("wires"):
+                item, ys = srcs[k]
+                if g.kind == "not":
+                    target = f"({g.id}.in)"
                 else:
-                    out.append(rf"\draw ({item.id}.out) -| ($({item.id}.out)!{turn[pin]:g}!{target}$) |- {target};")
-                continue
-            if self.spec.show.rails and item[1] != -1:
-                source = f"({rail_x[item]:.3f},{ys:.3f})"
-                out.append(rf"\fill {source} circle (1.4pt);")
-            else:
-                source = f"({g.x - 2.4:.3f},{ys:.3f})"
-                out.append(rf"\node[left] at {source} {{${_lit_tex(item)}$}};")
-            if tied:
-                out.append(self.tie(g.id, source, 0.12))
-            else:
-                elbow = f"([xshift=-{jog:.2f}cm]{target[1:-1]} |- {source[1:-1]})"
-                out.append(rf"\draw {source} -- {elbow} |- {target};")
-        if self.spec.show.labels and not self.spec.statement and g.level >= 1 and not getattr(g, "root", False):
-            out.append(rf"\node[above, font=\scriptsize, text=black!65, inner sep=2pt] at ({g.id}.north) "
-                       rf"{{${_gate_tex(g)}$}};")
+                    target = f"({g.id}.in {pin})"
+                jog = 0.22 + 0.13 * ((pin - 1) % 3)
+                if isinstance(item, Gate):
+                    if tied:
+                        out.append(self.tie(g.id, f"({item.id}.out)", 0.12))
+                    else:
+                        out.append(rf"\draw ({item.id}.out) -| ($({item.id}.out)!{turn[pin]:g}!{target}$) |- {target};")
+                    continue
+                if self.spec.show.rails and item[1] != -1:
+                    source = f"({rail_x[item]:.3f},{ys:.3f})"
+                    with part("junctions"):
+                        out.append(rf"\fill {source} circle (1.4pt);")
+                else:
+                    source = f"({g.x - 2.4:.3f},{ys:.3f})"
+                    with part("inputs", _lit_tex(item)):
+                        out.append(rf"\node[left] at {source} {{${_lit_tex(item)}$}};")
+                if tied:
+                    out.append(self.tie(g.id, source, 0.12))
+                else:
+                    elbow = f"([xshift=-{jog:.2f}cm]{target[1:-1]} |- {source[1:-1]})"
+                    out.append(rf"\draw {source} -- {elbow} |- {target};")
+        if wanted("gate_labels", self.spec.show.labels) and not self.spec.statement and g.level >= 1 and not getattr(g, "root", False):
+            with part("gate_labels"):
+                out.append(rf"\node[above, font=\scriptsize, text=black!65, inner sep=2pt] at ({g.id}.north) "
+                           rf"{{${_gate_tex(g)}$}};")
         return out
 
 

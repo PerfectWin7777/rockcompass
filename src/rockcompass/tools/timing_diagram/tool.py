@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
+from ...style import Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..truth_table.boolean import var_tex
@@ -41,9 +42,10 @@ class _Chrono:
             pairs = [(s.name, "rising") for s in self.spec.signals if s.clock][:1]
         return pairs
 
-    def trace(self, wave, y: float, color: str, upto: Optional[int] = None) -> List[str]:
+    def trace(self, wave, y: float, is_out: bool, upto: Optional[int] = None) -> List[str]:
         lo, hi = y, y + self.swing
-        out: List[str] = []
+        color = OUT_COLOR if is_out else "black"
+        out: List[str] = Parts()
         path: List[str] = []
         end = self.n if upto is None else upto
 
@@ -56,16 +58,18 @@ class _Chrono:
             xa, xb = self.x(a), self.x(b)
             if v == "x":
                 flush()
-                out.append(rf"\fill[pattern=north east lines, pattern color=black!45] ({xa:.3f},{lo:.3f}) "
-                           rf"rectangle ({xb:.3f},{hi:.3f});")
-                out.append(rf"\draw[{color}, line width=0.9pt] ({xa:.3f},{lo:.3f}) rectangle ({xb:.3f},{hi:.3f});")
+                with part("unknown_state"):
+                    out.append(rf"\fill[pattern=north east lines, pattern color=black!45] ({xa:.3f},{lo:.3f}) "
+                               rf"rectangle ({xb:.3f},{hi:.3f});")
+                    out.append(rf"\draw[{color}, line width=0.9pt] ({xa:.3f},{lo:.3f}) rectangle ({xb:.3f},{hi:.3f});")
                 continue
             lvl = hi if v == "1" else lo
             path.append(f"({xa:.3f},{lvl:.3f})")
             path.append(f"({xb:.3f},{lvl:.3f})")
-            if self.spec.show.values and color == OUT_COLOR and xb - xa > 0.25:
-                out.append(rf"\node[font=\scriptsize, text=black!55] at ({(xa + xb) / 2:.3f},{(lo + hi) / 2:.3f}) "
-                           rf"{{{v}}};")
+            if self.spec.show.values and is_out and xb - xa > 0.25:
+                with part("level_values"):
+                    out.append(rf"\node[font=\scriptsize, text=black!55] at ({(xa + xb) / 2:.3f},{(lo + hi) / 2:.3f}) "
+                               rf"{{{v}}};")
         flush()
         return out
 
@@ -75,53 +79,63 @@ class _Chrono:
         top = 0.0
         bottom = -(len(rows) - 1) * self.rh
         width = self.x(self.n)
-        out: List[str] = [r"\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily, every node/.style={font=\small}]"]
+        out: List[str] = Parts([r"\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily, every node/.style={font=\small}]"])
         if spec.title:
-            out.append(rf"\node[font=\bfseries] at ({width / 2:.3f},{top + self.swing + 0.6:.3f}) "
-                       rf"{{{safe_text(spec.title)}}};")
+            with part("title"):
+                out.append(rf"\node[font=\bfseries] at ({width / 2:.3f},{top + self.swing + 0.6:.3f}) "
+                           rf"{{{safe_text(spec.title)}}};")
         edges = self.clock_edges()
-        if spec.show.grid:
-            ys, ye = bottom - 0.15, top + self.swing + 0.15
-            if edges:
-                clk, kind = edges[0]
-                for i in sim.active_edges(clk, kind):
-                    out.append(rf"\draw[black!30, dashed, line width=0.4pt] ({self.x(i):.3f},{ys:.3f}) -- "
-                               rf"({self.x(i):.3f},{ye:.3f});")
-            else:
-                for i in range(1, self.n):
-                    out.append(rf"\draw[black!18, line width=0.3pt] ({self.x(i):.3f},{ys:.3f}) -- "
-                               rf"({self.x(i):.3f},{ye:.3f});")
+        if wanted("grid", spec.show.grid):
+            with part("grid"):
+                ys, ye = bottom - 0.15, top + self.swing + 0.15
+                if edges:
+                    clk, kind = edges[0]
+                    for i in sim.active_edges(clk, kind):
+                        out.append(rf"\draw[black!30, dashed, line width=0.4pt] ({self.x(i):.3f},{ys:.3f}) -- "
+                                   rf"({self.x(i):.3f},{ye:.3f});")
+                else:
+                    for i in range(1, self.n):
+                        out.append(rf"\draw[black!18, line width=0.3pt] ({self.x(i):.3f},{ys:.3f}) -- "
+                                   rf"({self.x(i):.3f},{ye:.3f});")
         n_in = len(spec.signals)
         if spec.outputs:
             ysep = -(n_in - 1) * self.rh - (self.rh - self.swing) / 2 - 0.02
-            out.append(rf"\draw[black!35, line width=0.4pt] (-1.2,{ysep:.3f}) -- ({width:.3f},{ysep:.3f});")
+            with part("separator"):
+                out.append(rf"\draw[black!35, line width=0.4pt] (-1.2,{ysep:.3f}) -- ({width:.3f},{ysep:.3f});")
         for k, (name, is_out) in enumerate(rows):
             y = -k * self.rh
-            out.append(rf"\node[anchor=east] at (-0.2,{y + self.swing / 2:.3f}) {{{_name_tex(name)}}};")
-            color = OUT_COLOR if is_out else "black"
+            with part("signal_names", name):
+                out.append(rf"\node[anchor=east] at (-0.2,{y + self.swing / 2:.3f}) {{{_name_tex(name)}}};")
             if is_out and spec.statement:
-                for lvl in (y, y + self.swing):
-                    out.append(rf"\draw[black!25, dotted] (0,{lvl:.3f}) -- ({width:.3f},{lvl:.3f});")
+                with part("writing_lines"):
+                    for lvl in (y, y + self.swing):
+                        out.append(rf"\draw[black!25, dotted] (0,{lvl:.3f}) -- ({width:.3f},{lvl:.3f});")
                 o = spec.outputs[k - n_in]
                 if o.flip_flop and o.flip_flop.initial != "x":
                     first = sim.active_edges(o.flip_flop.clock, o.flip_flop.edge)
                     if first:
-                        out += self.trace(sim.waves[name], y, color, upto=first[0])
+                        with part("signals", "outputs", name):
+                            for line in self.trace(sim.waves[name], y, True, upto=first[0]):
+                                out.plain(line)
                 continue
-            out += self.trace(sim.waves[name], y, color)
-            if spec.show.edges and not is_out:
+            with part("signals", "outputs" if is_out else "inputs", name):
+                for line in self.trace(sim.waves[name], y, is_out):
+                    out.plain(line)
+            if wanted("active_edges", spec.show.edges) and not is_out:
                 for clk, kind in edges:
                     if clk != name:
                         continue
                     for i in sim.active_edges(clk, kind):
                         a, b = (y, y + self.swing) if kind == "rising" else (y + self.swing, y)
                         mid = (a + b) / 2 + (0.06 if kind == "rising" else -0.06)
-                        out.append(rf"\draw[-{{Stealth[length=4pt]}}, line width=0.9pt] ({self.x(i):.3f},{a:.3f}) "
-                                   rf"-- ({self.x(i):.3f},{mid:.3f});")
-        if spec.show.time:
-            for i in range(self.n):
-                out.append(rf"\node[font=\scriptsize, text=black!60] at ({self.x(i + 0.5):.3f},{bottom - 0.35:.3f}) "
-                           rf"{{{i}}};")
+                        with part("active_edges"):
+                            out.append(rf"\draw[-{{Stealth[length=4pt]}}, line width=0.9pt] ({self.x(i):.3f},{a:.3f}) "
+                                       rf"-- ({self.x(i):.3f},{mid:.3f});")
+        if wanted("time", spec.show.time):
+            with part("time"):
+                for i in range(self.n):
+                    out.append(rf"\node[font=\scriptsize, text=black!60] at ({self.x(i + 0.5):.3f},{bottom - 0.35:.3f}) "
+                               rf"{{{i}}};")
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
 

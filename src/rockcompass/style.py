@@ -235,6 +235,8 @@ def _key(name: str) -> str:
     head = plain.split("_")[0].rstrip("'")
     if len(head) <= 1 or head in _GREEK or text.startswith(("$", "\\")) or len(head) == 2 and head != head.lower():
         return plain
+    if re.fullmatch(r"[A-Z][A-Z0-9']{2,}", plain):            # the triangle ABC
+        return plain
     if re.search(r"[^\w\s\-]", text):                       # e^-, O'
         return plain
     return re.sub(r"[\s\-]+", "_", text.lower()).replace("colour", "color").replace("centre", "center")
@@ -645,6 +647,8 @@ def text_names(text: str) -> Tuple[str, ...]:
     active = _STYLING.get()
     if active is None:
         return ()
+    if active.stack and active.stack[-1].startswith("not_"):                 # the complement of an input
+        return ()
     names = ["values"] if " = " in text or is_number(text) else []
     symbol = symbol_name(text) if text.startswith("$") and "\\quad" not in text and not is_number(text) else ""
     if symbol and len(symbol) <= 24 and re.search(r"[A-Za-z]", symbol) and symbol not in active.stack:
@@ -714,6 +718,40 @@ def label_font(font: str, look: Mapping[str, Any]) -> str:
         font = re.sub(r"\\(?:sf|rm|tt)family", "", font) + {"serif": "\\rmfamily", "sans": "\\sffamily",
                                                            "mono": "\\ttfamily"}[look["label_font"]]
     return font
+
+
+def table_cell(text: str, *names: str, hide: bool = False) -> str:
+    """The content of a table's cell with its look: a hidden one is left blank, at its size (``hide``: nothing at all)."""
+    active = _STYLING.get()
+    if active is None:
+        return text
+    with part(*names):
+        active.record(_plain_cell(text))
+        look = active.look(active.names("text"))
+    if not look:
+        return text
+    gone = look.get("show") is False or look.get("label") is False
+    new = "" if gone else str(write_label(text, look))
+    if not new:
+        return "" if hide or not text else f"\\phantom{{{text}}}"
+    color = look.get("label_color") or look.get("color")
+    if color:
+        new = f"\\textcolor{{{color}}}{{{_TEXTCOLOR.sub('', new) if new.startswith(chr(92) + 'textcolor') else new}}}"
+    if look.get("label_bold"):
+        new = f"\\textbf{{{new}}}"
+    if look.get("label_italic"):
+        new = f"\\textit{{{new}}}"
+    if look.get("fill") and look["fill"] != "none":
+        new = f"\\cellcolor{{{look['fill']}}}{new}"
+    return new
+
+
+#: A colour written by the tool itself around the text of a cell.
+_TEXTCOLOR = re.compile(r"\\textcolor\{[^{}]*\}")
+
+
+def _plain_cell(text: str) -> str:
+    return re.sub(r"\\(?:textcolor\{[^{}]*\}|textbf|textit|phantom)\{([^{}]*)\}", r"\1", text)
 
 
 def current_group() -> Dict[str, Any]:
@@ -1048,6 +1086,18 @@ def _node(text: str, active: Styling, font: str) -> Optional[str]:
         return text
     close = _group(rest, brace, "{", "}")
     where, content, tail = rest[:brace], rest[brace + 1:close - 1], rest[close:]
+    if not content.strip():                       # a symbol: a logic gate, a dot
+        _named(active, "lines")
+        look = active.look(active.names("lines"))
+        if not look:
+            return text
+        gone = [("opacity", "0")] if look.get("show") is False else []
+        new = shape_options(options, look, "draw", True)
+        if " port" in options and "color" in look:                       # circuitikz draws its symbols in ``color``
+            gone.append(("color", look["color"]))
+        if " port" in options and "width" in look:                       # and twice as thick as the line width
+            gone.append(("line width", f"{look['width'] / 2:g}pt"))
+        return f"[{_joined([*_pairs(new), *gone])}]{where}{{{content}}}{tail}"
     with part(*text_names(content)):
         _named(active, "text", content)
         look = active.look(active.names("text"))

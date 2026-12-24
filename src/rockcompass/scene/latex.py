@@ -744,7 +744,7 @@ class Reader:
         out: List[str] = []
         texts: List[str] = []
         i = 0
-        pattern = re.compile(r"\\(text|textrm|mbox)\s*\{")
+        pattern = re.compile(r"\\(text|textrm|mbox|textcolor)\s*\{")
         while True:
             match = pattern.search(body, i)
             if not match:
@@ -754,6 +754,12 @@ class Reader:
             k = _group_end(body, j)
             inner = body[j:k - 1] if body[k - 1:k] == "}" and k > j else body[j:k]
             out.append(body[i:match.start()])
+            if match.group(1) == "textcolor" and body[k:k + 1] == "{":      # a part of the formula in its own colour
+                end = _group_end(body, k + 1)
+                out.append(f"\\text{{RCPH{len(texts)}}}")
+                texts.append(f"[#text(fill: {rgb(mix(inner))})[{self._math_markup(body[k + 1:end - 1], font)}]]")
+                i = end
+                continue
             if re.search(r"[\\$`%~^{}#&]", inner):
                 out.append(f"\\text{{RCPH{len(texts)}}}")
                 texts.append(f"[{self._sub(inner, font)}]")

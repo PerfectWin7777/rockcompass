@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from ...registry import register
+from ...style import Parts, part, wanted
 from ...render.escape import math_label, safe_mixed
 from .._base import BaseTool
 from . import engine as g
@@ -160,96 +161,113 @@ class _Drawing:
 
     # -- output -------------------------------------------------------------
     def tikz(self) -> str:
-        out = [f"\\begin{{tikzpicture}}[scale={_n(self.config.scale)}, line cap=round, line join=round, "
-               f">={{Stealth[length=2.4mm]}}]"]
-        out += self._background()
+        out = Parts([f"\\begin{{tikzpicture}}[scale={_n(self.config.scale)}, line cap=round, line join=round, "
+                     f">={{Stealth[length=2.4mm]}}]"])
+        for line in self._background():
+            out.plain(line)
         drawn_points = [n for st in self.spec.steps if isinstance(st, s.DrawPointsStep) for n in st.points]
         directions = self._incident_directions()
         for st in self.spec.steps:
             method = getattr(self, "_" + st.type, None)
             if method is not None:
-                out += method(st, drawn_points, directions) if st.type == "draw_points" else method(st)
+                kind = st.type.split("_", 1)[-1]
+                with part({"text": "notes", "segment": "segment_labels", "equal": "equal_marks"}.get(kind, kind)):
+                    for line in method(st, drawn_points, directions) if st.type == "draw_points" else method(st):
+                        out.plain(line)
         out.append("\\end{tikzpicture}")
         return "\n".join(out)
 
     def _background(self) -> List[str]:
         x0, y0, x1, y1 = self.window
-        lines = []
-        if self.config.grid:
-            lines.append(
-                f"  \\draw[gray!25, very thin, step=1] ({math.floor(x0)},{math.floor(y0)}) grid ({math.ceil(x1)},{math.ceil(y1)});"
-            )
-        if self.config.axes:
-            if x0 <= 0 <= x1:
-                lines.append(f"  \\draw[->, gray!70!black] (0,{_n(y0)}) -- (0,{_n(y1)}) node[above] {{$y$}};")
-            if y0 <= 0 <= y1:
-                lines.append(f"  \\draw[->, gray!70!black] ({_n(x0)},0) -- ({_n(x1)},0) node[right] {{$x$}};")
-            if x1 - x0 <= 30 and y0 <= 0 <= y1:
-                for k in range(math.ceil(x0), math.floor(x1) + 1):
-                    if k:
-                        lines.append(f"  \\draw[gray!70!black] ({k},{_n(-0.06 * self.cm)}) -- ({k},{_n(0.06 * self.cm)}) "
-                                     f"node[below=2pt, font=\\scriptsize] {{${k}$}};")
-            if y1 - y0 <= 30 and x0 <= 0 <= x1:
-                for k in range(math.ceil(y0), math.floor(y1) + 1):
-                    if k:
-                        lines.append(f"  \\draw[gray!70!black] ({_n(-0.06 * self.cm)},{k}) -- ({_n(0.06 * self.cm)},{k}) "
-                                     f"node[left=2pt, font=\\scriptsize] {{${k}$}};")
+        lines = Parts()
+        if wanted("grid", self.config.grid):
+            with part("grid"):
+                lines.append(
+                    f"  \\draw[gray!25, very thin, step=1] ({math.floor(x0)},{math.floor(y0)}) grid ({math.ceil(x1)},{math.ceil(y1)});"
+                )
+        if wanted("axes", self.config.axes):
+            with part("axes"):
+                if x0 <= 0 <= x1:
+                    lines.append(f"  \\draw[->, gray!70!black] (0,{_n(y0)}) -- (0,{_n(y1)}) node[above] {{$y$}};")
+                if y0 <= 0 <= y1:
+                    lines.append(f"  \\draw[->, gray!70!black] ({_n(x0)},0) -- ({_n(x1)},0) node[right] {{$x$}};")
+            with part("axes", "ticks"):
+                if x1 - x0 <= 30 and y0 <= 0 <= y1:
+                    for k in range(math.ceil(x0), math.floor(x1) + 1):
+                        if k:
+                            lines.append(f"  \\draw[gray!70!black] ({k},{_n(-0.06 * self.cm)}) -- ({k},{_n(0.06 * self.cm)}) "
+                                         f"node[below=2pt, font=\\scriptsize] {{${k}$}};")
+                if y1 - y0 <= 30 and x0 <= 0 <= x1:
+                    for k in range(math.ceil(y0), math.floor(y1) + 1):
+                        if k:
+                            lines.append(f"  \\draw[gray!70!black] ({_n(-0.06 * self.cm)},{k}) -- ({_n(0.06 * self.cm)},{k}) "
+                                         f"node[left=2pt, font=\\scriptsize] {{${k}$}};")
             if x0 <= 0 <= x1 and y0 <= 0 <= y1:
-                lines.append("  \\node[below left, font=\\scriptsize] at (0,0) {$O$};")
+                with part("O"):
+                    lines.append("  \\node[below left, font=\\scriptsize] at (0,0) {$O$};")
         return lines
 
     # -- drawing steps ------------------------------------------------------
     def _draw_points(self, st: s.DrawPointsStep, drawn: List[str], directions) -> List[str]:
-        out = []
+        out = Parts()
         for name in st.points:
-            p = self.P(name)
-            out.append(f"  \\fill[{st.color}] {_xy(p)} circle[radius={_n(0.045 * self.cm)}];")
-            if st.labels:
-                side = st.positions.get(name)
-                theta = _SIDES.get(side, None) if side else None
-                if theta is None:
-                    theta = self.label_angle(name, drawn, directions)
-                text = _math(st.names.get(name, _point_name(name)))
-                out.append(f"  \\node[{st.color}, anchor={_n((theta + 180) % 360)}, shift={{({_n(theta)}:1.5pt)}}, "
-                           f"inner sep=1.5pt] at {_xy(p)} {{{text}}};")
+            with part(name):
+                p = self.P(name)
+                out.append(f"  \\fill[{st.color}] {_xy(p)} circle[radius={_n(0.045 * self.cm)}];")
+                if st.labels:
+                    side = st.positions.get(name)
+                    theta = _SIDES.get(side, None) if side else None
+                    if theta is None:
+                        theta = self.label_angle(name, drawn, directions)
+                    text = _math(st.names.get(name, _point_name(name)))
+                    out.append(f"  \\node[{st.color}, anchor={_n((theta + 180) % 360)}, shift={{({_n(theta)}:1.5pt)}}, "
+                               f"inner sep=1.5pt] at {_xy(p)} {{{text}}};")
         return out
 
     def _draw_segments(self, st: s.DrawSegmentsStep) -> List[str]:
-        return [f"  \\draw[{_style(st.style)}] {_xy(self.P(a))} -- {_xy(self.P(b))};" for a, b in st.segments]
+        out = Parts()
+        for a, b in st.segments:
+            with part(a + b):
+                out.append(f"  \\draw[{_style(st.style)}] {_xy(self.P(a))} -- {_xy(self.P(b))};")
+        return out
 
     def _draw_polygon(self, st: s.DrawPolygonStep) -> List[str]:
         path = " -- ".join(_xy(self.P(n)) for n in st.vertices)
         command = "\\filldraw" if (st.style.fill or st.style.hatch) else "\\draw"
-        return [f"  {command}[{_style(st.style)}] {path} -- cycle;"]
+        with part("".join(st.vertices)):
+            return Parts([f"  {command}[{_style(st.style)}] {path} -- cycle;"])
 
     def _draw_lines(self, st: s.DrawLinesStep) -> List[str]:
-        out = []
+        out = Parts()
         for name in st.lines:
-            piece = g.clip_line(self.scene.lines[name], self.window)
-            if piece is None:
-                continue
-            a, b = sorted(piece, key=lambda p: (round(p[0], 9), p[1]))
-            label = f" node[pos=0.96, above, sloped] {{{_math(st.labels[name])}}}" if name in st.labels else ""
-            out.append(f"  \\draw[{_style(st.style)}] {_xy(a)} -- {_xy(b)}{label};")
+            with part(name):
+                piece = g.clip_line(self.scene.lines[name], self.window)
+                if piece is None:
+                    continue
+                a, b = sorted(piece, key=lambda p: (round(p[0], 9), p[1]))
+                label = f" node[pos=0.96, above, sloped] {{{_math(st.labels[name])}}}" if name in st.labels else ""
+                out.append(f"  \\draw[{_style(st.style)}] {_xy(a)} -- {_xy(b)}{label};")
         return out
 
     def _draw_rays(self, st: s.DrawRaysStep) -> List[str]:
-        out = []
+        out = Parts()
         for a, b in st.rays:
-            piece = g.clip_ray(self.P(a), self.P(b), self.window)
-            if piece is not None:
-                out.append(f"  \\draw[{_style(st.style)}] {_xy(piece[0])} -- {_xy(piece[1])};")
+            with part(a + b):
+                piece = g.clip_ray(self.P(a), self.P(b), self.window)
+                if piece is not None:
+                    out.append(f"  \\draw[{_style(st.style)}] {_xy(piece[0])} -- {_xy(piece[1])};")
         return out
 
     def _draw_circles(self, st: s.DrawCirclesStep) -> List[str]:
-        out = []
+        out = Parts()
         command = "\\filldraw" if (st.style.fill or st.style.hatch) else "\\draw"
         for name in st.circles:
-            c = self.scene.circles[name]
-            out.append(f"  {command}[{_style(st.style)}] {_xy(c.c)} circle[radius={_n(c.r)}];")
-            if name in st.labels:
-                p = c.c + c.r * np.array([math.cos(math.radians(40)), math.sin(math.radians(40))])
-                out.append(f"  \\node[{st.style.color}, anchor=220, inner sep=2pt] at {_xy(p)} {{{_math(st.labels[name])}}};")
+            with part(name):
+                c = self.scene.circles[name]
+                out.append(f"  {command}[{_style(st.style)}] {_xy(c.c)} circle[radius={_n(c.r)}];")
+                if name in st.labels:
+                    p = c.c + c.r * np.array([math.cos(math.radians(40)), math.sin(math.radians(40))])
+                    out.append(f"  \\node[{st.style.color}, anchor=220, inner sep=2pt] at {_xy(p)} {{{_math(st.labels[name])}}};")
         return out
 
     def _arc_angles(self, st) -> Tuple[np.ndarray, float, float, float]:
@@ -263,48 +281,50 @@ class _Drawing:
     def _draw_arc(self, st: s.DrawArcStep) -> List[str]:
         o, r, a0, a1 = self._arc_angles(st)
         begin = o + r * np.array([math.cos(math.radians(a0)), math.sin(math.radians(a0))])
-        return [f"  \\draw[{_style(st.style)}] {_xy(begin)} arc[start angle={_n(a0)}, end angle={_n(a1)}, radius={_n(r)}];"]
+        return Parts([f"  \\draw[{_style(st.style)}] {_xy(begin)} arc[start angle={_n(a0)}, end angle={_n(a1)}, radius={_n(r)}];"])
 
     def _draw_sector(self, st: s.DrawSectorStep) -> List[str]:
         o, r, a0, a1 = self._arc_angles(st)
         begin = o + r * np.array([math.cos(math.radians(a0)), math.sin(math.radians(a0))])
-        return [f"  \\filldraw[{_style(st.style)}] {_xy(o)} -- {_xy(begin)} "
-                f"arc[start angle={_n(a0)}, end angle={_n(a1)}, radius={_n(r)}] -- cycle;"]
+        return Parts([f"  \\filldraw[{_style(st.style)}] {_xy(o)} -- {_xy(begin)} "
+                f"arc[start angle={_n(a0)}, end angle={_n(a1)}, radius={_n(r)}] -- cycle;"])
 
     def _draw_vectors(self, st: s.DrawVectorsStep) -> List[str]:
-        out = []
+        out = Parts()
         for i, (a, b) in enumerate(st.vectors):
-            pa, pb = self.P(a), self.P(b)
-            out.append(f"  \\draw[->, {_style(st.style)}] {_xy(pa)} -- {_xy(pb)};")
-            if st.labels and st.labels[i]:
-                normal = g.rotate((pb - pa) / g.distance(pa, pb), 90)
-                theta = g.direction_deg(normal)
-                out.append(f"  \\node[{st.style.color}, anchor={_n((theta + 180) % 360)}, inner sep=2pt] at "
-                           f"{_xy((pa + pb) / 2)} {{{_math(st.labels[i])}}};")
+            with part(a + b, *([st.labels[i]] if st.labels and st.labels[i] else [])):
+                pa, pb = self.P(a), self.P(b)
+                out.append(f"  \\draw[->, {_style(st.style)}] {_xy(pa)} -- {_xy(pb)};")
+                if st.labels and st.labels[i]:
+                    normal = g.rotate((pb - pa) / g.distance(pa, pb), 90)
+                    theta = g.direction_deg(normal)
+                    out.append(f"  \\node[{st.style.color}, anchor={_n((theta + 180) % 360)}, inner sep=2pt] at "
+                               f"{_xy((pa + pb) / 2)} {{{_math(st.labels[i])}}};")
         return out
 
     def _mark_angle(self, st: s.MarkAngleStep) -> List[str]:
         a, o, b = (self.P(n) for n in st.angle)
         u, v = g.direction_deg(a - o), g.direction_deg(b - o)
         start, sweep = _short_arc(u, v)
-        r = st.radius * self.cm
-        out = []
-        if st.fill:
-            first = o + r * _unit(start)
-            out.append(f"  \\fill[{st.fill}, opacity=0.35] {_xy(o)} -- {_xy(first)} "
-                       f"arc[start angle={_n(start)}, end angle={_n(start + sweep)}, radius={_n(r)}] -- cycle;")
-        for k in range(st.arcs):
-            rk = r + k * 0.07 * self.cm
-            first = o + rk * _unit(start)
-            out.append(f"  \\draw[{st.color}] {_xy(first)} arc[start angle={_n(start)}, end angle={_n(start + sweep)}, "
-                       f"radius={_n(rk)}];")
-        if st.label:
-            text = f"{g.fmt(g.angle_at(a, o, b), self.config.decimals)}^\\circ" if st.label == "measure" else st.label
-            middle = start + sweep / 2
-            where = o + (r + (st.arcs - 1) * 0.07 * self.cm + 0.12 * self.cm) * _unit(middle)
-            out.append(f"  \\node[{st.color}, anchor={_n((middle + 180) % 360)}, inner sep=1pt, font=\\small, "
-                       f"fill=white, fill opacity=0.8, text opacity=1] at {_xy(where)} "
-                       f"{{{_math(text)}}};")
+        with part("".join(st.angle)):
+            r = st.radius * self.cm
+            out = Parts()
+            if st.fill:
+                first = o + r * _unit(start)
+                out.append(f"  \\fill[{st.fill}, opacity=0.35] {_xy(o)} -- {_xy(first)} "
+                           f"arc[start angle={_n(start)}, end angle={_n(start + sweep)}, radius={_n(r)}] -- cycle;")
+            for k in range(st.arcs):
+                rk = r + k * 0.07 * self.cm
+                first = o + rk * _unit(start)
+                out.append(f"  \\draw[{st.color}] {_xy(first)} arc[start angle={_n(start)}, end angle={_n(start + sweep)}, "
+                           f"radius={_n(rk)}];")
+            if st.label:
+                text = f"{g.fmt(g.angle_at(a, o, b), self.config.decimals)}^\\circ" if st.label == "measure" else st.label
+                middle = start + sweep / 2
+                where = o + (r + (st.arcs - 1) * 0.07 * self.cm + 0.12 * self.cm) * _unit(middle)
+                out.append(f"  \\node[{st.color}, anchor={_n((middle + 180) % 360)}, inner sep=1pt, font=\\small, "
+                           f"fill=white, fill opacity=0.8, text opacity=1] at {_xy(where)} "
+                           f"{{{_math(text)}}};")
         return out
 
     def _mark_right_angle(self, st: s.MarkRightAngleStep) -> List[str]:
@@ -312,10 +332,10 @@ class _Drawing:
         size = st.size * self.cm
         u = (a - o) / g.distance(a, o) * size
         v = (b - o) / g.distance(b, o) * size
-        return [f"  \\draw[{st.color}] {_xy(o + u)} -- {_xy(o + u + v)} -- {_xy(o + v)};"]
+        return Parts([f"  \\draw[{st.color}] {_xy(o + u)} -- {_xy(o + u + v)} -- {_xy(o + v)};"])
 
     def _mark_equal(self, st: s.MarkEqualStep) -> List[str]:
-        out = []
+        out = Parts()
         for a, b in st.segments:
             pa, pb = self.P(a), self.P(b)
             d = (pb - pa) / g.distance(pa, pb)
@@ -324,7 +344,8 @@ class _Drawing:
             for k in range(st.ticks):
                 shift = (k - (st.ticks - 1) / 2) * 0.06 * self.cm * d
                 c = middle + shift
-                out.append(f"  \\draw[{st.color}, semithick] {_xy(c - normal)} -- {_xy(c + normal)};")
+                with part(a + b):
+                    out.append(f"  \\draw[{st.color}, semithick] {_xy(c - normal)} -- {_xy(c + normal)};")
         return out
 
     def _label_segment(self, st: s.LabelSegmentStep) -> List[str]:
@@ -341,12 +362,13 @@ class _Drawing:
         # a wide label beside a sloping segment needs room for its far corner
         slope = abs(d[0] * d[1])
         lift = 2 + 6 * slope
-        return [f"  \\node[{st.color}, anchor={_n((theta + 180) % 360)}, shift={{({_n(theta)}:{_n(lift)}pt)}}, "
-                f"inner sep=1.5pt, font=\\small] at {_xy((pa + pb) / 2)} {{{_math(text)}}};"]
+        with part("".join(st.segment)):
+            return Parts([f"  \\node[{st.color}, anchor={_n((theta + 180) % 360)}, shift={{({_n(theta)}:{_n(lift)}pt)}}, "
+                    f"inner sep=1.5pt, font=\\small] at {_xy((pa + pb) / 2)} {{{_math(text)}}};"])
 
     def _text(self, st: s.TextStep) -> List[str]:
         at = self.P(st.at) if isinstance(st.at, str) else g.point(st.at)
-        return [f"  \\node[{st.color}, anchor={st.anchor}] at {_xy(at)} {{{safe_mixed(st.text)}}};"]
+        return Parts([f"  \\node[{st.color}, anchor={st.anchor}] at {_xy(at)} {{{safe_mixed(st.text)}}};"])
 
     # -- facts ----------------------------------------------------------------
     def facts(self) -> Dict[str, Any]:

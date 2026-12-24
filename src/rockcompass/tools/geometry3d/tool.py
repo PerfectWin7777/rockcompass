@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Tuple
 import numpy as np
 
 from ...registry import register
+from ...style import Parts, part, wanted
 from ...render.escape import math_label, safe_mixed
 from .._base import BaseTool
 from . import engine as g
@@ -53,7 +54,7 @@ class _Figure:
         self.vis = g.Visibility(list(self.scene.solids.values()), self.proj, self.size)
         flat = np.array([self.proj(p) for p in pts]) if pts else np.zeros((1, 2))
         self.center2d = flat.mean(axis=0)
-        self.layers: Dict[str, List[str]] = {k: [] for k in ("fill", "hidden", "visible", "marks", "labels")}
+        self.layers: Dict[str, Parts] = {k: Parts() for k in ("fill", "hidden", "visible", "marks", "labels")}
 
     # ----------------------------------------------------------------- helpers
     def xy(self, p) -> str:
@@ -74,7 +75,8 @@ class _Figure:
             style = [color, "thin", line if line != "solid" else self.config.hidden_style]
             layer = "hidden"
         cycle = " -- cycle" if closed else ""
-        self.layers[layer].append(f"  \\draw[{', '.join(style)}] {self.path(pts)}{cycle};")
+        with part("" if visible else "hidden_edges"):
+            self.layers[layer].append(f"  \\draw[{', '.join(style)}] {self.path(pts)}{cycle};")
 
     def curve(self, pts, closed: bool, color: str, thickness: str, line: str = "solid", visibility: str = "auto"):
         if visibility != "auto":
@@ -100,20 +102,25 @@ class _Figure:
     # ----------------------------------------------------------------- drawing
     def build(self) -> str:
         for sol in self.scene.solids.values():
-            self.solid(sol)
+            with part("solids", sol.kind, sol.name):
+                self.solid(sol)
         for d in self.scene.draws:
-            getattr(self, "draw_" + d.kind)(d)
-        if self.config.axes and self.config.axes.show:
-            self.axes(self.config.axes)
+            with part(*d.names):
+                getattr(self, "draw_" + d.kind)(d)
+        if self.config.axes and wanted("axes", self.config.axes.show):
+            with part("axes"):
+                self.axes(self.config.axes)
         for name in self.scene.dots:
-            self.layers["marks"].append(f"  \\fill {self.xy(self.scene.points[name])} circle[radius=1.3pt];")
+            with part("points", name):
+                self.layers["marks"].append(f"  \\fill {self.xy(self.scene.points[name])} circle[radius=1.3pt];")
         if self.config.labels:
             for name, (text, pos) in self.scene.labels.items():
                 if not text:
                     continue
                 p = self.scene.points[name]
-                self.layers["labels"].append(f"  \\node[{self.anchor(p, pos)}, inner sep=2pt] at {self.xy(p)} "
-                                             f"{{{_math(text)}}};")
+                with part("points", name):
+                    self.layers["labels"].append(f"  \\node[{self.anchor(p, pos)}, inner sep=2pt] at {self.xy(p)} "
+                                                 f"{{{_math(text)}}};")
         k = self.config.scale
         body = [line for key in ("fill", "hidden", "visible", "marks", "labels") for line in self.layers[key]]
         head = f"\\begin{{tikzpicture}}[x={_n(k)}cm, y={_n(k)}cm, line join=round, line cap=round]"
@@ -126,13 +133,21 @@ class _Figure:
             path = " -- ".join(f"({_n(x)},{_n(y)})" for x, y in hull)
             self.layers["fill"].append(f"  \\fill[{st.fill}, opacity={_n(st.opacity)}] {path} -- cycle;")
         for c in sol.curves(self.proj):
-            self.curve(c.points, c.closed, st.color, st.thickness)
+            with part(self.edge_name(c.points) if c.kind == "edge" else c.kind, family=("edges",)):
+                self.curve(c.points, c.closed, st.color, st.thickness)
+
+    def edge_name(self, pts) -> str:
+        """``AB`` for the edge between the points A and B."""
+        ends = [next((n for n, p in self.scene.points.items() if np.linalg.norm(p - q) < 1e-6 * self.size), "")
+                for q in (pts[0], pts[-1])]
+        return "".join(ends) if all(ends) else ""
 
     def draw_curve(self, d: Draw):
         if d.extra.get("polyline") and len(d.points) > 2:
             seq = d.points + ([d.points[0]] if d.closed else [])
             for a, b in zip(seq, seq[1:]):
-                self.curve([a, b], False, d.color, d.thickness, d.line, d.visibility)
+                with part(self.edge_name([a, b])):
+                    self.curve([a, b], False, d.color, d.thickness, d.line, d.visibility)
         else:
             self.curve(list(d.points), d.closed, d.color, d.thickness, d.line, d.visibility)
         if d.label:
@@ -168,9 +183,10 @@ class _Figure:
             self.layers["labels"].append(f"  \\node[{d.fill}!60!black] at {self.xy(corner)} {{{_math(d.label)}}};")
         normal = d.extra.get("normal")
         if normal is not None:
-            c = d.extra["center"]
-            self.layers["marks"].append(f"  \\draw[red!70!black, thick, {ARROW}] {self.xy(c)} -- {self.xy(normal)} "
-                                        f"node[right] {{{_math(d.extra['normal_label'])}}};")
+            with part("normal"):
+                c = d.extra["center"]
+                self.layers["marks"].append(f"  \\draw[red!70!black, thick, {ARROW}] {self.xy(c)} -- {self.xy(normal)} "
+                                            f"node[right] {{{_math(d.extra['normal_label'])}}};")
 
     def draw_right_angle(self, d: Draw):
         o, a, b = d.points
@@ -195,8 +211,9 @@ class _Figure:
             sx = sum(self.proj(o + e)[0] - ox for e in np.eye(3))
             sy = sum(self.proj(o + e)[1] - oy for e in np.eye(3))
             k = int(round(math.degrees(math.atan2(-sy, -sx)) / 45)) % 8
-            self.layers["labels"].append(f"  \\node[{DIRECTIONS[k]}, inner sep=2pt] at {self.xy(o)} "
-                                         f"{{{_math(ax.origin_label)}}};")
+            with part("origin_name"):
+                self.layers["labels"].append(f"  \\node[{DIRECTIONS[k]}, inner sep=2pt] at {self.xy(o)} "
+                                             f"{{{_math(ax.origin_label)}}};")
 
 
 @register
