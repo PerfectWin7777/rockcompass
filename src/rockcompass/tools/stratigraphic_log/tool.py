@@ -360,50 +360,56 @@ class _Log:
         blank_lith = "lithology" in self.blank
         out.append(rf"\begin{{scope}}[shift={{({_f(x0)},0)}}]")
         for i, bed in enumerate(sec.beds):
-            with part("layers", lay_names(bed, i)[0], lay_names(bed, i)[1]):
-                lay = bed.layer
-                poly = self.polygon(i)
-                path = " -- ".join(_p(q) for q in poly) + " -- cycle"
-                if blank_lith:
-                    continue
-                xs = [q[0] for q in poly]
-                ys = [q[1] for q in poly]
-                box = (min(xs), min(ys), max(xs), max(ys))
-                tint = TINTS.get(lay.lithology, "white") if spec.colors else "white"
-                if lay.lithology == "coal":
-                    tint = "black"
-                ink = "white" if lay.lithology in ("coal", "lignite") else "black"
-                out.append(rf"\begin{{scope}}\clip {path};")
-                out.extend(ground(tint, rf"{_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))}"))
-                seed = bed.index
+            lay = bed.layer
+            rock, name = lay_names(bed, i)
+            poly = self.polygon(i)
+            path = " -- ".join(_p(q) for q in poly) + " -- cycle"
+            if blank_lith:
+                with part("layers", rock, name):
+                    pass
+                continue
+            xs = [q[0] for q in poly]
+            ys = [q[1] for q in poly]
+            box = (min(xs), min(ys), max(xs), max(ys))
+            tint = TINTS.get(lay.lithology, "white") if spec.colors else "white"
+            if lay.lithology == "coal":
+                tint = "black"
+            ink = "white" if lay.lithology in ("coal", "lignite") else "black"
+            seed = bed.index
+            with part("layers"):
+                with part(rock, name):
+                    out.append(rf"\begin{{scope}}\clip {path};")
+                    out.extend(ground(tint, rf"{_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))}"))
+                    if not (lay.secondary and lay.mix == "interbedded"):
+                        out.extend(texture(pattern(lay.lithology, *box, symbols=spec.symbols, seed=seed), ink))
+                # the second rock is in this layer, but it is not the first one: it takes the style of the
+                # layer and its own, never the one of the rock around it
                 if lay.secondary and lay.mix == "interbedded":
-                    self.interbeds(bed, box, seed)
-                else:
-                    out.extend(texture(pattern(lay.lithology, *box, symbols=spec.symbols, seed=seed), ink))
-                    if lay.secondary:
-                        r = lay.ratio if lay.ratio is not None else 0.3
-                        if lay.mix == "mixed":
-                            with part(lay.secondary):
-                                out.extend(texture(secondary(lay.secondary, "mixed", *box, ratio=r, symbols=spec.symbols,
-                                                             seed=seed), ink))
-                        else:
-                            for shape in lens_shapes(box[0], box[1], box[2], box[3], r, lay.mix == "nodules", seed):
-                                with part(lay.secondary), marks(lay.secondary):       # not the colour of the bed around
-                                    sp = " -- ".join(_p(q) for q in shape) + " -- cycle"
-                                    st = TINTS.get(lay.secondary, "white") if spec.colors else "white"
-                                    out.append(rf"\begin{{scope}}\clip {sp};\fill[{st if st != 'white' else 'white'}] "
-                                               rf"{_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))};")
-                                    sx = [q[0] for q in shape]
-                                    sy = [q[1] for q in shape]
-                                    out.extend(texture(pattern(lay.secondary, min(sx), min(sy), max(sx), max(sy),
-                                                               symbols=spec.symbols, seed=seed + 7), "black"))
-                                    out.append(r"\end{scope}")
-                                    out.append(Ink(rf"\draw[line width=0.4pt] {sp};"))
+                    self.interbeds(bed, box, seed, name)
+                elif lay.secondary:
+                    r = lay.ratio if lay.ratio is not None else 0.3
+                    if lay.mix == "mixed":
+                        with part(name, lay.secondary):
+                            out.extend(texture(secondary(lay.secondary, "mixed", *box, ratio=r, symbols=spec.symbols,
+                                                         seed=seed), ink))
+                    else:
+                        for shape in lens_shapes(box[0], box[1], box[2], box[3], r, lay.mix == "nodules", seed):
+                            with part(name, lay.secondary), marks(lay.secondary):   # not the colour of the bed around
+                                sp = " -- ".join(_p(q) for q in shape) + " -- cycle"
+                                st = TINTS.get(lay.secondary, "white") if spec.colors else "white"
+                                out.append(rf"\begin{{scope}}\clip {sp};\fill[{st if st != 'white' else 'white'}] "
+                                           rf"{_p((box[0], box[1]))} rectangle {_p((box[2], box[3]))};")
+                                sx = [q[0] for q in shape]
+                                sy = [q[1] for q in shape]
+                                out.extend(texture(pattern(lay.secondary, min(sx), min(sy), max(sx), max(sy),
+                                                           symbols=spec.symbols, seed=seed + 7), "black"))
+                                out.append(r"\end{scope}")
+                                out.append(Ink(rf"\draw[line width=0.4pt] {sp};"))
                 out.append(r"\end{scope}")
         self.outline()
         out.append(r"\end{scope}")
 
-    def interbeds(self, bed, box, seed: int) -> None:
+    def interbeds(self, bed, box, seed: int, name: str) -> None:
         spec, out = self.spec, self.out
         lay = bed.layer
         r = lay.ratio if lay.ratio is not None else 0.5
@@ -411,30 +417,33 @@ class _Log:
         n = lay.beds or max(2, min(20, int(round(h / 0.35))))
         n = max(2, n)
         unit = h / n
-        tint2 = TINTS.get(lay.secondary, "white") if spec.colors else "white"
+        with part(lay.lithology, name):
+            coloured = "fill" in current() or (spec.colors and TINTS.get(lay.lithology, "white") != "white")
         y = bed.y0
         for k in range(n):
             # each pair: primary then secondary
             y_mid = y + unit * (1 - r)
             y_top = y + unit
             for lith, a, b in ((lay.lithology, y, y_mid), (lay.secondary, y_mid, y_top)):
-                with part(lith):
+                with part(*((lith, name) if lith == lay.lithology else (name, lith))):
                     if b - a <= 1e-6:
                         continue
                     t = TINTS.get(lith, "white") if spec.colors else "white"
                     if lith == "coal":
                         t = "black"
                     out.append(rf"\begin{{scope}}\clip {_p((box[0], a))} rectangle {_p((box[2], b))};")
-                    out.extend(ground(t, rf"{_p((box[0], a))} rectangle {_p((box[2], b))}"))
+                    # a white rock hides the colour asked for the other one, which lies under the whole bed
+                    out.extend(ground(t, rf"{_p((box[0], a))} rectangle {_p((box[2], b))}")
+                               or ([rf"\fill[white] {_p((box[0], a))} rectangle {_p((box[2], b))};"]
+                                   if coloured else []))
                     out.extend(texture(pattern(lith, box[0], a, box[2], b, symbols=spec.symbols, seed=seed + k),
                                        "white" if lith in ("coal", "lignite") else "black"))
                     out.append(r"\end{scope}")
-            with part("bed_lines"):
+            with part(name, "bed_lines"):
                 out.append(rf"\draw[line width=0.25pt] {_p((box[0], y_mid))} -- {_p((box[2], y_mid))};")
                 if k:
                     out.append(rf"\draw[line width=0.25pt] {_p((box[0], y))} -- {_p((box[2], y))};")
             y = y_top
-        _ = tint2
 
     def outline(self) -> None:
         out, sec = self.out, self.sec

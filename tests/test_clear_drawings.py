@@ -225,6 +225,56 @@ def test_a_lens_does_not_take_the_colour_of_its_bed():
     assert len(lines(own, "cyan", "rectangle")) >= len(lens)
 
 
+def _mixture(mix, colors=True, **style):
+    """A layer of limestone and marl, and the commands of its column, without the legend."""
+    out = tikz("stratigraphic_log", spec={"layers": [
+        {"thickness": 5, "lithology": "sandstone"},
+        {"thickness": 10, "lithology": "limestone", "secondary": "marl", "mix": mix, "name": "Platform"}],
+        "colors": colors, "show": {"legend": False}}, **style)
+    return [line.strip() for line in out.splitlines()]
+
+
+def _grounds(out):
+    """The colours under the patterns, from the bottom to the top."""
+    return [m.group(1).split("fill=")[-1] for line in out for m in re.finditer(r"\\fill\[([^\]]*)\][^;]*rectangle", line)]
+
+
+@pytest.mark.parametrize("mix", ["interbedded", "lenses", "nodules"])
+def test_the_colour_of_a_rock_stays_out_of_the_one_mixed_with_it(mix):
+    before = _grounds(_mixture(mix))
+    main, second = before[1], before[-1]
+    assert main != second
+    after = _grounds(_mixture(mix, limestone={"fill": "magenta"}))
+    assert after == ["magenta" if color == main else color for color in before]
+    after = _grounds(_mixture(mix, marl={"fill": "cyan"}))
+    assert after == ["cyan" if color == second else color for color in before]
+    after = _grounds(_mixture(mix, limestone={"fill": "magenta"}, marl={"fill": "cyan"}))
+    assert after == [{main: "magenta", second: "cyan"}.get(color, color) for color in before]
+
+
+def test_the_name_of_a_layer_colours_all_its_beds():
+    assert set(_grounds(_mixture("interbedded", Platform={"fill": "magenta"}))[1:]) == {"magenta"}
+    both = _grounds(_mixture("interbedded", Platform={"fill": "magenta"}, marl={"fill": "cyan"}))
+    assert both[1:] == ["magenta"] + ["magenta", "cyan"] * (len(both[2:]) // 2)
+
+
+def test_a_white_rock_hides_the_colour_of_the_one_mixed_with_it():
+    grounds = _grounds(_mixture("interbedded", colors=False, limestone={"fill": "magenta"}))
+    assert grounds == ["magenta"] + ["magenta", "white"] * (len(grounds) // 2)
+
+
+@pytest.mark.parametrize("mix", ["mixed", "interbedded", "lenses", "nodules"])
+def test_the_symbols_of_two_mixed_rocks_are_apart(mix):
+    marks = len(_marks("\n".join(_mixture(mix))))
+    kept = {rock: len(_marks("\n".join(_mixture(mix, **{rock: False})))) for rock in ("limestone", "marl")}
+    neither = len(_marks("\n".join(_mixture(mix, limestone=False, marl=False))))
+    assert all(neither < n < marks for n in kept.values())                  # the one left is all there
+    assert sum(kept.values()) == marks + neither
+    for rock in kept:
+        red = [line for line in _marks("\n".join(_mixture(mix, **{rock: {"color": "red"}}))) if "red" in line]
+        assert len(red) == marks - kept[rock]
+
+
 def test_the_symbols_of_a_rock_follow_its_style_in_a_section():
     for example, rock in (("complete", "sandstone"), ("unconformity_pluton_dyke", "granite")):
         spec = {k: v for k, v in rc.examples("cross_section")[example].items() if k != "style"}

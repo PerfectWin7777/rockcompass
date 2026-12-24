@@ -3,6 +3,15 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
+## Unreleased
+
+### Fixed
+
+- In a `stratigraphic_log`, the style of a rock no longer reaches the one mixed with it: colouring the
+  limestone of a limestone and marl alternation leaves the marl as it is in the legend, and hiding a
+  rock leaves the beds, the lenses, the nodules or the symbols of the other. The name of a layer still
+  styles the whole layer.
+
 ## 0.3.1
 
 ### Fixed
