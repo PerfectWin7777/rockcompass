@@ -600,8 +600,8 @@ class PlotTool(BaseTool):
     aliases = ("plot_function", "function_plot")
     domain = "mathematics"
     layout_strategy = "width"
-    layout_width_field = "width"
-    layout_height_field = "height"
+    layout_width_field = "config.width"
+    layout_height_field = "config.height"
     summary = "Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots."
     spec_model = PlotSpec
 

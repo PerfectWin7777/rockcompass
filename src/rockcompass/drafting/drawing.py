@@ -167,6 +167,26 @@ class Drawing:
     def segment(self, a: Point, b: Point, style: str = "rc thick", register: bool = True) -> None:
         self.line([a, b], style, register=register)
 
+    def segment_around_texts(self, a: Point, b: Point, style: str = "rc thin") -> None:
+        """A thin helper line (an extension line) that stops on each side of the texts it would cross."""
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        if length < 1e-9:
+            return
+        u = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+        count = max(2, int(length / 0.02))
+        hidden = [box.grow(physical(0.04)) for box in self.texts]
+        start = None
+        for i in range(count + 1):
+            t = length * i / count
+            p = (a[0] + u[0] * t, a[1] + u[1] * t)
+            free = not any(box.x0 <= p[0] <= box.x1 and box.y0 <= p[1] <= box.y1 for box in hidden)
+            if free and start is None:
+                start = p
+            if start is not None and (not free or i == count):
+                if math.hypot(p[0] - start[0], p[1] - start[1]) > physical(0.08):
+                    self.segment(start, p, style, register=False)
+                start = None
+
     def rect(self, a: Point, b: Point, style: str = "rc thick", fill: Optional[str] = None) -> None:
         pts = [a, (b[0], a[1]), b, (a[0], b[1])]
         if fill:
@@ -330,18 +350,21 @@ class Drawing:
             rot = best[2]
             origin = candidates[0][0]
             _, h = text_size(text, font)
+            nearest = None
             for ring in range(1, 15):
                 r = ring * (h + physical(0.05))
-                ring_best = None
                 for i in range(16):
                     ang = 2 * math.pi * i / 16 + math.pi / 2
                     p = (origin[0] + r * math.cos(ang) * 1.6, origin[1] + r * math.sin(ang))
                     c = self.cost(self._box(p, text, "center", font, rot))
-                    if c < 1000 and (ring_best is None or c < ring_best[0]):
-                        ring_best = (c, p)
-                if ring_best:
-                    best = (ring_best[1], "center", rot)
+                    if c < 1000:
+                        c += 6 * ring   # a little farther is better than across a line
+                        if nearest is None or c < nearest[0]:
+                            nearest = (c, p)
+                if nearest and nearest[0] <= 6 * (ring + 1):
                     break
+            if nearest:
+                best = (nearest[1], "center", rot)
         self.put_text(best[0], text, best[1], font, best[2], options)
         return best[0], best[1]
 

@@ -421,6 +421,81 @@ def new_overlaps(reference: bytes, candidate: bytes) -> int:
     return new
 
 
+#: How far (grey levels out of 255) a pixel must be from its label's background to count as a line under it.
+INK_CONTRAST = 90
+#: Share of a character's box that a line must cover for the character to count as crossed.
+INK_SHARE = 0.08
+
+
+def _inked(pdf: bytes, dpi: int = 200) -> List[bool]:
+    """For each visible character of a PDF (in the order of :func:`_chars`), whether a line runs through it.
+
+    The page is rendered without its text; a character is crossed when the
+    drawing left under its box is not of one even colour. A label on a white
+    or tinted background of its own is therefore not crossed.
+    """
+    import numpy as np
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as pdfium_c
+
+    boxes = char_boxes(pdf)
+    if not boxes:
+        return []
+    document = pdfium.PdfDocument(pdf)
+    try:
+        page = document[0]
+        for item in list(page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_TEXT], max_depth=1)):
+            page.remove_obj(item)
+        page.gen_content()
+        k = dpi / 72.0
+        left0, bottom0, _, _ = page.get_mediabox()
+        image = np.asarray(page.render(scale=k, grayscale=True).to_numpy()).astype(int)
+        if image.ndim == 3:
+            image = image[:, :, 0]
+        height = page.get_height()
+    finally:
+        document.close()
+    found = []
+    for left, bottom, right, top in boxes:
+        # the middle of the box: a line that only brushes its edge does not hurt reading
+        dx, dy = 0.1 * (right - left), 0.12 * (top - bottom)
+        x0, x1 = (left - left0 + dx) * k, (right - left0 - dx) * k
+        y0, y1 = (height - (top - bottom0) + dy) * k, (height - (bottom - bottom0) - dy) * k
+        area = image[max(0, int(y0)):max(0, int(math.ceil(y1))), max(0, int(x0)):max(0, int(math.ceil(x1)))]
+        if area.size == 0:
+            found.append(False)
+            continue
+        ground = np.median(area)
+        found.append(bool((np.abs(area - ground) > INK_CONTRAST).mean() > INK_SHARE))
+    return found
+
+
+def new_crossings(reference: bytes, candidate: bytes) -> int:
+    """How many labels of ``candidate`` have a line through them that they do not have in ``reference``.
+
+    Characters are matched as in :func:`new_overlaps`; the crossed characters
+    of one label count once.
+    """
+    import difflib
+
+    crossed = _inked(candidate)
+    if not any(crossed):
+        return 0
+    before = _inked(reference)
+    ref_text, text = _chars(reference)[0], _chars(candidate)[0]
+    for block in difflib.SequenceMatcher(None, ref_text, text, autojunk=False).get_matching_blocks():
+        for i in range(block.size):
+            if before[block.a + i]:
+                crossed[block.b + i] = False
+    labels, last = 0, -10
+    for i, hit in enumerate(crossed):
+        if hit:
+            if i - last > 3:
+                labels += 1
+            last = i
+    return labels
+
+
 # -- fitting -------------------------------------------------------------------------
 
 class Fitter:
@@ -526,6 +601,8 @@ def fit(tool: Any, spec: Any, layout: Layout, build: Callable[..., "Figure"]) ->
         facts["min_width_mm"] = round(width, 1)
         _warn(f"The '{tool.name}' figure cannot be made narrower than {width:.1f} mm "
               f"(print_width {target:.1f} mm).")
+    if figure is not natural:
+        facts["crossed_labels"] = new_crossings(natural.pdf(), figure.pdf())
     figure.facts["layout"] = facts
     return figure
 

@@ -66,22 +66,28 @@ class _BeamFigure:
                 side = -1 if s.x < spec.length / 2 else 1
                 d.support_fixed((self.X(s.x), 0), height=1.0, side=side)
                 ground = min(ground, -0.5)
+        self.bottom = ground
+        self._point_loads()       # arrows first: the text of a distributed load avoids them
+        self._distributed()
+        self._couples()
+        self._support_names()
+        if spec.show.reactions != "none":
+            self._reactions()
+        if spec.show.dimensions:
+            self._dimensions()
+
+    def _support_names(self) -> None:
+        d, spec = self.d, self.spec
+        for s in spec.supports:
             px = self.X(s.x)
             if s.type == "fixed":
                 outward = -1 if s.x < spec.length / 2 else 1
                 cands = [((px + outward * 0.3, 0.62), "south east" if outward < 0 else "south west"),
                          ((px + outward * 0.3, -0.62), "north east" if outward < 0 else "north west")]
             else:
-                cands = [((px - 0.45, -0.3), "east"), ((px + 0.45, -0.3), "west"), ((px, 0.35), "south")]
+                side = max(0.45, physical(0.2))
+                cands = [((px - side, -0.3), "east"), ((px + side, -0.3), "west"), ((px, 0.35), "south")]
             d.place_text(cands, rf"\textbf{{{s.name}}}", r"\small")
-        self.bottom = ground
-        self._point_loads()       # arrows first: the text of a distributed load avoids them
-        self._distributed()
-        self._couples()
-        if spec.show.reactions != "none":
-            self._reactions()
-        if spec.show.dimensions:
-            self._dimensions()
 
     def _distributed(self) -> None:
         d, spec = self.d, self.spec
@@ -167,7 +173,20 @@ class _BeamFigure:
             top, tail = y_top, y_tail
             if s.type == "fixed":   # arrow beside the wall, away from the moment arc
                 top, tail = -BEAM_HALF - 0.05, -BEAM_HALF - 0.05 - max(0.95, physical(0.75))
-                x += 0.9 if s.x < spec.length / 2 else -0.9
+                x += max(0.9, physical(0.45)) * (1 if s.x < spec.length / 2 else -1)
+            if s.type == "fixed" and (abs(r["M"]) > 1e-9 or spec.show.reactions == "unknown"):
+                xw = self.X(s.x)
+                a0, a1 = (-70, 70) if r["M"] >= 0 else (70, -70)
+                if s.x > spec.length / 2:
+                    a0, a1 = 180 - a0, 180 - a1
+                r_arc = max(0.32, physical(0.24))   # still an arc, not a blot, in a narrow print layout
+                d.arc((xw, 0), r_arc, a0, a1, "line width=0.9pt", arrow=True)
+                mtext = (rf"$M_{{{s.name}}}$" if spec.show.reactions == "unknown"
+                         else rf"$M_{{{s.name}}} = {self.n(abs(r['M']))}$ {self.mu}")
+                out = -1 if s.x < spec.length / 2 else 1     # the side of the wall
+                anchor = "east" if out < 0 else "west"
+                aside = xw + out * max(0.3, physical(0.24))
+                d.place_text([((aside, y), anchor) for y in (-0.75, -1.1, 0.75)], mtext)
             up = r["V"] >= 0
             a, b = ((x, tail), (x, top)) if up else ((x, top), (x, tail))
             if abs(r["V"]) > 1e-9 or spec.show.reactions == "unknown":
@@ -176,20 +195,14 @@ class _BeamFigure:
                 text = (rf"${name}$" if spec.show.reactions == "unknown"
                         else rf"$R_{{{s.name}}} = {self.n(abs(r['V']))}$ {self.fu}")
                 g = physical(0.12)
-                d.place_text([((x + g, (top + tail) / 2), "west"), ((x - g, (top + tail) / 2), "east")],
-                             text)
-            if s.type == "fixed" and (abs(r["M"]) > 1e-9 or spec.show.reactions == "unknown"):
-                xw = self.X(s.x)
-                a0, a1 = (-70, 70) if r["M"] >= 0 else (70, -70)
-                if s.x > spec.length / 2:
-                    a0, a1 = 180 - a0, 180 - a1
-                d.arc((xw, 0), 0.32, a0, a1, "line width=0.9pt", arrow=True)
-                mtext = (rf"$M_{{{s.name}}}$" if spec.show.reactions == "unknown"
-                         else rf"$M_{{{s.name}}} = {self.n(abs(r['M']))}$ {self.mu}")
-                out = -1 if s.x < spec.length / 2 else 1     # the side of the wall
-                anchor = "east" if out < 0 else "west"
-                d.place_text([((xw + out * 0.3, -0.75), anchor), ((xw + out * 0.3, -1.1), anchor),
-                              ((xw + out * 0.3, 0.75), anchor)], mtext)
+                places = [((x + g, (top + tail) / 2), "west"), ((x - g, (top + tail) / 2), "east")]
+                if s.type == "fixed":   # towards the span, else outside, under the moment's text
+                    out = -1 if s.x < spec.length / 2 else 1
+                    aside = self.X(s.x) + out * max(0.3, physical(0.24))
+                    if out > 0:
+                        places.reverse()
+                    places += [((aside, -0.75 - physical(k)), "east" if out < 0 else "west") for k in (0.42, 0.84)]
+                d.place_text(places, text)
             lowest = min(lowest, tail)
         self.bottom = min(self.bottom, lowest - 0.1)
 
@@ -201,7 +214,7 @@ class _BeamFigure:
         y = self.bottom - 0.45
         pts = [(self.X(x), y) for x in marks]
         for x in marks:
-            d.segment((self.X(x), -BEAM_HALF - 0.05), (self.X(x), y - 0.12), "rc thin", register=False)
+            d.segment_around_texts((self.X(x), -BEAM_HALF - 0.05), (self.X(x), y - 0.12))
         if len(marks) > 2:
             for (a, b), (xa, xb) in zip(zip(pts, pts[1:]), zip(marks, marks[1:])):
                 d.dimension(a, b, 0, self.length_text(xb - xa), extension_lines=False)
@@ -371,7 +384,8 @@ class BeamTool(BaseTool):
         fig = _BeamFigure(spec, res)
         fig.beam()
         if spec.title:
-            fig.d.put_text((fig.X(spec.length) / 2, fig.top + 0.5), rf"\textbf{{{safe_text(spec.title, 80)}}}",
+            highest = max([fig.top + 0.5] + [b.y1 + physical(0.12) for b in fig.d.texts])
+            fig.d.put_text((fig.X(spec.length) / 2, highest), rf"\textbf{{{safe_text(spec.title, 80)}}}",
                            "south", r"\small")
         if spec.show.shear != "none":
             fig.diagram("V", spec.show.shear)

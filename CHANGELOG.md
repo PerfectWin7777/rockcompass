@@ -3,6 +3,18 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
+## Unreleased
+
+### Fixed
+
+- `plot`: a print width no longer fails with "'PlotSpec' object has no attribute 'width'".
+- `beam`: in a narrow print layout, the moment and the reaction of a fixed end are written beside
+  the wall, one under the other, instead of on each other; the names of the supports avoid the
+  loads, the title stays above them, and extension lines stop around the texts.
+- Print layout: a line that runs through a label is now seen. The page is looked at without its
+  text and `facts["layout"]["crossed_labels"]` counts the labels that a line crosses at the print
+  width but not at the natural size; `overlaps` still counts texts that touch.
+
 ## 0.2.0
 
 ### Added

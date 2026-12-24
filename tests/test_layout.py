@@ -12,6 +12,7 @@ from rockcompass.layout import (
     char_boxes,
     latex_font,
     length_mm,
+    new_crossings,
     new_overlaps,
     overlap_pairs,
     pdf_width_mm,
@@ -267,3 +268,44 @@ def test_typst_math_letters_are_seen_by_the_overlap_check():
     spec = rc.examples("optics")[rc.get_tool("optics").example_names()[0]]
     text, boxes = _chars(rc.draw("optics", spec, engine="typst").pdf())
     assert "\U0001d43f" in text and len(text) == len(boxes)   # the math italic L of the lens names
+
+
+@pytest.mark.parametrize("engine", [pytest.param("latex", marks=needs_latex), pytest.param("typst", marks=needs_typst)])
+def test_moment_and_reaction_of_a_fixed_beam_stay_apart_at_80_mm(engine):
+    spec = rc.examples("beam")["fixed_both_ends_comma"]
+    figure = rc.draw("beam", spec, engine=engine, print_width="80mm", font_size=9)
+    natural = rc.draw("beam", spec, engine=engine, font_size=9)
+    assert figure.facts["layout"]["width_mm"] == pytest.approx(80, abs=0.3)
+    assert figure.facts["layout"]["overlaps"] == 0
+    assert figure.facts["layout"]["crossed_labels"] == new_crossings(natural.pdf(), figure.pdf()) == 0
+
+
+@needs_typst
+def test_a_line_through_a_label_is_reported():
+    from rockcompass.scene import Scene
+
+    def picture(height):
+        scene = Scene()
+        scene.node((1, 0), "$M_B = 12$", "anchor=center")
+        scene.draw([(0, height), (2, height)], "thick")
+        return scene
+
+    def pdf(height):
+        from rockcompass.render.typst import compile_typst
+
+        return compile_typst(picture(height).typst(), "pdf")
+
+    assert new_crossings(pdf(0.8), pdf(0.0)) == 1     # the line went through the label
+    assert new_crossings(pdf(0.8), pdf(0.9)) == 0
+    assert new_crossings(pdf(0.0), pdf(0.0)) == 0     # it was already there: nothing new
+    assert new_overlaps(pdf(0.8), pdf(0.0)) == 0      # no text touches another text
+
+
+@needs_typst
+@pytest.mark.filterwarnings("ignore::rockcompass.errors.RockCompassWarning")
+@pytest.mark.parametrize("tool", rc.list_tools())
+def test_every_tool_draws_at_a_print_width(tool):
+    examples = rc.examples(tool)
+    widest = max(examples, key=lambda name: len(str(examples[name])))
+    figure = rc.draw(tool, examples[widest], engine="typst", print_width="80mm", font_size=9)
+    assert figure.pdf().startswith(b"%PDF")
