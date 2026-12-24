@@ -287,7 +287,8 @@ def draw_magnetic(spec: s.ChargedParticleSpec) -> Sketch:
             base = -90 if turn > 0 else 90
             sk.angle(centre, base, base + turn * math.degrees(total), min(1.0, 0.3 * k * R), text)
     if show.vectors:
-        for t in ([0.0, 0.62 * total] if sc.region != "plane" else [0.0, 1.35]):
+        thin = strip and k * R * math.sin(total) < 1.6          # one force is enough in a thin strip
+        for t in ([0.0] if thin else [0.0, 0.62 * total] if sc.region != "plane" else [0.0, 1.35]):
             if t == 0.0 and sc.region != "plane":
                 sk.vector(start, (0, turn), 0.8, r"$\vec{F}$", "force")
                 continue
