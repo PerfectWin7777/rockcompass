@@ -97,7 +97,10 @@ def measure(job):
         latex_pdf, row["pdflatex_s"] = timed(latex.pdf)
         row["latex_bytes"] = {"pdf": len(latex_pdf), "svg": len(latex.svg().encode()), "png": len(latex.png(dpi=200))}
         if tectonic:
-            _, row["tectonic_s"] = timed(rc.draw(tool, spec, engine="tectonic").pdf)
+            try:
+                _, row["tectonic_s"] = timed(rc.draw(tool, spec, engine="tectonic").pdf)
+            except rc.CompileError:  # a LaTeX file missing from the installed rockcompass-tex, and no network
+                row["tectonic_missing_file"] = True
         if (tool, name) in LATEX_ONLY:
             row["latex_only"] = True
             return row, latex_pdf, None
@@ -154,6 +157,7 @@ def summary(rows, jobs) -> dict:
     out = {
         "examples": len(rows),
         "errors": sum("error" in r for r in rows),
+        "tectonic_timed": sum("tectonic_s" in r for r in rows),
         "drawn_with_latex_only": [f"{r['tool']}/{r['example']}" for r in rows if r.get("latex_only")],
         "compared": len(both),
         "jobs": jobs,
@@ -208,7 +212,8 @@ def readme_block(result: dict, downloads) -> str:
         "| --- | --- | --- | --- |",
         f"| Time to make one PDF (median) | {_seconds(m['pdflatex_median_s'])} | {_seconds(m['tectonic_median_s'])} "
         f"| {_seconds(m['typst_median_s'])} |",
-        f"| Time for every example ({m['examples']} with LaTeX, {m['compared']} with Typst) "
+        f"| Time for every example ({m['examples']} with pdfLaTeX, {m['tectonic_timed']} with Tectonic, "
+        f"{m['compared']} with Typst) "
         f"| {_seconds(m['pdflatex_total_s'])} | {_seconds(m['tectonic_total_s'])} | {_seconds(m['typst_total_s'])} |",
     ]
     for kind, label in (("pdf", "PDF"), ("svg", "SVG"), ("png", "PNG at 200 dpi")):

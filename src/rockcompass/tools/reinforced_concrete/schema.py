@@ -15,6 +15,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
+from ...render.escape import safe_text
 from .._base import Spec
 
 BAR_DIAMETERS = [6, 8, 10, 12, 14, 16, 20, 25, 32, 40]
@@ -143,7 +144,7 @@ class ReinforcedConcreteSpec(Spec):
     @field_validator("section_name", mode="before")
     @classmethod
     def _section(cls, value):
-        text = "".join(ch for ch in str(value or "A").upper() if ch.isalnum())[:2]
+        text = "".join(ch for ch in str(value or "A").upper() if ch.isalnum() and safe_text(ch))[:2]
         return text or "A"
 
     @property

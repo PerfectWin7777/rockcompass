@@ -51,6 +51,9 @@ _GREEK = {
     "Φ": "Phi", "Ψ": "Psi", "Ω": "Omega",
 }
 
+#: Greek letters that TeX has no command for: they are drawn like a Latin letter.
+_GREEK_AS_LATIN = dict(zip("ΑΒΕΖΗΙΚΜΝΟΡΤΧο", "ABEZHIKMNOPTXo"))
+
 _SYMBOLS = {
     "≥": r"\ensuremath{\geq}", "≤": r"\ensuremath{\leq}",
     "≠": r"\ensuremath{\neq}", "≈": r"\ensuremath{\approx}",
@@ -121,6 +124,8 @@ def _convert_char(ch: str) -> str:
         return _SYMBOLS[ch]
     if ch in _GREEK:
         return rf"\ensuremath{{\{_GREEK[ch]}}}"
+    if ch in _GREEK_AS_LATIN:
+        return _GREEK_AS_LATIN[ch]
     if ch.isspace():
         return " "
     if _ARABIC.match(ch) or ch in _BIDI_MARKS:
@@ -180,6 +185,8 @@ def _engine_safe_char(ch: str) -> str:
         return _SYMBOLS[ch]
     if ch in _GREEK:
         return rf"\ensuremath{{\{_GREEK[ch]}}}"
+    if ch in _GREEK_AS_LATIN:
+        return _GREEK_AS_LATIN[ch]
     if ch == "\u00a0":
         return "~"
     decomposed = unicodedata.normalize("NFD", ch)

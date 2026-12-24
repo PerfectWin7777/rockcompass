@@ -127,6 +127,7 @@ def test_table_escapes_text_and_guards_brackets():
 
 def test_safe_text():
     assert safe_text("x ≥ 2 & 50% α") == "x \\ensuremath{\\geq} 2 \\& 50\\% \\ensuremath{\\alpha}"
+    assert safe_text("Α-Ω") == "A-\\ensuremath{\\Omega}"          # a Greek capital alpha is drawn like a Latin A
     assert safe_text("a" * 200, max_length=10) == "aaaaaaa\\ldots{}"
     assert strip_dollars("$x$") == "x"
 
