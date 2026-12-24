@@ -43,14 +43,14 @@ OUT = ROOT / "docs" / "assets" / "engines"
 
 #: Reference figures shown in the README, from varied tools (the worst ones are added).
 SHOWN = [
-    ("plot", "tangent_and_area"),
-    ("mechanics", "incline_pulley"),
-    ("chemistry", "esterification"),
-    ("circuit", "rlc_oscilloscope"),
-    ("geometry3d", "cube_section"),
-    ("stereonet", "fold_pi_diagram"),
-    ("variation", "logarithm"),
-    ("cross_section", "section_from_map"),
+    ("plot", "complete"),
+    ("mechanics", "complete"),
+    ("chemistry", "complete"),
+    ("circuit", "complete"),
+    ("geometry3d", "complete"),
+    ("steel_frame", "complete"),
+    ("variation", "complete"),
+    ("cross_section", "complete"),
 ]
 WORST = 2
 
@@ -75,7 +75,7 @@ def picture(pdf: bytes, path: Path) -> None:
     sheet.paste(image, (margin, margin))
     if sheet.width > PICTURE_WIDTH:
         sheet = sheet.resize((PICTURE_WIDTH, round(sheet.height * PICTURE_WIDTH / sheet.width)), Image.LANCZOS)
-    sheet.quantize(colors=PICTURE_COLOURS, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(path, optimize=True)
+    sheet.quantize(colors=PICTURE_COLOURS, method=Image.Quantize.MEDIANCUT, kmeans=2, dither=Image.Dither.NONE).save(path, optimize=True)
 
 
 def timed(make):
@@ -258,6 +258,8 @@ def main(argv=None) -> int:
     parser.add_argument("--no-tectonic", action="store_true", help="do not time Tectonic")
     parser.add_argument("--tools", nargs="*", help="only these tools (a quick check; the pictures need all)")
     parser.add_argument("--out", type=Path, default=OUT, help="output folder (default: docs/assets/engines)")
+    parser.add_argument("--keep-times", action="store_true",
+                        help="score --tools again and keep the saved times, and the saved scores of the other tools")
     parser.add_argument("--readme", action="store_true", help="rewrite the engines part of README.md")
     parser.add_argument("--from-results", action="store_true",
                         help="do not draw anything: rewrite the README from the saved measurements")
@@ -273,11 +275,20 @@ def main(argv=None) -> int:
         write_readme(readme_block(result, downloads))
         return 0
     tools = args.tools or rc.list_tools()
-    jobs = [(tool, name, not args.no_tectonic) for tool in tools for name in rc.examples(tool)]
+    jobs = [(tool, name, not (args.no_tectonic or args.keep_times)) for tool in tools for name in rc.examples(tool)]
+    if args.keep_times:
+        jobs += [(tool, name, False) for tool, name in SHOWN if tool not in tools]
     with Pool(args.jobs) as pool:
         done = pool.map(measure, jobs, chunksize=1)
     rows = [row for row, _, _ in done]
     pdfs = {(row["tool"], row["example"]): (a, b) for row, a, b in done}
+    conditions, at_once = versions(), args.jobs
+    if args.keep_times:
+        saved = json.loads((OUT / "measurements.json").read_text(encoding="utf-8"))
+        conditions, at_once = saved["conditions"], saved["summary"]["jobs"]
+        new = {(row["tool"], row["example"]): row for row in rows}
+        rows = [{**row, **{k: v for k, v in new.get((row["tool"], row["example"]), {}).items() if not k.endswith("_s")}}
+                for row in saved["examples"]]
 
     shown = [key for key in SHOWN if key in pdfs]
     ranked = sorted((r for r in rows if "diff" in r), key=lambda r: -r["diff"])
@@ -288,6 +299,9 @@ def main(argv=None) -> int:
         if r["tool"] not in tools_shown and (r["tool"], r["example"]) not in shown:
             tools_shown.add(r["tool"])
             shown.append((r["tool"], r["example"]))
+    for key in [k for k in shown if k not in pdfs]:             # its scores are the saved ones: draw it for its picture
+        row, latex_pdf, typst_pdf = measure((*key, False))
+        pdfs[key] = (latex_pdf, typst_pdf)
     by_ink = max((r for r in rows if "ink" in r), key=lambda r: r["ink"], default=None)
     if by_ink and (by_ink["tool"], by_ink["example"]) not in shown:  # the most ink only one engine draws
         shown.append((by_ink["tool"], by_ink["example"]))
@@ -306,7 +320,7 @@ def main(argv=None) -> int:
         pictures.append({"tool": tool, "example": name, "diff": row["diff"], "ink": row["ink"],
                          "worst": (tool, name) not in SHOWN})
 
-    result = {"conditions": versions(), "summary": summary(rows, args.jobs), "pictures": pictures, "examples": rows}
+    result = {"conditions": conditions, "summary": summary(rows, at_once), "pictures": pictures, "examples": rows}
     (out / "measurements.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({"conditions": result["conditions"], "summary": result["summary"]}, indent=1))
     if args.readme:

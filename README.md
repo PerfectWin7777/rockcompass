@@ -156,18 +156,18 @@ Every image here was drawn by RockCompass from one of the 502 JSON examples that
 with it. Click an image to see its JSON and the facts computed from it.
 
 <table>
-<tr><td align="center" width="33%"><a href="docs/gallery/mechanics/README.md#incline-pulley"><img src="docs/gallery/mechanics/incline_pulley.png" alt="mechanics: incline_pulley" height="160"></a><br><sub><code>mechanics</code> · incline pulley</sub></td><td align="center" width="33%"><a href="docs/gallery/optics/README.md#microscope"><img src="docs/gallery/optics/microscope.png" alt="optics: microscope" height="160"></a><br><sub><code>optics</code> · microscope</sub></td><td align="center" width="33%"><a href="docs/gallery/geometry3d/README.md#cube-section"><img src="docs/gallery/geometry3d/cube_section.png" alt="geometry3d: cube_section" height="160"></a><br><sub><code>geometry3d</code> · cube section</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/circuit/README.md#rlc-oscilloscope"><img src="docs/gallery/circuit/rlc_oscilloscope.png" alt="circuit: rlc_oscilloscope" height="160"></a><br><sub><code>circuit</code> · rlc oscilloscope</sub></td><td align="center" width="33%"><a href="docs/gallery/chemistry/README.md#drugs"><img src="docs/gallery/chemistry/drugs.png" alt="chemistry: drugs" height="160"></a><br><sub><code>chemistry</code> · drugs</sub></td><td align="center" width="33%"><a href="docs/gallery/plot/README.md#tangent-and-area"><img src="docs/gallery/plot/tangent_and_area.png" alt="plot: tangent_and_area" height="160"></a><br><sub><code>plot</code> · tangent and area</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/steel_frame/README.md#roof-truss-forces"><img src="docs/gallery/steel_frame/roof_truss_forces.png" alt="steel_frame: roof_truss_forces" height="160"></a><br><sub><code>steel_frame</code> · roof truss forces</sub></td><td align="center" width="33%"><a href="docs/gallery/building_plan/README.md#two-bedroom-house"><img src="docs/gallery/building_plan/two_bedroom_house.png" alt="building_plan: two_bedroom_house" height="160"></a><br><sub><code>building_plan</code> · floor plan</sub></td><td align="center" width="33%"><a href="docs/gallery/mechanical_drawing/README.md#support-with-boss"><img src="docs/gallery/mechanical_drawing/support_with_boss.png" alt="mechanical_drawing: support_with_boss" height="160"></a><br><sub><code>mechanical_drawing</code> · three views with hidden edges</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/cross_section/README.md#section-from-map"><img src="docs/gallery/cross_section/section_from_map.png" alt="cross_section: section_from_map" height="160"></a><br><sub><code>cross_section</code> · section built from a DEM and a map</sub></td><td align="center" width="33%"><a href="docs/gallery/stereonet/README.md#fold-pi-diagram"><img src="docs/gallery/stereonet/fold_pi_diagram.png" alt="stereonet: fold_pi_diagram" height="160"></a><br><sub><code>stereonet</code> · pi diagram with contours and fold axis</sub></td><td align="center" width="33%"><a href="docs/gallery/school_map/README.md#cameroon-regions-statement"><img src="docs/gallery/school_map/cameroon_regions_statement.png" alt="school_map: cameroon_regions_statement" height="160"></a><br><sub><code>school_map</code> · regions of Cameroon to name</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/grain_size/README.md#sandy-soil-sieve-masses"><img src="docs/gallery/grain_size/sandy_soil_sieve_masses.png" alt="grain_size: sandy_soil_sieve_masses" height="160"></a><br><sub><code>grain_size</code> · sieve analysis, Casagrande chart, USCS and GTR</sub></td><td align="center" width="33%"><a href="docs/gallery/pedigree/README.md#albinism-analysis"><img src="docs/gallery/pedigree/albinism_analysis.png" alt="pedigree: albinism_analysis" height="160"></a><br><sub><code>pedigree</code> · Modes of inheritance tested</sub></td><td align="center" width="33%"><a href="docs/gallery/project_schedule/README.md#site-gantt-solution"><img src="docs/gallery/project_schedule/site_gantt_solution.png" alt="project_schedule: site_gantt_solution" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/electric_field/README.md#dipole-field"><img src="docs/gallery/electric_field/dipole_field.png" alt="electric_field: dipole_field" height="160"></a><br><sub><code>electric_field</code> · field lines and equipotentials</sub></td><td align="center" width="33%"><a href="docs/gallery/charged_particle/README.md#potassium-isotopes"><img src="docs/gallery/charged_particle/potassium_isotopes.png" alt="charged_particle: potassium_isotopes" height="160"></a><br><sub><code>charged_particle</code> · two isotopes in a mass spectrograph</sub></td><td align="center" width="33%"><a href="docs/gallery/magnetic_field/README.md#helmholtz-coils"><img src="docs/gallery/magnetic_field/helmholtz_coils.png" alt="magnetic_field: helmholtz_coils" height="160"></a><br><sub><code>magnetic_field</code> · Helmholtz coils and the field on their axis</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/laplace_force/README.md#moving-coil-meter"><img src="docs/gallery/laplace_force/moving_coil_meter.png" alt="laplace_force: moving_coil_meter" height="160"></a><br><sub><code>laplace_force</code> · moving coil meter</sub></td><td align="center" width="33%"><a href="docs/gallery/induction/README.md#loop-through-a-field"><img src="docs/gallery/induction/loop_through_a_field.png" alt="induction: loop_through_a_field" height="160"></a><br><sub><code>induction</code> · flux, emf and current of a moving frame</sub></td><td align="center" width="33%"><a href="docs/gallery/induction/README.md#transformer"><img src="docs/gallery/induction/transformer.png" alt="induction: transformer" height="160"></a><br><sub><code>induction</code> · transformer with its load</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/circuit/README.md#wheatstone-bridge"><img src="docs/gallery/circuit/wheatstone_bridge.png" alt="circuit: wheatstone_bridge" height="160"></a><br><sub><code>circuit</code> · Wheatstone bridge, solved</sub></td><td align="center" width="33%"><a href="docs/gallery/transient/README.md#rc-charge"><img src="docs/gallery/transient/rc_charge.png" alt="transient: rc_charge" height="160"></a><br><sub><code>transient</code> · charge of a capacitor</sub></td><td align="center" width="33%"><a href="docs/gallery/ac_circuit/README.md#series-rlc-phasors"><img src="docs/gallery/ac_circuit/series_rlc_phasors.png" alt="ac_circuit: series_rlc_phasors" height="160"></a><br><sub><code>ac_circuit</code> · Fresnel's construction of an RLC circuit</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/ac_circuit/README.md#resonance-two-resistances"><img src="docs/gallery/ac_circuit/resonance_two_resistances.png" alt="ac_circuit: resonance_two_resistances" height="160"></a><br><sub><code>ac_circuit</code> · sharp and flat resonance</sub></td><td align="center" width="33%"><a href="docs/gallery/oscilloscope/README.md#phase-shift-rc"><img src="docs/gallery/oscilloscope/phase_shift_rc.png" alt="oscilloscope: phase_shift_rc" height="160"></a><br><sub><code>oscilloscope</code> · two channels of an oscilloscope</sub></td><td align="center" width="33%"><a href="docs/gallery/dipole_characteristic/README.md#led-with-its-resistor"><img src="docs/gallery/dipole_characteristic/led_with_its_resistor.png" alt="dipole_characteristic: led_with_its_resistor" height="160"></a><br><sub><code>dipole_characteristic</code> · LED, its resistor and their operating point</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/titration/README.md#phosphoric-acid"><img src="docs/gallery/titration/phosphoric_acid.png" alt="titration: phosphoric_acid" height="160"></a><br><sub><code>titration</code> · two equivalences, derivative, species</sub></td><td align="center" width="33%"><a href="docs/gallery/acid_base_diagram/README.md#phosphoric-distribution"><img src="docs/gallery/acid_base_diagram/phosphoric_distribution.png" alt="acid_base_diagram: phosphoric_distribution" height="160"></a><br><sub><code>acid_base_diagram</code> · distribution of the species</sub></td><td align="center" width="33%"><a href="docs/gallery/reaction_kinetics/README.md#first-order-half-lives"><img src="docs/gallery/reaction_kinetics/first_order_half_lives.png" alt="reaction_kinetics: first_order_half_lives" height="160"></a><br><sub><code>reaction_kinetics</code> · half-lives of a first order</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/energy_profile/README.md#born-haber-sodium-chloride"><img src="docs/gallery/energy_profile/born_haber_sodium_chloride.png" alt="energy_profile: born_haber_sodium_chloride" height="160"></a><br><sub><code>energy_profile</code> · Born-Haber cycle</sub></td><td align="center" width="33%"><a href="docs/gallery/electrochemical_cell/README.md#daniell-cell"><img src="docs/gallery/electrochemical_cell/daniell_cell.png" alt="electrochemical_cell: daniell_cell" height="160"></a><br><sub><code>electrochemical_cell</code> · Daniell cell and its emf</sub></td><td align="center" width="33%"><a href="docs/gallery/lab_apparatus/README.md#fractional-distillation"><img src="docs/gallery/lab_apparatus/fractional_distillation.png" alt="lab_apparatus: fractional_distillation" height="160"></a><br><sub><code>lab_apparatus</code> · fractional distillation</sub></td></tr>
-<tr><td align="center" width="33%"><a href="docs/gallery/stereochemistry/README.md#fructose-mirror"><img src="docs/gallery/stereochemistry/fructose_mirror.png" alt="stereochemistry: fructose_mirror" height="160"></a><br><sub><code>stereochemistry</code> · Fischer projections, R and S</sub></td><td align="center" width="33%"><a href="docs/gallery/wiring_diagram/README.md#two-way-lit"><img src="docs/gallery/wiring_diagram/two_way_lit.png" alt="wiring_diagram: two_way_lit" height="160"></a><br><sub><code>wiring_diagram</code> · two-way switching, lamp on</sub></td><td align="center" width="33%"><a href="docs/gallery/electrical_plan/README.md#bedroom-two-way"><img src="docs/gallery/electrical_plan/bedroom_two_way.png" alt="electrical_plan: bedroom_two_way" height="160"></a><br><sub><code>electrical_plan</code> · electrical plan of a room</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/mechanics/README.md#complete"><img src="docs/gallery/mechanics/complete.png" alt="mechanics: inclined plane, forces and components" height="160"></a><br><sub><code>mechanics</code> · inclined plane, forces and components</sub></td><td align="center" width="33%"><a href="docs/gallery/optics/README.md#complete"><img src="docs/gallery/optics/complete.png" alt="optics: image by a converging lens" height="160"></a><br><sub><code>optics</code> · image by a converging lens</sub></td><td align="center" width="33%"><a href="docs/gallery/geometry3d/README.md#complete"><img src="docs/gallery/geometry3d/complete.png" alt="geometry3d: pyramid and its height" height="160"></a><br><sub><code>geometry3d</code> · pyramid and its height</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/circuit/README.md#complete"><img src="docs/gallery/circuit/complete.png" alt="circuit: currents of a circuit, solved" height="160"></a><br><sub><code>circuit</code> · currents of a circuit, solved</sub></td><td align="center" width="33%"><a href="docs/gallery/chemistry/README.md#complete"><img src="docs/gallery/chemistry/complete.png" alt="chemistry: esterification" height="160"></a><br><sub><code>chemistry</code> · esterification</sub></td><td align="center" width="33%"><a href="docs/gallery/plot/README.md#complete"><img src="docs/gallery/plot/complete.png" alt="plot: curve, tangent, readings" height="160"></a><br><sub><code>plot</code> · curve, tangent, readings</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/steel_frame/README.md#complete"><img src="docs/gallery/steel_frame/complete.png" alt="steel_frame: roof truss with its forces" height="160"></a><br><sub><code>steel_frame</code> · roof truss with its forces</sub></td><td align="center" width="33%"><a href="docs/gallery/building_plan/README.md#complete"><img src="docs/gallery/building_plan/complete.png" alt="building_plan: floor plan" height="160"></a><br><sub><code>building_plan</code> · floor plan</sub></td><td align="center" width="33%"><a href="docs/gallery/mechanical_drawing/README.md#complete"><img src="docs/gallery/mechanical_drawing/complete.png" alt="mechanical_drawing: flange, view and section" height="160"></a><br><sub><code>mechanical_drawing</code> · flange, view and section</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/cross_section/README.md#complete"><img src="docs/gallery/cross_section/complete.png" alt="cross_section: geological section of a graben" height="160"></a><br><sub><code>cross_section</code> · geological section of a graben</sub></td><td align="center" width="33%"><a href="docs/gallery/stereonet/README.md#complete"><img src="docs/gallery/stereonet/complete.png" alt="stereonet: bedding and faults" height="160"></a><br><sub><code>stereonet</code> · bedding and faults</sub></td><td align="center" width="33%"><a href="docs/gallery/school_map/README.md#complete"><img src="docs/gallery/school_map/complete.png" alt="school_map: cities and rivers of Cameroon" height="160"></a><br><sub><code>school_map</code> · cities and rivers of Cameroon</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/grain_size/README.md#complete"><img src="docs/gallery/grain_size/complete.png" alt="grain_size: sieve analysis, plasticity chart, USCS and GTR" height="160"></a><br><sub><code>grain_size</code> · sieve analysis, plasticity chart, USCS and GTR</sub></td><td align="center" width="33%"><a href="docs/gallery/pedigree/README.md#complete"><img src="docs/gallery/pedigree/complete.png" alt="pedigree: genotypes in a family" height="160"></a><br><sub><code>pedigree</code> · genotypes in a family</sub></td><td align="center" width="33%"><a href="docs/gallery/project_schedule/README.md#complete"><img src="docs/gallery/project_schedule/complete.png" alt="project_schedule: Gantt chart on real dates" height="160"></a><br><sub><code>project_schedule</code> · Gantt chart on real dates</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/electric_field/README.md#complete"><img src="docs/gallery/electric_field/complete.png" alt="electric_field: field lines and equipotentials" height="160"></a><br><sub><code>electric_field</code> · field lines and equipotentials</sub></td><td align="center" width="33%"><a href="docs/gallery/charged_particle/README.md#complete"><img src="docs/gallery/charged_particle/complete.png" alt="charged_particle: electron between two plates" height="160"></a><br><sub><code>charged_particle</code> · electron between two plates</sub></td><td align="center" width="33%"><a href="docs/gallery/magnetic_field/README.md#complete"><img src="docs/gallery/magnetic_field/complete.png" alt="magnetic_field: field of two wires, their forces" height="160"></a><br><sub><code>magnetic_field</code> · field of two wires, their forces</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/laplace_force/README.md#complete"><img src="docs/gallery/laplace_force/complete.png" alt="laplace_force: rod on rails" height="160"></a><br><sub><code>laplace_force</code> · rod on rails</sub></td><td align="center" width="33%"><a href="docs/gallery/induction/README.md#complete"><img src="docs/gallery/induction/complete.png" alt="induction: rod moving in a field" height="160"></a><br><sub><code>induction</code> · rod moving in a field</sub></td><td align="center" width="33%"><a href="docs/gallery/beam/README.md#complete"><img src="docs/gallery/beam/complete.png" alt="beam: shear force and bending moment" height="160"></a><br><sub><code>beam</code> · shear force and bending moment</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/transient/README.md#complete"><img src="docs/gallery/transient/complete.png" alt="transient: charge of a capacitor" height="160"></a><br><sub><code>transient</code> · charge of a capacitor</sub></td><td align="center" width="33%"><a href="docs/gallery/ac_circuit/README.md#complete"><img src="docs/gallery/ac_circuit/complete.png" alt="ac_circuit: phasors of an RLC circuit" height="160"></a><br><sub><code>ac_circuit</code> · phasors of an RLC circuit</sub></td><td align="center" width="33%"><a href="docs/gallery/oscilloscope/README.md#complete"><img src="docs/gallery/oscilloscope/complete.png" alt="oscilloscope: two channels and their shift" height="160"></a><br><sub><code>oscilloscope</code> · two channels and their shift</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/titration/README.md#complete"><img src="docs/gallery/titration/complete.png" alt="titration: pH curve, tangents, indicator" height="160"></a><br><sub><code>titration</code> · pH curve, tangents, indicator</sub></td><td align="center" width="33%"><a href="docs/gallery/acid_base_diagram/README.md#complete"><img src="docs/gallery/acid_base_diagram/complete.png" alt="acid_base_diagram: distribution of the species" height="160"></a><br><sub><code>acid_base_diagram</code> · distribution of the species</sub></td><td align="center" width="33%"><a href="docs/gallery/reaction_kinetics/README.md#complete"><img src="docs/gallery/reaction_kinetics/complete.png" alt="reaction_kinetics: rates and half-life" height="160"></a><br><sub><code>reaction_kinetics</code> · rates and half-life</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/energy_profile/README.md#complete"><img src="docs/gallery/energy_profile/complete.png" alt="energy_profile: with and without a catalyst" height="160"></a><br><sub><code>energy_profile</code> · with and without a catalyst</sub></td><td align="center" width="33%"><a href="docs/gallery/electrochemical_cell/README.md#complete"><img src="docs/gallery/electrochemical_cell/complete.png" alt="electrochemical_cell: Daniell cell and its emf" height="160"></a><br><sub><code>electrochemical_cell</code> · Daniell cell and its emf</sub></td><td align="center" width="33%"><a href="docs/gallery/lab_apparatus/README.md#complete"><img src="docs/gallery/lab_apparatus/complete.png" alt="lab_apparatus: heating under reflux" height="160"></a><br><sub><code>lab_apparatus</code> · heating under reflux</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/stereochemistry/README.md#complete"><img src="docs/gallery/stereochemistry/complete.png" alt="stereochemistry: two enantiomers, R and S" height="160"></a><br><sub><code>stereochemistry</code> · two enantiomers, R and S</sub></td><td align="center" width="33%"><a href="docs/gallery/wiring_diagram/README.md#complete"><img src="docs/gallery/wiring_diagram/complete.png" alt="wiring_diagram: two-way switching, lamp on" height="160"></a><br><sub><code>wiring_diagram</code> · two-way switching, lamp on</sub></td><td align="center" width="33%"><a href="docs/gallery/electrical_plan/README.md#complete"><img src="docs/gallery/electrical_plan/complete.png" alt="electrical_plan: electrical plan of two rooms" height="160"></a><br><sub><code>electrical_plan</code> · electrical plan of two rooms</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/gallery/age_pyramid/README.md#complete"><img src="docs/gallery/age_pyramid/complete.png" alt="age_pyramid: population pyramid" height="160"></a><br><sub><code>age_pyramid</code> · population pyramid</sub></td><td align="center" width="33%"><a href="docs/gallery/timeline/README.md#complete"><img src="docs/gallery/timeline/complete.png" alt="timeline: periods and dates" height="160"></a><br><sub><code>timeline</code> · periods and dates</sub></td><td align="center" width="33%"><a href="docs/gallery/ternary/README.md#complete"><img src="docs/gallery/ternary/complete.png" alt="ternary: granitoids on the QAPF diagram" height="160"></a><br><sub><code>ternary</code> · granitoids on the QAPF diagram</sub></td></tr>
 </table>
 
 The [full gallery](docs/gallery/README.md) has a page for each tool: its examples, their JSON
@@ -186,19 +186,19 @@ engines differ the most, so the largest gaps are shown, not hidden.
 <!-- engines:start -->
 <table>
 <tr><th>Example</th><th>LaTeX (pdfLaTeX)</th><th>Typst</th></tr>
-<tr><td><code>plot</code><br>tangent and area<br><sub>difference 1.3 %, ink 0.26 %</sub></td><td><img src="docs/assets/engines/plot--tangent_and_area-latex.png" width="380" alt="plot tangent_and_area drawn with LaTeX"></td><td><img src="docs/assets/engines/plot--tangent_and_area-typst.png" width="380" alt="plot tangent_and_area drawn with Typst"></td></tr>
-<tr><td><code>mechanics</code><br>incline pulley<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/mechanics--incline_pulley-latex.png" width="380" alt="mechanics incline_pulley drawn with LaTeX"></td><td><img src="docs/assets/engines/mechanics--incline_pulley-typst.png" width="380" alt="mechanics incline_pulley drawn with Typst"></td></tr>
-<tr><td><code>chemistry</code><br>esterification<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/chemistry--esterification-latex.png" width="380" alt="chemistry esterification drawn with LaTeX"></td><td><img src="docs/assets/engines/chemistry--esterification-typst.png" width="380" alt="chemistry esterification drawn with Typst"></td></tr>
-<tr><td><code>circuit</code><br>rlc oscilloscope<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/circuit--rlc_oscilloscope-latex.png" width="380" alt="circuit rlc_oscilloscope drawn with LaTeX"></td><td><img src="docs/assets/engines/circuit--rlc_oscilloscope-typst.png" width="380" alt="circuit rlc_oscilloscope drawn with Typst"></td></tr>
-<tr><td><code>geometry3d</code><br>cube section<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/geometry3d--cube_section-latex.png" width="380" alt="geometry3d cube_section drawn with LaTeX"></td><td><img src="docs/assets/engines/geometry3d--cube_section-typst.png" width="380" alt="geometry3d cube_section drawn with Typst"></td></tr>
-<tr><td><code>stereonet</code><br>fold pi diagram<br><sub>difference 2.9 %, ink 0.2 %</sub></td><td><img src="docs/assets/engines/stereonet--fold_pi_diagram-latex.png" width="380" alt="stereonet fold_pi_diagram drawn with LaTeX"></td><td><img src="docs/assets/engines/stereonet--fold_pi_diagram-typst.png" width="380" alt="stereonet fold_pi_diagram drawn with Typst"></td></tr>
-<tr><td><code>variation</code><br>logarithm<br><sub>difference 0.35 %, ink 0.01 %</sub></td><td><img src="docs/assets/engines/variation--logarithm-latex.png" width="380" alt="variation logarithm drawn with LaTeX"></td><td><img src="docs/assets/engines/variation--logarithm-typst.png" width="380" alt="variation logarithm drawn with Typst"></td></tr>
-<tr><td><code>cross_section</code><br>section from map<br><sub>difference 0.32 %, ink 0.45 %</sub></td><td><img src="docs/assets/engines/cross_section--section_from_map-latex.png" width="380" alt="cross_section section_from_map drawn with LaTeX"></td><td><img src="docs/assets/engines/cross_section--section_from_map-typst.png" width="380" alt="cross_section section_from_map drawn with Typst"></td></tr>
+<tr><td><code>plot</code><br>complete<br><sub>difference 1.87 %, ink 0.01 %</sub></td><td><img src="docs/assets/engines/plot--complete-latex.png" width="380" alt="plot complete drawn with LaTeX"></td><td><img src="docs/assets/engines/plot--complete-typst.png" width="380" alt="plot complete drawn with Typst"></td></tr>
+<tr><td><code>mechanics</code><br>complete<br><sub>difference 0.0 %, ink 0.02 %</sub></td><td><img src="docs/assets/engines/mechanics--complete-latex.png" width="380" alt="mechanics complete drawn with LaTeX"></td><td><img src="docs/assets/engines/mechanics--complete-typst.png" width="380" alt="mechanics complete drawn with Typst"></td></tr>
+<tr><td><code>chemistry</code><br>complete<br><sub>difference 0.04 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/chemistry--complete-latex.png" width="380" alt="chemistry complete drawn with LaTeX"></td><td><img src="docs/assets/engines/chemistry--complete-typst.png" width="380" alt="chemistry complete drawn with Typst"></td></tr>
+<tr><td><code>circuit</code><br>complete<br><sub>difference 0.52 %, ink 0.03 %</sub></td><td><img src="docs/assets/engines/circuit--complete-latex.png" width="380" alt="circuit complete drawn with LaTeX"></td><td><img src="docs/assets/engines/circuit--complete-typst.png" width="380" alt="circuit complete drawn with Typst"></td></tr>
+<tr><td><code>geometry3d</code><br>complete<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/geometry3d--complete-latex.png" width="380" alt="geometry3d complete drawn with LaTeX"></td><td><img src="docs/assets/engines/geometry3d--complete-typst.png" width="380" alt="geometry3d complete drawn with Typst"></td></tr>
+<tr><td><code>steel_frame</code><br>complete<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/steel_frame--complete-latex.png" width="380" alt="steel_frame complete drawn with LaTeX"></td><td><img src="docs/assets/engines/steel_frame--complete-typst.png" width="380" alt="steel_frame complete drawn with Typst"></td></tr>
+<tr><td><code>variation</code><br>complete<br><sub>difference 0.32 %, ink 0.19 %</sub></td><td><img src="docs/assets/engines/variation--complete-latex.png" width="380" alt="variation complete drawn with LaTeX"></td><td><img src="docs/assets/engines/variation--complete-typst.png" width="380" alt="variation complete drawn with Typst"></td></tr>
+<tr><td><code>cross_section</code><br>complete<br><sub>difference 0.77 %, ink 0.52 %</sub></td><td><img src="docs/assets/engines/cross_section--complete-latex.png" width="380" alt="cross_section complete drawn with LaTeX"></td><td><img src="docs/assets/engines/cross_section--complete-typst.png" width="380" alt="cross_section complete drawn with Typst"></td></tr>
 <tr><td><code>truth_table</code><br>complete<br><sub>difference 18.7 %, ink 12.19 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/truth_table--complete-latex.png" width="380" alt="truth_table complete drawn with LaTeX"></td><td><img src="docs/assets/engines/truth_table--complete-typst.png" width="380" alt="truth_table complete drawn with Typst"></td></tr>
 <tr><td><code>titration</code><br>iron permanganate<br><sub>difference 10.84 %, ink 6.15 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/titration--iron_permanganate-latex.png" width="380" alt="titration iron_permanganate drawn with LaTeX"></td><td><img src="docs/assets/engines/titration--iron_permanganate-typst.png" width="380" alt="titration iron_permanganate drawn with Typst"></td></tr>
 </table>
 
-Over the 501 examples both engines draw, the Typst figure differs from the pdfLaTeX one by a median of 0.11 % (244 examples under 0.1 %, 350 under 1 %), and by 18.7 % at worst (`truth_table/complete`). The ink only one engine draws is 0.03 % at the median and 12.19 % at worst (`truth_table/complete`).
+Over the 501 examples both engines draw, the Typst figure differs from the pdfLaTeX one by a median of 0.11 % (247 examples under 0.1 %, 350 under 1 %), and by 18.7 % at worst (`truth_table/complete`). The ink only one engine draws is 0.02 % at the median and 12.19 % at worst (`truth_table/complete`).
 
 | Measure | LaTeX: pdfLaTeX | LaTeX: Tectonic | Typst |
 | --- | --- | --- | --- |
@@ -282,7 +282,7 @@ figure = rc.draw("variation", {
     "labels": {"x": 1, "f'(x)": 1, "f(x)": 2.5},
     "x_values": ["-\\infty", "1", "2", "3", "+\\infty"],
     "lines": [
-        {"type": "sign", "contents": ["+", "-", "-", "+"], "separators": ["", "0", "d", "0", ""]},
+        {"type": "sign", "contents": ["+", "-", "-", "+"], "separators": ["", "z", "d", "z", ""]},
         {"type": "variation", "points": [
             {"type": "start", "y": "-\\infty"},
             {"type": "max", "y": "1"},
@@ -291,6 +291,14 @@ figure = rc.draw("variation", {
             {"type": "end", "y": "+\\infty"},
         ]},
     ],
+    "style": {                   # optional: without it, the table is black and white
+        "rising": {"color": "green!50!black", "width": 1.6},
+        "falling": {"color": "red!80!black", "width": 1.6},
+        "plus": {"color": "green!50!black", "bold": True},
+        "minus": {"color": "red!80!black", "bold": True},
+        "function_values": {"color": "blue!80!black"},
+        "double_bars": {"width": 1.2}, "row_titles": {"size": 11}, "frame": {"width": 0.8},
+    },
 })
 
 figure.save("variation.png")     # also .pdf, .svg, .jpg, .webp, .tex, .tikz
@@ -298,12 +306,12 @@ print(figure.facts["extrema"])
 # [{'type': 'local maximum', 'x': '1', 'value': '1'}, {'type': 'local minimum', 'x': '3', 'value': '5'}]
 ```
 
-<p align="center"><img src="docs/gallery/variation/rational_asymptote.png" alt="Variation table with a vertical asymptote" width="520"></p>
+<p align="center"><img src="docs/gallery/variation/complete.png" alt="Variation table with a vertical asymptote, rises in green and falls in red" width="520"></p>
 
 The same figure from the command line:
 
 ```bash
-rockcompass example variation rational_asymptote > spec.json
+rockcompass example variation complete > spec.json
 rockcompass draw variation spec.json -o variation.png --facts
 ```
 
@@ -313,7 +321,9 @@ RockCompass does not read sentences itself. The step from a sentence to the JSON
 specification is made by you, or by an AI assistant connected through the
 [MCP server](#mcp-server) or the [agent skill](#agent-skill): the assistant reads the
 tool's guide, writes the specification, and RockCompass validates it, draws the figure
-and returns the facts. The eight requests below are followed through every step.
+and returns the facts. The eight requests below are followed through every step. The `style` at the
+end of each specification sets its colours, and can say anything about the look of an element: leave
+it out and the same figure comes in black and white, as for a photocopied handout.
 
 ### 1. A beam for a mechanics exercise
 
@@ -336,7 +346,16 @@ and returns the facts. The eight requests below are followed through every step.
   ],
   "point_loads": [{"name": "F", "x": 2, "value": 20}],
   "distributed_loads": [{"name": "q", "x_start": 0, "x_end": 6, "q_start": 10}],
-  "show": {"reactions": "values"}
+  "show": {"reactions": "values"},
+  "style": {
+    "beam": {"fill": "gray!25"},
+    "F": {"color": "red!80!black", "width": 1.6},
+    "q": {"color": "blue!80!black", "fill": "blue!10"},
+    "reactions": {"color": "green!50!black"},
+    "shear": {"color": "orange!90!black", "fill": "orange!25"},
+    "moment": {"color": "violet", "fill": "violet!15"},
+    "dimensions": "gray"
+  }
 }
 ```
 
@@ -344,23 +363,24 @@ and returns the facts. The eight requests below are followed through every step.
 <summary><b>The LaTeX</b> it becomes (first lines of the TikZ)</summary>
 
 ```latex
-\fill[black!8] (0,-0.09) rectangle (12,0.09);
-\draw[rc thick] (0,-0.09) -- (12,-0.09) -- (12,0.09) -- (0,0.09) -- cycle;
+\fill[black!8, fill=gray!25] (0,-0.09) rectangle (12,0.09);
+\draw[rc thick, fill=gray!25] (0,-0.09) -- (12,-0.09) -- (12,0.09) -- (0,0.09) -- cycle;
 \draw[rc medium] (0,-0.09) -- (-0.277,-0.51) -- (0.277,-0.51) -- cycle;
 \node[anchor=east, font=\small, inner sep=1pt] at (-0.45,-0.3) {\textbf{A}};
 \draw[rc medium] (11.849,-0.506) circle (0.08);
 \draw[rc medium] (12.151,-0.506) circle (0.08);
 \node[anchor=east, font=\small, inner sep=1pt] at (11.55,-0.3) {\textbf{B}};
-\draw[line width=1pt, -{Stealth[length=2.6mm,width=1.6mm]}] (4,2.34) -- (4,0.1);
-\node[anchor=south, font=\footnotesize, inner sep=1pt] at (4,2.39) {$F = 20$ kN};
-% ... the distributed load, the reactions and the dimension lines
+\draw[line width=1pt, -{Stealth[length=2.6mm,width=1.6mm]}, draw=red!80!black, line width=1.6pt] (4,2.34) -- (4,0.1);
+\node[anchor=south, font=\footnotesize, inner sep=1pt, text=red!80!black] at (4,2.39) {$F = 20$ kN};
+\draw[rc thin, draw=blue!80!black] (0,0.09) -- (0,0.99) -- (12,0.99) -- (12,0.09);
+% ... the rest of the load, the reactions, the dimension lines and the two diagrams
 ```
 
 </details>
 
 **The figure**
 
-<p align="center"><img src="docs/gallery/beam/simply_supported.png" alt="Simply supported beam with a point load, a uniform load and its reactions" width="620"></p>
+<p align="center"><img src="docs/assets/readme/beam.png" alt="Simply supported beam with a point load, a uniform load and its reactions" width="620"></p>
 
 **The facts**, computed from the specification: the reactions are 43.33 kN at A and
 36.67 kN at B for a total load of 80 kN, the shear force is zero at x = 2.33 m, where
@@ -385,25 +405,33 @@ an exercise, `"blank"` in `show` leaves their axes empty for the student, and
     {"type": "function", "expression": "(x^2 + 1)/(x - 1)",
      "label": {"text": "\\mathcal{C}_f", "pos": 0.9, "anchor": "above left"}},
     {"type": "asymptote", "orientation": "vertical", "position": 1,
-     "label": {"text": "x = 1", "pos": 0.97, "anchor": "right"}},
+     "label": {"text": "x = 1", "pos": 0.04, "anchor": "right"}},
     {"type": "asymptote", "orientation": "oblique", "expression": "x + 1",
      "label": {"text": "y = x + 1", "pos": 0.97, "anchor": "below right"}}
-  ]
+  ],
+  "style": {
+    "C_f": {"color": "blue!80!black", "width": 1.8},
+    "asymptotes": {"color": "red!80!black"},
+    "grid": {"color": "gray!25"}
+  }
 }
 ```
 
 <details>
-<summary><b>The LaTeX</b> it becomes (PGFPlots, end of the axis)</summary>
+<summary><b>The LaTeX</b> it becomes (end of the drawing)</summary>
 
 ```latex
-  \addplot[blue, thick, domain=-4:0.99, samples=200, smooth, forget plot] {(((x)^(2)) + 1)/(x - 1)};
-  \addplot[blue, thick, domain=1.01:6, samples=200, smooth, forget plot] {(((x)^(2)) + 1)/(x - 1)};
-  \node[above left, blue] at (axis cs:5.0375,6.53286) {$\mathcal{C}_f$};
-  \draw[red, semithick, dashed] (axis cs:1,-8) -- (axis cs:1,12);
-  \node[right, red] at (axis cs:1,11.4) {$x = 1$};
-  \addplot[red, semithick, dashed, domain=-4:6, samples=2, forget plot] {x + 1};
-  \node[below right, red] at (axis cs:5.7,6.7) {$y = x + 1$};
-\end{axis}
+% ... the axes, the grid and the two branches of the curve
+\node[above left, blue, text=blue!80!black] at (7.608,4.301) {$\mathcal{C}_f$};
+\draw[red, semithick, dashed, draw=red!80!black] (4.209,0) -- (4.209,5.918);
+\node[right, red, text=red!80!black] at (4.209,0.237) {$x = 1$};
+\begin{scope}
+\clip (0,0) rectangle (8.418,5.918);
+\draw[red, semithick, dashed, draw=red!80!black] (0,1.48) -- (8.418,4.439);
+\end{scope}
+\node[below right, red, text=red!80!black] at (8.166,4.35) {$y = x + 1$};
+\node[anchor=west] at (8.418,2.292) {$x$};
+\node[anchor=south] at (3.292,5.918) {$y$};
 \end{tikzpicture}
 ```
 
@@ -414,7 +442,7 @@ branches separately, so no vertical line joins them.
 
 **The figure**
 
-<p align="center"><img src="docs/gallery/plot/rational_asymptotes.png" alt="Graph of (x^2+1)/(x-1) with its vertical and oblique asymptotes" width="520"></p>
+<p align="center"><img src="docs/assets/readme/plot.png" alt="Graph of (x^2+1)/(x-1) with its vertical and oblique asymptotes" width="520"></p>
 
 **The facts**: the derivative, no zero, a local maximum at x = 1 − √2 (y ≈ −0.83), a
 local minimum at x = 1 + √2 (y ≈ 4.83), a singularity at x = 1, the y-intercept −1 and
@@ -441,6 +469,14 @@ SMILES
       [{"smiles": "CC(=O)OCC", "label": "ethyl ethanoate"}, {"formula": "H2O", "label": "water"}]
     ],
     "arrows": [{"kind": "<=>", "above": "H2SO4", "below": "heat"}]
+  },
+  "style": {
+    "O": {"color": "red!80!black"},
+    "ethanoic_acid": {"color": "blue!70!black"},
+    "ethanol": {"color": "green!45!black"},
+    "arrow_1": {"color": "gray!50!black", "width": 1.2},
+    "conditions": {"color": "violet"},
+    "name_ethyl_ethanoate": {"bold": true}
   }
 }
 ```
@@ -449,21 +485,21 @@ SMILES
 <summary><b>The LaTeX</b> it becomes (the equilibrium arrow and the labels)</summary>
 
 ```latex
-  \draw[line width=0.6pt, -{Straight Barb[left, length=2.2mm]}] ($ (arw0s) + (0,0.07) $) -- ($ (arw0e) + (0,0.07) $);
-  \draw[line width=0.6pt, -{Straight Barb[left, length=2.2mm]}] ($ (arw0e) + (0,-0.07) $) -- ($ (arw0s) + (0,-0.07) $);
-  \node[above=5pt, inner sep=1pt, font=\small] at ($(arw0s)!0.5!(arw0e)$) {\ce{H2SO4}};
-  \node[below=5pt, inner sep=1pt, font=\small] at ($(arw0s)!0.5!(arw0e)$) {heat};
-  \node[anchor=north, font=\small, align=center] at (s0x0.south |- low) {\small ethanoic acid};
-  \node[anchor=north, font=\small, align=center] at (s0x1.south |- low) {\small ethanol};
-  \node[anchor=north, font=\small, align=center] at (s1x0.south |- low) {\small ethyl ethanoate};
-  \node[anchor=north, font=\small, align=center] at (s1x1.south |- low) {\small water};
+\draw[line width=0.6pt, -{Straight Barb[left, length=2.2mm]}, draw=gray!50!black, line width=1.2pt] ([xshift=0.3cm, yshift=0.07cm]s0x1.east) -- ([xshift=2.1cm, yshift=0.07cm]s0x1.east);
+\draw[line width=0.6pt, -{Straight Barb[left, length=2.2mm]}, draw=gray!50!black, line width=1.2pt] ([xshift=2.1cm, yshift=-0.07cm]s0x1.east) -- ([xshift=0.3cm, yshift=-0.07cm]s0x1.east);
+\node[above=5pt, inner sep=1pt, font=\small, text=violet] at ([xshift=1.2cm]s0x1.east) {\ce{H2SO4}};
+\node[below=5pt, inner sep=1pt, font=\small, text=violet] at ([xshift=1.2cm]s0x1.east) {heat};
+\node[anchor=north, font=\small, align=center] at (s0x0.south |- low.center) {\small ethanoic acid};
+\node[anchor=north, font=\small, align=center] at (s0x1.south |- low.center) {\small ethanol};
+\node[anchor=north, align=center, font=\small\bfseries] at (s1x0.south |- low.center) {\small ethyl ethanoate};
+\node[anchor=north, font=\small, align=center] at (s1x1.south |- low.center) {\small water};
 ```
 
 </details>
 
 **The figure**
 
-<p align="center"><img src="docs/gallery/chemistry/esterification.png" alt="Esterification of ethanoic acid by ethanol" width="620"></p>
+<p align="center"><img src="docs/assets/readme/chemistry.png" alt="Esterification of ethanoic acid by ethanol" width="620"></p>
 
 **The facts**: the formula, molar mass and functional group of every species (C2H4O2,
 60.05 g/mol, carboxylic acid; C2H6O, 46.07 g/mol, alcohol; C4H8O2, 88.11 g/mol, ester),
@@ -488,13 +524,20 @@ sample
     {"label": "G1", "Q": 34, "A": 38, "P": 28},
     {"label": "G2", "Q": 28, "A": 22, "P": 50},
     {"label": "G3", "Q": 24, "A": 9, "P": 67, "position": "above left"},
-    {"label": "T1", "Q": 26, "A": 2, "P": 72, "position": "below right"},
+    {"label": "T1", "Q": 26, "A": 2, "P": 72},
     {"label": "M1", "Q": 12, "A": 40, "P": 48},
     {"label": "D1", "Q": 3, "A": 6, "P": 91, "position": "above left"},
     {"label": "S1", "Q": 2, "A": 78, "P": 20},
     {"label": "N1", "A": 55, "P": 10, "F": 35}
   ],
-  "color": "red"
+  "color": "red",
+  "style": {
+    "monzogranite": {"fill": "red!25"},
+    "granodiorite": {"fill": "orange!45"},
+    "tonalite": {"fill": "yellow!50"},
+    "points": {"color": "blue!80!black", "size": 1.4},
+    "frame": {"width": 1.6}
+  }
 }
 ```
 
@@ -503,7 +546,7 @@ taken from the IUGS classification (Le Maitre, 2002).
 
 **The figure**
 
-<p align="center"><img src="docs/gallery/ternary/qapf_granitoids.png" alt="QAPF diagram with eight samples named" width="560"></p>
+<p align="center"><img src="docs/assets/readme/ternary.png" alt="QAPF diagram with eight samples named" width="560"></p>
 
 **The facts** name every sample from the field it falls in: G1 is a monzogranite, G2
 and G3 are granodiorites, T1 is a tonalite, M1 a quartz monzonite, D1 falls in the
@@ -534,7 +577,16 @@ its normalised composition and its P / (A + P) ratio.
     "resistance": 0.05,
     "direction": "in"
   },
-  "results": true
+  "results": true,
+  "style": {
+    "loops": {"color": "orange!80!black", "width": 2},
+    "i": {"color": "red!80!black"},
+    "F": {"color": "blue", "width": 1.6},
+    "v": {"color": "green!50!black"},
+    "curve_phi": {"color": "teal", "width": 1.4},
+    "curve_e": {"color": "violet", "width": 1.4},
+    "curve_i": {"color": "red!80!black", "width": 1.4}
+  }
 }
 ```
 
@@ -545,7 +597,7 @@ its normalised composition and its P / (A + P) ratio.
 \fill[teal!7] (0,-0.45) rectangle (6.321,3.084);
 \draw[teal!75!black, thin, dashed] (0,-0.45) -- (0,3.084);
 \draw[teal!75!black, thin, dashed] (6.321,-0.45) -- (6.321,3.084);
-\draw[line width=1.3pt, black] (-1.054,0) rectangle (1.054,2.634);
+\draw[line width=1.3pt, black, draw=orange!80!black, line width=2pt] (-1.054,0) rectangle (1.054,2.634);
 % ... the frame inside and leaving, the current, the forces and the three graphs
 ```
 
@@ -553,7 +605,7 @@ its normalised composition and its P / (A + P) ratio.
 
 **The figure**
 
-<p align="center"><img src="docs/gallery/induction/loop_through_a_field.png" alt="Frame entering, inside and leaving a magnetic field, with its flux, emf and current" width="620"></p>
+<p align="center"><img src="docs/assets/readme/induction.png" alt="Frame entering, inside and leaving a magnetic field, with its flux, emf and current" width="620"></p>
 
 **The facts**: the flux reaches 0.8 mWb, the emf is 4 mV and the current 80 mA while the
 frame goes in (counterclockwise, for 0.2 s) and while it goes out (clockwise, from 0.6 s to
@@ -595,7 +647,16 @@ empty axes.
   "node_labels": [
     {"node_id": "B", "label": "A", "position": "above"},
     {"node_id": "E", "label": "B", "position": "below"}
-  ]
+  ],
+  "style": {
+    "E_1": {"color": "blue!80!black"},
+    "E_2": {"color": "blue!80!black"},
+    "R_1": {"fill": "orange!35"},
+    "R_2": {"fill": "orange!35"},
+    "R_3": {"fill": "green!25"},
+    "currents": {"color": "red!80!black"},
+    "U_3": {"color": "violet"}
+  }
 }
 ```
 
@@ -603,9 +664,13 @@ empty axes.
 <summary><b>The LaTeX</b> it becomes (first lines of the TikZ)</summary>
 
 ```latex
-\draw (n5) to[battery2, invert, l={$E_1 = 12\,\mathrm{V},\;r_1 = 1\,\Omega$}] (n0);
-\draw (n0) to[R, l={$R_1 = 100\,\Omega$}, i={$I_1$}] (n1);
-\draw (n1) to[R, l={$R_2 = 220\,\Omega$}, i<={$I_2$}] (n2);
+\draw (0,0) -- (0,1.39) (0,1.81) -- (0,3.2);
+\draw[line width=0.4pt, draw=blue!80!black] (0,1.531) -- (0,1.39) (0,1.669) -- (0,1.81);
+\draw[line width=0.8pt, draw=blue!80!black] (-0.42,1.669) -- (0.42,1.669);
+\draw[line width=2.4pt, draw=blue!80!black] (-0.21,1.531) -- (0.21,1.531);
+\node[anchor=mid east, inner sep=1.6146pt, outer sep=0pt, text height=8.4pt, text depth=3.6pt, text=blue!80!black] at (-0.462,1.6) {$E_1 = 12\,\mathrm{V},\;r_1 = 1\,\Omega$};
+\draw (0,3.2) -- (1.64,3.2) (2.76,3.2) -- (4.4,3.2);
+\draw[line width=0.8pt, fill=orange!35] (1.64,3.41) -- (2.76,3.41) -- (2.76,2.99) -- (1.64,2.99) -- cycle;
 % ... the second mesh, the arrows and the line of results
 ```
 
@@ -613,7 +678,7 @@ empty axes.
 
 **The figure**
 
-<p align="center"><img src="docs/gallery/circuit/two_meshes_solved.png" alt="Circuit with two batteries and three resistors, with its three currents computed" width="620"></p>
+<p align="center"><img src="docs/assets/readme/circuit.png" alt="Circuit with two batteries and three resistors, with its three currents computed" width="620"></p>
 
 **The facts**: I₁ = 50.3 mA leaves the 12 V battery and I₃ = 46.1 mA goes down through the
 150 Ω resistor. I₂ comes out negative, -4.18 mA: the current goes into the 6 V battery, which
@@ -638,6 +703,13 @@ current and the power of every branch.
     "analyte": {"species": "CH3COOH", "concentration": 0.1, "volume": 10},
     "titrant": {"species": "NaOH", "concentration": 0.1},
     "show": {"tangents": true, "half_equivalence": true}
+  },
+  "style": {
+    "curve": {"color": "blue!70!black", "width": 1.8},
+    "tangents": {"color": "orange!90!black", "line": "dashed"},
+    "equivalence_point": {"color": "red!80!black", "size": 1.3},
+    "V_E": {"color": "red!80!black"},
+    "grid": {"color": "gray!30"}
   }
 }
 ```
@@ -648,9 +720,9 @@ current and the power of every branch.
 ```latex
 \node[anchor=west, font=\small, inner sep=1pt] at (11.06,0) {$V_B$ ($\mathrm{mL}$)};
 \node[anchor=west, font=\small, inner sep=1pt] at (0.12,7.954) {$\mathrm{pH}$};
-\draw[blue!70!black, semithick] (2.41,2.061) -- (7.094,4.169);
-\draw[blue!70!black, semithick] (3.515,5.36) -- (8.199,7.468);
-\draw[blue!70!black, semithick, dashed] (3.008,3.731) -- (7.692,5.839);
+\draw[blue!70!black, semithick, draw=orange!90!black, dashed] (2.41,2.061) -- (7.094,4.169);
+\draw[blue!70!black, semithick, draw=orange!90!black, dashed] (3.515,5.36) -- (8.199,7.468);
+\draw[blue!70!black, semithick, dashed, draw=orange!90!black, dashed] (3.008,3.731) -- (7.692,5.839);
 % ... the curve, the grid, the equivalence and the data
 ```
 
@@ -658,7 +730,7 @@ current and the power of every branch.
 
 **The figure**
 
-<p align="center"><img src="docs/gallery/titration/weak_acid_tangents.png" alt="pH curve of ethanoic acid with its parallel tangents, the equivalence and the half-equivalence" width="560"></p>
+<p align="center"><img src="docs/assets/readme/titration.png" alt="pH curve of ethanoic acid with its parallel tangents, the equivalence and the half-equivalence" width="560"></p>
 
 **The facts**: the initial pH is 2.88, the equivalence is at 10 mL and pH 8.73, and the pH is
 4.76, the pKa, at 5 mL. The tangents cross the curve at 10.0 mL and pH 8.69: the construction and
@@ -679,7 +751,17 @@ the student.
 {
   "circuit": "two_way",
   "state": [1, 1],
-  "standard": "BS"
+  "standard": "BS",
+  "style": {
+    "live": "brown",
+    "neutral": "blue!75!black",
+    "earth": {"color": "green!60!black", "second_color": "yellow"},
+    "travellers": "orange!90!black",
+    "switched_live": "violet",
+    "lit_lamp": {"fill": "yellow!70"},
+    "energised": {"width": 2},
+    "ratings": "red!80!black"
+  }
 }
 ```
 
@@ -690,7 +772,7 @@ the student.
 \draw[black!55, line width=0.6pt, dashed] (3.805,-3.790) rectangle (6.050,-2.670);
 \draw[black, line width=1.6pt] (4.928,-3.52) -- (5.646,-3.12);
 \node[anchor=north, font=\small, inner sep=1pt] at (4.928,-3.87) {\textbf{S1}};
-\draw[black, line width=0.9pt, fill=yellow!55] (11.205,-3.290) circle (0.240);
+\draw[black, line width=0.9pt, fill=yellow!55, fill=yellow!70] (11.205,-3.290) circle (0.240);
 % ... the second switch, the conductors and their names
 ```
 
@@ -698,7 +780,7 @@ the student.
 
 **The figure**
 
-<p align="center"><img src="docs/gallery/wiring_diagram/two_way_lit.png" alt="Two-way switching with its travellers, the live path thicker and the lamp on" width="620"></p>
+<p align="center"><img src="docs/assets/readme/wiring_diagram.png" alt="Two-way switching with its travellers, the live path thicker and the lamp on" width="620"></p>
 
 **The facts**: three conductors reach each switch, the breaker is 6 A with 1.5 mm² conductors, and
 the truth table says that the lamp is on when both switches are in the same position. It is a
@@ -2617,13 +2699,13 @@ Everything else has a default.
   "title": "Modal compositions of a granitoid suite",
   "template": "qapf_plutonic",
   "points": [
-    {"values": [34, 38, 28, 0], "label": "G1", "position": "above right"},
+    {"values": [34, 38, 28, 0], "label": "G1", "position": "above left"},
     {"values": [28, 22, 50, 0], "label": "G2", "position": "above right"},
     {"values": [24, 9, 67, 0], "label": "G3", "position": "above left"},
-    {"values": [26, 2, 72, 0], "label": "T1", "position": "below right"},
+    {"values": [26, 2, 72, 0], "label": "T1", "position": "above right"},
     {"values": [12, 40, 48, 0], "label": "M1", "position": "above right"},
     {"values": [3, 6, 91, 0], "label": "D1", "position": "above left"},
-    {"values": [2, 78, 20, 0], "label": "S1", "position": "above right"},
+    {"values": [2, 78, 20, 0], "label": "S1", "position": "above left"},
     {"values": [0, 55, 10, 35], "label": "N1", "position": "above right"}
   ],
   "connect": false, "color": "red", "marker": "dot", "statement": false,

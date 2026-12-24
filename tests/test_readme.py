@@ -13,6 +13,7 @@ from .conftest import HAS_LATEX
 from rockcompass.render import typst as typst_engine
 
 README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+GALLERY = Path(__file__).resolve().parent.parent / "docs" / "gallery"
 # A JSON block belongs to the tool of the section it is in, or to the tool named by a
 # "<!-- tool: name -->" marker before it (used in the worked examples)
 SECTIONS = sorted(
@@ -57,10 +58,41 @@ def test_python_blocks_run(code, tmp_path, monkeypatch):
     _TOOLS.pop("label", None)  # the README's custom-tool example registers a tool
 
 
-def test_readme_worked_examples_match_the_shipped_ones():
+def _plain(spec):
+    return {k: v for k, v in spec.items() if k != "style"}
+
+
+@pytest.mark.parametrize("tool", re.findall(r"^<!-- tool: (\w+) -->$", README, re.M))
+def test_a_worked_example_is_a_shipped_one_in_colour(tool):
+    """Its JSON is an example of the tool with a style, and its figure is the one drawn from that JSON."""
+    start = README.index(f"<!-- tool: {tool} -->")
+    spec = json.loads(re.search(r"```json\n(.*?)```", README[start:], re.S).group(1))
+    assert _plain(spec) in [_plain(s) for s in rc.examples(tool).values()], f"the worked example of {tool} is not one of its examples"
+    assert len(spec["style"]) >= 3
+    image = re.search(r'<img src="([^"]+)"', README[start:]).group(1)
+    assert image == f"docs/assets/readme/{tool}.png"                       # scripts/build_readme_figures.py draws it
+    assert (GALLERY.parent / "assets" / "readme" / f"{tool}.png").exists()
+
+
+def test_the_latex_of_a_worked_example_is_its_own():
     for tool in re.findall(r"^<!-- tool: (\w+) -->$", README, re.M):
-        block = re.search(r"<!-- tool: %s -->\n```json\n(.*?)```" % tool, README, re.S).group(1)
-        assert json.loads(block) in rc.examples(tool).values(), f"the worked example of {tool} is not one of its examples"
+        start = README.index(f"<!-- tool: {tool} -->")
+        section = README[start:README.index("**The figure**", start)]
+        latex = re.search(r"```latex\n(.*?)```", section, re.S)
+        if latex:
+            spec = json.loads(re.search(r"```json\n(.*?)```", section, re.S).group(1))
+            drawn = [line.strip() for line in rc.draw(tool, spec, engine="latex").tikz.splitlines()]
+            for line in latex.group(1).splitlines():
+                assert line.startswith("%") or line.strip() in drawn, (tool, line)
+
+
+def test_the_figures_of_the_home_page_are_in_colour():
+    """No plain example before the sections of the tools: the preview, the quick start and the comparison use styled ones."""
+    head = README[:README.index("## The tools")]
+    examples = re.findall(r'<img src="docs/gallery/(\w+)/(\w+)\.png"', head)
+    assert len(examples) >= 36
+    for tool, name in examples:
+        assert rc.examples(tool)[name].get("style"), (tool, name)
 
 
 def test_readme_anchors_exist():
@@ -77,7 +109,6 @@ def test_readme_lists_every_tool():
         assert f"### `{name}`" in README, f"the README has no section for {name}"
 
 
-GALLERY = Path(__file__).resolve().parent.parent / "docs" / "gallery"
 #: The tools whose section shows the complete example: every main field, the style, and the figure it draws.
 COMPLETE = [t for t in rc.list_tools() if "complete" in rc.examples(t)]
 
