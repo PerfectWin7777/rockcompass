@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from multiprocessing.pool import ThreadPool
 from pathlib import Path
 
 EXTRA_DOCUMENTS = {
@@ -97,8 +98,8 @@ def cmd_compile_all(args):
     if args.limit:
         docs = docs[: args.limit]
     tectonic = str(Path(args.tectonic).resolve()) if os.sep in args.tectonic or "/" in args.tectonic else shutil.which(args.tectonic)
-    rows = []
-    for doc in docs:
+
+    def compile_one(doc):
         with tempfile.TemporaryDirectory(prefix="texbundle-") as tmp:
             shutil.copy(doc, Path(tmp) / "figure.tex")
             command = [tectonic, "--keep-logs", "--chatter", "minimal", "--untrusted"]
@@ -115,8 +116,13 @@ def cmd_compile_all(args):
             row = {"doc": doc.stem, "ok": ok, "seconds": round(time.perf_counter() - start, 2)}
             if not ok:
                 row["output"] = tail
-            rows.append(row)
             print(json.dumps(row), flush=True)
+            return row
+
+    if args.jobs > 1 and not args.only_cached:
+        raise SystemExit("--jobs is for --only-cached: two compilations must not fill the cache at once")
+    with ThreadPool(args.jobs) as pool:
+        rows = pool.map(compile_one, docs, chunksize=1)
     failed = [r for r in rows if not r["ok"]]
     times = [r["seconds"] for r in rows if r["ok"]]
     summary = {
@@ -188,6 +194,7 @@ def main():
     comp.add_argument("--timeout", type=float, default=900)
     comp.add_argument("--limit", type=int, default=0)
     comp.add_argument("--report")
+    comp.add_argument("--jobs", type=int, default=1, help="documents compiled at once, with --only-cached")
     comp.set_defaults(func=cmd_compile_all)
     sizes = sub.add_parser("sizes")
     sizes.add_argument("folder")

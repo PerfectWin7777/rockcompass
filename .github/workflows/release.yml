@@ -58,7 +58,7 @@ jobs:
     # Linux ARM: the cache does not depend on the system, and the x86-64 runners
     # froze several times on this job
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
+    timeout-minutes: 110
     permissions:
       contents: read
       actions: read
@@ -93,10 +93,10 @@ jobs:
         run: python scripts/tex_bundle.py write-docs docs-out
       - name: Fill the cache by compiling every example
         if: inputs.tex_cache_run == ''
-        timeout-minutes: 35
+        timeout-minutes: 65
         run: |
           # the shell's own time limit, so the log is kept even if a compilation hangs
-          TECTONIC_CACHE_DIR="$PWD/tex-cache" timeout 1800 python -u scripts/tex_bundle.py compile-all docs-out \
+          TECTONIC_CACHE_DIR="$PWD/tex-cache" timeout 3600 python -u scripts/tex_bundle.py compile-all docs-out \
             --tectonic ./tectonic-bin/tectonic --timeout 180
       - name: Get the cache filled by tex-bundle.yml
         if: inputs.tex_cache_run != ''
@@ -121,7 +121,7 @@ jobs:
           offline="sudo -E unshare --net -- sudo -E -u $USER env PATH=$PATH"
           if $offline curl -sS -m 10 https://relay.fullyjustified.net > /dev/null 2>&1; then echo "network still on"; exit 1; fi
           $offline env TECTONIC_CACHE_DIR="$PWD/tex-cache" timeout 1500 python -u scripts/tex_bundle.py compile-all docs-out \
-            --tectonic ./tectonic-bin/tectonic --only-cached --timeout 120
+            --tectonic ./tectonic-bin/tectonic --only-cached --jobs 4 --timeout 120
       - uses: actions/upload-artifact@v4
         with:
           name: tex-inputs

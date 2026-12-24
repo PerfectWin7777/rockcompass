@@ -1,6 +1,6 @@
 {
  "conditions": {
-  "rockcompass": "0.2.0",
+  "rockcompass": "0.3.0",
   "python": "3.13.18",
   "system": "Linux x86_64",
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
@@ -10,34 +10,35 @@
   "typst_py": "0.15.2"
  },
  "summary": {
-  "examples": 445,
+  "examples": 502,
   "errors": 0,
+  "tectonic_timed": 490,
   "drawn_with_latex_only": [
    "chemistry/chemfig_passthrough"
   ],
-  "compared": 444,
+  "compared": 501,
   "jobs": 4,
-  "diff_median": 0.09,
-  "diff_under_0_1": 224,
-  "diff_under_1": 311,
+  "diff_median": 0.11,
+  "diff_under_0_1": 244,
+  "diff_under_1": 350,
   "diff_worst": {
-   "example": "titration/iron_permanganate",
-   "diff": 10.84
+   "example": "truth_table/complete",
+   "diff": 18.7
   },
-  "ink_median": 0.02,
-  "ink_worst": 6.93,
-  "pdflatex_median_s": 0.926,
-  "pdflatex_total_s": 440.1,
-  "tectonic_median_s": 2.091,
-  "tectonic_total_s": 990.8,
-  "typst_median_s": 0.044,
-  "typst_total_s": 25.1,
-  "latex_pdf_median_kb": 70.6,
-  "latex_svg_median_kb": 33.2,
-  "latex_png_median_kb": 48.3,
-  "typst_pdf_median_kb": 16.0,
-  "typst_svg_median_kb": 64.3,
-  "typst_png_median_kb": 48.1
+  "ink_median": 0.03,
+  "ink_worst": 12.19,
+  "pdflatex_median_s": 1.195,
+  "pdflatex_total_s": 655.1,
+  "tectonic_median_s": 3.075,
+  "tectonic_total_s": 1586.2,
+  "typst_median_s": 0.057,
+  "typst_total_s": 38.0,
+  "latex_pdf_median_kb": 72.6,
+  "latex_svg_median_kb": 34.2,
+  "latex_png_median_kb": 49.5,
+  "typst_pdf_median_kb": 16.3,
+  "typst_svg_median_kb": 65.8,
+  "typst_png_median_kb": 49.7
  },
  "pictures": [
   {
@@ -78,7 +79,7 @@
   {
    "tool": "stereonet",
    "example": "fold_pi_diagram",
-   "diff": 3.14,
+   "diff": 2.9,
    "ink": 0.2,
    "worst": false
   },
@@ -92,9 +93,16 @@
   {
    "tool": "cross_section",
    "example": "section_from_map",
-   "diff": 0.43,
-   "ink": 0.46,
+   "diff": 0.32,
+   "ink": 0.45,
    "worst": false
+  },
+  {
+   "tool": "truth_table",
+   "example": "complete",
+   "diff": 18.7,
+   "ink": 12.19,
+   "worst": true
   },
   {
    "tool": "titration",
@@ -102,34 +110,39 @@
    "diff": 10.84,
    "ink": 6.15,
    "worst": true
-  },
-  {
-   "tool": "truth_table",
-   "example": "from_minterms",
-   "diff": 10.45,
-   "ink": 5.01,
-   "worst": true
-  },
-  {
-   "tool": "grain_size",
-   "example": "road_materials_astm",
-   "diff": 6.13,
-   "ink": 6.93,
-   "worst": true
   }
  ],
  "examples": [
   {
    "tool": "ac_circuit",
+   "example": "complete",
+   "pdflatex_s": 0.96,
+   "latex_bytes": {
+    "pdf": 71453,
+    "svg": 25871,
+    "png": 35608
+   },
+   "tectonic_s": 3.911,
+   "typst_s": 0.063,
+   "typst_bytes": {
+    "pdf": 13709,
+    "svg": 65179,
+    "png": 34739
+   },
+   "diff": 2.37,
+   "ink": 0.93
+  },
+  {
+   "tool": "ac_circuit",
    "example": "impedance_triangle_french",
-   "pdflatex_s": 0.927,
+   "pdflatex_s": 0.858,
    "latex_bytes": {
     "pdf": 39810,
     "svg": 21219,
     "png": 43434
    },
-   "tectonic_s": 1.813,
-   "typst_s": 0.041,
+   "tectonic_s": 2.457,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 12874,
     "svg": 50591,
@@ -141,14 +154,14 @@
   {
    "tool": "ac_circuit",
    "example": "instantaneous_power",
-   "pdflatex_s": 0.809,
+   "pdflatex_s": 1.002,
    "latex_bytes": {
     "pdf": 70653,
     "svg": 34545,
     "png": 96184
    },
-   "tectonic_s": 2.19,
-   "typst_s": 0.052,
+   "tectonic_s": 3.588,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 18744,
     "svg": 69073,
@@ -160,14 +173,14 @@
   {
    "tool": "ac_circuit",
    "example": "parallel_rlc_phasors",
-   "pdflatex_s": 0.916,
+   "pdflatex_s": 0.834,
    "latex_bytes": {
     "pdf": 44018,
     "svg": 25450,
     "png": 43660
    },
-   "tectonic_s": 1.857,
-   "typst_s": 0.051,
+   "tectonic_s": 4.074,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 14424,
     "svg": 61641,
@@ -179,14 +192,14 @@
   {
    "tool": "ac_circuit",
    "example": "phase_shift_signals",
-   "pdflatex_s": 0.84,
+   "pdflatex_s": 0.988,
    "latex_bytes": {
     "pdf": 70459,
     "svg": 32454,
     "png": 69909
    },
-   "tectonic_s": 1.996,
-   "typst_s": 0.057,
+   "tectonic_s": 2.227,
+   "typst_s": 0.053,
    "typst_bytes": {
     "pdf": 17969,
     "svg": 71412,
@@ -198,14 +211,14 @@
   {
    "tool": "ac_circuit",
    "example": "power_factor_correction",
-   "pdflatex_s": 0.713,
+   "pdflatex_s": 0.967,
    "latex_bytes": {
     "pdf": 45917,
     "svg": 29947,
     "png": 58502
    },
-   "tectonic_s": 1.628,
-   "typst_s": 0.026,
+   "tectonic_s": 2.202,
+   "typst_s": 0.029,
    "typst_bytes": {
     "pdf": 17274,
     "svg": 70728,
@@ -217,14 +230,14 @@
   {
    "tool": "ac_circuit",
    "example": "resonance_curve",
-   "pdflatex_s": 0.915,
+   "pdflatex_s": 1.009,
    "latex_bytes": {
     "pdf": 80937,
     "svg": 28940,
     "png": 53739
    },
-   "tectonic_s": 1.869,
-   "typst_s": 0.028,
+   "tectonic_s": 3.166,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 16400,
     "svg": 68277,
@@ -236,14 +249,14 @@
   {
    "tool": "ac_circuit",
    "example": "resonance_two_resistances",
-   "pdflatex_s": 0.776,
+   "pdflatex_s": 0.986,
    "latex_bytes": {
     "pdf": 88912,
     "svg": 29504,
     "png": 59935
    },
-   "tectonic_s": 1.847,
-   "typst_s": 0.038,
+   "tectonic_s": 2.924,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 16716,
     "svg": 67828,
@@ -255,14 +268,14 @@
   {
    "tool": "ac_circuit",
    "example": "series_rlc_phasors",
-   "pdflatex_s": 0.875,
+   "pdflatex_s": 1.507,
    "latex_bytes": {
     "pdf": 44001,
     "svg": 25436,
     "png": 40521
    },
-   "tectonic_s": 1.874,
-   "typst_s": 0.035,
+   "tectonic_s": 2.666,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 14414,
     "svg": 61672,
@@ -274,14 +287,14 @@
   {
    "tool": "ac_circuit",
    "example": "three_phase_star",
-   "pdflatex_s": 0.814,
+   "pdflatex_s": 1.17,
    "latex_bytes": {
     "pdf": 88813,
     "svg": 36344,
     "png": 87569
    },
-   "tectonic_s": 2.156,
-   "typst_s": 0.043,
+   "tectonic_s": 2.658,
+   "typst_s": 0.055,
    "typst_bytes": {
     "pdf": 19394,
     "svg": 79654,
@@ -293,14 +306,14 @@
   {
    "tool": "ac_circuit",
    "example": "workshop_powers_french",
-   "pdflatex_s": 0.733,
+   "pdflatex_s": 0.946,
    "latex_bytes": {
     "pdf": 58337,
     "svg": 27371,
     "png": 62620
    },
-   "tectonic_s": 1.644,
-   "typst_s": 0.028,
+   "tectonic_s": 3.938,
+   "typst_s": 0.04,
    "typst_bytes": {
     "pdf": 16136,
     "svg": 62488,
@@ -312,14 +325,14 @@
   {
    "tool": "acid_base_diagram",
    "example": "bromothymol_blue_french",
-   "pdflatex_s": 0.728,
+   "pdflatex_s": 0.984,
    "latex_bytes": {
     "pdf": 66663,
     "svg": 24906,
     "png": 21486
    },
-   "tectonic_s": 2.105,
-   "typst_s": 0.038,
+   "tectonic_s": 2.761,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 14495,
     "svg": 56958,
@@ -330,15 +343,34 @@
   },
   {
    "tool": "acid_base_diagram",
+   "example": "complete",
+   "pdflatex_s": 1.104,
+   "latex_bytes": {
+    "pdf": 114729,
+    "svg": 44230,
+    "png": 91455
+   },
+   "tectonic_s": 3.27,
+   "typst_s": 0.057,
+   "typst_bytes": {
+    "pdf": 20099,
+    "svg": 92573,
+    "png": 91588
+   },
+   "diff": 0.86,
+   "ink": 0.37
+  },
+  {
+   "tool": "acid_base_diagram",
    "example": "ethanoic_acid_domains",
-   "pdflatex_s": 0.754,
+   "pdflatex_s": 1.416,
    "latex_bytes": {
     "pdf": 78701,
     "svg": 17819,
     "png": 20271
    },
-   "tectonic_s": 2.057,
-   "typst_s": 0.028,
+   "tectonic_s": 2.401,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 11370,
     "svg": 43485,
@@ -350,14 +382,14 @@
   {
    "tool": "acid_base_diagram",
    "example": "glycine_distribution_french",
-   "pdflatex_s": 0.755,
+   "pdflatex_s": 1.179,
    "latex_bytes": {
     "pdf": 88172,
     "svg": 32700,
     "png": 68685
    },
-   "tectonic_s": 1.693,
-   "typst_s": 0.043,
+   "tectonic_s": 3.505,
+   "typst_s": 0.059,
    "typst_bytes": {
     "pdf": 15212,
     "svg": 69686,
@@ -369,14 +401,14 @@
   {
    "tool": "acid_base_diagram",
    "example": "phosphoric_distribution",
-   "pdflatex_s": 0.768,
+   "pdflatex_s": 1.701,
    "latex_bytes": {
     "pdf": 85361,
     "svg": 35078,
     "png": 86951
    },
-   "tectonic_s": 1.935,
-   "typst_s": 0.048,
+   "tectonic_s": 2.4,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 16351,
     "svg": 72515,
@@ -388,13 +420,13 @@
   {
    "tool": "acid_base_diagram",
    "example": "phosphoric_domains_statement",
-   "pdflatex_s": 0.951,
+   "pdflatex_s": 1.068,
    "latex_bytes": {
     "pdf": 81190,
     "svg": 17819,
     "png": 18796
    },
-   "tectonic_s": 2.125,
+   "tectonic_s": 2.664,
    "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 13578,
@@ -407,14 +439,14 @@
   {
    "tool": "acid_base_diagram",
    "example": "pka_scale_french",
-   "pdflatex_s": 0.93,
+   "pdflatex_s": 0.998,
    "latex_bytes": {
     "pdf": 111238,
     "svg": 40078,
     "png": 59765
    },
-   "tectonic_s": 2.361,
-   "typst_s": 0.068,
+   "tectonic_s": 3.151,
+   "typst_s": 0.049,
    "typst_bytes": {
     "pdf": 19923,
     "svg": 85406,
@@ -426,14 +458,14 @@
   {
    "tool": "acid_base_diagram",
    "example": "pka_scale_gamma",
-   "pdflatex_s": 0.812,
+   "pdflatex_s": 0.993,
    "latex_bytes": {
     "pdf": 129367,
     "svg": 42816,
     "png": 57779
    },
-   "tectonic_s": 2.11,
-   "typst_s": 0.042,
+   "tectonic_s": 2.464,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 20557,
     "svg": 94913,
@@ -445,14 +477,14 @@
   {
    "tool": "acid_base_diagram",
    "example": "three_couples_french",
-   "pdflatex_s": 0.982,
+   "pdflatex_s": 1.018,
    "latex_bytes": {
     "pdf": 88803,
     "svg": 47437,
     "png": 58254
    },
-   "tectonic_s": 1.763,
-   "typst_s": 0.048,
+   "tectonic_s": 3.604,
+   "typst_s": 0.106,
    "typst_bytes": {
     "pdf": 18434,
     "svg": 98116,
@@ -464,14 +496,14 @@
   {
    "tool": "age_pyramid",
    "example": "cameroon_expansive",
-   "pdflatex_s": 0.856,
+   "pdflatex_s": 0.847,
    "latex_bytes": {
     "pdf": 152294,
     "svg": 65291,
     "png": 73661
    },
-   "tectonic_s": 2.172,
-   "typst_s": 0.042,
+   "tectonic_s": 2.428,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 25537,
     "svg": 124451,
@@ -482,15 +514,34 @@
   },
   {
    "tool": "age_pyramid",
+   "example": "complete",
+   "pdflatex_s": 1.076,
+   "latex_bytes": {
+    "pdf": 143356,
+    "svg": 78502,
+    "png": 118108
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.069,
+   "typst_bytes": {
+    "pdf": 26534,
+    "svg": 147595,
+    "png": 120904
+   },
+   "diff": 0.05,
+   "ink": 0.0
+  },
+  {
+   "tool": "age_pyramid",
    "example": "country_in_thousands",
-   "pdflatex_s": 0.99,
+   "pdflatex_s": 1.029,
    "latex_bytes": {
     "pdf": 155656,
     "svg": 97485,
     "png": 136869
    },
-   "tectonic_s": 2.182,
-   "typst_s": 0.142,
+   "tectonic_s": 2.876,
+   "typst_s": 0.179,
    "typst_bytes": {
     "pdf": 28697,
     "svg": 172421,
@@ -502,14 +553,14 @@
   {
    "tool": "age_pyramid",
    "example": "japan_constrictive",
-   "pdflatex_s": 0.975,
+   "pdflatex_s": 1.126,
    "latex_bytes": {
     "pdf": 151884,
     "svg": 63579,
     "png": 72953
    },
-   "tectonic_s": 2.171,
-   "typst_s": 0.042,
+   "tectonic_s": 2.278,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 25255,
     "svg": 121172,
@@ -521,14 +572,14 @@
   {
    "tool": "age_pyramid",
    "example": "pyramid_statement",
-   "pdflatex_s": 0.919,
+   "pdflatex_s": 1.967,
    "latex_bytes": {
     "pdf": 147608,
     "svg": 50201,
     "png": 65231
    },
-   "tectonic_s": 1.955,
-   "typst_s": 0.05,
+   "tectonic_s": 4.179,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 23706,
     "svg": 99600,
@@ -540,14 +591,14 @@
   {
    "tool": "age_pyramid",
    "example": "town_comparison",
-   "pdflatex_s": 0.995,
+   "pdflatex_s": 1.064,
    "latex_bytes": {
     "pdf": 174805,
     "svg": 70247,
     "png": 78937
    },
-   "tectonic_s": 2.156,
-   "typst_s": 0.047,
+   "tectonic_s": 3.752,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 28902,
     "svg": 135911,
@@ -559,14 +610,14 @@
   {
    "tool": "beam",
    "example": "cantilever_triangular",
-   "pdflatex_s": 0.803,
+   "pdflatex_s": 1.309,
    "latex_bytes": {
     "pdf": 86060,
     "svg": 39204,
     "png": 56145
    },
-   "tectonic_s": 1.919,
-   "typst_s": 0.043,
+   "tectonic_s": 2.578,
+   "typst_s": 0.056,
    "typst_bytes": {
     "pdf": 18362,
     "svg": 65867,
@@ -577,15 +628,34 @@
   },
   {
    "tool": "beam",
+   "example": "complete",
+   "pdflatex_s": 1.076,
+   "latex_bytes": {
+    "pdf": 177414,
+    "svg": 71851,
+    "png": 96543
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.06,
+   "typst_bytes": {
+    "pdf": 28240,
+    "svg": 124027,
+    "png": 94419
+   },
+   "diff": 0.98,
+   "ink": 0.89
+  },
+  {
+   "tool": "beam",
    "example": "continuous_beam",
-   "pdflatex_s": 1.104,
+   "pdflatex_s": 1.2,
    "latex_bytes": {
     "pdf": 136733,
     "svg": 76653,
     "png": 128603
    },
-   "tectonic_s": 2.056,
-   "typst_s": 0.051,
+   "tectonic_s": 2.521,
+   "typst_s": 0.07,
    "typst_bytes": {
     "pdf": 27544,
     "svg": 129450,
@@ -597,14 +667,14 @@
   {
    "tool": "beam",
    "example": "exercise_statement",
-   "pdflatex_s": 0.952,
+   "pdflatex_s": 1.171,
    "latex_bytes": {
     "pdf": 60604,
     "svg": 28626,
     "png": 28157
    },
-   "tectonic_s": 2.183,
-   "typst_s": 0.036,
+   "tectonic_s": 2.678,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 13862,
     "svg": 47120,
@@ -616,14 +686,14 @@
   {
    "tool": "beam",
    "example": "fixed_both_ends_comma",
-   "pdflatex_s": 1.016,
+   "pdflatex_s": 1.068,
    "latex_bytes": {
     "pdf": 87471,
     "svg": 40726,
     "png": 72267
    },
-   "tectonic_s": 2.27,
-   "typst_s": 0.044,
+   "tectonic_s": 2.553,
+   "typst_s": 0.051,
    "typst_bytes": {
     "pdf": 19946,
     "svg": 72734,
@@ -635,14 +705,14 @@
   {
    "tool": "beam",
    "example": "overhang_couple",
-   "pdflatex_s": 1.021,
+   "pdflatex_s": 2.475,
    "latex_bytes": {
     "pdf": 110044,
     "svg": 50060,
     "png": 75032
    },
-   "tectonic_s": 2.216,
-   "typst_s": 0.038,
+   "tectonic_s": 2.567,
+   "typst_s": 0.064,
    "typst_bytes": {
     "pdf": 20078,
     "svg": 86850,
@@ -654,14 +724,14 @@
   {
    "tool": "beam",
    "example": "propped_cantilever",
-   "pdflatex_s": 1.089,
+   "pdflatex_s": 2.379,
    "latex_bytes": {
     "pdf": 132619,
     "svg": 68014,
     "png": 107355
    },
-   "tectonic_s": 2.232,
-   "typst_s": 0.058,
+   "tectonic_s": 2.792,
+   "typst_s": 0.053,
    "typst_bytes": {
     "pdf": 24964,
     "svg": 115431,
@@ -673,14 +743,14 @@
   {
    "tool": "beam",
    "example": "simply_supported",
-   "pdflatex_s": 1.047,
+   "pdflatex_s": 1.082,
    "latex_bytes": {
     "pdf": 126590,
     "svg": 62940,
     "png": 93526
    },
-   "tectonic_s": 1.95,
-   "typst_s": 0.044,
+   "tectonic_s": 2.826,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 23161,
     "svg": 109977,
@@ -691,15 +761,34 @@
   },
   {
    "tool": "building_plan",
+   "example": "complete",
+   "pdflatex_s": 1.698,
+   "latex_bytes": {
+    "pdf": 98225,
+    "svg": 54088,
+    "png": 56740
+   },
+   "tectonic_s": 2.384,
+   "typst_s": 0.054,
+   "typst_bytes": {
+    "pdf": 20025,
+    "svg": 96462,
+    "png": 56490
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "building_plan",
    "example": "foundation_plan",
-   "pdflatex_s": 0.965,
+   "pdflatex_s": 0.824,
    "latex_bytes": {
     "pdf": 88268,
     "svg": 54838,
     "png": 75097
    },
-   "tectonic_s": 2.035,
-   "typst_s": 0.039,
+   "tectonic_s": 3.361,
+   "typst_s": 0.072,
    "typst_bytes": {
     "pdf": 19987,
     "svg": 103436,
@@ -711,14 +800,14 @@
   {
    "tool": "building_plan",
    "example": "l_shaped_statement_comma",
-   "pdflatex_s": 0.915,
+   "pdflatex_s": 1.489,
    "latex_bytes": {
     "pdf": 105899,
     "svg": 56689,
     "png": 60952
    },
-   "tectonic_s": 1.899,
-   "typst_s": 0.042,
+   "tectonic_s": 2.366,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 19759,
     "svg": 101912,
@@ -730,14 +819,14 @@
   {
    "tool": "building_plan",
    "example": "two_bedroom_house",
-   "pdflatex_s": 0.946,
+   "pdflatex_s": 0.838,
    "latex_bytes": {
     "pdf": 97888,
     "svg": 52995,
     "png": 57327
    },
-   "tectonic_s": 2.176,
-   "typst_s": 0.057,
+   "tectonic_s": 2.998,
+   "typst_s": 0.077,
    "typst_bytes": {
     "pdf": 19725,
     "svg": 95298,
@@ -749,14 +838,14 @@
   {
    "tool": "building_section",
    "example": "accessible_flat_roof",
-   "pdflatex_s": 0.759,
+   "pdflatex_s": 0.938,
    "latex_bytes": {
     "pdf": 79543,
     "svg": 98919,
     "png": 85451
    },
-   "tectonic_s": 1.798,
-   "typst_s": 0.032,
+   "tectonic_s": 3.298,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 16260,
     "svg": 67849,
@@ -767,15 +856,34 @@
   },
   {
    "tool": "building_section",
+   "example": "complete",
+   "pdflatex_s": 1.019,
+   "latex_bytes": {
+    "pdf": 74175,
+    "svg": 33646,
+    "png": 45580
+   },
+   "tectonic_s": 4.687,
+   "typst_s": 0.035,
+   "typst_bytes": {
+    "pdf": 14646,
+    "svg": 57550,
+    "png": 44199
+   },
+   "diff": 0.23,
+   "ink": 0.0
+  },
+  {
+   "tool": "building_section",
    "example": "flat_roof_statement",
-   "pdflatex_s": 0.77,
+   "pdflatex_s": 1.066,
    "latex_bytes": {
     "pdf": 47866,
     "svg": 109990,
     "png": 48615
    },
-   "tectonic_s": 2.005,
-   "typst_s": 0.026,
+   "tectonic_s": 2.407,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 10927,
     "svg": 26309,
@@ -787,14 +895,14 @@
   {
    "tool": "building_section",
    "example": "rib_and_block_numbers",
-   "pdflatex_s": 0.892,
+   "pdflatex_s": 1.158,
    "latex_bytes": {
     "pdf": 72115,
     "svg": 41258,
     "png": 40049
    },
-   "tectonic_s": 1.839,
-   "typst_s": 0.032,
+   "tectonic_s": 2.664,
+   "typst_s": 0.04,
    "typst_bytes": {
     "pdf": 13831,
     "svg": 37978,
@@ -806,14 +914,14 @@
   {
    "tool": "building_section",
    "example": "solid_slab_names",
-   "pdflatex_s": 0.849,
+   "pdflatex_s": 1.054,
    "latex_bytes": {
     "pdf": 75960,
     "svg": 99485,
     "png": 49396
    },
-   "tectonic_s": 1.763,
-   "typst_s": 0.024,
+   "tectonic_s": 2.707,
+   "typst_s": 0.033,
    "typst_bytes": {
     "pdf": 15408,
     "svg": 56954,
@@ -825,14 +933,14 @@
   {
    "tool": "building_section",
    "example": "timber_floor_insulated",
-   "pdflatex_s": 0.865,
+   "pdflatex_s": 1.187,
    "latex_bytes": {
     "pdf": 51925,
     "svg": 92185,
     "png": 38086
    },
-   "tectonic_s": 2.172,
-   "typst_s": 0.034,
+   "tectonic_s": 2.667,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 11471,
     "svg": 36177,
@@ -844,14 +952,14 @@
   {
    "tool": "building_section",
    "example": "timber_truss_names",
-   "pdflatex_s": 0.909,
+   "pdflatex_s": 0.769,
    "latex_bytes": {
     "pdf": 52129,
     "svg": 41429,
     "png": 76224
    },
-   "tectonic_s": 1.74,
-   "typst_s": 0.026,
+   "tectonic_s": 4.216,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 12003,
     "svg": 44066,
@@ -862,15 +970,34 @@
   },
   {
    "tool": "charged_particle",
+   "example": "complete",
+   "pdflatex_s": 1.189,
+   "latex_bytes": {
+    "pdf": 104842,
+    "svg": 50170,
+    "png": 62049
+   },
+   "tectonic_s": 2.8,
+   "typst_s": 0.063,
+   "typst_bytes": {
+    "pdf": 22711,
+    "svg": 105447,
+    "png": 59991
+   },
+   "diff": 2.54,
+   "ink": 1.27
+  },
+  {
+   "tool": "charged_particle",
    "example": "cyclotron_proton",
-   "pdflatex_s": 1.021,
+   "pdflatex_s": 1.06,
    "latex_bytes": {
     "pdf": 62717,
     "svg": 38432,
     "png": 105127
    },
-   "tectonic_s": 2.094,
-   "typst_s": 0.04,
+   "tectonic_s": 2.554,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 16196,
     "svg": 73412,
@@ -882,13 +1009,13 @@
   {
    "tool": "charged_particle",
    "example": "electron_full_circle",
-   "pdflatex_s": 1.035,
+   "pdflatex_s": 1.08,
    "latex_bytes": {
     "pdf": 15791,
     "svg": 19264,
     "png": 52783
    },
-   "tectonic_s": 2.414,
+   "tectonic_s": 3.525,
    "typst_s": 0.032,
    "typst_bytes": {
     "pdf": 10298,
@@ -901,33 +1028,33 @@
   {
    "tool": "charged_particle",
    "example": "electron_screen",
-   "pdflatex_s": 0.985,
+   "pdflatex_s": 1.493,
    "latex_bytes": {
-    "pdf": 75212,
-    "svg": 46944,
-    "png": 58057
+    "pdf": 75141,
+    "svg": 46358,
+    "png": 62370
    },
-   "tectonic_s": 1.809,
-   "typst_s": 0.056,
+   "tectonic_s": 2.665,
+   "typst_s": 0.048,
    "typst_bytes": {
-    "pdf": 21269,
-    "svg": 101757,
-    "png": 58774
+    "pdf": 21188,
+    "svg": 101165,
+    "png": 62145
    },
-   "diff": 5.8,
-   "ink": 3.29
+   "diff": 5.89,
+   "ink": 3.19
   },
   {
    "tool": "charged_particle",
    "example": "electron_strip_screen",
-   "pdflatex_s": 0.863,
+   "pdflatex_s": 0.9,
    "latex_bytes": {
     "pdf": 62473,
     "svg": 29732,
     "png": 53093
    },
-   "tectonic_s": 2.051,
-   "typst_s": 0.039,
+   "tectonic_s": 2.375,
+   "typst_s": 0.048,
    "typst_bytes": {
     "pdf": 16321,
     "svg": 64330,
@@ -939,14 +1066,14 @@
   {
    "tool": "charged_particle",
    "example": "hall_effect_copper",
-   "pdflatex_s": 0.956,
+   "pdflatex_s": 1.128,
    "latex_bytes": {
     "pdf": 79994,
     "svg": 34136,
     "png": 36894
    },
-   "tectonic_s": 1.718,
-   "typst_s": 0.039,
+   "tectonic_s": 3.739,
+   "typst_s": 0.064,
    "typst_bytes": {
     "pdf": 18623,
     "svg": 79537,
@@ -958,18 +1085,18 @@
   {
    "tool": "charged_particle",
    "example": "particle_hits_the_plate",
-   "pdflatex_s": 0.745,
+   "pdflatex_s": 1.004,
    "latex_bytes": {
-    "pdf": 58543,
+    "pdf": 58539,
     "svg": 27388,
-    "png": 29508
+    "png": 29546
    },
-   "tectonic_s": 2.036,
-   "typst_s": 0.04,
+   "tectonic_s": 3.356,
+   "typst_s": 0.052,
    "typst_bytes": {
-    "pdf": 12496,
+    "pdf": 12499,
     "svg": 54681,
-    "png": 29605
+    "png": 29684
    },
    "diff": 0.03,
    "ink": 0.1
@@ -977,14 +1104,14 @@
   {
    "tool": "charged_particle",
    "example": "potassium_isotopes",
-   "pdflatex_s": 1.014,
+   "pdflatex_s": 0.955,
    "latex_bytes": {
     "pdf": 92055,
     "svg": 49462,
     "png": 85773
    },
-   "tectonic_s": 2.253,
-   "typst_s": 0.052,
+   "tectonic_s": 2.882,
+   "typst_s": 0.064,
    "typst_bytes": {
     "pdf": 23447,
     "svg": 98468,
@@ -996,14 +1123,14 @@
   {
    "tool": "charged_particle",
    "example": "proton_half_circle",
-   "pdflatex_s": 0.976,
+   "pdflatex_s": 1.21,
    "latex_bytes": {
     "pdf": 71511,
     "svg": 51142,
     "png": 60525
    },
-   "tectonic_s": 1.869,
-   "typst_s": 0.043,
+   "tectonic_s": 2.78,
+   "typst_s": 0.065,
    "typst_bytes": {
     "pdf": 19029,
     "svg": 79788,
@@ -1015,18 +1142,18 @@
   {
    "tool": "charged_particle",
    "example": "proton_statement_french",
-   "pdflatex_s": 0.742,
+   "pdflatex_s": 1.576,
    "latex_bytes": {
     "pdf": 56061,
     "svg": 21790,
-    "png": 21279
+    "png": 21293
    },
-   "tectonic_s": 1.923,
-   "typst_s": 0.033,
+   "tectonic_s": 3.289,
+   "typst_s": 0.045,
    "typst_bytes": {
-    "pdf": 10782,
+    "pdf": 10777,
     "svg": 43625,
-    "png": 21089
+    "png": 21105
    },
    "diff": 0.04,
    "ink": 0.06
@@ -1034,14 +1161,14 @@
   {
    "tool": "charged_particle",
    "example": "wien_filter",
-   "pdflatex_s": 0.762,
+   "pdflatex_s": 1.564,
    "latex_bytes": {
     "pdf": 64485,
     "svg": 35874,
     "png": 43823
    },
-   "tectonic_s": 1.718,
-   "typst_s": 0.04,
+   "tectonic_s": 3.077,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 15771,
     "svg": 67346,
@@ -1053,14 +1180,14 @@
   {
    "tool": "charged_particle",
    "example": "wien_filter_principle",
-   "pdflatex_s": 0.972,
+   "pdflatex_s": 1.85,
    "latex_bytes": {
     "pdf": 40820,
     "svg": 27421,
     "png": 34720
    },
-   "tectonic_s": 2.198,
-   "typst_s": 0.035,
+   "tectonic_s": 3.695,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 11833,
     "svg": 39730,
@@ -1072,14 +1199,14 @@
   {
    "tool": "chart",
    "example": "boxplots",
-   "pdflatex_s": 0.957,
+   "pdflatex_s": 1.221,
    "latex_bytes": {
     "pdf": 59140,
     "svg": 22343,
     "png": 25754
    },
-   "tectonic_s": 1.982,
-   "typst_s": 0.027,
+   "tectonic_s": 3.022,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 14204,
     "svg": 44348,
@@ -1090,15 +1217,34 @@
   },
   {
    "tool": "chart",
+   "example": "complete",
+   "pdflatex_s": 1.2,
+   "latex_bytes": {
+    "pdf": 106324,
+    "svg": 39130,
+    "png": 47712
+   },
+   "tectonic_s": 3.388,
+   "typst_s": 0.057,
+   "typst_bytes": {
+    "pdf": 20593,
+    "svg": 84223,
+    "png": 46603
+   },
+   "diff": 0.03,
+   "ink": 0.0
+  },
+  {
+   "tool": "chart",
    "example": "damped_oscillation",
-   "pdflatex_s": 1.367,
+   "pdflatex_s": 2.213,
    "latex_bytes": {
     "pdf": 74810,
     "svg": 32366,
     "png": 54067
    },
-   "tectonic_s": 2.988,
-   "typst_s": 0.05,
+   "tectonic_s": 4.423,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 19650,
     "svg": 61848,
@@ -1110,14 +1256,14 @@
   {
    "tool": "chart",
    "example": "donut_energy",
-   "pdflatex_s": 0.914,
+   "pdflatex_s": 1.159,
    "latex_bytes": {
     "pdf": 59373,
     "svg": 20377,
     "png": 40308
    },
-   "tectonic_s": 1.732,
-   "typst_s": 0.03,
+   "tectonic_s": 3.168,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 15257,
     "svg": 48561,
@@ -1129,14 +1275,14 @@
   {
    "tool": "chart",
    "example": "grouped_bars",
-   "pdflatex_s": 0.764,
+   "pdflatex_s": 1.042,
    "latex_bytes": {
     "pdf": 85868,
     "svg": 35812,
     "png": 41246
    },
-   "tectonic_s": 1.984,
-   "typst_s": 0.054,
+   "tectonic_s": 3.248,
+   "typst_s": 0.071,
    "typst_bytes": {
     "pdf": 18033,
     "svg": 77937,
@@ -1148,14 +1294,14 @@
   {
    "tool": "chart",
    "example": "histogram_unequal_classes",
-   "pdflatex_s": 0.763,
+   "pdflatex_s": 1.134,
    "latex_bytes": {
     "pdf": 81392,
     "svg": 28202,
     "png": 32714
    },
-   "tectonic_s": 1.871,
-   "typst_s": 0.035,
+   "tectonic_s": 2.47,
+   "typst_s": 0.033,
    "typst_bytes": {
     "pdf": 13428,
     "svg": 56690,
@@ -1167,14 +1313,14 @@
   {
    "tool": "chart",
    "example": "histogram_with_polygon",
-   "pdflatex_s": 0.831,
+   "pdflatex_s": 1.612,
    "latex_bytes": {
     "pdf": 81180,
     "svg": 29399,
     "png": 40429
    },
-   "tectonic_s": 1.945,
-   "typst_s": 0.04,
+   "tectonic_s": 3.08,
+   "typst_s": 0.064,
    "typst_bytes": {
     "pdf": 14315,
     "svg": 57450,
@@ -1186,14 +1332,14 @@
   {
    "tool": "chart",
    "example": "horizontal_bars",
-   "pdflatex_s": 0.768,
+   "pdflatex_s": 1.181,
    "latex_bytes": {
     "pdf": 85707,
     "svg": 36630,
     "png": 42700
    },
-   "tectonic_s": 2.139,
-   "typst_s": 0.034,
+   "tectonic_s": 2.548,
+   "typst_s": 0.053,
    "typst_bytes": {
     "pdf": 18213,
     "svg": 83201,
@@ -1205,14 +1351,14 @@
   {
    "tool": "chart",
    "example": "pie_budget",
-   "pdflatex_s": 0.926,
+   "pdflatex_s": 1.055,
    "latex_bytes": {
     "pdf": 61375,
     "svg": 29916,
     "png": 65193
    },
-   "tectonic_s": 2.058,
-   "typst_s": 0.03,
+   "tectonic_s": 2.499,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 16658,
     "svg": 66078,
@@ -1224,14 +1370,14 @@
   {
    "tool": "chart",
    "example": "rlc_phase_shift",
-   "pdflatex_s": 1.267,
+   "pdflatex_s": 1.33,
    "latex_bytes": {
     "pdf": 77243,
     "svg": 37477,
     "png": 77362
    },
-   "tectonic_s": 2.748,
-   "typst_s": 0.048,
+   "tectonic_s": 3.905,
+   "typst_s": 0.052,
    "typst_bytes": {
     "pdf": 20164,
     "svg": 74569,
@@ -1243,14 +1389,14 @@
   {
    "tool": "chart",
    "example": "scatter_regression",
-   "pdflatex_s": 0.895,
+   "pdflatex_s": 1.921,
    "latex_bytes": {
     "pdf": 64040,
     "svg": 34079,
     "png": 49738
    },
-   "tectonic_s": 1.967,
-   "typst_s": 0.047,
+   "tectonic_s": 2.935,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 17886,
     "svg": 73557,
@@ -1262,14 +1408,14 @@
   {
    "tool": "chart",
    "example": "square_and_triangle",
-   "pdflatex_s": 0.922,
+   "pdflatex_s": 1.338,
    "latex_bytes": {
     "pdf": 68424,
     "svg": 27368,
     "png": 47731
    },
-   "tectonic_s": 2.105,
-   "typst_s": 0.042,
+   "tectonic_s": 3.091,
+   "typst_s": 0.059,
    "typst_bytes": {
     "pdf": 16432,
     "svg": 61948,
@@ -1281,14 +1427,14 @@
   {
    "tool": "chart",
    "example": "stacked_bars",
-   "pdflatex_s": 0.951,
+   "pdflatex_s": 1.373,
    "latex_bytes": {
     "pdf": 103357,
     "svg": 32968,
     "png": 35809
    },
-   "tectonic_s": 2.198,
-   "typst_s": 0.048,
+   "tectonic_s": 3.12,
+   "typst_s": 0.088,
    "typst_bytes": {
     "pdf": 17142,
     "svg": 70820,
@@ -1300,14 +1446,14 @@
   {
    "tool": "chart",
    "example": "stem_children",
-   "pdflatex_s": 0.844,
+   "pdflatex_s": 1.529,
    "latex_bytes": {
     "pdf": 81024,
     "svg": 28696,
     "png": 33075
    },
-   "tectonic_s": 1.881,
-   "typst_s": 0.039,
+   "tectonic_s": 2.742,
+   "typst_s": 0.052,
    "typst_bytes": {
     "pdf": 12973,
     "svg": 50660,
@@ -1319,14 +1465,14 @@
   {
    "tool": "chart",
    "example": "temperature_lines",
-   "pdflatex_s": 0.838,
+   "pdflatex_s": 1.389,
    "latex_bytes": {
     "pdf": 64027,
     "svg": 34742,
     "png": 47276
    },
-   "tectonic_s": 1.824,
-   "typst_s": 0.043,
+   "tectonic_s": 3.778,
+   "typst_s": 0.066,
    "typst_bytes": {
     "pdf": 17791,
     "svg": 68491,
@@ -1338,14 +1484,14 @@
   {
    "tool": "chemistry",
    "example": "aromatic_circles",
-   "pdflatex_s": 0.72,
+   "pdflatex_s": 1.022,
    "latex_bytes": {
     "pdf": 43967,
     "svg": 15882,
     "png": 30820
    },
-   "tectonic_s": 1.758,
-   "typst_s": 0.034,
+   "tectonic_s": 2.612,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 9174,
     "svg": 26412,
@@ -1357,26 +1503,26 @@
   {
    "tool": "chemistry",
    "example": "chemfig_passthrough",
-   "pdflatex_s": 1.121,
+   "pdflatex_s": 1.468,
    "latex_bytes": {
     "pdf": 48080,
     "svg": 15160,
     "png": 21704
    },
-   "tectonic_s": 0.97,
+   "tectonic_s": 1.101,
    "latex_only": true
   },
   {
    "tool": "chemistry",
    "example": "combustion_balanced",
-   "pdflatex_s": 1.007,
+   "pdflatex_s": 1.075,
    "latex_bytes": {
     "pdf": 50965,
     "svg": 9262,
     "png": 15204
    },
-   "tectonic_s": 2.065,
-   "typst_s": 0.027,
+   "tectonic_s": 2.734,
+   "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 10319,
     "svg": 20140,
@@ -1387,15 +1533,34 @@
   },
   {
    "tool": "chemistry",
+   "example": "complete",
+   "pdflatex_s": 1.239,
+   "latex_bytes": {
+    "pdf": 114748,
+    "svg": 22753,
+    "png": 28063
+   },
+   "tectonic_s": 3.495,
+   "typst_s": 0.057,
+   "typst_bytes": {
+    "pdf": 20005,
+    "svg": 49095,
+    "png": 27885
+   },
+   "diff": 0.04,
+   "ink": 0.0
+  },
+  {
+   "tool": "chemistry",
    "example": "condensed_formulas",
-   "pdflatex_s": 0.863,
+   "pdflatex_s": 1.446,
    "latex_bytes": {
     "pdf": 61794,
     "svg": 20397,
     "png": 37580
    },
-   "tectonic_s": 2.062,
-   "typst_s": 0.087,
+   "tectonic_s": 3.247,
+   "typst_s": 0.091,
    "typst_bytes": {
     "pdf": 11850,
     "svg": 38729,
@@ -1407,14 +1572,14 @@
   {
    "tool": "chemistry",
    "example": "developed_formulas",
-   "pdflatex_s": 0.998,
+   "pdflatex_s": 1.131,
    "latex_bytes": {
     "pdf": 46146,
     "svg": 18511,
     "png": 23270
    },
-   "tectonic_s": 1.992,
-   "typst_s": 0.098,
+   "tectonic_s": 3.254,
+   "typst_s": 0.108,
    "typst_bytes": {
     "pdf": 9388,
     "svg": 34658,
@@ -1426,14 +1591,14 @@
   {
    "tool": "chemistry",
    "example": "drugs",
-   "pdflatex_s": 0.872,
+   "pdflatex_s": 1.152,
    "latex_bytes": {
     "pdf": 49666,
     "svg": 37741,
     "png": 91756
    },
-   "tectonic_s": 2.029,
-   "typst_s": 0.113,
+   "tectonic_s": 3.227,
+   "typst_s": 0.128,
    "typst_bytes": {
     "pdf": 11596,
     "svg": 59602,
@@ -1445,14 +1610,14 @@
   {
    "tool": "chemistry",
    "example": "equilibrium",
-   "pdflatex_s": 1.264,
+   "pdflatex_s": 1.455,
    "latex_bytes": {
     "pdf": 60717,
     "svg": 13781,
     "png": 14660
    },
-   "tectonic_s": 2.81,
-   "typst_s": 0.029,
+   "tectonic_s": 3.202,
+   "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 13107,
     "svg": 27550,
@@ -1464,14 +1629,14 @@
   {
    "tool": "chemistry",
    "example": "esterification",
-   "pdflatex_s": 0.956,
+   "pdflatex_s": 1.812,
    "latex_bytes": {
     "pdf": 79356,
     "svg": 16248,
     "png": 21852
    },
-   "tectonic_s": 1.781,
-   "typst_s": 0.043,
+   "tectonic_s": 3.261,
+   "typst_s": 0.053,
    "typst_bytes": {
     "pdf": 15193,
     "svg": 32934,
@@ -1483,14 +1648,14 @@
   {
    "tool": "chemistry",
    "example": "functional_groups",
-   "pdflatex_s": 1.187,
+   "pdflatex_s": 2.005,
    "latex_bytes": {
     "pdf": 86394,
     "svg": 30626,
     "png": 60049
    },
-   "tectonic_s": 2.744,
-   "typst_s": 0.068,
+   "tectonic_s": 3.904,
+   "typst_s": 0.111,
    "typst_bytes": {
     "pdf": 15814,
     "svg": 59028,
@@ -1502,14 +1667,14 @@
   {
    "tool": "chemistry",
    "example": "ions_and_salts",
-   "pdflatex_s": 0.801,
+   "pdflatex_s": 1.615,
    "latex_bytes": {
     "pdf": 66887,
     "svg": 15938,
     "png": 20528
    },
-   "tectonic_s": 2.03,
-   "typst_s": 0.061,
+   "tectonic_s": 2.693,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 14022,
     "svg": 34261,
@@ -1521,14 +1686,14 @@
   {
    "tool": "chemistry",
    "example": "redox_permanganate",
-   "pdflatex_s": 0.902,
+   "pdflatex_s": 1.079,
    "latex_bytes": {
     "pdf": 51723,
     "svg": 8774,
     "png": 13560
    },
-   "tectonic_s": 2.259,
-   "typst_s": 0.022,
+   "tectonic_s": 3.009,
+   "typst_s": 0.049,
    "typst_bytes": {
     "pdf": 10318,
     "svg": 19495,
@@ -1540,14 +1705,14 @@
   {
    "tool": "chemistry",
    "example": "two_step_synthesis",
-   "pdflatex_s": 0.863,
+   "pdflatex_s": 1.085,
    "latex_bytes": {
     "pdf": 88272,
     "svg": 22258,
     "png": 33232
    },
-   "tectonic_s": 2.089,
-   "typst_s": 0.044,
+   "tectonic_s": 3.719,
+   "typst_s": 0.063,
    "typst_bytes": {
     "pdf": 16360,
     "svg": 42325,
@@ -1559,14 +1724,14 @@
   {
    "tool": "circuit",
    "example": "ac_rlc_solved",
-   "pdflatex_s": 1.06,
+   "pdflatex_s": 1.507,
    "latex_bytes": {
     "pdf": 40821,
     "svg": 23356,
     "png": 39116
    },
-   "tectonic_s": 2.133,
-   "typst_s": 0.031,
+   "tectonic_s": 3.434,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 12961,
     "svg": 54673,
@@ -1578,14 +1743,14 @@
   {
    "tool": "circuit",
    "example": "american_symbols_unknown",
-   "pdflatex_s": 0.948,
+   "pdflatex_s": 1.447,
    "latex_bytes": {
     "pdf": 80551,
     "svg": 16315,
     "png": 24713
    },
-   "tectonic_s": 2.167,
-   "typst_s": 0.031,
+   "tectonic_s": 4.34,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 13475,
     "svg": 38993,
@@ -1596,15 +1761,34 @@
   },
   {
    "tool": "circuit",
+   "example": "complete",
+   "pdflatex_s": 0.771,
+   "latex_bytes": {
+    "pdf": 69980,
+    "svg": 19568,
+    "png": 29696
+   },
+   "tectonic_s": 3.285,
+   "typst_s": 0.065,
+   "typst_bytes": {
+    "pdf": 11068,
+    "svg": 44862,
+    "png": 30350
+   },
+   "diff": 0.52,
+   "ink": 0.03
+  },
+  {
+   "tool": "circuit",
    "example": "led_and_resistor",
-   "pdflatex_s": 0.915,
+   "pdflatex_s": 1.165,
    "latex_bytes": {
     "pdf": 39339,
     "svg": 17920,
     "png": 24104
    },
-   "tectonic_s": 2.0,
-   "typst_s": 0.029,
+   "tectonic_s": 3.156,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 11174,
     "svg": 43674,
@@ -1616,14 +1800,14 @@
   {
    "tool": "circuit",
    "example": "meters_and_lamps",
-   "pdflatex_s": 0.908,
+   "pdflatex_s": 1.457,
    "latex_bytes": {
     "pdf": 54323,
     "svg": 17122,
     "png": 28078
    },
-   "tectonic_s": 2.259,
-   "typst_s": 0.033,
+   "tectonic_s": 3.131,
+   "typst_s": 0.052,
    "typst_bytes": {
     "pdf": 11969,
     "svg": 38338,
@@ -1635,14 +1819,14 @@
   {
    "tool": "circuit",
    "example": "mixed_circuit_no_coordinates",
-   "pdflatex_s": 0.93,
+   "pdflatex_s": 1.314,
    "latex_bytes": {
     "pdf": 53476,
     "svg": 18379,
     "png": 32773
    },
-   "tectonic_s": 1.832,
-   "typst_s": 0.037,
+   "tectonic_s": 3.316,
+   "typst_s": 0.047,
    "typst_bytes": {
     "pdf": 11040,
     "svg": 40996,
@@ -1654,14 +1838,14 @@
   {
    "tool": "circuit",
    "example": "parallel_motor",
-   "pdflatex_s": 0.944,
+   "pdflatex_s": 1.408,
    "latex_bytes": {
     "pdf": 55661,
     "svg": 14791,
     "png": 19816
    },
-   "tectonic_s": 2.242,
-   "typst_s": 0.03,
+   "tectonic_s": 4.268,
+   "typst_s": 0.085,
    "typst_bytes": {
     "pdf": 11314,
     "svg": 34471,
@@ -1673,14 +1857,14 @@
   {
    "tool": "circuit",
    "example": "potentiometer_divider",
-   "pdflatex_s": 1.048,
+   "pdflatex_s": 1.238,
    "latex_bytes": {
     "pdf": 37088,
     "svg": 16336,
     "png": 22501
    },
-   "tectonic_s": 2.118,
-   "typst_s": 0.03,
+   "tectonic_s": 2.892,
+   "typst_s": 0.066,
    "typst_bytes": {
     "pdf": 10271,
     "svg": 37758,
@@ -1692,14 +1876,14 @@
   {
    "tool": "circuit",
    "example": "rc_charging",
-   "pdflatex_s": 1.04,
+   "pdflatex_s": 1.59,
    "latex_bytes": {
     "pdf": 31146,
     "svg": 10600,
     "png": 10484
    },
-   "tectonic_s": 2.109,
-   "typst_s": 0.033,
+   "tectonic_s": 3.432,
+   "typst_s": 0.049,
    "typst_bytes": {
     "pdf": 8608,
     "svg": 25722,
@@ -1711,14 +1895,14 @@
   {
    "tool": "circuit",
    "example": "rlc_oscilloscope",
-   "pdflatex_s": 0.97,
+   "pdflatex_s": 1.329,
    "latex_bytes": {
     "pdf": 81188,
     "svg": 23977,
     "png": 28394
    },
-   "tectonic_s": 2.218,
-   "typst_s": 0.037,
+   "tectonic_s": 2.55,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 16104,
     "svg": 57353,
@@ -1730,14 +1914,14 @@
   {
    "tool": "circuit",
    "example": "series_lamp",
-   "pdflatex_s": 0.939,
+   "pdflatex_s": 1.815,
    "latex_bytes": {
     "pdf": 30175,
     "svg": 10092,
     "png": 13414
    },
-   "tectonic_s": 1.842,
-   "typst_s": 0.039,
+   "tectonic_s": 2.998,
+   "typst_s": 0.032,
    "typst_bytes": {
     "pdf": 8348,
     "svg": 24281,
@@ -1749,14 +1933,14 @@
   {
    "tool": "circuit",
    "example": "two_meshes_solved",
-   "pdflatex_s": 1.053,
+   "pdflatex_s": 0.982,
    "latex_bytes": {
     "pdf": 59655,
     "svg": 23866,
     "png": 34780
    },
-   "tectonic_s": 1.923,
-   "typst_s": 0.041,
+   "tectonic_s": 3.463,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 13009,
     "svg": 54876,
@@ -1768,14 +1952,14 @@
   {
    "tool": "circuit",
    "example": "wheatstone_bridge",
-   "pdflatex_s": 0.79,
+   "pdflatex_s": 1.322,
    "latex_bytes": {
     "pdf": 63071,
     "svg": 21628,
     "png": 55826
    },
-   "tectonic_s": 1.903,
-   "typst_s": 0.04,
+   "tectonic_s": 2.561,
+   "typst_s": 0.066,
    "typst_bytes": {
     "pdf": 13772,
     "svg": 48836,
@@ -1787,14 +1971,14 @@
   {
    "tool": "climate_chart",
    "example": "cairo_desert",
-   "pdflatex_s": 0.983,
+   "pdflatex_s": 1.13,
    "latex_bytes": {
     "pdf": 125508,
     "svg": 79988,
     "png": 92016
    },
-   "tectonic_s": 1.979,
-   "typst_s": 0.086,
+   "tectonic_s": 2.751,
+   "typst_s": 0.088,
    "typst_bytes": {
     "pdf": 28675,
     "svg": 155792,
@@ -1806,14 +1990,14 @@
   {
    "tool": "climate_chart",
    "example": "climate_statement",
-   "pdflatex_s": 0.812,
+   "pdflatex_s": 1.228,
    "latex_bytes": {
     "pdf": 114690,
     "svg": 56582,
     "png": 68306
    },
-   "tectonic_s": 1.974,
-   "typst_s": 0.068,
+   "tectonic_s": 2.79,
+   "typst_s": 0.099,
    "typst_bytes": {
     "pdf": 23837,
     "svg": 115909,
@@ -1824,15 +2008,34 @@
   },
   {
    "tool": "climate_chart",
+   "example": "complete",
+   "pdflatex_s": 1.209,
+   "latex_bytes": {
+    "pdf": 118890,
+    "svg": 84374,
+    "png": 111038
+   },
+   "tectonic_s": 2.866,
+   "typst_s": 0.129,
+   "typst_bytes": {
+    "pdf": 27486,
+    "svg": 156435,
+    "png": 113143
+   },
+   "diff": 0.16,
+   "ink": 1.54
+  },
+  {
+   "tool": "climate_chart",
    "example": "douala_monsoon",
-   "pdflatex_s": 0.836,
+   "pdflatex_s": 1.056,
    "latex_bytes": {
     "pdf": 125594,
     "svg": 88246,
     "png": 100244
    },
-   "tectonic_s": 2.012,
-   "typst_s": 0.088,
+   "tectonic_s": 2.746,
+   "typst_s": 0.11,
    "typst_bytes": {
     "pdf": 28970,
     "svg": 167500,
@@ -1844,14 +2047,14 @@
   {
    "tool": "climate_chart",
    "example": "maroua_gaussen",
-   "pdflatex_s": 0.83,
+   "pdflatex_s": 1.21,
    "latex_bytes": {
     "pdf": 125190,
     "svg": 80976,
     "png": 103675
    },
-   "tectonic_s": 2.036,
-   "typst_s": 0.082,
+   "tectonic_s": 3.193,
+   "typst_s": 0.13,
    "typst_bytes": {
     "pdf": 28655,
     "svg": 153862,
@@ -1863,14 +2066,14 @@
   {
    "tool": "climate_chart",
    "example": "moscow_continental",
-   "pdflatex_s": 0.987,
+   "pdflatex_s": 1.46,
    "latex_bytes": {
     "pdf": 122272,
     "svg": 79621,
     "png": 95027
    },
-   "tectonic_s": 2.169,
-   "typst_s": 0.073,
+   "tectonic_s": 3.311,
+   "typst_s": 0.117,
    "typst_bytes": {
     "pdf": 28311,
     "svg": 155385,
@@ -1882,14 +2085,14 @@
   {
    "tool": "climate_chart",
    "example": "paris_oceanic",
-   "pdflatex_s": 0.977,
+   "pdflatex_s": 1.234,
    "latex_bytes": {
     "pdf": 121808,
     "svg": 86116,
     "png": 129171
    },
-   "tectonic_s": 1.8,
-   "typst_s": 0.102,
+   "tectonic_s": 3.24,
+   "typst_s": 0.119,
    "typst_bytes": {
     "pdf": 28943,
     "svg": 159843,
@@ -1901,14 +2104,14 @@
   {
    "tool": "climate_chart",
    "example": "sydney_southern",
-   "pdflatex_s": 0.929,
+   "pdflatex_s": 1.198,
    "latex_bytes": {
     "pdf": 121836,
     "svg": 78633,
     "png": 88943
    },
-   "tectonic_s": 2.14,
-   "typst_s": 0.075,
+   "tectonic_s": 3.275,
+   "typst_s": 0.142,
    "typst_bytes": {
     "pdf": 28005,
     "svg": 153373,
@@ -1920,14 +2123,14 @@
   {
    "tool": "climate_chart",
    "example": "yaounde_savanna",
-   "pdflatex_s": 1.025,
+   "pdflatex_s": 1.245,
    "latex_bytes": {
     "pdf": 149623,
     "svg": 98538,
     "png": 107246
    },
-   "tectonic_s": 2.051,
-   "typst_s": 0.085,
+   "tectonic_s": 3.288,
+   "typst_s": 0.283,
    "typst_bytes": {
     "pdf": 32960,
     "svg": 189545,
@@ -1938,15 +2141,34 @@
   },
   {
    "tool": "cross_section",
+   "example": "complete",
+   "pdflatex_s": 5.745,
+   "latex_bytes": {
+    "pdf": 551453,
+    "svg": 1440617,
+    "png": 173470
+   },
+   "tectonic_s": 10.137,
+   "typst_s": 0.484,
+   "typst_bytes": {
+    "pdf": 346877,
+    "svg": 980743,
+    "png": 170168
+   },
+   "diff": 0.77,
+   "ink": 0.52
+  },
+  {
+   "tool": "cross_section",
    "example": "folded_section",
-   "pdflatex_s": 1.785,
+   "pdflatex_s": 2.589,
    "latex_bytes": {
     "pdf": 288132,
     "svg": 499236,
     "png": 161865
    },
-   "tectonic_s": 3.818,
-   "typst_s": 0.159,
+   "tectonic_s": 5.448,
+   "typst_s": 0.263,
    "typst_bytes": {
     "pdf": 129840,
     "svg": 423082,
@@ -1958,14 +2180,14 @@
   {
    "tool": "cross_section",
    "example": "folded_section_french",
-   "pdflatex_s": 1.865,
+   "pdflatex_s": 2.282,
    "latex_bytes": {
     "pdf": 329155,
     "svg": 637566,
     "png": 175034
    },
-   "tectonic_s": 4.262,
-   "typst_s": 0.216,
+   "tectonic_s": 6.016,
+   "typst_s": 0.257,
    "typst_bytes": {
     "pdf": 160421,
     "svg": 514000,
@@ -1977,71 +2199,71 @@
   {
    "tool": "cross_section",
    "example": "graben_normal_faults",
-   "pdflatex_s": 3.677,
+   "pdflatex_s": 6.191,
    "latex_bytes": {
-    "pdf": 533391,
-    "svg": 1437226,
-    "png": 171172
+    "pdf": 533399,
+    "svg": 1437140,
+    "png": 170419
    },
-   "tectonic_s": 7.127,
-   "typst_s": 0.403,
+   "tectonic_s": 9.869,
+   "typst_s": 0.561,
    "typst_bytes": {
-    "pdf": 344098,
-    "svg": 972682,
-    "png": 169272
+    "pdf": 344129,
+    "svg": 972656,
+    "png": 167651
    },
-   "diff": 0.07,
+   "diff": 0.13,
    "ink": 0.57
   },
   {
    "tool": "cross_section",
    "example": "section_from_map",
-   "pdflatex_s": 3.153,
+   "pdflatex_s": 4.664,
    "latex_bytes": {
-    "pdf": 495825,
-    "svg": 1221292,
-    "png": 241984
+    "pdf": 495902,
+    "svg": 1221328,
+    "png": 242477
    },
-   "tectonic_s": 6.325,
-   "typst_s": 0.373,
+   "tectonic_s": 8.279,
+   "typst_s": 0.637,
    "typst_bytes": {
-    "pdf": 287757,
-    "svg": 888469,
-    "png": 241945
+    "pdf": 287805,
+    "svg": 888485,
+    "png": 242537
    },
-   "diff": 0.43,
-   "ink": 0.46
+   "diff": 0.32,
+   "ink": 0.45
   },
   {
    "tool": "cross_section",
    "example": "statement_draw_section",
-   "pdflatex_s": 0.818,
+   "pdflatex_s": 1.0,
    "latex_bytes": {
-    "pdf": 193227,
-    "svg": 97028,
-    "png": 96293
+    "pdf": 193233,
+    "svg": 96970,
+    "png": 97127
    },
-   "tectonic_s": 2.272,
-   "typst_s": 0.057,
+   "tectonic_s": 3.152,
+   "typst_s": 0.066,
    "typst_bytes": {
-    "pdf": 39139,
-    "svg": 179871,
-    "png": 95858
+    "pdf": 39135,
+    "svg": 179860,
+    "png": 96745
    },
-   "diff": 0.58,
-   "ink": 0.65
+   "diff": 0.59,
+   "ink": 0.73
   },
   {
    "tool": "cross_section",
    "example": "topographic_profile_map",
-   "pdflatex_s": 0.973,
+   "pdflatex_s": 1.262,
    "latex_bytes": {
     "pdf": 131373,
     "svg": 65570,
     "png": 70909
    },
-   "tectonic_s": 1.893,
-   "typst_s": 0.051,
+   "tectonic_s": 3.344,
+   "typst_s": 0.068,
    "typst_bytes": {
     "pdf": 27030,
     "svg": 121946,
@@ -2053,14 +2275,14 @@
   {
    "tool": "cross_section",
    "example": "topographic_profile_statement",
-   "pdflatex_s": 0.988,
+   "pdflatex_s": 1.217,
    "latex_bytes": {
     "pdf": 128677,
     "svg": 53559,
     "png": 52693
    },
-   "tectonic_s": 2.048,
-   "typst_s": 0.042,
+   "tectonic_s": 3.057,
+   "typst_s": 0.079,
    "typst_bytes": {
     "pdf": 24532,
     "svg": 107871,
@@ -2072,14 +2294,14 @@
   {
    "tool": "cross_section",
    "example": "unconformity_pluton_dyke",
-   "pdflatex_s": 1.83,
+   "pdflatex_s": 3.187,
    "latex_bytes": {
     "pdf": 281607,
     "svg": 501205,
     "png": 259398
    },
-   "tectonic_s": 4.11,
-   "typst_s": 0.155,
+   "tectonic_s": 6.272,
+   "typst_s": 0.322,
    "typst_bytes": {
     "pdf": 133281,
     "svg": 459083,
@@ -2091,14 +2313,14 @@
   {
    "tool": "dipole_characteristic",
    "example": "battery_and_resistor",
-   "pdflatex_s": 0.954,
+   "pdflatex_s": 1.341,
    "latex_bytes": {
     "pdf": 61920,
     "svg": 19678,
     "png": 39303
    },
-   "tectonic_s": 2.067,
-   "typst_s": 0.04,
+   "tectonic_s": 2.934,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 13443,
     "svg": 44877,
@@ -2109,15 +2331,34 @@
   },
   {
    "tool": "dipole_characteristic",
+   "example": "complete",
+   "pdflatex_s": 1.117,
+   "latex_bytes": {
+    "pdf": 65285,
+    "svg": 29694,
+    "png": 49943
+   },
+   "tectonic_s": 3.032,
+   "typst_s": 0.061,
+   "typst_bytes": {
+    "pdf": 16999,
+    "svg": 61533,
+    "png": 50694
+   },
+   "diff": 1.32,
+   "ink": 0.36
+  },
+  {
+   "tool": "dipole_characteristic",
    "example": "diode_threshold",
-   "pdflatex_s": 0.881,
+   "pdflatex_s": 1.448,
    "latex_bytes": {
     "pdf": 62980,
     "svg": 15644,
     "png": 31640
    },
-   "tectonic_s": 1.994,
-   "typst_s": 0.037,
+   "tectonic_s": 3.805,
+   "typst_s": 0.047,
    "typst_bytes": {
     "pdf": 11958,
     "svg": 33910,
@@ -2129,14 +2370,14 @@
   {
    "tool": "dipole_characteristic",
    "example": "lamp_operating_point_french",
-   "pdflatex_s": 0.935,
+   "pdflatex_s": 1.046,
    "latex_bytes": {
     "pdf": 67258,
     "svg": 26206,
     "png": 39733
    },
-   "tectonic_s": 2.123,
-   "typst_s": 0.045,
+   "tectonic_s": 2.05,
+   "typst_s": 0.058,
    "typst_bytes": {
     "pdf": 14970,
     "svg": 53288,
@@ -2148,14 +2389,14 @@
   {
    "tool": "dipole_characteristic",
    "example": "led_with_its_resistor",
-   "pdflatex_s": 0.931,
+   "pdflatex_s": 1.212,
    "latex_bytes": {
     "pdf": 64848,
     "svg": 28630,
     "png": 51321
    },
-   "tectonic_s": 2.133,
-   "typst_s": 0.045,
+   "tectonic_s": 2.982,
+   "typst_s": 0.065,
    "typst_bytes": {
     "pdf": 16713,
     "svg": 58455,
@@ -2167,14 +2408,14 @@
   {
    "tool": "dipole_characteristic",
    "example": "measured_generator_fit",
-   "pdflatex_s": 0.882,
+   "pdflatex_s": 1.432,
    "latex_bytes": {
     "pdf": 57662,
     "svg": 19122,
     "png": 22708
    },
-   "tectonic_s": 1.89,
-   "typst_s": 0.033,
+   "tectonic_s": 2.8,
+   "typst_s": 0.051,
    "typst_bytes": {
     "pdf": 12435,
     "svg": 41517,
@@ -2186,14 +2427,14 @@
   {
    "tool": "dipole_characteristic",
    "example": "motor_and_generator_statement",
-   "pdflatex_s": 0.739,
+   "pdflatex_s": 1.259,
    "latex_bytes": {
     "pdf": 59970,
     "svg": 17147,
     "png": 22634
    },
-   "tectonic_s": 1.838,
-   "typst_s": 0.041,
+   "tectonic_s": 2.7,
+   "typst_s": 0.066,
    "typst_bytes": {
     "pdf": 12401,
     "svg": 39243,
@@ -2205,14 +2446,14 @@
   {
    "tool": "dipole_characteristic",
    "example": "resistor_measured_french",
-   "pdflatex_s": 0.742,
+   "pdflatex_s": 1.077,
    "latex_bytes": {
     "pdf": 55605,
     "svg": 14825,
     "png": 27517
    },
-   "tectonic_s": 2.073,
-   "typst_s": 0.033,
+   "tectonic_s": 3.362,
+   "typst_s": 0.055,
    "typst_bytes": {
     "pdf": 11237,
     "svg": 31425,
@@ -2224,14 +2465,14 @@
   {
    "tool": "dipole_characteristic",
    "example": "zener_diode",
-   "pdflatex_s": 0.729,
+   "pdflatex_s": 1.032,
    "latex_bytes": {
     "pdf": 58713,
     "svg": 12833,
     "png": 18314
    },
-   "tectonic_s": 1.973,
-   "typst_s": 0.034,
+   "tectonic_s": 3.355,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 11006,
     "svg": 27807,
@@ -2242,15 +2483,34 @@
   },
   {
    "tool": "distribution_board",
+   "example": "complete",
+   "pdflatex_s": 1.322,
+   "latex_bytes": {
+    "pdf": 193954,
+    "svg": 71380,
+    "png": 76545
+   },
+   "tectonic_s": 3.319,
+   "typst_s": 0.075,
+   "typst_bytes": {
+    "pdf": 31556,
+    "svg": 150492,
+    "png": 76677
+   },
+   "diff": 0.91,
+   "ink": 0.28
+  },
+  {
+   "tool": "distribution_board",
    "example": "flat_french",
-   "pdflatex_s": 0.84,
+   "pdflatex_s": 1.543,
    "latex_bytes": {
     "pdf": 129972,
     "svg": 79865,
     "png": 83656
    },
-   "tectonic_s": 1.993,
-   "typst_s": 0.075,
+   "tectonic_s": 3.19,
+   "typst_s": 0.095,
    "typst_bytes": {
     "pdf": 27284,
     "svg": 148863,
@@ -2262,18 +2522,18 @@
   {
    "tool": "distribution_board",
    "example": "flat_panel_french",
-   "pdflatex_s": 0.983,
+   "pdflatex_s": 1.124,
    "latex_bytes": {
-    "pdf": 83621,
-    "svg": 59772,
-    "png": 57083
+    "pdf": 83646,
+    "svg": 59770,
+    "png": 56843
    },
-   "tectonic_s": 1.969,
-   "typst_s": 0.057,
+   "tectonic_s": 3.189,
+   "typst_s": 0.105,
    "typst_bytes": {
-    "pdf": 22598,
-    "svg": 111235,
-    "png": 56674
+    "pdf": 22611,
+    "svg": 111366,
+    "png": 56540
    },
    "diff": 0.26,
    "ink": 1.02
@@ -2281,14 +2541,14 @@
   {
    "tool": "distribution_board",
    "example": "small_board_with_powers",
-   "pdflatex_s": 0.759,
+   "pdflatex_s": 0.936,
    "latex_bytes": {
     "pdf": 144071,
     "svg": 48862,
     "png": 51057
    },
-   "tectonic_s": 2.042,
-   "typst_s": 0.046,
+   "tectonic_s": 3.589,
+   "typst_s": 0.068,
    "typst_bytes": {
     "pdf": 24061,
     "svg": 107526,
@@ -2300,14 +2560,14 @@
   {
    "tool": "distribution_board",
    "example": "statement_french",
-   "pdflatex_s": 0.88,
+   "pdflatex_s": 1.105,
    "latex_bytes": {
     "pdf": 127601,
     "svg": 53410,
     "png": 53596
    },
-   "tectonic_s": 1.933,
-   "typst_s": 0.053,
+   "tectonic_s": 2.741,
+   "typst_s": 0.056,
    "typst_bytes": {
     "pdf": 22872,
     "svg": 105411,
@@ -2319,14 +2579,14 @@
   {
    "tool": "distribution_board",
    "example": "uk_consumer_unit",
-   "pdflatex_s": 0.901,
+   "pdflatex_s": 1.222,
    "latex_bytes": {
     "pdf": 121151,
     "svg": 52714,
     "png": 56415
    },
-   "tectonic_s": 2.25,
-   "typst_s": 0.055,
+   "tectonic_s": 3.272,
+   "typst_s": 0.06,
    "typst_bytes": {
     "pdf": 22273,
     "svg": 101714,
@@ -2338,14 +2598,14 @@
   {
    "tool": "electric_field",
    "example": "capacitor_gap_to_find_french",
-   "pdflatex_s": 0.849,
+   "pdflatex_s": 0.961,
    "latex_bytes": {
     "pdf": 48133,
     "svg": 17632,
     "png": 17129
    },
-   "tectonic_s": 1.968,
-   "typst_s": 0.035,
+   "tectonic_s": 2.927,
+   "typst_s": 0.051,
    "typst_bytes": {
     "pdf": 9178,
     "svg": 33147,
@@ -2357,14 +2617,14 @@
   {
    "tool": "electric_field",
    "example": "capacitor_potentials",
-   "pdflatex_s": 0.82,
+   "pdflatex_s": 1.292,
    "latex_bytes": {
     "pdf": 52451,
     "svg": 31410,
     "png": 40491
    },
-   "tectonic_s": 1.863,
-   "typst_s": 0.043,
+   "tectonic_s": 3.071,
+   "typst_s": 0.076,
    "typst_bytes": {
     "pdf": 13960,
     "svg": 66184,
@@ -2376,14 +2636,14 @@
   {
    "tool": "electric_field",
    "example": "charged_pendulum",
-   "pdflatex_s": 0.829,
+   "pdflatex_s": 1.013,
    "latex_bytes": {
     "pdf": 41843,
     "svg": 29546,
     "png": 39880
    },
-   "tectonic_s": 2.119,
-   "typst_s": 0.044,
+   "tectonic_s": 2.951,
+   "typst_s": 0.051,
    "typst_bytes": {
     "pdf": 14047,
     "svg": 63008,
@@ -2394,15 +2654,34 @@
   },
   {
    "tool": "electric_field",
+   "example": "complete",
+   "pdflatex_s": 1.288,
+   "latex_bytes": {
+    "pdf": 94820,
+    "svg": 51931,
+    "png": 172476
+   },
+   "tectonic_s": 3.194,
+   "typst_s": 0.051,
+   "typst_bytes": {
+    "pdf": 20414,
+    "svg": 79890,
+    "png": 172969
+   },
+   "diff": 0.05,
+   "ink": 0.01
+  },
+  {
+   "tool": "electric_field",
    "example": "dipole_couple",
-   "pdflatex_s": 0.946,
+   "pdflatex_s": 1.359,
    "latex_bytes": {
     "pdf": 66427,
     "svg": 22865,
     "png": 31457
    },
-   "tectonic_s": 1.802,
-   "typst_s": 0.034,
+   "tectonic_s": 3.609,
+   "typst_s": 0.063,
    "typst_bytes": {
     "pdf": 13267,
     "svg": 48063,
@@ -2414,14 +2693,14 @@
   {
    "tool": "electric_field",
    "example": "dipole_field",
-   "pdflatex_s": 0.809,
+   "pdflatex_s": 1.142,
    "latex_bytes": {
     "pdf": 106348,
     "svg": 47511,
     "png": 165959
    },
-   "tectonic_s": 2.281,
-   "typst_s": 0.049,
+   "tectonic_s": 2.739,
+   "typst_s": 0.07,
    "typst_bytes": {
     "pdf": 19566,
     "svg": 74776,
@@ -2433,33 +2712,33 @@
   {
    "tool": "electric_field",
    "example": "field_at_a_point",
-   "pdflatex_s": 0.811,
+   "pdflatex_s": 0.783,
    "latex_bytes": {
-    "pdf": 57799,
-    "svg": 23006,
-    "png": 34784
+    "pdf": 57776,
+    "svg": 22905,
+    "png": 34681
    },
-   "tectonic_s": 2.04,
-   "typst_s": 0.034,
+   "tectonic_s": 2.504,
+   "typst_s": 0.05,
    "typst_bytes": {
-    "pdf": 11640,
-    "svg": 49159,
-    "png": 34671
+    "pdf": 11601,
+    "svg": 48850,
+    "png": 34537
    },
    "diff": 1.84,
-   "ink": 1.16
+   "ink": 1.17
   },
   {
    "tool": "electric_field",
    "example": "millikan_drop",
-   "pdflatex_s": 0.93,
+   "pdflatex_s": 1.198,
    "latex_bytes": {
     "pdf": 66621,
     "svg": 30330,
     "png": 27337
    },
-   "tectonic_s": 1.901,
-   "typst_s": 0.037,
+   "tectonic_s": 3.272,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 13575,
     "svg": 65433,
@@ -2471,14 +2750,14 @@
   {
    "tool": "electric_field",
    "example": "quadrupole",
-   "pdflatex_s": 0.828,
+   "pdflatex_s": 1.247,
    "latex_bytes": {
     "pdf": 49950,
     "svg": 32234,
     "png": 129599
    },
-   "tectonic_s": 1.874,
-   "typst_s": 0.038,
+   "tectonic_s": 3.049,
+   "typst_s": 0.072,
    "typst_bytes": {
     "pdf": 11708,
     "svg": 40289,
@@ -2490,14 +2769,14 @@
   {
    "tool": "electric_field",
    "example": "rod_statement_french",
-   "pdflatex_s": 0.771,
+   "pdflatex_s": 1.578,
    "latex_bytes": {
     "pdf": 41855,
     "svg": 15651,
     "png": 26119
    },
-   "tectonic_s": 1.849,
-   "typst_s": 0.031,
+   "tectonic_s": 3.396,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 10099,
     "svg": 35917,
@@ -2509,18 +2788,18 @@
   {
    "tool": "electric_field",
    "example": "triangle_statement",
-   "pdflatex_s": 0.704,
+   "pdflatex_s": 1.285,
    "latex_bytes": {
-    "pdf": 38812,
+    "pdf": 38843,
     "svg": 10993,
-    "png": 28393
+    "png": 27864
    },
-   "tectonic_s": 1.699,
-   "typst_s": 0.029,
+   "tectonic_s": 2.559,
+   "typst_s": 0.04,
    "typst_bytes": {
-    "pdf": 8633,
-    "svg": 24992,
-    "png": 26427
+    "pdf": 8651,
+    "svg": 24989,
+    "png": 25995
    },
    "diff": 0.0,
    "ink": 0.0
@@ -2528,14 +2807,14 @@
   {
    "tool": "electric_field",
    "example": "two_like_charges",
-   "pdflatex_s": 0.74,
+   "pdflatex_s": 1.318,
    "latex_bytes": {
     "pdf": 57780,
     "svg": 24232,
     "png": 77158
    },
-   "tectonic_s": 2.009,
-   "typst_s": 0.036,
+   "tectonic_s": 3.457,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 11106,
     "svg": 43240,
@@ -2547,14 +2826,14 @@
   {
    "tool": "electrical_plan",
    "example": "bedroom_two_way",
-   "pdflatex_s": 0.942,
+   "pdflatex_s": 1.01,
    "latex_bytes": {
     "pdf": 99396,
     "svg": 39067,
     "png": 49160
    },
-   "tectonic_s": 1.98,
-   "typst_s": 0.031,
+   "tectonic_s": 3.331,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 18249,
     "svg": 69307,
@@ -2565,15 +2844,34 @@
   },
   {
    "tool": "electrical_plan",
+   "example": "complete",
+   "pdflatex_s": 1.499,
+   "latex_bytes": {
+    "pdf": 61285,
+    "svg": 48478,
+    "png": 66254
+   },
+   "tectonic_s": 4.274,
+   "typst_s": 0.081,
+   "typst_bytes": {
+    "pdf": 18125,
+    "svg": 85686,
+    "png": 66662
+   },
+   "diff": 0.5,
+   "ink": 0.0
+  },
+  {
+   "tool": "electrical_plan",
    "example": "corridor_three_switches",
-   "pdflatex_s": 0.817,
+   "pdflatex_s": 1.47,
    "latex_bytes": {
     "pdf": 74350,
     "svg": 31139,
     "png": 41553
    },
-   "tectonic_s": 2.03,
-   "typst_s": 0.033,
+   "tectonic_s": 3.846,
+   "typst_s": 0.055,
    "typst_bytes": {
     "pdf": 14574,
     "svg": 50875,
@@ -2585,14 +2883,14 @@
   {
    "tool": "electrical_plan",
    "example": "flat_french",
-   "pdflatex_s": 1.078,
+   "pdflatex_s": 1.11,
    "latex_bytes": {
     "pdf": 110411,
     "svg": 88594,
     "png": 124780
    },
-   "tectonic_s": 2.416,
-   "typst_s": 0.055,
+   "tectonic_s": 3.634,
+   "typst_s": 0.086,
    "typst_bytes": {
     "pdf": 26624,
     "svg": 138646,
@@ -2604,14 +2902,14 @@
   {
    "tool": "electrical_plan",
    "example": "plan_to_complete_french",
-   "pdflatex_s": 0.822,
+   "pdflatex_s": 1.108,
    "latex_bytes": {
     "pdf": 55965,
     "svg": 32536,
     "png": 36176
    },
-   "tectonic_s": 1.862,
-   "typst_s": 0.036,
+   "tectonic_s": 3.434,
+   "typst_s": 0.052,
    "typst_bytes": {
     "pdf": 12586,
     "svg": 58295,
@@ -2623,14 +2921,14 @@
   {
    "tool": "electrochemical_cell",
    "example": "brine_french",
-   "pdflatex_s": 0.836,
+   "pdflatex_s": 1.38,
    "latex_bytes": {
     "pdf": 56440,
     "svg": 26020,
     "png": 32880
    },
-   "tectonic_s": 1.792,
-   "typst_s": 0.047,
+   "tectonic_s": 3.416,
+   "typst_s": 0.06,
    "typst_bytes": {
     "pdf": 13894,
     "svg": 47093,
@@ -2641,15 +2939,34 @@
   },
   {
    "tool": "electrochemical_cell",
+   "example": "complete",
+   "pdflatex_s": 1.297,
+   "latex_bytes": {
+    "pdf": 90474,
+    "svg": 46639,
+    "png": 69378
+   },
+   "tectonic_s": 2.752,
+   "typst_s": 0.055,
+   "typst_bytes": {
+    "pdf": 23157,
+    "svg": 101827,
+    "png": 70950
+   },
+   "diff": 1.24,
+   "ink": 0.99
+  },
+  {
+   "tool": "electrochemical_cell",
    "example": "copper_refining",
-   "pdflatex_s": 0.804,
+   "pdflatex_s": 1.369,
    "latex_bytes": {
     "pdf": 54888,
     "svg": 17019,
     "png": 24770
    },
-   "tectonic_s": 2.033,
-   "typst_s": 0.034,
+   "tectonic_s": 3.762,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 11937,
     "svg": 34929,
@@ -2661,14 +2978,14 @@
   {
    "tool": "electrochemical_cell",
    "example": "copper_sulfate_electrolysis",
-   "pdflatex_s": 0.918,
+   "pdflatex_s": 1.245,
    "latex_bytes": {
     "pdf": 66791,
     "svg": 37212,
     "png": 48580
    },
-   "tectonic_s": 2.096,
-   "typst_s": 0.047,
+   "tectonic_s": 2.539,
+   "typst_s": 0.078,
    "typst_bytes": {
     "pdf": 18279,
     "svg": 81162,
@@ -2680,14 +2997,14 @@
   {
    "tool": "electrochemical_cell",
    "example": "daniell_cell",
-   "pdflatex_s": 0.851,
+   "pdflatex_s": 1.064,
    "latex_bytes": {
     "pdf": 66159,
     "svg": 44015,
     "png": 66725
    },
-   "tectonic_s": 1.812,
-   "typst_s": 0.047,
+   "tectonic_s": 2.983,
+   "typst_s": 0.074,
    "typst_bytes": {
     "pdf": 20595,
     "svg": 96151,
@@ -2699,14 +3016,14 @@
   {
    "tool": "electrochemical_cell",
    "example": "daniell_statement_french",
-   "pdflatex_s": 0.792,
+   "pdflatex_s": 1.124,
    "latex_bytes": {
     "pdf": 62535,
     "svg": 28583,
     "png": 36476
    },
-   "tectonic_s": 1.945,
-   "typst_s": 0.032,
+   "tectonic_s": 2.27,
+   "typst_s": 0.071,
    "typst_bytes": {
     "pdf": 15979,
     "svg": 66577,
@@ -2718,14 +3035,14 @@
   {
    "tool": "electrochemical_cell",
    "example": "gamma_rule",
-   "pdflatex_s": 0.883,
+   "pdflatex_s": 0.958,
    "latex_bytes": {
     "pdf": 120956,
     "svg": 48909,
     "png": 63499
    },
-   "tectonic_s": 1.979,
-   "typst_s": 0.052,
+   "tectonic_s": 3.231,
+   "typst_s": 0.055,
    "typst_bytes": {
     "pdf": 23260,
     "svg": 107137,
@@ -2737,14 +3054,14 @@
   {
    "tool": "electrochemical_cell",
    "example": "hydrogen_electrode",
-   "pdflatex_s": 0.903,
+   "pdflatex_s": 0.909,
    "latex_bytes": {
     "pdf": 90286,
     "svg": 48007,
     "png": 69138
    },
-   "tectonic_s": 1.787,
-   "typst_s": 0.054,
+   "tectonic_s": 3.275,
+   "typst_s": 0.07,
    "typst_bytes": {
     "pdf": 23234,
     "svg": 105803,
@@ -2756,14 +3073,14 @@
   {
    "tool": "electrochemical_cell",
    "example": "porous_wall_french",
-   "pdflatex_s": 0.752,
+   "pdflatex_s": 1.212,
    "latex_bytes": {
     "pdf": 72346,
     "svg": 48770,
     "png": 71781
    },
-   "tectonic_s": 2.097,
-   "typst_s": 0.058,
+   "tectonic_s": 3.314,
+   "typst_s": 0.066,
    "typst_bytes": {
     "pdf": 22529,
     "svg": 109743,
@@ -2775,14 +3092,14 @@
   {
    "tool": "electrochemical_cell",
    "example": "potential_scale_french",
-   "pdflatex_s": 0.932,
+   "pdflatex_s": 1.202,
    "latex_bytes": {
     "pdf": 116182,
     "svg": 45727,
     "png": 55998
    },
-   "tectonic_s": 2.174,
-   "typst_s": 0.045,
+   "tectonic_s": 3.238,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 23312,
     "svg": 99079,
@@ -2794,14 +3111,14 @@
   {
    "tool": "electrochemical_cell",
    "example": "water_electrolyser_french",
-   "pdflatex_s": 0.958,
+   "pdflatex_s": 1.212,
    "latex_bytes": {
     "pdf": 65461,
     "svg": 39431,
     "png": 47598
    },
-   "tectonic_s": 1.964,
-   "typst_s": 0.039,
+   "tectonic_s": 2.558,
+   "typst_s": 0.097,
    "typst_bytes": {
     "pdf": 17962,
     "svg": 78644,
@@ -2813,14 +3130,14 @@
   {
    "tool": "energy_profile",
    "example": "bond_energies_french",
-   "pdflatex_s": 0.716,
+   "pdflatex_s": 1.201,
    "latex_bytes": {
     "pdf": 59762,
     "svg": 25789,
     "png": 38709
    },
-   "tectonic_s": 1.634,
-   "typst_s": 0.035,
+   "tectonic_s": 2.889,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 14051,
     "svg": 58644,
@@ -2832,14 +3149,14 @@
   {
    "tool": "energy_profile",
    "example": "born_haber_sodium_chloride",
-   "pdflatex_s": 1.041,
+   "pdflatex_s": 1.46,
    "latex_bytes": {
     "pdf": 68145,
     "svg": 50537,
     "png": 80876
    },
-   "tectonic_s": 1.673,
-   "typst_s": 0.04,
+   "tectonic_s": 3.587,
+   "typst_s": 0.084,
    "typst_bytes": {
     "pdf": 20952,
     "svg": 111490,
@@ -2851,33 +3168,52 @@
   {
    "tool": "energy_profile",
    "example": "catalysed_french",
-   "pdflatex_s": 0.903,
+   "pdflatex_s": 1.056,
    "latex_bytes": {
-    "pdf": 70236,
-    "svg": 36193,
-    "png": 60328
+    "pdf": 70243,
+    "svg": 36191,
+    "png": 60020
    },
-   "tectonic_s": 1.794,
-   "typst_s": 0.029,
+   "tectonic_s": 2.666,
+   "typst_s": 0.05,
    "typst_bytes": {
-    "pdf": 16515,
-    "svg": 73726,
-    "png": 60837
+    "pdf": 16526,
+    "svg": 73727,
+    "png": 60376
    },
    "diff": 0.59,
    "ink": 0.47
   },
   {
    "tool": "energy_profile",
+   "example": "complete",
+   "pdflatex_s": 1.517,
+   "latex_bytes": {
+    "pdf": 136890,
+    "svg": 56334,
+    "png": 82226
+   },
+   "tectonic_s": 3.048,
+   "typst_s": 0.066,
+   "typst_bytes": {
+    "pdf": 25120,
+    "svg": 116931,
+    "png": 81029
+   },
+   "diff": 0.3,
+   "ink": 0.16
+  },
+  {
+   "tool": "energy_profile",
    "example": "endothermic_without_values_french",
-   "pdflatex_s": 0.895,
+   "pdflatex_s": 1.357,
    "latex_bytes": {
     "pdf": 42692,
     "svg": 20341,
     "png": 39114
    },
-   "tectonic_s": 1.93,
-   "typst_s": 0.028,
+   "tectonic_s": 3.237,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 11647,
     "svg": 37601,
@@ -2889,14 +3225,14 @@
   {
    "tool": "energy_profile",
    "example": "hess_carbon_monoxide_french",
-   "pdflatex_s": 0.9,
+   "pdflatex_s": 1.11,
    "latex_bytes": {
     "pdf": 57387,
     "svg": 21323,
     "png": 39324
    },
-   "tectonic_s": 1.8,
-   "typst_s": 0.033,
+   "tectonic_s": 3.593,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 11864,
     "svg": 49861,
@@ -2908,33 +3244,33 @@
   {
    "tool": "energy_profile",
    "example": "hydrogen_iodide",
-   "pdflatex_s": 0.717,
+   "pdflatex_s": 0.952,
    "latex_bytes": {
-    "pdf": 64493,
-    "svg": 27560,
-    "png": 45901
+    "pdf": 64496,
+    "svg": 27563,
+    "png": 46538
    },
-   "tectonic_s": 1.939,
-   "typst_s": 0.034,
+   "tectonic_s": 2.399,
+   "typst_s": 0.039,
    "typst_bytes": {
-    "pdf": 14831,
+    "pdf": 14834,
     "svg": 59355,
-    "png": 46353
+    "png": 46984
    },
-   "diff": 0.63,
-   "ink": 0.33
+   "diff": 0.61,
+   "ink": 0.41
   },
   {
    "tool": "energy_profile",
    "example": "two_steps",
-   "pdflatex_s": 0.919,
+   "pdflatex_s": 1.411,
    "latex_bytes": {
     "pdf": 69365,
     "svg": 33470,
     "png": 52401
    },
-   "tectonic_s": 1.911,
-   "typst_s": 0.037,
+   "tectonic_s": 2.826,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 17552,
     "svg": 72855,
@@ -2946,14 +3282,14 @@
   {
    "tool": "foundation_section",
    "example": "block_wall_quantities",
-   "pdflatex_s": 0.807,
+   "pdflatex_s": 1.244,
    "latex_bytes": {
     "pdf": 64872,
     "svg": 65593,
     "png": 69049
    },
-   "tectonic_s": 1.961,
-   "typst_s": 0.045,
+   "tectonic_s": 2.716,
+   "typst_s": 0.053,
    "typst_bytes": {
     "pdf": 20436,
     "svg": 97603,
@@ -2964,15 +3300,34 @@
   },
   {
    "tool": "foundation_section",
+   "example": "complete",
+   "pdflatex_s": 1.078,
+   "latex_bytes": {
+    "pdf": 85603,
+    "svg": 68862,
+    "png": 62700
+   },
+   "tectonic_s": 3.446,
+   "typst_s": 0.056,
+   "typst_bytes": {
+    "pdf": 22904,
+    "svg": 103877,
+    "png": 65417
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "foundation_section",
    "example": "concrete_wall_slab_comma",
-   "pdflatex_s": 1.111,
+   "pdflatex_s": 1.945,
    "latex_bytes": {
     "pdf": 74825,
     "svg": 112464,
     "png": 133393
    },
-   "tectonic_s": 2.457,
-   "typst_s": 0.066,
+   "tectonic_s": 3.633,
+   "typst_s": 0.075,
    "typst_bytes": {
     "pdf": 27950,
     "svg": 142586,
@@ -2984,14 +3339,14 @@
   {
    "tool": "foundation_section",
    "example": "numbered_statement",
-   "pdflatex_s": 0.862,
+   "pdflatex_s": 1.151,
    "latex_bytes": {
     "pdf": 91392,
     "svg": 88089,
     "png": 84719
    },
-   "tectonic_s": 2.114,
-   "typst_s": 0.064,
+   "tectonic_s": 3.867,
+   "typst_s": 0.072,
    "typst_bytes": {
     "pdf": 26229,
     "svg": 108553,
@@ -3003,14 +3358,14 @@
   {
    "tool": "foundation_section",
    "example": "rubble_wall_flat_footing",
-   "pdflatex_s": 0.814,
+   "pdflatex_s": 1.098,
    "latex_bytes": {
     "pdf": 65534,
     "svg": 64375,
     "png": 81159
    },
-   "tectonic_s": 1.918,
-   "typst_s": 0.046,
+   "tectonic_s": 3.967,
+   "typst_s": 0.069,
    "typst_bytes": {
     "pdf": 20501,
     "svg": 94682,
@@ -3022,14 +3377,14 @@
   {
    "tool": "geometry2d",
    "example": "circumcircle",
-   "pdflatex_s": 0.76,
+   "pdflatex_s": 1.033,
    "latex_bytes": {
     "pdf": 16528,
     "svg": 9496,
     "png": 42429
    },
-   "tectonic_s": 1.98,
-   "typst_s": 0.03,
+   "tectonic_s": 2.716,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 8318,
     "svg": 18527,
@@ -3040,15 +3395,34 @@
   },
   {
    "tool": "geometry2d",
+   "example": "complete",
+   "pdflatex_s": 1.773,
+   "latex_bytes": {
+    "pdf": 16303,
+    "svg": 9218,
+    "png": 49492
+   },
+   "tectonic_s": 2.414,
+   "typst_s": 0.047,
+   "typst_bytes": {
+    "pdf": 8256,
+    "svg": 17537,
+    "png": 49622
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "geometry2d",
    "example": "hexagon_and_sector",
-   "pdflatex_s": 0.936,
+   "pdflatex_s": 0.973,
    "latex_bytes": {
     "pdf": 36681,
     "svg": 12556,
     "png": 39946
    },
-   "tectonic_s": 2.051,
-   "typst_s": 0.037,
+   "tectonic_s": 3.099,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 9259,
     "svg": 26887,
@@ -3060,14 +3434,14 @@
   {
    "tool": "geometry2d",
    "example": "incircle_and_bisectors",
-   "pdflatex_s": 0.906,
+   "pdflatex_s": 1.19,
    "latex_bytes": {
     "pdf": 12798,
     "svg": 8225,
     "png": 35694
    },
-   "tectonic_s": 1.763,
-   "typst_s": 0.033,
+   "tectonic_s": 2.982,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 7678,
     "svg": 15900,
@@ -3079,14 +3453,14 @@
   {
    "tool": "geometry2d",
    "example": "pythagoras",
-   "pdflatex_s": 0.895,
+   "pdflatex_s": 1.403,
    "latex_bytes": {
     "pdf": 52481,
     "svg": 10965,
     "png": 18376
    },
-   "tectonic_s": 1.864,
-   "typst_s": 0.034,
+   "tectonic_s": 3.236,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 8965,
     "svg": 27508,
@@ -3098,14 +3472,14 @@
   {
    "tool": "geometry2d",
    "example": "rotation",
-   "pdflatex_s": 0.751,
+   "pdflatex_s": 1.209,
    "latex_bytes": {
     "pdf": 62856,
     "svg": 18028,
     "png": 25638
    },
-   "tectonic_s": 1.987,
-   "typst_s": 0.049,
+   "tectonic_s": 3.643,
+   "typst_s": 0.07,
    "typst_bytes": {
     "pdf": 11912,
     "svg": 35256,
@@ -3117,14 +3491,14 @@
   {
    "tool": "geometry2d",
    "example": "tangents_from_a_point",
-   "pdflatex_s": 0.727,
+   "pdflatex_s": 0.911,
    "latex_bytes": {
     "pdf": 61196,
     "svg": 10563,
     "png": 34861
    },
-   "tectonic_s": 2.002,
-   "typst_s": 0.028,
+   "tectonic_s": 2.731,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 8932,
     "svg": 23276,
@@ -3136,14 +3510,14 @@
   {
    "tool": "geometry2d",
    "example": "vectors_parallelogram",
-   "pdflatex_s": 0.708,
+   "pdflatex_s": 1.051,
    "latex_bytes": {
     "pdf": 28536,
     "svg": 8481,
     "png": 20319
    },
-   "tectonic_s": 1.909,
-   "typst_s": 0.026,
+   "tectonic_s": 3.252,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 7994,
     "svg": 16536,
@@ -3155,14 +3529,14 @@
   {
    "tool": "geometry3d",
    "example": "axes_plane",
-   "pdflatex_s": 0.897,
+   "pdflatex_s": 1.312,
    "latex_bytes": {
     "pdf": 9887,
     "svg": 8931,
     "png": 22039
    },
-   "tectonic_s": 2.001,
-   "typst_s": 0.027,
+   "tectonic_s": 2.472,
+   "typst_s": 0.03,
    "typst_bytes": {
     "pdf": 8197,
     "svg": 19211,
@@ -3173,15 +3547,34 @@
   },
   {
    "tool": "geometry3d",
+   "example": "complete",
+   "pdflatex_s": 1.133,
+   "latex_bytes": {
+    "pdf": 8777,
+    "svg": 6526,
+    "png": 41420
+   },
+   "tectonic_s": 3.101,
+   "typst_s": 0.039,
+   "typst_bytes": {
+    "pdf": 7287,
+    "svg": 14082,
+    "png": 40679
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "geometry3d",
    "example": "cone_section",
-   "pdflatex_s": 0.948,
+   "pdflatex_s": 1.204,
    "latex_bytes": {
     "pdf": 10334,
     "svg": 13056,
     "png": 28007
    },
-   "tectonic_s": 1.911,
-   "typst_s": 0.024,
+   "tectonic_s": 3.132,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 8511,
     "svg": 17050,
@@ -3193,14 +3586,14 @@
   {
    "tool": "geometry3d",
    "example": "cube_diagonal",
-   "pdflatex_s": 0.703,
+   "pdflatex_s": 0.941,
    "latex_bytes": {
     "pdf": 9796,
     "svg": 10355,
     "png": 26956
    },
-   "tectonic_s": 1.967,
-   "typst_s": 0.026,
+   "tectonic_s": 3.09,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 8302,
     "svg": 23453,
@@ -3212,14 +3605,14 @@
   {
    "tool": "geometry3d",
    "example": "cube_section",
-   "pdflatex_s": 0.72,
+   "pdflatex_s": 0.991,
    "latex_bytes": {
     "pdf": 11376,
     "svg": 15121,
     "png": 25946
    },
-   "tectonic_s": 1.759,
-   "typst_s": 0.034,
+   "tectonic_s": 2.546,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 9823,
     "svg": 33572,
@@ -3231,14 +3624,14 @@
   {
    "tool": "geometry3d",
    "example": "cylinder",
-   "pdflatex_s": 0.928,
+   "pdflatex_s": 0.944,
    "latex_bytes": {
     "pdf": 13000,
     "svg": 10167,
     "png": 16768
    },
-   "tectonic_s": 2.086,
-   "typst_s": 0.022,
+   "tectonic_s": 2.439,
+   "typst_s": 0.065,
    "typst_bytes": {
     "pdf": 8024,
     "svg": 11518,
@@ -3250,14 +3643,14 @@
   {
    "tool": "geometry3d",
    "example": "frustum",
-   "pdflatex_s": 0.892,
+   "pdflatex_s": 1.744,
    "latex_bytes": {
     "pdf": 12878,
     "svg": 8611,
     "png": 22606
    },
-   "tectonic_s": 1.737,
-   "typst_s": 0.027,
+   "tectonic_s": 3.122,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 7783,
     "svg": 10369,
@@ -3269,14 +3662,14 @@
   {
    "tool": "geometry3d",
    "example": "prism",
-   "pdflatex_s": 0.907,
+   "pdflatex_s": 1.127,
    "latex_bytes": {
     "pdf": 12419,
     "svg": 9302,
     "png": 22696
    },
-   "tectonic_s": 2.074,
-   "typst_s": 0.03,
+   "tectonic_s": 2.962,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 8180,
     "svg": 19163,
@@ -3288,14 +3681,14 @@
   {
    "tool": "geometry3d",
    "example": "pyramid",
-   "pdflatex_s": 0.898,
+   "pdflatex_s": 0.929,
    "latex_bytes": {
     "pdf": 8835,
     "svg": 6953,
     "png": 31281
    },
-   "tectonic_s": 2.007,
-   "typst_s": 0.024,
+   "tectonic_s": 2.988,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 7171,
     "svg": 15414,
@@ -3307,14 +3700,14 @@
   {
    "tool": "geometry3d",
    "example": "sphere",
-   "pdflatex_s": 0.789,
+   "pdflatex_s": 2.415,
    "latex_bytes": {
     "pdf": 10530,
     "svg": 14802,
     "png": 34363
    },
-   "tectonic_s": 2.058,
-   "typst_s": 0.028,
+   "tectonic_s": 2.492,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 8692,
     "svg": 14738,
@@ -3326,13 +3719,13 @@
   {
    "tool": "geometry3d",
    "example": "tetrahedron",
-   "pdflatex_s": 0.865,
+   "pdflatex_s": 0.94,
    "latex_bytes": {
     "pdf": 8353,
     "svg": 5016,
     "png": 18946
    },
-   "tectonic_s": 1.986,
+   "tectonic_s": 2.839,
    "typst_s": 0.027,
    "typst_bytes": {
     "pdf": 6757,
@@ -3345,14 +3738,14 @@
   {
    "tool": "geometry3d",
    "example": "vectors",
-   "pdflatex_s": 0.751,
+   "pdflatex_s": 0.962,
    "latex_bytes": {
     "pdf": 12623,
     "svg": 7698,
     "png": 15554
    },
-   "tectonic_s": 1.999,
-   "typst_s": 0.034,
+   "tectonic_s": 2.518,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 7606,
     "svg": 15487,
@@ -3364,14 +3757,14 @@
   {
    "tool": "grain_size",
    "example": "beach_sand_folk_ward",
-   "pdflatex_s": 1.058,
+   "pdflatex_s": 1.187,
    "latex_bytes": {
     "pdf": 124840,
     "svg": 108800,
     "png": 132094
    },
-   "tectonic_s": 2.242,
-   "typst_s": 0.073,
+   "tectonic_s": 4.359,
+   "typst_s": 0.128,
    "typst_bytes": {
     "pdf": 36951,
     "svg": 218078,
@@ -3383,14 +3776,14 @@
   {
    "tool": "grain_size",
    "example": "clay_hydrometer_and_gravel",
-   "pdflatex_s": 0.888,
+   "pdflatex_s": 1.317,
    "latex_bytes": {
     "pdf": 136637,
     "svg": 161938,
     "png": 237840
    },
-   "tectonic_s": 2.461,
-   "typst_s": 0.108,
+   "tectonic_s": 4.519,
+   "typst_s": 0.176,
    "typst_bytes": {
     "pdf": 46448,
     "svg": 299553,
@@ -3401,15 +3794,34 @@
   },
   {
    "tool": "grain_size",
+   "example": "complete",
+   "pdflatex_s": 1.361,
+   "latex_bytes": {
+    "pdf": 155033,
+    "svg": 154446,
+    "png": 215046
+   },
+   "tectonic_s": 4.636,
+   "typst_s": 0.148,
+   "typst_bytes": {
+    "pdf": 43865,
+    "svg": 296540,
+    "png": 218522
+   },
+   "diff": 2.49,
+   "ink": 3.63
+  },
+  {
+   "tool": "grain_size",
    "example": "fine_soils_french_chart",
-   "pdflatex_s": 0.973,
+   "pdflatex_s": 1.301,
    "latex_bytes": {
     "pdf": 120213,
     "svg": 74764,
     "png": 97474
    },
-   "tectonic_s": 2.066,
-   "typst_s": 0.069,
+   "tectonic_s": 2.474,
+   "typst_s": 0.113,
    "typst_bytes": {
     "pdf": 30120,
     "svg": 154488,
@@ -3421,33 +3833,33 @@
   {
    "tool": "grain_size",
    "example": "lateritic_gravel_gtr",
-   "pdflatex_s": 1.106,
+   "pdflatex_s": 1.245,
    "latex_bytes": {
-    "pdf": 157813,
-    "svg": 154985,
-    "png": 212839
+    "pdf": 157906,
+    "svg": 155295,
+    "png": 214273
    },
-   "tectonic_s": 2.293,
-   "typst_s": 0.114,
+   "tectonic_s": 3.534,
+   "typst_s": 0.123,
    "typst_bytes": {
-    "pdf": 45676,
-    "svg": 304294,
-    "png": 215043
+    "pdf": 45744,
+    "svg": 305147,
+    "png": 216466
    },
-   "diff": 4.1,
+   "diff": 4.09,
    "ink": 4.15
   },
   {
    "tool": "grain_size",
    "example": "road_materials_astm",
-   "pdflatex_s": 1.065,
+   "pdflatex_s": 1.723,
    "latex_bytes": {
     "pdf": 135009,
     "svg": 162766,
     "png": 256928
    },
-   "tectonic_s": 2.367,
-   "typst_s": 0.093,
+   "tectonic_s": 3.86,
+   "typst_s": 0.12,
    "typst_bytes": {
     "pdf": 45710,
     "svg": 294677,
@@ -3459,14 +3871,14 @@
   {
    "tool": "grain_size",
    "example": "sandy_soil_sieve_masses",
-   "pdflatex_s": 1.051,
+   "pdflatex_s": 1.379,
    "latex_bytes": {
     "pdf": 155896,
     "svg": 154555,
     "png": 219283
    },
-   "tectonic_s": 2.089,
-   "typst_s": 0.092,
+   "tectonic_s": 4.732,
+   "typst_s": 0.175,
    "typst_bytes": {
     "pdf": 44036,
     "svg": 295718,
@@ -3478,14 +3890,14 @@
   {
    "tool": "grain_size",
    "example": "statement_sieve_analysis",
-   "pdflatex_s": 1.101,
+   "pdflatex_s": 1.648,
    "latex_bytes": {
     "pdf": 137435,
     "svg": 100087,
     "png": 147194
    },
-   "tectonic_s": 2.465,
-   "typst_s": 0.089,
+   "tectonic_s": 3.843,
+   "typst_s": 0.1,
    "typst_bytes": {
     "pdf": 32868,
     "svg": 195546,
@@ -3496,15 +3908,34 @@
   },
   {
    "tool": "graph",
+   "example": "complete",
+   "pdflatex_s": 1.34,
+   "latex_bytes": {
+    "pdf": 33944,
+    "svg": 18356,
+    "png": 37157
+   },
+   "tectonic_s": 3.221,
+   "typst_s": 0.095,
+   "typst_bytes": {
+    "pdf": 11181,
+    "svg": 35556,
+    "png": 35304
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "graph",
    "example": "directed_cycle",
-   "pdflatex_s": 0.843,
+   "pdflatex_s": 1.22,
    "latex_bytes": {
     "pdf": 7859,
     "svg": 4318,
     "png": 14312
    },
-   "tectonic_s": 2.031,
-   "typst_s": 0.031,
+   "tectonic_s": 4.786,
+   "typst_s": 0.088,
    "typst_bytes": {
     "pdf": 6562,
     "svg": 8628,
@@ -3516,14 +3947,14 @@
   {
    "tool": "graph",
    "example": "undirected_k4",
-   "pdflatex_s": 0.79,
+   "pdflatex_s": 1.258,
    "latex_bytes": {
     "pdf": 27326,
     "svg": 17909,
     "png": 22743
    },
-   "tectonic_s": 2.068,
-   "typst_s": 0.029,
+   "tectonic_s": 3.059,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 12669,
     "svg": 13216,
@@ -3535,14 +3966,14 @@
   {
    "tool": "graph",
    "example": "weighted_digraph",
-   "pdflatex_s": 0.985,
+   "pdflatex_s": 1.687,
    "latex_bytes": {
     "pdf": 33653,
     "svg": 18158,
     "png": 30425
    },
-   "tectonic_s": 2.169,
-   "typst_s": 0.05,
+   "tectonic_s": 3.428,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 11437,
     "svg": 34557,
@@ -3554,14 +3985,14 @@
   {
    "tool": "induction",
    "example": "alternator",
-   "pdflatex_s": 0.872,
+   "pdflatex_s": 1.036,
    "latex_bytes": {
     "pdf": 108984,
     "svg": 46473,
     "png": 76888
    },
-   "tectonic_s": 2.14,
-   "typst_s": 0.055,
+   "tectonic_s": 2.638,
+   "typst_s": 0.061,
    "typst_bytes": {
     "pdf": 23630,
     "svg": 99721,
@@ -3573,14 +4004,14 @@
   {
    "tool": "induction",
    "example": "changing_field",
-   "pdflatex_s": 0.854,
+   "pdflatex_s": 1.475,
    "latex_bytes": {
     "pdf": 78872,
     "svg": 29654,
     "png": 50539
    },
-   "tectonic_s": 2.078,
-   "typst_s": 0.06,
+   "tectonic_s": 3.482,
+   "typst_s": 0.088,
    "typst_bytes": {
     "pdf": 17450,
     "svg": 64821,
@@ -3591,15 +4022,34 @@
   },
   {
    "tool": "induction",
+   "example": "complete",
+   "pdflatex_s": 1.184,
+   "latex_bytes": {
+    "pdf": 38695,
+    "svg": 20822,
+    "png": 31504
+   },
+   "tectonic_s": 3.443,
+   "typst_s": 0.049,
+   "typst_bytes": {
+    "pdf": 11678,
+    "svg": 44696,
+    "png": 32273
+   },
+   "diff": 0.43,
+   "ink": 0.22
+  },
+  {
+   "tool": "induction",
    "example": "lenz_magnet_away",
-   "pdflatex_s": 0.848,
+   "pdflatex_s": 1.095,
    "latex_bytes": {
     "pdf": 81126,
     "svg": 25869,
     "png": 33941
    },
-   "tectonic_s": 1.922,
-   "typst_s": 0.042,
+   "tectonic_s": 2.938,
+   "typst_s": 0.049,
    "typst_bytes": {
     "pdf": 17878,
     "svg": 56806,
@@ -3611,14 +4061,14 @@
   {
    "tool": "induction",
    "example": "lenz_magnet_towards",
-   "pdflatex_s": 0.935,
+   "pdflatex_s": 1.408,
    "latex_bytes": {
     "pdf": 64806,
     "svg": 11570,
     "png": 16528
    },
-   "tectonic_s": 1.744,
-   "typst_s": 0.028,
+   "tectonic_s": 2.999,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 13106,
     "svg": 22039,
@@ -3630,14 +4080,14 @@
   {
    "tool": "induction",
    "example": "limit_speed_french",
-   "pdflatex_s": 0.858,
+   "pdflatex_s": 1.139,
    "latex_bytes": {
     "pdf": 47169,
     "svg": 41927,
     "png": 43139
    },
-   "tectonic_s": 2.067,
-   "typst_s": 0.041,
+   "tectonic_s": 3.031,
+   "typst_s": 0.055,
    "typst_bytes": {
     "pdf": 16807,
     "svg": 70373,
@@ -3649,14 +4099,14 @@
   {
    "tool": "induction",
    "example": "loop_statement_french",
-   "pdflatex_s": 0.992,
+   "pdflatex_s": 1.252,
    "latex_bytes": {
     "pdf": 62240,
     "svg": 38613,
     "png": 43676
    },
-   "tectonic_s": 1.992,
-   "typst_s": 0.04,
+   "tectonic_s": 3.645,
+   "typst_s": 0.093,
    "typst_bytes": {
     "pdf": 17361,
     "svg": 60115,
@@ -3668,14 +4118,14 @@
   {
    "tool": "induction",
    "example": "loop_through_a_field",
-   "pdflatex_s": 0.813,
+   "pdflatex_s": 1.009,
    "latex_bytes": {
     "pdf": 78440,
     "svg": 51424,
     "png": 87157
    },
-   "tectonic_s": 1.805,
-   "typst_s": 0.064,
+   "tectonic_s": 3.229,
+   "typst_s": 0.077,
    "typst_bytes": {
     "pdf": 22838,
     "svg": 102823,
@@ -3687,14 +4137,14 @@
   {
    "tool": "induction",
    "example": "moving_rod",
-   "pdflatex_s": 0.927,
+   "pdflatex_s": 0.97,
    "latex_bytes": {
     "pdf": 42556,
     "svg": 24041,
     "png": 34292
    },
-   "tectonic_s": 2.083,
-   "typst_s": 0.034,
+   "tectonic_s": 3.52,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 12594,
     "svg": 51338,
@@ -3706,14 +4156,14 @@
   {
    "tool": "induction",
    "example": "self_induction_french",
-   "pdflatex_s": 0.781,
+   "pdflatex_s": 1.386,
    "latex_bytes": {
     "pdf": 64917,
     "svg": 22319,
     "png": 45073
    },
-   "tectonic_s": 1.976,
-   "typst_s": 0.045,
+   "tectonic_s": 3.09,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 14534,
     "svg": 48102,
@@ -3725,14 +4175,14 @@
   {
    "tool": "induction",
    "example": "transformer",
-   "pdflatex_s": 0.921,
+   "pdflatex_s": 1.357,
    "latex_bytes": {
     "pdf": 51813,
     "svg": 25303,
     "png": 39108
    },
-   "tectonic_s": 1.92,
-   "typst_s": 0.038,
+   "tectonic_s": 2.44,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 12716,
     "svg": 55119,
@@ -3744,14 +4194,14 @@
   {
    "tool": "induction",
    "example": "triangular_flux",
-   "pdflatex_s": 0.949,
+   "pdflatex_s": 1.272,
    "latex_bytes": {
     "pdf": 63769,
     "svg": 21585,
     "png": 38209
    },
-   "tectonic_s": 1.817,
-   "typst_s": 0.04,
+   "tectonic_s": 4.017,
+   "typst_s": 0.079,
    "typst_bytes": {
     "pdf": 13691,
     "svg": 45723,
@@ -3762,34 +4212,53 @@
   },
   {
    "tool": "karnaugh_map",
+   "example": "complete",
+   "pdflatex_s": 1.218,
+   "latex_bytes": {
+    "pdf": 100795,
+    "svg": 26555,
+    "png": 39546
+   },
+   "tectonic_s": 3.146,
+   "typst_s": 0.062,
+   "typst_bytes": {
+    "pdf": 19011,
+    "svg": 58937,
+    "png": 39140
+   },
+   "diff": 1.74,
+   "ink": 0.08
+  },
+  {
+   "tool": "karnaugh_map",
    "example": "four_variable_wrap",
-   "pdflatex_s": 0.868,
+   "pdflatex_s": 1.239,
    "latex_bytes": {
     "pdf": 73794,
     "svg": 19839,
     "png": 29329
    },
-   "tectonic_s": 2.077,
-   "typst_s": 0.038,
+   "tectonic_s": 3.45,
+   "typst_s": 0.046,
    "typst_bytes": {
-    "pdf": 15134,
+    "pdf": 15144,
     "svg": 40667,
-    "png": 30104
+    "png": 30746
    },
-   "diff": 0.22,
+   "diff": 0.12,
    "ink": 0.01
   },
   {
    "tool": "karnaugh_map",
    "example": "karnaugh_statement",
-   "pdflatex_s": 0.75,
+   "pdflatex_s": 1.047,
    "latex_bytes": {
     "pdf": 49209,
     "svg": 14005,
     "png": 18579
    },
-   "tectonic_s": 1.888,
-   "typst_s": 0.029,
+   "tectonic_s": 3.037,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 12058,
     "svg": 31081,
@@ -3801,75 +4270,75 @@
   {
    "tool": "karnaugh_map",
    "example": "product_of_sums",
-   "pdflatex_s": 0.91,
+   "pdflatex_s": 1.11,
    "latex_bytes": {
     "pdf": 77826,
     "svg": 22830,
     "png": 39190
    },
-   "tectonic_s": 1.91,
-   "typst_s": 0.035,
+   "tectonic_s": 3.38,
+   "typst_s": 0.063,
    "typst_bytes": {
-    "pdf": 15912,
+    "pdf": 15955,
     "svg": 47844,
-    "png": 37331
+    "png": 39429
    },
-   "diff": 0.6,
-   "ink": 0.04
+   "diff": 0.25,
+   "ink": 0.08
   },
   {
    "tool": "karnaugh_map",
    "example": "seven_segment_a",
-   "pdflatex_s": 0.874,
+   "pdflatex_s": 1.246,
    "latex_bytes": {
     "pdf": 78325,
     "svg": 23489,
     "png": 39063
    },
-   "tectonic_s": 1.787,
-   "typst_s": 0.037,
+   "tectonic_s": 3.627,
+   "typst_s": 0.068,
    "typst_bytes": {
-    "pdf": 16538,
+    "pdf": 16556,
     "svg": 47242,
-    "png": 36844
+    "png": 37501
    },
-   "diff": 0.73,
-   "ink": 0.16
+   "diff": 0.03,
+   "ink": 0.11
   },
   {
    "tool": "karnaugh_map",
    "example": "three_variables",
-   "pdflatex_s": 0.993,
+   "pdflatex_s": 1.045,
    "latex_bytes": {
     "pdf": 48934,
     "svg": 8844,
     "png": 14746
    },
-   "tectonic_s": 1.941,
-   "typst_s": 0.03,
+   "tectonic_s": 3.899,
+   "typst_s": 0.048,
    "typst_bytes": {
-    "pdf": 11086,
+    "pdf": 11094,
     "svg": 19356,
-    "png": 15150
+    "png": 15200
    },
-   "diff": 0.07,
+   "diff": 0.0,
    "ink": 0.0
   },
   {
    "tool": "karnaugh_map",
    "example": "with_dont_cares",
-   "pdflatex_s": 0.925,
+   "pdflatex_s": 1.227,
    "latex_bytes": {
     "pdf": 100899,
     "svg": 26011,
     "png": 34709
    },
-   "tectonic_s": 2.1,
-   "typst_s": 0.043,
+   "tectonic_s": 3.139,
+   "typst_s": 0.077,
    "typst_bytes": {
-    "pdf": 19019,
+    "pdf": 19029,
     "svg": 58340,
-    "png": 34344
+    "png": 34491
    },
    "diff": 0.06,
    "ink": 0.01
@@ -3877,14 +4346,14 @@
   {
    "tool": "lab_apparatus",
    "example": "buchner_french",
-   "pdflatex_s": 0.801,
+   "pdflatex_s": 1.145,
    "latex_bytes": {
     "pdf": 32348,
     "svg": 29229,
     "png": 44652
    },
-   "tectonic_s": 2.022,
-   "typst_s": 0.031,
+   "tectonic_s": 2.765,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 9976,
     "svg": 45825,
@@ -3895,15 +4364,34 @@
   },
   {
    "tool": "lab_apparatus",
+   "example": "complete",
+   "pdflatex_s": 1.314,
+   "latex_bytes": {
+    "pdf": 79175,
+    "svg": 48154,
+    "png": 90488
+   },
+   "tectonic_s": 2.617,
+   "typst_s": 0.063,
+   "typst_bytes": {
+    "pdf": 18638,
+    "svg": 78866,
+    "png": 90405
+   },
+   "diff": 0.25,
+   "ink": 0.0
+  },
+  {
+   "tool": "lab_apparatus",
    "example": "dilution_french",
-   "pdflatex_s": 0.941,
+   "pdflatex_s": 1.138,
    "latex_bytes": {
     "pdf": 109205,
     "svg": 43383,
     "png": 64128
    },
-   "tectonic_s": 2.015,
-   "typst_s": 0.041,
+   "tectonic_s": 2.773,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 20652,
     "svg": 83850,
@@ -3915,14 +4403,14 @@
   {
    "tool": "lab_apparatus",
    "example": "filtration",
-   "pdflatex_s": 0.92,
+   "pdflatex_s": 0.832,
    "latex_bytes": {
     "pdf": 47739,
     "svg": 22276,
     "png": 51727
    },
-   "tectonic_s": 1.808,
-   "typst_s": 0.038,
+   "tectonic_s": 3.081,
+   "typst_s": 0.056,
    "typst_bytes": {
     "pdf": 12064,
     "svg": 41825,
@@ -3934,14 +4422,14 @@
   {
    "tool": "lab_apparatus",
    "example": "fractional_distillation",
-   "pdflatex_s": 0.926,
+   "pdflatex_s": 2.377,
    "latex_bytes": {
     "pdf": 44414,
     "svg": 45867,
     "png": 107010
    },
-   "tectonic_s": 2.106,
-   "typst_s": 0.038,
+   "tectonic_s": 2.911,
+   "typst_s": 0.048,
    "typst_bytes": {
     "pdf": 15294,
     "svg": 69494,
@@ -3953,14 +4441,14 @@
   {
    "tool": "lab_apparatus",
    "example": "hydrogen_over_water",
-   "pdflatex_s": 0.982,
+   "pdflatex_s": 1.513,
    "latex_bytes": {
     "pdf": 73801,
     "svg": 45512,
     "png": 58485
    },
-   "tectonic_s": 2.013,
-   "typst_s": 0.049,
+   "tectonic_s": 2.575,
+   "typst_s": 0.06,
    "typst_bytes": {
     "pdf": 16160,
     "svg": 75268,
@@ -3972,14 +4460,14 @@
   {
    "tool": "lab_apparatus",
    "example": "indicator_titration_french",
-   "pdflatex_s": 0.888,
+   "pdflatex_s": 0.796,
    "latex_bytes": {
     "pdf": 68866,
     "svg": 35160,
     "png": 45086
    },
-   "tectonic_s": 2.006,
-   "typst_s": 0.04,
+   "tectonic_s": 3.998,
+   "typst_s": 0.08,
    "typst_bytes": {
     "pdf": 14496,
     "svg": 64933,
@@ -3991,14 +4479,14 @@
   {
    "tool": "lab_apparatus",
    "example": "ph_titration",
-   "pdflatex_s": 0.905,
+   "pdflatex_s": 1.354,
    "latex_bytes": {
     "pdf": 72136,
     "svg": 41244,
     "png": 50689
    },
-   "tectonic_s": 2.16,
-   "typst_s": 0.05,
+   "tectonic_s": 3.388,
+   "typst_s": 0.052,
    "typst_bytes": {
     "pdf": 15552,
     "svg": 72225,
@@ -4010,14 +4498,14 @@
   {
    "tool": "lab_apparatus",
    "example": "reflux_french",
-   "pdflatex_s": 0.945,
+   "pdflatex_s": 0.917,
    "latex_bytes": {
     "pdf": 54663,
     "svg": 42503,
     "png": 78432
    },
-   "tectonic_s": 2.097,
-   "typst_s": 0.036,
+   "tectonic_s": 3.307,
+   "typst_s": 0.066,
    "typst_bytes": {
     "pdf": 15069,
     "svg": 64958,
@@ -4029,14 +4517,14 @@
   {
    "tool": "lab_apparatus",
    "example": "reflux_numbered",
-   "pdflatex_s": 0.966,
+   "pdflatex_s": 1.517,
    "latex_bytes": {
     "pdf": 59416,
     "svg": 44982,
     "png": 85999
    },
-   "tectonic_s": 1.991,
-   "typst_s": 0.033,
+   "tectonic_s": 3.533,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 15535,
     "svg": 68143,
@@ -4048,18 +4536,18 @@
   {
    "tool": "lab_apparatus",
    "example": "separating_funnel_french",
-   "pdflatex_s": 0.932,
+   "pdflatex_s": 1.186,
    "latex_bytes": {
-    "pdf": 52327,
-    "svg": 29555,
-    "png": 46264
+    "pdf": 52366,
+    "svg": 29666,
+    "png": 46249
    },
-   "tectonic_s": 2.1,
-   "typst_s": 0.035,
+   "tectonic_s": 2.513,
+   "typst_s": 0.043,
    "typst_bytes": {
-    "pdf": 13036,
-    "svg": 50307,
-    "png": 46894
+    "pdf": 13068,
+    "svg": 50395,
+    "png": 46884
    },
    "diff": 0.0,
    "ink": 0.0
@@ -4067,14 +4555,14 @@
   {
    "tool": "lab_apparatus",
    "example": "steam_distillation_french",
-   "pdflatex_s": 0.972,
+   "pdflatex_s": 1.375,
    "latex_bytes": {
     "pdf": 35144,
     "svg": 45029,
     "png": 97053
    },
-   "tectonic_s": 2.035,
-   "typst_s": 0.034,
+   "tectonic_s": 5.488,
+   "typst_s": 0.081,
    "typst_bytes": {
     "pdf": 12226,
     "svg": 65382,
@@ -4086,14 +4574,14 @@
   {
    "tool": "laplace_force",
    "example": "barlow_wheel",
-   "pdflatex_s": 0.887,
+   "pdflatex_s": 1.521,
    "latex_bytes": {
     "pdf": 43281,
     "svg": 52266,
     "png": 62621
    },
-   "tectonic_s": 2.109,
-   "typst_s": 0.042,
+   "tectonic_s": 2.632,
+   "typst_s": 0.07,
    "typst_bytes": {
     "pdf": 19322,
     "svg": 75965,
@@ -4104,15 +4592,34 @@
   },
   {
    "tool": "laplace_force",
+   "example": "complete",
+   "pdflatex_s": 1.233,
+   "latex_bytes": {
+    "pdf": 83771,
+    "svg": 47519,
+    "png": 49381
+   },
+   "tectonic_s": 3.198,
+   "typst_s": 0.061,
+   "typst_bytes": {
+    "pdf": 19550,
+    "svg": 80398,
+    "png": 50095
+   },
+   "diff": 1.3,
+   "ink": 0.81
+  },
+  {
+   "tool": "laplace_force",
    "example": "cotton_balance",
-   "pdflatex_s": 0.96,
+   "pdflatex_s": 1.251,
    "latex_bytes": {
     "pdf": 53904,
     "svg": 30301,
     "png": 32674
    },
-   "tectonic_s": 2.108,
-   "typst_s": 0.044,
+   "tectonic_s": 3.272,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 14137,
     "svg": 59768,
@@ -4124,18 +4631,18 @@
   {
    "tool": "laplace_force",
    "example": "cotton_balance_statement",
-   "pdflatex_s": 0.902,
+   "pdflatex_s": 1.153,
    "latex_bytes": {
-    "pdf": 52002,
-    "svg": 23845,
-    "png": 24706
+    "pdf": 51981,
+    "svg": 23744,
+    "png": 24636
    },
-   "tectonic_s": 1.943,
-   "typst_s": 0.035,
+   "tectonic_s": 3.146,
+   "typst_s": 0.057,
    "typst_bytes": {
-    "pdf": 11809,
-    "svg": 45293,
-    "png": 24946
+    "pdf": 11776,
+    "svg": 44985,
+    "png": 24820
    },
    "diff": 0.0,
    "ink": 0.0
@@ -4143,14 +4650,14 @@
   {
    "tool": "laplace_force",
    "example": "couple_on_a_coil",
-   "pdflatex_s": 0.739,
+   "pdflatex_s": 1.042,
    "latex_bytes": {
     "pdf": 59899,
     "svg": 26180,
     "png": 39175
    },
-   "tectonic_s": 1.746,
-   "typst_s": 0.038,
+   "tectonic_s": 3.046,
+   "typst_s": 0.056,
    "typst_bytes": {
     "pdf": 13281,
     "svg": 56594,
@@ -4162,14 +4669,14 @@
   {
    "tool": "laplace_force",
    "example": "hanging_rod",
-   "pdflatex_s": 0.735,
+   "pdflatex_s": 1.457,
    "latex_bytes": {
     "pdf": 41097,
     "svg": 26201,
     "png": 35092
    },
-   "tectonic_s": 2.113,
-   "typst_s": 0.038,
+   "tectonic_s": 3.683,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 13259,
     "svg": 58093,
@@ -4181,14 +4688,14 @@
   {
    "tool": "laplace_force",
    "example": "inclined_rails_french",
-   "pdflatex_s": 0.834,
+   "pdflatex_s": 1.09,
    "latex_bytes": {
     "pdf": 40976,
     "svg": 24842,
     "png": 38850
    },
-   "tectonic_s": 2.134,
-   "typst_s": 0.037,
+   "tectonic_s": 3.181,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 13418,
     "svg": 57468,
@@ -4200,14 +4707,14 @@
   {
    "tool": "laplace_force",
    "example": "moving_coil_meter",
-   "pdflatex_s": 0.875,
+   "pdflatex_s": 1.483,
    "latex_bytes": {
     "pdf": 83807,
     "svg": 34365,
     "png": 64278
    },
-   "tectonic_s": 2.202,
-   "typst_s": 0.039,
+   "tectonic_s": 3.147,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 16288,
     "svg": 69117,
@@ -4219,14 +4726,14 @@
   {
    "tool": "laplace_force",
    "example": "parallel_conductors",
-   "pdflatex_s": 0.946,
+   "pdflatex_s": 1.113,
    "latex_bytes": {
     "pdf": 53592,
     "svg": 18172,
     "png": 24862
    },
-   "tectonic_s": 1.945,
-   "typst_s": 0.036,
+   "tectonic_s": 3.497,
+   "typst_s": 0.055,
    "typst_bytes": {
     "pdf": 10997,
     "svg": 39949,
@@ -4238,14 +4745,14 @@
   {
    "tool": "laplace_force",
    "example": "pivoted_rod_mercury",
-   "pdflatex_s": 0.854,
+   "pdflatex_s": 1.088,
    "latex_bytes": {
     "pdf": 44211,
     "svg": 33204,
     "png": 44882
    },
-   "tectonic_s": 2.12,
-   "typst_s": 0.043,
+   "tectonic_s": 3.495,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 17388,
     "svg": 71648,
@@ -4257,14 +4764,14 @@
   {
    "tool": "laplace_force",
    "example": "rod_on_rails",
-   "pdflatex_s": 0.924,
+   "pdflatex_s": 1.116,
    "latex_bytes": {
     "pdf": 54713,
     "svg": 39576,
     "png": 42044
    },
-   "tectonic_s": 1.862,
-   "typst_s": 0.036,
+   "tectonic_s": 2.873,
+   "typst_s": 0.052,
    "typst_bytes": {
     "pdf": 15711,
     "svg": 62557,
@@ -4275,15 +4782,34 @@
   },
   {
    "tool": "logic_diagram",
+   "example": "complete",
+   "pdflatex_s": 1.016,
+   "latex_bytes": {
+    "pdf": 140432,
+    "svg": 32564,
+    "png": 35623
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.054,
+   "typst_bytes": {
+    "pdf": 15086,
+    "svg": 69979,
+    "png": 36850
+   },
+   "diff": 5.08,
+   "ink": 1.67
+  },
+  {
+   "tool": "logic_diagram",
    "example": "full_adder",
-   "pdflatex_s": 0.945,
+   "pdflatex_s": 1.74,
    "latex_bytes": {
     "pdf": 115749,
     "svg": 27756,
     "png": 32679
    },
-   "tectonic_s": 2.083,
-   "typst_s": 0.033,
+   "tectonic_s": 3.364,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 13799,
     "svg": 58253,
@@ -4295,14 +4821,14 @@
   {
    "tool": "logic_diagram",
    "example": "ieee_terminals",
-   "pdflatex_s": 0.829,
+   "pdflatex_s": 1.057,
    "latex_bytes": {
     "pdf": 32707,
     "svg": 7298,
     "png": 12534
    },
-   "tectonic_s": 2.125,
-   "typst_s": 0.028,
+   "tectonic_s": 2.705,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 7201,
     "svg": 13970,
@@ -4314,14 +4840,14 @@
   {
    "tool": "logic_diagram",
    "example": "logic_statement",
-   "pdflatex_s": 0.852,
+   "pdflatex_s": 1.123,
    "latex_bytes": {
     "pdf": 55179,
     "svg": 16882,
     "png": 23281
    },
-   "tectonic_s": 1.946,
-   "typst_s": 0.029,
+   "tectonic_s": 2.632,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 10901,
     "svg": 31642,
@@ -4333,14 +4859,14 @@
   {
    "tool": "logic_diagram",
    "example": "nand_only",
-   "pdflatex_s": 0.939,
+   "pdflatex_s": 1.126,
    "latex_bytes": {
     "pdf": 58378,
     "svg": 20504,
     "png": 26473
    },
-   "tectonic_s": 1.77,
-   "typst_s": 0.031,
+   "tectonic_s": 2.914,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 12057,
     "svg": 40188,
@@ -4352,14 +4878,14 @@
   {
    "tool": "logic_diagram",
    "example": "nor_only_xor",
-   "pdflatex_s": 0.955,
+   "pdflatex_s": 1.139,
    "latex_bytes": {
     "pdf": 55958,
     "svg": 24479,
     "png": 39056
    },
-   "tectonic_s": 2.107,
-   "typst_s": 0.033,
+   "tectonic_s": 3.952,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 12806,
     "svg": 44453,
@@ -4371,14 +4897,14 @@
   {
    "tool": "logic_diagram",
    "example": "sum_of_products",
-   "pdflatex_s": 0.74,
+   "pdflatex_s": 1.214,
    "latex_bytes": {
     "pdf": 33264,
     "svg": 15279,
     "png": 28096
    },
-   "tectonic_s": 1.908,
-   "typst_s": 0.027,
+   "tectonic_s": 2.829,
+   "typst_s": 0.058,
    "typst_bytes": {
     "pdf": 8417,
     "svg": 23129,
@@ -4390,14 +4916,14 @@
   {
    "tool": "magnetic_field",
    "example": "bar_magnet_needles",
-   "pdflatex_s": 0.87,
+   "pdflatex_s": 1.208,
    "latex_bytes": {
     "pdf": 25620,
     "svg": 23890,
     "png": 110951
    },
-   "tectonic_s": 1.747,
-   "typst_s": 0.033,
+   "tectonic_s": 2.735,
+   "typst_s": 0.048,
    "typst_bytes": {
     "pdf": 10489,
     "svg": 24636,
@@ -4409,14 +4935,14 @@
   {
    "tool": "magnetic_field",
    "example": "compass_in_a_solenoid",
-   "pdflatex_s": 1.012,
+   "pdflatex_s": 1.353,
    "latex_bytes": {
     "pdf": 83535,
     "svg": 27943,
     "png": 40176
    },
-   "tectonic_s": 1.992,
-   "typst_s": 0.03,
+   "tectonic_s": 2.96,
+   "typst_s": 0.047,
    "typst_bytes": {
     "pdf": 14965,
     "svg": 62482,
@@ -4427,15 +4953,34 @@
   },
   {
    "tool": "magnetic_field",
+   "example": "complete",
+   "pdflatex_s": 1.745,
+   "latex_bytes": {
+    "pdf": 62698,
+    "svg": 35466,
+    "png": 119409
+   },
+   "tectonic_s": 3.266,
+   "typst_s": 0.057,
+   "typst_bytes": {
+    "pdf": 15403,
+    "svg": 52966,
+    "png": 116901
+   },
+   "diff": 1.7,
+   "ink": 1.22
+  },
+  {
+   "tool": "magnetic_field",
    "example": "current_loop",
-   "pdflatex_s": 1.037,
+   "pdflatex_s": 1.731,
    "latex_bytes": {
     "pdf": 69935,
     "svg": 35461,
     "png": 94741
    },
-   "tectonic_s": 2.058,
-   "typst_s": 0.036,
+   "tectonic_s": 3.317,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 14911,
     "svg": 52514,
@@ -4447,14 +4992,14 @@
   {
    "tool": "magnetic_field",
    "example": "helmholtz_coils",
-   "pdflatex_s": 1.005,
+   "pdflatex_s": 1.375,
    "latex_bytes": {
     "pdf": 90852,
     "svg": 51957,
     "png": 133686
    },
-   "tectonic_s": 2.438,
-   "typst_s": 0.049,
+   "tectonic_s": 3.211,
+   "typst_s": 0.097,
    "typst_bytes": {
     "pdf": 20776,
     "svg": 79953,
@@ -4466,14 +5011,14 @@
   {
    "tool": "magnetic_field",
    "example": "horseshoe_magnet",
-   "pdflatex_s": 0.958,
+   "pdflatex_s": 1.337,
    "latex_bytes": {
     "pdf": 24785,
     "svg": 18675,
     "png": 88972
    },
-   "tectonic_s": 1.871,
-   "typst_s": 0.025,
+   "tectonic_s": 3.382,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 9779,
     "svg": 19265,
@@ -4485,14 +5030,14 @@
   {
    "tool": "magnetic_field",
    "example": "opposite_wires_field",
-   "pdflatex_s": 0.802,
+   "pdflatex_s": 1.304,
    "latex_bytes": {
     "pdf": 52346,
     "svg": 12832,
     "png": 18673
    },
-   "tectonic_s": 1.882,
-   "typst_s": 0.029,
+   "tectonic_s": 3.464,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 9225,
     "svg": 27721,
@@ -4504,14 +5049,14 @@
   {
    "tool": "magnetic_field",
    "example": "parallel_wires_same_current",
-   "pdflatex_s": 0.85,
+   "pdflatex_s": 1.63,
    "latex_bytes": {
     "pdf": 62363,
     "svg": 35263,
     "png": 115058
    },
-   "tectonic_s": 2.088,
-   "typst_s": 0.037,
+   "tectonic_s": 2.809,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 15346,
     "svg": 52581,
@@ -4523,14 +5068,14 @@
   {
    "tool": "magnetic_field",
    "example": "solenoid",
-   "pdflatex_s": 0.872,
+   "pdflatex_s": 1.873,
    "latex_bytes": {
     "pdf": 77129,
     "svg": 60448,
     "png": 94184
    },
-   "tectonic_s": 2.379,
-   "typst_s": 0.045,
+   "tectonic_s": 3.527,
+   "typst_s": 0.053,
    "typst_bytes": {
     "pdf": 18688,
     "svg": 79814,
@@ -4542,14 +5087,14 @@
   {
    "tool": "magnetic_field",
    "example": "solenoid_statement",
-   "pdflatex_s": 0.996,
+   "pdflatex_s": 1.46,
    "latex_bytes": {
     "pdf": 37491,
     "svg": 41711,
     "png": 44099
    },
-   "tectonic_s": 2.107,
-   "typst_s": 0.04,
+   "tectonic_s": 4.006,
+   "typst_s": 0.048,
    "typst_bytes": {
     "pdf": 12854,
     "svg": 52606,
@@ -4561,14 +5106,14 @@
   {
    "tool": "magnetic_field",
    "example": "straight_wire",
-   "pdflatex_s": 0.888,
+   "pdflatex_s": 1.266,
    "latex_bytes": {
     "pdf": 38435,
     "svg": 24652,
     "png": 105361
    },
-   "tectonic_s": 2.11,
-   "typst_s": 0.031,
+   "tectonic_s": 3.144,
+   "typst_s": 0.04,
    "typst_bytes": {
     "pdf": 12157,
     "svg": 32845,
@@ -4580,14 +5125,14 @@
   {
    "tool": "magnetic_field",
    "example": "two_magnets_repel",
-   "pdflatex_s": 0.922,
+   "pdflatex_s": 1.324,
    "latex_bytes": {
     "pdf": 27333,
     "svg": 38954,
     "png": 123460
    },
-   "tectonic_s": 2.332,
-   "typst_s": 0.04,
+   "tectonic_s": 3.722,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 12220,
     "svg": 34258,
@@ -4599,14 +5144,14 @@
   {
    "tool": "mechanical_drawing",
    "example": "bracket_statement",
-   "pdflatex_s": 0.875,
+   "pdflatex_s": 1.222,
    "latex_bytes": {
     "pdf": 89311,
     "svg": 66744,
     "png": 58439
    },
-   "tectonic_s": 2.262,
-   "typst_s": 0.043,
+   "tectonic_s": 3.955,
+   "typst_s": 0.061,
    "typst_bytes": {
     "pdf": 21579,
     "svg": 94955,
@@ -4617,15 +5162,34 @@
   },
   {
    "tool": "mechanical_drawing",
+   "example": "complete",
+   "pdflatex_s": 1.841,
+   "latex_bytes": {
+    "pdf": 123940,
+    "svg": 141303,
+    "png": 111418
+   },
+   "tectonic_s": 4.29,
+   "typst_s": 0.12,
+   "typst_bytes": {
+    "pdf": 37151,
+    "svg": 144508,
+    "png": 113221
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "mechanical_drawing",
    "example": "cover_counterbored_circle",
-   "pdflatex_s": 2.041,
+   "pdflatex_s": 2.402,
    "latex_bytes": {
     "pdf": 142992,
     "svg": 268185,
     "png": 88293
    },
-   "tectonic_s": 4.468,
-   "typst_s": 0.115,
+   "tectonic_s": 7.844,
+   "typst_s": 0.137,
    "typst_bytes": {
     "pdf": 54381,
     "svg": 251626,
@@ -4637,14 +5201,14 @@
   {
    "tool": "mechanical_drawing",
    "example": "flange_section",
-   "pdflatex_s": 1.617,
+   "pdflatex_s": 2.38,
    "latex_bytes": {
     "pdf": 123845,
     "svg": 141344,
     "png": 109249
    },
-   "tectonic_s": 3.687,
-   "typst_s": 0.068,
+   "tectonic_s": 4.834,
+   "typst_s": 0.133,
    "typst_bytes": {
     "pdf": 37103,
     "svg": 144482,
@@ -4656,14 +5220,14 @@
   {
    "tool": "mechanical_drawing",
    "example": "guide_plate_iso_comma",
-   "pdflatex_s": 1.525,
+   "pdflatex_s": 2.193,
    "latex_bytes": {
     "pdf": 132410,
     "svg": 192214,
     "png": 118539
    },
-   "tectonic_s": 3.491,
-   "typst_s": 0.093,
+   "tectonic_s": 5.156,
+   "typst_s": 0.142,
    "typst_bytes": {
     "pdf": 41827,
     "svg": 203583,
@@ -4675,14 +5239,14 @@
   {
    "tool": "mechanical_drawing",
    "example": "shaft_with_keyway",
-   "pdflatex_s": 1.279,
+   "pdflatex_s": 1.576,
    "latex_bytes": {
     "pdf": 104739,
     "svg": 107041,
     "png": 67454
    },
-   "tectonic_s": 2.66,
-   "typst_s": 0.068,
+   "tectonic_s": 5.339,
+   "typst_s": 0.099,
    "typst_bytes": {
     "pdf": 31293,
     "svg": 121894,
@@ -4694,14 +5258,14 @@
   {
    "tool": "mechanical_drawing",
    "example": "spindle_grooves",
-   "pdflatex_s": 1.584,
+   "pdflatex_s": 1.807,
    "latex_bytes": {
     "pdf": 117838,
     "svg": 160139,
     "png": 91857
    },
-   "tectonic_s": 3.432,
-   "typst_s": 0.078,
+   "tectonic_s": 5.031,
+   "typst_s": 0.102,
    "typst_bytes": {
     "pdf": 42530,
     "svg": 174676,
@@ -4713,14 +5277,14 @@
   {
    "tool": "mechanical_drawing",
    "example": "support_with_boss",
-   "pdflatex_s": 1.038,
+   "pdflatex_s": 1.922,
    "latex_bytes": {
     "pdf": 90819,
     "svg": 82883,
     "png": 53187
    },
-   "tectonic_s": 2.463,
-   "typst_s": 0.056,
+   "tectonic_s": 3.741,
+   "typst_s": 0.063,
    "typst_bytes": {
     "pdf": 23211,
     "svg": 103261,
@@ -4732,14 +5296,14 @@
   {
    "tool": "mechanics",
    "example": "atwood_machine",
-   "pdflatex_s": 0.941,
+   "pdflatex_s": 1.095,
    "latex_bytes": {
     "pdf": 13105,
     "svg": 10876,
     "png": 17368
    },
-   "tectonic_s": 1.973,
-   "typst_s": 0.031,
+   "tectonic_s": 2.837,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 8005,
     "svg": 18327,
@@ -4751,14 +5315,14 @@
   {
    "tool": "mechanics",
    "example": "cantilever",
-   "pdflatex_s": 0.878,
+   "pdflatex_s": 1.122,
    "latex_bytes": {
     "pdf": 35325,
     "svg": 10221,
     "png": 12479
    },
-   "tectonic_s": 2.116,
-   "typst_s": 0.036,
+   "tectonic_s": 3.052,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 9806,
     "svg": 21028,
@@ -4769,15 +5333,34 @@
   },
   {
    "tool": "mechanics",
+   "example": "complete",
+   "pdflatex_s": 1.214,
+   "latex_bytes": {
+    "pdf": 22084,
+    "svg": 14957,
+    "png": 28510
+   },
+   "tectonic_s": 3.078,
+   "typst_s": 0.051,
+   "typst_bytes": {
+    "pdf": 9872,
+    "svg": 32425,
+    "png": 29177
+   },
+   "diff": 0.0,
+   "ink": 0.02
+  },
+  {
+   "tool": "mechanics",
    "example": "floating_block",
-   "pdflatex_s": 0.838,
+   "pdflatex_s": 1.265,
    "latex_bytes": {
     "pdf": 54676,
     "svg": 10429,
     "png": 9685
    },
-   "tectonic_s": 2.064,
-   "typst_s": 0.03,
+   "tectonic_s": 3.152,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 9499,
     "svg": 17842,
@@ -4789,18 +5372,18 @@
   {
    "tool": "mechanics",
    "example": "free_body_incline",
-   "pdflatex_s": 0.918,
+   "pdflatex_s": 1.288,
    "latex_bytes": {
-    "pdf": 19034,
-    "svg": 14905,
-    "png": 28594
+    "pdf": 19033,
+    "svg": 14906,
+    "png": 28666
    },
-   "tectonic_s": 2.095,
-   "typst_s": 0.034,
+   "tectonic_s": 3.349,
+   "typst_s": 0.056,
    "typst_bytes": {
-    "pdf": 9743,
-    "svg": 30464,
-    "png": 28429
+    "pdf": 9747,
+    "svg": 30470,
+    "png": 28652
    },
    "diff": 0.0,
    "ink": 0.0
@@ -4808,18 +5391,18 @@
   {
    "tool": "mechanics",
    "example": "incline_pulley",
-   "pdflatex_s": 0.921,
+   "pdflatex_s": 1.257,
    "latex_bytes": {
-    "pdf": 36835,
-    "svg": 13912,
-    "png": 28622
+    "pdf": 36841,
+    "svg": 13913,
+    "png": 28631
    },
-   "tectonic_s": 1.897,
-   "typst_s": 0.03,
+   "tectonic_s": 3.347,
+   "typst_s": 0.051,
    "typst_bytes": {
-    "pdf": 9365,
-    "svg": 25289,
-    "png": 32310
+    "pdf": 9367,
+    "svg": 25291,
+    "png": 32421
    },
    "diff": 0.0,
    "ink": 0.0
@@ -4827,14 +5410,14 @@
   {
    "tool": "mechanics",
    "example": "pendulum",
-   "pdflatex_s": 0.895,
+   "pdflatex_s": 1.302,
    "latex_bytes": {
     "pdf": 12712,
     "svg": 8540,
     "png": 14950
    },
-   "tectonic_s": 2.001,
-   "typst_s": 0.027,
+   "tectonic_s": 2.879,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 7753,
     "svg": 15548,
@@ -4846,14 +5429,14 @@
   {
    "tool": "mechanics",
    "example": "projectile",
-   "pdflatex_s": 0.933,
+   "pdflatex_s": 0.915,
    "latex_bytes": {
     "pdf": 30281,
     "svg": 13500,
     "png": 27130
    },
-   "tectonic_s": 1.988,
-   "typst_s": 0.034,
+   "tectonic_s": 3.307,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 9765,
     "svg": 25183,
@@ -4865,18 +5448,18 @@
   {
    "tool": "mechanics",
    "example": "satellite",
-   "pdflatex_s": 0.889,
+   "pdflatex_s": 1.368,
    "latex_bytes": {
-    "pdf": 34443,
-    "svg": 9460,
-    "png": 26302
+    "pdf": 34434,
+    "svg": 9458,
+    "png": 26475
    },
-   "tectonic_s": 1.954,
-   "typst_s": 0.029,
+   "tectonic_s": 3.105,
+   "typst_s": 0.041,
    "typst_bytes": {
-    "pdf": 9712,
+    "pdf": 9711,
     "svg": 18824,
-    "png": 26497
+    "png": 26672
    },
    "diff": 0.0,
    "ink": 0.0
@@ -4884,14 +5467,14 @@
   {
    "tool": "mechanics",
    "example": "simply_supported_beam",
-   "pdflatex_s": 0.895,
+   "pdflatex_s": 1.411,
    "latex_bytes": {
     "pdf": 56870,
     "svg": 20174,
     "png": 21560
    },
-   "tectonic_s": 2.104,
-   "typst_s": 0.037,
+   "tectonic_s": 2.518,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 13302,
     "svg": 36126,
@@ -4903,14 +5486,14 @@
   {
    "tool": "mechanics",
    "example": "spring_oscillator",
-   "pdflatex_s": 1.088,
+   "pdflatex_s": 0.929,
    "latex_bytes": {
     "pdf": 13563,
     "svg": 11040,
     "png": 18527
    },
-   "tectonic_s": 2.068,
-   "typst_s": 0.035,
+   "tectonic_s": 2.753,
+   "typst_s": 0.032,
    "typst_bytes": {
     "pdf": 8359,
     "svg": 19848,
@@ -4922,14 +5505,14 @@
   {
    "tool": "optics",
    "example": "astronomical_telescope",
-   "pdflatex_s": 0.887,
+   "pdflatex_s": 1.024,
    "latex_bytes": {
     "pdf": 71639,
     "svg": 12350,
     "png": 46285
    },
-   "tectonic_s": 1.941,
-   "typst_s": 0.038,
+   "tectonic_s": 3.468,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 8716,
     "svg": 23918,
@@ -4940,15 +5523,34 @@
   },
   {
    "tool": "optics",
+   "example": "complete",
+   "pdflatex_s": 1.391,
+   "latex_bytes": {
+    "pdf": 23187,
+    "svg": 9991,
+    "png": 30535
+   },
+   "tectonic_s": 3.232,
+   "typst_s": 0.041,
+   "typst_bytes": {
+    "pdf": 8144,
+    "svg": 19342,
+    "png": 35647
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "optics",
    "example": "concave_mirror",
-   "pdflatex_s": 0.887,
+   "pdflatex_s": 1.111,
    "latex_bytes": {
     "pdf": 16406,
     "svg": 13072,
     "png": 21281
    },
-   "tectonic_s": 2.17,
-   "typst_s": 0.033,
+   "tectonic_s": 3.87,
+   "typst_s": 0.047,
    "typst_bytes": {
     "pdf": 8021,
     "svg": 22127,
@@ -4960,14 +5562,14 @@
   {
    "tool": "optics",
    "example": "converging_real_image",
-   "pdflatex_s": 0.903,
+   "pdflatex_s": 1.813,
    "latex_bytes": {
     "pdf": 38782,
     "svg": 11340,
     "png": 36522
    },
-   "tectonic_s": 2.12,
-   "typst_s": 0.035,
+   "tectonic_s": 3.167,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 8634,
     "svg": 21766,
@@ -4979,14 +5581,14 @@
   {
    "tool": "optics",
    "example": "convex_mirror",
-   "pdflatex_s": 0.818,
+   "pdflatex_s": 1.002,
    "latex_bytes": {
     "pdf": 19456,
     "svg": 11973,
     "png": 20216
    },
-   "tectonic_s": 1.934,
-   "typst_s": 0.031,
+   "tectonic_s": 2.876,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 7922,
     "svg": 19979,
@@ -4998,14 +5600,14 @@
   {
    "tool": "optics",
    "example": "diverging_lens",
-   "pdflatex_s": 0.952,
+   "pdflatex_s": 1.533,
    "latex_bytes": {
     "pdf": 19004,
     "svg": 8216,
     "png": 17114
    },
-   "tectonic_s": 2.073,
-   "typst_s": 0.032,
+   "tectonic_s": 2.487,
+   "typst_s": 0.033,
    "typst_bytes": {
     "pdf": 7559,
     "svg": 14487,
@@ -5017,14 +5619,14 @@
   {
    "tool": "optics",
    "example": "exercise_blank",
-   "pdflatex_s": 0.899,
+   "pdflatex_s": 0.903,
    "latex_bytes": {
     "pdf": 15456,
     "svg": 5942,
     "png": 9083
    },
-   "tectonic_s": 2.018,
-   "typst_s": 0.027,
+   "tectonic_s": 2.631,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 7016,
     "svg": 10842,
@@ -5036,14 +5638,14 @@
   {
    "tool": "optics",
    "example": "magnifier",
-   "pdflatex_s": 0.86,
+   "pdflatex_s": 1.038,
    "latex_bytes": {
     "pdf": 18989,
     "svg": 8243,
     "png": 32429
    },
-   "tectonic_s": 1.725,
-   "typst_s": 0.025,
+   "tectonic_s": 2.77,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 7549,
     "svg": 14516,
@@ -5055,14 +5657,14 @@
   {
    "tool": "optics",
    "example": "microscope",
-   "pdflatex_s": 0.965,
+   "pdflatex_s": 1.565,
    "latex_bytes": {
     "pdf": 52223,
     "svg": 13082,
     "png": 40645
    },
-   "tectonic_s": 2.081,
-   "typst_s": 0.044,
+   "tectonic_s": 2.545,
+   "typst_s": 0.055,
    "typst_bytes": {
     "pdf": 9119,
     "svg": 25705,
@@ -5074,14 +5676,14 @@
   {
    "tool": "optics",
    "example": "plane_mirror",
-   "pdflatex_s": 0.893,
+   "pdflatex_s": 1.119,
    "latex_bytes": {
     "pdf": 18089,
     "svg": 10461,
     "png": 24625
    },
-   "tectonic_s": 1.931,
-   "typst_s": 0.027,
+   "tectonic_s": 3.094,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 7135,
     "svg": 16110,
@@ -5093,14 +5695,14 @@
   {
    "tool": "optics",
    "example": "prism",
-   "pdflatex_s": 0.895,
+   "pdflatex_s": 0.923,
    "latex_bytes": {
     "pdf": 14399,
     "svg": 5117,
     "png": 44507
    },
-   "tectonic_s": 1.897,
-   "typst_s": 0.027,
+   "tectonic_s": 2.863,
+   "typst_s": 0.026,
    "typst_bytes": {
     "pdf": 6644,
     "svg": 9372,
@@ -5112,14 +5714,14 @@
   {
    "tool": "optics",
    "example": "prism_dispersion",
-   "pdflatex_s": 0.939,
+   "pdflatex_s": 1.19,
    "latex_bytes": {
     "pdf": 29762,
     "svg": 7207,
     "png": 45850
    },
-   "tectonic_s": 2.092,
-   "typst_s": 0.022,
+   "tectonic_s": 2.761,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 8422,
     "svg": 13735,
@@ -5131,14 +5733,14 @@
   {
    "tool": "optics",
    "example": "refraction_air_water",
-   "pdflatex_s": 0.779,
+   "pdflatex_s": 1.097,
    "latex_bytes": {
     "pdf": 53147,
     "svg": 12122,
     "png": 30379
    },
-   "tectonic_s": 1.894,
-   "typst_s": 0.033,
+   "tectonic_s": 2.642,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 10595,
     "svg": 26207,
@@ -5150,14 +5752,14 @@
   {
    "tool": "optics",
    "example": "total_internal_reflection",
-   "pdflatex_s": 0.804,
+   "pdflatex_s": 1.219,
    "latex_bytes": {
     "pdf": 53195,
     "svg": 11576,
     "png": 26024
    },
-   "tectonic_s": 1.934,
-   "typst_s": 0.026,
+   "tectonic_s": 2.431,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 10424,
     "svg": 25890,
@@ -5168,15 +5770,34 @@
   },
   {
    "tool": "oscilloscope",
+   "example": "complete",
+   "pdflatex_s": 1.2,
+   "latex_bytes": {
+    "pdf": 89480,
+    "svg": 43408,
+    "png": 59040
+   },
+   "tectonic_s": 2.82,
+   "typst_s": 0.048,
+   "typst_bytes": {
+    "pdf": 17407,
+    "svg": 83028,
+    "png": 61226
+   },
+   "diff": 1.37,
+   "ink": 0.88
+  },
+  {
+   "tool": "oscilloscope",
    "example": "half_rectified_french",
-   "pdflatex_s": 0.896,
+   "pdflatex_s": 1.356,
    "latex_bytes": {
     "pdf": 57572,
     "svg": 41010,
     "png": 57480
    },
-   "tectonic_s": 2.265,
-   "typst_s": 0.044,
+   "tectonic_s": 3.551,
+   "typst_s": 0.071,
    "typst_bytes": {
     "pdf": 15849,
     "svg": 72818,
@@ -5188,14 +5809,14 @@
   {
    "tool": "oscilloscope",
    "example": "lissajous_ellipse",
-   "pdflatex_s": 0.999,
+   "pdflatex_s": 1.27,
    "latex_bytes": {
     "pdf": 33892,
     "svg": 27949,
     "png": 34490
    },
-   "tectonic_s": 2.206,
-   "typst_s": 0.034,
+   "tectonic_s": 2.546,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 11142,
     "svg": 43512,
@@ -5207,14 +5828,14 @@
   {
    "tool": "oscilloscope",
    "example": "lissajous_three_two",
-   "pdflatex_s": 0.836,
+   "pdflatex_s": 1.243,
    "latex_bytes": {
     "pdf": 39225,
     "svg": 33534,
     "png": 67120
    },
-   "tectonic_s": 2.165,
-   "typst_s": 0.035,
+   "tectonic_s": 3.057,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 12927,
     "svg": 54366,
@@ -5226,14 +5847,14 @@
   {
    "tool": "oscilloscope",
    "example": "phase_shift_rc",
-   "pdflatex_s": 1.003,
+   "pdflatex_s": 1.876,
    "latex_bytes": {
     "pdf": 62080,
     "svg": 41802,
     "png": 66515
    },
-   "tectonic_s": 2.157,
-   "typst_s": 0.046,
+   "tectonic_s": 2.887,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 16347,
     "svg": 76436,
@@ -5245,14 +5866,14 @@
   {
    "tool": "oscilloscope",
    "example": "rectified_and_dc",
-   "pdflatex_s": 0.841,
+   "pdflatex_s": 1.297,
    "latex_bytes": {
     "pdf": 56024,
     "svg": 36501,
     "png": 46412
    },
-   "tectonic_s": 2.158,
-   "typst_s": 0.042,
+   "tectonic_s": 4.593,
+   "typst_s": 0.063,
    "typst_bytes": {
     "pdf": 14320,
     "svg": 64858,
@@ -5264,14 +5885,14 @@
   {
    "tool": "oscilloscope",
    "example": "sine_readings",
-   "pdflatex_s": 1.001,
+   "pdflatex_s": 1.166,
    "latex_bytes": {
     "pdf": 38188,
     "svg": 33012,
     "png": 46247
    },
-   "tectonic_s": 2.251,
-   "typst_s": 0.037,
+   "tectonic_s": 2.963,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 11099,
     "svg": 54795,
@@ -5283,14 +5904,14 @@
   {
    "tool": "oscilloscope",
    "example": "square_and_triangle",
-   "pdflatex_s": 0.927,
+   "pdflatex_s": 0.902,
    "latex_bytes": {
     "pdf": 50048,
     "svg": 29137,
     "png": 40015
    },
-   "tectonic_s": 2.129,
-   "typst_s": 0.036,
+   "tectonic_s": 3.113,
+   "typst_s": 0.044,
    "typst_bytes": {
     "pdf": 11265,
     "svg": 46484,
@@ -5302,14 +5923,14 @@
   {
    "tool": "oscilloscope",
    "example": "statement_french",
-   "pdflatex_s": 0.807,
+   "pdflatex_s": 0.873,
    "latex_bytes": {
     "pdf": 32033,
     "svg": 25670,
     "png": 35485
    },
-   "tectonic_s": 2.436,
-   "typst_s": 0.034,
+   "tectonic_s": 2.866,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 8544,
     "svg": 37508,
@@ -5321,14 +5942,14 @@
   {
    "tool": "pedigree",
    "example": "albinism_analysis",
-   "pdflatex_s": 0.795,
+   "pdflatex_s": 1.099,
    "latex_bytes": {
     "pdf": 49559,
     "svg": 68520,
     "png": 99541
    },
-   "tectonic_s": 1.962,
-   "typst_s": 0.062,
+   "tectonic_s": 2.617,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 14290,
     "svg": 121746,
@@ -5340,14 +5961,14 @@
   {
    "tool": "pedigree",
    "example": "albinism_genotypes",
-   "pdflatex_s": 0.984,
+   "pdflatex_s": 1.153,
    "latex_bytes": {
     "pdf": 58553,
     "svg": 41655,
     "png": 61922
    },
-   "tectonic_s": 2.131,
-   "typst_s": 0.046,
+   "tectonic_s": 3.107,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 18912,
     "svg": 74174,
@@ -5358,15 +5979,34 @@
   },
   {
    "tool": "pedigree",
+   "example": "complete",
+   "pdflatex_s": 2.155,
+   "latex_bytes": {
+    "pdf": 58659,
+    "svg": 41785,
+    "png": 65060
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.098,
+   "typst_bytes": {
+    "pdf": 18973,
+    "svg": 74173,
+    "png": 64694
+   },
+   "diff": 2.3,
+   "ink": 0.27
+  },
+  {
+   "tool": "pedigree",
    "example": "cousin_marriage",
-   "pdflatex_s": 0.95,
+   "pdflatex_s": 2.126,
    "latex_bytes": {
     "pdf": 58488,
     "svg": 41690,
     "png": 60225
    },
-   "tectonic_s": 2.129,
-   "typst_s": 0.04,
+   "tectonic_s": 3.09,
+   "typst_s": 0.064,
    "typst_bytes": {
     "pdf": 18998,
     "svg": 74814,
@@ -5378,14 +6018,14 @@
   {
    "tool": "pedigree",
    "example": "haemophilia_x_linked",
-   "pdflatex_s": 0.799,
+   "pdflatex_s": 1.223,
    "latex_bytes": {
     "pdf": 81673,
     "svg": 45225,
     "png": 66303
    },
-   "tectonic_s": 2.103,
-   "typst_s": 0.053,
+   "tectonic_s": 2.204,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 21521,
     "svg": 81557,
@@ -5397,14 +6037,14 @@
   {
    "tool": "pedigree",
    "example": "huntington_dominant",
-   "pdflatex_s": 0.954,
+   "pdflatex_s": 1.269,
    "latex_bytes": {
     "pdf": 54913,
     "svg": 44791,
     "png": 69557
    },
-   "tectonic_s": 2.062,
-   "typst_s": 0.043,
+   "tectonic_s": 2.648,
+   "typst_s": 0.069,
    "typst_bytes": {
     "pdf": 17193,
     "svg": 76868,
@@ -5416,14 +6056,14 @@
   {
    "tool": "pedigree",
    "example": "mitochondrial_leber",
-   "pdflatex_s": 0.797,
+   "pdflatex_s": 1.168,
    "latex_bytes": {
     "pdf": 46198,
     "svg": 34034,
     "png": 49668
    },
-   "tectonic_s": 2.059,
-   "typst_s": 0.034,
+   "tectonic_s": 5.186,
+   "typst_s": 0.063,
    "typst_bytes": {
     "pdf": 11893,
     "svg": 58411,
@@ -5435,14 +6075,14 @@
   {
    "tool": "pedigree",
    "example": "pedigree_statement",
-   "pdflatex_s": 0.949,
+   "pdflatex_s": 0.953,
    "latex_bytes": {
     "pdf": 45717,
     "svg": 30913,
     "png": 42842
    },
-   "tectonic_s": 1.942,
-   "typst_s": 0.041,
+   "tectonic_s": 2.212,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 11840,
     "svg": 55016,
@@ -5454,14 +6094,14 @@
   {
    "tool": "plot",
    "example": "area_between_curves",
-   "pdflatex_s": 1.189,
+   "pdflatex_s": 1.184,
    "latex_bytes": {
     "pdf": 83523,
     "svg": 34191,
     "png": 22842
    },
-   "tectonic_s": 2.712,
-   "typst_s": 0.045,
+   "tectonic_s": 3.283,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 18975,
     "svg": 46470,
@@ -5472,15 +6112,34 @@
   },
   {
    "tool": "plot",
+   "example": "complete",
+   "pdflatex_s": 0.908,
+   "latex_bytes": {
+    "pdf": 108379,
+    "svg": 34024,
+    "png": 46053
+   },
+   "tectonic_s": 2.866,
+   "typst_s": 0.056,
+   "typst_bytes": {
+    "pdf": 16227,
+    "svg": 62195,
+    "png": 48008
+   },
+   "diff": 1.88,
+   "ink": 0.01
+  },
+  {
+   "tool": "plot",
    "example": "exponential_logarithm",
-   "pdflatex_s": 1.286,
+   "pdflatex_s": 1.432,
    "latex_bytes": {
     "pdf": 73860,
     "svg": 40900,
     "png": 26854
    },
-   "tectonic_s": 2.631,
-   "typst_s": 0.057,
+   "tectonic_s": 4.639,
+   "typst_s": 0.18,
    "typst_bytes": {
     "pdf": 21802,
     "svg": 55985,
@@ -5492,18 +6151,18 @@
   {
    "tool": "plot",
    "example": "polynomial_study",
-   "pdflatex_s": 1.044,
+   "pdflatex_s": 1.266,
    "latex_bytes": {
-    "pdf": 88801,
-    "svg": 29664,
-    "png": 38900
+    "pdf": 88792,
+    "svg": 29662,
+    "png": 38878
    },
-   "tectonic_s": 2.22,
-   "typst_s": 0.044,
+   "tectonic_s": 4.021,
+   "typst_s": 0.04,
    "typst_bytes": {
     "pdf": 16438,
     "svg": 55771,
-    "png": 39536
+    "png": 39532
    },
    "diff": 0.82,
    "ink": 0.27
@@ -5511,14 +6170,14 @@
   {
    "tool": "plot",
    "example": "rational_asymptotes",
-   "pdflatex_s": 1.298,
+   "pdflatex_s": 1.274,
    "latex_bytes": {
     "pdf": 72504,
     "svg": 34972,
     "png": 34589
    },
-   "tectonic_s": 2.543,
-   "typst_s": 0.054,
+   "tectonic_s": 3.233,
+   "typst_s": 0.048,
    "typst_bytes": {
     "pdf": 19506,
     "svg": 54155,
@@ -5530,14 +6189,14 @@
   {
    "tool": "plot",
    "example": "tangent_and_area",
-   "pdflatex_s": 1.15,
+   "pdflatex_s": 1.57,
    "latex_bytes": {
     "pdf": 68108,
     "svg": 74942,
     "png": 32625
    },
-   "tectonic_s": 2.56,
-   "typst_s": 0.05,
+   "tectonic_s": 3.214,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 17056,
     "svg": 49833,
@@ -5549,14 +6208,14 @@
   {
    "tool": "plot",
    "example": "trigonometric",
-   "pdflatex_s": 1.151,
+   "pdflatex_s": 1.203,
    "latex_bytes": {
     "pdf": 92664,
     "svg": 34876,
     "png": 39395
    },
-   "tectonic_s": 2.467,
-   "typst_s": 0.055,
+   "tectonic_s": 3.483,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 18507,
     "svg": 53434,
@@ -5567,15 +6226,34 @@
   },
   {
    "tool": "project_schedule",
+   "example": "complete",
+   "pdflatex_s": 0.975,
+   "latex_bytes": {
+    "pdf": 125422,
+    "svg": 55699,
+    "png": 64002
+   },
+   "tectonic_s": 2.714,
+   "typst_s": 0.092,
+   "typst_bytes": {
+    "pdf": 22629,
+    "svg": 108410,
+    "png": 64953
+   },
+   "diff": 0.2,
+   "ink": 0.11
+  },
+  {
+   "tool": "project_schedule",
    "example": "house_mpm_weeks_comma",
-   "pdflatex_s": 1.007,
+   "pdflatex_s": 1.345,
    "latex_bytes": {
     "pdf": 81665,
     "svg": 42080,
     "png": 55483
    },
-   "tectonic_s": 2.228,
-   "typst_s": 0.044,
+   "tectonic_s": 3.351,
+   "typst_s": 0.066,
    "typst_bytes": {
     "pdf": 16494,
     "svg": 80891,
@@ -5587,14 +6265,14 @@
   {
    "tool": "project_schedule",
    "example": "site_gantt_blank_calendar",
-   "pdflatex_s": 0.992,
+   "pdflatex_s": 1.414,
    "latex_bytes": {
     "pdf": 124568,
     "svg": 46634,
     "png": 52573
    },
-   "tectonic_s": 2.194,
-   "typst_s": 0.043,
+   "tectonic_s": 3.327,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 21891,
     "svg": 97462,
@@ -5606,14 +6284,14 @@
   {
    "tool": "project_schedule",
    "example": "site_gantt_solution",
-   "pdflatex_s": 0.971,
+   "pdflatex_s": 1.584,
    "latex_bytes": {
     "pdf": 126661,
     "svg": 57074,
     "png": 61087
    },
-   "tectonic_s": 2.193,
-   "typst_s": 0.059,
+   "tectonic_s": 2.634,
+   "typst_s": 0.078,
    "typst_bytes": {
     "pdf": 23325,
     "svg": 112510,
@@ -5625,14 +6303,14 @@
   {
    "tool": "project_schedule",
    "example": "site_pert_solution",
-   "pdflatex_s": 1.008,
+   "pdflatex_s": 0.984,
    "latex_bytes": {
     "pdf": 104678,
     "svg": 46679,
     "png": 70910
    },
-   "tectonic_s": 2.272,
-   "typst_s": 0.046,
+   "tectonic_s": 5.241,
+   "typst_s": 0.083,
    "typst_bytes": {
     "pdf": 19470,
     "svg": 89665,
@@ -5644,14 +6322,14 @@
   {
    "tool": "project_schedule",
    "example": "site_pert_statement",
-   "pdflatex_s": 0.931,
+   "pdflatex_s": 1.143,
    "latex_bytes": {
     "pdf": 78368,
     "svg": 28858,
     "png": 57347
    },
-   "tectonic_s": 2.025,
-   "typst_s": 0.043,
+   "tectonic_s": 2.781,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 14428,
     "svg": 54332,
@@ -5663,14 +6341,14 @@
   {
    "tool": "project_schedule",
    "example": "site_precedence_table",
-   "pdflatex_s": 0.801,
+   "pdflatex_s": 1.16,
    "latex_bytes": {
     "pdf": 59542,
     "svg": 49511,
     "png": 71530
    },
-   "tectonic_s": 1.803,
-   "typst_s": 0.073,
+   "tectonic_s": 3.953,
+   "typst_s": 0.093,
    "typst_bytes": {
     "pdf": 14716,
     "svg": 84502,
@@ -5682,14 +6360,14 @@
   {
    "tool": "project_schedule",
    "example": "site_ranks_solution",
-   "pdflatex_s": 0.845,
+   "pdflatex_s": 1.449,
    "latex_bytes": {
     "pdf": 72570,
     "svg": 16481,
     "png": 14131
    },
-   "tectonic_s": 2.107,
-   "typst_s": 0.046,
+   "tectonic_s": 2.634,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 11900,
     "svg": 34677,
@@ -5701,18 +6379,18 @@
   {
    "tool": "project_schedule",
    "example": "site_workload_latest",
-   "pdflatex_s": 0.919,
+   "pdflatex_s": 1.078,
    "latex_bytes": {
     "pdf": 52330,
     "svg": 23107,
     "png": 22463
    },
-   "tectonic_s": 1.876,
-   "typst_s": 0.044,
+   "tectonic_s": 3.154,
+   "typst_s": 0.064,
    "typst_bytes": {
-    "pdf": 11168,
-    "svg": 42668,
-    "png": 20922
+    "pdf": 11204,
+    "svg": 43065,
+    "png": 22741
    },
    "diff": 0.0,
    "ink": 0.0
@@ -5720,14 +6398,14 @@
   {
    "tool": "punnett_square",
    "example": "abo_blood_groups",
-   "pdflatex_s": 0.958,
+   "pdflatex_s": 0.88,
    "latex_bytes": {
     "pdf": 149648,
     "svg": 45504,
     "png": 69345
    },
-   "tectonic_s": 2.0,
-   "typst_s": 0.063,
+   "tectonic_s": 2.685,
+   "typst_s": 0.086,
    "typst_bytes": {
     "pdf": 26750,
     "svg": 106884,
@@ -5738,15 +6416,34 @@
   },
   {
    "tool": "punnett_square",
+   "example": "complete",
+   "pdflatex_s": 1.478,
+   "latex_bytes": {
+    "pdf": 152482,
+    "svg": 90396,
+    "png": 173775
+   },
+   "tectonic_s": 3.759,
+   "typst_s": 0.159,
+   "typst_bytes": {
+    "pdf": 32640,
+    "svg": 183388,
+    "png": 172279
+   },
+   "diff": 0.08,
+   "ink": 0.19
+  },
+  {
+   "tool": "punnett_square",
    "example": "dihybrid_peas",
-   "pdflatex_s": 1.029,
+   "pdflatex_s": 1.834,
    "latex_bytes": {
     "pdf": 141663,
     "svg": 87276,
     "png": 146760
    },
-   "tectonic_s": 2.338,
-   "typst_s": 0.109,
+   "tectonic_s": 3.052,
+   "typst_s": 0.13,
    "typst_bytes": {
     "pdf": 29790,
     "svg": 178822,
@@ -5758,14 +6455,14 @@
   {
    "tool": "punnett_square",
    "example": "dihybrid_statement",
-   "pdflatex_s": 0.943,
+   "pdflatex_s": 0.907,
    "latex_bytes": {
     "pdf": 100508,
     "svg": 42047,
     "png": 61712
    },
-   "tectonic_s": 2.126,
-   "typst_s": 0.058,
+   "tectonic_s": 3.695,
+   "typst_s": 0.102,
    "typst_bytes": {
     "pdf": 19317,
     "svg": 95542,
@@ -5777,14 +6474,14 @@
   {
    "tool": "punnett_square",
    "example": "drosophila_eye_colour",
-   "pdflatex_s": 0.838,
+   "pdflatex_s": 1.11,
    "latex_bytes": {
     "pdf": 151697,
     "svg": 54866,
     "png": 87948
    },
-   "tectonic_s": 2.184,
-   "typst_s": 0.079,
+   "tectonic_s": 2.891,
+   "typst_s": 0.094,
    "typst_bytes": {
     "pdf": 26906,
     "svg": 124965,
@@ -5796,14 +6493,14 @@
   {
    "tool": "punnett_square",
    "example": "haemophilia_carrier",
-   "pdflatex_s": 0.957,
+   "pdflatex_s": 1.028,
    "latex_bytes": {
     "pdf": 155810,
     "svg": 52123,
     "png": 82188
    },
-   "tectonic_s": 1.851,
-   "typst_s": 0.068,
+   "tectonic_s": 2.85,
+   "typst_s": 0.093,
    "typst_bytes": {
     "pdf": 26178,
     "svg": 119114,
@@ -5815,14 +6512,14 @@
   {
    "tool": "punnett_square",
    "example": "monohybrid_cross",
-   "pdflatex_s": 0.856,
+   "pdflatex_s": 1.057,
    "latex_bytes": {
     "pdf": 148083,
     "svg": 46253,
     "png": 70313
    },
-   "tectonic_s": 2.095,
-   "typst_s": 0.074,
+   "tectonic_s": 2.985,
+   "typst_s": 0.091,
    "typst_bytes": {
     "pdf": 24298,
     "svg": 111306,
@@ -5834,14 +6531,14 @@
   {
    "tool": "punnett_square",
    "example": "snapdragon_incomplete_dominance",
-   "pdflatex_s": 1.093,
+   "pdflatex_s": 1.059,
    "latex_bytes": {
     "pdf": 139246,
     "svg": 44093,
     "png": 65916
    },
-   "tectonic_s": 1.992,
-   "typst_s": 0.07,
+   "tectonic_s": 2.286,
+   "typst_s": 0.093,
    "typst_bytes": {
     "pdf": 23943,
     "svg": 105933,
@@ -5853,14 +6550,14 @@
   {
    "tool": "punnett_square",
    "example": "testcross",
-   "pdflatex_s": 0.963,
+   "pdflatex_s": 1.699,
    "latex_bytes": {
     "pdf": 132743,
     "svg": 56211,
     "png": 91002
    },
-   "tectonic_s": 2.114,
-   "typst_s": 0.08,
+   "tectonic_s": 3.049,
+   "typst_s": 0.094,
    "typst_bytes": {
     "pdf": 25487,
     "svg": 127580,
@@ -5872,14 +6569,14 @@
   {
    "tool": "reaction_kinetics",
    "example": "arrhenius_line",
-   "pdflatex_s": 0.914,
+   "pdflatex_s": 1.2,
    "latex_bytes": {
     "pdf": 94748,
     "svg": 28022,
     "png": 46123
    },
-   "tectonic_s": 2.125,
-   "typst_s": 0.046,
+   "tectonic_s": 2.825,
+   "typst_s": 0.049,
    "typst_bytes": {
     "pdf": 15058,
     "svg": 65062,
@@ -5890,15 +6587,34 @@
   },
   {
    "tool": "reaction_kinetics",
+   "example": "complete",
+   "pdflatex_s": 1.466,
+   "latex_bytes": {
+    "pdf": 104278,
+    "svg": 39901,
+    "png": 82990
+   },
+   "tectonic_s": 2.458,
+   "typst_s": 0.048,
+   "typst_bytes": {
+    "pdf": 19810,
+    "svg": 81974,
+    "png": 83828
+   },
+   "diff": 2.7,
+   "ink": 1.27
+  },
+  {
+   "tool": "reaction_kinetics",
    "example": "energy_distribution",
-   "pdflatex_s": 0.984,
+   "pdflatex_s": 0.88,
    "latex_bytes": {
     "pdf": 95245,
     "svg": 43004,
     "png": 61571
    },
-   "tectonic_s": 2.192,
-   "typst_s": 0.051,
+   "tectonic_s": 2.798,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 20250,
     "svg": 81383,
@@ -5910,14 +6626,14 @@
   {
    "tool": "reaction_kinetics",
    "example": "first_order_half_lives",
-   "pdflatex_s": 0.979,
+   "pdflatex_s": 0.839,
    "latex_bytes": {
     "pdf": 88190,
     "svg": 34458,
     "png": 62640
    },
-   "tectonic_s": 1.868,
-   "typst_s": 0.055,
+   "tectonic_s": 2.52,
+   "typst_s": 0.061,
    "typst_bytes": {
     "pdf": 17448,
     "svg": 73796,
@@ -5929,14 +6645,14 @@
   {
    "tool": "reaction_kinetics",
    "example": "first_order_line_french",
-   "pdflatex_s": 0.916,
+   "pdflatex_s": 1.229,
    "latex_bytes": {
     "pdf": 89585,
     "svg": 28511,
     "png": 47968
    },
-   "tectonic_s": 2.143,
-   "typst_s": 0.044,
+   "tectonic_s": 3.049,
+   "typst_s": 0.069,
    "typst_bytes": {
     "pdf": 15078,
     "svg": 64177,
@@ -5948,14 +6664,14 @@
   {
    "tool": "reaction_kinetics",
    "example": "hydrogen_peroxide_french",
-   "pdflatex_s": 0.9,
+   "pdflatex_s": 1.244,
    "latex_bytes": {
     "pdf": 85644,
     "svg": 33196,
     "png": 70648
    },
-   "tectonic_s": 2.172,
-   "typst_s": 0.054,
+   "tectonic_s": 2.817,
+   "typst_s": 0.068,
    "typst_bytes": {
     "pdf": 16596,
     "svg": 67913,
@@ -5967,14 +6683,14 @@
   {
    "tool": "reaction_kinetics",
    "example": "iodine_statement_french",
-   "pdflatex_s": 0.753,
+   "pdflatex_s": 1.285,
    "latex_bytes": {
     "pdf": 71889,
     "svg": 18387,
     "png": 29009
    },
-   "tectonic_s": 1.74,
-   "typst_s": 0.043,
+   "tectonic_s": 3.116,
+   "typst_s": 0.047,
    "typst_bytes": {
     "pdf": 12241,
     "svg": 37504,
@@ -5986,14 +6702,14 @@
   {
    "tool": "reaction_kinetics",
    "example": "reactant_and_product",
-   "pdflatex_s": 0.749,
+   "pdflatex_s": 1.177,
    "latex_bytes": {
     "pdf": 82483,
     "svg": 26553,
     "png": 50848
    },
-   "tectonic_s": 2.121,
-   "typst_s": 0.048,
+   "tectonic_s": 2.453,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 14895,
     "svg": 57070,
@@ -6005,14 +6721,14 @@
   {
    "tool": "reaction_kinetics",
    "example": "three_temperatures_french",
-   "pdflatex_s": 0.831,
+   "pdflatex_s": 1.288,
    "latex_bytes": {
     "pdf": 97688,
     "svg": 35869,
     "png": 77764
    },
-   "tectonic_s": 1.863,
-   "typst_s": 0.055,
+   "tectonic_s": 2.592,
+   "typst_s": 0.069,
    "typst_bytes": {
     "pdf": 17947,
     "svg": 81580,
@@ -6024,14 +6740,14 @@
   {
    "tool": "reaction_kinetics",
    "example": "which_order",
-   "pdflatex_s": 1.019,
+   "pdflatex_s": 1.38,
    "latex_bytes": {
     "pdf": 115918,
     "svg": 51171,
     "png": 74304
    },
-   "tectonic_s": 2.129,
-   "typst_s": 0.058,
+   "tectonic_s": 3.176,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 22513,
     "svg": 102307,
@@ -6043,14 +6759,14 @@
   {
    "tool": "reinforced_concrete",
    "example": "beam_section_elevation",
-   "pdflatex_s": 0.894,
+   "pdflatex_s": 1.406,
    "latex_bytes": {
     "pdf": 87299,
     "svg": 56480,
     "png": 88472
    },
-   "tectonic_s": 1.995,
-   "typst_s": 0.051,
+   "tectonic_s": 4.306,
+   "typst_s": 0.096,
    "typst_bytes": {
     "pdf": 18535,
     "svg": 92804,
@@ -6062,14 +6778,14 @@
   {
    "tool": "reinforced_concrete",
    "example": "beam_two_layers_ha",
-   "pdflatex_s": 0.992,
+   "pdflatex_s": 1.189,
    "latex_bytes": {
     "pdf": 112142,
     "svg": 77411,
     "png": 111775
    },
-   "tectonic_s": 2.25,
-   "typst_s": 0.054,
+   "tectonic_s": 3.503,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 23369,
     "svg": 129163,
@@ -6081,14 +6797,14 @@
   {
    "tool": "reinforced_concrete",
    "example": "circular_column",
-   "pdflatex_s": 0.876,
+   "pdflatex_s": 1.368,
    "latex_bytes": {
     "pdf": 76576,
     "svg": 20889,
     "png": 37395
    },
-   "tectonic_s": 1.98,
-   "typst_s": 0.029,
+   "tectonic_s": 4.115,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 14068,
     "svg": 43605,
@@ -6100,14 +6816,14 @@
   {
    "tool": "reinforced_concrete",
    "example": "column_eight_bars_uk",
-   "pdflatex_s": 0.793,
+   "pdflatex_s": 1.597,
    "latex_bytes": {
     "pdf": 62821,
     "svg": 45387,
     "png": 52687
    },
-   "tectonic_s": 2.125,
-   "typst_s": 0.039,
+   "tectonic_s": 2.602,
+   "typst_s": 0.056,
    "typst_bytes": {
     "pdf": 14927,
     "svg": 66689,
@@ -6119,14 +6835,14 @@
   {
    "tool": "reinforced_concrete",
    "example": "column_section_elevation",
-   "pdflatex_s": 0.945,
+   "pdflatex_s": 0.808,
    "latex_bytes": {
     "pdf": 62778,
     "svg": 43907,
     "png": 53277
    },
-   "tectonic_s": 2.207,
-   "typst_s": 0.055,
+   "tectonic_s": 3.666,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 14785,
     "svg": 66207,
@@ -6137,15 +6853,34 @@
   },
   {
    "tool": "reinforced_concrete",
+   "example": "complete",
+   "pdflatex_s": 1.166,
+   "latex_bytes": {
+    "pdf": 130110,
+    "svg": 60525,
+    "png": 93170
+   },
+   "tectonic_s": 4.527,
+   "typst_s": 0.076,
+   "typst_bytes": {
+    "pdf": 23202,
+    "svg": 102848,
+    "png": 92159
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "reinforced_concrete",
    "example": "footing_plan_statement",
-   "pdflatex_s": 0.942,
+   "pdflatex_s": 1.396,
    "latex_bytes": {
     "pdf": 81934,
     "svg": 40700,
     "png": 48678
    },
-   "tectonic_s": 2.163,
-   "typst_s": 0.044,
+   "tectonic_s": 3.335,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 16841,
     "svg": 70994,
@@ -6157,14 +6892,14 @@
   {
    "tool": "reinforced_concrete",
    "example": "footing_section_plan",
-   "pdflatex_s": 0.953,
+   "pdflatex_s": 1.237,
    "latex_bytes": {
     "pdf": 61170,
     "svg": 53304,
     "png": 69351
    },
-   "tectonic_s": 2.111,
-   "typst_s": 0.044,
+   "tectonic_s": 3.279,
+   "typst_s": 0.051,
    "typst_bytes": {
     "pdf": 16240,
     "svg": 81613,
@@ -6175,15 +6910,34 @@
   },
   {
    "tool": "rose_diagram",
+   "example": "complete",
+   "pdflatex_s": 1.382,
+   "latex_bytes": {
+    "pdf": 92730,
+    "svg": 49301,
+    "png": 140396
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.058,
+   "typst_bytes": {
+    "pdf": 18917,
+    "svg": 97866,
+    "png": 141721
+   },
+   "diff": 0.34,
+   "ink": 0.0
+  },
+  {
+   "tool": "rose_diagram",
    "example": "palaeocurrents",
-   "pdflatex_s": 0.93,
+   "pdflatex_s": 0.875,
    "latex_bytes": {
     "pdf": 92574,
     "svg": 49117,
     "png": 135959
    },
-   "tectonic_s": 2.171,
-   "typst_s": 0.067,
+   "tectonic_s": 2.899,
+   "typst_s": 0.069,
    "typst_bytes": {
     "pdf": 18831,
     "svg": 100412,
@@ -6195,14 +6949,14 @@
   {
    "tool": "rose_diagram",
    "example": "quarry_joints",
-   "pdflatex_s": 0.941,
+   "pdflatex_s": 1.475,
    "latex_bytes": {
     "pdf": 95018,
     "svg": 53169,
     "png": 155465
    },
-   "tectonic_s": 2.11,
-   "typst_s": 0.067,
+   "tectonic_s": 2.85,
+   "typst_s": 0.086,
    "typst_bytes": {
     "pdf": 19525,
     "svg": 104782,
@@ -6214,14 +6968,14 @@
   {
    "tool": "rose_diagram",
    "example": "quarry_joints_statement",
-   "pdflatex_s": 0.906,
+   "pdflatex_s": 1.018,
    "latex_bytes": {
     "pdf": 67607,
     "svg": 51859,
     "png": 125538
    },
-   "tectonic_s": 2.101,
-   "typst_s": 0.053,
+   "tectonic_s": 2.396,
+   "typst_s": 0.082,
    "typst_bytes": {
     "pdf": 18087,
     "svg": 99175,
@@ -6233,14 +6987,14 @@
   {
    "tool": "school_map",
    "example": "africa_countries_solution",
-   "pdflatex_s": 1.804,
+   "pdflatex_s": 2.591,
    "latex_bytes": {
     "pdf": 131983,
     "svg": 304775,
     "png": 268074
    },
-   "tectonic_s": 3.828,
-   "typst_s": 0.151,
+   "tectonic_s": 5.378,
+   "typst_s": 0.178,
    "typst_bytes": {
     "pdf": 72610,
     "svg": 285320,
@@ -6252,14 +7006,14 @@
   {
    "tool": "school_map",
    "example": "africa_countries_statement",
-   "pdflatex_s": 1.772,
+   "pdflatex_s": 2.369,
    "latex_bytes": {
     "pdf": 112038,
     "svg": 288395,
     "png": 237392
    },
-   "tectonic_s": 3.704,
-   "typst_s": 0.136,
+   "tectonic_s": 6.18,
+   "typst_s": 0.145,
    "typst_bytes": {
     "pdf": 67508,
     "svg": 252968,
@@ -6271,14 +7025,14 @@
   {
    "tool": "school_map",
    "example": "africa_rivers_lakes",
-   "pdflatex_s": 1.667,
+   "pdflatex_s": 1.932,
    "latex_bytes": {
     "pdf": 125453,
     "svg": 282546,
     "png": 342944
    },
-   "tectonic_s": 3.862,
-   "typst_s": 0.146,
+   "tectonic_s": 4.777,
+   "typst_s": 0.147,
    "typst_bytes": {
     "pdf": 66939,
     "svg": 277745,
@@ -6290,14 +7044,14 @@
   {
    "tool": "school_map",
    "example": "cameroon_cities_rivers",
-   "pdflatex_s": 1.373,
+   "pdflatex_s": 2.137,
    "latex_bytes": {
     "pdf": 84593,
     "svg": 164039,
     "png": 188568
    },
-   "tectonic_s": 3.127,
-   "typst_s": 0.103,
+   "tectonic_s": 3.164,
+   "typst_s": 0.092,
    "typst_bytes": {
     "pdf": 38137,
     "svg": 167502,
@@ -6309,14 +7063,14 @@
   {
    "tool": "school_map",
    "example": "cameroon_regions_solution",
-   "pdflatex_s": 1.431,
+   "pdflatex_s": 1.946,
    "latex_bytes": {
     "pdf": 95024,
     "svg": 153408,
     "png": 162205
    },
-   "tectonic_s": 3.006,
-   "typst_s": 0.075,
+   "tectonic_s": 3.011,
+   "typst_s": 0.094,
    "typst_bytes": {
     "pdf": 31117,
     "svg": 162796,
@@ -6328,14 +7082,14 @@
   {
    "tool": "school_map",
    "example": "cameroon_regions_statement",
-   "pdflatex_s": 1.3,
+   "pdflatex_s": 1.729,
    "latex_bytes": {
     "pdf": 77604,
     "svg": 144716,
     "png": 149199
    },
-   "tectonic_s": 2.558,
-   "typst_s": 0.082,
+   "tectonic_s": 4.1,
+   "typst_s": 0.136,
    "typst_bytes": {
     "pdf": 27421,
     "svg": 145105,
@@ -6346,15 +7100,34 @@
   },
   {
    "tool": "school_map",
+   "example": "complete",
+   "pdflatex_s": 1.737,
+   "latex_bytes": {
+    "pdf": 90722,
+    "svg": 190634,
+    "png": 203991
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.097,
+   "typst_bytes": {
+    "pdf": 38837,
+    "svg": 180879,
+    "png": 205619
+   },
+   "diff": 0.9,
+   "ink": 0.0
+  },
+  {
+   "tool": "school_map",
    "example": "world_capitals",
-   "pdflatex_s": 2.378,
+   "pdflatex_s": 3.323,
    "latex_bytes": {
     "pdf": 171082,
     "svg": 572617,
     "png": 298273
    },
-   "tectonic_s": 6.338,
-   "typst_s": 0.26,
+   "tectonic_s": 9.402,
+   "typst_s": 0.267,
    "typst_bytes": {
     "pdf": 116075,
     "svg": 492153,
@@ -6366,14 +7139,14 @@
   {
    "tool": "sheet_metal",
    "example": "bent_part_comma",
-   "pdflatex_s": 0.819,
+   "pdflatex_s": 0.954,
    "latex_bytes": {
     "pdf": 90443,
     "svg": 43033,
     "png": 47873
    },
-   "tectonic_s": 2.196,
-   "typst_s": 0.045,
+   "tectonic_s": 2.691,
+   "typst_s": 0.033,
    "typst_bytes": {
     "pdf": 19517,
     "svg": 82776,
@@ -6385,14 +7158,14 @@
   {
    "tool": "sheet_metal",
    "example": "branch_pipe",
-   "pdflatex_s": 1.003,
+   "pdflatex_s": 1.413,
    "latex_bytes": {
     "pdf": 95660,
     "svg": 53683,
     "png": 79306
    },
-   "tectonic_s": 1.905,
-   "typst_s": 0.064,
+   "tectonic_s": 3.319,
+   "typst_s": 0.071,
    "typst_bytes": {
     "pdf": 21264,
     "svg": 104754,
@@ -6403,15 +7176,34 @@
   },
   {
    "tool": "sheet_metal",
+   "example": "complete",
+   "pdflatex_s": 1.216,
+   "latex_bytes": {
+    "pdf": 95565,
+    "svg": 49221,
+    "png": 97777
+   },
+   "tectonic_s": 2.506,
+   "typst_s": 0.076,
+   "typst_bytes": {
+    "pdf": 21455,
+    "svg": 93753,
+    "png": 96960
+   },
+   "diff": 0.0,
+   "ink": 0.05
+  },
+  {
+   "tool": "sheet_metal",
    "example": "cylinder_inside_diameter",
-   "pdflatex_s": 0.983,
+   "pdflatex_s": 0.853,
    "latex_bytes": {
     "pdf": 85105,
     "svg": 23236,
     "png": 21123
    },
-   "tectonic_s": 2.168,
-   "typst_s": 0.044,
+   "tectonic_s": 2.596,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 15692,
     "svg": 49987,
@@ -6423,14 +7215,14 @@
   {
    "tool": "sheet_metal",
    "example": "elbow_three_elements",
-   "pdflatex_s": 0.952,
+   "pdflatex_s": 1.093,
    "latex_bytes": {
     "pdf": 97336,
     "svg": 44408,
     "png": 62430
    },
-   "tectonic_s": 2.089,
-   "typst_s": 0.054,
+   "tectonic_s": 3.028,
+   "typst_s": 0.075,
    "typst_bytes": {
     "pdf": 19963,
     "svg": 87484,
@@ -6442,18 +7234,18 @@
   {
    "tool": "sheet_metal",
    "example": "frustum_outside_diameters",
-   "pdflatex_s": 0.991,
+   "pdflatex_s": 0.989,
    "latex_bytes": {
     "pdf": 94367,
     "svg": 46887,
-    "png": 88441
+    "png": 88596
    },
-   "tectonic_s": 3.216,
-   "typst_s": 0.052,
+   "tectonic_s": 2.575,
+   "typst_s": 0.057,
    "typst_bytes": {
-    "pdf": 20510,
+    "pdf": 20506,
     "svg": 91753,
-    "png": 86426
+    "png": 86484
    },
    "diff": 0.1,
    "ink": 0.06
@@ -6461,18 +7253,18 @@
   {
    "tool": "sheet_metal",
    "example": "frustum_statement",
-   "pdflatex_s": 0.94,
+   "pdflatex_s": 0.912,
    "latex_bytes": {
-    "pdf": 111056,
+    "pdf": 111053,
     "svg": 44546,
-    "png": 81433
+    "png": 81308
    },
-   "tectonic_s": 1.958,
-   "typst_s": 0.05,
+   "tectonic_s": 3.617,
+   "typst_s": 0.073,
    "typst_bytes": {
-    "pdf": 21403,
+    "pdf": 21400,
     "svg": 86713,
-    "png": 81629
+    "png": 81650
    },
    "diff": 0.36,
    "ink": 0.0
@@ -6480,33 +7272,52 @@
   {
    "tool": "sheet_metal",
    "example": "oblique_cylinder_table",
-   "pdflatex_s": 0.874,
+   "pdflatex_s": 1.051,
    "latex_bytes": {
     "pdf": 100292,
     "svg": 54173,
-    "png": 62360
+    "png": 62401
    },
-   "tectonic_s": 2.091,
-   "typst_s": 0.061,
+   "tectonic_s": 2.367,
+   "typst_s": 0.085,
    "typst_bytes": {
-    "pdf": 21782,
+    "pdf": 21779,
     "svg": 107841,
-    "png": 62545
+    "png": 62619
    },
    "diff": 0.18,
    "ink": 0.24
   },
   {
    "tool": "sign",
+   "example": "complete",
+   "pdflatex_s": 1.315,
+   "latex_bytes": {
+    "pdf": 79584,
+    "svg": 10637,
+    "png": 14629
+   },
+   "tectonic_s": 3.302,
+   "typst_s": 0.041,
+   "typst_bytes": {
+    "pdf": 9487,
+    "svg": 26802,
+    "png": 14365
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "sign",
    "example": "hatched_domain",
-   "pdflatex_s": 0.818,
+   "pdflatex_s": 1.064,
    "latex_bytes": {
     "pdf": 46511,
     "svg": 23336,
     "png": 12351
    },
-   "tectonic_s": 1.786,
-   "typst_s": 0.039,
+   "tectonic_s": 3.584,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 8905,
     "svg": 17135,
@@ -6518,14 +7329,14 @@
   {
    "tool": "sign",
    "example": "quadratic_product",
-   "pdflatex_s": 0.897,
+   "pdflatex_s": 1.408,
    "latex_bytes": {
     "pdf": 34101,
     "svg": 9180,
     "png": 16673
    },
-   "tectonic_s": 2.051,
-   "typst_s": 0.05,
+   "tectonic_s": 2.482,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 9307,
     "svg": 21072,
@@ -6537,14 +7348,14 @@
   {
    "tool": "sign",
    "example": "rational_function",
-   "pdflatex_s": 0.867,
+   "pdflatex_s": 0.923,
    "latex_bytes": {
     "pdf": 57537,
     "svg": 9744,
     "png": 13369
    },
-   "tectonic_s": 2.127,
-   "typst_s": 0.045,
+   "tectonic_s": 2.296,
+   "typst_s": 0.042,
    "typst_bytes": {
     "pdf": 9439,
     "svg": 22892,
@@ -6555,19 +7366,38 @@
   },
   {
    "tool": "steel_frame",
-   "example": "howe_statement",
-   "pdflatex_s": 0.873,
+   "example": "complete",
+   "pdflatex_s": 1.183,
    "latex_bytes": {
-    "pdf": 118775,
-    "svg": 71359,
-    "png": 95275
+    "pdf": 118952,
+    "svg": 72636,
+    "png": 117939
    },
-   "tectonic_s": 2.155,
-   "typst_s": 0.075,
+   "tectonic_s": 2.787,
+   "typst_s": 0.073,
    "typst_bytes": {
-    "pdf": 24512,
+    "pdf": 26380,
+    "svg": 126630,
+    "png": 115856
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "steel_frame",
+   "example": "howe_statement",
+   "pdflatex_s": 1.402,
+   "latex_bytes": {
+    "pdf": 118783,
+    "svg": 71359,
+    "png": 95353
+   },
+   "tectonic_s": 2.808,
+   "typst_s": 0.06,
+   "typst_bytes": {
+    "pdf": 24520,
     "svg": 124241,
-    "png": 102307
+    "png": 102604
    },
    "diff": 0.22,
    "ink": 0.09
@@ -6575,14 +7405,14 @@
   {
    "tool": "steel_frame",
    "example": "portal_frame_rafters",
-   "pdflatex_s": 0.948,
+   "pdflatex_s": 0.794,
    "latex_bytes": {
     "pdf": 62609,
     "svg": 35767,
     "png": 41428
    },
-   "tectonic_s": 2.049,
-   "typst_s": 0.035,
+   "tectonic_s": 2.827,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 13994,
     "svg": 60134,
@@ -6594,14 +7424,14 @@
   {
    "tool": "steel_frame",
    "example": "portal_frame_truss",
-   "pdflatex_s": 0.934,
+   "pdflatex_s": 1.07,
    "latex_bytes": {
     "pdf": 69555,
     "svg": 60870,
     "png": 86761
    },
-   "tectonic_s": 2.351,
-   "typst_s": 0.05,
+   "tectonic_s": 2.628,
+   "typst_s": 0.04,
    "typst_bytes": {
     "pdf": 19541,
     "svg": 93581,
@@ -6613,14 +7443,14 @@
   {
    "tool": "steel_frame",
    "example": "pratt_girder_comma",
-   "pdflatex_s": 1.051,
+   "pdflatex_s": 0.847,
    "latex_bytes": {
     "pdf": 92324,
     "svg": 71194,
     "png": 91186
    },
-   "tectonic_s": 2.212,
-   "typst_s": 0.062,
+   "tectonic_s": 2.487,
+   "typst_s": 0.06,
    "typst_bytes": {
     "pdf": 23226,
     "svg": 120393,
@@ -6632,18 +7462,18 @@
   {
    "tool": "steel_frame",
    "example": "roof_truss_forces",
-   "pdflatex_s": 1.038,
+   "pdflatex_s": 1.007,
    "latex_bytes": {
-    "pdf": 118789,
-    "svg": 72650,
-    "png": 110626
+    "pdf": 118802,
+    "svg": 72644,
+    "png": 110150
    },
-   "tectonic_s": 2.47,
-   "typst_s": 0.074,
+   "tectonic_s": 2.379,
+   "typst_s": 0.057,
    "typst_bytes": {
-    "pdf": 26268,
-    "svg": 126635,
-    "png": 108741
+    "pdf": 26280,
+    "svg": 126629,
+    "png": 108693
    },
    "diff": 0.0,
    "ink": 0.0
@@ -6651,14 +7481,14 @@
   {
    "tool": "steel_frame",
    "example": "warren_method_of_joints",
-   "pdflatex_s": 0.872,
+   "pdflatex_s": 1.135,
    "latex_bytes": {
     "pdf": 103286,
     "svg": 47997,
     "png": 56470
    },
-   "tectonic_s": 2.189,
-   "typst_s": 0.064,
+   "tectonic_s": 2.332,
+   "typst_s": 0.083,
    "typst_bytes": {
     "pdf": 19140,
     "svg": 84960,
@@ -6670,18 +7500,18 @@
   {
    "tool": "steel_profile",
    "example": "angles",
-   "pdflatex_s": 0.927,
+   "pdflatex_s": 0.948,
    "latex_bytes": {
-    "pdf": 67967,
-    "svg": 49322,
-    "png": 59814
+    "pdf": 67976,
+    "svg": 49319,
+    "png": 59526
    },
-   "tectonic_s": 2.459,
-   "typst_s": 0.063,
+   "tectonic_s": 2.261,
+   "typst_s": 0.06,
    "typst_bytes": {
-    "pdf": 22355,
-    "svg": 86032,
-    "png": 60814
+    "pdf": 22360,
+    "svg": 86030,
+    "png": 60617
    },
    "diff": 0.0,
    "ink": 0.0
@@ -6689,18 +7519,18 @@
   {
    "tool": "steel_profile",
    "example": "catalogue_extract",
-   "pdflatex_s": 1.042,
+   "pdflatex_s": 1.48,
    "latex_bytes": {
-    "pdf": 98062,
-    "svg": 83250,
-    "png": 116339
+    "pdf": 98067,
+    "svg": 83247,
+    "png": 116132
    },
-   "tectonic_s": 2.424,
-   "typst_s": 0.08,
+   "tectonic_s": 3.019,
+   "typst_s": 0.115,
    "typst_bytes": {
-    "pdf": 32803,
-    "svg": 158175,
-    "png": 114410
+    "pdf": 32802,
+    "svg": 158171,
+    "png": 113909
    },
    "diff": 2.65,
    "ink": 1.76
@@ -6708,14 +7538,14 @@
   {
    "tool": "steel_profile",
    "example": "channel_blank",
-   "pdflatex_s": 0.979,
+   "pdflatex_s": 0.855,
    "latex_bytes": {
     "pdf": 56944,
     "svg": 24962,
     "png": 30128
    },
-   "tectonic_s": 2.166,
-   "typst_s": 0.03,
+   "tectonic_s": 2.291,
+   "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 12936,
     "svg": 45984,
@@ -6727,71 +7557,90 @@
   {
    "tool": "steel_profile",
    "example": "comparison",
-   "pdflatex_s": 1.614,
+   "pdflatex_s": 1.126,
    "latex_bytes": {
-    "pdf": 76478,
-    "svg": 62259,
-    "png": 74648
+    "pdf": 76473,
+    "svg": 62255,
+    "png": 74185
    },
-   "tectonic_s": 2.22,
-   "typst_s": 0.062,
+   "tectonic_s": 3.612,
+   "typst_s": 0.067,
    "typst_bytes": {
-    "pdf": 23981,
-    "svg": 103164,
-    "png": 74051
+    "pdf": 23978,
+    "svg": 103160,
+    "png": 73790
    },
    "diff": 0.05,
    "ink": 0.0
   },
   {
    "tool": "steel_profile",
-   "example": "hea_heb",
-   "pdflatex_s": 1.176,
+   "example": "complete",
+   "pdflatex_s": 1.233,
    "latex_bytes": {
-    "pdf": 91292,
-    "svg": 63399,
-    "png": 103185
+    "pdf": 100212,
+    "svg": 42132,
+    "png": 39847
    },
-   "tectonic_s": 2.025,
-   "typst_s": 0.056,
+   "tectonic_s": 2.807,
+   "typst_s": 0.044,
    "typst_bytes": {
-    "pdf": 26832,
-    "svg": 123453,
-    "png": 96211
+    "pdf": 22721,
+    "svg": 91282,
+    "png": 38659
    },
-   "diff": 1.46,
-   "ink": 0.85
+   "diff": 1.76,
+   "ink": 1.43
+  },
+  {
+   "tool": "steel_profile",
+   "example": "hea_heb",
+   "pdflatex_s": 0.879,
+   "latex_bytes": {
+    "pdf": 91294,
+    "svg": 63397,
+    "png": 103330
+   },
+   "tectonic_s": 2.728,
+   "typst_s": 0.046,
+   "typst_bytes": {
+    "pdf": 26833,
+    "svg": 123451,
+    "png": 96299
+   },
+   "diff": 1.47,
+   "ink": 0.86
   },
   {
    "tool": "steel_profile",
    "example": "ipe_properties",
-   "pdflatex_s": 0.868,
+   "pdflatex_s": 0.998,
    "latex_bytes": {
-    "pdf": 84868,
-    "svg": 40089,
-    "png": 41701
+    "pdf": 84865,
+    "svg": 40088,
+    "png": 41570
    },
-   "tectonic_s": 2.118,
-   "typst_s": 0.043,
+   "tectonic_s": 3.233,
+   "typst_s": 0.082,
    "typst_bytes": {
-    "pdf": 20430,
-    "svg": 87277,
-    "png": 39968
+    "pdf": 20429,
+    "svg": 87276,
+    "png": 39921
    },
    "diff": 2.74,
-   "ink": 1.77
+   "ink": 1.78
   },
   {
    "tool": "stereochemistry",
    "example": "axial_equatorial",
-   "pdflatex_s": 0.825,
+   "pdflatex_s": 0.898,
    "latex_bytes": {
     "pdf": 66647,
     "svg": 13422,
     "png": 22569
    },
-   "tectonic_s": 2.116,
-   "typst_s": 0.031,
+   "tectonic_s": 2.432,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 11540,
     "svg": 27582,
@@ -6803,14 +7652,14 @@
   {
    "tool": "stereochemistry",
    "example": "but_2_ene_isomers",
-   "pdflatex_s": 0.808,
+   "pdflatex_s": 1.053,
    "latex_bytes": {
     "pdf": 45884,
     "svg": 11047,
     "png": 22503
    },
-   "tectonic_s": 2.215,
-   "typst_s": 0.041,
+   "tectonic_s": 2.578,
+   "typst_s": 0.096,
    "typst_bytes": {
     "pdf": 10211,
     "svg": 22879,
@@ -6822,14 +7671,14 @@
   {
    "tool": "stereochemistry",
    "example": "butane_newman_french",
-   "pdflatex_s": 0.892,
+   "pdflatex_s": 1.104,
    "latex_bytes": {
     "pdf": 48106,
     "svg": 20159,
     "png": 40285
    },
-   "tectonic_s": 2.357,
-   "typst_s": 0.045,
+   "tectonic_s": 3.048,
+   "typst_s": 0.058,
    "typst_bytes": {
     "pdf": 12777,
     "svg": 38560,
@@ -6841,14 +7690,14 @@
   {
    "tool": "stereochemistry",
    "example": "butane_rotation_energy",
-   "pdflatex_s": 0.991,
+   "pdflatex_s": 1.055,
    "latex_bytes": {
     "pdf": 88048,
     "svg": 45155,
     "png": 84036
    },
-   "tectonic_s": 2.362,
-   "typst_s": 0.049,
+   "tectonic_s": 2.405,
+   "typst_s": 0.071,
    "typst_bytes": {
     "pdf": 19622,
     "svg": 79818,
@@ -6859,15 +7708,34 @@
   },
   {
    "tool": "stereochemistry",
+   "example": "complete",
+   "pdflatex_s": 1.089,
+   "latex_bytes": {
+    "pdf": 86662,
+    "svg": 31195,
+    "png": 52353
+   },
+   "tectonic_s": 2.761,
+   "typst_s": 0.05,
+   "typst_bytes": {
+    "pdf": 18110,
+    "svg": 60404,
+    "png": 52167
+   },
+   "diff": 0.04,
+   "ink": 0.0
+  },
+  {
+   "tool": "stereochemistry",
    "example": "d_glucose",
-   "pdflatex_s": 0.951,
+   "pdflatex_s": 0.809,
    "latex_bytes": {
     "pdf": 67668,
     "svg": 12723,
     "png": 18133
    },
-   "tectonic_s": 2.027,
-   "typst_s": 0.04,
+   "tectonic_s": 2.372,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 13336,
     "svg": 30853,
@@ -6879,14 +7747,14 @@
   {
    "tool": "stereochemistry",
    "example": "fructose_mirror",
-   "pdflatex_s": 0.988,
+   "pdflatex_s": 0.982,
    "latex_bytes": {
     "pdf": 73343,
     "svg": 22877,
     "png": 36174
    },
-   "tectonic_s": 2.103,
-   "typst_s": 0.071,
+   "tectonic_s": 2.413,
+   "typst_s": 0.069,
    "typst_bytes": {
     "pdf": 16201,
     "svg": 49564,
@@ -6898,14 +7766,14 @@
   {
    "tool": "stereochemistry",
    "example": "l_alanine_french",
-   "pdflatex_s": 1.005,
+   "pdflatex_s": 1.152,
    "latex_bytes": {
     "pdf": 48658,
     "svg": 7393,
     "png": 7154
    },
-   "tectonic_s": 2.174,
-   "typst_s": 0.038,
+   "tectonic_s": 3.358,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 9504,
     "svg": 19390,
@@ -6917,14 +7785,14 @@
   {
    "tool": "stereochemistry",
    "example": "lactic_acid_pair_french",
-   "pdflatex_s": 0.977,
+   "pdflatex_s": 0.759,
    "latex_bytes": {
     "pdf": 69512,
     "svg": 16803,
     "png": 24706
    },
-   "tectonic_s": 2.122,
-   "typst_s": 0.031,
+   "tectonic_s": 2.145,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 12871,
     "svg": 34767,
@@ -6936,14 +7804,14 @@
   {
    "tool": "stereochemistry",
    "example": "methylcyclohexane_flip_french",
-   "pdflatex_s": 0.917,
+   "pdflatex_s": 0.957,
    "latex_bytes": {
     "pdf": 47113,
     "svg": 12331,
     "png": 24391
    },
-   "tectonic_s": 2.364,
-   "typst_s": 0.042,
+   "tectonic_s": 2.266,
+   "typst_s": 0.038,
    "typst_bytes": {
     "pdf": 10141,
     "svg": 26848,
@@ -6955,14 +7823,14 @@
   {
    "tool": "stereochemistry",
    "example": "priorities_and_rotation",
-   "pdflatex_s": 1.022,
+   "pdflatex_s": 0.895,
    "latex_bytes": {
     "pdf": 65959,
     "svg": 11352,
     "png": 18258
    },
-   "tectonic_s": 1.934,
-   "typst_s": 0.031,
+   "tectonic_s": 2.955,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 12021,
     "svg": 24266,
@@ -6974,14 +7842,14 @@
   {
    "tool": "stereochemistry",
    "example": "tartaric_acid_isomers_french",
-   "pdflatex_s": 1.086,
+   "pdflatex_s": 1.02,
    "latex_bytes": {
     "pdf": 56933,
     "svg": 18212,
     "png": 28735
    },
-   "tectonic_s": 2.104,
-   "typst_s": 0.046,
+   "tectonic_s": 3.076,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 14993,
     "svg": 40669,
@@ -6993,14 +7861,14 @@
   {
    "tool": "stereochemistry",
    "example": "z_e_priorities",
-   "pdflatex_s": 0.892,
+   "pdflatex_s": 1.192,
    "latex_bytes": {
     "pdf": 63647,
     "svg": 8460,
     "png": 15891
    },
-   "tectonic_s": 2.148,
-   "typst_s": 0.037,
+   "tectonic_s": 2.621,
+   "typst_s": 0.032,
    "typst_bytes": {
     "pdf": 11281,
     "svg": 18670,
@@ -7011,15 +7879,34 @@
   },
   {
    "tool": "stereonet",
+   "example": "complete",
+   "pdflatex_s": 1.401,
+   "latex_bytes": {
+    "pdf": 91205,
+    "svg": 116645,
+    "png": 232910
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.145,
+   "typst_bytes": {
+    "pdf": 34713,
+    "svg": 163476,
+    "png": 237943
+   },
+   "diff": 10.14,
+   "ink": 0.36
+  },
+  {
+   "tool": "stereonet",
    "example": "faults_intersections",
-   "pdflatex_s": 1.397,
+   "pdflatex_s": 1.529,
    "latex_bytes": {
     "pdf": 91100,
     "svg": 116582,
     "png": 252165
    },
-   "tectonic_s": 3.321,
-   "typst_s": 0.086,
+   "tectonic_s": 3.438,
+   "typst_s": 0.106,
    "typst_bytes": {
     "pdf": 34718,
     "svg": 163370,
@@ -7031,14 +7918,14 @@
   {
    "tool": "stereonet",
    "example": "faults_statement",
-   "pdflatex_s": 1.359,
+   "pdflatex_s": 1.533,
    "latex_bytes": {
     "pdf": 82394,
     "svg": 104519,
     "png": 210705
    },
-   "tectonic_s": 4.011,
-   "typst_s": 0.082,
+   "tectonic_s": 3.504,
+   "typst_s": 0.12,
    "typst_bytes": {
     "pdf": 30544,
     "svg": 143437,
@@ -7050,33 +7937,33 @@
   {
    "tool": "stereonet",
    "example": "fold_pi_diagram",
-   "pdflatex_s": 1.75,
+   "pdflatex_s": 1.428,
    "latex_bytes": {
-    "pdf": 100329,
-    "svg": 133003,
-    "png": 260535
+    "pdf": 100285,
+    "svg": 132990,
+    "png": 260510
    },
-   "tectonic_s": 3.603,
-   "typst_s": 0.104,
+   "tectonic_s": 3.158,
+   "typst_s": 0.158,
    "typst_bytes": {
     "pdf": 39634,
     "svg": 159315,
     "png": 265001
    },
-   "diff": 3.14,
+   "diff": 2.9,
    "ink": 0.2
   },
   {
    "tool": "stereonet",
    "example": "joint_sets_contours",
-   "pdflatex_s": 1.542,
+   "pdflatex_s": 1.598,
    "latex_bytes": {
     "pdf": 101917,
     "svg": 150325,
     "png": 277391
    },
-   "tectonic_s": 3.354,
-   "typst_s": 0.126,
+   "tectonic_s": 3.776,
+   "typst_s": 0.136,
    "typst_bytes": {
     "pdf": 42844,
     "svg": 189872,
@@ -7088,14 +7975,14 @@
   {
    "tool": "stereonet",
    "example": "lineation_mean_cone",
-   "pdflatex_s": 1.464,
+   "pdflatex_s": 1.294,
    "latex_bytes": {
     "pdf": 135047,
     "svg": 104953,
     "png": 219663
    },
-   "tectonic_s": 3.202,
-   "typst_s": 0.079,
+   "tectonic_s": 4.253,
+   "typst_s": 0.117,
    "typst_bytes": {
     "pdf": 32965,
     "svg": 148048,
@@ -7107,33 +7994,52 @@
   {
    "tool": "stratigraphic_log",
    "example": "carbonate_well_french",
-   "pdflatex_s": 1.562,
+   "pdflatex_s": 2.888,
    "latex_bytes": {
-    "pdf": 192140,
-    "svg": 375093,
-    "png": 376578
+    "pdf": 192186,
+    "svg": 375198,
+    "png": 376648
    },
-   "tectonic_s": 3.734,
-   "typst_s": 0.2,
+   "tectonic_s": 4.491,
+   "typst_s": 0.351,
    "typst_bytes": {
-    "pdf": 84786,
-    "svg": 465081,
-    "png": 381515
+    "pdf": 84827,
+    "svg": 465310,
+    "png": 381625
    },
    "diff": 0.14,
    "ink": 0.12
   },
   {
    "tool": "stratigraphic_log",
+   "example": "complete",
+   "pdflatex_s": 2.999,
+   "latex_bytes": {
+    "pdf": 265248,
+    "svg": 606804,
+    "png": 232361
+   },
+   "tectonic_s": 7.232,
+   "typst_s": 0.406,
+   "typst_bytes": {
+    "pdf": 157499,
+    "svg": 537847,
+    "png": 232250
+   },
+   "diff": 0.11,
+   "ink": 0.14
+  },
+  {
+   "tool": "stratigraphic_log",
    "example": "deltaic_coarsening_upward",
-   "pdflatex_s": 1.693,
+   "pdflatex_s": 1.971,
    "latex_bytes": {
     "pdf": 218528,
     "svg": 445696,
     "png": 290598
    },
-   "tectonic_s": 3.415,
-   "typst_s": 0.165,
+   "tectonic_s": 4.753,
+   "typst_s": 0.251,
    "typst_bytes": {
     "pdf": 94123,
     "svg": 435416,
@@ -7145,14 +8051,14 @@
   {
    "tool": "stratigraphic_log",
    "example": "field_log_unconformities",
-   "pdflatex_s": 1.934,
+   "pdflatex_s": 2.58,
    "latex_bytes": {
     "pdf": 306551,
     "svg": 681685,
     "png": 372574
    },
-   "tectonic_s": 4.112,
-   "typst_s": 0.312,
+   "tectonic_s": 5.396,
+   "typst_s": 0.471,
    "typst_bytes": {
     "pdf": 161605,
     "svg": 588173,
@@ -7164,14 +8070,14 @@
   {
    "tool": "stratigraphic_log",
    "example": "fluvial_fining_upward",
-   "pdflatex_s": 3.0,
+   "pdflatex_s": 2.723,
    "latex_bytes": {
     "pdf": 305179,
     "svg": 721227,
     "png": 310649
    },
-   "tectonic_s": 4.219,
-   "typst_s": 0.247,
+   "tectonic_s": 5.355,
+   "typst_s": 0.438,
    "typst_bytes": {
     "pdf": 161955,
     "svg": 581706,
@@ -7183,14 +8089,14 @@
   {
    "tool": "stratigraphic_log",
    "example": "lithology_catalogue_french",
-   "pdflatex_s": 2.059,
+   "pdflatex_s": 4.118,
    "latex_bytes": {
     "pdf": 232891,
     "svg": 643708,
     "png": 362373
    },
-   "tectonic_s": 4.871,
-   "typst_s": 0.296,
+   "tectonic_s": 5.822,
+   "typst_s": 0.332,
    "typst_bytes": {
     "pdf": 137575,
     "svg": 521641,
@@ -7202,14 +8108,14 @@
   {
    "tool": "stratigraphic_log",
    "example": "lithology_catalogue_usgs",
-   "pdflatex_s": 2.24,
+   "pdflatex_s": 2.967,
    "latex_bytes": {
     "pdf": 218003,
     "svg": 597890,
     "png": 362329
    },
-   "tectonic_s": 4.323,
-   "typst_s": 0.276,
+   "tectonic_s": 6.695,
+   "typst_s": 0.448,
    "typst_bytes": {
     "pdf": 126809,
     "svg": 495884,
@@ -7221,14 +8127,14 @@
   {
    "tool": "stratigraphic_log",
    "example": "statement_draw_the_log",
-   "pdflatex_s": 0.98,
+   "pdflatex_s": 1.341,
    "latex_bytes": {
     "pdf": 149983,
     "svg": 121604,
     "png": 176704
    },
-   "tectonic_s": 2.272,
-   "typst_s": 0.165,
+   "tectonic_s": 2.844,
+   "typst_s": 0.09,
    "typst_bytes": {
     "pdf": 32713,
     "svg": 204797,
@@ -7240,14 +8146,14 @@
   {
    "tool": "stratigraphic_log",
    "example": "statement_interpret",
-   "pdflatex_s": 2.875,
+   "pdflatex_s": 2.54,
    "latex_bytes": {
     "pdf": 285351,
     "svg": 620300,
     "png": 276834
    },
-   "tectonic_s": 4.406,
-   "typst_s": 0.392,
+   "tectonic_s": 4.553,
+   "typst_s": 0.276,
    "typst_bytes": {
     "pdf": 152942,
     "svg": 507460,
@@ -7259,14 +8165,14 @@
   {
    "tool": "stratigraphic_log",
    "example": "stratigraphic_column",
-   "pdflatex_s": 1.897,
+   "pdflatex_s": 3.481,
    "latex_bytes": {
     "pdf": 265766,
     "svg": 605787,
     "png": 255918
    },
-   "tectonic_s": 4.272,
-   "typst_s": 0.235,
+   "tectonic_s": 7.618,
+   "typst_s": 0.718,
    "typst_bytes": {
     "pdf": 157239,
     "svg": 532009,
@@ -7278,14 +8184,14 @@
   {
    "tool": "stratigraphic_log",
    "example": "volcanic_sequence_paleosols",
-   "pdflatex_s": 1.495,
+   "pdflatex_s": 1.6,
    "latex_bytes": {
     "pdf": 195963,
     "svg": 300246,
     "png": 294377
    },
-   "tectonic_s": 3.419,
-   "typst_s": 0.15,
+   "tectonic_s": 5.73,
+   "typst_s": 0.192,
    "typst_bytes": {
     "pdf": 71123,
     "svg": 355074,
@@ -7296,15 +8202,34 @@
   },
   {
    "tool": "table",
+   "example": "complete",
+   "pdflatex_s": 1.459,
+   "latex_bytes": {
+    "pdf": 102217,
+    "svg": 37634,
+    "png": 46871
+   },
+   "tectonic_s": 3.156,
+   "typst_s": 0.137,
+   "typst_bytes": {
+    "pdf": 20402,
+    "svg": 80739,
+    "png": 46936
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "table",
    "example": "grade_distribution",
-   "pdflatex_s": 0.757,
+   "pdflatex_s": 1.16,
    "latex_bytes": {
     "pdf": 55941,
     "svg": 28312,
     "png": 41090
    },
-   "tectonic_s": 1.963,
-   "typst_s": 0.056,
+   "tectonic_s": 3.01,
+   "typst_s": 0.085,
    "typst_bytes": {
     "pdf": 12229,
     "svg": 57682,
@@ -7316,14 +8241,14 @@
   {
    "tool": "table",
    "example": "material_properties",
-   "pdflatex_s": 0.938,
+   "pdflatex_s": 1.458,
    "latex_bytes": {
     "pdf": 78938,
     "svg": 36100,
     "png": 55073
    },
-   "tectonic_s": 2.006,
-   "typst_s": 0.077,
+   "tectonic_s": 3.508,
+   "typst_s": 0.076,
    "typst_bytes": {
     "pdf": 15584,
     "svg": 73686,
@@ -7335,14 +8260,14 @@
   {
    "tool": "table",
    "example": "values_of_a_function",
-   "pdflatex_s": 0.896,
+   "pdflatex_s": 1.372,
    "latex_bytes": {
     "pdf": 49067,
     "svg": 9773,
     "png": 9732
    },
-   "tectonic_s": 2.106,
-   "typst_s": 0.054,
+   "tectonic_s": 2.903,
+   "typst_s": 0.118,
    "typst_bytes": {
     "pdf": 8214,
     "svg": 20507,
@@ -7354,13 +8279,13 @@
   {
    "tool": "ternary",
    "example": "cas_system",
-   "pdflatex_s": 1.048,
+   "pdflatex_s": 1.286,
    "latex_bytes": {
     "pdf": 49713,
     "svg": 50818,
     "png": 137016
    },
-   "tectonic_s": 2.374,
+   "tectonic_s": 4.13,
    "typst_s": 0.076,
    "typst_bytes": {
     "pdf": 14707,
@@ -7372,15 +8297,34 @@
   },
   {
    "tool": "ternary",
+   "example": "complete",
+   "pdflatex_s": 1.42,
+   "latex_bytes": {
+    "pdf": 84544,
+    "svg": 146512,
+    "png": 282669
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.305,
+   "typst_bytes": {
+    "pdf": 27945,
+    "svg": 261736,
+    "png": 282913
+   },
+   "diff": 0.83,
+   "ink": 0.04
+  },
+  {
+   "tool": "ternary",
    "example": "folk_sandstones",
-   "pdflatex_s": 1.117,
+   "pdflatex_s": 1.702,
    "latex_bytes": {
     "pdf": 72395,
     "svg": 61302,
     "png": 119362
    },
-   "tectonic_s": 4.069,
-   "typst_s": 0.084,
+   "tectonic_s": 5.29,
+   "typst_s": 0.14,
    "typst_bytes": {
     "pdf": 19008,
     "svg": 120531,
@@ -7392,14 +8336,14 @@
   {
    "tool": "ternary",
    "example": "qapf_granitoids",
-   "pdflatex_s": 1.129,
+   "pdflatex_s": 1.723,
    "latex_bytes": {
     "pdf": 84313,
     "svg": 145893,
     "png": 278688
    },
-   "tectonic_s": 2.203,
-   "typst_s": 0.185,
+   "tectonic_s": 5.102,
+   "typst_s": 0.256,
    "typst_bytes": {
     "pdf": 27787,
     "svg": 261024,
@@ -7411,14 +8355,14 @@
   {
    "tool": "ternary",
    "example": "qapf_statement",
-   "pdflatex_s": 1.033,
+   "pdflatex_s": 1.739,
    "latex_bytes": {
     "pdf": 77281,
     "svg": 120388,
     "png": 229909
    },
-   "tectonic_s": 2.628,
-   "typst_s": 0.147,
+   "tectonic_s": 3.639,
+   "typst_s": 0.194,
    "typst_bytes": {
     "pdf": 24853,
     "svg": 208939,
@@ -7430,14 +8374,14 @@
   {
    "tool": "ternary",
    "example": "qapf_volcanic_series",
-   "pdflatex_s": 1.888,
+   "pdflatex_s": 1.356,
    "latex_bytes": {
     "pdf": 76835,
     "svg": 107735,
     "png": 206254
    },
-   "tectonic_s": 3.411,
-   "typst_s": 0.145,
+   "tectonic_s": 3.175,
+   "typst_s": 0.164,
    "typst_bytes": {
     "pdf": 23615,
     "svg": 196682,
@@ -7449,14 +8393,14 @@
   {
    "tool": "ternary",
    "example": "shepard_estuary",
-   "pdflatex_s": 1.107,
+   "pdflatex_s": 1.211,
    "latex_bytes": {
     "pdf": 69417,
     "svg": 56341,
     "png": 125494
    },
-   "tectonic_s": 3.388,
-   "typst_s": 0.103,
+   "tectonic_s": 3.24,
+   "typst_s": 0.09,
    "typst_bytes": {
     "pdf": 17098,
     "svg": 106426,
@@ -7468,14 +8412,14 @@
   {
    "tool": "ternary",
    "example": "usda_soil_statement",
-   "pdflatex_s": 1.136,
+   "pdflatex_s": 1.067,
    "latex_bytes": {
     "pdf": 62909,
     "svg": 50656,
     "png": 155979
    },
-   "tectonic_s": 2.587,
-   "typst_s": 0.089,
+   "tectonic_s": 3.447,
+   "typst_s": 0.086,
    "typst_bytes": {
     "pdf": 16159,
     "svg": 107451,
@@ -7487,14 +8431,14 @@
   {
    "tool": "ternary",
    "example": "usda_soil_textures",
-   "pdflatex_s": 1.254,
+   "pdflatex_s": 1.089,
    "latex_bytes": {
     "pdf": 86100,
     "svg": 69081,
     "png": 189077
    },
-   "tectonic_s": 2.967,
-   "typst_s": 0.096,
+   "tectonic_s": 4.02,
+   "typst_s": 0.1,
    "typst_bytes": {
     "pdf": 21228,
     "svg": 143261,
@@ -7506,14 +8450,14 @@
   {
    "tool": "timeline",
    "example": "african_independence_name_events",
-   "pdflatex_s": 0.936,
+   "pdflatex_s": 1.406,
    "latex_bytes": {
     "pdf": 32627,
     "svg": 37640,
     "png": 53387
    },
-   "tectonic_s": 2.586,
-   "typst_s": 0.05,
+   "tectonic_s": 3.365,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 10562,
     "svg": 77250,
@@ -7525,14 +8469,14 @@
   {
    "tool": "timeline",
    "example": "ancient_rome_bc",
-   "pdflatex_s": 1.054,
+   "pdflatex_s": 1.671,
    "latex_bytes": {
     "pdf": 71378,
     "svg": 55065,
     "png": 78498
    },
-   "tectonic_s": 2.453,
-   "typst_s": 0.059,
+   "tectonic_s": 2.884,
+   "typst_s": 0.076,
    "typst_bytes": {
     "pdf": 18041,
     "svg": 113874,
@@ -7544,14 +8488,14 @@
   {
    "tool": "timeline",
    "example": "ancient_rome_statement",
-   "pdflatex_s": 1.57,
+   "pdflatex_s": 1.158,
    "latex_bytes": {
     "pdf": 30786,
     "svg": 24875,
     "png": 30124
    },
-   "tectonic_s": 2.843,
-   "typst_s": 0.054,
+   "tectonic_s": 2.941,
+   "typst_s": 0.089,
    "typst_bytes": {
     "pdf": 9383,
     "svg": 48525,
@@ -7563,14 +8507,14 @@
   {
    "tool": "timeline",
    "example": "cold_war_dates",
-   "pdflatex_s": 0.971,
+   "pdflatex_s": 0.955,
    "latex_bytes": {
     "pdf": 72597,
     "svg": 72084,
     "png": 109108
    },
-   "tectonic_s": 2.665,
-   "typst_s": 0.058,
+   "tectonic_s": 3.325,
+   "typst_s": 0.101,
    "typst_bytes": {
     "pdf": 20256,
     "svg": 148871,
@@ -7581,15 +8525,34 @@
   },
   {
    "tool": "timeline",
+   "example": "complete",
+   "pdflatex_s": 1.0,
+   "latex_bytes": {
+    "pdf": 71502,
+    "svg": 55085,
+    "png": 83342
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.072,
+   "typst_bytes": {
+    "pdf": 18077,
+    "svg": 113986,
+    "png": 83421
+   },
+   "diff": 1.48,
+   "ink": 2.04
+  },
+  {
+   "tool": "timeline",
    "example": "french_revolution_days",
-   "pdflatex_s": 0.771,
+   "pdflatex_s": 1.309,
    "latex_bytes": {
     "pdf": 52941,
     "svg": 60066,
     "png": 86435
    },
-   "tectonic_s": 2.134,
-   "typst_s": 0.049,
+   "tectonic_s": 2.618,
+   "typst_s": 0.058,
    "typst_bytes": {
     "pdf": 16224,
     "svg": 130726,
@@ -7601,14 +8564,14 @@
   {
    "tool": "timeline",
    "example": "great_periods_bce_ce",
-   "pdflatex_s": 0.82,
+   "pdflatex_s": 1.059,
    "latex_bytes": {
     "pdf": 53543,
     "svg": 58707,
     "png": 76752
    },
-   "tectonic_s": 2.045,
-   "typst_s": 0.06,
+   "tectonic_s": 3.351,
+   "typst_s": 0.085,
    "typst_bytes": {
     "pdf": 16630,
     "svg": 127791,
@@ -7619,15 +8582,34 @@
   },
   {
    "tool": "timing_diagram",
+   "example": "complete",
+   "pdflatex_s": 1.381,
+   "latex_bytes": {
+    "pdf": 55921,
+    "svg": 14944,
+    "png": 20007
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.044,
+   "typst_bytes": {
+    "pdf": 10348,
+    "svg": 28814,
+    "png": 18837
+   },
+   "diff": 0.39,
+   "ink": 0.1
+  },
+  {
+   "tool": "timing_diagram",
    "example": "counter_t_flip_flops",
-   "pdflatex_s": 0.861,
+   "pdflatex_s": 0.86,
    "latex_bytes": {
     "pdf": 56899,
     "svg": 18406,
     "png": 22002
    },
-   "tectonic_s": 1.986,
-   "typst_s": 0.044,
+   "tectonic_s": 2.628,
+   "typst_s": 0.046,
    "typst_bytes": {
     "pdf": 11208,
     "svg": 35726,
@@ -7639,14 +8621,14 @@
   {
    "tool": "timing_diagram",
    "example": "d_flip_flop",
-   "pdflatex_s": 0.876,
+   "pdflatex_s": 0.907,
    "latex_bytes": {
     "pdf": 40765,
     "svg": 19971,
     "png": 16626
    },
-   "tectonic_s": 2.038,
-   "typst_s": 0.044,
+   "tectonic_s": 2.895,
+   "typst_s": 0.045,
    "typst_bytes": {
     "pdf": 10740,
     "svg": 28754,
@@ -7658,14 +8640,14 @@
   {
    "tool": "timing_diagram",
    "example": "gates_half_adder",
-   "pdflatex_s": 0.984,
+   "pdflatex_s": 1.149,
    "latex_bytes": {
     "pdf": 56103,
     "svg": 18283,
     "png": 20209
    },
-   "tectonic_s": 2.172,
-   "typst_s": 0.071,
+   "tectonic_s": 3.103,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 13348,
     "svg": 40382,
@@ -7677,14 +8659,14 @@
   {
    "tool": "timing_diagram",
    "example": "jk_falling_edge",
-   "pdflatex_s": 0.86,
+   "pdflatex_s": 1.51,
    "latex_bytes": {
     "pdf": 33263,
     "svg": 16071,
     "png": 18667
    },
-   "tectonic_s": 2.041,
-   "typst_s": 0.054,
+   "tectonic_s": 2.541,
+   "typst_s": 0.053,
    "typst_bytes": {
     "pdf": 10498,
     "svg": 30489,
@@ -7696,14 +8678,14 @@
   {
    "tool": "timing_diagram",
    "example": "ripple_divider",
-   "pdflatex_s": 1.107,
+   "pdflatex_s": 0.991,
    "latex_bytes": {
     "pdf": 57594,
     "svg": 20707,
     "png": 22515
    },
-   "tectonic_s": 2.575,
-   "typst_s": 0.045,
+   "tectonic_s": 2.527,
+   "typst_s": 0.04,
    "typst_bytes": {
     "pdf": 11486,
     "svg": 39945,
@@ -7715,14 +8697,14 @@
   {
    "tool": "timing_diagram",
    "example": "timing_statement",
-   "pdflatex_s": 0.802,
+   "pdflatex_s": 1.03,
    "latex_bytes": {
     "pdf": 42264,
     "svg": 18519,
     "png": 21905
    },
-   "tectonic_s": 2.697,
-   "typst_s": 0.046,
+   "tectonic_s": 2.197,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 11364,
     "svg": 38024,
@@ -7734,14 +8716,14 @@
   {
    "tool": "titration",
    "example": "ammonia_concentration_french",
-   "pdflatex_s": 0.93,
+   "pdflatex_s": 1.468,
    "latex_bytes": {
     "pdf": 90087,
     "svg": 35627,
     "png": 56185
    },
-   "tectonic_s": 2.504,
-   "typst_s": 0.049,
+   "tectonic_s": 2.675,
+   "typst_s": 0.068,
    "typst_bytes": {
     "pdf": 18315,
     "svg": 80924,
@@ -7753,14 +8735,14 @@
   {
    "tool": "titration",
    "example": "chloride_silver_nitrate_french",
-   "pdflatex_s": 0.973,
+   "pdflatex_s": 1.177,
    "latex_bytes": {
     "pdf": 95868,
     "svg": 32559,
     "png": 53715
    },
-   "tectonic_s": 2.111,
-   "typst_s": 0.059,
+   "tectonic_s": 3.417,
+   "typst_s": 0.064,
    "typst_bytes": {
     "pdf": 17588,
     "svg": 75750,
@@ -7771,15 +8753,34 @@
   },
   {
    "tool": "titration",
+   "example": "complete",
+   "pdflatex_s": 1.486,
+   "latex_bytes": {
+    "pdf": 112971,
+    "svg": 53171,
+    "png": 85284
+   },
+   "tectonic_s": 2.802,
+   "typst_s": 0.063,
+   "typst_bytes": {
+    "pdf": 24134,
+    "svg": 111156,
+    "png": 85013
+   },
+   "diff": 5.35,
+   "ink": 2.1
+  },
+  {
+   "tool": "titration",
    "example": "conductivity_hydrochloric_acid",
-   "pdflatex_s": 1.037,
+   "pdflatex_s": 0.797,
    "latex_bytes": {
     "pdf": 89112,
     "svg": 31917,
     "png": 61602
    },
-   "tectonic_s": 1.943,
-   "typst_s": 0.057,
+   "tectonic_s": 2.636,
+   "typst_s": 0.049,
    "typst_bytes": {
     "pdf": 17224,
     "svg": 72460,
@@ -7791,14 +8792,14 @@
   {
    "tool": "titration",
    "example": "iron_permanganate",
-   "pdflatex_s": 0.781,
+   "pdflatex_s": 1.041,
    "latex_bytes": {
     "pdf": 90020,
     "svg": 38388,
     "png": 57886
    },
-   "tectonic_s": 1.88,
-   "typst_s": 0.065,
+   "tectonic_s": 2.946,
+   "typst_s": 0.085,
    "typst_bytes": {
     "pdf": 19303,
     "svg": 87569,
@@ -7810,33 +8811,33 @@
   {
    "tool": "titration",
    "example": "phosphoric_acid",
-   "pdflatex_s": 0.819,
+   "pdflatex_s": 0.896,
    "latex_bytes": {
-    "pdf": 90614,
-    "svg": 54813,
-    "png": 91802
+    "pdf": 90631,
+    "svg": 54809,
+    "png": 91810
    },
-   "tectonic_s": 2.265,
-   "typst_s": 0.072,
+   "tectonic_s": 2.379,
+   "typst_s": 0.076,
    "typst_bytes": {
-    "pdf": 24292,
-    "svg": 120098,
-    "png": 93970
+    "pdf": 24270,
+    "svg": 120043,
+    "png": 93923
    },
-   "diff": 6.5,
-   "ink": 2.59
+   "diff": 6.52,
+   "ink": 2.69
   },
   {
    "tool": "titration",
    "example": "strong_acid_indicators_french",
-   "pdflatex_s": 0.905,
+   "pdflatex_s": 1.048,
    "latex_bytes": {
     "pdf": 91001,
     "svg": 41240,
     "png": 57948
    },
-   "tectonic_s": 2.113,
-   "typst_s": 0.066,
+   "tectonic_s": 3.546,
+   "typst_s": 0.053,
    "typst_bytes": {
     "pdf": 20488,
     "svg": 89161,
@@ -7848,14 +8849,14 @@
   {
    "tool": "titration",
    "example": "three_acids_compared",
-   "pdflatex_s": 0.863,
+   "pdflatex_s": 1.359,
    "latex_bytes": {
     "pdf": 83104,
     "svg": 34888,
     "png": 61239
    },
-   "tectonic_s": 2.143,
-   "typst_s": 0.049,
+   "tectonic_s": 3.221,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 18239,
     "svg": 76851,
@@ -7867,14 +8868,14 @@
   {
    "tool": "titration",
    "example": "vinegar_measured_french",
-   "pdflatex_s": 0.994,
+   "pdflatex_s": 1.02,
    "latex_bytes": {
     "pdf": 93932,
     "svg": 49500,
     "png": 78954
    },
-   "tectonic_s": 3.03,
-   "typst_s": 0.069,
+   "tectonic_s": 2.11,
+   "typst_s": 0.06,
    "typst_bytes": {
     "pdf": 20751,
     "svg": 102494,
@@ -7886,14 +8887,14 @@
   {
    "tool": "titration",
    "example": "vinegar_statement",
-   "pdflatex_s": 0.952,
+   "pdflatex_s": 1.022,
    "latex_bytes": {
     "pdf": 83251,
     "svg": 31764,
     "png": 42812
    },
-   "tectonic_s": 2.268,
-   "typst_s": 0.054,
+   "tectonic_s": 2.749,
+   "typst_s": 0.052,
    "typst_bytes": {
     "pdf": 16171,
     "svg": 65811,
@@ -7905,14 +8906,14 @@
   {
    "tool": "titration",
    "example": "weak_acid_tangents",
-   "pdflatex_s": 0.993,
+   "pdflatex_s": 1.033,
    "latex_bytes": {
     "pdf": 85675,
     "svg": 38294,
     "png": 66918
    },
-   "tectonic_s": 1.937,
-   "typst_s": 0.048,
+   "tectonic_s": 2.293,
+   "typst_s": 0.056,
    "typst_bytes": {
     "pdf": 18851,
     "svg": 82812,
@@ -7923,15 +8924,34 @@
   },
   {
    "tool": "transient",
+   "example": "complete",
+   "pdflatex_s": 0.956,
+   "latex_bytes": {
+    "pdf": 87416,
+    "svg": 33443,
+    "png": 49055
+   },
+   "tectonic_s": 2.561,
+   "typst_s": 0.057,
+   "typst_bytes": {
+    "pdf": 17306,
+    "svg": 71523,
+    "png": 49709
+   },
+   "diff": 0.35,
+   "ink": 0.01
+  },
+  {
+   "tool": "transient",
    "example": "lc_energies_french",
-   "pdflatex_s": 1.033,
+   "pdflatex_s": 1.13,
    "latex_bytes": {
     "pdf": 88911,
     "svg": 46539,
     "png": 102073
    },
-   "tectonic_s": 1.982,
-   "typst_s": 0.061,
+   "tectonic_s": 2.985,
+   "typst_s": 0.067,
    "typst_bytes": {
     "pdf": 22332,
     "svg": 90275,
@@ -7943,14 +8963,14 @@
   {
    "tool": "transient",
    "example": "rc_capacitance_to_find",
-   "pdflatex_s": 0.847,
+   "pdflatex_s": 0.769,
    "latex_bytes": {
     "pdf": 61430,
     "svg": 19636,
     "png": 24851
    },
-   "tectonic_s": 2.111,
-   "typst_s": 0.041,
+   "tectonic_s": 2.149,
+   "typst_s": 0.039,
    "typst_bytes": {
     "pdf": 12980,
     "svg": 44150,
@@ -7962,14 +8982,14 @@
   {
    "tool": "transient",
    "example": "rc_charge",
-   "pdflatex_s": 0.963,
+   "pdflatex_s": 0.849,
    "latex_bytes": {
     "pdf": 84121,
     "svg": 32365,
     "png": 47110
    },
-   "tectonic_s": 2.237,
-   "typst_s": 0.073,
+   "tectonic_s": 2.201,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 17735,
     "svg": 71846,
@@ -7981,14 +9001,14 @@
   {
    "tool": "transient",
    "example": "rc_discharge_french",
-   "pdflatex_s": 0.957,
+   "pdflatex_s": 0.874,
    "latex_bytes": {
     "pdf": 81574,
     "svg": 31096,
     "png": 40573
    },
-   "tectonic_s": 2.182,
-   "typst_s": 0.046,
+   "tectonic_s": 2.451,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 17004,
     "svg": 71998,
@@ -8000,14 +9020,14 @@
   {
    "tool": "transient",
    "example": "rc_square_wave",
-   "pdflatex_s": 0.865,
+   "pdflatex_s": 0.887,
    "latex_bytes": {
     "pdf": 85396,
     "svg": 33109,
     "png": 48954
    },
-   "tectonic_s": 1.829,
-   "typst_s": 0.044,
+   "tectonic_s": 2.097,
+   "typst_s": 0.061,
    "typst_bytes": {
     "pdf": 17994,
     "svg": 73718,
@@ -8019,14 +9039,14 @@
   {
    "tool": "transient",
    "example": "rc_statement",
-   "pdflatex_s": 0.767,
+   "pdflatex_s": 0.972,
    "latex_bytes": {
     "pdf": 62395,
     "svg": 23742,
     "png": 25259
    },
-   "tectonic_s": 1.98,
-   "typst_s": 0.047,
+   "tectonic_s": 2.322,
+   "typst_s": 0.06,
    "typst_bytes": {
     "pdf": 14691,
     "svg": 54226,
@@ -8038,14 +9058,14 @@
   {
    "tool": "transient",
    "example": "rc_three_resistances_french",
-   "pdflatex_s": 0.776,
+   "pdflatex_s": 0.878,
    "latex_bytes": {
     "pdf": 81168,
     "svg": 26915,
     "png": 42198
    },
-   "tectonic_s": 2.367,
-   "typst_s": 0.056,
+   "tectonic_s": 3.466,
+   "typst_s": 0.048,
    "typst_bytes": {
     "pdf": 15530,
     "svg": 60389,
@@ -8057,14 +9077,14 @@
   {
    "tool": "transient",
    "example": "rl_current_settles",
-   "pdflatex_s": 1.134,
+   "pdflatex_s": 0.971,
    "latex_bytes": {
     "pdf": 64984,
     "svg": 33670,
     "png": 54988
    },
-   "tectonic_s": 2.194,
-   "typst_s": 0.055,
+   "tectonic_s": 2.674,
+   "typst_s": 0.054,
    "typst_bytes": {
     "pdf": 18044,
     "svg": 72586,
@@ -8076,14 +9096,14 @@
   {
    "tool": "transient",
    "example": "rl_on_and_off_french",
-   "pdflatex_s": 0.747,
+   "pdflatex_s": 0.912,
    "latex_bytes": {
     "pdf": 60913,
     "svg": 27020,
     "png": 41803
    },
-   "tectonic_s": 2.033,
-   "typst_s": 0.042,
+   "tectonic_s": 2.388,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 15328,
     "svg": 60038,
@@ -8095,14 +9115,14 @@
   {
    "tool": "transient",
    "example": "rlc_damped",
-   "pdflatex_s": 0.857,
+   "pdflatex_s": 0.824,
    "latex_bytes": {
     "pdf": 86502,
     "svg": 34243,
     "png": 54714
    },
-   "tectonic_s": 2.124,
-   "typst_s": 0.051,
+   "tectonic_s": 2.164,
+   "typst_s": 0.043,
    "typst_bytes": {
     "pdf": 17897,
     "svg": 75003,
@@ -8114,14 +9134,14 @@
   {
    "tool": "transient",
    "example": "rlc_three_regimes",
-   "pdflatex_s": 0.795,
+   "pdflatex_s": 0.949,
    "latex_bytes": {
     "pdf": 82603,
     "svg": 29182,
     "png": 47879
    },
-   "tectonic_s": 2.078,
-   "typst_s": 0.049,
+   "tectonic_s": 2.449,
+   "typst_s": 0.047,
    "typst_bytes": {
     "pdf": 16458,
     "svg": 66651,
@@ -8133,14 +9153,14 @@
   {
    "tool": "truth_table",
    "example": "alarm_true_false",
-   "pdflatex_s": 0.909,
+   "pdflatex_s": 0.921,
    "latex_bytes": {
     "pdf": 134939,
     "svg": 35992,
     "png": 34623
    },
-   "tectonic_s": 1.987,
-   "typst_s": 0.079,
+   "tectonic_s": 2.269,
+   "typst_s": 0.063,
    "typst_bytes": {
     "pdf": 18973,
     "svg": 73792,
@@ -8151,15 +9171,34 @@
   },
   {
    "tool": "truth_table",
+   "example": "complete",
+   "pdflatex_s": 0.944,
+   "latex_bytes": {
+    "pdf": 139164,
+    "svg": 32860,
+    "png": 46198
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.097,
+   "typst_bytes": {
+    "pdf": 20828,
+    "svg": 58928,
+    "png": 46303
+   },
+   "diff": 18.7,
+   "ink": 12.19
+  },
+  {
+   "tool": "truth_table",
    "example": "de_morgan",
-   "pdflatex_s": 0.997,
+   "pdflatex_s": 0.909,
    "latex_bytes": {
     "pdf": 118389,
     "svg": 27586,
     "png": 33849
    },
-   "tectonic_s": 2.407,
-   "typst_s": 0.064,
+   "tectonic_s": 2.182,
+   "typst_s": 0.07,
    "typst_bytes": {
     "pdf": 18372,
     "svg": 59111,
@@ -8171,14 +9210,14 @@
   {
    "tool": "truth_table",
    "example": "from_minterms",
-   "pdflatex_s": 0.927,
+   "pdflatex_s": 0.963,
    "latex_bytes": {
     "pdf": 132348,
     "svg": 50143,
     "png": 55887
    },
-   "tectonic_s": 2.389,
-   "typst_s": 0.077,
+   "tectonic_s": 2.203,
+   "typst_s": 0.062,
    "typst_bytes": {
     "pdf": 25496,
     "svg": 104660,
@@ -8190,14 +9229,14 @@
   {
    "tool": "truth_table",
    "example": "full_adder",
-   "pdflatex_s": 1.601,
+   "pdflatex_s": 0.748,
    "latex_bytes": {
     "pdf": 144188,
     "svg": 42530,
     "png": 55871
    },
-   "tectonic_s": 2.635,
-   "typst_s": 0.079,
+   "tectonic_s": 2.19,
+   "typst_s": 0.085,
    "typst_bytes": {
     "pdf": 22653,
     "svg": 85941,
@@ -8209,14 +9248,14 @@
   {
    "tool": "truth_table",
    "example": "majority_vote",
-   "pdflatex_s": 0.926,
+   "pdflatex_s": 1.155,
    "latex_bytes": {
     "pdf": 117385,
     "svg": 31197,
     "png": 36672
    },
-   "tectonic_s": 2.094,
-   "typst_s": 0.084,
+   "tectonic_s": 2.422,
+   "typst_s": 0.129,
    "typst_bytes": {
     "pdf": 17997,
     "svg": 56581,
@@ -8228,14 +9267,14 @@
   {
    "tool": "truth_table",
    "example": "truth_statement",
-   "pdflatex_s": 0.936,
+   "pdflatex_s": 0.773,
    "latex_bytes": {
     "pdf": 66363,
     "svg": 20027,
     "png": 24764
    },
-   "tectonic_s": 2.621,
-   "typst_s": 0.067,
+   "tectonic_s": 2.844,
+   "typst_s": 0.066,
    "typst_bytes": {
     "pdf": 14742,
     "svg": 38688,
@@ -8246,15 +9285,34 @@
   },
   {
    "tool": "variation",
+   "example": "complete",
+   "pdflatex_s": 0.99,
+   "latex_bytes": {
+    "pdf": 49256,
+    "svg": 13752,
+    "png": 30288
+   },
+   "tectonic_missing_file": true,
+   "typst_s": 0.054,
+   "typst_bytes": {
+    "pdf": 10830,
+    "svg": 28012,
+    "png": 30629
+   },
+   "diff": 0.32,
+   "ink": 0.19
+  },
+  {
+   "tool": "variation",
    "example": "cubic_inflection",
-   "pdflatex_s": 0.998,
+   "pdflatex_s": 0.786,
    "latex_bytes": {
     "pdf": 34390,
     "svg": 8132,
     "png": 13522
    },
-   "tectonic_s": 2.266,
-   "typst_s": 0.044,
+   "tectonic_s": 1.996,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 8361,
     "svg": 17197,
@@ -8266,14 +9324,14 @@
   {
    "tool": "variation",
    "example": "intermediate_value_theorem",
-   "pdflatex_s": 0.974,
+   "pdflatex_s": 0.936,
    "latex_bytes": {
     "pdf": 58648,
     "svg": 13798,
     "png": 19988
    },
-   "tectonic_s": 2.378,
-   "typst_s": 0.048,
+   "tectonic_s": 2.268,
+   "typst_s": 0.05,
    "typst_bytes": {
     "pdf": 10565,
     "svg": 31091,
@@ -8285,14 +9343,14 @@
   {
    "tool": "variation",
    "example": "logarithm",
-   "pdflatex_s": 0.961,
+   "pdflatex_s": 1.003,
    "latex_bytes": {
     "pdf": 37368,
     "svg": 10478,
     "png": 17671
    },
-   "tectonic_s": 2.189,
-   "typst_s": 0.039,
+   "tectonic_s": 3.157,
+   "typst_s": 0.06,
    "typst_bytes": {
     "pdf": 9159,
     "svg": 22654,
@@ -8304,14 +9362,14 @@
   {
    "tool": "variation",
    "example": "rational_asymptote",
-   "pdflatex_s": 1.167,
+   "pdflatex_s": 1.55,
    "latex_bytes": {
     "pdf": 38522,
     "svg": 13403,
     "png": 25650
    },
-   "tectonic_s": 2.024,
-   "typst_s": 0.041,
+   "tectonic_s": 2.49,
+   "typst_s": 0.073,
    "typst_bytes": {
     "pdf": 10763,
     "svg": 28126,
@@ -8323,13 +9381,13 @@
   {
    "tool": "variation",
    "example": "square_without_derivative",
-   "pdflatex_s": 0.917,
+   "pdflatex_s": 0.795,
    "latex_bytes": {
     "pdf": 50127,
     "svg": 7978,
     "png": 13273
    },
-   "tectonic_s": 1.926,
+   "tectonic_s": 2.536,
    "typst_s": 0.034,
    "typst_bytes": {
     "pdf": 8280,
@@ -8341,17 +9399,36 @@
   },
   {
    "tool": "wiring_diagram",
-   "example": "double_switch_french",
-   "pdflatex_s": 0.758,
+   "example": "complete",
+   "pdflatex_s": 0.77,
    "latex_bytes": {
-    "pdf": 96580,
+    "pdf": 132730,
+    "svg": 44505,
+    "png": 49538
+   },
+   "tectonic_s": 2.592,
+   "typst_s": 0.037,
+   "typst_bytes": {
+    "pdf": 24253,
+    "svg": 91635,
+    "png": 49364
+   },
+   "diff": 0.0,
+   "ink": 0.0
+  },
+  {
+   "tool": "wiring_diagram",
+   "example": "double_switch_french",
+   "pdflatex_s": 1.535,
+   "latex_bytes": {
+    "pdf": 96588,
     "svg": 29190,
     "png": 35622
    },
-   "tectonic_s": 2.014,
-   "typst_s": 0.048,
+   "tectonic_s": 2.657,
+   "typst_s": 0.042,
    "typst_bytes": {
-    "pdf": 15972,
+    "pdf": 15975,
     "svg": 52114,
     "png": 34743
    },
@@ -8361,14 +9438,14 @@
   {
    "tool": "wiring_diagram",
    "example": "four_places_principle",
-   "pdflatex_s": 0.891,
+   "pdflatex_s": 0.887,
    "latex_bytes": {
     "pdf": 72073,
     "svg": 18145,
     "png": 20456
    },
-   "tectonic_s": 1.935,
-   "typst_s": 0.038,
+   "tectonic_s": 2.223,
+   "typst_s": 0.057,
    "typst_bytes": {
     "pdf": 12395,
     "svg": 31971,
@@ -8380,16 +9457,16 @@
   {
    "tool": "wiring_diagram",
    "example": "impulse_relay_french",
-   "pdflatex_s": 0.951,
+   "pdflatex_s": 0.867,
    "latex_bytes": {
-    "pdf": 98298,
+    "pdf": 98302,
     "svg": 37416,
     "png": 45193
    },
-   "tectonic_s": 2.253,
-   "typst_s": 0.049,
+   "tectonic_s": 2.281,
+   "typst_s": 0.044,
    "typst_bytes": {
-    "pdf": 17090,
+    "pdf": 17086,
     "svg": 64540,
     "png": 45009
    },
@@ -8399,14 +9476,14 @@
   {
    "tool": "wiring_diagram",
    "example": "impulse_relay_principle_french",
-   "pdflatex_s": 0.852,
+   "pdflatex_s": 1.153,
    "latex_bytes": {
     "pdf": 72259,
     "svg": 19794,
     "png": 22975
    },
-   "tectonic_s": 2.03,
-   "typst_s": 0.035,
+   "tectonic_s": 3.282,
+   "typst_s": 0.036,
    "typst_bytes": {
     "pdf": 12623,
     "svg": 34420,
@@ -8418,16 +9495,16 @@
   {
    "tool": "wiring_diagram",
    "example": "single_switch",
-   "pdflatex_s": 0.925,
+   "pdflatex_s": 0.874,
    "latex_bytes": {
     "pdf": 90878,
     "svg": 18889,
     "png": 20575
    },
-   "tectonic_s": 2.113,
-   "typst_s": 0.037,
+   "tectonic_s": 3.107,
+   "typst_s": 0.07,
    "typst_bytes": {
-    "pdf": 14691,
+    "pdf": 14690,
     "svg": 37985,
     "png": 20457
    },
@@ -8437,14 +9514,14 @@
   {
    "tool": "wiring_diagram",
    "example": "sockets_french",
-   "pdflatex_s": 0.967,
+   "pdflatex_s": 0.987,
    "latex_bytes": {
     "pdf": 74077,
     "svg": 26742,
     "png": 29262
    },
-   "tectonic_s": 2.17,
-   "typst_s": 0.036,
+   "tectonic_s": 3.074,
+   "typst_s": 0.041,
    "typst_bytes": {
     "pdf": 13883,
     "svg": 40797,
@@ -8456,14 +9533,14 @@
   {
    "tool": "wiring_diagram",
    "example": "sockets_single_line",
-   "pdflatex_s": 0.77,
+   "pdflatex_s": 1.313,
    "latex_bytes": {
     "pdf": 71875,
     "svg": 20269,
     "png": 19418
    },
-   "tectonic_s": 1.856,
-   "typst_s": 0.04,
+   "tectonic_s": 2.326,
+   "typst_s": 0.035,
    "typst_bytes": {
     "pdf": 12326,
     "svg": 34247,
@@ -8475,16 +9552,16 @@
   {
    "tool": "wiring_diagram",
    "example": "three_places",
-   "pdflatex_s": 1.049,
+   "pdflatex_s": 0.919,
    "latex_bytes": {
-    "pdf": 97587,
+    "pdf": 97584,
     "svg": 33704,
     "png": 39740
    },
-   "tectonic_s": 2.172,
-   "typst_s": 0.038,
+   "tectonic_s": 2.228,
+   "typst_s": 0.048,
    "typst_bytes": {
-    "pdf": 16539,
+    "pdf": 16537,
     "svg": 59696,
     "png": 39702
    },
@@ -8494,16 +9571,16 @@
   {
    "tool": "wiring_diagram",
    "example": "two_way_french",
-   "pdflatex_s": 0.954,
+   "pdflatex_s": 0.806,
    "latex_bytes": {
     "pdf": 92126,
     "svg": 25814,
     "png": 28595
    },
-   "tectonic_s": 2.111,
-   "typst_s": 0.042,
+   "tectonic_s": 2.391,
+   "typst_s": 0.032,
    "typst_bytes": {
-    "pdf": 15544,
+    "pdf": 15547,
     "svg": 48173,
     "png": 29645
    },
@@ -8513,16 +9590,16 @@
   {
    "tool": "wiring_diagram",
    "example": "two_way_lit",
-   "pdflatex_s": 0.923,
+   "pdflatex_s": 1.003,
    "latex_bytes": {
-    "pdf": 92464,
+    "pdf": 92467,
     "svg": 25521,
     "png": 29870
    },
-   "tectonic_s": 2.039,
-   "typst_s": 0.055,
+   "tectonic_s": 3.421,
+   "typst_s": 0.037,
    "typst_bytes": {
-    "pdf": 15668,
+    "pdf": 15663,
     "svg": 48076,
     "png": 28853
    },
@@ -8532,14 +9609,14 @@
   {
    "tool": "wiring_diagram",
    "example": "two_way_principle_french",
-   "pdflatex_s": 0.884,
+   "pdflatex_s": 0.926,
    "latex_bytes": {
     "pdf": 67192,
     "svg": 12828,
     "png": 15323
    },
-   "tectonic_s": 1.966,
-   "typst_s": 0.033,
+   "tectonic_s": 2.812,
+   "typst_s": 0.031,
    "typst_bytes": {
     "pdf": 11644,
     "svg": 25204,
@@ -8551,14 +9628,14 @@
   {
    "tool": "wiring_diagram",
    "example": "two_way_single_line_french",
-   "pdflatex_s": 0.858,
+   "pdflatex_s": 0.932,
    "latex_bytes": {
     "pdf": 89562,
     "svg": 21397,
     "png": 25883
    },
-   "tectonic_s": 1.999,
-   "typst_s": 0.042,
+   "tectonic_s": 2.49,
+   "typst_s": 0.037,
    "typst_bytes": {
     "pdf": 14225,
     "svg": 37420,

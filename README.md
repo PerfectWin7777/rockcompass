@@ -191,31 +191,30 @@ engines differ the most, so the largest gaps are shown, not hidden.
 <tr><td><code>chemistry</code><br>esterification<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/chemistry--esterification-latex.png" width="380" alt="chemistry esterification drawn with LaTeX"></td><td><img src="docs/assets/engines/chemistry--esterification-typst.png" width="380" alt="chemistry esterification drawn with Typst"></td></tr>
 <tr><td><code>circuit</code><br>rlc oscilloscope<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/circuit--rlc_oscilloscope-latex.png" width="380" alt="circuit rlc_oscilloscope drawn with LaTeX"></td><td><img src="docs/assets/engines/circuit--rlc_oscilloscope-typst.png" width="380" alt="circuit rlc_oscilloscope drawn with Typst"></td></tr>
 <tr><td><code>geometry3d</code><br>cube section<br><sub>difference 0.0 %, ink 0.0 %</sub></td><td><img src="docs/assets/engines/geometry3d--cube_section-latex.png" width="380" alt="geometry3d cube_section drawn with LaTeX"></td><td><img src="docs/assets/engines/geometry3d--cube_section-typst.png" width="380" alt="geometry3d cube_section drawn with Typst"></td></tr>
-<tr><td><code>stereonet</code><br>fold pi diagram<br><sub>difference 3.14 %, ink 0.2 %</sub></td><td><img src="docs/assets/engines/stereonet--fold_pi_diagram-latex.png" width="380" alt="stereonet fold_pi_diagram drawn with LaTeX"></td><td><img src="docs/assets/engines/stereonet--fold_pi_diagram-typst.png" width="380" alt="stereonet fold_pi_diagram drawn with Typst"></td></tr>
+<tr><td><code>stereonet</code><br>fold pi diagram<br><sub>difference 2.9 %, ink 0.2 %</sub></td><td><img src="docs/assets/engines/stereonet--fold_pi_diagram-latex.png" width="380" alt="stereonet fold_pi_diagram drawn with LaTeX"></td><td><img src="docs/assets/engines/stereonet--fold_pi_diagram-typst.png" width="380" alt="stereonet fold_pi_diagram drawn with Typst"></td></tr>
 <tr><td><code>variation</code><br>logarithm<br><sub>difference 0.35 %, ink 0.01 %</sub></td><td><img src="docs/assets/engines/variation--logarithm-latex.png" width="380" alt="variation logarithm drawn with LaTeX"></td><td><img src="docs/assets/engines/variation--logarithm-typst.png" width="380" alt="variation logarithm drawn with Typst"></td></tr>
-<tr><td><code>cross_section</code><br>section from map<br><sub>difference 0.43 %, ink 0.46 %</sub></td><td><img src="docs/assets/engines/cross_section--section_from_map-latex.png" width="380" alt="cross_section section_from_map drawn with LaTeX"></td><td><img src="docs/assets/engines/cross_section--section_from_map-typst.png" width="380" alt="cross_section section_from_map drawn with Typst"></td></tr>
+<tr><td><code>cross_section</code><br>section from map<br><sub>difference 0.32 %, ink 0.45 %</sub></td><td><img src="docs/assets/engines/cross_section--section_from_map-latex.png" width="380" alt="cross_section section_from_map drawn with LaTeX"></td><td><img src="docs/assets/engines/cross_section--section_from_map-typst.png" width="380" alt="cross_section section_from_map drawn with Typst"></td></tr>
+<tr><td><code>truth_table</code><br>complete<br><sub>difference 18.7 %, ink 12.19 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/truth_table--complete-latex.png" width="380" alt="truth_table complete drawn with LaTeX"></td><td><img src="docs/assets/engines/truth_table--complete-typst.png" width="380" alt="truth_table complete drawn with Typst"></td></tr>
 <tr><td><code>titration</code><br>iron permanganate<br><sub>difference 10.84 %, ink 6.15 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/titration--iron_permanganate-latex.png" width="380" alt="titration iron_permanganate drawn with LaTeX"></td><td><img src="docs/assets/engines/titration--iron_permanganate-typst.png" width="380" alt="titration iron_permanganate drawn with Typst"></td></tr>
-<tr><td><code>truth_table</code><br>from minterms<br><sub>difference 10.45 %, ink 5.01 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/truth_table--from_minterms-latex.png" width="380" alt="truth_table from_minterms drawn with LaTeX"></td><td><img src="docs/assets/engines/truth_table--from_minterms-typst.png" width="380" alt="truth_table from_minterms drawn with Typst"></td></tr>
-<tr><td><code>grain_size</code><br>road materials astm<br><sub>difference 6.13 %, ink 6.93 %</sub><br><sub><b>among the largest gaps</b></sub></td><td><img src="docs/assets/engines/grain_size--road_materials_astm-latex.png" width="380" alt="grain_size road_materials_astm drawn with LaTeX"></td><td><img src="docs/assets/engines/grain_size--road_materials_astm-typst.png" width="380" alt="grain_size road_materials_astm drawn with Typst"></td></tr>
 </table>
 
-Over the 444 examples both engines draw, the Typst figure differs from the pdfLaTeX one by a median of 0.09 % (224 examples under 0.1 %, 311 under 1 %), and by 10.84 % at worst (`titration/iron_permanganate`). The ink only one engine draws is 0.02 % at the median and 6.93 % at worst (`grain_size/road_materials_astm`).
+Over the 501 examples both engines draw, the Typst figure differs from the pdfLaTeX one by a median of 0.11 % (244 examples under 0.1 %, 350 under 1 %), and by 18.7 % at worst (`truth_table/complete`). The ink only one engine draws is 0.03 % at the median and 12.19 % at worst (`truth_table/complete`).
 
 | Measure | LaTeX: pdfLaTeX | LaTeX: Tectonic | Typst |
 | --- | --- | --- | --- |
-| Time to make one PDF (median) | 0.93 s | 2.09 s | 0.04 s |
-| Time for every example (445 with LaTeX, 444 with Typst) | 440 s | 991 s | 25 s |
-| PDF file (median) | 70.6 kB | not measured | 16.0 kB |
-| SVG file (median) | 33.2 kB | not measured | 64.3 kB |
-| PNG at 200 dpi file (median) | 48.3 kB | not measured | 48.1 kB |
+| Time to make one PDF (median) | 1.20 s | 3.08 s | 0.06 s |
+| Time for every example (502 with pdfLaTeX, 490 with Tectonic, 501 with Typst) | 655 s | 1586 s | 38 s |
+| PDF file (median) | 72.6 kB | not measured | 16.3 kB |
+| SVG file (median) | 34.2 kB | not measured | 65.8 kB |
+| PNG at 200 dpi file (median) | 49.5 kB | not measured | 49.7 kB |
 
 | Install | Engines | Download |
 | --- | --- | --- |
-| `pip install rockcompass` | LaTeX (Tectonic and its packages) and Typst | 107.7 MB |
-| `pip install "rockcompass-core[typst]"` | Typst | 83.1 MB |
-| `pip install rockcompass-core` | LaTeX from your own TeX distribution | 48.0 MB |
+| `pip install rockcompass` | LaTeX (Tectonic and its packages) and Typst | 108.1 MB |
+| `pip install "rockcompass-core[typst]"` | Typst | 83.5 MB |
+| `pip install rockcompass-core` | LaTeX from your own TeX distribution | 48.4 MB |
 
-Measured by `python scripts/build_engine_comparison.py` on Linux x86_64 (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, 4 figures drawn at once), RockCompass 0.2.0, Python 3.13.18, pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian), Tectonic 0.17.0, typst-py 0.15.2. The difference is the share of the LaTeX figure's ink where the two pictures, rendered at 150 dpi, blurred and aligned, clearly differ; the ink score counts lines that only one engine draws. Tectonic reads the LaTeX files that ship with `pip install rockcompass`, so it downloads nothing. Downloads are every wheel pip fetches on Linux x86_64 with Python 3.13.18, measured by `python scripts/measure_install.py downloads`.
+Measured by `python scripts/build_engine_comparison.py` on Linux x86_64 (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, 4 figures drawn at once), RockCompass 0.3.0, Python 3.13.18, pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian), Tectonic 0.17.0, typst-py 0.15.2. The difference is the share of the LaTeX figure's ink where the two pictures, rendered at 150 dpi, blurred and aligned, clearly differ; the ink score counts lines that only one engine draws. Tectonic reads the LaTeX files that ship with `pip install rockcompass`, so it downloads nothing. Downloads are every wheel pip fetches on Linux x86_64 with Python 3.13.18, measured by `python scripts/measure_install.py downloads`.
 <!-- engines:end -->
 
 Where the two engines differ:

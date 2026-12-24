@@ -67,8 +67,9 @@ def picture(pdf: bytes, path: Path) -> None:
 
     from rockcompass.render.raster import crop_to_content
 
-    image = pypdfium2.PdfDocument(pdf)[0].render(scale=PICTURE_DPI / 72, fill_color=(255, 255, 255, 255))
-    image = crop_to_content(image.to_pil().convert("RGB"))
+    # drawn twice as large, then reduced: at 150 dpi a thin rule beside a coloured cell is lost
+    image = pypdfium2.PdfDocument(pdf)[0].render(scale=2 * PICTURE_DPI / 72, fill_color=(255, 255, 255, 255))
+    image = crop_to_content(image.to_pil().convert("RGB")).reduce(2)
     margin = 12
     sheet = Image.new("RGB", (image.width + 2 * margin, image.height + 2 * margin), "white")
     sheet.paste(image, (margin, margin))

@@ -80,6 +80,7 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Fixed
 
+- A Greek capital that TeX has no command for (`Α`, `Β`, `Ε`...) is drawn as its Latin twin; it was dropped.
 - `rockcompass-tex` 0.17.0.2 holds every size, weight and family of the fonts, in text and in
   mathematics: a bold or sans serif label compiles with the network cut.
 - `mechanics`: the axis y leaves an inclined plane that rises to the left too (it went into the ground), and the names of

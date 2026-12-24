@@ -123,7 +123,7 @@ jobs:
         timeout-minutes: 25
         run: |
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
-          $OFFLINE env TECTONIC_CACHE_DIR="$TECTONIC_CACHE_DIR" python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --only-cached --timeout 120
+          $OFFLINE env TECTONIC_CACHE_DIR="$TECTONIC_CACHE_DIR" python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic ./tectonic-bin/tectonic --only-cached --jobs 4 --timeout 120
 
       - name: Moved and read-only cache
         continue-on-error: true
@@ -190,4 +190,4 @@ jobs:
           export TECTONIC_CACHE_DIR="$PWD/tex-cache"
           if [ "$RUNNER_OS" != "Windows" ]; then export https_proxy="$HTTPS_PROXY" http_proxy="$HTTP_PROXY"; fi
           exe=tectonic-bin/tectonic; [ -f tectonic-bin/tectonic.exe ] && exe=tectonic-bin/tectonic.exe
-          python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic "$exe" --only-cached --report offline-${{ matrix.target }}.json
+          python scripts/tex_bundle.py compile-all artifact/docs-out --tectonic "$exe" --only-cached --jobs 3 --report offline-${{ matrix.target }}.json
