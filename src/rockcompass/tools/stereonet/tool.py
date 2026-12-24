@@ -10,7 +10,7 @@ import numpy as np
 from ...registry import register
 from ...render.escape import safe_text
 from ...scene import Cell, P, Scene, Table
-from ...style import part, restored, stack, table_cell, wanted
+from ...style import ink, part, restored, stack, table_cell, wanted
 from .._base import BaseTool
 from .engine import (
     auto_levels, compute, density_grid, facts, fmt_line, fmt_plane, great_circle, line_labels, marching_squares,
@@ -51,7 +51,8 @@ def add_marker(scene: Scene, kind: str, x: float, y: float, color: str, s: float
                    f"line width=0.4pt, inner sep=0pt, minimum size={2.9 * s:.3f}cm")
     elif kind == "mean":
         scene.draw(P().circle((x, y), s), f"{color}, line width=1pt, fill=white")
-        scene.fill(P().circle((x, y), 0.4 * s), color)
+        with ink():
+            scene.fill(P().circle((x, y), 0.4 * s), color)
     else:
         raise ValueError(kind)
 
@@ -147,7 +148,7 @@ class _Net:
             base = self.colors[f"d{i}"]
             color = f"rccontour{i}"
             scene.color(color, COLORS["blue" if base == "black" else base])
-            with part("contours", d.label or f"set_{i + 1}"):
+            with part("contours", d.label or f"set_{i + 1}"), ink("contours"):
                 n = len(levels)
                 with scene.scope():
                     scene.clip(P().circle((0, 0), R))
@@ -161,7 +162,7 @@ class _Net:
                             scene.draw(_poly(line[:-1] if closed else line, R, closed),
                                        f"{color}!{shade}!white, line width={width:.2f}pt, line join=round")
             text = ", ".join(f"{v:g}" for v in levels)
-            with part("contours", d.label or f"set_{i + 1}"):
+            with part("contours", d.label or f"set_{i + 1}"), ink("contours"):
                 sample = symbol("plane", color + "!70!white")
             legend.append([sample, Cell(rf"Contours {text} $\times$ uniform (max {dmax:.1f})",
                                         span=2, spec="l")])
@@ -361,7 +362,7 @@ class _Net:
         right = round(R + (0.9 if spec.show.azimuths else 0.6), 2)
         top = round(R, 2)
         if rows:
-            table = Table("@{}c@{\\hspace{4pt}}l l@{}", arraystretch=1.25)
+            table = Table("@{}c@{\\hspace{6pt}}l l@{}", arraystretch=1.25)
             for row in rows:
                 table.add(*["" if cell is None else cell for cell in row])
             with part("table"):

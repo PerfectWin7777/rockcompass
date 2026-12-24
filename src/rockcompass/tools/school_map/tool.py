@@ -6,7 +6,7 @@ import math
 from typing import Any, Dict, List, Sequence
 
 from ...registry import register
-from ...style import Parts, part, wanted
+from ...style import Ink, Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import (MARKER_R, Marker, Resolved, base_map, facts, graticule_step, nice_scale, place_markers,
@@ -314,8 +314,8 @@ class _Map:
         x, y = W - 0.7, H - 1.45
         return [
             rf"\fill[white, opacity=0.8] ({x - 0.45:.2f},{y - 0.2:.2f}) rectangle ({x + 0.45:.2f},{y + 1.3:.2f});",
-            rf"\filldraw[fill=black, line width=0.5pt] ({x:.2f},{y + 0.95:.2f}) -- ({x - 0.22:.2f},{y + 0.05:.2f}) "
-            rf"-- ({x:.2f},{y + 0.25:.2f}) -- cycle;",
+            Ink(rf"\filldraw[fill=black, line width=0.5pt] ({x:.2f},{y + 0.95:.2f}) -- ({x - 0.22:.2f},{y + 0.05:.2f}) "
+                rf"-- ({x:.2f},{y + 0.25:.2f}) -- cycle;"),
             rf"\filldraw[fill=white, line width=0.5pt] ({x:.2f},{y + 0.95:.2f}) -- ({x + 0.22:.2f},{y + 0.05:.2f}) "
             rf"-- ({x:.2f},{y + 0.25:.2f}) -- cycle;",
             rf"\node[font=\small\bfseries\sffamily] at ({x:.2f},{y + 1.12:.2f}) {{N}};",
@@ -328,7 +328,7 @@ class _Map:
         num = lambda v: f"{v:,.0f}".replace(",", r"\,")  # noqa: E731
         return [
             rf"\fill[white, opacity=0.85] ({x - 0.25:.2f},{y - 0.2:.2f}) rectangle ({x + length + 0.75:.2f},{y + 0.55:.2f});",
-            rf"\filldraw[fill=black, line width=0.5pt] ({x:.2f},{y:.2f}) rectangle ({x + half:.2f},{y + 0.12:.2f});",
+            Ink(rf"\filldraw[fill=black, line width=0.5pt] ({x:.2f},{y:.2f}) rectangle ({x + half:.2f},{y + 0.12:.2f});"),
             rf"\filldraw[fill=white, line width=0.5pt] ({x + half:.2f},{y:.2f}) rectangle ({x + length:.2f},{y + 0.12:.2f});",
             rf"\node[anchor=south, font=\tiny\sffamily, inner sep=1.5pt] at ({x:.2f},{y + 0.12:.2f}) {{0}};",
             rf"\node[anchor=south, font=\tiny\sffamily, inner sep=1.5pt] at ({x + half:.2f},{y + 0.12:.2f}) {{{num(km / 2)}}};",

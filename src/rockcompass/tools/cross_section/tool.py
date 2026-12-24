@@ -9,7 +9,7 @@ import numpy as np
 
 from ...drafting.numbers import signed
 from ...registry import register
-from ...style import Parts, part, wanted
+from ...style import Ink, Parts, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..stratigraphic_log.symbols import TINTS, pattern
@@ -621,8 +621,8 @@ class _Draw:
             cm = length / conv * s.sx
             x0 = 0.0
             with part("scale_bar"):
-                out.append(rf"\fill {_p((x0, y))} rectangle {_p((x0 + cm / 2, y - 0.08))};")
                 out.append(rf"\draw[line width=0.4pt] {_p((x0, y))} rectangle {_p((x0 + cm, y - 0.08))};")
+                out.append(Ink(rf"\fill {_p((x0, y))} rectangle {_p((x0 + cm / 2, y - 0.08))};"))
                 out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0, y - 0.1))} {{0}};")
                 out.append(rf"\node[font=\tiny, anchor=north] at {_p((x0 + cm, y - 0.1))} {{{self.fmt(length)} {unit}}};")
             if parts:
@@ -719,7 +719,7 @@ class _Draw:
                     out.append(rf"\draw[line width=1.1pt, decorate, decoration={{snake, amplitude=0.5pt, "
                                rf"segment length=4pt}}] {_p((bx0, ym))} -- {_p((bx1, ym))};")
                     text = self.w["unconformity"]
-                out.append(rf"\node[anchor=west, font=\scriptsize, text width={_f(cell - 0.95)}cm, inner sep=0] at "
+                out.append(rf"\node[anchor=west, font=\scriptsize, align=flush left, text width={_f(cell - 0.95)}cm, inner sep=0] at "
                            rf"{_p((bx1 + 0.12, ym))} {{{text}}};")
 
 

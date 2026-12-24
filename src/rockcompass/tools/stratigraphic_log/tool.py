@@ -994,7 +994,7 @@ class _Log:
                     }[key]
                     out.append(sym)
                     label = self.words[key]
-                out.append(rf"\node[anchor=west, font=\scriptsize, text width={_f(cell - 0.95)}cm, inner sep=0] at "
+                out.append(rf"\node[anchor=west, font=\scriptsize, align=flush left, text width={_f(cell - 0.95)}cm, inner sep=0] at "
                            rf"{_p((bx1 + 0.12, (by0 + by1) / 2))} {{{label}}};")
 
 

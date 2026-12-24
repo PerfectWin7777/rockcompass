@@ -35,7 +35,8 @@ class TernaryPoint(Spec):
     color: Optional[str] = Field(None, description=f"One of {', '.join(COLORS)}.")
     marker: Optional[Literal["dot", "circle", "square", "triangle", "diamond", "cross", "star"]] = None
     position: Literal["above right", "above left", "below right", "below left", "above", "below", "left",
-                      "right"] = Field("above right", description="Where the label goes around the point.")
+                      "right"] = Field("above right", description="Where the label goes around the point (default: "
+                                                                 "the first place that is free, from above right).")
 
     @field_validator("color", mode="before")
     @classmethod

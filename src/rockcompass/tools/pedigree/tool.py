@@ -6,7 +6,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from ...registry import register
-from ...style import Parts, part, ruled, table_cell, wanted
+from ...style import Parts, ink, part, ruled, table_cell, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from ..stereonet.schema import COLORS, parse_color
@@ -70,13 +70,13 @@ class _Tree:
         out = Parts()
         shp = self.shape(sex, x, y, s)
         if affected:
-            with part("affected"):
+            with part("affected"), ink("affected"):
                 out.append(rf"\filldraw[fill={self.fill}, draw=black, line width=0.8pt] {shp};")
         else:
             with part(sex):
                 out.append(rf"\filldraw[fill=white, draw=black, line width=0.8pt] {shp};")
             if carrier:
-                with part("carriers"):
+                with part("carriers"), ink("carriers"):
                     if self.carrier_style == "dot":
                         out.append(rf"\fill[{self.fill}] ({x:.3f},{y:.3f}) circle ({s * 0.13:.3f});")
                     else:
@@ -190,7 +190,7 @@ class _Tree:
             if not info["possible"]:
                 txt += r" \textendash{} this tree cannot be explained by it: " + safe_text(info["reason"])
             with part("mode"):
-                out.append(rf"\node[anchor=north west, font=\footnotesize\sffamily, inner sep=0pt, text width={max(xmax + 1.4, 8):.2f}cm] "
+                out.append(rf"\node[anchor=north west, font=\footnotesize\sffamily, inner sep=0pt, align=flush left, text width={max(xmax + 1.4, 8):.2f}cm] "
                            rf"at (-1.4,{y_low:.3f}) {{{txt}}};")
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)

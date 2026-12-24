@@ -13,8 +13,9 @@ gray``. Lengths given in points are TeX points.
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
-from typing import Callable, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from ..scene import P, Ref, Scene, Table
 from ..style import current, part, restored, stack, table_cell
@@ -100,6 +101,68 @@ def _fixed(value: float, precision: int) -> str:
     return ("-" if negative else "") + out
 
 
+#: How far along its axis a tick label may go (cm), the nearest place first.
+_SHIFTS = [0.0] + [side * step / 100 for step in range(4, 41, 3) for side in (-1, 1)]
+
+
+def _label_size(text: str, font: str) -> Tuple[float, float]:
+    from ..drafting.drawing import text_size
+
+    w, h = text_size(text, font or "\\normalsize")
+    return w, min(h, 0.25) if re.fullmatch(r"\$-?[\d.,{}]+\$", text) else h
+
+
+def _overlap(a: Sequence[float], b: Sequence[float]) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _crosses(line: Sequence[Tuple[float, float]], box: Sequence[float], margin: float = 0.03) -> bool:
+    """Whether a polyline goes through a box (Liang and Barsky's clipping)."""
+    x0, y0, x1, y1 = box[0] - margin, box[1] - margin, box[2] + margin, box[3] + margin
+    for (ax, ay), (bx, by) in zip(line, line[1:]):
+        if max(ax, bx) < x0 or min(ax, bx) > x1 or max(ay, by) < y0 or min(ay, by) > y1:
+            continue
+        t0, t1, dx, dy = 0.0, 1.0, bx - ax, by - ay
+        for p, q in ((-dx, ax - x0), (dx, x1 - ax), (-dy, ay - y0), (dy, y1 - ay)):
+            if abs(p) < 1e-12:
+                if q < 0:
+                    t0 = 2.0
+                    break
+            elif p < 0:
+                t0 = max(t0, q / p)
+            else:
+                t1 = min(t1, q / p)
+        if t0 <= t1:
+            return True
+    return False
+
+
+def drawn_lines(items: Iterable) -> List[List[Tuple[float, float]]]:
+    """The lines of a scene as polylines (the curves and segments of its paths, scopes included)."""
+    out: List[List[Tuple[float, float]]] = []
+    for item in items:
+        if hasattr(item, "items") and not hasattr(item, "path"):
+            out += drawn_lines(item.items)
+        if getattr(item, "command", "") not in ("draw", "filldraw") or not hasattr(item, "path"):
+            continue
+        line: List[Tuple[float, float]] = []
+        for op in item.path.ops:
+            if op[0] == "move":
+                line = [op[1]]
+                out.append(line)
+            elif op[0] == "line" and line:
+                line.append(op[1])
+            elif op[0] == "curve" and line:
+                (ax, ay), (bx, by), (cx, cy), (dx, dy) = line[-1], op[1], op[2], op[3]
+                for i in range(1, 9):
+                    t = i / 8
+                    a, b, c, d = (1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3
+                    line.append((a * ax + b * bx + c * cx + d * dx, a * ay + b * by + c * cy + d * dy))
+            elif op[0] == "close" and line:
+                line.append(line[0])
+    return out
+
+
 @dataclass
 class AxisTicks:
     """How one axis gets its ticks: explicit pairs, a step, or PGFPlots' choice."""
@@ -159,6 +222,8 @@ class Axis:
         self.xticks = self._ticks(self.x_ticks, self.x_min, self.x_max, w / PT)
         self.yticks = self._ticks(self.y_ticks, self.y_min, self.y_max, h / PT)
         self.legend: List[LegendEntry] = []
+        #: Tick labels moved out of the way of a curve: ``("x", value)`` to a shift (cm) and an anchor.
+        self.moved: Dict[Tuple[str, float], Tuple[float, float, str]] = {}
 
     # -- coordinates -----------------------------------------------------------------
     def p(self, x: float, y: float) -> Tuple[float, float]:
@@ -269,15 +334,65 @@ class Axis:
                     continue
                 px = self.p(x, 0)[0]
                 extra = f", {self.x_tick_label_options}" if self.x_tick_label_options else ""
+                dx, up, anchor = self.moved.get(("x", x), (0.0, -off, "north"))
                 with part("axis", "x_axis", "tick_labels"):
-                    scene.node((px, ay - off), self._label_text(x, label), f"{font}anchor=north{extra}")
+                    scene.node((px + dx, ay + up), self._label_text(x, label), f"{font}anchor={anchor}{extra}")
         with scene.scope(f"local bounding box={GROUP_Y}"):
             for y, label in self.yticks:
                 if middle and abs(y - self.y0) < 1e-9 * (self.y_max - self.y_min) and label is None:
                     continue
                 py = self.p(0, y)[1]
+                right, dy, anchor = self.moved.get(("y", y), (-off, 0.0, "east"))
                 with part("axis", "y_axis", "tick_labels"):
-                    scene.node((ax - off, py), self._label_text(y, label), f"{font}anchor=east")
+                    scene.node((ax + right, py + dy), self._label_text(y, label), f"{font}anchor={anchor}")
+
+    def clear_tick_labels(self, lines: Sequence[Sequence[Tuple[float, float]]]) -> None:
+        """Move the tick labels that a curve crosses: along the axis first, else to its other side.
+
+        ``lines`` are the polylines drawn (cm). Only for axes in the middle of
+        the figure: elsewhere the labels are outside.
+        """
+        if self.lines != "middle":
+            return
+        off, sep = self._tick_offset(), 0.3333 * self._em()
+        ax, ay = self._axis_position()
+        boxes: Dict[Tuple[str, float], List[Tuple[Tuple[float, float, str], Tuple[float, float, float, float]]]] = {}
+        for x, label in self.xticks:
+            if label is None and abs(x - self.x0) < 1e-9 * (self.x_max - self.x_min):
+                continue
+            w, h = _label_size(self._label_text(x, label), self.tick_label_font)
+            px, places = self.p(x, 0)[0], []
+            for up in (False, True):
+                y = ay + off + sep if up else ay - off - sep - h
+                for dx in _SHIFTS:
+                    if abs(dx) <= w / 2 + 0.2:
+                        places.append(((dx, off if up else -off, "south" if up else "north"),
+                                       (px + dx - w / 2, y, px + dx + w / 2, y + h)))
+            boxes["x", x] = places
+        for y, label in self.yticks:
+            if label is None and abs(y - self.y0) < 1e-9 * (self.y_max - self.y_min):
+                continue
+            w, h = _label_size(self._label_text(y, label), self.tick_label_font)
+            py, places = self.p(0, y)[1], []
+            for right in (False, True):
+                x = ax + off + sep if right else ax - off - sep - w
+                for dy in _SHIFTS:
+                    if abs(dy) <= h / 2 + 0.12:
+                        places.append(((off if right else -off, dy, "west" if right else "east"),
+                                       (x, py + dy - h / 2, x + w, py + dy + h / 2)))
+            boxes["y", y] = places
+        lines = [*lines, [(ax, 0.0), (ax, self.h)], [(0.0, ay), (self.w, ay)]]
+        taken = {key: places[0][1] for key, places in boxes.items()}
+        for key, places in boxes.items():
+            for place, box in places:
+                others = (b for k, b in taken.items() if k != key)
+                if not any(_crosses(line, box) for line in lines) and not any(_overlap(box, b) for b in others):
+                    if place != places[0][0]:
+                        self.moved[key], taken[key] = place, box
+                    break
+
+    def _em(self) -> float:
+        return {"\\tiny": 5.0, "\\scriptsize": 7.0, "\\footnotesize": 8.0, "\\small": 9.0}.get(self.tick_label_font, 10.0) * PT
 
     def has_tick_labels(self, axis: str) -> bool:
         ticks = self.xticks if axis == "x" else self.yticks
@@ -354,14 +469,15 @@ class Axis:
         if position == "below":
             # One row: image and text pairs, 0.4cm apart (legend columns=-1, column sep=0.4cm).
             columns = "@{\\hspace{0.4cm}}".join(f"c@{{\\hspace{{2pt}}}}{cell}" for _ in entries)
-            table = Table("@{\\hspace{3pt}}" + columns + "@{\\hspace{5pt}}")
+            table = Table("@{\\hspace{3pt}}" + columns + "@{\\hspace{5pt}}", tabcolsep="2pt")
             row = []
             for entry in entries:
                 row += entry
             table.add(*row)
             scene.node(self.rel(0.5, -0.2), table, f"anchor=north, {box}")
             return
-        table = Table("@{\\hspace{3pt}}c@{\\hspace{2pt}}" + cell + "@{\\hspace{5pt}}")
+        # tabcolsep only bounds a coloured text's ground here: no further than the image beside it
+        table = Table("@{\\hspace{3pt}}c@{\\hspace{2pt}}" + cell + "@{\\hspace{5pt}}", tabcolsep="2pt")
         for entry in entries:
             table.add(*entry)
         places = {

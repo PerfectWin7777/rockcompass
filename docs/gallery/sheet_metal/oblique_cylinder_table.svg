@@ -115,7 +115,7 @@
 <path transform="matrix(1 0 0 1 47.422 79.717)" d="M45.3551 -45.3551 C45.3551 -57.8796 35.2021 -68.0326 22.6775 -68.0326 C10.1529 -68.0326 0 -57.8796 0 -45.3551" fill="none" stroke="#000000" stroke-width="0.6974" stroke-linecap="round" stroke-linejoin="round"/>
 <path transform="matrix(1 0 0 1 47.422 79.717)" d="M-7.0867 -45.3551 L52.4418 -45.3551" fill="none" stroke="#000000" stroke-width="0.2192" stroke-miterlimit="10" stroke-dasharray="6.9739 1.2952 0.8966 1.2952"/>
 <path transform="matrix(1 0 0 1 47.422 79.717)" d="M22.6775 -45.3551 L0 -45.3551" fill="none" stroke="#000000" stroke-width="0.2491" stroke-miterlimit="10"/>
-<use xlink:href="#g5-48" transform="matrix(0.007 0 0 0.007 39.988 32.167)" fill="#000000"/>
+<use xlink:href="#g5-48" transform="matrix(0.007 0 0 0.007 33.185 32.167)" fill="#000000"/>
 <path transform="matrix(1 0 0 1 47.422 79.717)" d="M22.6775 -45.3551 L3.0329 -56.6936" fill="none" stroke="#000000" stroke-width="0.2491" stroke-miterlimit="10"/>
 <use xlink:href="#g5-49" transform="matrix(0.007 0 0 0.007 48.47 15.169)" fill="#000000"/>
 <path transform="matrix(1 0 0 1 47.422 79.717)" d="M22.6775 -45.3551 L11.3385 -64.9992" fill="none" stroke="#000000" stroke-width="0.2491" stroke-miterlimit="10"/>
@@ -127,7 +127,7 @@
 <path transform="matrix(1 0 0 1 47.422 79.717)" d="M22.6775 -45.3551 L42.3217 -56.6936" fill="none" stroke="#000000" stroke-width="0.2491" stroke-miterlimit="10"/>
 <use xlink:href="#g5-53" transform="matrix(0.007 0 0 0.007 87.758 15.169)" fill="#000000"/>
 <path transform="matrix(1 0 0 1 47.422 79.717)" d="M22.6775 -45.3551 L45.3551 -45.3551" fill="none" stroke="#000000" stroke-width="0.2491" stroke-miterlimit="10"/>
-<use xlink:href="#g5-54" transform="matrix(0.007 0 0 0.007 96.24 32.167)" fill="#000000"/>
+<use xlink:href="#g5-54" transform="matrix(0.007 0 0 0.007 103.043 32.167)" fill="#000000"/>
 <use xlink:href="#g6-69" transform="matrix(0.009 0 0 0.009 3.831 155.62)" fill="#000000"/>
 <use xlink:href="#g6-108" transform="matrix(0.009 0 0 0.009 10.7943 155.62)" fill="#000000"/>
 <use xlink:href="#g6-101" transform="matrix(0.009 0 0 0.009 13.7416 155.62)" fill="#000000"/>

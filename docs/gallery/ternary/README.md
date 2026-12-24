@@ -348,7 +348,7 @@ Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments,
         0
       ],
       "label": "G1",
-      "position": "above right"
+      "position": "above left"
     },
     {
       "values": [
@@ -378,7 +378,7 @@ Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments,
         0
       ],
       "label": "T1",
-      "position": "below right"
+      "position": "above right"
     },
     {
       "values": [
@@ -408,7 +408,7 @@ Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments,
         0
       ],
       "label": "S1",
-      "position": "above right"
+      "position": "above left"
     },
     {
       "values": [
@@ -1015,8 +1015,7 @@ Ternary diagrams: QAPF (plutonic, volcanic), Folk sandstones, Shepard sediments,
       "label": "T1",
       "Q": 26,
       "A": 2,
-      "P": 72,
-      "position": "below right"
+      "P": 72
     },
     {
       "label": "M1",

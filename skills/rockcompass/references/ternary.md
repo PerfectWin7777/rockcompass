@@ -60,7 +60,8 @@ A point can be written in several ways:
 
 Each point may also have `color`, `marker` and `position` (where its label
 goes: `above right`, `above left`, `below right`, `below left`, `above`,
-`below`, `left`, `right`).
+`below`, `left`, `right`; by default the first place that is clear of the
+names of the fields, of the sides and of the other points).
 
 Labels such as `SiO2` or `Al2O3` are written with subscripts.
 
@@ -130,13 +131,13 @@ has a default.
   "title": "Modal compositions of a granitoid suite",
   "template": "qapf_plutonic",
   "points": [
-    {"values": [34, 38, 28, 0], "label": "G1", "position": "above right"},
+    {"values": [34, 38, 28, 0], "label": "G1", "position": "above left"},
     {"values": [28, 22, 50, 0], "label": "G2", "position": "above right"},
     {"values": [24, 9, 67, 0], "label": "G3", "position": "above left"},
-    {"values": [26, 2, 72, 0], "label": "T1", "position": "below right"},
+    {"values": [26, 2, 72, 0], "label": "T1", "position": "above right"},
     {"values": [12, 40, 48, 0], "label": "M1", "position": "above right"},
     {"values": [3, 6, 91, 0], "label": "D1", "position": "above left"},
-    {"values": [2, 78, 20, 0], "label": "S1", "position": "above right"},
+    {"values": [2, 78, 20, 0], "label": "S1", "position": "above left"},
     {"values": [0, 55, 10, 35], "label": "N1", "position": "above right"}
   ],
   "connect": false, "color": "red", "marker": "dot", "statement": false,

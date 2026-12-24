@@ -2,10 +2,11 @@
 
 import math
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import numpy as np
 
+from ...drafting.drawing import text_size
 from ...registry import register
 from ...style import Parts, part, wanted
 from ...render.escape import math_label, safe_mixed
@@ -101,12 +102,19 @@ class _Drawing:
     def _incident_directions(self) -> Dict[str, List[float]]:
         """Directions (degrees) of the drawn lines leaving each point, to keep labels off them."""
         found: Dict[str, List[float]] = {name: [] for name in self.scene.points}
+        self.on_side: Set[str] = set()
+        self.room: Dict[str, float] = {}                 # half the angle that is free around a point, where its name goes
 
         def edge(a: str, b: str) -> None:
             pa, pb = self.P(a), self.P(b)
             if g.distance(pa, pb) > g.EPS:
                 found[a].append(g.direction_deg(pb - pa))
                 found[b].append(g.direction_deg(pa - pb))
+                for name, p in self.scene.points.items():              # a point on the side: a midpoint, the foot of a height
+                    along = float((p - pa) @ (pb - pa)) / g.distance(pa, pb) ** 2
+                    if name not in (a, b) and 1e-6 < along < 1 - 1e-6 and g.distance(p, pa + along * (pb - pa)) < 1e-6:
+                        found[name] += [g.direction_deg(pb - pa), g.direction_deg(pa - pb)]
+                        self.on_side.add(name)
 
         for st in self.spec.steps:
             if isinstance(st, s.DrawSegmentsStep):
@@ -137,7 +145,7 @@ class _Drawing:
                             found[point_name] += [g.direction_deg(tangent), g.direction_deg(-tangent)]
                         if g.distance(p, c.c) < 1e-9:
                             pass
-            elif isinstance(st, s.MarkAngleStep):
+            elif isinstance(st, (s.MarkAngleStep, s.MarkRightAngleStep)):
                 a, o, b = st.angle
                 u = g.direction_deg(self.P(a) - self.P(o))
                 v = g.direction_deg(self.P(b) - self.P(o))
@@ -146,18 +154,39 @@ class _Drawing:
 
     def label_angle(self, name: str, drawn: List[str], directions: Dict[str, List[float]]) -> float:
         taken = sorted(d % 360 for d in directions.get(name, []))
+
+        def outside(angle: float) -> float:
+            """How much a direction leaves the figure."""
+            away = self.P(name) - (np.mean([self.P(n) for n in drawn], axis=0) if drawn else np.zeros(2))
+            return round(float(away @ np.array([math.cos(math.radians(angle)), math.sin(math.radians(angle))])), 6)
+
         if taken:
             if len(taken) == 1:
                 return (taken[0] + 180) % 360
             best, best_gap = 0.0, -1.0
             for i, d in enumerate(taken):
                 nxt = taken[(i + 1) % len(taken)] + (360 if i == len(taken) - 1 else 0)
-                if nxt - d > best_gap + 1e-9:
-                    best_gap, best = nxt - d, (d + (nxt - d) / 2) % 360
+                middle = (d + (nxt - d) / 2) % 360
+                if nxt - d > best_gap + 1e-6 or (name in self.on_side and nxt - d > best_gap - 1e-6 and outside(middle) > outside(best)):
+                    best_gap, best = nxt - d, middle
+            self.room[name] = best_gap / 2
             return best
         centre = np.mean([self.P(n) for n in drawn], axis=0) if drawn else np.zeros(2)
         away = self.P(name) - centre
         return g.direction_deg(away) if np.hypot(*away) > 1e-6 else 45.0
+
+    def label_shift(self, name: str, theta: float, text: str) -> float:
+        """How far (pt) the name of a point goes from it, so that its corners stay between the lines around it."""
+        room = self.room.get(name, 90.0)
+        if room >= 89:
+            return 1.5
+        a, b = (0.5 * 28.45 * v for v in text_size(re.sub(r"[_^{}]", "", text), "\\normalsize"))
+        a, b = a - 1.1, min(b, 3.6)                      # the ink: no side bearing, no line spacing
+        ux, uy = math.cos(math.radians(theta)), math.sin(math.radians(theta))
+        reach = min((a + 1.5) / abs(ux) if abs(ux) > 1e-9 else 1e9, (b + 1.5) / abs(uy) if abs(uy) > 1e-9 else 1e9)
+        slope = math.tan(math.radians(room))
+        centre = max(abs(y * ux - x * uy) / slope - (x * ux + y * uy) for x in (-a, a) for y in (-b, b))
+        return min(max(1.5, centre + 0.8 - reach), 12.0)
 
     # -- output -------------------------------------------------------------
     def tikz(self) -> str:
@@ -217,10 +246,12 @@ class _Drawing:
                 if st.labels:
                     side = st.positions.get(name)
                     theta = _SIDES.get(side, None) if side else None
+                    text = _math(st.names.get(name, _point_name(name)))
+                    lift = 1.5
                     if theta is None:
                         theta = self.label_angle(name, drawn, directions)
-                    text = _math(st.names.get(name, _point_name(name)))
-                    out.append(f"  \\node[{st.color}, anchor={_n((theta + 180) % 360)}, shift={{({_n(theta)}:1.5pt)}}, "
+                        lift = self.label_shift(name, theta, text)
+                    out.append(f"  \\node[{st.color}, anchor={_n((theta + 180) % 360)}, shift={{({_n(theta)}:{_n(lift)}pt)}}, "
                                f"inner sep=1.5pt] at {_xy(p)} {{{text}}};")
         return out
 

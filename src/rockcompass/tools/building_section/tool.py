@@ -11,7 +11,7 @@ from typing import Callable, Dict, List, Tuple
 
 from ...drafting import NumberFormat
 from ...registry import register
-from ...style import Parts, part, wanted
+from ...style import Parts, ink, part, wanted
 from ...render.escape import safe_text
 from .._base import BaseTool
 from .engine import facts, has_upstand, parts
@@ -132,13 +132,16 @@ def _rib_and_block(d: BuildingSectionSpec, f: _Fig) -> None:
         _wall(f, 0, 1.0, 0, -2.2)
         with part("ring_beam"):
             f.add(rf"\fill[gray!25] (0,0) rectangle (1.0,{H + S}); \draw[thick] (0,0) rectangle (1.0,{H});")
-            f.add(rf"\draw[thick] (0.15,0.15) rectangle (0.85,{H - 0.15:.3f});" +
-                  "".join(rf"\fill ({x},{y:.3f}) circle (0.07);" for x in (0.27, 0.73) for y in (0.27, H - 0.27)))
+            f.add(rf"\draw[thick, fill=none] (0.15,0.15) rectangle (0.85,{H - 0.15:.3f});")
+            with ink():
+                f.add("".join(rf"\fill ({x},{y:.3f}) circle (0.07);" for x in (0.27, 0.73) for y in (0.27, H - 0.27)))
     for c in cs:
         with part("joist"):
             pts = [(c - .3, 0), (c + .3, 0), (c + .3, .25), (c + .1, .25), (c + .1, H), (c - .1, H), (c - .1, .25),
                    (c - .3, .25)]
-            f.add(rf"\filldraw[fill=gray!45, thick] {_poly(pts)}; \fill ({c},0.12) circle (0.06);")
+            f.add(rf"\filldraw[fill=gray!45, thick] {_poly(pts)};")
+            with ink():
+                f.add(rf"\fill ({c},0.12) circle (0.06);")
     spans = [(x0, cs[0])] + list(zip(cs, cs[1:])) + [(cs[-1], xr)]
     for i, (a, z) in enumerate(spans):
         with part("blocks"):

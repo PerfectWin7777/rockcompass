@@ -23,6 +23,14 @@ DIAM = r"$\varnothing$"
 ISO_WIDTH = 4.0     # paper cm kept for the isometric view
 
 
+def _near(p: Tuple[float, float], a: Tuple[float, float], b: Tuple[float, float], reach: float) -> bool:
+    """Whether the segment from ``a`` to ``b`` passes within ``reach`` of ``p``."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) or 1.0)
+    t = min(max(t, 0.0), 1.0)
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) < reach
+
+
 def model_to_view(view: str, x: float, y: float, z: float) -> Tuple[float, float]:
     """Sheet coordinates (mm) of a model point in an orthographic view."""
     return {"front": (x, z), "top": (x, y), "left": (-y, z), "right": (y, z), "bottom": (x, -y)}[view]
@@ -254,6 +262,26 @@ class _Sheet:
                 d.put_text((pts[0][0], y_dim - 1.25), f"chamfers {self.mm(b.chamfer)} $\\times$ 45$^\\circ$",
                            "north west", r"\footnotesize")
 
+    def circle_holes(self, f) -> List[Tuple[float, float]]:
+        """The centres of a circle of holes, in the top view."""
+        L, W, _ = self.spec.base.extent
+        c = self.P("top", L / 2, W / 2, 0)
+        r = f.pitch_diameter / 2 * self.k
+        return [(c[0] + r * math.cos(t), c[1] + r * math.sin(t))
+                for t in (math.radians(f.start_angle + 360 * i / f.count) for i in range(f.count))]
+
+    def holes_crossed(self, a, b, own=None) -> int:
+        """How many holes of the circles a line from ``a`` to ``b`` goes through, not counting ``own``."""
+        n = 0
+        for f in self.spec.features:
+            if f.type != "hole_circle":
+                continue
+            reach = (f.counterbore_diameter or f.diameter) / 2 * self.k + 0.06
+            for p in self.circle_holes(f):
+                if own is None or math.hypot(p[0] - own[0], p[1] - own[1]) > 1e-6:
+                    n += _near(p, a, b, reach)
+        return n
+
     def plate_dimensions(self) -> None:
         d, spec = self.d, self.spec
         b = spec.base
@@ -347,16 +375,19 @@ class _Sheet:
         for f in spec.features:
             c0 = self.P("top", L / 2, W / 2, 0)
             if f.type == "bore":
-                d.leader((c0[0] + f.diameter / 2 * self.k * 0.707, c0[1] + f.diameter / 2 * self.k * 0.707),
-                         f"bore {DIAM}{self.mm(f.diameter)}", (right_x, c0[1] + 0.9), dot=False)
+                r = f.diameter / 2 * self.k
+                spots = [((c0[0] + r * math.cos(t), c0[1] + r * math.sin(t)), (right_x, c0[1] + up))
+                         for up in (0.9, 1.4, 1.9) for t in (math.pi / 4, math.pi / 6, math.pi / 3, math.pi / 12)]
+                target, at = min(spots, key=lambda s: self.holes_crossed(s[0], s[1]))
+                d.leader(target, f"bore {DIAM}{self.mm(f.diameter)}", at, dot=False)
             elif f.type == "hole_circle":
-                a = math.radians(f.start_angle)
-                hp = (c0[0] + f.pitch_diameter / 2 * self.k * math.cos(a),
-                      c0[1] + f.pitch_diameter / 2 * self.k * math.sin(a))
+                at = (right_x, c0[1] - 0.3)
+                hp = min(self.circle_holes(f), key=lambda p: (self.holes_crossed(p, at, own=p),
+                                                              round(math.hypot(p[0] - at[0], p[1] - at[1]), 3)))
                 cb = (f", counterbored {DIAM}{self.mm(f.counterbore_diameter)} depth "
                       f"{self.mm(f.counterbore_depth)}" if f.counterbore_diameter else "")
                 d.leader(hp, f"{f.count} holes {DIAM}{self.mm(f.diameter)} on {DIAM}{self.mm(f.pitch_diameter)}{cb}",
-                         (right_x, c0[1] - 0.3), dot=False)
+                         at, dot=False)
             elif f.type == "slot":
                 c = self.P("top", f.x, W * 0.97, 0)
                 note(f.x, c, c, f"slot {self.mm(f.width)} $\\times$ {self.mm(f.depth)}")

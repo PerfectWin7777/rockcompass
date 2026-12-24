@@ -90,7 +90,7 @@ class _Rose:
         if wanted("circles", show.circles):
             suffix = r"\,\%" if spec.unit == "percent" else ""
             for v in self.circles:
-                r = radius_of(v, self.outer, R, spec.scale)
+                r = min(radius_of(v, self.outer, R, spec.scale), R - 0.22)      # inside the outer circle, not across it
                 with part("circles", "circle_labels"):
                     out.append(rf"\node[font=\tiny\sffamily, text=black!70, fill=white, inner sep=1pt, "
                                rf"fill opacity=0.8, text opacity=1] at {_pt(105, r)} {{{_g(v)}{suffix}}};")

@@ -46,8 +46,7 @@
 <use xlink:href="#g2-50" transform="matrix(0.01 0 0 0.01 30.819 40.975)" fill="#4c4c4c"/>
 <path transform="matrix(1 0 0 1 12.05 15.765)" d="M59.6076 90.4716 L67.6927 66.2168" fill="none" stroke="#4c4c4c" stroke-width="0.797" stroke-miterlimit="10"/>
 <path transform="matrix(0.3162 -0.9486 0.9486 0.3162 79.8687 81.6038)" d="M-2.5505 3.1109 C-2.0845 1.2444 -1.0461 0.3629 0 0 C-1.0461 -0.3629 -2.0845 -1.2444 -2.5505 -3.1109" fill="none" stroke="#4c4c4c" stroke-width="0.797" stroke-linecap="round" stroke-linejoin="round"/>
-<path transform="matrix(1 0 0 1 12.05 15.765)" d="M57.9649 71.5087H69.5874V84.4236H57.9649Z" fill="#ffffff"/>
-<use xlink:href="#g2-49" transform="matrix(0.01 0 0 0.01 73.335 90.594)" fill="#4c4c4c"/>
+<use xlink:href="#g2-49" transform="matrix(0.01 0 0 0.01 78.216 92.18)" fill="#4c4c4c"/>
 <path transform="matrix(1 0 0 1 12.05 15.765)" d="M132.8325 101.5987 C107.7623 108.3162 91.2597 108.3844 66.3634 101.8032" fill="none" stroke="#4c4c4c" stroke-width="0.797" stroke-miterlimit="10"/>
 <path transform="matrix(-0.9659 -0.2588 0.2588 -0.9659 78.0301 117.4668)" d="M-2.5505 3.1109 C-2.0845 1.2444 -1.0461 0.3629 0 0 C-1.0461 -0.3629 -2.0845 -1.2444 -2.5505 -3.1109" fill="none" stroke="#4c4c4c" stroke-width="0.797" stroke-linecap="round" stroke-linejoin="round"/>
 <path transform="matrix(1 0 0 1 12.05 15.765)" d="M93.4025 100.231H105.0251V113.1459H93.4025Z" fill="#ffffff"/>
@@ -74,8 +73,7 @@
 <use xlink:href="#g2-51" transform="matrix(0.01 0 0 0.01 151.179 47.921)" fill="#cc0000"/>
 <path transform="matrix(1 0 0 1 12.05 15.765)" d="M162.6027 78.3452 L148.814 92.1339" fill="none" stroke="#4c4c4c" stroke-width="0.797" stroke-miterlimit="10"/>
 <path transform="matrix(-0.7071 0.7071 -0.7071 -0.7071 160.5822 108.1806)" d="M-2.5505 3.1109 C-2.0845 1.2444 -1.0461 0.3629 0 0 C-1.0461 -0.3629 -2.0845 -1.2444 -2.5505 -3.1109" fill="none" stroke="#4c4c4c" stroke-width="0.797" stroke-linecap="round" stroke-linejoin="round"/>
-<path transform="matrix(1 0 0 1 12.05 15.765)" d="M149.6153 79.0638H161.2378V91.9787H149.6153Z" fill="#ffffff"/>
-<use xlink:href="#g2-53" transform="matrix(0.01 0 0 0.01 164.984 98.149)" fill="#4c4c4c"/>
+<use xlink:href="#g2-53" transform="matrix(0.01 0 0 0.01 169.866 103.031)" fill="#4c4c4c"/>
 <path transform="matrix(1 0 0 1 12.05 15.765)" d="M170.0809 23.389 L170.0809 59.4943" fill="none" stroke="#4c4c4c" stroke-width="0.797" stroke-miterlimit="10"/>
 <path transform="matrix(0 1 -1 0 182.1309 75.6578)" d="M-2.5505 3.1109 C-2.0845 1.2444 -1.0461 0.3629 0 0 C-1.0461 -0.3629 -2.0845 -1.2444 -2.5505 -3.1109" fill="none" stroke="#4c4c4c" stroke-width="0.797" stroke-linecap="round" stroke-linejoin="round"/>
 <path transform="matrix(1 0 0 1 12.05 15.765)" d="M164.2696 35.3827H175.8921V48.2976H164.2696Z" fill="#ffffff"/>

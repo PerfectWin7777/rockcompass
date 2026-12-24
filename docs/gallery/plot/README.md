@@ -697,7 +697,7 @@ Graphs of functions: curves, asymptotes, tangents, areas, points, with PGFPlots.
       "position": 1,
       "label": {
         "text": "x = 1",
-        "pos": 0.97,
+        "pos": 0.04,
         "anchor": "right"
       }
     },

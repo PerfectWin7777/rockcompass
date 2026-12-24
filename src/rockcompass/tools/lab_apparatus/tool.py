@@ -9,7 +9,7 @@ from ...drafting.drawing import Box
 from ...drafting.scales import physical
 from ...errors import SpecError
 from ...registry import register
-from ...style import Ready, current, label_font, part, write_label
+from ...style import Ready, current, ink, label_font, part, write_label
 from .._base import BaseTool
 from .._chem import chem, formula_key, known_formula
 from .._glassware import GLASS, Bench, spread
@@ -232,10 +232,12 @@ class Apparatus(Bench):
         pts += [(x + (r + 0.05) * math.cos(t), y - 0.05 + (r + 0.05) * math.sin(t)) for t in [-math.pi * i / 24 for i in range(1, 24)]]
         pts += [(x - r - 0.05, y - 0.05)]
         self.solid(pts, c, of="heating_mantle")
-        self.ball(x + out - 0.3, y - out + 0.22, 0.09, "black!70", of="heating_mantle")
+        with ink():
+            self.ball(x + out - 0.3, y - out + 0.22, 0.09, "black!70", of="heating_mantle")
         for i in range(1, 8):                           # the heating wire
             t = -math.pi * i / 8
-            self.ball(x + (r + 0.17) * math.cos(t), y - 0.05 + (r + 0.17) * math.sin(t), 0.045, self.tone("red!70!black", "black!75"), of="heating_mantle")
+            with ink():
+                self.ball(x + (r + 0.17) * math.cos(t), y - 0.05 + (r + 0.17) * math.sin(t), 0.045, self.tone("red!70!black", "black!75"), of="heating_mantle")
 
     def jack(self, x: float, y0: float, y1: float, w: float = 1.9) -> None:
         c = self.tone("gray!55", "black!35")

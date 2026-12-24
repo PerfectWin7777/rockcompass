@@ -6,10 +6,12 @@ import math
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from ...drafting.drawing import text_size
 from ...registry import register
 from ...render.escape import safe_text
 from ...scene import Cell, P, Ref, Scene, Table
 from ...style import part, table_cell, wanted
+from .._axis import _crosses, _overlap
 from .._base import BaseTool
 from ..stereonet.schema import COLORS
 from ..stereonet.tool import add_marker, symbol
@@ -59,6 +61,7 @@ class _Diagram:
         self.ticks = wanted("ticks", self.tpl.ticks if show.ticks is None else show.ticks)
         self.key = wanted("key", (self.labels == "numbers" and bool(self.tpl.fields)) if show.key is None else show.key)
         self.apices = list(spec.apices) if spec.apices else list(self.tpl.apices)
+        self.field_boxes: List[Tuple[float, float, float, float]] = []       # the names written inside the fields
 
     # -- frame -------------------------------------------------------------
     def corners(self):
@@ -175,6 +178,8 @@ class _Diagram:
                         anchor = "west" if sign > 0 else "east"
                         scene.node((tx, ty), text, f"font={font}, anchor={anchor}, text=black!80")
                     else:
+                        w, h = text_size(text, r"\scriptsize")
+                        self.field_boxes.append((x - w / 2, y - h / 2, x + w / 2, y + h / 2))
                         scene.node((x, y), text, f"font={font}, align=center, text=black!80, inner sep=1pt")
 
     # -- points ------------------------------------------------------------
@@ -206,7 +211,37 @@ class _Diagram:
                     scene.node(((x0 + x1) / 2, (y0 + y1) / 2), safe_text(ln.label),
                                f"rotate={angle:.4f}, anchor=south, font=\\scriptsize\\sffamily")
 
+    def label_places(self) -> List[str]:
+        """Where each point's label goes: the place asked for, or the first one clear of the fields' names, of the
+        sides of the triangle, of the other points and of their labels."""
+        T, L, R, F = self.corners()
+        sides = [L, T, R, F, L] if self.tpl.double else [L, T, R, L]
+        dots = [(p.x - 0.09, p.y - 0.09, p.x + 0.09, p.y + 0.09) for p in self.placed]
+        taken: List[Tuple[float, float, float, float]] = []
+        out = []
+        for i, p in enumerate(self.placed):
+            w, h = text_size(p.label, r"\scriptsize")
+            h *= 0.75
+
+            def box(place: str) -> Tuple[float, float, float, float]:
+                _, dx, dy = _ANCHORS[place]
+                x = p.x + 0.1 * dx + (dx - 1) * w / 2
+                y = p.y + 0.1 * dy + (dy - 1) * h / 2
+                return x, y, x + w, y + h
+
+            def cost(place: str) -> float:
+                b = box(place)
+                return (3 * sum(_overlap(b, t) for t in taken) + 3 * sum(_overlap(b, d) for j, d in enumerate(dots) if j != i)
+                        + 2 * sum(_overlap(b, f) for f in self.field_boxes) + 2 * _crosses(sides, b, 0.0))
+
+            asked = self.spec.points[i]
+            place = asked.position if "position" in asked.model_fields_set else min(_ANCHORS, key=cost)
+            taken.append(box(place))
+            out.append(place)
+        return out
+
     def points(self, scene: Scene) -> None:
+        places = self.label_places()
         if self.spec.connect and len(self.placed) > 1:
             for a, b in zip(self.placed[:-1], self.placed[1:]):
                 with part("path_arrows"):
@@ -216,7 +251,7 @@ class _Diagram:
             with part("points", p.label):
                 add_marker(scene, self.marker_of(i), p.x, p.y, self.color_of(i), 0.085)
                 if wanted("point_labels", self.spec.show.point_labels) and self.spec.points[i].label:
-                    anchor, dx, dy = _ANCHORS[self.spec.points[i].position]
+                    anchor, dx, dy = _ANCHORS[places[i]]
                     with part("point_labels"):
                         scene.node((p.x + 0.05 * dx, p.y + 0.05 * dy), chem(p.label),
                                    f"font=\\scriptsize\\bfseries\\sffamily, text={self.color_of(i)}!75!black, "
@@ -229,7 +264,7 @@ class _Diagram:
         if spec.points and wanted("table", spec.show.table):
             classified = bool(self.tpl.fields)
             head = composition_header(self.tpl, self.placed)
-            rows = Table(r"@{}c@{\hspace{4pt}}l l" + (" l" if classified else "") + "@{}")
+            rows = Table(r"@{}c@{\hspace{6pt}}l l" + (" l" if classified else "") + "@{}")
             hdr = ["", r"\textbf{Point}", rf"\textbf{{{chem(head)} (\%)}}"]
             if classified:
                 hdr.append(r"\textbf{Field}")
@@ -251,7 +286,7 @@ class _Diagram:
                 rows.add(*row)
         key = None
         if self.key and self.tpl.fields:
-            key = Table(r"@{}r@{\hspace{5pt}}l@{}")
+            key = Table("@{}r l@{}", tabcolsep="2.5pt")       # half the gap each: a coloured name leaves the number clear
             key.add(Cell(r"\textbf{Fields}", span=2, spec="@{}l"))
             for fd in self.tpl.fields:
                 key.add(table_cell(_num(fd.id), "key", fd.name), table_cell(safe_text(fd.name), "key", fd.name))

@@ -134,7 +134,7 @@ class _Timeline:
         if legend:
             bottom = min([-0.3] + [b.y - b.height for b in lay.events if b.side == "below"]) - 0.45
             with part("legend"):
-                out.append(rf"\node[anchor=north west, font=\scriptsize\sffamily, text width={W:.1f}cm] "
+                out.append(rf"\node[anchor=north west, font=\scriptsize\sffamily, align=flush left, text width={W:.1f}cm] "
                            rf"at (-0.6,{bottom:.2f}) {{{QUAD.join(legend)}}};")
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)

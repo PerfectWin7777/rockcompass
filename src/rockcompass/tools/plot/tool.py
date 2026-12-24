@@ -11,8 +11,8 @@ import numpy as np
 from ...registry import register
 from ...render.escape import math_label, safe_mixed
 from ...scene import Ref, Scene
-from ...style import part, wanted
-from .._axis import PT, Axis, AxisTicks, LegendEntry, draw_mark, sample_pieces, smooth_path
+from ...style import no_styling, part, wanted
+from .._axis import PT, Axis, AxisTicks, LegendEntry, draw_mark, drawn_lines, print_number, sample_pieces, smooth_path
 from .._base import BaseTool
 
 from .schema import (
@@ -176,8 +176,27 @@ class _Plot:
         if c.grid != "none":
             options.append(f"grid={c.grid}")
             options.append("grid style={gray!25}")
+        drawn = _PlotScene(self.spec)
+        self.moved = drawn.moved_tick_labels() if c.axes == "middle" else {}
+        self.moved_labels: List[str] = []
         for axis, ticks, step in (("x", c.x_ticks, c.x_step), ("y", c.y_ticks, c.y_step)):
-            if ticks:
+            moved = {v: place for (which, v), place in self.moved.items() if which == axis}
+            if moved:                                                      # PGFPlots writes the others, a node each of these
+                shown, cross = (drawn.axis.xticks, drawn.axis.x0) if axis == "x" else (drawn.axis.yticks, drawn.axis.y0)
+                texts = []
+                for value, text in shown:
+                    if text is None:
+                        text = "" if abs(value - cross) < 1e-9 else f"${print_number(value)}$"
+                    if value in moved:
+                        dx, dy, anchor = moved[value]
+                        at = f"{_num(value)},{_num(drawn.axis.y0)}" if axis == "x" else f"{_num(drawn.axis.x0)},{_num(value)}"
+                        self.moved_labels.append(rf"  \node[font=\small, anchor={anchor}, xshift={dx:.3g}cm, yshift={dy:.3g}cm] "
+                                                 rf"at (axis cs:{at}) {{{text}}};")
+                        text = ""
+                    texts.append(f"{{{text}}}")
+                options.append(f"{axis}tick={{{','.join(_num(v) for v, _ in shown)}}}")
+                options.append(f"{axis}ticklabels={{{','.join(texts)}}}")
+            elif ticks:
                 values = ",".join(_num(value) for value, _ in ticks)
                 labels = ",".join(f"{{{math_label(text)}}}" for _, text in ticks)
                 options.append(f"{axis}tick={{{values}}}")
@@ -462,9 +481,14 @@ class _PlotScene:
         self.restrict = (plot.y_min - span, plot.y_max + span)
         self.scene = Scene()
 
-    def build(self) -> Scene:
-        c, axis, scene = self.plot.config, self.axis, self.scene
-        axis.draw_background(scene)
+    def moved_tick_labels(self) -> Dict[Tuple[str, float], Tuple[float, float, str]]:
+        """The numbers of the axes that a curve would cross, and where they go."""
+        with no_styling():
+            self._elements()
+        self.axis.clear_tick_labels(drawn_lines(self.scene.items))
+        return self.axis.moved
+
+    def _elements(self) -> None:
         counts: Dict[str, int] = {}
         for element in self.plot.spec.elements:
             group, name = _ELEMENT_NAMES[element.type]
@@ -473,6 +497,13 @@ class _PlotScene:
             label = getattr(label, "text", label) or getattr(element, "legend", None)
             with part(group, f"{name}_{counts[name]}", *([label] if label else [])):
                 getattr(self, element.type)(element)
+
+    def build(self) -> Scene:
+        c, axis, scene = self.plot.config, self.axis, self.scene
+        if c.axes == "middle":
+            axis.moved = _PlotScene(self.plot.spec).moved_tick_labels()
+        axis.draw_background(scene)
+        self._elements()
         axis.draw_labels(scene, safe_mixed(c.x_label), safe_mixed(c.y_label))
         if c.title:
             axis.draw_title(scene, safe_mixed(c.title), 6.0 + (1.5 * 4.30554 if c.axes == "middle" else 0.0))
@@ -626,7 +657,7 @@ class PlotTool(BaseTool):
         lines = plot.header()
         for element in spec.elements:
             lines += getattr(plot, element.type)(element)
-        lines += [r"\end{axis}", r"\end{tikzpicture}"]
+        lines += [*plot.moved_labels, r"\end{axis}", r"\end{tikzpicture}"]
         return "\n".join(lines)
 
     def to_scene(self, spec: PlotSpec) -> Scene:

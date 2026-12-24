@@ -9,6 +9,7 @@ import random
 from typing import Any, Dict, List, Tuple
 
 from ...drafting import Drawing, NumberFormat, choose_scale, paper_factor, pt, scale_fraction
+from ...drafting.drawing import text_size
 from ...registry import register
 from ...style import part, wanted
 from ...render.escape import safe_text
@@ -293,10 +294,11 @@ class _Figure:
         self.dimensions()
         x, g = self.ngl
         sgn = -self.m
-        beside = getattr(self, "x_depth", x) + sgn * 0.1                             # out of the dimension of its depth
+        # beside the dimension of its depth; without it, at the end of the ground line
+        beside = self.x_depth + sgn * 0.1 if hasattr(self, "x_depth") else x - sgn * text_size("NGL", FONT)[0]
         with part("ground_name"):
-            self.d.place_text([((x, g + 0.06), "south west" if sgn < 0 else "south east"),
-                               ((beside, g + 0.06), "south east" if sgn < 0 else "south west"),
+            self.d.place_text([((beside, g + 0.06), "south east" if sgn < 0 else "south west"),
+                               ((x, g + 0.06), "south west" if sgn < 0 else "south east"),
                                ((x + sgn * 0.5, g + 0.06), "south"), ((x + sgn * 0.9, g + 0.06), "south"),
                                ((x, g + 0.4), "south west" if sgn < 0 else "south east")], "NGL", FONT)
         d = self.d

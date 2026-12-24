@@ -936,8 +936,10 @@ class Writer:
         return f"place(top + left, {curve})"
 
     def _color(self, color, alpha: float = 1.0) -> str:
-        if isinstance(color, CMYKColor) and alpha >= 1.0:
-            return "cmyk(" + ", ".join(f"{round(c * 100, 3):g}%" for c in color.cmyk) + ")"
+        if isinstance(color, CMYKColor):
+            ink = "cmyk(" + ", ".join(f"{round(c * 100, 3):g}%" for c in color.cmyk) + ")"
+            # Typst's CMYK colours have no opacity: the same colour on screen, as an RGB one
+            return ink if alpha >= 1.0 else f"rgb({ink}).transparentize({round((1 - alpha) * 100, 3):g}%)"
         r, g, b = color
         parts = [f"{round(c * 100, 3):g}%" for c in (r, g, b)]
         if alpha < 1.0:

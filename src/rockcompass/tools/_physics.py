@@ -20,7 +20,7 @@ from ..drafting.drawing import _ANCHORS, Box
 from ..drafting.scales import physical, text_factor
 from ..errors import SpecError
 from ..render.escape import safe_math, safe_mixed, safe_text
-from ..style import (Ready, current, current_group, ground_color, ordered, part, restored, stack, symbol_name, text_names,
+from ..style import (Ready, current, current_group, ground_color, ink, ordered, part, restored, stack, symbol_name, text_names,
                      wanted, write_label)
 from ._base import BaseTool
 from ._units import Measured, asked
@@ -1021,7 +1021,8 @@ class Sketch(Drawing):
     def _symbol(self, p: Point, out: bool, c: str, r: float, width: str, register: bool) -> None:
         self.raw(rf"\draw[{c}, {width}, fill=white] {pt(p)} circle ({tikz(r)});")
         if out:
-            self.raw(rf"\fill[{c}] {pt(p)} circle ({tikz(0.32 * r)});")
+            with ink():
+                self.raw(rf"\fill[{c}] {pt(p)} circle ({tikz(0.32 * r)});")
         else:
             s = 0.7071 * r
             self.raw(rf"\draw[{c}, {width}] {pt((p[0] - s, p[1] - s))} -- {pt((p[0] + s, p[1] + s))} "
@@ -1261,8 +1262,9 @@ class Sketch(Drawing):
         side2 = (center[0] - n[0] * width / 2, center[1] - n[1] * width / 2)
         for sign, role in ((1, "north"), (-1, "south")):
             tip = (center[0] + sign * u[0] * length / 2, center[1] + sign * u[1] * length / 2)
-            self.raw(rf"\filldraw[fill={self.color(role)}, draw=black, very thin] {pt(tip)} -- {pt(side1)} -- "
-                     rf"{pt(side2)} -- cycle;")
+            with ink():                                    # its two halves stay different on a coloured compass
+                self.raw(rf"\filldraw[fill={self.color(role)}, draw=black, very thin] {pt(tip)} -- {pt(side1)} -- "
+                         rf"{pt(side2)} -- cycle;")
         r = length / 2
         self.texts.append(Box(center[0] - r * abs(u[0]) - 0.05, center[1] - r * abs(u[1]) - 0.05,
                               center[0] + r * abs(u[0]) + 0.05, center[1] + r * abs(u[1]) + 0.05))

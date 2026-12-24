@@ -3,7 +3,7 @@
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
-from ...style import Ready, current, part, restored, wanted, write_label
+from ...style import Ready, current, ink, part, restored, wanted, write_label
 from .._base import BaseTool
 from .._installation import HouseSketch, label_size, net_names, physical, words_of
 from .._turn import facing, turn
@@ -322,11 +322,13 @@ class Wiring:
             sk.reserve((cx - r, c[1] - r), (cx + r, c[1] + r))
             a, b = pin(d.nets[0], cx - 0.17, c[1] + 0.02), pin(d.nets[1], cx + 0.17, c[1] + 0.02)
             for q in (a, b):
-                sk.raw(rf"\fill[black] ({q[0]:.3f},{q[1]:.3f}) circle (0.055);")
+                with ink():
+                    sk.raw(rf"\fill[black] ({q[0]:.3f},{q[1]:.3f}) circle (0.055);")
             if spec.earth:
                 p = pin("PE", cx + 1.75 * g, c[1] - 0.17)
                 self.wire([p, (cx, p[1])], "PE")
-                sk.raw(rf"\fill[black] ({cx:.3f},{p[1]:.3f}) circle (0.055);")
+                with ink():
+                    sk.raw(rf"\fill[black] ({cx:.3f},{p[1]:.3f}) circle (0.055);")
         return low
 
     # -- a single line ------------------------------------------------------------------------------

@@ -463,6 +463,10 @@ class Styling:
         #: The node styles that the figure defines and that draw or fill a shape: ``rc marker``.
         self.frames: Dict[str, str] = {}
         self.used: Set[Tuple[str, str]] = set()
+        #: What is drawn now is a mark inside a shape (see :func:`ink`): the names whose ``fill`` it takes.
+        self.ink: Optional[Tuple[str, ...]] = None
+        #: The grounds of the outlines in ``CONTAINERS``, to put under the whole figure.
+        self.behind: List[Any] = []
         self._cache: Dict[Tuple[str, ...], Dict[str, Any]] = {}
         self._words = {w: key for key in self.style.looks if key not in self.exact for w in _same_word(key)}
 
@@ -570,6 +574,54 @@ def part(*names: str, family: Sequence[str] = ()) -> Iterator[None]:
         active.stack = kept
 
 
+#: Outlines drawn over what they hold: the colour asked for inside them goes under the figure.
+CONTAINERS = {"frame", "outer_circle", "enclosure", "orbit_path", "contours"}
+
+
+class Ink(str):
+    """A command that draws a mark inside a shape: see :func:`ink`."""
+
+
+@contextmanager
+def ink(*own: str) -> Iterator[None]:
+    """What is drawn inside is a mark on a shape: the dot of a current, the holes of a socket.
+
+    It keeps its colour when its element is filled, or it would be lost; the
+    ``fill`` of the elements ``own`` still reaches it.
+    """
+    active = _STYLING.get()
+    if active is None:
+        yield
+        return
+    kept, active.ink = active.ink, tuple(_key(n) for n in own)
+    try:
+        yield
+    finally:
+        active.ink = kept
+
+
+def _marked(look: Dict[str, Any], active: Styling) -> Dict[str, Any]:
+    """The look of a mark inside a shape: without the ``fill`` meant for the shape."""
+    if active.ink is None or "fill" not in look:
+        return look
+    own = active.look(active.ink).get("fill")
+    look = {k: v for k, v in look.items() if k != "fill"}
+    return {**look, "fill": own} if own is not None else look
+
+
+def _grounded(out: Any, behind: Sequence[Any]) -> Any:
+    """The figure with the grounds of its outlines under it."""
+    if isinstance(out, str):
+        i = out.find("\\begin{tikzpicture}")
+        a, b = _options_at(out, i + len("\\begin{tikzpicture}")) if i >= 0 else (0, 0)
+        end = max(b, i + len("\\begin{tikzpicture}"))
+        texts = "\n".join(c for c in behind if isinstance(c, str))
+        return out[:end] + "\n" + texts + out[end:] if i >= 0 and texts else out
+    if hasattr(out, "items"):
+        out.items[:0] = [item for item in behind if not isinstance(item, str)]
+    return out
+
+
 def stack() -> Tuple[str, ...]:
     """The parts being drawn, to come back to them later with :func:`part`."""
     active = _STYLING.get()
@@ -651,6 +703,8 @@ def drawn(call: Any, style: Optional[Style] = None) -> Tuple[Any, Styling]:
     if active.moved:
         with styling(style, active.moved, exact) as active:
             out = call()
+    if active.behind:
+        out = _grounded(out, active.behind)
     return out, active
 
 
@@ -1165,6 +1219,9 @@ def _kind(command: str) -> str:
 
 def restyled(command: str, active: Styling, font: str = "") -> str:
     """A TikZ command (or several) with the look of the part being drawn; ``""`` when nothing is left of it."""
+    if isinstance(command, Ink):
+        with ink():
+            return restyled(str(command), active, font)
     match = _COMMAND.search(command)
     if match is None:
         return command
@@ -1203,7 +1260,7 @@ def _statement(name: str, text: str, i: int, active: Styling, font: str) -> str:
         kind = "lines" if "draw" in keys else "fills" if "fill" in keys else ""
     if kind:
         _named(active, kind)
-    look = active.look(active.names(kind))
+    look = _marked(active.look(active.names(kind)), active)
     body = _inner_nodes(rest, active, font)
     if look.get("show") is False and kind:
         return "\\path" + body if _INNER_NODE.search(body) else ""
@@ -1211,10 +1268,24 @@ def _statement(name: str, text: str, i: int, active: Styling, font: str) -> str:
         return ""
     if kind and look:
         closed = "cycle" in rest or "circle" in rest or "rectangle" in rest or "ellipse" in rest
+        if closed and _is_container(options, look, name, active):
+            if not _INNER_NODE.search(rest) and look["fill"] != "none":
+                active.behind.append(f"\\fill[{_ground(look)}]{rest}")
+            look = {k: v for k, v in look.items() if k != "fill"}
         new = shape_options(options, look, name, closed)
         if new != options:
             return f"\\{name}[{new}]{body}"
     return text[:b] + body
+
+
+def _is_container(options: str, look: Mapping[str, Any], command: str, active: Styling) -> bool:
+    """Whether to fill an outline from below: it is empty, and drawn over what it holds."""
+    return (command == "draw" and look.get("fill") is not None and bool(CONTAINERS.intersection(active.stack))
+            and not any(key in ("fill", "pattern") for key, _ in _pairs(options)))
+
+
+def _ground(look: Mapping[str, Any]) -> str:
+    return look["fill"] + (f", opacity={look['opacity']:g}" if "opacity" in look else "")
 
 
 def _inner_nodes(text: str, active: Styling, font: str) -> str:
@@ -1305,7 +1376,7 @@ def styled_item(item: Any) -> Any:
             active.record()
         if hasattr(item, "labels"):
             item.labels = [new for new in (_styled_label(label, active) for label in item.labels) if new]
-        look = active.look(active.names(kind)) if kind else {}
+        look = _marked(active.look(active.names(kind)), active) if kind else {}
         if not look:
             return item
         if look.get("show") is False:
@@ -1317,6 +1388,10 @@ def styled_item(item: Any) -> Any:
             return None
         closed = any(op[0] in ("close", "circle", "ellipse", "rect") for op in getattr(item.path, "ops", ())) \
             if hasattr(item, "path") else False
+        if closed and _is_container(item.options, look, command, active):
+            if look["fill"] != "none":
+                active.behind.append(type(item)(item.path, _ground(look), "fill"))
+            look = {k: v for k, v in look.items() if k != "fill"}
         item.options = shape_options(item.options, look, command, closed)
         return item
     if hasattr(item, "content"):                                             # a text, a table or a small picture

@@ -62,7 +62,7 @@ class _Sheet:
                     d.segment((cx, cy), p, "rc thin", register=False)
                 with part("generatrix_numbers"):
                     d.label(p, generatrix_label(i, n), "below" if 0 < i < n // 2 else ("left" if i == 0 else "right"),
-                            font=r"\scriptsize", distance=0.08)
+                            font=r"\scriptsize", distance=0.08 if 0 < i < n // 2 else 0.32)       # past the end of the axis
 
     def cylinder_part(self, k: float, ox: float) -> Tuple[float, float]:
         """Elevation and half plan view; returns the right and top edges in paper cm."""
@@ -265,7 +265,7 @@ class _Sheet:
                     d.segment(q, p, "rc thin", register=False)
                 with part("generatrix_numbers"):
                     d.label(p, generatrix_label(i, n), "below" if 0 < i < n // 2 else ("left" if i == 0 else "right"),
-                            font=r"\scriptsize", distance=0.08)
+                            font=r"\scriptsize", distance=0.08 if 0 < i < n // 2 else 0.32)       # past the end of the axis
         return X(R), H * k
 
     def ground(self, pts: Sequence[Point]) -> None:
@@ -314,13 +314,12 @@ class _Sheet:
                 d.segment((cx, cy), pol(rg, a), "rc thin", register=False)
         with part("points", "S"):
             d.dot((cx, cy), 0.035)
-            d.put_text((cx - 0.06, cy + 0.04), "S", "south east", r"\footnotesize")
         if wanted("dimensions", spec.show.dimensions):
             values = spec.show.values
             d.dimension((cx, cy), pol(Rg, a0 - theta), -0.4, f"R = {self.mm(Rg)}" if values else "R")
             if rg > 0:
                 d.dimension((cx, cy), pol(rg, a0), 0.3, f"r = {self.mm(rg)}" if values else "r")
-            ar = max(rg, Rg * 0.3) * k * 0.45
+            ar = max(rg, Rg * 0.3) * k * 0.5
             with part("sector_angle"):
                 d.arc((cx, cy), ar, a0 - theta, a0, "rc thin")
             d.put_text((cx, cy + ar + 0.06), r"$\theta$", "south", r"\footnotesize")
@@ -328,6 +327,9 @@ class _Sheet:
                 low = min(cy, pol(rg, a0)[1], pol(Rg, a0 - theta)[1])
                 with part("sector_angle"):
                     d.put_text((cx, low - 0.85), rf"$\theta = {self.deg(theta)}^\circ$", "north", r"\footnotesize")
+        with part("points", "S"):                                              # above the dot, in the arc of theta or out of it
+            d.place_text([((cx, cy + 0.05), "south"), ((cx - 0.06, cy + 0.04), "south east"), ((cx + 0.06, cy + 0.04), "south west"),
+                          ((cx - 0.06, cy - 0.05), "north east"), ((cx + 0.06, cy - 0.05), "north west")], "S", r"\footnotesize")
         top = cy + Rg * k
         self.heading(cx, top + 0.45, "Development (mean diameters)")
         xs = [pol(rad, a0 - theta * t / 20)[0] for rad in (rg, Rg) for t in range(21)]

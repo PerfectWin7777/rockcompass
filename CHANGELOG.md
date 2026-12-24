@@ -63,6 +63,8 @@ All notable changes to RockCompass are listed here. Versions follow
   Without a style the figures are the same as before.
 - Every tool has a `complete` example with its main fields and a style: the README shows it, folded
   under its figure, with what is required, how to turn the figure round and the names of its elements.
+- README: the preview, the quick start, the worked examples and the comparison of the engines show the figures in
+  colour, each with the JSON that draws it.
 - A page of [figures changed on request](docs/customise/README.md), by subject, before and after, with the JSON of each,
   and a section "Change anything" in the README.
 - `circuit` solves the circuits it draws when the components have a numerical `quantity`: currents,
@@ -80,6 +82,18 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ### Fixed
 
+- `style`: a `fill` keeps what is drawn inside the shape: the dot or the cross of a current, the holes of a socket, the bars of a
+  ring beam, the balls of a heating mantle, the half of a scale bar. The `fill` of a frame or of an outer circle goes under the figure.
+- Typst: a transparent `cyan`, `magenta` or `yellow` has the same shade as with LaTeX (it was a brighter one).
+- `graph`: the weight of a short edge is beside it; it hid the line and its arrow head.
+- `geometry2d`: a point on a side (a midpoint, a foot) has its name beside the side, not on it.
+- `plot`: a graduation of the axes moves off a curve that runs through it.
+- `foundation_section`: the ground level stands clear of the depth dimension.
+- `sheet_metal`: the apex S is off the arc of the angle, and the numbers 0 and n of the plan view past the end of the axis.
+- `ternary`: the names of the points avoid the names of the fields and the sides of the triangle, unless you give their `position`.
+- `rose_diagram`: the value of the largest circle is written inside the circle.
+- `mechanical_drawing`: the leaders of a bore and of a circle of holes go between the holes, without crossing each other.
+- `stratigraphic_log`, `cross_section`, `pedigree`, `timeline`: the texts of a legend are no longer justified, nor hyphenated by LaTeX.
 - A Greek capital that TeX has no command for (`Α`, `Β`, `Ε`...) is drawn as its Latin twin; it was dropped.
 - `rockcompass-tex` 0.17.0.2 holds every size, weight and family of the fonts, in text and in
   mathematics: a bold or sans serif label compiles with the network cut.

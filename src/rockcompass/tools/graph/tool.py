@@ -1,5 +1,7 @@
 """The ``graph`` tool: graph theory drawings with tkz-graph."""
 
+import math
+import re
 from typing import Any, Dict, List
 
 from ...registry import register
@@ -47,6 +49,44 @@ def _number(text: str):
         return None
 
 
+def _beside(spec: GraphSpec, edge: Edge) -> str:
+    """Where to write a weight that would hide its edge: on it as usual (``""``), or on the side with more room."""
+    keys = {item.partition("=")[0].strip() for item in (edge.style_options or "").split(",")}
+    weight = math_label(edge.weight)
+    if not weight or edge.source == edge.target or keys.intersection((*_LABEL_KEYS, *_LOOPS, "pos")):
+        return ""
+    at = {node.id: (node.x, node.y) for node in spec.nodes}
+    (x0, y0), (x1, y1) = at[edge.source], at[edge.target]
+    length = math.hypot(x1 - x0, y1 - y0)
+    if length < 1e-6:
+        return ""
+    ux, uy = (x1 - x0) / length, (y1 - y0) / length
+    radius = _points({"Normal": "20pt", "Shade": "24pt", "Art": "12pt"}[spec.style]) * 2.54 / 72.27 / 2
+    letters = len(re.sub(r"\\[A-Za-z]+|[{}$\s^_]", "x", weight)) - 2 if weight.startswith("$") else len(weight)
+    wide, high = 0.23 + 0.18 * max(1, letters), 0.47
+    hidden = min(wide / max(abs(ux), 1e-6), high / max(abs(uy), 1e-6))
+    if length - 2 * radius - hidden >= 0.6:                        # enough of the edge is seen, with its arrow
+        return ""
+
+    def room(side: float) -> float:
+        """How far the other vertices and edges are from the weight written on this side."""
+        px, py = (x0 + x1) / 2 - side * uy * 0.32, (y0 + y1) / 2 + side * ux * 0.32
+        best = min((math.hypot(px - x, py - y) - radius for n, (x, y) in at.items() if n not in (edge.source, edge.target)),
+                   default=9.0)
+        for other in spec.edges:
+            if other is edge or {other.source, other.target} == {edge.source, edge.target}:
+                continue
+            (ax, ay), (bx, by) = at[other.source], at[other.target]
+            d2 = (bx - ax) ** 2 + (by - ay) ** 2 or 1e-9
+            t = min(1.0, max(0.0, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / d2))
+            best = min(best, math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)))
+        return best
+
+    bent = 0.3 if "bend left" in keys else -0.3 if "bend right" in keys else 0.0        # outside the bend
+    side = 1.0 if room(1.0) + bent >= room(-1.0) - bent else -1.0
+    return f"anchor={round(math.degrees(math.atan2(-side * ux, side * uy))) % 360}"            # the corner nearest to the edge
+
+
 @register
 class GraphTool(BaseTool):
     name = "graph"
@@ -66,11 +106,11 @@ class GraphTool(BaseTool):
                 scene.node((node.x, node.y), label, f"outer sep=0pt, {_VERTEX[spec.style]}", names[node.id])
         for edge in spec.edges:
             with part("edges", f"edge_{edge.source}_{edge.target}"):
-                self._edge(scene, spec.style, edge, Ref(names[edge.source], ""), Ref(names[edge.target], ""))
+                self._edge(scene, spec.style, edge, Ref(names[edge.source], ""), Ref(names[edge.target], ""), _beside(spec, edge))
         return scene
 
     @staticmethod
-    def _edge(scene: Scene, style: str, edge: Edge, source: Ref, target: Ref) -> None:
+    def _edge(scene: Scene, style: str, edge: Edge, source: Ref, target: Ref, beside: str = "") -> None:
         """One \\Edge: \\draw[local style, user style, EdgeStyle] (a) to node{weight} (b)."""
         draw, label = ["color=black, line width=0.8pt"], ["fill=white, text=black"]
         curve: Dict[str, Any] = {}
@@ -107,6 +147,8 @@ class GraphTool(BaseTool):
             else:
                 draw.append(item)
         draw.append(_EDGE[style])
+        if beside:
+            label = [f"text=black, inner sep=2pt, {beside}"]
         weight = math_label(edge.weight)
         labels = [(position, weight, ", ".join(label))] if weight else []
         scene.link([source, target], ", ".join(draw), labels=labels, **curve)
@@ -126,6 +168,9 @@ class GraphTool(BaseTool):
             options = []
             if math_label(edge.weight):
                 options.append(f"label={{{math_label(edge.weight)}}}")
+                beside = _beside(spec, edge)
+                if beside:
+                    options.append(f"labelstyle={{fill=none, inner sep=2pt, {beside}}}")
             style = []
             if edge.directed:
                 style.append("->")

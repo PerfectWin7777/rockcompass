@@ -10,7 +10,7 @@
         0
       ],
       "label": "G1",
-      "position": "above right"
+      "position": "above left"
     },
     {
       "values": [
@@ -40,7 +40,7 @@
         0
       ],
       "label": "T1",
-      "position": "below right"
+      "position": "above right"
     },
     {
       "values": [
@@ -70,7 +70,7 @@
         0
       ],
       "label": "S1",
-      "position": "above right"
+      "position": "above left"
     },
     {
       "values": [

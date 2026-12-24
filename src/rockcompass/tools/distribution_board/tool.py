@@ -4,7 +4,7 @@ import math
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
-from ...style import Ready, current, label_font, part, record, restored, text_names, write_label
+from ...style import Ready, current, ink, label_font, part, record, restored, text_names, write_label
 from .._base import BaseTool
 from .._chem import exact_digits
 from .._installation import PER_RCD, SOURCES, TYPE_A, HouseSketch, label_size, physical, words_of
@@ -261,7 +261,7 @@ class Board:
             elif item.name:
                 under = [(sk.t(item.name), "rcd_names")]
         lever = 0.17
-        with part("levers"):
+        with part("levers"), ink("levers"):
             sk.raw(rf"\draw[black, thin, fill=black!70] ({m - lever / 2:.3f},{y + 0.22:.3f}) rectangle ({m + lever / 2:.3f},{y + 0.52:.3f});")
         i = 0
         for text, name in under:
