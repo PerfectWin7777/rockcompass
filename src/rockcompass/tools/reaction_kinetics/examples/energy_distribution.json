@@ -1,0 +1,12 @@
+{
+ "results": true,
+ "scene": {
+  "type": "boltzmann",
+  "temperatures": [
+   25,
+   325
+  ],
+  "activation_energy": 15,
+  "catalysed_energy": 10
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "language": "fr",
+ "statement": true,
+ "scene": {
+  "type": "cycle",
+  "start": "H2(g) + Cl2(g)",
+  "end": "2 HCl(g)",
+  "path": [
+   {
+    "label": "rupture des liaisons",
+    "enthalpy": 678,
+    "to": "2 H(g) + 2 Cl(g)"
+   },
+   {
+    "label": "formation des liaisons",
+    "enthalpy": -862
+   }
+  ],
+  "direct": {}
+ }
+}

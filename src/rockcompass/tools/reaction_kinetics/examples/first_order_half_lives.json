@@ -1,0 +1,14 @@
+{
+ "results": true,
+ "scene": {
+  "type": "progress",
+  "species": "N2O5",
+  "order": 1,
+  "rate_constant": 0.03,
+  "initial": 0.02,
+  "time_unit": "min",
+  "show": {
+   "half_lives": 3
+  }
+ }
+}

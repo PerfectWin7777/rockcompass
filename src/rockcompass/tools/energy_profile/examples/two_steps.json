@@ -1,0 +1,20 @@
+{
+ "scene": {
+  "type": "profile",
+  "reactants": "(CH3)3CBr + HO^-",
+  "products": "(CH3)3COH + Br^-",
+  "enthalpy": -60,
+  "steps": [
+   {
+    "activation_energy": 95,
+    "energy": 70,
+    "label": "(CH3)3C^+",
+    "state": "TS1"
+   },
+   {
+    "activation_energy": 12,
+    "state": "TS2"
+   }
+  ]
+ }
+}

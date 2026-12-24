@@ -1,0 +1,20 @@
+{
+ "language": "fr",
+ "scene": {
+  "type": "progress",
+  "species": "S2O8^2-",
+  "order": 1,
+  "rate_constant": 0.004,
+  "initial": 0.1,
+  "temperature": 25,
+  "activation_energy": 60,
+  "others": [
+   {
+    "temperature": 35
+   },
+   {
+    "temperature": 45
+   }
+  ]
+ }
+}

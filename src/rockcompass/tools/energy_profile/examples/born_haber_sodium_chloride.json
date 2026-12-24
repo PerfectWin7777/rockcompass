@@ -1,0 +1,44 @@
+{
+ "results": true,
+ "width": 14,
+ "scene": {
+  "type": "cycle",
+  "start": "Na(s) + 1/2 Cl2(g)",
+  "end": "NaCl(s)",
+  "path": [
+   {
+    "label": "sublimation",
+    "symbol": "\\Delta H_{sub}",
+    "enthalpy": 107,
+    "to": "Na(g) + 1/2 Cl2(g)"
+   },
+   {
+    "label": "dissociation",
+    "symbol": "\\frac{1}{2} D",
+    "enthalpy": 122,
+    "to": "Na(g) + Cl(g)"
+   },
+   {
+    "label": "ionisation",
+    "symbol": "E_i",
+    "enthalpy": 496,
+    "to": "Na^+(g) + Cl(g) + e^-"
+   },
+   {
+    "label": "electron gain",
+    "symbol": "A_e",
+    "enthalpy": -349,
+    "to": "Na^+(g) + Cl^-(g)"
+   },
+   {
+    "label": "lattice",
+    "symbol": "\\Delta H_{latt}"
+   }
+  ],
+  "direct": {
+   "label": "formation",
+   "symbol": "\\Delta_f H",
+   "enthalpy": -411
+  }
+ }
+}

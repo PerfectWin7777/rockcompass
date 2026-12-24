@@ -1,0 +1,13 @@
+{
+ "language": "fr",
+ "scene": {
+  "type": "profile",
+  "reactants": "2 H2O2",
+  "products": "2 H2O + O2",
+  "activation_energy": 75,
+  "enthalpy": -196,
+  "catalysed": {
+   "activation_energy": 23
+  }
+ }
+}

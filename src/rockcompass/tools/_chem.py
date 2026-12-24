@@ -15,7 +15,7 @@ from pydantic import Field, model_validator
 from ..errors import SpecError
 from ..render.escape import safe_math, safe_text
 from ._base import Spec
-from ._physics import PhysicsSpec, Sketch, label_size, number
+from ._physics import TIP, Graph, PhysicsSpec, Sketch, label_size, number
 from .chemistry.formula import FormulaError, parse_species
 
 Point = Tuple[float, float]
@@ -633,6 +633,39 @@ class LabSketch(Sketch):
             self.write((x, y), text, "east")
             y -= h / 2 + 0.08
         return y
+
+
+class CornerGraph(Graph):
+    """A graph whose axes start from its lower left corner, whatever the values (ln k, for instance)."""
+
+    def axes(self) -> None:
+        s, (x0, x1), (y0, y1) = self.s, self.xr, self.yr
+        if self.grid:
+            light = "black!18" if s.mono else "gray!30"
+            for v in self.ticks(0):
+                s.segment(self.at(v, y0), self.at(v, y1), f"{light}, very thin", register=False)
+            for v in self.ticks(1):
+                s.segment(self.at(x0, v), self.at(x1, v), f"{light}, very thin", register=False)
+        right, top = (self.x(x1) + 0.3, self.y(y0)), (self.x(x0), self.y(y1) + 0.3)
+        s.arrow(self.at(x0, y0), right, "semithick", TIP)
+        s.arrow(self.at(x0, y0), top, "semithick", TIP)
+        for axis in (0, 1):
+            for v in self.ticks(axis):
+                p = self.at(v, y0) if axis == 0 else self.at(x0, v)
+                d = (0, 0.06) if axis == 0 else (0.06, 0)
+                s.segment((p[0] - d[0], p[1] - d[1]), (p[0] + d[0], p[1] + d[1]), "thin", register=False)
+        if self.names[0]:
+            s.place_text([((right[0] + 0.06, right[1]), "west"), ((right[0] + 0.02, right[1] - 0.1), "north")], self.names[0], "\\small")
+        if self.names[1]:
+            s.place_text([((top[0] + 0.12, top[1] - 0.05), "west"), ((top[0], top[1] + 0.05), "south")], self.names[1], "\\small")
+        s.later(self._tick_labels)
+        self._cross = (x0, y0)
+
+
+def cross(sk: Sketch, p: Point, size: float = 0.075, style: str = "black, semithick") -> None:
+    """A measured point."""
+    for sign in (1, -1):
+        sk.segment((p[0] - size, p[1] - size * sign), (p[0] + size, p[1] + size * sign), style)
 
 
 def smooth(xs: Sequence[float], ys: Sequence[float]) -> Any:

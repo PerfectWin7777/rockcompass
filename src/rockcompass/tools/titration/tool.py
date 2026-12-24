@@ -11,7 +11,7 @@ import numpy as np
 from ...drafting.scales import physical
 from ...registry import register
 from .._base import BaseTool
-from .._chem import LabSketch, chem
+from .._chem import LabSketch, chem, cross
 from .._physics import Graph, clip_line, label_size
 from . import engine as e
 from . import schema as s
@@ -353,9 +353,7 @@ class Titration:
             for v, y in sc.measurements:
                 x, yy = g.at(v, y)
                 if -0.01 <= x <= self.w + 0.01 and -0.01 <= yy <= self.h + 0.01:
-                    for sign in (1, -1):
-                        sk.segment((x - 0.075, yy - 0.075 * sign), (x + 0.075, yy + 0.075 * sign), "black, semithick",
-                                   register=False)
+                    cross(sk, (x, yy))
         if not st and show.curve:
             self.solution(g)
         if names:

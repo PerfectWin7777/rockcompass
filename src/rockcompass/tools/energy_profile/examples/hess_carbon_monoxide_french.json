@@ -1,0 +1,20 @@
+{
+ "language": "fr",
+ "results": true,
+ "scene": {
+  "type": "cycle",
+  "start": "C(s) + O2(g)",
+  "end": "CO2(g)",
+  "path": [
+   {
+    "to": "CO(g) + 1/2 O2(g)"
+   },
+   {
+    "enthalpy": -283
+   }
+  ],
+  "direct": {
+   "enthalpy": -393.5
+  }
+ }
+}
