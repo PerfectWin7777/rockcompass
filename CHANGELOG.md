@@ -3,7 +3,7 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
-## Unreleased
+## 0.3.0
 
 ### Added
 

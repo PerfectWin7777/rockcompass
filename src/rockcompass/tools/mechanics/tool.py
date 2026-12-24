@@ -108,7 +108,7 @@ class _Drawing:
             elif o.kind == "axes":
                 for k, d in enumerate(o.directions()):
                     if o.step.draw in ("both", "xy"[k]):
-                        out.append((o.origin - o.step.length * 0.5 * o.step.both_ways * d, o.origin + o.step.length * d))
+                        out.append((o.origin - self._back(o, d) * d, o.origin + o.step.length * d))
             elif o.kind == "ground" and o.x_range:
                 out.append((v(o.x_range[0], o.y), v(o.x_range[1], o.y)))
             elif o.kind == "rope":
@@ -122,18 +122,32 @@ class _Drawing:
                         out.append((vec.tail + piece, vec.tip))
         return out
 
+    def _back(self, ax: Any, d: Vec) -> float:
+        """How far an axis goes back: it stops under the component that ends near there, and leaves its name alone."""
+        if not ax.step.both_ways:
+            return 0.0
+        half = ax.step.length * 0.5
+        for st, data in self.scene.items:
+            if st.type == "components":
+                for piece in data[1]:
+                    size = float(np.hypot(*piece))
+                    if float(np.hypot(*(data[0].tail - ax.origin))) < 1e-6 and float(piece @ d) < -0.999 * size and abs(half - size) < 0.6:
+                        return 0.8 * size
+        return half
+
     def _label_box(self, end: Vec, angle: float, label: str) -> Any:
         """The place of a label whose border, at ``angle`` degrees, is on ``end`` (``inner sep=2pt``)."""
         plain = re.sub(r"\\(?:vec|overrightarrow|mathrm|text)|[{}$\s]", "", label)
         base, _, low = plain.partition("_")
         count = lambda t: len(re.sub(r"\\[A-Za-z]+", "x", t))                              # noqa: E731
         k = 1 / self.config.scale
-        w, h = (0.24 * count(base) + 0.15 * count(low) + 0.02) * k, (0.42 if "vec" in label else 0.28) * k
+        w, h = (0.24 * count(base) + 0.15 * count(low) + 0.02) * k, ((0.42 if "vec" in label else 0.28) + (0.12 if low else 0.0)) * k
         dx, dy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
         W, H = w / 2 + 0.07 * k, h / 2 + 0.07 * k
         reach = min(W / abs(dx) if abs(dx) > 1e-9 else 1e9, H / abs(dy) if abs(dy) > 1e-9 else 1e9)
         x, y = end[0] - reach * dx, end[1] - reach * dy
-        return x - w / 2, y - h / 2, x + w / 2, y + h / 2
+        m = 0.04 * k                                                       # a hair of white around it
+        return x - w / 2 - m, y - h / 2 - m, x + w / 2 + m, y + h / 2 + m
 
     def _cost(self, box: Any) -> int:
         """How many texts (tenfold) and lines a box touches."""
@@ -410,7 +424,7 @@ class _Drawing:
             st, across = ax.step, end - ax.origin
             for k, e in enumerate(ax.directions()):
                 along, other = float(across @ e), ax.directions()[1 - k]
-                reach = st.length if along > 0 else st.length * 0.5 * st.both_ways
+                reach = st.length if along > 0 else self._back(ax, e)
                 if (st.draw in ("both", "xy"[k]) and abs(float(d @ e)) > 0.999 and float(across @ d) > 0
                         and abs(float(across @ v(-e[1], e[0]))) < 0.05 and reach > abs(along) + 0.1):
                     side = v(-d[1], d[0])
@@ -451,7 +465,7 @@ class _Drawing:
             if st.draw != "both" and st.draw != "xy"[k]:
                 continue
             d = ax.directions()[k]
-            start = ax.origin - st.length * 0.5 * d if st.both_ways else ax.origin
+            start = ax.origin - self._back(ax, d) * d
             self.add(5, f"  \\draw[{ARROW}, thin] {_xy(start)} -- {_xy(ax.origin + st.length * d)};")
             if label:
                 self.add(6, f"  \\node[anchor={_label_anchor(d)}, inner sep=2pt, font=\\small] at {_xy(ax.origin + st.length * d)} {{{_math(label)}}};")

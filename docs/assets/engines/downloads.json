@@ -16,14 +16,14 @@
     "pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 2.3,
     "pypdf-7.4.2-py3-none-any.whl": 0.4,
     "pypdfium2-5.16.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": 4.1,
-    "rockcompass_core-0.1.1-py3-none-any.whl": 4.2,
+    "rockcompass_core-0.3.0-py3-none-any.whl": 4.6,
     "rockcompass_tex-0.17.0.1-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.musllinux_1_1_x86_64.whl": 25.5,
     "sympy-1.14.0-py3-none-any.whl": 6.3,
     "typing_extensions-4.16.0-py3-none-any.whl": 0.0,
     "typing_inspection-0.4.5-py3-none-any.whl": 0.0,
     "typst-0.15.2-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 34.1
    },
-   "total_mb": 107.7
+   "total_mb": 108.1
   },
   "all_typst": {
    "command": "pip install \"rockcompass[typst]\"",
@@ -38,14 +38,14 @@
     "pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 2.3,
     "pypdf-7.4.2-py3-none-any.whl": 0.4,
     "pypdfium2-5.16.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": 4.1,
-    "rockcompass_core-0.1.1-py3-none-any.whl": 4.2,
+    "rockcompass_core-0.3.0-py3-none-any.whl": 4.6,
     "rockcompass_tex-0.17.0.1-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.musllinux_1_1_x86_64.whl": 25.5,
     "sympy-1.14.0-py3-none-any.whl": 6.3,
     "typing_extensions-4.16.0-py3-none-any.whl": 0.0,
     "typing_inspection-0.4.5-py3-none-any.whl": 0.0,
     "typst-0.15.2-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 34.1
    },
-   "total_mb": 108.6
+   "total_mb": 109.0
   },
   "typst": {
    "command": "pip install \"rockcompass-core[typst]\"",
@@ -60,13 +60,13 @@
     "pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 2.3,
     "pypdf-7.4.2-py3-none-any.whl": 0.4,
     "pypdfium2-5.16.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": 4.1,
-    "rockcompass_core-0.1.1-py3-none-any.whl": 4.2,
+    "rockcompass_core-0.3.0-py3-none-any.whl": 4.6,
     "sympy-1.14.0-py3-none-any.whl": 6.3,
     "typing_extensions-4.16.0-py3-none-any.whl": 0.0,
     "typing_inspection-0.4.5-py3-none-any.whl": 0.0,
     "typst-0.15.2-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 34.1
    },
-   "total_mb": 83.1
+   "total_mb": 83.5
   },
   "core": {
    "command": "pip install rockcompass-core",
@@ -80,13 +80,13 @@
     "pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 2.3,
     "pypdf-7.4.2-py3-none-any.whl": 0.4,
     "pypdfium2-5.16.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": 4.1,
-    "rockcompass_core-0.1.1-py3-none-any.whl": 4.2,
+    "rockcompass_core-0.3.0-py3-none-any.whl": 4.6,
     "sympy-1.14.0-py3-none-any.whl": 6.3,
     "typing_extensions-4.16.0-py3-none-any.whl": 0.0,
     "typing_inspection-0.4.5-py3-none-any.whl": 0.0
    },
-   "total_mb": 48.0
+   "total_mb": 48.4
   },
-  "core_wheel_mb": 4.2
+  "core_wheel_mb": 4.6
  }
 }

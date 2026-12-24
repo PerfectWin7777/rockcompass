@@ -20,6 +20,7 @@
 
 <p align="center">
   <a href="#how-it-works">How it works</a> ·
+  <a href="#change-anything">Change anything</a> ·
   <a href="#gallery">Gallery</a> ·
   <a href="#latex-or-typst">LaTeX or Typst</a> ·
   <a href="#contents">Contents</a> ·
@@ -124,7 +125,7 @@ Style: `{"bedroom_1": {"fill": "cyan!20"}, "bedroom_2": {"fill": "yellow!30"}}`
   <img src="docs/customise/images/weak_acid_titration_1.png" alt="A thick purple curve, black tangents, and V_eq instead of V_E." width="48%">
 </p>
 
-Style: `{"curve": {"color": "purple!80!black", "width": 2.8}, "tangents": {"color": "black", "line": "solid"}, "V_E": {"label": "V_{eq}", "color": "purple!80!black"}, "equivalence_point": {"color": "purple!80!black", "marker": "square", "size": 1.4}}`
+Style: `{"curve": {"color": "violet", "width": 2.8}, "tangents": {"color": "black", "line": "solid"}, "V_E": {"label": "V_{eq}", "color": "violet"}, "equivalence_point": {"color": "violet", "marker": "square", "size": 1.4}}`
 
 **"Colour the pyramid in light blue, and its height in red."**
 

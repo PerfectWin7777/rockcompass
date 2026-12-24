@@ -2037,7 +2037,7 @@ Tool: [`titration`](../../README.md#titration-titration-curves).
 
 <p align="center"><img src="images/weak_acid_titration_1.png" alt="A thick purple curve, black tangents, and V_eq instead of V_E." width="560"></p>
 
-Style: `{"curve": {"color": "purple!80!black", "width": 2.8}, "tangents": {"color": "black", "line": "solid"}, "V_E": {"label": "V_{eq}", "color": "purple!80!black"}, "equivalence_point": {"color": "purple!80!black", "marker": "square", "size": 1.4}}`
+Style: `{"curve": {"color": "violet", "width": 2.8}, "tangents": {"color": "black", "line": "solid"}, "V_E": {"label": "V_{eq}", "color": "violet"}, "equivalence_point": {"color": "violet", "marker": "square", "size": 1.4}}`
 
 <details>
 <summary>Full JSON</summary>
@@ -2054,10 +2054,10 @@ Style: `{"curve": {"color": "purple!80!black", "width": 2.8}, "tangents": {"colo
   },
   "results": true,
   "style": {
-    "curve": {"color": "purple!80!black", "width": 2.8},
+    "curve": {"color": "violet", "width": 2.8},
     "tangents": {"color": "black", "line": "solid"},
-    "V_E": {"label": "V_{eq}", "color": "purple!80!black"},
-    "equivalence_point": {"color": "purple!80!black", "marker": "square", "size": 1.4}
+    "V_E": {"label": "V_{eq}", "color": "violet"},
+    "equivalence_point": {"color": "violet", "marker": "square", "size": 1.4}
   }
 }
 ```

@@ -177,5 +177,5 @@ data. Keys name the elements of the figure, values say how they look:
 | `variation` | mathematics | Variation tables: derivative sign, arrows, extrema, asymptotes, forbidden values. | [references/variation.md](references/variation.md) |
 | `wiring_diagram` | engineering | Circuits of a dwelling: single, double and two-way switching, intermediate switches, impulse relay, timer, sockets; every conductor, a single line with the number of conductors, or the principle. The positions of the switches tell which lamps are on. | [references/wiring_diagram.md](references/wiring_diagram.md) |
 
-Written by rockcompass 0.2.1. Regenerate this folder with
+Written by rockcompass 0.3.0. Regenerate this folder with
 `rockcompass skill <folder>` after upgrading the package.

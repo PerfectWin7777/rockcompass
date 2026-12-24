@@ -197,6 +197,7 @@ def main(argv=None):
     parser.add_argument("--engine", default="pdflatex")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--tool", action="append", help="only this tool (repeatable)")
+    parser.add_argument("--part", default="1/1", help="one part of the examples, for several machines: 2/3")
     parser.add_argument("--out", type=Path, default=Path("text-fuzz"))
     args = parser.parse_args(argv)
 
@@ -205,6 +206,8 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     tools = args.tool or sorted(rc.list_tools())
     jobs = [(t, n, args.engine) for t in tools for n in rc.examples(t)]
+    part, parts = map(int, args.part.split("/"))
+    jobs = jobs[part - 1::parts]
     results = []
     with Pool(args.jobs) as pool, (args.out / "progress.jsonl").open("w", encoding="utf-8") as log:
         for done, result in enumerate(pool.imap_unordered(run, jobs), 1):

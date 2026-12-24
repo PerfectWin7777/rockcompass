@@ -47,7 +47,7 @@ jobs:
   latex:
     name: Tests with LaTeX (every example compiles)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -65,9 +65,9 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[test,mcp,typst]"
+          pip install -e ".[test,mcp,typst]" pytest-xdist
       - run: rockcompass doctor
-      - run: python -m pytest -q
+      - run: python -m pytest -q -n 4
       - name: Render the gallery
         run: python scripts/build_gallery.py
       - uses: actions/upload-artifact@v4
@@ -79,7 +79,7 @@ jobs:
   svg:
     name: Built-in SVG and engine agreement (every example)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -117,13 +117,14 @@ jobs:
           path: svg-bench
 
   text-fuzz:
-    name: Hostile text in every field (${{ matrix.engine }})
+    name: Hostile text in every field (${{ matrix.engine }}, part ${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
         engine: [pdflatex, lualatex, tectonic]
+        part: ["1/3", "2/3", "3/3"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -147,11 +148,11 @@ jobs:
         if: matrix.engine == 'tectonic'
         run: rockcompass setup --install --with tectonic
       - name: Every text field of every example, with hostile text
-        run: python scripts/text_fuzz.py --engine ${{ matrix.engine }} --jobs 4 --out text-fuzz
+        run: python scripts/text_fuzz.py --engine ${{ matrix.engine }} --part ${{ matrix.part }} --jobs 4 --out text-fuzz
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: text-fuzz-${{ matrix.engine }}
+          name: text-fuzz-${{ matrix.engine }}-${{ strategy.job-index }}
           path: text-fuzz
 
   package:
