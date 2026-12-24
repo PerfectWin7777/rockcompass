@@ -1,0 +1,19 @@
+{
+ "width": 15,
+ "scene": {
+  "type": "acid_base",
+  "analyte": {
+   "species": "H3PO4",
+   "concentration": 0.05,
+   "volume": 20
+  },
+  "titrant": {
+   "species": "NaOH",
+   "concentration": 0.1
+  },
+  "show": {
+   "derivative": true,
+   "species": true
+  }
+ }
+}

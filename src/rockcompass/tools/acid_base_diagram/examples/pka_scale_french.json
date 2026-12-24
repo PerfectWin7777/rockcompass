@@ -1,0 +1,14 @@
+{
+ "language": "fr",
+ "scene": {
+  "type": "pka_scale",
+  "couples": [
+   "CH3COOH",
+   "HCOOH",
+   "C6H5COOH",
+   "NH3",
+   "CH3NH2",
+   "HCN"
+  ]
+ }
+}

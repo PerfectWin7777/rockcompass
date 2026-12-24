@@ -1,0 +1,12 @@
+{
+ "statement": true,
+ "unknowns": [
+  "HPO4^2-"
+ ],
+ "scene": {
+  "type": "predominance",
+  "acids": [
+   "H3PO4"
+  ]
+ }
+}

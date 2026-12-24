@@ -1,0 +1,17 @@
+{
+ "scene": {
+  "type": "redox",
+  "analyte": {
+   "species": "Fe^2+",
+   "concentration": 0.1,
+   "volume": 20
+  },
+  "titrant": {
+   "species": "MnO4^-",
+   "concentration": 0.02
+  },
+  "show": {
+   "half_equivalence": true
+  }
+ }
+}

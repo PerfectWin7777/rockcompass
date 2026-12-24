@@ -1,0 +1,19 @@
+{
+ "language": "fr",
+ "scene": {
+  "type": "predominance",
+  "acids": [
+   {
+    "forms": [
+     "HIn",
+     "In^-"
+    ],
+    "pKa": 7.0,
+    "label": "indicateur"
+   }
+  ],
+  "indicators": [
+   "bromothymol_blue"
+  ]
+ }
+}

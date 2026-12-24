@@ -1,0 +1,21 @@
+{
+ "language": "fr",
+ "scene": {
+  "type": "predominance",
+  "acids": [
+   {
+    "species": "CH3COOH",
+    "label": "acide éthanoïque"
+   },
+   {
+    "species": "NH3",
+    "label": "ammoniac"
+   },
+   {
+    "species": "H2CO3",
+    "label": "dioxyde de carbone"
+   }
+  ],
+  "transition": true
+ }
+}

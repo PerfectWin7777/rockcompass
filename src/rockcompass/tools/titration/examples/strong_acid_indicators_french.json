@@ -1,0 +1,20 @@
+{
+ "language": "fr",
+ "scene": {
+  "type": "acid_base",
+  "analyte": {
+   "species": "HCl",
+   "concentration": 0.1,
+   "volume": 20
+  },
+  "titrant": {
+   "species": "NaOH",
+   "concentration": 0.1
+  },
+  "indicators": [
+   "phenolphthalein",
+   "bromothymol_blue",
+   "methyl_orange"
+  ]
+ }
+}
