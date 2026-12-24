@@ -459,3 +459,13 @@ def test_the_school_formula_of_a_solenoid():
     for wrong in ({"length": 0}, {"points": [{"at": [0, 0]}]}, {"view": "graph"}):
         with pytest.raises(SpecError, match="formula 'long'"):
             facts("magnetic_field", **dict(scene, formula="long", **wrong))
+
+
+@pytest.mark.parametrize("tool", ["circuit", "ac_circuit", "transient", "oscilloscope", "dipole_characteristic", "electric_field",
+                                  "charged_particle", "magnetic_field", "laplace_force", "induction"])
+def test_every_example_keeps_one_decimal_sign(tool):
+    """Points in English, commas in French, in scientific notation too."""
+    for name, spec in rc.examples(tool).items():
+        french = "fr" in (spec.get("language"), (spec.get("config") or {}).get("language"))
+        labels = " ".join(re.findall(r"\$[^$]*\$", rc.draw(tool, spec).tikz))
+        assert not re.search(r"\d\.\d" if french else r"\d\{,\}\d", labels), name

@@ -337,7 +337,6 @@ Electric fields: field lines, equipotentials and Coulomb forces of point charges
 
 ```json
 {
-  "language": "fr",
   "scene": {
     "type": "charges",
     "charges": [

@@ -1,1 +1,1 @@
-{"language": "fr", "scene": {"type": "charges", "charges": [{"q": 3e-09, "at": [0, 0], "label": "q_A"}, {"q": -2e-09, "at": [6, 0], "label": "q_B"}], "probes": [{"at": [2.5, 3.5], "label": "M"}], "show": {"field_lines": false, "forces": false, "distances": true, "grid": true}}, "results": true}
+{"scene": {"type": "charges", "charges": [{"q": 3e-09, "at": [0, 0], "label": "q_A"}, {"q": -2e-09, "at": [6, 0], "label": "q_B"}], "probes": [{"at": [2.5, 3.5], "label": "M"}], "show": {"field_lines": false, "forces": false, "distances": true, "grid": true}}, "results": true}

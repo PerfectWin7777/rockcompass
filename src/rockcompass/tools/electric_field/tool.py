@@ -131,7 +131,7 @@ def draw_charges(spec: s.ElectricFieldSpec) -> Sketch:
                 r = math.dist(a, b)
                 if (i, j) not in done:
                     done.add((i, j))
-                    sk.stroke(v(*a), v(*b), "help", "thin", "dashed")
+                    sk.join(v(*a), v(*b), radius)
                     text = f"${sk.n(r)}\\,\\mathrm{{{sc.length_unit}}}$" if not q else ("$d$" if len(sc.charges) == 2 else "")
                     m = v((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
                     centre = v(*np.mean([o.at for o in sc.charges], axis=0))

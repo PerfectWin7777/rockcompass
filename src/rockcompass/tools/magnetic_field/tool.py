@@ -100,7 +100,7 @@ def draw_wires(spec: s.MagneticFieldSpec) -> Sketch:
                    (lambda at: [field.one(j, *at) for j in range(len(sc.wires))]) if sc.show.contributions else None)
     if st and len(sc.wires) > 1:
         for p, q in zip(sc.wires, sc.wires[1:]):
-            sk.stroke(v(*p.at), v(*q.at), "help", "thin", "dashed")
+            sk.join(v(*p.at), v(*q.at), 0.17)
             m = v((p.at[0] + q.at[0]) / 2, (p.at[1] + q.at[1]) / 2)
             text = "$d$" if spec.symbolic else f"${sk.n(math.dist(p.at, q.at))}\\,\\mathrm{{{sc.length_unit}}}$"
             sk.tag(m, text, "above")

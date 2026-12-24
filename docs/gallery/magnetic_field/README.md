@@ -281,7 +281,6 @@ Magnetic fields: field lines of straight wires, loops, solenoids, Helmholtz coil
 
 ```json
 {
-  "language": "fr",
   "scene": {
     "type": "wires",
     "wires": [

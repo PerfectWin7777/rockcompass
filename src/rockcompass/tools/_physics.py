@@ -674,6 +674,12 @@ class Sketch(Drawing):
         if x is not None:
             self.results.append(f"${symbol} = {self.q(x, unit)}$")
 
+    def join(self, a: Point, b: Point, gap: float) -> None:
+        """A dashed line between two symbols of radius ``gap``, which it does not run over."""
+        u = unit_vector(b[0] - a[0], b[1] - a[1])
+        if math.dist(a, b) > 2 * gap:
+            self.stroke((a[0] + gap * u[0], a[1] + gap * u[1]), (b[0] - gap * u[0], b[1] - gap * u[1]), "help", "thin", "dashed")
+
     def explain(self, symbol: str, formula: str) -> None:
         """The formula of a value of the results: ``B = mu_0 N I / L = 1.26 mT``."""
         start = f"${symbol} = "

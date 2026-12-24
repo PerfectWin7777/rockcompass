@@ -100,7 +100,6 @@ The force of a magnetic field on a current: rod on horizontal or inclined rails,
 
 ```json
 {
-  "language": "fr",
   "statement": true,
   "scene": {
     "type": "balance",
