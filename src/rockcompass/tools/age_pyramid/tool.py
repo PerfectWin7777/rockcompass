@@ -7,6 +7,7 @@ from typing import Any, Dict, List
 from ...registry import register
 from ...style import Parts, part, ruled, swatch, table_cell, wanted
 from ...render.escape import safe_text
+from ...words import decimal, word
 from .._base import BaseTool
 from ..climate_chart.engine import nice_step
 from ..stereonet.schema import COLORS, parse_color
@@ -17,6 +18,10 @@ GAP = 1.4  # width of the column of ages between the two halves, in cm
 
 
 def _num(v: float) -> str:
+    return decimal(_plain(v))
+
+
+def _plain(v: float) -> str:
     if abs(v - round(v)) < 1e-9:
         return f"{int(round(v)):,}".replace(",", r"\,")
     if abs(v) >= 100:
@@ -79,7 +84,7 @@ class _Pyramid:
         with part("axis"):
             out.append(rf"\draw[line width=0.7pt] ({self.xm(self.top):.3f},0) -- ({self.xm(0):.3f},0);")
             out.append(rf"\draw[line width=0.7pt] ({self.xf(0):.3f},0) -- ({self.xf(self.top):.3f},0);")
-        unit = r"\% of the population" if self.percent else "Population"
+        unit = r"\% " + word("of the population") if self.percent else word("Population")
         if not self.percent and spec.unit_label:
             unit += f" ({safe_text(spec.unit_label)})"
         with part("axis", "axis_title"):
@@ -92,10 +97,10 @@ class _Pyramid:
             out.append(rf"\node[font=\scriptsize\bfseries, anchor=south] at (0,{H + 0.05:.3f}) {{Age}};")
         with part("male", "male_title"):
             out.append(rf"\node[font=\small\bfseries, text={self.col[0]}!80!black, anchor=south] at "
-                       rf"({-GAP / 2 - hw / 2:.3f},{H + 0.05:.3f}) {{{safe_text(spec.labels[0])}}};")
+                       rf"({-GAP / 2 - hw / 2:.3f},{H + 0.05:.3f}) {{{safe_text(word(spec.labels[0]))}}};")
         with part("female", "female_title"):
             out.append(rf"\node[font=\small\bfseries, text={self.col[1]}!80!black, anchor=south] at "
-                       rf"({GAP / 2 + hw / 2:.3f},{H + 0.05:.3f}) {{{safe_text(spec.labels[1])}}};")
+                       rf"({GAP / 2 + hw / 2:.3f},{H + 0.05:.3f}) {{{safe_text(word(spec.labels[1]))}}};")
         if filled:
             bh = 0.86 * h
             for i in range(n):
@@ -141,7 +146,7 @@ class _Pyramid:
             line = swatch(r"\tikz\draw[line width=1.1pt] (0,0.1) -- (0.4,0.1);", "comparison")
             with part("legend"):
                 out.append(rf"\node[font=\scriptsize] at (0,-1.4) {{{male}\,{female} "
-                           rf"{safe_text(spec.subtitle or 'Population')}\quad {line} {safe_text(spec.compare.label)}}};")
+                           rf"{safe_text(spec.subtitle or word('Population'))}\quad {line} {safe_text(spec.compare.label)}}};")
         if wanted("table", show.table) or spec.statement:
             with part("table"):
                 out.append(self._table(H))
@@ -150,29 +155,29 @@ class _Pyramid:
 
     def _summary(self) -> str:
         f = facts(self.spec)
-        parts = []
+        parts, share = [], (f["percent_under_15"], f["percent_65_and_over"], f["median_age"])
         if self.spec.unit == "count":
             t = _num(f["total"])
             if self.spec.unit_label:
                 t += " " + safe_text(self.spec.unit_label)
-            parts.append("total " + t)
-        parts.append(rf"{f['percent_under_15']:.1f}\,\% under 15")
-        parts.append(rf"{f['percent_65_and_over']:.1f}\,\% aged 65 and over")
-        parts.append(rf"median age {f['median_age']:.1f}")
+            parts.append(word("total") + " " + t)
+        parts.append(rf"{decimal(f'{share[0]:.1f}')}\,\% {word('under 15')}")
+        parts.append(rf"{decimal(f'{share[1]:.1f}')}\,\% {word('aged 65 and over')}")
+        parts.append(rf"{word('median age')} {decimal(f'{share[2]:.1f}')}")
         if f["sex_ratio"] is not None:
-            parts.append(rf"{f['sex_ratio']:.0f} males per 100 females")
+            parts.append(rf"{f['sex_ratio']:.0f} {word('males per 100 females')}")
         return r" \textperiodcentered{} ".join(parts)
 
     def _table(self, H: float) -> str:
         spec = self.spec
         unit = r"\%" if spec.unit == "percent" else (safe_text(spec.unit_label) if spec.unit_label else "")
-        male, female = (table_cell(safe_text(t), "table", "header", s) for t, s in zip(spec.labels, ("male", "female")))
-        head = rf"{table_cell('Age', 'table', 'header')} & {male} & {female} \\ \hline"
+        male, female = (table_cell(safe_text(word(t)), "table", "header", s) for t, s in zip(spec.labels, ("male", "female")))
+        head = rf"{table_cell(word('Age'), 'table', 'header')} & {male} & {female} \\ \hline"
         rows = [" & ".join((table_cell(safe_text(a), "table", "ages", f"age_{a}"),
                             table_cell(_num(m), "table", "cells", "male", f"male_{a}"),
                             table_cell(_num(f), "table", "cells", "female", f"female_{a}"))) + r" \\" for a, m, f in
                 zip(reversed(self.labels), reversed(spec.male), reversed(spec.female))]
-        tab = r"\begin{tabular}{l|rr}" + head + " ".join(rows) + r"\hline Total & " + _num(sum(spec.male)) + " & " + \
+        tab = r"\begin{tabular}{l|rr}" + head + " ".join(rows) + r"\hline " + word("Total") + " & " + _num(sum(spec.male)) + " & " + \
             _num(sum(spec.female)) + r"\end{tabular}"
         tab = ruled(tab)
         if unit:

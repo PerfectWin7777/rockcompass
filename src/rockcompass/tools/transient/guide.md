@@ -66,9 +66,10 @@ A capacitor charged or discharged through a resistor.
 | `tangent` | true/false | `true` | The tangent at the origin, which meets the asymptote at t = tau. |
 | `marks` | true/false | `true` | The value at t = tau (63 % or 37 %). |
 | `circuit` | true/false | `true` | The circuit beside the curves. |
+| `curve` | true/false |  | With `statement`: `true` gives the curve and its graduations, for the pupils to read. Without it the axes are left blank. |
 
 Give two of `resistance`, `capacitance` and `time_constant`: the third is
-computed. `charge_discharge` draws the response to a square signal.
+computed. `time_constant` alone is enough for the voltages. `charge_discharge` draws the response to a square signal.
 
 ## Scene `rl`
 

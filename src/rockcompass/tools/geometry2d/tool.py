@@ -10,6 +10,8 @@ from ...drafting.drawing import text_size
 from ...registry import register
 from ...style import Parts, part, wanted
 from ...render.escape import math_label, safe_mixed
+from ...words import decimal
+from .._axis import _crosses
 from .._base import BaseTool
 from . import engine as g
 from . import schema as s
@@ -150,6 +152,12 @@ class _Drawing:
                 u = g.direction_deg(self.P(a) - self.P(o))
                 v = g.direction_deg(self.P(b) - self.P(o))
                 found[o].append(_mid_angle(u, v))
+        if self.config.axes:                                                     # the axes cross the names too
+            for name, p in self.scene.points.items():
+                if abs(p[1]) < 1e-9:
+                    found[name] += [0.0, 180.0] + ([270.0] if abs(p[0]) > 1e-9 else [])          # the numbers are below
+                if abs(p[0]) < 1e-9:
+                    found[name] += [90.0, 270.0] + ([180.0] if abs(p[1]) > 1e-9 else [])          # and on the left
         return found
 
     def label_angle(self, name: str, drawn: List[str], directions: Dict[str, List[float]]) -> float:
@@ -231,7 +239,9 @@ class _Drawing:
                         if k:
                             lines.append(f"  \\draw[gray!70!black] ({_n(-0.06 * self.cm)},{k}) -- ({_n(0.06 * self.cm)},{k}) "
                                          f"node[left=2pt, font=\\scriptsize] {{${k}$}};")
-            if x0 <= 0 <= x1 and y0 <= 0 <= y1:
+            named = any(isinstance(st, s.DrawPointsStep) and st.labels and any(float(np.hypot(*self.P(n))) < 1e-9 for n in st.points)
+                        for st in self.spec.steps)                                  # the origin has its name already
+            if x0 <= 0 <= x1 and y0 <= 0 <= y1 and not named:
                 with part("O"):
                     lines.append("  \\node[below left, font=\\scriptsize] at (0,0) {$O$};")
         return lines
@@ -350,7 +360,7 @@ class _Drawing:
                 out.append(f"  \\draw[{st.color}] {_xy(first)} arc[start angle={_n(start)}, end angle={_n(start + sweep)}, "
                            f"radius={_n(rk)}];")
             if st.label:
-                text = f"{g.fmt(g.angle_at(a, o, b), self.config.decimals)}^\\circ" if st.label == "measure" else st.label
+                text = f"{decimal(g.fmt(g.angle_at(a, o, b), self.config.decimals))}^\\circ" if st.label == "measure" else st.label
                 middle = start + sweep / 2
                 where = o + (r + (st.arcs - 1) * 0.07 * self.cm + 0.12 * self.cm) * _unit(middle)
                 out.append(f"  \\node[{st.color}, anchor={_n((middle + 180) % 360)}, inner sep=1pt, font=\\small, "
@@ -379,13 +389,54 @@ class _Drawing:
                     out.append(f"  \\draw[{st.color}, semithick] {_xy(c - normal)} -- {_xy(c + normal)};")
         return out
 
+    def _drawn_lines(self) -> List[List[Tuple[float, float]]]:
+        """Every line of the figure as a polyline, in units of the figure."""
+        out: List[List[Any]] = []
+        for st in self.spec.steps:
+            if isinstance(st, (s.DrawSegmentsStep, s.DrawVectorsStep)):
+                out += [[self.P(a), self.P(b)] for a, b in (st.segments if isinstance(st, s.DrawSegmentsStep) else st.vectors)]
+            elif isinstance(st, s.DrawPolygonStep):
+                out.append([self.P(n) for n in (*st.vertices, st.vertices[0])])
+            elif isinstance(st, s.DrawLinesStep):
+                out += [piece for piece in (g.clip_line(self.scene.lines[n], self.window) for n in st.lines) if piece is not None]
+            elif isinstance(st, s.DrawRaysStep):
+                out += [piece for piece in (g.clip_ray(self.P(a), self.P(b), self.window) for a, b in st.rays) if piece is not None]
+            elif isinstance(st, s.DrawCirclesStep):
+                for name in st.circles:
+                    c = self.scene.circles[name]
+                    out.append([(c.c[0] + c.r * math.cos(math.pi * k / 36), c.c[1] + c.r * math.sin(math.pi * k / 36)) for k in range(73)])
+        return [[(float(p[0]), float(p[1])) for p in line] for line in out]
+
+    def _clear_place(self, pa, pb, normal, lift: float, text: str):
+        """Where a text goes along a segment so that no line crosses it: the middle, else a little further, else the
+        other side."""
+        w, h = (self.cm * v for v in text_size(text, "\\small"))
+        w, h = 0.9 * w, 0.75 * h
+        gap = self.cm * (lift + 1.5) * 2.54 / 72.27
+        lines = self._drawn_lines()
+        for side in (normal, -normal):
+            for t in (0.5, 0.58, 0.42, 0.66, 0.34, 0.74, 0.26):
+                p = pa + t * (pb - pa)
+                reach = min(w / 2 / abs(side[0]) if abs(side[0]) > 1e-9 else 1e9, h / 2 / abs(side[1]) if abs(side[1]) > 1e-9 else 1e9)
+                away = w / 2 * abs(side[0]) + h / 2 * abs(side[1]) + 0.6 * gap          # its corners off the segment
+                away = max(away, gap + reach)
+                c = p + away * side
+                box = (c[0] - w / 2, c[1] - h / 2, c[0] + w / 2, c[1] + h / 2)
+                if not any(_crosses(line, box, 0.0) for line in lines):
+                    return p, side, (away - reach) * 72.27 / 2.54 / self.cm - 1.5
+        return (pa + pb) / 2, normal, lift
+
     def _label_segment(self, st: s.LabelSegmentStep) -> List[str]:
         pa, pb = self.P(st.segment[0]), self.P(st.segment[1])
         d = (pb - pa) / g.distance(pa, pb)
-        normal = g.rotate(d, 90 if st.side == "left" else -90)
-        theta = g.direction_deg(normal)
+        left = g.rotate(d, 90)
+        if st.side in ("above", "below"):
+            upward = left if left[1] > 1e-9 or (abs(left[1]) <= 1e-9 and left[0] < 0) else -left
+            normal = upward if st.side == "above" else -upward
+        else:
+            normal = left if st.side == "left" else -left
         if st.text == "length":
-            text = g.fmt(g.distance(pa, pb), self.config.decimals)
+            text = decimal(g.fmt(g.distance(pa, pb), self.config.decimals))
             if self.config.unit:
                 text += f"\\,\\mathrm{{{self.config.unit}}}"
         else:
@@ -393,9 +444,11 @@ class _Drawing:
         # a wide label beside a sloping segment needs room for its far corner
         slope = abs(d[0] * d[1])
         lift = 2 + 6 * slope
+        at, normal, lift = self._clear_place(pa, pb, normal, lift, text)
+        theta = g.direction_deg(normal)
         with part("".join(st.segment)):
             return Parts([f"  \\node[{st.color}, anchor={_n((theta + 180) % 360)}, shift={{({_n(theta)}:{_n(lift)}pt)}}, "
-                    f"inner sep=1.5pt, font=\\small] at {_xy((pa + pb) / 2)} {{{_math(text)}}};"])
+                    f"inner sep=1.5pt, font=\\small] at {_xy(at)} {{{_math(text)}}};"])
 
     def _text(self, st: s.TextStep) -> List[str]:
         at = self.P(st.at) if isinstance(st.at, str) else g.point(st.at)

@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Literal, Optional, Union
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from ..stereonet.schema import COLORS, parse_color
 from .templates import TEMPLATE_ALIASES, TEMPLATES
 
@@ -103,7 +103,7 @@ class TernaryShow(Spec):
     point_labels: bool = Field(True, description="The label of each point beside it.")
 
 
-class TernarySpec(Spec):
+class TernarySpec(FigureSpec):
     """A ternary diagram."""
 
     title: Optional[str] = Field(None, max_length=80)

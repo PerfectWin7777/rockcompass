@@ -11,7 +11,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 MAX_ROOMS = 16
 MAX_OPENINGS = 40
@@ -107,7 +107,7 @@ class PlanShow(Spec):
     north: bool = Field(True, description="North arrow.")
 
 
-class BuildingPlanSpec(Spec):
+class BuildingPlanSpec(FigureSpec):
     figure: Literal["plan", "foundations"] = Field("plan", description="Floor plan, or foundation plan (strip "
                                                                        "footings under the walls).")
     title: Optional[str] = Field(None, max_length=80)
@@ -119,7 +119,6 @@ class BuildingPlanSpec(Spec):
     footing_width: float = Field(0.60, ge=0.3, le=2, description="Foundations: width of the strip footings (m).")
     footing_depth: float = Field(0.30, ge=0.15, le=1.5, description="Foundations: depth of the strip footings (m).")
     show: PlanShow = Field(default_factory=PlanShow)
-    decimal_sign: Literal[".", ","] = Field(".", description="Decimal sign of the numbers on the figure.")
 
     @field_validator("figure", mode="before")
     @classmethod

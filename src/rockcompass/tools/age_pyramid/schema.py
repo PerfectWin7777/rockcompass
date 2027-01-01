@@ -5,7 +5,7 @@ from typing import List, Literal, Optional, Tuple
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 _NUM = re.compile(r"\d+(?:\.\d+)?")
 
@@ -62,7 +62,7 @@ class PyramidShow(Spec):
     grid: bool = Field(True)
 
 
-class PyramidSpec(Spec):
+class PyramidSpec(FigureSpec):
     """The population of each age group, by sex, youngest first."""
 
     title: Optional[str] = Field(None, max_length=80)

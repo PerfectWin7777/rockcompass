@@ -66,6 +66,12 @@ the drawing.
 | `reactions` | `values` | support reactions: `values` (the solution), `unknown` (arrows named $V_A$, $H_A$, $V_B$, to be computed) or `none` |
 | `forces` | `false` | member forces written along the members, + tension, - compression |
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Numbering
 
 Joints are numbered from left to right, the bottom joint before the top one at

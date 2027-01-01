@@ -8,6 +8,7 @@ from typing import Any, Dict, List
 from ...registry import register
 from ...style import Parts, part, table_cell, wanted
 from ...render.escape import safe_text
+from ...words import word
 from .._base import BaseTool
 from .engine import BAND_GAP, BAND_H, BAND_Y0, CHAR, event_date_text, facts, layout, year_text
 from .schema import COLORS, PALETTE, TimelineSpec
@@ -47,7 +48,7 @@ class _Timeline:
             out.append(rf"\draw[rc ribbon] (-0.6,-0.3) rectangle ({W + 0.6:.2f},0.3);")
         with part("time_arrow"):
             out.append(rf"\draw[->, line width=1.4pt, gray!80!black] ({W + 0.6:.2f},0) -- ({W + 1.4:.2f},0) "
-                       r"node[right, font=\footnotesize\bfseries\sffamily] {Time};")
+                       rf"node[right, font=\footnotesize\bfseries\sffamily] {{{word('Time')}}};")
         for year in lay.ticks:
             X = (year - spec.start) * lay.scale
             with part("ticks"):

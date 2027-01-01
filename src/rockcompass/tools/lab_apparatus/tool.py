@@ -36,17 +36,20 @@ WORDS = {
     "graduated cylinder": "éprouvette graduée", "gas": "gaz", "dropping funnel": "ampoule de coulée", "water": "eau",
     "essential oil": "huile essentielle", "take": "prélever", "pour into the flask": "verser dans la fiole", "add water, shake": "ajouter de l'eau, agiter",
     "fill to the mark, mix": "compléter au trait de jauge, homogénéiser", "mark": "trait de jauge", "volumetric pipette": "pipette jaugée",
+    "calorimeter": "calorimètre", "inner vessel": "vase intérieur", "lid": "couvercle", "stirrer": "agitateur",
+    "heating resistor": "résistance chauffante",
     "volumetric flask": "fiole jaugée", "stock solution": "solution mère",
 }
 
 #: The elements of the assemblies, by group: the names a style gives them.
 ELEMENTS = {
     "glassware": "burette beaker conical_flask round_bottom_flask condenser column funnel separating_funnel dropping_funnel vacuum_flask "
-                 "safety_flask cylinder volumetric_flask pipette receiver adapter delivery_tube trough drying_tube",
+                 "safety_flask cylinder volumetric_flask pipette receiver adapter delivery_tube trough drying_tube "
+                 "calorimeter inner_vessel",
     "support": "stand clamp ring lab_jack",
     "heating": "heating_mantle hot_plate water_bath magnetic_stirrer",
     "small_parts": "head stopcock stopper stirring_bar boiling_chips thermometer glass_rod filter_paper rubber_cone electrode cable meter hose mark "
-                   "pipette_bulb wash_bottle",
+                   "pipette_bulb wash_bottle lid stirrer heating_resistor",
     "contents": "solution solution_burette solution_beaker solution_funnel solution_diluted distillate filtrate residue layer_upper layer_lower oil "
                 "gas water cooling_water bubbles drops solid surfaces",
     "arrows": "water_in_arrow water_out_arrow pump_arrow pour_arrow",
@@ -385,6 +388,9 @@ def content(sk: Apparatus, text: str) -> str:
     out = []
     for piece in re.split(r"(\s\+\s|,\s*|\s*\(|\)|\s+)", text):
         bare = piece.strip()
+        if not bare:
+            out.append(" " if piece else "")
+            continue
         ok = False
         if re.fullmatch(r"[A-Z(\[][A-Za-z0-9()\[\]^+.-]*", bare) and (re.search(r"\d|[+^-]", bare) or len(re.findall("[A-Z]", bare)) > 1):
             try:
@@ -960,10 +966,54 @@ def dilution(sk: Apparatus, sc: s.DilutionSetup) -> None:
     sk.data(*items)
 
 
+def calorimeter(sk: Apparatus, sc: s.CalorimeterSetup) -> None:
+    c, high, floor, lv = 2.6, 3.7, 0.75, 2.75
+    wool = sk.tone("gray!30", "black!15")
+    sk.solid([(0.3, high), (0.3, 0.0), (4.9, 0.0), (4.9, high), (4.55, high), (4.55, 0.35), (0.65, 0.35), (0.65, high)], wool, of="calorimeter")
+    if not sk.gone("inner_vessel"):
+        sk.area([(0.95, floor), (4.25, floor), (4.25, lv), (0.95, lv)], tint(sk, sc.contents_color, sc.contents, "cyan!14"), of="solution")
+        sk.level(0.95, 4.25, lv, of="solution")
+        sk.wall([(0.95, high), (0.95, floor), (4.25, floor), (4.25, high)], of="inner_vessel")
+        for q in (1.5, 3.7):                                                              # the blocks that carry it
+            sk.block(q - 0.15, 0.35, q + 0.15, floor, sk.tone("gray!60", "black!40"), of="inner_vessel")
+    sk.block(0.15, high, 5.05, high + 0.25, sk.tone("gray!55", "black!35"), of="lid")
+    if sc.body:
+        sk.block(c - 0.45, floor, c + 0.45, floor + 0.75, sk.tone("orange!55!brown", "black!45"), of="solid")
+        sk.name_part("", c + 0.3, floor + 0.3, "right", content(sk, sc.body), of="solid")
+    tx = 1.5
+    sk.block(tx - 0.07, floor + 0.55, tx + 0.07, high + 2.6, "white", of="thermometer")
+    sk.ball(tx, floor + 0.5, 0.12, sk.tone("red!75!black", "black!70"), of="thermometer")
+    with part(*names_of("thermometer")):
+        sk.line(sk.pts([(tx, floor + 0.5), (tx, high + 1.3)]), sk.tone("red!75!black", "black!70") + ", line width=1pt", register=False)
+        for i in range(9):
+            y = high + 0.5 + 0.22 * i
+            sk.line(sk.pts([(tx + 0.07, y), (tx - (0.0 if i % 4 else 0.04), y)]), "black!70, very thin", register=False)
+    told = "" if sc.temperature is None else f"{sk.t('thermometer')} (${sc.temperature:g}".replace(".", "{,}" if sk.spec.comma else ".") + r"\,^\circ\mathrm{C}$)"
+    sk.name_part("thermometer", tx - 0.07, high + 1.9, "left", told)
+    if sc.stirrer:
+        x = 3.75
+        sk.wall([(x, high + 1.7), (x, floor + 0.25)], style="black!75, line width=1.5pt", of="stirrer")
+        sk.wall([(x - 0.35, floor + 0.25), (x + 0.35, floor + 0.25)], style="black!75, line width=2.2pt", of="stirrer")
+        sk.ball(x, high + 1.75, 0.13, sk.tone("black!75", "black!75"), of="stirrer")
+        sk.name_part("stirrer", x, high + 1.2, "right")
+    if sc.resistor:
+        a, b, y = 2.15, 3.05, floor + 1.15
+        zig = [(a, high + 0.9), (a, y)] + [(a + (b - a) * i / 8, y + (0.13 if i % 2 else -0.13)) for i in range(1, 8)] + [(b, y), (b, high + 0.9)]
+        sk.wall(zig, style=sk.tone("red!70!black", "black!80") + ", line width=1.1pt", of="heating_resistor")
+        for q in (a, b):
+            sk.ball(q, high + 0.95, 0.07, "white", "black, thin", of="heating_resistor")
+        sk.name_part("heating resistor", b, high + 0.65, "right")
+    sk.name_part("lid", 0.3, high + 0.12, "left")
+    sk.name_part("calorimeter", 0.45, 1.9, "left")
+    sk.name_part("inner vessel", 4.25, high - 0.4, "right")
+    sk.name_part("water", 3.9 if not sc.body else 1.2, 2.2, "right" if not sc.body else "left", content(sk, sc.contents) if sc.contents else "", of="solution")
+
+
 DRAW: Dict[str, Tuple[Draw, float, float]] = {     # drawing, natural width of the glassware, room for the names (cm)
     "titration": (titration, 6.2, 5.6), "reflux": (reflux, 4.8, 5.8), "distillation": (distillation, 9.0, 6.0), "filtration": (filtration, 5.0, 5.0),
     "vacuum_filtration": (vacuum_filtration, 8.5, 5.6), "separating_funnel": (separating_funnel, 4.6, 5.4),
     "gas_collection": (gas_collection, 7.7, 5.6), "dilution": (dilution, 12.6, 0.0),
+    "calorimeter": (calorimeter, 5.2, 5.8),
 }
 
 
@@ -977,7 +1027,7 @@ class LabApparatusTool(BaseTool):
     layout_clear_labels = True
     layout_width_field = "width"
     summary = ("Laboratory assemblies in section, their parts named or numbered: titration with a burette and a meter, heating under "
-               "reflux, simple and fractional distillation, filtration, separating funnel, collection of a gas, steps of a dilution.")
+               "reflux, simple and fractional distillation, filtration, separating funnel, collection of a gas, steps of a dilution, calorimeter.")
     spec_model = s.LabApparatusSpec
 
     def draw_apparatus(self, spec: s.LabApparatusSpec) -> Tuple[Apparatus, Dict[int, str]]:

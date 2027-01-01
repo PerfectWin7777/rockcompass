@@ -12,6 +12,7 @@ from ...drafting import Box, Drawing, NumberFormat, choose_scale, paper_factor, 
 from ...registry import register
 from ...style import current, part, table_cell, wanted
 from ...render.escape import safe_text
+from ...words import word
 from .._base import BaseTool
 from .engine import facts, is_exterior, opening_geometry, room_inner, walls
 from .schema import BuildingPlanSpec
@@ -61,7 +62,7 @@ class _Plan:
     def __init__(self, spec: BuildingPlanSpec):
         self.spec = spec
         self.ws = walls(spec)
-        self.nf = NumberFormat(spec.decimal_sign)
+        self.nf = NumberFormat(spec.sign)
         xs = [v for r in spec.rooms for v in (r.x0, r.x1)]
         ys = [v for r in spec.rooms for v in (r.y0, r.y1)]
         self.minx, self.maxx, self.miny, self.maxy = min(xs), max(xs), min(ys), max(ys)
@@ -239,7 +240,7 @@ class _Plan:
             target = P((w0.a + w0.b) / 2, w0.c + fw / 2)
         else:
             target = P(w0.c + fw / 2, (w0.a + w0.b) / 2)
-        text = f"Strip footing {self.m(fw)} $\\times$ {self.m(spec.footing_depth)}"
+        text = f"{word('Strip footing')} {self.m(fw)} $\\times$ {self.m(spec.footing_depth)}"
         with part("footing_label"):
             self.d.leader(target, text, (P(self.maxx, 0)[0] + 1.0, target[1] + 0.4), dot=False)
 
@@ -265,14 +266,14 @@ class _Plan:
             self.footing_label()
         if wanted("north", spec.show.north):
             self.north()
-        title = spec.title or ("Foundation plan" if self.foundations else "Floor plan")
+        title = spec.title or word("Foundation plan" if self.foundations else "Floor plan")
         te = spec.exterior_wall
         top = self.P(0, self.maxy + te / 2)[1] + (spec.footing_width / 2 * self.k if self.foundations else 0) + 0.5
         cx = self.P((self.minx + self.maxx) / 2, 0)[0]
         with part("title"):
             d.put_text((cx, top + 0.45), rf"\textbf{{{safe_text(title, 80)}}}", "south", r"\small")
         with part("scale"):
-            d.put_text((cx, top), f"Scale {scale_fraction(self.scale)}, dimensions in m at the wall axes", "south",
+            d.put_text((cx, top), f"{word('Scale')} {scale_fraction(self.scale)}, {word('dimensions in m at the wall axes')}", "south",
                        r"\footnotesize")
         return d.to_tikz()
 

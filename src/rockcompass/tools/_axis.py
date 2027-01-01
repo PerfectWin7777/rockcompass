@@ -19,6 +19,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from ..scene import P, Ref, Scene, Table
 from ..style import current, part, restored, stack, table_cell
+from ..words import decimal, thousands
 
 PT = 2.54 / 72.27                 # centimetres per TeX point
 TICK_LENGTH = 0.15                # major tick length, cm
@@ -96,8 +97,8 @@ def _fixed(value: float, precision: int) -> str:
         while len(whole) > 3:
             groups.insert(0, whole[-3:])
             whole = whole[:-3]
-        whole = "{,}".join([whole] + groups)
-    out = whole + ("." + frac if frac else "")
+        whole = thousands().join([whole] + groups)
+    out = whole + (decimal("." + frac) if frac else "")
     return ("-" if negative else "") + out
 
 

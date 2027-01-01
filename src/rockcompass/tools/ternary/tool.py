@@ -11,6 +11,7 @@ from ...registry import register
 from ...render.escape import safe_text
 from ...scene import Cell, P, Ref, Scene, Table
 from ...style import part, table_cell, wanted
+from ...words import word
 from .._axis import _crosses, _overlap
 from .._base import BaseTool
 from ..stereonet.schema import COLORS
@@ -38,6 +39,11 @@ def chem(text: str) -> str:
             return word
         return re.sub(r"(\d+)", r"\\textsubscript{\1}", word)
     return _FORMULA.sub(sub, safe_text(text))
+
+
+def per_cent(title: str) -> str:
+    """``Clay (%)`` in the language of the figure."""
+    return f"{word(title[:-4])} (%)" if title.endswith(" (%)") else word(title)
 
 
 def _num(fid: str) -> str:
@@ -95,7 +101,7 @@ class _Diagram:
                 scene.node((x + 0.08, y + 0.05), str(k * 10), f"{f}, anchor=west")
         titles = self.tpl.axis_titles if self.spec.template != "custom" else tuple(f"{a} (%)" for a in self.apices)
         if titles:
-            T = [chem(t) for t in titles]
+            T = [chem(per_cent(t)) for t in titles]
             h = self.h
             with part("axis_titles", self.apices[0]):
                 scene.node((-s / 4 - 0.85, h / 2 + 0.43), T[0], r"font=\small\sffamily, rotate=60, anchor=south")
@@ -111,7 +117,7 @@ class _Diagram:
             if self.tpl.double:
                 scene.line([L, F, R], "line width=1pt, line join=round")
         f = r"font=\bfseries\sffamily"
-        a = [chem(x) for x in self.apices]
+        a = [chem(word(x)) for x in self.apices]
         with part("apices", self.apices[0]):
             scene.node((T[0], T[1] + 0.12), a[0], f"{f}, anchor=south")
         if self.ticks:
@@ -161,9 +167,9 @@ class _Diagram:
             numbers = self.labels == "numbers"
             for sh in shapes:
                 fd = sh.field
-                text = _num(fd.id) if numbers else (fd.label or safe_text(fd.name))
+                text = _num(fd.id) if numbers else self.field_label(fd)
                 if not numbers and not fd.label:
-                    text = safe_text(fd.name)
+                    text = safe_text(word(fd.name))
                 font = r"\scriptsize\sffamily" if numbers else r"\scriptsize\sffamily\itshape"
                 x, y = sh.label_xy
                 with part("field_labels", sh.field.name, f"label_{sh.field.name}"):
@@ -210,6 +216,17 @@ class _Diagram:
                         angle += 180 if angle < 0 else -180
                     scene.node(((x0 + x1) / 2, (y0 + y1) / 2), safe_text(ln.label),
                                f"rotate={angle:.4f}, anchor=south, font=\\scriptsize\\sffamily")
+
+    def field_label(self, fd) -> str:
+        """The name written in a field, on two lines where the template gives two (on any break for a translation)."""
+        name = word(fd.name)
+        if name == fd.name or not fd.label:
+            return fd.label or safe_text(name)
+        words = name.replace("-", "- ").split()
+        cut = min(range(1, len(words)), key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:])))) \
+            if len(words) > 1 else 0
+        lines = [" ".join(words[:cut]), " ".join(words[cut:])] if cut else words
+        return "\\\\".join(safe_text(x.replace("- ", "-")) for x in lines)
 
     def label_places(self) -> List[str]:
         """Where each point's label goes: the place asked for, or the first one clear of the fields' names, of the
@@ -265,9 +282,9 @@ class _Diagram:
             classified = bool(self.tpl.fields)
             head = composition_header(self.tpl, self.placed)
             rows = Table(r"@{}c@{\hspace{6pt}}l l" + (" l" if classified else "") + "@{}")
-            hdr = ["", r"\textbf{Point}", rf"\textbf{{{chem(head)} (\%)}}"]
+            hdr = ["", rf"\textbf{{{word('Point')}}}", rf"\textbf{{{chem(' / '.join(word(k) for k in head.split(' / ')))} (\%)}}"]
             if classified:
-                hdr.append(r"\textbf{Field}")
+                hdr.append(rf"\textbf{{{word('Field')}}}")
             rows.add(*hdr)
             rows.rule()
             for i, p in enumerate(self.placed):
@@ -279,17 +296,17 @@ class _Diagram:
                     if spec.statement:
                         row.append(BLANK)
                     elif p.field is None:
-                        row.append(r"\textit{outside the fields}")
+                        row.append(rf"\textit{{{word('outside the fields')}}}")
                     else:
                         num = _num(p.field.id) + " " if self.labels == "numbers" else ""
-                        row.append(table_cell(f"{num}{safe_text(p.field.name)}", "table", "field_names", p.label))
+                        row.append(table_cell(f"{num}{safe_text(word(p.field.name))}", "table", "field_names", p.label))
                 rows.add(*row)
         key = None
         if self.key and self.tpl.fields:
             key = Table("@{}r l@{}", tabcolsep="2.5pt")       # half the gap each: a coloured name leaves the number clear
-            key.add(Cell(r"\textbf{Fields}", span=2, spec="@{}l"))
+            key.add(Cell(rf"\textbf{{{word('Fields')}}}", span=2, spec="@{}l"))
             for fd in self.tpl.fields:
-                key.add(table_cell(_num(fd.id), "key", fd.name), table_cell(safe_text(fd.name), "key", fd.name))
+                key.add(table_cell(_num(fd.id), "key", fd.name), table_cell(safe_text(word(fd.name)), "key", fd.name))
         return rows, key
 
     def draw(self) -> Scene:
@@ -320,7 +337,7 @@ class _Diagram:
         title = spec.title if spec.title is not None else (self.tpl.title or None)
         if title:
             with part("title"):
-                scene.node((0, self.h + 0.75), chem(title), "font=\\bfseries\\sffamily, anchor=south")
+                scene.node((0, self.h + 0.75), chem(word(title)), "font=\\bfseries\\sffamily, anchor=south")
         if notes:
             y = bottom - (1.5 if self.ticks else 0.7)
             with part("notes"):

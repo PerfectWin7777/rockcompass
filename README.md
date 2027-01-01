@@ -152,7 +152,7 @@ All the settings are in [Style](#style-the-look-of-every-element).
 
 ## Gallery
 
-Every image here was drawn by RockCompass from one of the 502 JSON examples that ship
+Every image here was drawn by RockCompass from one of the 503 JSON examples that ship
 with it. Click an image to see its JSON and the facts computed from it.
 
 <table>
@@ -171,7 +171,7 @@ with it. Click an image to see its JSON and the facts computed from it.
 </table>
 
 The [full gallery](docs/gallery/README.md) has a page for each tool: its examples, their JSON
-and their facts, 502 in all, with the PNG and SVG files beside them.
+and their facts, 503 in all, with the PNG and SVG files beside them.
 
 ## LaTeX or Typst
 
@@ -429,7 +429,7 @@ an exercise, `"blank"` in `show` leaves their axes empty for the student, and
 \clip (0,0) rectangle (8.418,5.918);
 \draw[red, semithick, dashed, draw=red!80!black] (0,1.48) -- (8.418,4.439);
 \end{scope}
-\node[below right, red, text=red!80!black] at (8.166,4.35) {$y = x + 1$};
+\node[below right, red, text=red!80!black] at (6.861,3.891) {$y = x + 1$};
 \node[anchor=west] at (8.418,2.292) {$x$};
 \node[anchor=south] at (3.292,5.918) {$y$};
 \end{tikzpicture}
@@ -5144,7 +5144,7 @@ default.
 
 ### Examples
 
-Every tool ships with ready-made specifications, 502 in all, written to be used as they
+Every tool ships with ready-made specifications, 503 in all, written to be used as they
 are or as a starting point. They live next to each tool, in
 `src/rockcompass/tools/<tool>/examples/`, and are reached from anywhere:
 

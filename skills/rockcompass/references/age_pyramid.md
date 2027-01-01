@@ -39,6 +39,12 @@ compare them.
 A list of rows is also accepted:
 `"data": [{"age": "0-4", "male": 1210, "female": 1180}, ...]`.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## What is computed
 
 `facts` returns the total and the total of each sex, the sex ratio (males

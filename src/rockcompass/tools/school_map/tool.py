@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Sequence, Tuple
 
 from ...registry import register
 from ...style import Ink, Parts, part, wanted
 from ...render.escape import safe_text
+from ...words import colon, word
 from .._base import BaseTool
 from .engine import (MARKER_R, Marker, Resolved, base_map, facts, graticule_step, nice_scale, place_markers,
                      point_in_ring, polylabel, ring_area, resolve)
@@ -155,7 +156,7 @@ class _Map:
         y = -0.65 if show.graticule else -0.25
         with part("source"):
             out.append(rf"\node[anchor=north east, font=\tiny\sffamily, text=gray] at ({W:.2f},{y:.2f}) "
-                       r"{Outlines: Natural Earth};")
+                       "{" + word("Outlines") + colon() + " Natural Earth};")
         if wanted("legend", show.legend):
             with part("legend"):
                 out += self._legend(y - 0.45)

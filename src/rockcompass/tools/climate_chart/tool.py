@@ -8,9 +8,10 @@ from typing import Any, Dict, List, Tuple
 from ...registry import register
 from ...style import Parts, part, ruled, swatch, table_cell, wanted
 from ...render.escape import safe_text
+from ...words import decimal, word
 from .._base import BaseTool
 from .engine import KOPPEN, dry_months, facts, hemisphere, koppen, nice_step
-from .schema import MONTHS_EN, ClimateSpec
+from .schema import ClimateSpec
 
 P_COLOR = "blue!70!black"
 T_COLOR = "red!75!black"
@@ -23,7 +24,7 @@ WET = "blue!10"
 def _num(v: float) -> str:
     if abs(v - round(v)) < 1e-9:
         return str(int(round(v)))
-    return f"{v:.1f}"
+    return decimal(f"{v:.1f}")
 
 
 class _Chart:
@@ -37,7 +38,7 @@ class _Chart:
         self.P = [P[m] for m in order]
         self.tmin = [spec.t_min[m] for m in order] if spec.t_min else None
         self.tmax = [spec.t_max[m] for m in order] if spec.t_max else None
-        labels = spec.month_labels or list(MONTHS_EN)
+        labels = spec.month_labels or list(word("JFMAMJJASOND"))
         self.labels = [labels[m] for m in order]
         lows = list(self.T) + (self.tmin or [])
         highs = list(self.T) + (self.tmax or [])
@@ -130,10 +131,10 @@ class _Chart:
         with part("frame"):
             out.append(rf"\draw[line width=0.8pt] (0,0) rectangle ({W:.3f},{H:.3f});")
         with part("precipitation", "precipitation_axis", "precipitation_title"):
-            out.append(rf"\node[rotate=90, font=\small, text={P_COLOR}] at (-1.15,{H / 2:.3f}) {{Precipitation P (mm)}};")
+            out.append(rf"\node[rotate=90, font=\small, text={P_COLOR}] at (-1.15,{H / 2:.3f}) {{{word('Precipitation')} P (mm)}};")
         with part("temperature", "temperature_axis", "temperature_title"):
             out.append(rf"\node[rotate=-90, font=\small, text={T_COLOR}] at ({W + 1.05:.3f},{H / 2:.3f}) "
-                       rf"{{Temperature T ($^\circ$C)}};")
+                       rf"{{{word('Temperature')} T ($^\circ$C)}};")
         if filled:
             out.extend(self._data(y0))
         # title and summary
@@ -165,11 +166,11 @@ class _Chart:
         parts = []
         if spec.location:
             parts.append(safe_text(spec.location))
-        parts.append(rf"mean {sum(T) / 12:.1f}\,$^\circ$C")
-        parts.append(rf"{sum(P):.0f}\,mm per year")
+        parts.append(rf"{word('mean')} {decimal(f'{sum(T) / 12:.1f}')}\,$^\circ$C")
+        parts.append(rf"{sum(P):.0f}\,mm {word('per year')}")
         if wanted("koppen", spec.show.koppen):
             k = koppen(T, P, hemisphere(spec))
-            parts.append(rf"K\"oppen {k} ({KOPPEN.get(k, '')})")
+            parts.append(rf"K\"oppen {k} ({word(KOPPEN.get(k, ''))})")
         return r" \textperiodcentered{} ".join(parts)
 
     def _data(self, y0: float) -> List[str]:
@@ -258,16 +259,16 @@ class _Chart:
         r = _num(spec.ratio)
         items = []
         if spec.precipitation_style == "bars":
-            items.append((rf"\tikz\fill[{P_COLOR}!55!white, draw={P_COLOR}] (0,0) rectangle (0.3,0.22);", "Precipitation",
+            items.append((rf"\tikz\fill[{P_COLOR}!55!white, draw={P_COLOR}] (0,0) rectangle (0.3,0.22);", word("Precipitation"),
                           "precipitation", "bars"))
         else:
-            items.append((rf"\tikz\draw[{P_COLOR}, line width=1.3pt] (0,0.1) -- (0.4,0.1);", "Precipitation",
+            items.append((rf"\tikz\draw[{P_COLOR}, line width=1.3pt] (0,0.1) -- (0.4,0.1);", word("Precipitation"),
                           "precipitation", "precipitation_curve"))
-        items.append((rf"\tikz\draw[{T_COLOR}, line width=1.4pt] (0,0.1) -- (0.4,0.1);", "Temperature", "temperature", "temperature_curve"))
+        items.append((rf"\tikz\draw[{T_COLOR}, line width=1.4pt] (0,0.1) -- (0.4,0.1);", word("Temperature"), "temperature", "temperature_curve"))
         if wanted("dry_season", spec.show.dry_season) and dry_months(spec):
-            items.append((rf"\tikz\fill[{DRY}] (0,0) rectangle (0.3,0.22);", rf"Dry months (P $<$ {r}T)", "dry_season"))
+            items.append((rf"\tikz\fill[{DRY}] (0,0) rectangle (0.3,0.22);", rf"{word('Dry months')} (P $<$ {r}T)", "dry_season"))
         if self.compress:
-            items.append((r"\tikz\draw[black!50, dashed] (0,0.1) -- (0.4,0.1);", "Scale reduced 10 times above 100 mm",
+            items.append((r"\tikz\draw[black!50, dashed] (0,0.1) -- (0.4,0.1);", word("Scale reduced 10 times above 100 mm"),
                           "break_line"))
         written = [(swatch(sample, *names), text) for sample, text, *names in items]
         body = r"\quad ".join(f"{sample} {text}" for sample, text in written if sample)
@@ -281,8 +282,8 @@ class _Chart:
             return " & ".join([table_cell(title, *groups, name)] + [
                 table_cell(cell, *groups, name, m) for cell, m in zip(cells, months)])
 
-        head = line("header", "", [safe_text(m) for m in self.labels] + ["Year"])
-        trow = line("temperature_row", r"T ($^\circ$C)", [_num(t) for t in self.T] + [f"{sum(self.T) / 12:.1f}"],
+        head = line("header", "", [safe_text(m) for m in self.labels] + [word("Year")])
+        trow = line("temperature_row", r"T ($^\circ$C)", [_num(t) for t in self.T] + [decimal(f"{sum(self.T) / 12:.1f}")],
                     "temperature")
         prow = line("precipitation_row", "P (mm)", [_num(p) for p in self.P] + [_num(sum(self.P))], "precipitation")
         rows = [head + r" \\ \hline", trow + r" \\", prow]

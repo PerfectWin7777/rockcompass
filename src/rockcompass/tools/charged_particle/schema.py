@@ -45,7 +45,8 @@ class DeflectionScene(Measured):
     length: Optional[float] = Field(None, gt=0, description="Length L of the plates.")
     screen_distance: Optional[float] = Field(None, ge=0, description="Distance D from the end of the plates to the "
                                                                      "screen; no screen when omitted.")
-    screen: Optional[bool] = Field(None, description="Draw a screen (a qualitative figure without distances).")
+    screen: Optional[bool] = Field(None, description="Draw a screen (a qualitative figure without distances). Drawn by itself "
+                                                     "when 'show.deflections' is asked for in a qualitative figure.")
     positive_plate: Optional[Literal["top", "bottom"]] = Field(
         None, description="Which plate is positive: 'top' when omitted, or what deviation asks for.")
     deviation: Optional[Literal["up", "down"]] = Field(

@@ -27,7 +27,7 @@ development is drawn, its values are left for the student to compute.
 | `generatrices` | number of generatrices, a multiple of 4 from 8 to 24 | 12 |
 | `show` | `dimensions`, `generatrices`, `values` (computed values on the development), `table` (lengths of the generatrices) | all `true` but `table` |
 | `title` | title over the figure | none |
-| `decimal_sign` | `"."` or `","` | `"."` |
+| `decimal_sign` | `"."` or `","` | `","` in French, `"."` in English |
 
 All lengths are in millimetres, angles in degrees. Each part takes its own
 fields, and only those:
@@ -46,6 +46,12 @@ Accepted aliases: `shell`, `virole`, `cut_cylinder`, `cylindre_coupe_biais`,
 `segmented_elbow`, `lobster_back_bend`, `coude`, `folded_part`,
 `piece_pliee` for the parts; `inner`, `outer`, `interieur`, `exterieur` for
 the diameter type; `flat_pattern`, `both` for the figure.
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## The figure
 

@@ -9,7 +9,7 @@ from typing import Annotated, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, PrivateAttr, model_validator
 
-from .._base import Color, Spec
+from .._base import Color, FigureSpec, Spec
 
 Id = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z][A-Za-z0-9_']*$")]
 Vec = Tuple[float, float, float]
@@ -415,7 +415,7 @@ Step = Annotated[Union[
 ], Field(discriminator="type")]
 
 
-class Geometry3DSpec(Spec):
+class Geometry3DSpec(FigureSpec):
     config: Config = Field(default_factory=Config)
     steps: List[Step] = Field(..., min_length=1, max_length=200)
     _scene: object = PrivateAttr(None)

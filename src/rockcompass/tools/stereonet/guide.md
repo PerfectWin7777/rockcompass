@@ -75,6 +75,12 @@ of range, two planes share a label, an intersection names an unknown plane,
 or a set is too small for what it asks (3 measurements for contours and a
 girdle, 2 for a mean).
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Facts
 
 | Fact | Meaning |

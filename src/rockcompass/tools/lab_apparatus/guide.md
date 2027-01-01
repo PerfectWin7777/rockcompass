@@ -2,8 +2,8 @@
 
 Draws the usual setups of a chemistry laboratory with their parts named, numbered
 for a quiz, or bare: titration, reflux, distillation, filtration, vacuum
-filtration, separating funnel, gas collected over water, and the four steps of a
-dilution, whose missing value is computed.
+filtration, separating funnel, gas collected over water, calorimeter, and the four
+steps of a dilution, whose missing value is computed.
 
 ## Specification
 
@@ -161,6 +161,20 @@ A gas made in a flask and collected over water.
 | `funnel` | text |  | What the dropping funnel holds; no funnel when it is empty. |
 | `gas` | text |  | The gas collected: 'H2'. |
 | `volume` | number (≥ 0, ≤ 100) |  | Gas in the graduated cylinder (100 mL), in mL. |
+
+## Scene `calorimeter`
+
+An insulated vessel with its lid, water, a thermometer, a stirrer and the solid
+put in the water.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `contents` | text (at most 60 characters) |  | The liquid: 'water, 200 g'. Named 'water' when omitted. |
+| `contents_color` | text (at most 20 characters) |  | A colour word, or the solute that colours the liquid. |
+| `body` | text (at most 60 characters) |  | The solid in the liquid: 'copper block, 100 g'. None when omitted. |
+| `temperature` | number (≥ -50, ≤ 150) |  | Read on the thermometer, in degrees C. |
+| `stirrer` | true/false | `true` | The stirrer through the lid. |
+| `resistor` | true/false | `false` | A heating resistor in the liquid, with its two terminals. |
 
 ## Scene `dilution`
 

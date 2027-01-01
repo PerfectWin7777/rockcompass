@@ -8,10 +8,12 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from ...drafting.drawing import text_size
 from ...registry import register
 from ...render.escape import math_label, safe_mixed
 from ...scene import Ref, Scene
 from ...style import no_styling, part, wanted
+from ...words import pgf_numbers
 from .._axis import PT, Axis, AxisTicks, LegendEntry, draw_mark, drawn_lines, print_number, sample_pieces, smooth_path
 from .._base import BaseTool
 
@@ -143,7 +145,27 @@ class _Plot:
             return []
         xs, ys = grid[visible], values[visible]
         index = min(len(xs) - 1, int(round(label.pos * (len(xs) - 1))))
+        if label.anchor in ("above right", "below right", "north east", "south east") and self.config.axes != "box":
+            w = (text_size(math_label(label.text), "\\normalsize")[0] + 0.15) * (self.x_max - self.x_min) / self.config.width
+            if self.config.equal_axes:                                               # the height may set the scale
+                w = max(w, w * self.config.width / (self.x_max - self.x_min) * (self.y_max - self.y_min)
+                        / (self.config.height or 0.75 * self.config.width))
+            while index > 0 and xs[index] + w > self.x_max and xs[0] + w < self.x_max:       # inside the frame
+                index -= 1
         return [place(label, float(xs[index]), float(ys[index]), color)]
+
+    def point_labels(self, el: PointsElement) -> List[Optional[str]]:
+        """The labels of the points; a point of an axis keeps none when the axis writes the same number there."""
+        out: List[Optional[str]] = []
+        for (x, y), label in zip(el.coordinates, el.labels or []):
+            bare = (label or "").strip("$ ").replace("{,}", ".").replace(",", ".").replace("\u2212", "-")
+            value = y if x == 0 else x if y == 0 else None
+            step = self.config.y_step if x == 0 else self.config.x_step
+            explicit = self.config.y_ticks if x == 0 else self.config.x_ticks
+            same = (self.config.axes == "middle" and value and step and not explicit and bare == f"{value:g}"
+                    and abs(value / step - round(value / step)) < 1e-9)
+            out.append(None if same else label)
+        return out
 
     # -- LaTeX ---------------------------------------------------------------
     def header(self) -> List[str]:
@@ -163,6 +185,8 @@ class _Plot:
             "clip mode=individual",
             "tick label style={font=\\small}",
         ]
+        if pgf_numbers():
+            options.append(pgf_numbers())
         if c.axes == "middle":
             options += [
                 "axis lines=middle",
@@ -333,7 +357,7 @@ class _Plot:
                     f" -- (axis cs:0,{_num(y)});"
                 )
         lines.append(f"  \\addplot[only marks, mark={mark}, {style.color}, forget plot] coordinates {{{coords}}};")
-        for (x, y), label in zip(el.coordinates, el.labels or []):
+        for (x, y), label in zip(el.coordinates, self.point_labels(el)):
             if label:
                 lines.append(
                     f"  \\node[anchor={_opposite(el.label_anchor)}, {style.color}] at (axis cs:{_num(x)},{_num(y)}) "
@@ -628,7 +652,7 @@ class _PlotScene:
         for (x, y), label in zip(el.coordinates, labels):
             with part(*([label] if label else [])):
                 draw_mark(self.scene, style.mark or "*", self.axis.p(x, y), 2.0, style.color)
-        for (x, y), label in zip(el.coordinates, el.labels or []):
+        for (x, y), label in zip(el.coordinates, self.plot.point_labels(el)):
             with part(label or ""):
                 if label:
                     self.scene.node(self.axis.p(x, y), math_label(label),

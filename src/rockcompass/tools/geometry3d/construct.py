@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from ...style import symbol_name
+from .._order import ordered
 from . import engine as g
 from . import schema as s
 
@@ -92,7 +93,8 @@ class Builder:
         if name not in self.scene.points:
             if name in self.scene.solids:
                 raise g.Geometry3DError(f"'{name}' is a solid, but a point is needed here")
-            raise g.Geometry3DError(f"'{name}' is not defined by an earlier step")
+            raise g.Geometry3DError(f"'{name}' is not defined: give it a 'point' step, or name it in a solid or a "
+                                    "'regular_polygon'")
         return self.scene.points[name]
 
     def add_point(self, name: str, p, label: Optional[str] = None, position: str = "auto", dot: bool = False,
@@ -111,7 +113,8 @@ class Builder:
 
     # -- steps ---------------------------------------------------------------
     def run(self, steps: List[Any]) -> None:
-        for index, st in enumerate(steps):
+        for rank, st in ordered(steps):
+            index = rank - 1
             before = len(self.scene.draws)
             try:
                 getattr(self, "_" + st.type)(st)
@@ -229,7 +232,8 @@ class Builder:
             a = math.radians(st.rotation) + 2 * math.pi * k / st.sides
             self.add_point(n, (cx + st.radius * math.cos(a), cy + st.radius * math.sin(a), cz))
         if st.draw:
-            self.scene.draws.append(Draw("curve", [self.scene.points[n] for n in names], closed=True))
+            self.scene.draws.append(Draw("curve", [self.scene.points[n] for n in names], closed=True,
+                                         extra={"polyline": True}))
 
     def _check_base(self, base: List[str]) -> List[np.ndarray]:
         if len(set(base)) != len(base):
@@ -414,7 +418,8 @@ class Builder:
                 known[i] = name
             fact_names = known
             self.scene.draws.append(Draw("fill", poly, fill=st.fill, opacity=st.opacity, hatch=st.hatch))
-            self.scene.draws.append(Draw("curve", poly, closed=True, color=st.color, thickness="thick"))
+            self.scene.draws.append(Draw("curve", poly, closed=True, color=st.color, thickness="thick",
+                                         extra={"polyline": True}))
             self.sections[st.id] = _polygon_facts(poly, fact_names)
         elif isinstance(sol, g.Sphere):
             cut = sol.section(a, n)

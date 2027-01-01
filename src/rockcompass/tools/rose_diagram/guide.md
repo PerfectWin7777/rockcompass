@@ -46,6 +46,12 @@ method for axial data. The mean resultant length goes from 0 (no preferred
 direction) to 1 (all directions equal); with two sets of joints at a large
 angle it is small, and the mean direction then says little.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Facts
 
 | Fact | Meaning |

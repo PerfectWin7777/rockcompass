@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from .._order import ordered
 from . import schema as s
 from .geometry import (MechanicsError, Vec, angle_of, arc_angles, box_exit, cross, direction, project_on_segment,
                        tangent, unit, v)
@@ -98,6 +99,61 @@ class Incline(Obj):
 
     def extent(self) -> List[Vec]:
         return [self.foot, self.top, self.corner]
+
+
+@dataclass
+class Profile(Obj):
+    points: List[Vec] = field(default_factory=list)
+
+    def attach(self, toward: Vec) -> Vec:
+        return min((_nearest_on(a, b, toward)
+                    for a, b in zip(self.points, self.points[1:])), key=lambda p: float(np.hypot(*(p - toward))))
+
+    def at(self, x: float) -> Tuple[Vec, Vec]:
+        """The highest point of the relief at an abscissa, and the direction of the line there."""
+        found = []
+        for a, b in zip(self.points, self.points[1:]):
+            low, high = sorted((float(a[0]), float(b[0])))
+            if high - low > 1e-9 and low - 1e-9 <= x <= high + 1e-9:
+                found.append((a + (x - a[0]) / (b[0] - a[0]) * (b - a), unit(b - a) * (1 if b[0] > a[0] else -1)))
+        if not found:
+            raise MechanicsError(f"position {x:g} is not on the relief '{self.id}'")
+        return max(found, key=lambda f: float(f[0][1]))
+
+    def extent(self) -> List[Vec]:
+        return self.points
+
+
+@dataclass
+class Track(Obj):
+    c: Vec = None
+    r: float = 1.0
+    start: float = 0.0
+    end: float = 90.0
+    inside: bool = False                            # the material is on the side of the centre
+
+    def anchor(self) -> Vec:
+        return self.c
+
+    def at(self, angle: float) -> Tuple[Vec, Vec, Vec]:
+        """A point of the track, and the directions along it and out of its material."""
+        low, high = sorted((self.start, self.end))
+        turns = [angle + 360 * k for k in range(-3, 4) if low - 1e-6 <= angle + 360 * k <= high + 1e-6]
+        if not turns:
+            raise MechanicsError(f"position {angle:g} is not on the track '{self.id}', which goes from {self.start:g} "
+                                 f"to {self.end:g} degrees")
+        d = direction(angle)
+        n = d if self.inside else -d
+        return self.c + self.r * d, v(n[1], -n[0]), n
+
+    def extent(self) -> List[Vec]:
+        steps = max(8, int(abs(self.end - self.start) / 10))
+        return [self.c + self.r * direction(self.start + (self.end - self.start) * i / steps) for i in range(steps + 1)]
+
+
+def _nearest_on(a: Vec, b: Vec, p: Vec) -> Vec:
+    t = float(np.clip((p - a) @ (b - a) / max(float((b - a) @ (b - a)), 1e-12), 0, 1))
+    return a + t * (b - a)
 
 
 @dataclass
@@ -266,7 +322,8 @@ class Builder:
 
     # -- run -----------------------------------------------------------------
     def run(self) -> Scene:
-        for index, st in enumerate(self.spec.steps, 1):
+        done: Dict[int, Any] = {}
+        for index, st in ordered(self.spec.steps):
             handler = getattr(self, "_" + st.type)
             try:
                 data = handler(st)
@@ -277,7 +334,8 @@ class Builder:
                 self.errors.append(f"step {index} ({st.type}): {error}")
                 self._fail(st)
                 continue
-            self.scene.items.append((st, data))
+            done[index] = (st, data)
+        self.scene.items = [done[i] for i in sorted(done)]                 # drawn in the order given
         if self.errors:
             raise ValueError("; ".join(self.errors))
         self._ground_spans()
@@ -315,29 +373,49 @@ class Builder:
             "height": _r(st.length * math.sin(a)), "base": _r(st.length * math.cos(a)),
         }
 
+    def _profile(self, st: s.ProfileStep):
+        points = [self.where(p) for p in st.points]
+        self.define(Profile(st.id, "profile", st, points=points))
+
+    def _track(self, st: s.TrackStep):
+        self.define(Track(st.id, "track", st, c=self.where(st.center), r=st.radius, start=st.start, end=st.end,
+                          inside=st.side == "inside"))
+
+    def _resting(self, base: Obj, position: Optional[float], height: float):
+        """Centre, direction along the surface and normal of a body ``height`` above what it rests on."""
+        if isinstance(base, Ground):
+            x = position if position is not None else 0.0
+            return v(x, base.y + height), v(1, 0), v(0, 1)
+        if isinstance(base, Profile):
+            xs = [float(p[0]) for p in base.points]
+            p, u = base.at(position if position is not None else (min(xs) + max(xs)) / 2)
+            n = v(-u[1], u[0])
+            return p + height * n, u, n
+        if isinstance(base, Track):
+            p, u, n = base.at(position if position is not None else (base.start + base.end) / 2)
+            return p + height * n, u, n
+        d = position if position is not None else base.step.length / 2
+        if not 0 <= d <= base.step.length:
+            raise MechanicsError(f"position {d:g} is off the slope of '{base.id}' (length {base.step.length:g})")
+        return base.foot + d * base.u + height * base.n, base.u, base.n
+
     def _point(self, st: s.PointStep):
-        self.define(PointObj(st.id, "point", st, p=v(*st.at)))
+        self.define(PointObj(st.id, "point", st, p=self.where(st.at)))
 
     def _pivot(self, st: s.PivotStep):
-        self.define(PointObj(st.id, "pivot", st, p=v(*st.at)))
+        self.define(PointObj(st.id, "pivot", st, p=self.where(st.at)))
 
     # -- bodies --------------------------------------------------------------
     def _block(self, st: s.BlockStep):
         block = Block(st.id, "block", st, w=st.width, h=st.height)
         if st.at is not None:
-            block.center, block.u, block.n = v(*st.at), direction(st.angle), direction(st.angle + 90)
+            block.center, block.u, block.n = self.where(st.at), direction(st.angle), direction(st.angle + 90)
         else:
-            base = self.get(st.on, "ground", "incline", "block")
+            base = self.get(st.on, "ground", "incline", "profile", "track", "block")
             block.surface = base.id
-            if isinstance(base, Ground):
-                x = st.position if st.position is not None else 0.0
-                block.center, block.u, block.n = v(x, base.y + st.height / 2), v(1, 0), v(0, 1)
-            elif isinstance(base, Incline):
-                d = st.position if st.position is not None else base.step.length / 2
-                if not 0 <= d <= base.step.length:
-                    raise MechanicsError(f"position {d:g} is off the slope of '{base.id}' (length {base.step.length:g})")
-                block.center = base.foot + d * base.u + st.height / 2 * base.n
-                block.u, block.n, block.incline = base.u, base.n, base.id
+            if not isinstance(base, Block):
+                block.center, block.u, block.n = self._resting(base, st.position, st.height / 2)
+                block.incline = base.id if isinstance(base, Incline) else None
             else:
                 block.u, block.n = base.u, base.n
                 offset = st.position if st.position is not None else 0.0
@@ -348,7 +426,10 @@ class Builder:
     def _ball(self, st: s.BallStep):
         ball = Round(st.id, "ball", st, r=st.radius)
         if st.at is not None:
-            ball.c = v(*st.at)
+            ball.c = self.where(st.at)
+        elif st.on is not None:
+            base = self.get(st.on, "ground", "incline", "profile", "track")
+            ball.c = self._resting(base, st.position, st.radius)[0]
         else:
             host = self.get(st.hang_from, "pulley", "ceiling", "point", "pivot")
             if isinstance(host, Round):
@@ -363,7 +444,7 @@ class Builder:
     def _pulley(self, st: s.PulleyStep):
         pulley = Round(st.id, "pulley", st, r=st.radius)
         if st.at is not None:
-            pulley.c = v(*st.at)
+            pulley.c = self.where(st.at)
             if st.mount:
                 host = self.get(st.mount)
                 pulley.mount = (host.attach(pulley.c), pulley.c)
@@ -471,7 +552,7 @@ class Builder:
         self.define(Segment(st.id, "beam", st, a=a, b=b))
 
     def _support(self, st: s.SupportStep):
-        p = self.get(st.at, "point", "pivot").anchor()
+        p = self.get(st.at, "point", "pivot").anchor() if isinstance(st.at, str) else v(*st.at)
         self.define(PointObj(st.id, "support", st, p=p))
 
     def _load(self, st: s.LoadStep):
@@ -482,7 +563,7 @@ class Builder:
         return beam
 
     def _moment(self, st: s.MomentStep):
-        return self.get(st.at, "point", "pivot", "support").anchor()
+        return self.get(st.at, "point", "pivot", "support").anchor() if isinstance(st.at, str) else v(*st.at)
 
     def _dimension(self, st: s.DimensionStep):
         a, b = self.where(st.between[0]), self.where(st.between[1])
@@ -501,7 +582,7 @@ class Builder:
             return self.get(where).anchor()
         if where == "rope":
             rope = self._rope_toward(st, target)
-            return rope.ends[target.id][0]
+            return rope.ends[self._tied(rope, target)][0]
         if isinstance(target, Block):
             offsets = {"center": v(0, 0), "contact": -target.n * target.h / 2, "bottom": -target.n * target.h / 2,
                        "top": target.n * target.h / 2, "front": target.u * target.w / 2, "back": -target.u * target.w / 2}
@@ -518,9 +599,23 @@ class Builder:
 
     def _rope_toward(self, st: s.VectorStep, target: Obj) -> Rope:
         rope = self.get(st.toward or "", "rope") if st.toward else None
-        if rope is None or target.id not in rope.ends:
+        if rope is None:
             raise MechanicsError(f"'at': 'rope' needs 'toward' a rope that ends at '{target.id}'")
         return rope
+
+    def _tied(self, rope: Rope, target: Obj, at: Optional[Vec] = None) -> str:
+        """The end of a rope that holds a body: the body itself, or a point of it."""
+        if target.id in rope.ends:
+            return target.id
+        for name, (place, _) in rope.ends.items():
+            if at is not None and float(np.hypot(*(place - at))) < 1e-3:
+                return name
+            if isinstance(target, Segment):
+                along = target.b - target.a
+                t = min(1.0, max(0.0, float((place - target.a) @ along) / float(along @ along)))
+                if float(np.hypot(*(place - target.a - t * along))) < 1e-3:
+                    return name
+        raise MechanicsError(f"rope '{rope.id}' does not end at '{target.id}'")
 
     def _direction(self, st: s.VectorStep, target: Obj, tail: Vec) -> Vec:
         d = st.direction
@@ -539,9 +634,7 @@ class Builder:
             return target.u if d == "up_slope" else -target.u
         other = self.get(st.toward)
         if isinstance(other, Rope):
-            if target.id not in other.ends:
-                raise MechanicsError(f"rope '{other.id}' does not end at '{target.id}'")
-            return other.ends[target.id][1]
+            return other.ends[self._tied(other, target, tail)][1]
         return unit(other.anchor() - tail)
 
     def _vector(self, st: s.VectorStep):
@@ -554,7 +647,7 @@ class Builder:
             length = st.value * self.scene.force_scale
         else:
             length = 1.5
-        pushes = target.kind == "beam" and st.kind == "force"
+        pushes = target.kind == "beam" and st.kind == "force" and st.direction != "toward"       # a rope pulls
         point = tail
         if pushes:
             # a load on a beam is drawn pressing on it: the tip touches the beam's face
@@ -611,10 +704,10 @@ class Builder:
         return self.get(st.on).anchor()
 
     def _trajectory(self, st: s.TrajectoryStep):
-        return None
+        return [self.where(p) for p in st.points]
 
     def _text(self, st: s.TextStep):
-        return None
+        return self.where(st.at)
 
     # -- scenes --------------------------------------------------------------
     def _projectile(self, st: s.ProjectileStep):

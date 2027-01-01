@@ -4,7 +4,7 @@ from typing import Dict, List, Literal, Optional
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from .boolean import LogicError, function_from_spec, parse, variables_of
 
 
@@ -47,7 +47,7 @@ class TruthShow(Spec):
     highlight: bool = Field(True, description="Shade the rows where the first output is 1.")
 
 
-class TruthTableSpec(Spec):
+class TruthTableSpec(FigureSpec):
     """Inputs, outputs and the rows of a truth table."""
 
     title: Optional[str] = Field(None, max_length=80)

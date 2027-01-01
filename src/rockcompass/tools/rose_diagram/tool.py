@@ -8,6 +8,7 @@ from typing import Any, Dict, List
 from ...registry import register
 from ...style import Parts, part, swatch, table_cell, wanted
 from ...render.escape import safe_text
+from ...words import colon, decimal, word
 from .._base import BaseTool
 from ..stereonet.schema import COLORS
 from .engine import _g, classes, facts, fmt_dir, radius_of, scale_max
@@ -104,10 +105,10 @@ class _Rose:
                            f"\n{body}\n" + r"\end{tabular}};")
         if spec.statement:
             vals = ", ".join(fmt_dir(v) for v in spec.values[:120])
-            more = f" (and {len(spec.values) - 120} more)" if len(spec.values) > 120 else ""
+            more = f" ({word('and {0} more').format(len(spec.values) - 120)})" if len(spec.values) > 120 else ""
             with part("measurements"):
                 out.append(rf"\node[anchor=north west, font=\small\sffamily, text width={2 * R + 0.5:.1f}cm, inner sep=0pt, "
-                           rf"align=left] at ({-R:.2f},{-R - (0.85 if show.azimuths else 0.45):.2f}) {{\textbf{{Measurements}}: {vals}{more}}};")
+                           rf"align=left] at ({-R:.2f},{-R - (0.85 if show.azimuths else 0.45):.2f}) {{\textbf{{{word('Measurements')}}}{colon()} {vals}{more}}};")
         if spec.title:
             with part("title"):
                 out.append(rf"\node[font=\large\bfseries\sffamily, anchor=south] at (0,{R + 0.75:.2f}) "
@@ -128,7 +129,7 @@ class _Rose:
             value = value[:-len(ROW_END)]
             value, _, sample = value.partition(" \\tikz")
             sample = f" {swatch(chr(92) + 'tikz' + sample, 'mean')}" if sample else ""
-            out.append(f"{table_cell(title, 'table', name)} & {table_cell(value, 'table', name)}{sample}" + ROW_END)
+            out.append(f"{table_cell(word(title), 'table', name)} & {table_cell(value, 'table', name)}{sample}" + ROW_END)
         return out
 
     def table(self) -> List[str]:
@@ -137,26 +138,26 @@ class _Rose:
         rows: List[str] = []
         if spec.label:
             rows.append(rf"\multicolumn{{2}}{{@{{}}l}}{{\textbf{{{safe_text(spec.label, max_length=40)}}}}}" + ROW_END)
-        kind = "axes, 0--180" if spec.axial else "directions, 0--360"
+        kind = word("axes, 0--180" if spec.axial else "directions, 0--360")
         rows.append(rf"Measurements & {res.n} ({kind})" + ROW_END)
         rows.append(rf"Classes & {spec.bin_width}$^\circ$" + ROW_END)
-        unit = "percent" if spec.unit == "percent" else "count"
-        rows.append(rf"Scale & {unit}, {'equal-area' if spec.scale == 'area' else 'linear'}" + ROW_END)
+        unit = word("percent" if spec.unit == "percent" else "count")
+        rows.append(rf"Scale & {unit}, {word('equal-area' if spec.scale == 'area' else 'linear')}" + ROW_END)
         if st:
             rows.append(rf"Modal class & {BLANK}" + ROW_END)
             rows.append(rf"Mean direction & {BLANK}" + ROW_END)
             return rows
         modal = ", ".join(f"{fmt_dir(c.start)}--{fmt_dir(c.end) if c.end < 360 else '360'}" for c in res.modal[:3])
         top = res.modal[0]
-        share = rf"{_g(top.count)} ({top.percent:.1f}\,\%)"
+        share = rf"{_g(top.count)} ({decimal(f'{top.percent:.1f}')}\,\%)"
         rows.append(rf"Modal class & {modal}: {share}" + ROW_END)
         if res.mean is None:
-            rows.append(r"Mean direction & none" + ROW_END)
+            rows.append(f"Mean direction & {word('none')}" + ROW_END)
         else:
             mean = (rf"{fmt_dir(res.mean)}--{fmt_dir(res.mean + 180)}" if spec.axial else fmt_dir(res.mean))
             sample = r"\tikz[baseline=-0.6ex]{\draw[black!80, line width=1.1pt, dashed] (0,0) -- (0.45,0);}"
             rows.append(rf"Mean direction & {mean} {sample if spec.show.mean else ''}" + ROW_END)
-        rows.append(rf"Mean resultant $\bar R$ & {res.resultant:.2f}" + ROW_END)
+        rows.append(rf"Mean resultant $\bar R$ & {decimal(f'{res.resultant:.2f}')}" + ROW_END)
         return rows
 
 

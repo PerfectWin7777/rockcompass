@@ -54,6 +54,7 @@ A rod free to move on two horizontal rails joined to a generator, seen from abov
 | `length` | number (> 0) |  | Distance between the rails. |
 | `direction` | `out`, `in` | `out` | B towards the reader or away. |
 | `current_direction` | `up`, `down` | `down` | Direction of the current in the rod. |
+| `rod_name` | text |  | The two letters of the rod, `MN`: the first at its upper end (left on vertical rails). |
 | `mass` | number (> 0) |  | Mass of the rod in kg: its acceleration is computed. |
 | `friction` | number (≥ 0) | `0.0` | Friction force on the rod, in N. |
 | `distance` | number (> 0) |  | Distance travelled from rest: work, time, final speed. |

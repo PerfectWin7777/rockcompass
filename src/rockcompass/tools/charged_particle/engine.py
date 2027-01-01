@@ -52,7 +52,8 @@ def deflection(spec: s.ChargedParticleSpec) -> Dict[str, Any]:
     require(ql, voltage=sc.voltage, gap=sc.gap, length=sc.length, **{"speed (or accelerating_voltage)": v0})
     gap = sc.gap if sc.gap is not None else 3.0
     length = sc.length if sc.length is not None else 7.0
-    has_screen = sc.screen if sc.screen is not None else sc.screen_distance is not None
+    asked = spec.qualitative and "deflections" in sc.show.model_fields_set and sc.show.deflections
+    has_screen = sc.screen if sc.screen is not None else sc.screen_distance is not None or asked
     D = sc.screen_distance if sc.screen_distance is not None else (0.9 * length if has_screen else None)
     up = 1.0 if (p.q > 0) == (sc.positive_plate == "bottom") else -1.0   # towards the plate of the other sign
     complete = None not in (sc.voltage, sc.gap, sc.length, v0)

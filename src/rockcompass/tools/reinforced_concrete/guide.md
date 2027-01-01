@@ -94,6 +94,12 @@ layout is symmetric. A column gets ties at the first spacing over its height.
 | `stirrup_spacing` | `true` | the chain of stirrup spacings under an elevation (3×12, 20…) |
 | `steel_area` | `false` | computed steel area and stirrup count written on the figure |
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Detailing checks
 
 The tool refuses a layout that could not be built, with a message that says

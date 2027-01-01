@@ -17,6 +17,8 @@ class RcShow(Measured):
     tangent: bool = Field(True, description="The tangent at the origin, which meets the asymptote at t = tau.")
     marks: bool = Field(True, description="The value at t = tau (63 % or 37 %).")
     circuit: bool = Field(True, description="The circuit beside the curves.")
+    curve: Optional[bool] = Field(None, description="With 'statement': true gives the curve and its graduations, for the pupils to read "
+                                                    "(tau, E, the tangent); by default the axes are left blank.")
 
 
 class RcScene(Measured):
@@ -79,6 +81,8 @@ class RlcShow(Measured):
     envelope: bool = Field(True, description="The two exponentials that hold the damped oscillations.")
     period: bool = Field(True, description="The pseudo-period between two maxima.")
     circuit: bool = True
+    curve: Optional[bool] = Field(None, description="With 'statement': true gives the curves and their graduations, for the pupils "
+                                                    "to read; by default the axes are left blank.")
 
 
 class RlcScene(Measured):

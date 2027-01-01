@@ -69,6 +69,12 @@ By default the QAPF diagrams show field numbers with a key, the other
 templates show field names, and the grid and the percentages along the
 edges are drawn on `usda_soil` and `custom`.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Facts
 
 | Fact | Meaning |

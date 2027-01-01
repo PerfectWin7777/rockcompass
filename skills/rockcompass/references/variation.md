@@ -57,6 +57,12 @@ asymptotes, forbidden values and points placed on an arrow.
 are the coordinates written on the table. Use it for an inflection point, or
 for the solution of `f(x) = k` given by the intermediate value theorem.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Corrections made automatically
 
 - separators given only for the inner x values are padded with `""` at both ends;

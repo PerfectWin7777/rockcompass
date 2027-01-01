@@ -10,14 +10,33 @@ line and sample is computed once, by :mod:`.stats` and the helpers of
 import math
 from typing import List, Optional, Sequence, Tuple
 
+from ...drafting.drawing import text_size
 from ...render.escape import safe_mixed
 from ...scene import P, Scene
 from ...style import no_styling, part, stack
-from .._axis import Axis, AxisTicks, LegendEntry, draw_mark, smooth_path
+from ...words import word
+from .._axis import _crosses, _overlap, Axis, AxisTicks, LegendEntry, draw_mark, drawn_lines, smooth_path
 from . import stats
 from .schema import DEFAULT_PALETTE, ChartSpec
 
 PT = 2.54 / 72.27   # centimetres per TeX point
+
+
+def _spots(items):
+    """The boxes of the texts, marks and filled shapes of a scene (cm)."""
+    for item in items:
+        if hasattr(item, "items") and not hasattr(item, "path"):
+            yield from _spots(item.items)
+        elif hasattr(item, "path"):
+            points = [p for op in item.path.ops for p in op[1:] if isinstance(p, tuple) and len(p) == 2
+                      and all(isinstance(c, (int, float)) for c in p)]
+            if points and getattr(item, "command", "") != "draw":
+                xs, ys = [p[0] for p in points], [p[1] for p in points]
+                yield min(xs) - 0.05, min(ys) - 0.05, max(xs) + 0.05, max(ys) + 0.05
+        elif hasattr(item, "at") and isinstance(getattr(item, "content", None), str) and isinstance(item.at, tuple):
+            w, h = text_size(item.content, "\\footnotesize")
+            x, y = item.at
+            yield x - w, y - h, x + w, y + h
 
 
 class ChartScene:
@@ -62,6 +81,7 @@ class ChartScene:
             x_tick_marks=x_marks, y_tick_marks=y_marks, x_tick_label_options=x_label_options,
         )
         axis.draw_background(self.scene)
+        self.data_from = len(self.scene.items)
         return axis
 
     def p(self, x: float, y: float) -> Tuple[float, float]:
@@ -84,8 +104,26 @@ class ChartScene:
         if c.legend and self.legend_wanted and self.entries:
             for entry in self.entries:
                 axis.add_legend(entry)
-            axis.draw_legend(scene, c.legend_position, "left", font="\\small")
+            axis.draw_legend(scene, self.legend_place(), "left", font="\\small")
         return scene
+
+    def legend_place(self) -> str:
+        """The place asked for, or the first corner of the frame where the legend covers nothing that is drawn."""
+        if self.c.legend_position:
+            return self.c.legend_position
+        axis = self.axis
+        sizes = [text_size(entry.text, "\\small") for entry in self.entries]
+        w = max(size[0] for size in sizes) + 1.05                          # with its frame and the samples
+        h = sum(max(size[1], 0.36) for size in sizes) + 0.25
+        lines = drawn_lines(self.scene.items[self.data_from:])
+        spots = list(_spots(self.scene.items[self.data_from:]))
+        for name, u, v in (("north east", 1, 1), ("north west", 0, 1), ("south east", 1, 0), ("south west", 0, 0)):
+            x = 0.97 * axis.w - w if u else 0.03 * axis.w
+            y = 0.97 * axis.h - h if v else 0.03 * axis.h
+            box = (x, y, x + w, y + h)
+            if not any(_overlap(box, spot) for spot in spots) and not any(_crosses(line, box) for line in lines):
+                return name
+        return "outer north east"
 
     def plot_options(self, color: str, line: str = "solid") -> str:
         """A ``\\addplot[color, thick, ...]`` line as scene options."""
@@ -249,7 +287,7 @@ class ChartScene:
             with part("polygon"):
                 self.scene.line([self.p(x, y) for x, y in points], f"draw={color}, thick")
                 self.marks(points, "*", color, size=1.5)
-        return self.finish(y_label="Frequency density" if density else "Count")
+        return self.finish(y_label=word("Frequency density" if density else "Count"))
 
     def _line(self) -> Scene:
         from .tool import _pad

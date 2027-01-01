@@ -8,7 +8,7 @@ from typing import Annotated, Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, PrivateAttr, model_validator
 
-from .._base import Anchor, Color, Spec
+from .._base import Anchor, Color, FigureSpec, Spec
 
 Id = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z][A-Za-z0-9_']*$")]
 Pair = Tuple[Id, Id]
@@ -405,7 +405,8 @@ class LabelSegmentStep(Spec):
     type: Literal["label_segment"] = "label_segment"
     segment: Pair
     text: str = "length"
-    side: Side = Field("left", description="Side of the segment, walking from its first point to its second.")
+    side: Literal["left", "right", "above", "below"] = Field("left", description=(
+        "Side of the segment: 'left' or 'right' walking from its first point to its second, 'above' or 'below' on the page."))
     color: Color = "black"
 
 
@@ -444,7 +445,7 @@ class GeometryConfig(Spec):
     unit: str = Field("", description="Unit written after lengths, e.g. 'cm'.")
 
 
-class GeometrySpec(Spec):
+class GeometrySpec(FigureSpec):
     config: GeometryConfig = Field(default_factory=GeometryConfig)
     steps: List[GeometryStep] = Field(..., min_length=1)
 

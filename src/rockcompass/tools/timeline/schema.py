@@ -15,7 +15,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 COLORS = {
     "blue": "blue!60!black", "red": "red!70!black", "green": "green!45!black", "orange": "orange!85!black",
@@ -156,7 +156,7 @@ class TimelineShow(Spec):
     graduations: bool = Field(True, description="Years along the axis.")
 
 
-class TimelineSpec(Spec):
+class TimelineSpec(FigureSpec):
     """A timeline: periods as coloured bands, events as pins, on an axis of years."""
 
     title: Optional[str] = Field(None, max_length=80, description="Title over the timeline.")

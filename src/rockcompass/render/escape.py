@@ -328,6 +328,10 @@ def _check_text(tokens: List[str]) -> None:
             raise _Invalid(token)
 
 
+#: Accented letters that both engines print in text.
+_ACCENTED = frozenset("ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸàâäçéèêëîïôöùûüÿŒœÆæÁÍÓÚÑáíóúñßÃÕãõÅåØø")
+
+
 def _group(tokens: List[str], i: int) -> int:
     """Index after the argument that starts at ``i`` (a brace group or one token)."""
     while i < len(tokens) and tokens[i].isspace():
@@ -353,6 +357,8 @@ def _check_math(tokens: List[str]) -> None:
         if token.isspace():
             i += 1
             continue
+        if not token.isascii():
+            raise _Invalid("accented letter in math")                  # allowed inside \\text{...} only
         if token == "{":
             depth += 1
         elif token == "}":
@@ -431,8 +437,10 @@ def safe_math(text: Optional[object], max_length: int = DEFAULT_MAX_LENGTH, fall
     if has_arabic(raw):
         return _arabic_math(raw, max_length) or fallback
     candidate = re.sub(r"\.{3,}", r"\\ldots ", engine_safe(unicodedata.normalize("NFC", raw)))
+    if not candidate.isascii():                                          # \mathrm has no accented letters
+        candidate = re.sub(r"\\mathrm(?=\{[^{}]*[^\x00-\x7f][^{}]*\})", r"\\text", candidate)
     try:
-        if (max_length and len(raw) > max_length) or not all(c.isascii() for c in candidate):
+        if (max_length and len(raw) > max_length) or not all(c.isascii() or c in _ACCENTED for c in candidate):
             raise _Invalid("length or character")
         _check_math(_tokens(candidate))
         return candidate

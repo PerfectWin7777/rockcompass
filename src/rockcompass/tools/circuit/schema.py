@@ -1,10 +1,13 @@
 """Specification of the ``circuit`` tool (electrical circuit diagrams)."""
 
+import math
+import warnings
 from collections import Counter
 from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, model_validator
 
+from ...errors import RockCompassWarning
 from .._base import Spec
 from .._units import convert, read_number
 
@@ -197,6 +200,8 @@ class CircuitConfig(Spec):
                 data["frequency"] = convert(data["frequency"], "Hz", "frequency")
             if isinstance(data.get("unknown"), str):
                 data["unknown"] = [data["unknown"]]
+            if data.get("decimal_sign") is not None:                            # the name the other tools use
+                data["decimal_comma"] = data.pop("decimal_sign") == ","
             if data.get("language") == "fr":
                 data.setdefault("decimal_comma", True)
         return data
@@ -224,7 +229,7 @@ class CircuitSpec(Spec):
             return data
         data = dict(data)
         config = data.get("config")
-        beside = {k: data.pop(k) for k in list(data) if k in CircuitConfig.model_fields}
+        beside = {k: data.pop(k) for k in list(data) if k in CircuitConfig.model_fields or k == "decimal_sign"}
         if "caption" in data:
             beside.setdefault("title", data.pop("caption"))
         if "statement" in data:
@@ -277,6 +282,62 @@ class CircuitSpec(Spec):
         for label in self.node_labels:
             if label.node_id not in counts:
                 problems.append(f"label on unknown node '{label.node_id}'")
+        if not problems:
+            problems = self._misdrawn()
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _misdrawn(self) -> List[str]:
+        """The voltmeters that read nothing. Warns of the components drawn on each other: the circuit is right, and
+        solved, but the figure cannot be read."""
+        group = {node.id: node.id for node in self.nodes}
+
+        def find(name: str) -> str:
+            while group[name] != name:
+                name = group[name]
+            return name
+
+        for branch in self.branches:
+            if branch.component == "wire":
+                group[find(branch.from_node)] = find(branch.to_node)
+        problems = []
+        for index, branch in enumerate(self.branches, start=1):
+            if branch.component == "voltmeter" and find(branch.from_node) == find(branch.to_node):
+                problems.append(f"branch {index}: the voltmeter '{branch.label or 'V'}' is connected across a plain wire, "
+                                f"so it reads 0: connect '{branch.from_node}' and '{branch.to_node}' to the two ends of the "
+                                "component whose voltage it measures")
+        at = {node.id: node.coords for node in self.nodes}
+        bodies = []
+        for index, branch in enumerate(self.branches, start=1):
+            (x0, y0), (x1, y1) = at[branch.from_node], at[branch.to_node]
+            length = math.hypot(x1 - x0, y1 - y0)
+            if branch.component == "wire" or length < 1e-9:
+                continue
+            reach = min(0.4 / self.config.scale, length / 2) / length
+            bodies.append((index, branch, [(x0 + t * (x1 - x0), y0 + t * (y1 - y0)) for t in (0.5 - reach, 0.5 + reach)]))
+        for k, (i, a, body) in enumerate(bodies):
+            for j, b, other in bodies[k + 1:]:
+                if _apart(body, other) < 0.2 / self.config.scale:
+                    x, y = (sum(p[c] for p in body) / 2 for c in (0, 1))
+                    names = [f"'{c.label or c.component}' (branch {n})" for n, c in ((i, a), (j, b))]
+                    warnings.warn(f"{names[0]} and {names[1]} are drawn on each other near ({x:g}, {y:g}): move their "
+                                  "nodes, or give one of them a path around the other with more nodes and wires",
+                                  RockCompassWarning, stacklevel=2)
+        return problems
+
+
+def _apart(one: List[Tuple[float, float]], two: List[Tuple[float, float]]) -> float:
+    """The distance between two segments."""
+    def side(a: Any, b: Any, c: Any) -> float:
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    def near(p: Any, a: Any, b: Any) -> float:
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = min(1.0, max(0.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1e-12)))
+        return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+    (a, b), (c, d) = one, two
+    if side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0:
+        return 0.0
+    return min(near(a, c, d), near(b, c, d), near(c, a, b), near(d, a, b))

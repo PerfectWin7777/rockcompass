@@ -11,10 +11,11 @@ from typing import Annotated, Any, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, PrivateAttr, model_validator
 
-from .._base import Anchor, Color, Spec
+from .._base import Anchor, Color, FigureSpec, Spec
 
 Id = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z][A-Za-z0-9_']*$")]
 Pair = Tuple[float, float]
+Place = Union[Pair, Id]
 LabelPosition = Literal["above", "below", "left", "right", "above left", "above right", "below left", "below right"]
 Side = Literal["below", "above", "left", "right"]
 
@@ -74,12 +75,45 @@ class InclineStep(Spec):
     fill: Color = "gray!12"
 
 
+class ProfileStep(Spec):
+    """A relief seen from the side (cliff, steps, hill, ditch): a hatched line whose ground is on its right-hand side,
+    below it when it is given from left to right."""
+
+    type: Literal["profile"] = "profile"
+    id: Id
+    points: List[Union[Pair, Id]] = Field(..., min_length=2, max_length=60, description=(
+        "The relief from left to right. A cliff: [[0, 3], [4, 3], [4, 0], [10, 0]]."))
+
+
+class TrackStep(Spec):
+    """A track in an arc of a circle: a bowl, a hump, a loop."""
+
+    type: Literal["track"] = "track"
+    id: Id
+    center: Union[Pair, Id] = Field(..., description="Centre of the circle.")
+    radius: float = Field(..., gt=0, le=20)
+    start: float = Field(180, ge=-360, le=720, description="First end, in degrees (0 to the right, 90 up, -90 down).")
+    end: float = Field(270, ge=-360, le=720, description="Other end, in degrees. 180 to 270 is a quarter of a bowl.")
+    side: Literal["outside", "inside"] = Field(
+        "outside", description="Side of the material: 'outside' for a bowl or a loop, 'inside' for a hump.")
+    show_center: bool = Field(True, description="Draw the centre and the radii of the two ends.")
+    center_label: str = "O"
+    radius_label: str = Field("r", description="The empty string hides it.")
+    labels: Tuple[str, str] = Field(("", ""), description="Names of the two ends.")
+
+    @model_validator(mode="after")
+    def _arc(self) -> "TrackStep":
+        if not 0 < abs(self.end - self.start) <= 360:
+            raise ValueError("'start' and 'end' are two different angles, 360 degrees apart at most")
+        return self
+
+
 class PointStep(Spec):
     """A named point, drawn as a dot when it has a label."""
 
     type: Literal["point"] = "point"
     id: Id
-    at: Pair
+    at: Place
     label: Optional[str] = None
     label_position: LabelPosition = "above left"
 
@@ -90,11 +124,11 @@ class BlockStep(Spec):
 
     type: Literal["block"] = "block"
     id: Id
-    at: Optional[Pair] = Field(None, description="Centre of the block.")
-    on: Optional[Id] = Field(None, description="Ground, incline or block it rests on.")
+    at: Optional[Place] = Field(None, description="Centre of the block.")
+    on: Optional[Id] = Field(None, description="Ground, incline, relief, track or block it rests on.")
     position: Optional[float] = Field(
         None, description="On the ground: x of the centre. On an incline: distance from the foot of the slope to the "
-        "middle of the block's base. Default: the middle."
+        "middle of the block's base. On a relief: x of the base. On a track: angle in degrees. Default: the middle."
     )
     angle: float = Field(0, description="Rotation in degrees, with 'at' only. On an incline the block follows the slope.")
     width: float = Field(1.4, gt=0, le=20)
@@ -121,7 +155,9 @@ class BallStep(Spec):
 
     type: Literal["ball"] = "ball"
     id: Id
-    at: Optional[Pair] = None
+    at: Optional[Place] = None
+    on: Optional[Id] = Field(None, description="Ground, incline, relief or track it rests on.")
+    position: Optional[float] = Field(None, description="Place on what it rests on, as for a block.")
     hang_from: Optional[Id] = Field(None, description="Pulley, ceiling or point it hangs below.")
     side: Literal["left", "right", "center"] = Field(
         "right", description="Below a pulley: the side of the pulley the rope comes down from."
@@ -135,8 +171,9 @@ class BallStep(Spec):
 
     @model_validator(mode="after")
     def _placement(self) -> "BallStep":
-        if (self.at is None) == (self.hang_from is None):
-            raise ValueError(f"give the ball either 'at' (its centre) or 'hang_from'{_both_or_none(self.at, self.hang_from)}")
+        if [self.at, self.on, self.hang_from].count(None) != 2:
+            first = self.at or self.on or self.hang_from
+            raise ValueError(f"give the ball either 'at' (its centre), 'on' or 'hang_from'{_both_or_none(first, None)}")
         return self
 
 
@@ -146,7 +183,7 @@ class PulleyStep(Spec):
 
     type: Literal["pulley"] = "pulley"
     id: Id
-    at: Optional[Pair] = Field(None, description="Centre of the pulley.")
+    at: Optional[Place] = Field(None, description="Centre of the pulley.")
     top_of: Optional[Id] = Field(None, description="Incline at whose top the pulley is fixed.")
     mount: Optional[Id] = Field(None, description="Ceiling, wall or point the pulley's strap is fixed to.")
     radius: float = Field(0.4, gt=0, le=5)
@@ -165,7 +202,7 @@ class PivotStep(Spec):
 
     type: Literal["pivot"] = "pivot"
     id: Id
-    at: Pair
+    at: Place
     label: Optional[str] = None
     label_position: LabelPosition = "above left"
 
@@ -220,7 +257,7 @@ class BeamStep(Spec):
 class SupportStep(Spec):
     type: Literal["support"] = "support"
     id: Id
-    at: Id = Field(..., description="A point id.")
+    at: Place = Field(..., description="A point id, or coordinates.")
     kind: Literal["fixed", "pin", "roller"]
     side: Optional[Side] = Field(None, description="Where the ground or wall is. Default: below, or left for 'fixed'.")
     size: float = Field(0.6, gt=0.2, le=3)
@@ -242,7 +279,7 @@ class LoadStep(Spec):
 class MomentStep(Spec):
     type: Literal["moment"] = "moment"
     id: Id
-    at: Id = Field(..., description="A point id.")
+    at: Place = Field(..., description="A point id, or coordinates.")
     direction: Literal["counterclockwise", "clockwise"] = "counterclockwise"
     value: Optional[float] = Field(None, gt=0, description="Size of a couple applied to a beam, in N·m.")
     label: Optional[str] = None
@@ -251,7 +288,8 @@ class MomentStep(Spec):
 
 class DimensionStep(Spec):
     type: Literal["dimension"] = "dimension"
-    between: Tuple[Id, Id]
+    id: Optional[Id] = None
+    between: Tuple[Place, Place]
     text: str
     offset: float = Field(-0.6, ge=-5, le=5, description="Distance from the measured segment; negative is below a "
                           "segment drawn from left to right.")
@@ -278,6 +316,7 @@ class VectorStep(Spec):
     label_position: Optional[LabelPosition] = None
     kind: Literal["force", "velocity", "acceleration", "other"] = "force"
     color: Optional[Color] = None
+    given: bool = Field(False, description="A datum of the exercise: stays drawn with 'statement'.")
 
     @model_validator(mode="after")
     def _toward(self) -> "VectorStep":
@@ -290,6 +329,7 @@ class ComponentsStep(Spec):
     """The components of a vector along a system of axes (or the x and y directions)."""
 
     type: Literal["components"] = "components"
+    id: Optional[Id] = None
     vector: Id
     axes: Optional[Id] = Field(None, description="Axes id; the horizontal and vertical when omitted.")
     labels: Tuple[str, str] = ("", "")
@@ -309,6 +349,7 @@ class AxesStep(Spec):
 
 class AngleStep(Spec):
     type: Literal["angle"] = "angle"
+    id: Optional[Id] = None
     at: Union[Id, Pair]
     between: Tuple[Union[float, Id], Union[float, Id]] = Field(
         ..., description="Two directions in degrees, or vector ids, from the first to the second counter-clockwise."
@@ -320,13 +361,15 @@ class AngleStep(Spec):
 
 class CenterOfMassStep(Spec):
     type: Literal["center_of_mass"] = "center_of_mass"
+    id: Optional[Id] = None
     on: Id
     label: str = "G"
 
 
 class TrajectoryStep(Spec):
     type: Literal["trajectory"] = "trajectory"
-    points: List[Pair] = Field(..., min_length=2)
+    id: Optional[Id] = None
+    points: List[Place] = Field(..., min_length=2, description="Coordinates or ids of points.")
     smooth: bool = True
     arrow: bool = True
     color: Color = "blue!70!black"
@@ -335,8 +378,9 @@ class TrajectoryStep(Spec):
 
 class TextStep(Spec):
     type: Literal["text"] = "text"
+    id: Optional[Id] = None
     text: str = Field(..., description="Text; math goes between dollars.")
-    at: Pair
+    at: Place
     anchor: Anchor = "center"
 
 
@@ -376,8 +420,10 @@ class OrbitStep(Spec):
     motion: Literal["none", "counterclockwise", "clockwise"] = "counterclockwise"
     velocity_label: Optional[str] = None
     force_label: Optional[str] = None
-    show_radius: bool = False
+    show_radius: bool = Field(False, description="Draw the radius of the orbit.")
     radius_label: str = "r"
+    show_body_radius: bool = Field(False, description="Draw the radius of the central body.")
+    body_radius_label: str = "R"
     show_altitude: bool = False
     altitude_label: str = "h"
     central_mass: Optional[float] = Field(None, gt=0, description="Mass of the central body in kg, for the facts.")
@@ -413,7 +459,7 @@ class FluidStep(Spec):
 
 MechanicsStep = Annotated[
     Union[
-        GroundStep, CeilingStep, WallStep, InclineStep, PointStep,
+        GroundStep, CeilingStep, WallStep, InclineStep, ProfileStep, TrackStep, PointStep,
         BlockStep, BallStep, PulleyStep, PivotStep,
         RopeStep, SpringStep, RodStep,
         BeamStep, SupportStep, LoadStep, MomentStep, DimensionStep,
@@ -424,7 +470,10 @@ MechanicsStep = Annotated[
 ]
 
 
-class MechanicsSpec(Spec):
+class MechanicsSpec(FigureSpec):
+    statement: bool = Field(False, description=(
+        "The figure of an exercise: the forces, the accelerations, their components and the reactions are not drawn. "
+        "Velocities, loads and forces with a 'value' on a beam, and vectors marked 'given' stay."))
     config: MechanicsConfig = Field(default_factory=MechanicsConfig)
     steps: List[MechanicsStep] = Field(..., min_length=1)
 

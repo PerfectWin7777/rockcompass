@@ -13,7 +13,7 @@ from typing import Dict, List, Literal, Optional
 from pydantic import Field, field_validator, model_validator
 
 from ...render.escape import safe_identifier
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 MAX_TASKS = 30
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -144,7 +144,7 @@ class ScheduleShow(Spec):
 FigureType = Literal["precedence_table", "ranks_table", "pert", "mpm", "gantt", "workload"]
 
 
-class ProjectScheduleSpec(Spec):
+class ProjectScheduleSpec(FigureSpec):
     """One project, one figure per call: precedence table, ranks table, PERT network, MPM network, Gantt
     chart or workload histogram. Reuse the same tasks in every call so that the figures agree."""
 
@@ -159,7 +159,6 @@ class ProjectScheduleSpec(Spec):
                                                                                  "tasks at their earliest or "
                                                                                  "latest start.")
     rank_column: bool = Field(True, description="Precedence table: include the column of ranks.")
-    decimal_sign: Literal[".", ","] = Field(".", description="Decimal sign of the numbers on the figure.")
 
     @field_validator("duration_unit", mode="before")
     @classmethod

@@ -13,6 +13,7 @@ from ...drafting import NumberFormat
 from ...registry import register
 from ...style import Parts, ink, part, wanted
 from ...render.escape import safe_text
+from ...words import word
 from .._base import BaseTool
 from .engine import facts, has_upstand, parts
 from .schema import BuildingSectionSpec
@@ -46,7 +47,7 @@ class _Fig:
 
     def __init__(self, spec: BuildingSectionSpec) -> None:
         self.spec = spec
-        self.nf = NumberFormat(spec.decimal_sign)
+        self.nf = NumberFormat(spec.sign)
         self.cmds: List[str] = Parts()
         self.marks: Dict[str, Tuple[Pt, Pt, str]] = {}
 
@@ -69,7 +70,7 @@ class _Fig:
 
     def units_note(self, x: float) -> None:
         with part("units"):
-            self.add(rf"\node[anchor=north west, font=\normalsize] at ({x:.3f},-0.15) {{dimensions in cm}};")
+            self.add(rf"\node[anchor=north west, font=\normalsize] at ({x:.3f},-0.15) {{{word('dimensions in cm')}}};")
 
     def _layout(self, items: List[Tuple[str, Pt, Pt, str]]) -> List[Tuple[str, Pt, Pt, str]]:
         """Written names: the labels above (and below) are stepped, each leader goes straight up (or down)
@@ -103,7 +104,7 @@ class _Fig:
                         out.append(rf"\node[num] at {_p(p)} {{{i}}};")
                     else:
                         out.append(rf"\fill {_p(p)} circle (0.03); \node[name, anchor={anchor}] at {_p(p)} "
-                                   rf"{{{safe_text(name, 60)}}};")
+                                   rf"{{{safe_text(word(name), 60)}}};")
         if self.spec.title:
             with part("title"):
                 out.append(rf"\node[anchor=north, font=\small\bfseries] at (current bounding box.south) "
@@ -331,7 +332,7 @@ def _flat_roof(d: BuildingSectionSpec, f: _Fig) -> None:
         s = lambda x: surface(x) + 0.5                       # noqa: E731
         with part("fall"):
             f.add(rf"\draw[->, thick] (0.6,{s(0.6):.3f}) -- (3.4,{s(3.4):.3f}) node[midway, above, sloped] "
-                  rf"{{fall {f.c(d.slope_percent)} \%}};")
+                  rf"{{{word('fall')} {f.c(d.slope_percent)} \%}};")
     f.part("slab", (3.0, 0.4), (3.0, -1.0), "north")
     y_lab = 0.2
     for name in layers:

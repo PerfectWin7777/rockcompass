@@ -11,7 +11,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, field_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from .catalog import available, parse
 
 MAX_PROFILES = 4
@@ -26,12 +26,11 @@ class SteelShow(Spec):
     radii: bool = Field(False, description="Add the radii r (and r1, r2) to the dimensions.")
 
 
-class SteelProfileSpec(Spec):
+class SteelProfileSpec(FigureSpec):
     profiles: List[str] = Field(..., min_length=1, max_length=MAX_PROFILES,
                                 description="Designations: 'IPE 300', 'HEA 200', 'HEB 160', 'UPN 200', 'L 50x50x5'.")
     title: Optional[str] = Field(None, max_length=80)
     show: SteelShow = Field(default_factory=SteelShow)
-    decimal_sign: Literal[".", ","] = Field(".", description="Decimal sign of the numbers on the figure.")
 
     @field_validator("title")
     @classmethod

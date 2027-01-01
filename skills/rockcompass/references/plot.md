@@ -56,7 +56,7 @@ take radians. Any other letter than `x` is refused.
 | `asymptote` | `orientation` (`vertical`, `horizontal`, `oblique`), `position` (vertical and horizontal) or `expression` (oblique), `style`, `legend`, `label` | A dashed red line by default. |
 | `tangent` | `expression`, `at_x`, `domain`, `style`, `legend`, `label`, `mark_point` | The tangent at `x = at_x`, with the point of tangency. Its equation is computed exactly. |
 | `area` | `expression`, `domain`, `lower_expression`, `style`, `legend`, `label`, `samples` | The region between the curve and the x axis, or between two curves, over `domain`. Filled, hatched or both. |
-| `points` | `coordinates`, `labels`, `label_anchor`, `projections`, `style` | Marked points with optional labels and dotted projections onto the axes. |
+| `points` | `coordinates`, `labels`, `label_anchor`, `projections`, `style` | Marked points (a coordinate may be an expression such as `"e^(-2)"`) with optional labels and dotted projections onto the axes. |
 | `text` | `text`, `at`, `anchor`, `color`, `rotate` | Free text at a position (math between dollars). |
 
 A `label` on a function, an asymptote or a tangent is written along the line:
@@ -70,6 +70,12 @@ label never falls outside the plot. `anchor` is the side of the line:
 `dashed`, `dotted`, `dashdotted`), and for areas `fill`, `opacity` and `hatch`
 (`north east lines`, `north west lines`, `crosshatch`, `grid`, `dots`), and for
 points `mark` (`*`, `o`, `x`, `+`, `square*`, `diamond*`, `triangle*`).
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## Rules checked before drawing
 

@@ -4,6 +4,7 @@ Every value comes from :mod:`.engine`; this module only draws.
 """
 
 import math
+import re
 from typing import Any, Dict
 
 import numpy as np
@@ -90,6 +91,13 @@ def draw_rails(spec: s.LaplaceForceSpec) -> Sketch:
                rf"{pt(at(s_rod + 0.1, H + 0.3))};")
         sk._register([at(s_rod - 0.1, -0.3), at(s_rod - 0.1, H + 0.3), at(s_rod + 0.1, H + 0.3), at(s_rod + 0.1, -0.3)],
                      closed=True)
+    if sc.rod_name:
+        ends = re.findall(r"[A-Z]'?", sc.rod_name)
+        spots = sorted([(at(s_rod, H + 0.3), at(s_rod, H)), (at(s_rod, -0.3), at(s_rod, 0))], key=lambda q: (-round(q[0][1], 6), q[0][0]))
+        for letter, (p, inner) in zip(ends, spots):
+            way = "above" if p[1] > inner[1] + 1e-6 else "below" if p[1] < inner[1] - 1e-6 else "right" if p[0] > inner[0] else "left"
+            with part("points", letter):
+                sk.tag(p, f"${letter}$", way)
     # currents
     with part("current", "current_arrows"):
         near, far = [at(0.3, H), at(s_rod - 0.3, H)], [at(s_rod - 0.3, 0), at(0.3, 0)]

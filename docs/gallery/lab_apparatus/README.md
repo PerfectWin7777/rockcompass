@@ -1,10 +1,10 @@
 # lab_apparatus
 
-Laboratory assemblies in section, their parts named or numbered: titration with a burette and a meter, heating under reflux, simple and fractional distillation, filtration, separating funnel, collection of a gas, steps of a dilution.
+Laboratory assemblies in section, their parts named or numbered: titration with a burette and a meter, heating under reflux, simple and fractional distillation, filtration, separating funnel, collection of a gas, steps of a dilution, calorimeter.
 
 [All the tools](../README.md) · [Guide of `lab_apparatus`](../../../src/rockcompass/tools/lab_apparatus/guide.md)
 
-[Buchner french](#buchner-french) · [Complete](#complete) · [Dilution french](#dilution-french) · [Filtration](#filtration) · [Fractional distillation](#fractional-distillation) · [Hydrogen over water](#hydrogen-over-water) · [Indicator titration french](#indicator-titration-french) · [Ph titration](#ph-titration) · [Reflux french](#reflux-french) · [Reflux numbered](#reflux-numbered) · [Separating funnel french](#separating-funnel-french) · [Steam distillation french](#steam-distillation-french)
+[Buchner french](#buchner-french) · [Calorimeter french](#calorimeter-french) · [Complete](#complete) · [Dilution french](#dilution-french) · [Filtration](#filtration) · [Fractional distillation](#fractional-distillation) · [Hydrogen over water](#hydrogen-over-water) · [Indicator titration french](#indicator-titration-french) · [Ph titration](#ph-titration) · [Reflux french](#reflux-french) · [Reflux numbered](#reflux-numbered) · [Separating funnel french](#separating-funnel-french) · [Steam distillation french](#steam-distillation-french)
 
 ## Buchner french
 
@@ -31,6 +31,37 @@ Laboratory assemblies in section, their parts named or numbered: titration with 
 ```json
 {
   "assembly": "vacuum_filtration"
+}
+```
+
+</details>
+
+## Calorimeter french
+
+![lab_apparatus / calorimeter_french](calorimeter_french.png)
+
+<details><summary>Specification (JSON)</summary>
+
+```json
+{
+  "scene": {
+    "type": "calorimeter",
+    "contents": "eau, 200 g",
+    "body": "bloc de cuivre, 100 g",
+    "temperature": 24.5
+  },
+  "language": "fr",
+  "width": 13
+}
+```
+
+</details>
+
+<details><summary>Computed facts</summary>
+
+```json
+{
+  "assembly": "calorimeter"
 }
 ```
 

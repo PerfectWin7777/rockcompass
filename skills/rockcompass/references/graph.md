@@ -23,12 +23,18 @@ You place every vertex yourself, so the drawing is exactly the one you planned.
 | --- | --- | --- |
 | `style` | no (`"Normal"`) | Vertex look: `"Normal"` (plain circles), `"Art"` (coloured spheres), `"Shade"` (shaded spheres). |
 | `nodes[].id` | yes | Unique identifier used by the edges. Short, no spaces (`"a"`, `"s1"`). Never shown. |
-| `nodes[].label` | yes | Text shown in the vertex, typeset as math (`"a"`, `"A_1"`, `"v_3"`). |
+| `nodes[].label` | yes | Text shown in the vertex: math (`"a"`, `"A_1"`, `"v_3"`), or a name of three letters or more, written upright (`"Yaoundé"`). All the vertices take the size of the longest name, and the graph is spread out when they need more room. |
 | `nodes[].x`, `nodes[].y` | yes | Position of the vertex centre, in centimetres. |
 | `edges[].source`, `edges[].target` | yes | Ids of the two vertices. Both must exist. |
 | `edges[].weight` | no | Weight or label written on the edge (`"8"`, `"1.5"`, `"B"`). |
 | `edges[].directed` | no (`true`) | `true` draws an arrow from source to target, `false` a plain line. |
 | `edges[].style_options` | no | Extra TikZ options, mostly `"bend left=15"` or `"bend right=15"` to curve an edge. |
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## Rules checked before drawing
 

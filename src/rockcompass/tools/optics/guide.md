@@ -28,6 +28,12 @@ is `lenses`, `mirror`, `refraction` or `prism`. Light always travels from
 left to right (for a mirror: from the left towards the mirror). All lengths
 are in the unit of `config.unit`, centimetres by default.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Config
 
 | Field | Default | Meaning |

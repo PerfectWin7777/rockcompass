@@ -11,6 +11,7 @@ import numpy as np
 from ...registry import register
 from ...style import Parts, part, symbol_name, wanted
 from ...render.escape import math_label, safe_math, safe_mixed
+from ...words import decimal, word
 from .._base import BaseTool
 from . import schema as s
 from .construct import Block, Incline, Round, VectorObj
@@ -19,6 +20,11 @@ from .statics import SIDE_PUSH, support_side
 
 KIND_COLORS = {"force": "red!80!black", "velocity": "blue!75!black", "acceleration": "green!50!black", "other": "black"}
 ARROW = "-{Stealth[length=2.6mm, width=1.8mm]}"
+
+
+#: The sides of a point where its name can go, in degrees.
+SIDES = {"above": 90, "below": -90, "left": 180, "right": 0, "above left": 135, "above right": 45, "below left": -135,
+         "below right": -45}
 
 
 def _n(x: float) -> str:
@@ -94,6 +100,57 @@ class _Drawing:
         self.lines = self._drawn_lines()
         self.boxes: List[Any] = []                       # the texts already placed: (x0, y0, x1, y1)
 
+    def _hidden(self, st: Any) -> bool:
+        """What an exercise leaves to the reader: the forces, the accelerations and what is drawn from them."""
+        if not self.spec.statement:
+            return False
+        if isinstance(st, s.VectorStep):
+            load = st.value is not None and self.obj(st.on).kind in ("beam", "rod")
+            return st.kind in ("force", "acceleration") and not st.given and not load
+        if isinstance(st, s.ComponentsStep):
+            return self._hidden(self.obj(st.vector).step)
+        if isinstance(st, s.AngleStep):
+            return any(isinstance(ref, str) and self._hidden(self.obj(ref).step) for ref in st.between)
+        return False
+
+    def _hatched(self) -> List[Any]:
+        """The hatched lines, with the side of their hatching: a name written there is illegible."""
+        out = []
+        for o in self.scene.objects.values():
+            if o.kind == "ground" and o.x_range:
+                out.append((v(o.x_range[0], o.y), v(o.x_range[1], o.y), v(0, -1)))
+            elif o.kind == "ceiling":
+                out.append((o.p - v(o.width / 2, 0), o.p + v(o.width / 2, 0), v(0, 1)))
+            elif o.kind == "wall":
+                out.append((v(o.x, o.y0), v(o.x, o.y1), v(-1, 0) if o.side == "left" else v(1, 0)))
+            elif o.kind == "profile":
+                out += [(a, b, v((b - a)[1], -(b - a)[0])) for a, b in zip(o.points, o.points[1:])]
+            elif o.kind == "track":
+                pts = o.extent()
+                out += [(a, b, (-1 if o.inside else 1) * ((a + b) / 2 - o.c)) for a, b in zip(pts, pts[1:])]
+        return out
+
+    def _name_side(self, p: Vec, position: str) -> str:
+        """The side asked for the name of a point, turned away from a hatched line that runs on that side."""
+        where = direction(SIDES[position])
+        for a, b, side in self._hatched():
+            ab = b - a
+            on = [float(np.clip((q - a) @ ab / max(float(ab @ ab), 1e-12), 0, 1)) for q in (p, p + 0.3 * where)]
+            if all(float(np.hypot(*(q - a - t * ab))) < 0.06 for q, t in zip((p, p + 0.3 * where), on)):
+                turned = where - unit(side)
+                return max(SIDES, key=lambda name: float(direction(SIDES[name]) @ unit(turned)))
+        return position
+
+    def _gap(self, p: Vec, position: str) -> float:
+        """The gap of a name beside a point, in points: across the hatching when the name is on that side."""
+        where = direction(SIDES[position])
+        for a, b, side in self._hatched():
+            ab = b - a
+            t = float(np.clip((p - a) @ ab / max(float(ab @ ab), 1e-12), 0, 1))
+            if float(np.hypot(*(p - a - t * ab))) < 0.06 and float(unit(side) @ where) > 0.5:
+                return 2 + 0.2 * self.config.scale * 28.45
+        return 2
+
     def _drawn_lines(self) -> List[Any]:
         """The lines that a label keeps clear of."""
         out: List[Any] = []
@@ -104,7 +161,11 @@ class _Drawing:
                 corners = o.corners()
                 out += list(zip(corners, [*corners[1:], corners[0]]))
             elif isinstance(o, VectorObj):
-                out.append((o.tail, o.tip))
+                if not self._hidden(o.step):
+                    out.append((o.tail, o.tip))
+            elif o.kind in ("profile", "track"):
+                pts = o.extent()
+                out += list(zip(pts, pts[1:]))
             elif o.kind == "axes":
                 for k, d in enumerate(o.directions()):
                     if o.step.draw in ("both", "xy"[k]):
@@ -114,7 +175,7 @@ class _Drawing:
             elif o.kind == "rope":
                 out += [(piece[1], piece[2]) for piece in o.pieces if piece[0] == "line"]
         for st, data in self.scene.items:
-            if st.type == "components":
+            if st.type == "components" and not self._hidden(st):
                 vec, parts = data
                 for piece in parts:
                     out.append((vec.tail, vec.tail + piece))
@@ -173,6 +234,8 @@ class _Drawing:
     # ---------------------------------------------------------------- render
     def tikz(self) -> str:
         for st, data in self.scene.items:
+            if self._hidden(st):
+                continue
             with part(*_names(st)):
                 getattr(self, "_" + st.type)(st, data)
         self._reactions()
@@ -213,7 +276,7 @@ class _Drawing:
                 r = min(1.0, 0.3 * st.length)
                 start = 0.0 if st.rises == "right" else 180 - st.angle
                 end = st.angle if st.rises == "right" else 180.0
-                label = _math(st.angle_label) if st.angle_label else f"${fmt(st.angle, self.d)}^\\circ$"
+                label = _math(st.angle_label) if st.angle_label else f"${decimal(fmt(st.angle, self.d))}^\\circ$"
                 mid = direction((start + end) / 2)
                 self.add(0, f"  \\draw {_xy(p.foot + r * direction(start))} arc[start angle={_n(start)}, end angle={_n(end)}, radius={_n(r)}];",
                          f"  \\node[font=\\small] at {_xy(p.foot + (r + 0.28) * mid)} {{{label}}};")
@@ -227,7 +290,44 @@ class _Drawing:
     def _point(self, st: s.PointStep, data) -> None:
         if st.label:
             p = self.obj(st.id).p
-            self.add(6, f"  \\fill {_xy(p)} circle[radius=1.4pt] node[{st.label_position}, inner sep=2pt] {{{_math(st.label)}}};")
+            side = self._name_side(p, st.label_position)
+            self.add(6, f"  \\fill {_xy(p)} circle[radius=1.4pt] node[{side}, inner sep={_n(self._gap(p, side))}pt] {{{_math(st.label)}}};")
+
+    def _profile(self, st: s.ProfileStep, data) -> None:
+        pts = self.obj(st.id).points
+        self._relief([(a, b, v((b - a)[1], -(b - a)[0])) for a, b in zip(pts, pts[1:])])
+
+    def _relief(self, pieces) -> None:
+        """Hatching along a broken line or an arc, and the line itself in one stroke."""
+        strokes = []
+        for a, b, side in pieces:
+            strokes += hatch(a, b, side)[:-1] if len(strokes) or len(pieces) > 1 else hatch(a, b, side)
+        line = " -- ".join(_xy(p) for p in [pieces[0][0], *(piece[1] for piece in pieces)])
+        with part("hatching"):
+            self.add(0, "  \\draw[black, thin] " + " ".join(f"{_xy(p)} -- {_xy(q)}" for p, q in strokes) + ";")
+        self.add(0, f"  \\draw[black, thick, line join=round] {line};")
+
+    def _track(self, st: s.TrackStep, data) -> None:
+        t = self.obj(st.id)
+        turn = t.end - t.start
+        count = max(2, int(abs(math.radians(turn)) * t.r / 0.2))
+        pts = [t.c + t.r * direction(t.start + turn * i / count) for i in range(count + 1)]
+        out = -1 if t.inside else 1
+        self._relief([(a, b, out * ((a + b) / 2 - t.c)) for a, b in zip(pts, pts[1:])])
+        with part("center"):
+            if wanted("center", st.show_center):
+                self.add(1, f"  \\draw[dashed, thin, gray] {_xy(pts[0])} -- {_xy(t.c)} -- {_xy(pts[-1])};")
+                away = -unit(direction(t.start) + direction(t.end)) if abs(abs(turn) % 360 - 180) > 1 and abs(turn) < 359 else v(0, 1)
+                if st.center_label:
+                    self.add(6, f"  \\fill {_xy(t.c)} circle[radius=1.4pt] node[anchor={_label_anchor(away)}, inner sep=2.5pt] {{{_math(st.center_label)}}};")
+                if st.radius_label:
+                    n = direction(t.start + (90 if turn > 0 else -90))
+                    self.add(6, f"  \\node[anchor={_label_anchor(-n)}, inner sep=2pt, font=\\small] at {_xy(t.c + 0.5 * t.r * direction(t.start))} {{{_math(st.radius_label)}}};")
+        for p, name, sign in ((pts[0], st.labels[0], -1), (pts[-1], st.labels[1], 1)):
+            if name:
+                along = sign * (1 if turn > 0 else -1) * v(-(p - t.c)[1], (p - t.c)[0])
+                along = unit(along) - 0.8 * out * unit(p - t.c)                       # away from the track and its hatching
+                self.add(6, f"  \\fill {_xy(p)} circle[radius=1.4pt] node[anchor={_label_anchor(along)}, inner sep=2.5pt] {{{_math(name)}}};")
 
     def _pivot(self, st: s.PivotStep, data) -> None:
         p = self.obj(st.id).p
@@ -252,7 +352,7 @@ class _Drawing:
     def _block_label_spot(self, b) -> Vec:
         """The block's centre, or the quarter of the block farthest from the arrows drawn on it."""
         arrows = [(o.tail, o.tip) for o in self.scene.objects.values()
-                  if isinstance(o, VectorObj) and o.on == b.id]
+                  if isinstance(o, VectorObj) and o.on == b.id and not self._hidden(o.step)]
         if not any(float(np.hypot(*(t - b.center))) < 0.3 * b.h or float(np.hypot(*(h - b.center))) < 0.3 * b.h
                    for t, h in arrows):
             return b.center
@@ -492,12 +592,12 @@ class _Drawing:
 
     def _trajectory(self, st: s.TrajectoryStep, data) -> None:
         opts = [st.color, "thick"] + (["dashed"] if st.dashed else []) + ([ARROW] if st.arrow else [])
-        pts = " ".join(_xy(v(*p)) for p in st.points)
-        cmd = f"plot[smooth] coordinates {{{pts}}}" if st.smooth else " -- ".join(_xy(v(*p)) for p in st.points)
+        pts = " ".join(_xy(p) for p in data)
+        cmd = f"plot[smooth] coordinates {{{pts}}}" if st.smooth and len(data) > 2 else " -- ".join(_xy(p) for p in data)
         self.add(5, f"  \\draw[{', '.join(opts)}] {cmd};")
 
     def _text(self, st: s.TextStep, data) -> None:
-        self.add(6, f"  \\node[anchor={st.anchor}] at {_xy(v(*st.at))} {{{_text(st.text)}}};")
+        self.add(6, f"  \\node[anchor={st.anchor}] at {_xy(data)} {{{_text(st.text)}}};")
 
     # ---------------------------------------------------------------- scenes
     def _projectile(self, st: s.ProjectileStep, data) -> None:
@@ -553,10 +653,14 @@ class _Drawing:
             out.append(f"  \\draw[dashed, gray] {_xy(c)} circle[radius={_n(st.orbit_radius)}];")
         if st.body_label:
             with part("body"):
-                out.append(f"  \\node[font=\\small] at {_xy(c + v(0, -0.45 * st.body_radius))} {{{_text(st.body_label)}}};")
+                out.append(f"  \\node[font=\\small] at {_xy(c + v(0, -0.45 * st.body_radius))} {{{_text(word(st.body_label))}}};")
         if st.center_label:
+            rays = [270.0]                                                  # the name of the body, then the radii
+            rays += [st.satellite_angle] if st.show_radius else []
+            rays += [st.satellite_angle + (100 if 0 <= st.satellite_angle % 360 <= 110 else -100)] if st.show_body_radius else []
+            clear = max((45, 135, 0, 180, 90), key=lambda a: min(40, *(abs((a - r + 180) % 360 - 180) for r in rays)))
             with part("center"):
-                out.append(f"  \\fill {_xy(c)} circle[radius=1.4pt] node[above right, inner sep=1.5pt] {{{_math(st.center_label)}}};")
+                out.append(f"  \\fill {_xy(c)} circle[radius=1.4pt] node[anchor={_label_anchor(direction(clear))}, inner sep=1.5pt] {{{_math(st.center_label)}}};")
         if st.motion != "none":
             with part("motion"):
                 a = st.satellite_angle + (70 if st.motion == "counterclockwise" else -70)
@@ -566,7 +670,18 @@ class _Drawing:
         radial = unit(p - c)
         if wanted("radius", st.show_radius):
             with part("radius"):
-                out.append(f"  \\draw[thin] {_xy(c)} -- {_xy(p)} node[midway, sloped, above, font=\\small] {{{_math(st.radius_label)}}};")
+                outer = st.show_altitude and not (st.force_label and not self.spec.statement)
+                share = st.body_radius + 0.4 * (st.orbit_radius - st.body_radius) if outer else 0.5 * (
+                    st.body_radius if st.show_altitude else st.orbit_radius)
+                across = v(radial[1], -radial[0]) if st.show_altitude else v(-radial[1], radial[0])
+                out += [f"  \\draw[thin] {_xy(c)} -- {_xy(p)};",
+                        f"  \\node[anchor={_label_anchor(across)}, inner sep=2.5pt, font=\\small] at {_xy(c + share * radial)} {{{_math(st.radius_label)}}};"]
+        if wanted("body_radius", st.show_body_radius):
+            with part("body_radius"):
+                ray = direction(st.satellite_angle + (100 if 0 <= st.satellite_angle % 360 <= 110 else -100))
+                across = v(-ray[1], ray[0]) if ray[1] >= 0 else v(ray[1], -ray[0])
+                out += [f"  \\draw[{{Stealth[length=1.6mm]}}-{{Stealth[length=1.6mm]}}, thin] {_xy(c)} -- {_xy(c + st.body_radius * ray)};",
+                        f"  \\node[anchor={_label_anchor(across)}, inner sep=2.5pt, font=\\small] at {_xy(c + 0.55 * st.body_radius * ray)} {{{_math(st.body_radius_label)}}};"]
         if wanted("altitude", st.show_altitude):
             with part("altitude"):
                 surface = c + st.body_radius * radial
@@ -582,7 +697,7 @@ class _Drawing:
                 t = v(-radial[1], radial[0]) * (1 if st.motion != "clockwise" else -1)
                 out.append(f"  \\draw[blue!75!black, very thick, {ARROW}] {_xy(p)} -- {_xy(p + 1.2 * t)} "
                            f"node[anchor={_label_anchor(t)}, inner sep=2pt] {{{_math(st.velocity_label)}}};")
-        if st.force_label:
+        if st.force_label and not self.spec.statement:
             free = v(radial[1], -radial[0]) if st.show_altitude else v(-radial[1], radial[0])       # not on the altitude
             with part("force"):
                 out.append(f"  \\draw[red!80!black, very thick, {ARROW}] {_xy(p)} -- {_xy(p - 0.9 * radial)} "
@@ -613,7 +728,7 @@ class _Drawing:
     def _reactions(self) -> None:
         beams = self.scene.facts.get("beams", {})
         drawn = [b for b in beams if self.obj(b).step.show_reactions and beams[b].get("status") == "solved"]
-        if not drawn:
+        if not drawn or self.spec.statement:
             return
         sizes = [r["magnitude"] for b in drawn for r in beams[b]["reactions"].values() if r["magnitude"] > 1e-9]
         scale = self.config.force_scale or (self.scene.force_scale if self.scene.force_scale != 1.0 else
@@ -643,6 +758,8 @@ class _Drawing:
 
     def _support_name(self, sid: str) -> str:
         at = self.obj(sid).step.at
+        if not isinstance(at, str):
+            return safe_math(sid)
         point = self.scene.objects.get(at)
         if point is not None and getattr(point.step, "label", None):
             return safe_math(point.step.label)

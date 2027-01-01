@@ -10,7 +10,7 @@ from typing import Annotated, List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 Name = Annotated[str, Field(min_length=1, max_length=12, pattern=r"^[A-Za-z][A-Za-z0-9_']*$")]
 
@@ -103,7 +103,7 @@ class BeamShow(Spec):
     max_moment: bool = Field(True, description="Mark the maximum moment, its value and position.")
 
 
-class BeamSpec(Spec):
+class BeamSpec(FigureSpec):
     title: Optional[str] = Field(None, max_length=80)
     length: float = Field(..., gt=0, le=1000)
     length_unit: Literal["m", "cm", "mm", "ft", "in"] = "m"
@@ -127,7 +127,6 @@ class BeamSpec(Spec):
     )
     shear_symbol: str = Field("V", pattern=r"^[A-Za-z]$", description="Letter of the shear force (V, or T "
                               "in French courses).")
-    decimal_sign: Literal[".", ","] = Field(".", description="Decimal sign of the numbers on the figure.")
     decimals: int = Field(2, ge=0, le=4)
 
     @field_validator("title")

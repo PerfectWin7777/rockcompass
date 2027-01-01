@@ -21,7 +21,7 @@ from typing import Dict, List, Literal, Optional, Union
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 MAX_GENES = 3
 COLORS_PHEN = ("blue", "orange", "green", "purple", "teal", "red", "brown", "magenta", "gray")
@@ -64,7 +64,7 @@ class PunnettShow(Spec):
 Genotype = Union[str, List[List[str]]]
 
 
-class PunnettSpec(Spec):
+class PunnettSpec(FigureSpec):
     """A cross between two parents."""
 
     title: Optional[str] = Field(None, max_length=80)

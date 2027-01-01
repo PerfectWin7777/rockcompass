@@ -16,7 +16,7 @@ from typing import List, Literal, Optional
 from pydantic import Field, field_validator, model_validator
 
 from ...render.escape import safe_text
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 BAR_DIAMETERS = [6, 8, 10, 12, 14, 16, 20, 25, 32, 40]
 
@@ -92,7 +92,7 @@ class ConcreteShow(Spec):
     steel_area: bool = Field(False, description="Computed steel area and stirrup count written on the figure.")
 
 
-class ReinforcedConcreteSpec(Spec):
+class ReinforcedConcreteSpec(FigureSpec):
     element: Literal["beam", "column", "footing"]
     view: Literal["section", "elevation", "section_and_elevation", "plan", "section_and_plan"] = "section"
     title: Optional[str] = Field(None, max_length=80)
@@ -120,7 +120,6 @@ class ReinforcedConcreteSpec(Spec):
     show: ConcreteShow = Field(default_factory=ConcreteShow)
     bar_notation: Literal["phi", "HA", "H", "T"] = Field(
         "phi", description="How bars are written: '3 Ø14', '3 HA 14' (France), '3H14' or '3T14' (UK).")
-    decimal_sign: Literal[".", ","] = Field(".", description="Decimal sign of the numbers on the figure.")
 
     @field_validator("element", mode="before")
     @classmethod

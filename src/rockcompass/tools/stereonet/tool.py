@@ -11,6 +11,7 @@ from ...registry import register
 from ...render.escape import safe_text
 from ...scene import Cell, P, Scene, Table
 from ...style import ink, part, restored, stack, table_cell, wanted
+from ...words import colon, comma, decimal, word
 from .._base import BaseTool
 from .engine import (
     auto_levels, compute, density_grid, facts, fmt_line, fmt_plane, great_circle, line_labels, marching_squares,
@@ -161,10 +162,10 @@ class _Net:
                             closed = abs(line[0][0] - line[-1][0]) < 1e-7 and abs(line[0][1] - line[-1][1]) < 1e-7
                             scene.draw(_poly(line[:-1] if closed else line, R, closed),
                                        f"{color}!{shade}!white, line width={width:.2f}pt, line join=round")
-            text = ", ".join(f"{v:g}" for v in levels)
+            text = (" ; " if comma() else ", ").join(decimal(f"{v:g}") for v in levels)
             with part("contours", d.label or f"set_{i + 1}"), ink("contours"):
                 sample = symbol("plane", color + "!70!white")
-            legend.append([sample, Cell(rf"Contours {text} $\times$ uniform (max {dmax:.1f})",
+            legend.append([sample, Cell(rf"{word('Contours')} {text} $\times$ {word('uniform')} (max {decimal(f'{dmax:.1f}')})",
                                         span=2, spec="l")])
 
     def planes(self) -> None:
@@ -253,30 +254,30 @@ class _Net:
         st_mode = spec.statement
         rows: List[List] = []
         names = plane_labels(spec)
-        head = "dip dir./dip" if spec.notation == "dip_direction/dip" else "strike/dip (RHR)"
+        head = word("dip dir./dip" if spec.notation == "dip_direction/dip" else "strike/dip (RHR)")
 
         def title(text: str) -> List:
             return [Cell(text, span=3, spec="@{}l")]
 
         if spec.planes:
-            rows.append(title(rf"\textbf{{Planes}} ({head})"))
+            rows.append(title(rf"\textbf{{{word('Planes')}}} ({head})"))
             for i, p in enumerate(spec.planes):
                 with part("planes", names[i]):
                     color = COLORS[self.colors[f"p{i}"]]
                     mode = p.draw or spec.plane_style
                     sym = "" if st_mode else symbol("dot", color) if mode == "pole" else symbol("plane", color)
                     pt, pp = pole_of_plane(p.dip_direction, p.dip)
-                    pole = "pole " + (BLANK if st_mode else fmt_line(pt, pp))
+                    pole = word("pole") + " " + (BLANK if st_mode else fmt_line(pt, pp))
                     rows.append([sym, rf"\textbf{{{_tex(names[i], 12)}}} {fmt_plane(p.dip_direction, p.dip, spec.notation)}",
                                  pole])
         if spec.lines:
-            rows.append(title(r"\textbf{Lines} (trend/plunge)"))
+            rows.append(title(rf"\textbf{{{word('Lines')}}} ({word('trend/plunge')})"))
             for i, (ln, name) in enumerate(zip(spec.lines, line_labels(spec))):
                 with part("measured_lines", name):
                     sym = "" if st_mode else symbol("triangle", COLORS[self.colors[f"l{i}"]])
                     rows.append([sym, rf"\textbf{{{_tex(name, 12)}}} {fmt_line(ln.trend, ln.plunge)}", ""])
         if lay.intersections:
-            rows.append(title(r"\textbf{Intersections} (trend/plunge, angle)"))
+            rows.append(title(rf"\textbf{{{word('Intersections')}}} ({word('trend/plunge')}, {word('angle')})"))
             for it in lay.intersections:
                 with part("intersections", it.name):
                     sym = "" if st_mode else symbol("diamond", "black!85")
@@ -284,39 +285,39 @@ class _Net:
                     if st_mode:
                         value = BLANK
                     elif it.trend is None:
-                        value = "parallel"
+                        value = word("parallel")
                     else:
                         value = rf"{fmt_line(it.trend, it.plunge)}, {it.angle:.0f}$^\circ$"
                     rows.append([sym, rf"\textbf{{{it.name}}} = {pair}", value])
         for i, (d, st) in enumerate(zip(spec.datasets, lay.stats)):
             with part("sets", d.label or f"set_{i + 1}"):
                 color = COLORS[self.colors[f"d{i}"]]
-                name = _tex(d.label or f"Set {i + 1}", 30)
-                what = "poles of planes" if d.kind == "planes" else "lines"
+                name = _tex(d.label or f"{word('Set')} {i + 1}", 30)
+                what = word("poles of planes" if d.kind == "planes" else "lines")
                 with part("points"):
                     sym = "" if st_mode else symbol(d.marker, color, 0.065)
-                rows.append([sym, Cell(rf"\textbf{{{name}}}: {st.n} {what}", span=2, spec="l")])
+                rows.append([sym, Cell(rf"\textbf{{{name}}}{colon()} {st.n} {what}", span=2, spec="l")])
                 mt, mp = trend_plunge(st.mean)
                 if d.mean or d.cone:
                     if d.kind == "planes":
                         dd, dip = plane_of_pole(mt, mp)
-                        value = BLANK if st_mode else (rf"pole {fmt_line(mt, mp)}, plane "
+                        value = BLANK if st_mode else (rf"{word('pole')} {fmt_line(mt, mp)}, {word('plane')} "
                                                        rf"{fmt_plane(dd, dip, spec.notation)}")
                     else:
                         value = BLANK if st_mode else fmt_line(mt, mp)
                     with part("mean"):
                         sym = "" if st_mode else symbol("mean", color, 0.09)
-                    rows.append([sym, "Mean", value])
+                    rows.append([sym, word("Mean"), value])
                     if not st_mode and st.kappa is not None:
-                        kappa = r"$\infty$" if math.isinf(st.kappa) else f"{st.kappa:.1f}"
-                        rows.append([None, "", rf"$k$ = {kappa}, $\alpha_{{95}}$ = {st.alpha95:.1f}$^\circ$"])
+                        kappa = r"$\infty$" if math.isinf(st.kappa) else decimal(f"{st.kappa:.1f}")
+                        rows.append([None, "", rf"$k$ = {kappa}, $\alpha_{{95}}$ = {decimal(f'{st.alpha95:.1f}')}$^\circ$"])
                 if d.girdle:
                     gt, gp = trend_plunge(st.eigenvectors[2])
                     dd, dip = plane_of_pole(gt, gp)
-                    value = BLANK if st_mode else (rf"axis {fmt_line(gt, gp)}, plane {fmt_plane(dd, dip, spec.notation)}")
+                    value = BLANK if st_mode else (rf"{word('axis')} {fmt_line(gt, gp)}, {word('plane')} {fmt_plane(dd, dip, spec.notation)}")
                     with part("girdle", "girdle_axis"):
                         sym = "" if st_mode else symbol("star", color, 0.09)
-                    rows.append([sym, r"Girdle, $\beta$", value])
+                    rows.append([sym, word("Girdle") + r", $\beta$", value])
         return rows
 
     def data_lists(self) -> List[str]:
@@ -329,8 +330,8 @@ class _Net:
             else:
                 vals = [fmt_plane(v[keys[0]], v[keys[1]], self.spec.notation) for v in d.values]
             shown = vals[:80]
-            more = f" (and {len(vals) - 80} more)" if len(vals) > 80 else ""
-            out.append(rf"\textbf{{{_tex(d.label or f'Set {i + 1}', 30)}}}: " + ", ".join(shown) + more)
+            more = f" ({word('and {0} more').format(len(vals) - 80)})" if len(vals) > 80 else ""
+            out.append(rf"\textbf{{{_tex(d.label or word('Set') + f' {i + 1}', 30)}}}{colon()} " + ", ".join(shown) + more)
         return out
 
     def draw(self) -> Scene:
@@ -351,7 +352,7 @@ class _Net:
         net_name = "Schmidt net (equal-area)" if spec.net == "schmidt" else "Wulff net (equal-angle)"
         below = -R - (0.75 if spec.show.azimuths else 0.3)
         with part("net_name"):
-            scene.node((0, below), f"{net_name}, {spec.hemisphere} hemisphere",
+            scene.node((0, below), f"{word(net_name)}, {word(spec.hemisphere + ' hemisphere')}",
                        "font=\\footnotesize\\sffamily, text=black!65, anchor=north")
         shown = wanted("table", spec.show.table)
         rows = self.table() if shown else []

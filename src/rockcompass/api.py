@@ -16,6 +16,7 @@ from .registry import all_tools, get_tool
 from .style import Element, Style, Styling, drawn, split_style, undrawn_names, unknown_message, unknown_names
 from .scene import Scene
 from .scene.reader import TikzReadError, from_tikz
+from .words import locale_context
 
 SpecInput = Union[Mapping[str, Any], str, BaseModel]
 LayoutInput = Union[Layout, Mapping[str, Any], str, None]
@@ -193,7 +194,7 @@ def _build(
     style: Optional[Style] = None,
 ) -> Figure:
     """Draw a validated specification with one engine, font size, picture scale and drawing scale cap."""
-    with capped_scales(scale_cap) as drawing_scales, layout_context(scale, font_size, stacked):
+    with capped_scales(scale_cap) as drawing_scales, layout_context(scale, font_size, stacked), locale_context(validated):
         own_tikz = figure_tool.own_tikz()
         tikz, active = None, Styling(style)
         if own_tikz or not figure_tool.has_scene():

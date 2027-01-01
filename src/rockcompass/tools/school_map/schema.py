@@ -16,7 +16,7 @@ from typing import List, Literal, Optional, Union
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 COLORS = {
     "gray": "gray!45", "yellow": "yellow!55", "orange": "orange!55", "red": "red!45", "green": "green!40",
@@ -118,7 +118,7 @@ class MapShow(Spec):
     legend: bool = Field(True, description="Legend of the numbered places under the map.")
 
 
-class SchoolMapSpec(Spec):
+class SchoolMapSpec(FigureSpec):
     """An outline map for a geography lesson, a test or its correction."""
 
     map: Literal["world", "africa", "cameroon"] = Field(..., description="Base map.")

@@ -16,7 +16,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 DENSITY = {"steel": 7850, "S235": 7850, "C35": 7850, "cast_iron": 7200, "aluminium": 2700, "brass": 8500,
            "bronze": 8800, "plastic": 1200}
@@ -138,7 +138,7 @@ class MechShow(Spec):
     mass: bool = Field(True, description="Mass in the title block; false leaves it for the student.")
 
 
-class MechanicalDrawingSpec(Spec):
+class MechanicalDrawingSpec(FigureSpec):
     name: str = Field("Part", max_length=40, description="Name of the part (title block).")
     material: Literal["steel", "S235", "C35", "cast_iron", "aluminium", "brass", "bronze", "plastic"] = "steel"
     base: Base
@@ -151,7 +151,6 @@ class MechanicalDrawingSpec(Spec):
     section: bool = Field(False, description="The front view becomes the section A-A by the middle plane, "
                                              "marked on the top view.")
     show: MechShow = Field(default_factory=MechShow)
-    decimal_sign: Literal[".", ","] = Field(".", description="Decimal sign of the numbers on the figure.")
 
     @field_validator("material", mode="before")
     @classmethod

@@ -38,7 +38,7 @@ and its solution come from the same numbers.
 | `footing_width`, `footing_depth` | strip footings of a foundation plan, m | 0.60, 0.30 |
 | `show` | `dimensions`, `room_names`, `areas`, `opening_widths`, `north` | all `true` but `opening_widths` |
 | `title` | title over the plan; default "Floor plan" or "Foundation plan" | none |
-| `decimal_sign` | `"."` or `","` | `"."` |
+| `decimal_sign` | `"."` or `","` | `","` in French, `"."` in English |
 
 An opening is `{"room", "side", "position", "width", "type", "hinge",
 "opens_inside", "sill", "height"}`:
@@ -60,6 +60,12 @@ Accepted aliases: `nord`, `sud`, `est`, `ouest`, `top`, `bottom`, `left`,
 `right` for the sides; `porte`, `fenetre`, `porte_fenetre`, `patio_door` for
 the types; `gauche`, `droite` for the hinge; `fondations`, `foundation_plan`
 for the figure.
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## The figure
 

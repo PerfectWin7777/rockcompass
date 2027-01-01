@@ -13,6 +13,7 @@ import math
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from ...words import decimal
 from .templates import TEMPLATES, FieldDef, Piece, Template, Vec, satisfied
 
 SQ3 = math.sqrt(3.0) / 2.0
@@ -240,7 +241,7 @@ def fmt_pct(v: float) -> str:
     r = round(v, 1)
     if abs(r - round(r)) < 1e-9:
         return str(int(round(r)))
-    return f"{r:.1f}"
+    return decimal(f"{r:.1f}")
 
 
 def composition_text(tpl: Template, p: Placed, mixed: bool = False) -> str:

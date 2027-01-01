@@ -34,6 +34,12 @@ written under the map with each term in the colour of its group.
 Give either `expression` or `minterms`. With four variables A, B, C, D, the
 rows are AB = 00, 01, 11, 10 and the columns CD = 00, 01, 11, 10.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## What is computed
 
 `facts` gives the minterms, maxterms and don't-cares, the canonical forms,

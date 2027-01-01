@@ -5,6 +5,7 @@ from typing import List
 
 import numpy as np
 
+from .._order import ordered
 from . import engine as g
 from . import schema as s
 
@@ -306,7 +307,8 @@ def _defined_ids(st) -> List[str]:
 
 def build(spec) -> g.Scene:
     builder = Builder()
-    for index, st in enumerate(spec.steps):
+    for rank, st in ordered(spec.steps):
+        index = rank - 1
         try:
             if isinstance(st, DRAW_STEPS):
                 builder.check_draw(st)

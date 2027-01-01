@@ -12,6 +12,7 @@ from ...drafting import Drawing, NumberFormat, choose_scale, paper_factor, pt, s
 from ...registry import register
 from ...style import part, symbol_name, wanted
 from ...render.escape import safe_text
+from ...words import word
 from .._base import BaseTool
 from .catalog import FAMILY_NAMES, Profile, parse
 from .schema import SteelProfileSpec
@@ -25,7 +26,7 @@ class _Sheet:
     def __init__(self, spec: SteelProfileSpec):
         self.spec = spec
         self.d = Drawing()
-        self.nf = NumberFormat(spec.decimal_sign)
+        self.nf = NumberFormat(spec.sign)
 
     def mm(self, value: float) -> str:
         return self.nf.num(value, 1)
@@ -70,7 +71,7 @@ class _Sheet:
         y -= 0.5
         if own_scale:
             with part("scale"):
-                d.put_text((ox + W / 2, y), f"(scale {scale_fraction(own_scale)})", "north", r"\footnotesize")
+                d.put_text((ox + W / 2, y), f"({word('scale')} {scale_fraction(own_scale)})", "north", r"\footnotesize")
             y -= 0.42
         if wanted("properties", show.properties):
             u = r"\,"
@@ -182,13 +183,13 @@ class SteelProfileTool(BaseTool):
         if spec.title:
             title = safe_text(spec.title, 80)
         else:
-            title = "Cross-sections, dimensions in mm" if spec.show.dimensions else "Cross-sections"
+            title = word("Cross-sections, dimensions in mm" if spec.show.dimensions else "Cross-sections")
         center = (x - GAP) / 2
         top = max_h * k + 1.0
         with part("title"):
             sheet.d.put_text((center, top + 0.45), rf"\textbf{{{title}}}", "south", r"\small")
         with part("scale"):
-            sheet.d.put_text((center, top), f"Scale {scale_fraction(scale)}", "south", r"\footnotesize")
+            sheet.d.put_text((center, top), f"{word('Scale')} {scale_fraction(scale)}", "south", r"\footnotesize")
         return sheet.d.to_tikz()
 
     def facts(self, spec: SteelProfileSpec) -> Dict[str, Any]:

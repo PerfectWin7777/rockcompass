@@ -38,6 +38,12 @@ scale, written under its name.
 | `radii` | `false` | the root radius r (r1 for channels and angles) |
 | `properties` | `false` | A, mass, Iy, Iz and Wel,y written under each section |
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Catalogue
 
 | Series | Designations |

@@ -43,11 +43,17 @@ bags. A statement, its figure and its solution come from the same numbers.
 | `cement_bag` | mass of a bag of cement in kg | 50 |
 | `units_per_m2` | masonry units per m² of wall; 12.5 for 20 × 40 cm blocks when not given; give it for bricks | none |
 | `title` | title under the figure; default "Section through the wall foundation" | none |
-| `decimal_sign` | `"."` or `","` | `"."` |
+| `decimal_sign` | `"."` or `","` | `","` in French, `"."` in English |
 
 Accepted aliases: `agglos`, `parpaings`, `hollow_blocks` for `blocks`;
 `briques` for `bricks`; `stone`, `moellons` for `rubble`; `beton` for
 `concrete`; `numbered` for `numbers`.
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## The figure
 

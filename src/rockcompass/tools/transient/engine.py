@@ -10,6 +10,12 @@ from . import schema as s
 Curve = Callable[[float], float]
 
 
+def _voltages_only(sc: Any) -> bool:
+    """tau alone is enough for the voltages of an RC circuit: neither R nor C is needed."""
+    return (sc.type == "rc" and sc.time_constant is not None and sc.resistance is None and sc.capacitance is None
+            and not sc.other_resistances and sc.discharge_resistance is None and set(sc.curves) <= {"u_C", "u_R"})
+
+
 def _tau(spec: Any, sc: Any, r: Any, other: str, r_name: str) -> Tuple[float, float, float, Any]:
     """(tau, R, C or L, the name computed) from any two of the three."""
     x = getattr(sc, other)
@@ -19,6 +25,8 @@ def _tau(spec: Any, sc: Any, r: Any, other: str, r_name: str) -> Tuple[float, fl
         require(spec.qualitative, **{r_name: r, other: x})
         r, x = r or 1000.0, x or (1e-6 if rc else 0.1)
         tau = r * x if rc else x / r
+    elif _voltages_only(sc):
+        r, x = r or 1000.0, tau / 1000.0                            # any pair: the voltages do not depend on it
     elif x is None:
         require(spec.qualitative, **{r_name: r})
         r = r or 1000.0
@@ -89,6 +97,9 @@ def rc(spec: Any) -> Dict[str, Any]:
                       "u_C_at_tau_V": sig(u(tau)), "charge_at_99_percent_after_s": sig(tau * math.log(100)),
                       "largest_charge_C": sig(C * E), "energy_stored_J": sig(0.5 * C * E * E),
                       "half_life_s": sig(tau * math.log(2))})
+        if _voltages_only(sc):
+            for name in ("largest_current_A", "largest_charge_C", "energy_stored_J"):
+                del facts[name]
         if both and R2 != R:
             facts["discharge_time_constant_s"] = sig(tau2)
         if computed:

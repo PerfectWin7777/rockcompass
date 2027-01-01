@@ -330,7 +330,7 @@ def test_axes_and_unit_vectors_are_drawn():
 
 # ------------------------------------------------------------------ validation
 @pytest.mark.parametrize("steps,message", [
-    ([{"type": "midpoint", "id": "M", "of": ["A", "Z"]}], "not defined by an earlier step"),
+    ([{"type": "midpoint", "id": "M", "of": ["A", "Z"]}], "is not defined: give it"),
     (CUBE + [{"type": "cube", "id": "c2", "side": 1, "names": list("ABCDEFGH")}], "already defined"),
     (CUBE + [{"type": "intersection", "id": "I", "line": ["A", "B"], "with": ["D", "C"]}], "parallel"),
     ([{"type": "point", "id": n, "at": at} for n, at in

@@ -7,6 +7,7 @@ from typing import Any, Dict, List
 from ...registry import register
 from ...style import Parts, current, part, ruled, symbol_name, table_cell, wanted
 from ...render.escape import safe_text
+from ...words import word
 from .._base import BaseTool
 from .boolean import parse, pos_tex, sop_tex, to_tex, var_tex
 from .engine import columns, facts, table
@@ -91,7 +92,7 @@ class _Table:
                 written = to_tex(parse(o.expression, self.order)) if o.expression else None
                 if show.minimal and sop_tex(f.sop(), self.order) != written:
                     below.append(("simplified",
-                                  rf"${nm} = {sop_tex(f.sop(), self.order)}$ \textcolor{{black!55}}{{(simplified)}}"))
+                                  rf"${nm} = {sop_tex(f.sop(), self.order)}$ \textcolor{{black!55}}{{({word('simplified')})}}"))
                 if show.pos:
                     below.append(("product_of_sums", rf"${nm} = {pos_tex(f.pos_cover(), self.order)}$ "
                                                      r"\textcolor{black!55}{(product of sums)}"))

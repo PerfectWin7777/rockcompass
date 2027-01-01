@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 from ...registry import register
 from ...style import Parts, ink, part, ruled, table_cell, wanted
 from ...render.escape import safe_text
+from ...words import colon, sentence, word
 from .._base import BaseTool
 from ..stereonet.schema import COLORS, parse_color
 from .engine import MODE_NAMES, Layout, Problem, analyse, facts, genotype_label, roman
@@ -186,9 +187,9 @@ class _Tree:
                            "{" + self.table() + "};")
         elif spec.inheritance and not spec.statement:
             info = self.analysis[spec.inheritance]
-            txt = "Mode of inheritance: " + MODE_NAMES[spec.inheritance]
+            txt = word("Mode of inheritance") + colon() + " " + word(MODE_NAMES[spec.inheritance])
             if not info["possible"]:
-                txt += r" \textendash{} this tree cannot be explained by it: " + safe_text(info["reason"])
+                txt += r" \textendash{} " + word("this tree cannot be explained by it") + colon() + " " + safe_text(sentence(info["reason"]))
             with part("mode"):
                 out.append(rf"\node[anchor=north west, font=\footnotesize\sffamily, inner sep=0pt, align=flush left, text width={max(xmax + 1.4, 8):.2f}cm] "
                            rf"at (-1.4,{y_low:.3f}) {{{txt}}};")
@@ -198,20 +199,20 @@ class _Tree:
     def legend(self, x0: float) -> List[str]:
         spec = self.spec
         ppl = spec.individuals
-        trait = safe_text(spec.trait) if spec.trait else "the trait"
+        trait = safe_text(spec.trait) if spec.trait else word("the trait")
         items = []
         sexes = [sx for sx in ("male", "female", "unknown") if any(p.sex == sx for p in ppl)]
         names = {"male": "male", "female": "female", "unknown": "sex unknown"}
         for sx in sexes:
-            items.append((sx, False, False, False, f"unaffected {names[sx]}"))
+            items.append((sx, False, False, False, word(f"unaffected {names[sx]}")))
         for sx in sexes:
             if any(p.sex == sx and p.affected for p in ppl):
-                items.append((sx, True, False, False, f"{names[sx]} with {trait}"))
+                items.append((sx, True, False, False, word(names[sx] + " with {0}").format(trait)))
         for sx in sexes:
             if any(p.sex == sx and p.carrier for p in ppl):
-                items.append((sx, False, True, False, f"carrier {names[sx]}"))
+                items.append((sx, False, True, False, word(f"carrier {names[sx]}")))
         if any(p.deceased for p in ppl):
-            items.append(("unknown" if not sexes else sexes[0], False, False, True, "deceased"))
+            items.append(("unknown" if not sexes else sexes[0], False, False, True, word("deceased")))
         out = Parts()
         y = 0.25
         for sx, aff, car, dec, text in items:
@@ -222,17 +223,17 @@ class _Tree:
             with part("proband"):
                 out.append(rf"\draw[-{{Stealth[length=2mm]}}, line width=1pt] ({x0 - 0.25:.3f},{y - 0.12:.3f}) -- "
                            rf"({x0 + 0.15:.3f},{y + 0.12:.3f});")
-            out.append(rf"\node[anchor=west, font=\footnotesize\sffamily] at ({x0 + 0.35:.3f},{y:.3f}) {{proband}};")
+            out.append(rf"\node[anchor=west, font=\footnotesize\sffamily] at ({x0 + 0.35:.3f},{y:.3f}) {{{word('proband')}}};")
         return out
 
     def table(self) -> str:
         rows = [r"\begin{tabular}{@{}l l p{9cm}@{}}",
-                r"\textbf{Mode of inheritance} & \textbf{Possible} & \textbf{Why not}" + r" \\", r"\hline"]
+                " & ".join(rf"\textbf{{{word(t)}}}" for t in ("Mode of inheritance", "Possible", "Why not")) + r" \\", r"\hline"]
         for m in MODES:
             info = self.analysis[m]
-            ok = "yes" if info["possible"] else "no"
-            why = "" if info["possible"] else safe_text(info["reason"])
-            rows.append(" & ".join(table_cell(t, "analysis", f"mode_{m}") for t in (MODE_NAMES[m], ok, why)) + r" \\")
+            ok = word("yes" if info["possible"] else "no")
+            why = "" if info["possible"] else safe_text(sentence(info["reason"]))
+            rows.append(" & ".join(table_cell(t, "analysis", f"mode_{m}") for t in (word(MODE_NAMES[m]), ok, why)) + r" \\")
         rows.append(r"\end{tabular}")
         return ruled("\n".join(rows))
 

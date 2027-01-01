@@ -59,7 +59,7 @@ A charged particle between two parallel plates, then in a straight line to a scr
 | `gap` | number (> 0) |  | Distance d between the plates. |
 | `length` | number (> 0) |  | Length L of the plates. |
 | `screen_distance` | number (≥ 0) |  | Distance D from the end of the plates to the screen; no screen when omitted. |
-| `screen` | true/false |  | Draw a screen (a qualitative figure without distances). |
+| `screen` | true/false |  | Draw a screen (a qualitative figure without distances). Drawn by itself when `show.deflections` is asked for in a qualitative figure. |
 | `positive_plate` | `top`, `bottom` | `top` |  |
 | `gun` | true/false | `false` | Draw the plates that accelerate the particle. |
 | `length_unit` | `m`, `cm`, `mm`, `um` | `cm` |  |

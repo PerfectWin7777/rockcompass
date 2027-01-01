@@ -21,11 +21,17 @@ to falls, the length and pitch of a rafter. Quote the numbers given by
 | `labels` | `numbers` (the student names the parts), `names` (lesson, solution) or `none` | `numbers` |
 | `dimensions` | usual dimensions (cm for floors, m for the truss) | `true` |
 | `title` | title under the figure; leave it out when the statement has its own caption | none |
-| `decimal_sign` | `"."` or `","` | `"."` |
+| `decimal_sign` | `"."` or `","` | `","` in French, `"."` in English |
 
 Accepted aliases of `kind`: `hollow_block_floor`, `beam_and_block_floor`,
 `solid_slab`, `wood_floor`, `roof_terrace`, `king_post_truss`, `roof_truss`.
 A field that belongs to another kind, such as `span` on a floor, is refused.
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## Rib-and-block floor (`rib_and_block_floor`)
 

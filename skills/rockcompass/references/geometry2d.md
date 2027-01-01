@@ -28,8 +28,8 @@ angles, areas, line equations.
 }
 ```
 
-Steps run in order. A construction step defines one or more named objects (a
-point, a line or a circle); later steps refer to them by id. Drawing steps are
+A construction step defines one or more named objects (a point, a line or a
+circle); the other steps refer to them by id, before or after them. Drawing steps are
 drawn in the order given, so put filled shapes first and points last.
 
 Ids start with a letter and may contain letters, digits, `_` and `'`, for
@@ -114,6 +114,12 @@ of `c1` to the centre of `c2`.
 `dashed`, `dotted`, `dashdotted`), and for polygons, circles and sectors
 `fill`, `opacity` and `hatch` (`north east lines`, `north west lines`,
 `crosshatch`, `grid`, `dots`).
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## Rules checked before drawing
 

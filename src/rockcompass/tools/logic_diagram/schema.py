@@ -4,7 +4,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from ..truth_table.boolean import LogicError, function_from_spec, parse, variables_of
 from ..truth_table.schema import Output
 
@@ -15,7 +15,7 @@ class LogicShow(Spec):
     rails: bool = Field(True, description="Input rails with their complements; false gives a terminal per input.")
 
 
-class LogicDiagramSpec(Spec):
+class LogicDiagramSpec(FigureSpec):
     """The expressions of the outputs and how to draw their gates."""
 
     title: Optional[str] = Field(None, max_length=80)

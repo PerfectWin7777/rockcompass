@@ -14,13 +14,14 @@ from ...drafting import NumberFormat
 from ...registry import register
 from ...style import Parts, part, ruled, swatch, table_cell, wanted
 from ...render.escape import safe_text
+from ...words import word
 from .._base import BaseTool
 from .engine import Schedule, build_pert, calendar_days, compute_schedule, layered_layout, workload_profile
 from .schema import ProjectScheduleSpec
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
           "October", "November", "December"]
-DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"]
+DAY_LETTERS = "MTWTFSS"
 UNIT_TITLES = {"days": "Days", "weeks": "Weeks", "hours": "Hours", "months": "Months"}
 SEP = r" \quad "
 START, END = "\x00start", "\x00end"
@@ -55,7 +56,7 @@ class _Figure:
         self.spec = spec
         self.show = spec.show
         self.s: Schedule = compute_schedule(spec)
-        self.fmt = NumberFormat(spec.decimal_sign)
+        self.fmt = NumberFormat(spec.sign)
 
     def n(self, value: float) -> str:
         return self.fmt.num(value, 2)
@@ -67,16 +68,16 @@ class _Figure:
         has_labels = wanted("descriptions", show.labels) and any(t.label for t in spec.tasks)
         cols, head = [], []
         if spec.rank_column:
-            cols.append("c"); head.append(table_cell(r"\textbf{Rank}", "header"))
-        cols.append("c"); head.append(table_cell(r"\textbf{Task}", "header"))
+            cols.append("c"); head.append(table_cell(rf"\textbf{{{word('Rank')}}}", "header"))
+        cols.append("c"); head.append(table_cell(rf"\textbf{{{word('Task')}}}", "header"))
         if has_labels:
-            cols.append("p{5.2cm}"); head.append(table_cell(r"\textbf{Description}", "header"))
-        cols.append("c"); head.append(table_cell(r"\textbf{Predecessors}", "header"))
+            cols.append("p{5.2cm}"); head.append(table_cell(rf"\textbf{{{word('Description')}}}", "header"))
+        cols.append("c"); head.append(table_cell(rf"\textbf{{{word('Predecessors')}}}", "header"))
         cols.append("c")
-        head.append(table_cell(rf"\begin{{tabular}}{{@{{}}c@{{}}}}\textbf{{Duration}}\\\textbf{{({spec.duration_unit})}}"
+        head.append(table_cell(rf"\begin{{tabular}}{{@{{}}c@{{}}}}\textbf{{{{{word('Duration')}}}}}\\\textbf{{({word(spec.duration_unit)})}}"
                                r"\end{tabular}", "header"))
         if has_workers:
-            cols.append("c"); head.append(table_cell(r"\textbf{Workers}", "header"))
+            cols.append("c"); head.append(table_cell(rf"\textbf{{{word('Workers')}}}", "header"))
         rows = []
         for t in spec.tasks:
             cells = []
@@ -156,10 +157,10 @@ class _Figure:
                                rf"at ({mx:.2f},{my:.2f}) {{{text}}};")
         bottom = min([coords[n][1] * sy - r for n in net.nodes]
                      + [y * sy for pts in bends.values() for _, y in pts]) - 0.45
-        legend = [r"Event: number at the top; earliest date (bottom left); latest date (bottom right)"] \
+        legend = [word("Event: number at the top; earliest date (bottom left); latest date (bottom right)")] \
             if wanted("dates", show.dates) else []
         if any(a.task is None for a in net.arcs):
-            legend.append(swatch(r"\tikz\draw[dashed, ->] (0,0) -- (0.6,0);", "dummy_tasks") + " dummy task")
+            legend.append(swatch(r"\tikz\draw[dashed, ->] (0,0) -- (0.6,0);", "dummy_tasks") + " " + word("dummy task"))
         if legend:
             with part("legend"):
                 out.append(rf"\node[anchor=north west, font=\scriptsize] at ({-r:.2f},{bottom:.2f}) {{{SEP.join(legend)}}};")
@@ -197,7 +198,7 @@ class _Figure:
                 x, y = coords[n]
                 X, Y = x * sx, y * sy
                 lw = "1.3pt" if (n in crit or (critical and n in (START, END))) else "0.7pt"
-                title = {START: "Start", END: "End"}.get(n) or _tex(n)
+                title = word({START: "Start", END: "End"}[n]) if n in (START, END) else _tex(n)
                 out.append(rf"\node[draw, line width={lw}, minimum width={w}cm, minimum height={h}cm, inner sep=0pt] "
                            rf"({names[n]}) at ({X:.2f},{Y:.2f}) {{}};")
                 out.append(rf"\draw[line width=0.5pt] ({X - w / 2:.2f},{Y:.2f}) -- ({X + w / 2:.2f},{Y:.2f}); "
@@ -228,7 +229,7 @@ class _Figure:
                          + [y * sy for pts in bends.values() for _, y in pts]) - 0.45
             with part("legend"):
                 out.append(rf"\node[anchor=north west, font=\scriptsize] at ({-w / 2:.2f},{bottom:.2f}) "
-                           r"{Task: name at the top; earliest start (bottom left); latest start (bottom right)};")
+                           "{" + word("Task: name at the top; earliest start (bottom left); latest start (bottom right)") + "};")
         out.append(r"\end{tikzpicture}")
         return "\n".join(out)
 
@@ -244,7 +245,7 @@ class _Figure:
             for k, d in enumerate(days):
                 x = (k + 0.5) * cw
                 with part("days"):
-                    out.append(rf"\node[font=\tiny] at ({x:.3f},{top + 0.22:.2f}) {{{DAY_LETTERS[d.weekday()]}}};")
+                    out.append(rf"\node[font=\tiny] at ({x:.3f},{top + 0.22:.2f}) {{{word(DAY_LETTERS)[d.weekday()]}}};")
                 with part("days"):
                     out.append(rf"\node[font=\tiny] at ({x:.3f},{top + 0.55:.2f}) {{{d.day}}};")
             start = 0
@@ -252,7 +253,7 @@ class _Figure:
                 if k == columns or days[k].month != days[start].month:
                     mid = (start + k) / 2 * cw
                     width = (k - start) * cw
-                    month = MONTHS[days[start].month - 1]
+                    month = word(MONTHS[days[start].month - 1])
                     label = f"{month} {days[start].year}" if width > 2.2 else (month[:3] if width > 0.7 else "")
                     with part("months"):
                         out.append(rf"\node[font=\scriptsize] at ({mid:.3f},{top + 0.95:.2f}) {{{label}}};")
@@ -271,7 +272,7 @@ class _Figure:
                         out.append(rf"\node[font=\scriptsize] at ({(k + 0.5) * cw:.3f},{top + 0.28:.2f}) {{{k + 1}}};")
             with part("time_title"):
                 out.append(rf"\node[font=\scriptsize\bfseries] at ({columns * cw / 2:.3f},{top + 0.78:.2f}) "
-                           rf"{{{UNIT_TITLES[spec.duration_unit]}}};")
+                           rf"{{{word(UNIT_TITLES[spec.duration_unit])}}};")
             with part("frame"):
                 out.append(rf"\draw[line width=0.5pt] (0,{top}) rectangle ({columns * cw:.3f},{top + 1.05:.2f}); "
                            rf"\draw (0,{top + 0.56:.2f}) -- ({columns * cw:.3f},{top + 0.56:.2f});")
@@ -301,7 +302,7 @@ class _Figure:
             out.append(rf"\draw[line width=0.7pt] ({-lab_w:.2f},0) rectangle ({columns * cw:.3f},{-n * rh:.3f}); "
                        rf"\draw[line width=0.7pt] (0,0) -- (0,{-n * rh:.3f});")
         with part("tasks_title"):
-            out.append(rf"\node[font=\small\bfseries] at ({-lab_w / 2:.2f},0.5) {{Tasks}};")
+            out.append(rf"\node[font=\small\bfseries] at ({-lab_w / 2:.2f},0.5) {{{word('Tasks')}}};")
         with part("frame"):
             out.append(rf"\draw[line width=0.5pt] ({-lab_w:.2f},0) rectangle (0,1.05);")
         with part("time_axis"):
@@ -330,10 +331,10 @@ class _Figure:
         if wanted("bars", show.bars) and (wanted("critical_path", show.critical_path) or (wanted("floats", show.floats) and not latest)):
             legend = []
             if wanted("critical_path", show.critical_path):
-                legend.append(swatch(r"\tikz\fill[black!80] (0,0) rectangle (0.45,0.18);", "bars", "critical_path") + " critical task")
-            legend.append(swatch(r"\tikz\fill[gray!45] (0,0) rectangle (0.45,0.18);", "bars") + " task")
+                legend.append(swatch(r"\tikz\fill[black!80] (0,0) rectangle (0.45,0.18);", "bars", "critical_path") + " " + word("critical task"))
+            legend.append(swatch(r"\tikz\fill[gray!45] (0,0) rectangle (0.45,0.18);", "bars") + " " + word("task"))
             if wanted("floats", show.floats) and not latest:
-                legend.append(swatch(r"\tikz\draw[dashed] (0,0.09) -- (0.45,0.09);", "floats") + " total float")
+                legend.append(swatch(r"\tikz\draw[dashed] (0,0.09) -- (0.45,0.09);", "floats") + " " + word("total float"))
             with part("legend"):
                 out.append(rf"\node[anchor=west, font=\scriptsize] at ({-lab_w:.2f},{-n * rh - 0.45:.3f}) {{{SEP.join(legend)}}};")
         out.append(r"\end{tikzpicture}")
@@ -358,10 +359,10 @@ class _Figure:
                        rf"({columns * cw:.3f},{ymax * yh:.3f});")
         with part("axis", "time_axis"):
             out.append(rf"\draw[->, line width=0.7pt] (0,0) -- ({columns * cw + 0.5:.3f},0) node[right, "
-                       rf"font=\footnotesize] {{t ({self.spec.duration_unit})}};")
+                       rf"font=\footnotesize] {{t ({word(self.spec.duration_unit)})}};")
         with part("axis", "workers_axis"):
             out.append(rf"\draw[->, line width=0.7pt] (0,0) -- (0,{ymax * yh + 0.5:.3f}) node[above, "
-                       r"font=\footnotesize] {Workers};")
+                       rf"font=\footnotesize] {{{word('Workers')}}};")
         tstep = 1 if columns <= 32 else (2 if columns <= 60 else 5)
         for k in range(0, columns + 1, tstep):
             with part("axis", "tick_labels"):

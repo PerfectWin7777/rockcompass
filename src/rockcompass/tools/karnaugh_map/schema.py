@@ -4,7 +4,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from ..truth_table.boolean import Function, LogicError, function_from_spec, parse, variables_of
 
 
@@ -16,7 +16,7 @@ class KarnaughShow(Spec):
     indices: bool = Field(False, description="The number of each cell (its minterm) in a corner.")
 
 
-class KarnaughSpec(Spec):
+class KarnaughSpec(FigureSpec):
     """A function of 2 to 4 variables and how to simplify it."""
 
     title: Optional[str] = Field(None, max_length=80)

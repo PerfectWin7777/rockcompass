@@ -47,6 +47,8 @@ class RailsScene(_Base):
     rod_position: Union[Literal["near", "middle", "far"], Annotated[float, Field(ge=0.2, le=0.85)]] = Field(
         "middle", description="Place of the rod along the rails, from the generator: 'near', 'middle', 'far' or a share "
                               "of their length (0.2 to 0.85).")
+    rod_name: Optional[Annotated[str, Field(pattern=r"^[A-Z]'?[A-Z]'?$")]] = Field(
+        None, description="The two letters of the rod, 'MN': the first at its upper end (left on vertical rails).")
     mass: Optional[float] = Field(None, gt=0, description="Mass of the rod in kg: its acceleration is computed.")
     friction: float = Field(0.0, ge=0, description="Friction force on the rod, in N.")
     distance: Optional[float] = Field(None, gt=0, description="Distance travelled from rest: work, time, final speed.")

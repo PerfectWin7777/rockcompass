@@ -12,6 +12,7 @@ from ...drafting import Drawing, NumberFormat, choose_scale, paper_factor, pt, s
 from ...registry import register
 from ...style import current, part, wanted
 from ...render.escape import safe_text
+from ...words import word
 from .._base import BaseTool
 from .engine import angles, bent_part, bent_profile, cone, cut_angle, facts, generatrix_heights, generatrix_label
 from .schema import SheetMetalSpec
@@ -35,7 +36,7 @@ class _Sheet:
     def __init__(self, spec: SheetMetalSpec):
         self.spec = spec
         self.d = Drawing()
-        self.nf = NumberFormat(spec.decimal_sign)
+        self.nf = NumberFormat(spec.sign)
 
     def mm(self, value: float) -> str:
         return self.nf.num(value, 1)
@@ -205,7 +206,7 @@ class _Sheet:
                 d.dimension((X(half), -hs[half] * k if elbow else 0), (X(half), hs[half] * k), -0.45,
                             self.mm(hs[half] * factor))
         self.heading((X(0) + X(n)) / 2, max(hs) * k + 0.4,
-                     "Development of a full element" if elbow else "Development")
+                     word("Development of a full element" if elbow else "Development"))
         if wanted("table", spec.show.table):
             with part("table"):
                 self.table(hs, X(0), low - 1.0, factor)
@@ -220,8 +221,8 @@ class _Sheet:
         d.rect((x0, y0 - 2 * h), (right, y0), "rc medium")
         d.segment((x0, y0 - h), (right, y0 - h), "rc thin")
         d.segment((x0 + head, y0), (x0 + head, y0 - 2 * h), "rc thin")
-        d.put_text((x0 + head / 2, y0 - h / 2), "Generatrix", "center", r"\scriptsize")
-        d.put_text((x0 + head / 2, y0 - 1.5 * h), "Length (mm)", "center", r"\scriptsize")
+        d.put_text((x0 + head / 2, y0 - h / 2), word("Generatrix"), "center", r"\scriptsize")
+        d.put_text((x0 + head / 2, y0 - 1.5 * h), word("Length (mm)"), "center", r"\scriptsize")
         for i in range(cols):
             x = x0 + head + i * w
             d.segment((x, y0), (x, y0 - 2 * h), "rc thin")
@@ -331,7 +332,7 @@ class _Sheet:
             d.place_text([((cx, cy + 0.05), "south"), ((cx - 0.06, cy + 0.04), "south east"), ((cx + 0.06, cy + 0.04), "south west"),
                           ((cx - 0.06, cy - 0.05), "north east"), ((cx + 0.06, cy - 0.05), "north west")], "S", r"\footnotesize")
         top = cy + Rg * k
-        self.heading(cx, top + 0.45, "Development (mean diameters)")
+        self.heading(cx, top + 0.45, word("Development (mean diameters)"))
         xs = [pol(rad, a0 - theta * t / 20)[0] for rad in (rg, Rg) for t in range(21)]
         return max(xs), top
 
@@ -387,7 +388,7 @@ class _Sheet:
             d.dimension((ox, -1.2), (ox + L * k, -1.2), 0, f"L = {self.mm(L)}" if spec.show.values else "L = ?",
                         extension_lines=False)
             d.dimension((ox + L * k, 0), (ox + L * k, W * k), -0.45, self.mm(W))
-        self.heading(ox + L * k / 2, W * k + 0.35, "Flat blank (bend lines dash-dotted)")
+        self.heading(ox + L * k / 2, W * k + 0.35, word("Flat blank (bend lines dash-dotted)"))
         return ox + L * k, W * k
 
     # ------------------------------------------------------------------ sheet
@@ -429,7 +430,7 @@ class _Sheet:
             else:
                 right, top = self.cylinder_part(k, 0.0)
             self.heading(right / 2, top + 0.6,
-                         "Profile of the part" if spec.part == "bent_part" else "Elevation and half plan view")
+                         word("Profile of the part" if spec.part == "bent_part" else "Elevation and half plan view"))
             x = right + GAP + 0.8
         if show_dev:
             if spec.part == "frustum":
@@ -446,7 +447,7 @@ class _Sheet:
             with part("title"):
                 d.put_text((center, y_top + 0.45), rf"\textbf{{{safe_text(spec.title, 80)}}}", "south", r"\normalsize")
         with part("scale"):
-            d.put_text((center, y_top), f"Scale {scale_fraction(scale)}, dimensions in mm", "south", r"\footnotesize")
+            d.put_text((center, y_top), f"{word('Scale')} {scale_fraction(scale)}, {word('dimensions in mm')}", "south", r"\footnotesize")
         return d.to_tikz()
 
 

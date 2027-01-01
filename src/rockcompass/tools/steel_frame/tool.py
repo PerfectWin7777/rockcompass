@@ -12,6 +12,7 @@ from ...errors import SpecError
 from ...registry import register
 from ...style import part, wanted
 from ...render.escape import safe_text
+from ...words import word
 from .._base import BaseTool
 from .engine import Frame, FrameError, Statics, build_frame, facts, solve
 from .schema import SteelFrameSpec
@@ -28,7 +29,7 @@ class _Figure:
     def __init__(self, spec: SteelFrameSpec, frame: Frame, statics: Statics):
         self.spec, self.f, self.st = spec, frame, statics
         self.d = Drawing()
-        self.nf = NumberFormat(spec.decimal_sign)
+        self.nf = NumberFormat(spec.sign)
         height = max(p[1] for p in frame.nodes)
         room_h = 9.0 if statics is None else 7.0
         self.scale = choose_scale(spec.span, height, "m", 18.0, room_h)
@@ -206,8 +207,8 @@ class _Figure:
 
     def web_names(self, bottom_y: float) -> float:
         pr = self.spec.profiles
-        web = [text for text in (f"verticals {pr.verticals}" if pr.verticals else "",
-                                 f"diagonals {pr.diagonals}" if pr.diagonals else "") if text]
+        web = [text for text in (f"{word('verticals')} {pr.verticals}" if pr.verticals else "",
+                                 f"{word('diagonals')} {pr.diagonals}" if pr.diagonals else "") if text]
         if not web:
             return bottom_y
         with part("profiles"):
@@ -249,7 +250,7 @@ class _Figure:
             cands = self._candidates(a, b, (0.55, 0.8, 1.05), (0.6, 0.75, 0.45, 0.88))
             cands += self._candidates((0, eaves), a, (0.55, 0.8), (0.4, 0.55, 0.25))
             with part("slope"):
-                self.d.place_text(cands, f"slope {self.nf.num(slope, 1)}°", r"\footnotesize")
+                self.d.place_text(cands, f"{word('slope')} {self.nf.num(slope, 1)}°", r"\footnotesize")
         return y_dim - 0.45
 
     # ------------------------------------------------------------------ sheet
@@ -279,18 +280,18 @@ class _Figure:
             low = self.web_names(low)
         if self.st and wanted("forces", spec.show.forces):
             with part("forces", "forces_note"):
-                d.put_text((spec.span * self.k / 2, low), "Member forces in kN: + tension, $-$ compression",
+                d.put_text((spec.span * self.k / 2, low), word("Member forces in kN: + tension, $-$ compression"),
                            "north", r"\footnotesize")
         top = max(b.y1 for b in d.texts) if d.texts else 0
         top = max(top, max(self.P(j)[1] for j in range(len(self.f.nodes))))
         default = "Portal frame, cross-section" if self.portal else "Roof truss" if spec.shape == "pitched" \
             else "Lattice girder"
-        title = safe_text(spec.title, 80) if spec.title else default
+        title = safe_text(spec.title, 80) if spec.title else word(default)
         cx = spec.span * self.k / 2
         with part("title"):
             d.put_text((cx, top + 0.75), rf"\textbf{{{title}}}", "south", r"\small")
         with part("scale"):
-            d.put_text((cx, top + 0.3), f"Scale {scale_fraction(self.scale)}, dimensions in m", "south",
+            d.put_text((cx, top + 0.3), f"{word('Scale')} {scale_fraction(self.scale)}, {word('dimensions in m')}", "south",
                        r"\footnotesize")
         return d.to_tikz()
 

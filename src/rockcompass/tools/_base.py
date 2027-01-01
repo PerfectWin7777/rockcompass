@@ -4,9 +4,9 @@ import difflib
 import json
 import re
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, Dict, List, Mapping, Optional, Set, Tuple, Type, Union
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, List, Literal, Mapping, Optional, Set, Tuple, Type, Union
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, ValidationError, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from ..errors import SpecError
 from ..render.colors import clean_color
@@ -88,6 +88,33 @@ class Spec(BaseModel):
         if isinstance(data, Mapping):
             data = _rename_keys(cls, data)
         return handler(data)
+
+
+class FigureSpec(Spec):
+    """The specification of a figure whose words and numbers follow a language (see :mod:`rockcompass.words`)."""
+
+    language: Literal["en", "fr"] = Field("en", description="Language of the words written by the tool.")
+    decimal_sign: Optional[Literal[".", ","]] = Field(
+        None, description="Decimal sign; a comma in French and a point in English when omitted.")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _from_config(cls, data: Any) -> Any:
+        """``language``, ``decimal_sign``, ``statement`` and ``title`` are understood in ``config`` too."""
+        config = data.get("config") if isinstance(data, dict) else None
+        if not isinstance(config, dict):
+            return data
+        own = getattr(cls.model_fields["config"].annotation, "model_fields", {})
+        moved = {k: config[k] for k in ("language", "decimal_sign", "statement", "title")
+                 if k in config and k in cls.model_fields and k not in own}
+        if not moved:
+            return data
+        return {**moved, **data, "config": {k: v for k, v in config.items() if k not in moved}}
+
+    @property
+    def sign(self) -> str:
+        """The decimal sign of the figure."""
+        return self.decimal_sign or ("," if self.language == "fr" else ".")
 
 
 def _accepted_names(model: Type[BaseModel]) -> Dict[str, str]:

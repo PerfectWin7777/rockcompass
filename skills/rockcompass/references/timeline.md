@@ -53,6 +53,12 @@ The specification is rejected when the axis ends before it starts, an event
 lies outside the axis, a period lies wholly outside it or ends before it
 starts, a date does not exist, or there are too many events or periods.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Facts
 
 | Fact | Meaning |

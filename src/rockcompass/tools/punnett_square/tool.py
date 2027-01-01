@@ -7,6 +7,7 @@ from typing import Any, Dict, List
 from ...registry import register
 from ...style import Parts, part, ruled, swatch, table_cell, wanted
 from ...render.escape import safe_text
+from ...words import both, colon, word
 from .._base import BaseTool
 from ..stereonet.schema import COLORS
 from .engine import Locus, _frac, canonical, compute, facts, phenotype, ratio
@@ -69,7 +70,7 @@ class _Square:
                     with part("phenotypes", f"phenotype_{cl.phenotype}"):
                         out.append(rf"\node[font=\tiny\sffamily, text={self.colors[cl.phenotype]}!60!black, align=center, "
                                    rf"text width={s - 0.12:.2f}cm] at ({cx:.3f},{cy - 0.2 * s:.3f}) "
-                                   rf"{{{safe_text(cl.phenotype)}}};")
+                                   rf"{{{safe_text(both(cl.phenotype))}}};")
                 else:
                     with part("genotypes", cl.text):
                         out.append(rf"\node[font=\small] at ({cx:.3f},{cy:.3f}) {{{gt}}};")
@@ -104,14 +105,14 @@ class _Square:
         g2 = genotype_tex(loci, [canonical(lo, p2.pairs[lo.key]) for lo in loci])
         with part("parents", "parent_2"):
             out.append(rf"\node[font=\small\bfseries\sffamily, anchor=south] at ({W / 2:.3f},{hg + 0.15:.3f}) "
-                       rf"{{Gametes of {safe_text(p2.label)} ({g2})}};")
+                       rf"{{{word('Gametes of')} {safe_text(word(p2.label))} ({g2})}};")
         left = -1.25 if gametes else -0.2
         with part("parents", "parent_1"):
             out.append(rf"\node[font=\small\bfseries\sffamily, rotate=90, anchor=south] at ({left - 0.1:.3f},{-H / 2:.3f}) "
-                       rf"{{Gametes of {safe_text(p1.label)} ({g1})}};")
+                       rf"{{{word('Gametes of')} {safe_text(word(p1.label))} ({g1})}};")
         title = spec.title
         if title is None:
-            title = rf"{safe_text(p1.label)} {g1} $\times$ {safe_text(p2.label)} {g2}"
+            title = rf"{safe_text(word(p1.label))} {g1} $\times$ {safe_text(word(p2.label))} {g2}"
         else:
             title = safe_text(title)
         with part("title"):
@@ -127,7 +128,7 @@ class _Square:
     def table(self) -> str:
         spec, c = self.spec, self.c
         loci = c.loci
-        rows = [r"\begin{tabular}{@{}l l@{}}", r"\textbf{Genotype} & \textbf{Probability}" + ROW_END, r"\hline"]
+        rows = [r"\begin{tabular}{@{}l l@{}}", rf"\textbf{{{word('Genotype')}}} & \textbf{{{word('Probability')}}}" + ROW_END, r"\hline"]
         by_text = {cl.text: cl.genotype for cl in c.cells}
         for g, f in c.genotypes:
             if spec.statement:
@@ -136,7 +137,7 @@ class _Square:
                 rows.append(" & ".join((table_cell(genotype_tex(loci, by_text[g]), "ratios", "genotypes", g),
                                          table_cell(f"${_frac(f)}$", "ratios", "probabilities", g))) + ROW_END)
         rows.append(r"\noalign{\vspace{6pt}}")
-        rows.append(r"\textbf{Phenotype} & \textbf{Probability}" + ROW_END)
+        rows.append(rf"\textbf{{{word('Phenotype')}}} & \textbf{{{word('Probability')}}}" + ROW_END)
         rows.append(r"\hline")
         if spec.statement:
             for _ in c.phenotypes:
@@ -145,15 +146,15 @@ class _Square:
             for ph, f in c.phenotypes:
                 sw = (swatch(rf"\tikz[baseline=-0.6ex]{{\fill[{self.colors[ph]}!35!white, draw={self.colors[ph]}] "
                       r"(0,-0.1) rectangle (0.25,0.12);}", "colors", ph) + r"\ " if wanted("colors", spec.show.colors) else "")
-                name = table_cell(safe_text(ph), "ratios", "phenotypes", f"phenotype_{ph}")
+                name = table_cell(safe_text(both(ph)), "ratios", "phenotypes", f"phenotype_{ph}")
                 rows.append(f"{sw}{name} & {table_cell(f'${_frac(f)}$', 'ratios', 'probabilities')}" + ROW_END)
         rows.append(r"\noalign{\vspace{6pt}}")
         gr = ":".join(map(str, ratio([f for _g, f in c.genotypes])))
         pr = ":".join(map(str, ratio([f for _p, f in c.phenotypes])))
         if spec.statement:
             gr = pr = BLANK
-        rows.append(rf"\multicolumn{{2}}{{@{{}}l}}{{Genotypic ratio: {gr}}}" + ROW_END)
-        rows.append(rf"\multicolumn{{2}}{{@{{}}l}}{{Phenotypic ratio: {pr}}}" + ROW_END)
+        rows.append(rf"\multicolumn{{2}}{{@{{}}l}}{{{word('Genotypic ratio')}{colon()} {gr}}}" + ROW_END)
+        rows.append(rf"\multicolumn{{2}}{{@{{}}l}}{{{word('Phenotypic ratio')}{colon()} {pr}}}" + ROW_END)
         rows.append(r"\end{tabular}")
         return ruled("\n".join(rows))
 

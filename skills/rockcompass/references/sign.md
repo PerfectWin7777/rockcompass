@@ -39,6 +39,12 @@ with the sign of the whole expression.
 | `"t"` | a dashed line only | a value where another row is zero or forbidden |
 | `""` | nothing | the two ends (infinities or interval bounds) |
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Rules checked before drawing
 
 Every row has exactly one sign per interval (N-1) and one separator per x value (N).

@@ -20,7 +20,7 @@ from typing import List, Literal, Optional, Union
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 COLORS = {
     "black": "black!85", "blue": "blue!70!black", "red": "red!75!black", "green": "green!50!black",
@@ -295,7 +295,7 @@ class StereonetShow(Spec):
     center: bool = Field(True, description="A small cross at the centre.")
 
 
-class StereonetSpec(Spec):
+class StereonetSpec(FigureSpec):
     """A stereographic projection of planes and lines."""
 
     title: Optional[str] = Field(None, max_length=80)

@@ -45,6 +45,12 @@ chart.
 
 A list of month objects is also accepted: `"months": [{"T": 27.0, "P": 51}, ...]`.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## What is computed
 
 `facts` returns the mean annual temperature, the annual range, the warmest

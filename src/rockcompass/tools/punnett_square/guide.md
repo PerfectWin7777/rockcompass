@@ -60,6 +60,12 @@ A gene in `genes`:
 With an X-linked gene the phenotype is prefixed with the sex: `female red
 eyes`, `male white eyes`.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Facts
 
 `parents` (label, genotype, sex, phenotype), `genes`, `gametes` (per parent,

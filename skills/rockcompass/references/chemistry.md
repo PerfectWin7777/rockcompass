@@ -28,6 +28,12 @@ groups, coefficients and the balance of every element.
 A specification has a `config` (optional) and one `scene`, whose `type` is
 `molecules`, `equation` or `reaction`.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Config
 
 | Field | Default | Meaning |

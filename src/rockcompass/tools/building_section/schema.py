@@ -11,7 +11,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec
 
 ROOF_LAYERS = ("screed_to_falls", "vapour_barrier", "insulation", "waterproofing", "protection")
 
@@ -50,14 +50,14 @@ KIND_FIELDS = {
                   "min_thickness"},
     "timber_truss": {"truss", "span", "rise", "purlins_per_side", "ridge_purlin", "walls"},
 }
-COMMON_FIELDS = {"kind", "labels", "dimensions", "title", "decimal_sign"}
+COMMON_FIELDS = {"kind", "labels", "dimensions", "title", "decimal_sign", "language"}
 
 
 def _key(value) -> str:
     return str(value or "").strip().lower().replace(" ", "_").replace("-", "_")
 
 
-class BuildingSectionSpec(Spec):
+class BuildingSectionSpec(FigureSpec):
     kind: Literal["rib_and_block_floor", "solid_slab_floor", "timber_floor", "flat_roof", "timber_truss"] = \
         Field(..., description="The section to draw.")
     labels: Literal["numbers", "names", "none"] = Field(
@@ -65,7 +65,6 @@ class BuildingSectionSpec(Spec):
     dimensions: bool = Field(True, description="Usual dimensions (cm for floors, m for the truss).")
     title: Optional[str] = Field(None, max_length=80, description="Title under the figure; leave it out in a "
                                                                    "statement that has its own caption.")
-    decimal_sign: Literal[".", ","] = Field(".", description="Decimal sign of the numbers on the figure.")
 
     # Rib-and-block floor (cm)
     block_height: float = Field(16, ge=8, le=30, description="Height of the hollow blocks (cm): 12, 16, 20, 25.")

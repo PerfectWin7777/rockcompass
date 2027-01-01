@@ -11,7 +11,7 @@ from typing import Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 _MATERIAL_ALIASES = {
     "block": "blocks", "concrete_blocks": "blocks", "hollow_blocks": "blocks", "cinder_blocks": "blocks",
@@ -42,7 +42,7 @@ class SlabOnGrade(Spec):
         return _SIDE_ALIASES.get(_key(value), _key(value))
 
 
-class FoundationSectionSpec(Spec):
+class FoundationSectionSpec(FigureSpec):
     title: Optional[str] = Field(None, max_length=80, description="Title over the figure, e.g. 'Section A-A'.")
     lean_thickness: float = Field(5, ge=0, le=20, description="Lean concrete blinding: thickness (cm); 0 = none.")
     lean_overhang: float = Field(5, ge=0, le=30, description="Blinding overhang on each side of the footing (cm).")
@@ -75,7 +75,6 @@ class FoundationSectionSpec(Spec):
     units_per_m2: Optional[float] = Field(None, gt=0, le=200, description="Masonry units per m2 of wall: "
                                                                           "12.5 for 20 x 40 cm blocks by "
                                                                           "default; give it for bricks.")
-    decimal_sign: Literal[".", ","] = Field(".", description="Decimal sign of the numbers on the figure.")
 
     @field_validator("wall_material", mode="before")
     @classmethod

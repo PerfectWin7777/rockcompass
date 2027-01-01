@@ -36,6 +36,12 @@ drawn as two levels of NAND gates (De Morgan), complements made with NAND
 gates whose inputs are tied. With `gates: "nor"` the product of sums is
 drawn with NOR gates.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## What is computed
 
 `facts` gives the expression drawn for each output, the number of gates of

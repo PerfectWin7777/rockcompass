@@ -38,7 +38,7 @@ statement and its solution say the same thing.
 | `EI` | Flexural rigidity in force_unit x length_unit^2 (kN m^2 by default). Needed only for deflection values. |
 | `title` | Optional title above the beam. |
 | `shear_symbol` | Letter of the shear force: `V` (default) or `T` as in French courses. |
-| `decimal_sign` | `.` (default) or `,`. `decimals`: 2 by default. |
+| `decimal_sign` | `.` or `,`; a comma in French and a point in English when omitted. `decimals`: 2 by default. |
 | `moment_positive_down` | `true` (default): sagging moments are drawn below the axis, on the tension side, as in civil engineering. |
 | `shear_convention` | `left` (default): V(x) is the sum of the forces left of the section, upward positive. `right`: the opposite sign. |
 
@@ -53,6 +53,12 @@ statement and its solution say the same thing.
 | `max_moment` | Mark the largest moment and every other local extreme, with its position, and the zeros of the shear force (default `true`). |
 | `load_values` | `false` writes only the names of the loads, when the statement asks to compute them. |
 | `dimensions` | Dimension lines for the supports and the loads (default `true`). |
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## Typical figures
 

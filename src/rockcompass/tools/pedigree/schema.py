@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 MAX_INDIVIDUALS = 80
 
@@ -117,7 +117,7 @@ class PedigreeShow(Spec):
                             "dot for X-linked modes.")
 
 
-class PedigreeSpec(Spec):
+class PedigreeSpec(FigureSpec):
     """A family tree."""
 
     title: Optional[str] = Field(None, max_length=80)

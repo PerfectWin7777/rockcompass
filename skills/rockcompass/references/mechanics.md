@@ -28,8 +28,14 @@ support reactions, the range of a projectile, the period of an orbit.
 
 A specification has a `config` (optional) and a list of `steps`, run in order.
 A step that creates an object has an `id` (a letter, then letters, digits, `_`
-or `'`), and later steps refer to it by that id. A step may only use ids
-defined before it.
+or `'`), and the other steps refer to it by that id, before or after it. The id
+of an object is accepted wherever coordinates are expected.
+
+`"statement": true`, beside `config`, draws the figure of an exercise: the
+setup, the distances and the velocities, without the forces, their components,
+the support reactions or the accelerations, which the reader has to find. The
+loads of a beam that have a `value` stay, and so does a vector with
+`"given": true`.
 
 Coordinates are in drawing units: one unit is `scale` centimetres. Angles are
 in degrees, counter-clockwise from the right (0 to the right, 90 up).
@@ -56,6 +62,12 @@ in degrees, counter-clockwise from the right (0 to the right, 90 up).
 | `length_unit` | `"m"` | Unit of the lengths, for the facts. |
 | `decimals` | `2` | Decimals of the numbers written on the figure. Facts keep full precision. |
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Steps: the world
 
 | Step | Fields | Draws |
@@ -64,6 +76,8 @@ in degrees, counter-clockwise from the right (0 to the right, 90 up).
 | `ceiling` | `id`, `at` (middle of its lower edge), `width` (`2`) | A hatched ceiling. |
 | `wall` | `id`, `x`, `y_range` (`[0, 3]`), `side` (`"left"` or `"right"`: where the material is) | A hatched vertical wall. |
 | `incline` | `id`, `foot`, `angle`, `length`, `rises` (`"right"` or `"left"`), `show_angle` (`true`), `angle_label` (`"\\alpha"`; `""` writes the value), `fill` | A right triangle whose hypotenuse is the slope, with its angle and the right-angle mark. |
+| `profile` | `id`, `points` (from left to right) | A relief under the line through the points: a cliff, a step, a hill, hatched like the ground. Blocks and balls go `on` it, with their abscissa as `position`. |
+| `track` | `id`, `center`, `radius`, `start` and `end` (degrees), `side` (`"outside"` or `"inside"`: where the material is), `labels` (the names of its two ends), `show_center`, `center_label`, `radius_label` | A circular track, for a loop or a bowl. Blocks and balls go `on` it, with their angle as `position`. |
 | `point` | `id`, `at`, `label`, `label_position` | A named point, drawn as a dot when it has a label. |
 | `fluid` | `id`, `corner` (bottom left), `size` (`[4, 3]`), `level` (`2`), `label`, `fill`, `wavy` (`true`) | A container with a liquid up to `level`. |
 
@@ -149,7 +163,8 @@ Fields: `id`, `center`, `body_radius` (`1.1`), `orbit_radius` (`2.4`),
 `body_label` (`"Earth"`), `body_fill`, `satellite_angle` (`40`),
 `satellite_label` (`"S"`), `center_label` (`"O"`), `motion`
 (`"counterclockwise"`, `"clockwise"`, `"none"`), `velocity_label`,
-`force_label`, `show_radius`, `radius_label`, `show_altitude`,
+`force_label`, `show_radius` (of the orbit),
+`radius_label`, `show_body_radius`, `body_radius_label`, `show_altitude`,
 `altitude_label`, and for the facts `central_mass` (kg) and
 `orbit_radius_value` (m).
 
@@ -158,7 +173,7 @@ Fields: `id`, `center`, `body_radius` (`1.1`), `orbit_radius` (`2.4`),
 The whole specification is checked first, and every error is reported at once
 with its step number. For example:
 
-* an id used before it is defined, or defined twice;
+* an id that no step defines, or defined twice;
 * an object of the wrong kind (`"'plane' is an incline, but a pulley is needed here"`);
 * a block given both `at` and `on`, or neither;
 * a block placed beyond the end of its slope;

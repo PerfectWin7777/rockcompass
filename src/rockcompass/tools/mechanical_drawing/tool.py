@@ -12,6 +12,7 @@ from ...drafting import Box, Drawing, NumberFormat, choose_scale, paper_factor, 
 from ...registry import register
 from ...style import part, wanted
 from ...render.escape import safe_text
+from ...words import word
 from .._base import BaseTool
 from .engine import Model, ViewLines, build, compute_section, compute_view, facts, section_plane
 from .schema import MechanicalDrawingSpec
@@ -39,7 +40,7 @@ def model_to_view(view: str, x: float, y: float, z: float) -> Tuple[float, float
 class _Sheet:
     def __init__(self, spec: MechanicalDrawingSpec):
         self.spec = spec
-        self.nf = NumberFormat(spec.decimal_sign)
+        self.nf = NumberFormat(spec.sign)
         self.d = Drawing()
         self.model: Model = build(spec)
         self.views: Dict[str, ViewLines] = {}
@@ -142,7 +143,7 @@ class _Sheet:
                                 d.line([self.V(view, p) for p in line], "rc hidden", register=False)
                 top = self.V(view, (x0, y1))[1]
                 cx = (self.V(view, (x0, 0))[0] + self.V(view, (x1, 0))[0]) / 2
-                title = "Section A-A" if section else TITLES[view]
+                title = word("Section A-A" if section else TITLES[view])
                 lift = 0.85 if view in ("front", "bottom") and spec.show.dimensions and self.shown(view) else 0.4
                 with part("view_names"):
                     d.put_text((cx, top + lift), rf"\textbf{{{title}}}", "south", r"\footnotesize")
@@ -251,15 +252,15 @@ class _Sheet:
             seg = spec.segment_at(f.x)
             if f.type == "groove":
                 target = self.P("front", f.x, r, r + seg.diameter / 2 - f.depth)
-                d.leader(target, f"groove {self.mm(f.width)} $\\times$ {self.mm(f.depth)}",
+                d.leader(target, f"{word('groove')} {self.mm(f.width)} $\\times$ {self.mm(f.depth)}",
                          (target[0] + 1.0, top_y + 0.5))
             if f.type == "keyway":
                 target = self.P("front", f.x, r, r + seg.diameter / 2 - f.depth / 2)
-                d.leader(target, f"keyway {self.mm(f.width)} $\\times$ {self.mm(f.depth)}, length "
+                d.leader(target, f"{word('keyway')} {self.mm(f.width)} $\\times$ {self.mm(f.depth)}, {word('length')} "
                                  f"{self.mm(f.length)}", (target[0] - 0.5, top_y + 0.95))
         if b.chamfer:
             with part("chamfers"):
-                d.put_text((pts[0][0], y_dim - 1.25), f"chamfers {self.mm(b.chamfer)} $\\times$ 45$^\\circ$",
+                d.put_text((pts[0][0], y_dim - 1.25), f"{word('chamfers')} {self.mm(b.chamfer)} $\\times$ 45$^\\circ$",
                            "north west", r"\footnotesize")
 
     def circle_holes(self, f) -> List[Tuple[float, float]]:
@@ -358,10 +359,10 @@ class _Sheet:
             groups.setdefault((f.diameter, f.depth or 0, f.counterbore_diameter, f.counterbore_depth), []).append(f)
         for (dia, depth, cb_d, cb_p), fs in groups.items():
             f = max(fs, key=lambda g: (g.y, g.x))
-            label = (f"{len(fs)} holes " if len(fs) > 1 else "") + DIAM + self.mm(dia) \
-                + (f" depth {self.mm(depth)}" if depth else "")
+            label = (f"{len(fs)} {word('holes')} " if len(fs) > 1 else "") + DIAM + self.mm(dia) \
+                + (f" {word('depth')} {self.mm(depth)}" if depth else "")
             if cb_d:
-                label += f", counterbored {DIAM}{self.mm(cb_d)} depth {self.mm(cb_p)}"
+                label += f", {word('counterbored')} {DIAM}{self.mm(cb_d)} {word('depth')} {self.mm(cb_p)}"
             note(f.x, *rim(f.x, f.y, dia / 2), label, 0.6)
         recesses: Dict[Tuple[float, float], List] = {}
         for f in spec.features:
@@ -369,8 +370,8 @@ class _Sheet:
                 recesses.setdefault((f.diameter, f.depth), []).append(f)
         for (dia, depth), fs in recesses.items():
             f = max(fs, key=lambda g: (g.y, g.x))
-            label = (f"{len(fs)} counterbores" if len(fs) > 1 else "counterbore") \
-                + f" {DIAM}{self.mm(dia)} depth {self.mm(depth)}"
+            label = (f"{len(fs)} {word('counterbores')}" if len(fs) > 1 else word("counterbore")) \
+                + f" {DIAM}{self.mm(dia)} {word('depth')} {self.mm(depth)}"
             note(f.x, *rim(f.x, f.y, dia / 2), label, 0.5)
         for f in spec.features:
             c0 = self.P("top", L / 2, W / 2, 0)
@@ -379,26 +380,26 @@ class _Sheet:
                 spots = [((c0[0] + r * math.cos(t), c0[1] + r * math.sin(t)), (right_x, c0[1] + up))
                          for up in (0.9, 1.4, 1.9) for t in (math.pi / 4, math.pi / 6, math.pi / 3, math.pi / 12)]
                 target, at = min(spots, key=lambda s: self.holes_crossed(s[0], s[1]))
-                d.leader(target, f"bore {DIAM}{self.mm(f.diameter)}", at, dot=False)
+                d.leader(target, f"{word('bore')} {DIAM}{self.mm(f.diameter)}", at, dot=False)
             elif f.type == "hole_circle":
                 at = (right_x, c0[1] - 0.3)
                 hp = min(self.circle_holes(f), key=lambda p: (self.holes_crossed(p, at, own=p),
                                                               round(math.hypot(p[0] - at[0], p[1] - at[1]), 3)))
-                cb = (f", counterbored {DIAM}{self.mm(f.counterbore_diameter)} depth "
+                cb = (f", {word('counterbored')} {DIAM}{self.mm(f.counterbore_diameter)} {word('depth')} "
                       f"{self.mm(f.counterbore_depth)}" if f.counterbore_diameter else "")
-                d.leader(hp, f"{f.count} holes {DIAM}{self.mm(f.diameter)} on {DIAM}{self.mm(f.pitch_diameter)}{cb}",
+                d.leader(hp, f"{f.count} {word('holes')} {DIAM}{self.mm(f.diameter)} {word('on')} {DIAM}{self.mm(f.pitch_diameter)}{cb}",
                          at, dot=False)
             elif f.type == "slot":
                 c = self.P("top", f.x, W * 0.97, 0)
-                note(f.x, c, c, f"slot {self.mm(f.width)} $\\times$ {self.mm(f.depth)}")
+                note(f.x, c, c, f"{word('slot')} {self.mm(f.width)} $\\times$ {self.mm(f.depth)}")
             elif f.type == "pocket":
                 c = self.P("top", f.x, f.y, 0)
-                note(f.x, c, c, f"pocket {self.mm(f.length)} $\\times$ {self.mm(f.width)} depth {self.mm(f.depth)}",
+                note(f.x, c, c, f"{word('pocket')} {self.mm(f.length)} $\\times$ {self.mm(f.width)} {word('depth')} {self.mm(f.depth)}",
                      -0.3)
             elif f.type == "boss":
                 a = self.P("top", f.x + f.length / 2, f.y + f.width / 2, 0)
                 bb = self.P("top", f.x - f.length / 2, f.y + f.width / 2, 0)
-                note(f.x, a, bb, f"boss {self.mm(f.length)} $\\times$ {self.mm(f.width)} $\\times$ "
+                note(f.x, a, bb, f"{word('boss')} {self.mm(f.length)} $\\times$ {self.mm(f.width)} $\\times$ "
                                  f"{self.mm(f.height)}", 0.4)
 
     def section_marks(self) -> None:
@@ -418,8 +419,8 @@ class _Sheet:
         if not xs:                                                           # everything is hidden
             return
         mass = f"{self.nf.num(info['mass_kg'], 3)} kg" if self.spec.show.mass else ""
-        rows = [("Part", self.spec.name), ("Material", self.spec.material.replace("_", " ")),
-                ("Scale", scale_fraction(self.scale)), ("Mass", mass)]
+        rows = [(word("Part"), self.spec.name), (word("Material"), word(self.spec.material.replace("_", " "))),
+                (word("Scale"), scale_fraction(self.scale)), (word("Mass"), mass)]
         self.d.title_block((max(xs), min(ys) - 0.6 - 0.45 * len(rows)), rows, width=7.0, row_height=0.45)
 
     def draw(self) -> str:

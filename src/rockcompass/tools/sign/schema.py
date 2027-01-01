@@ -6,7 +6,7 @@ import re
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from ...render.colors import clean_color
 
 _LENGTH_OPTIONS = ("lgt", "espcl", "deltacl", "lw")
@@ -58,7 +58,7 @@ class SignLine(Spec):
     )
 
 
-class SignSpec(Spec):
+class SignSpec(FigureSpec):
     """A sign table built with tkz-tab."""
 
     options: Optional[List[str]] = Field(

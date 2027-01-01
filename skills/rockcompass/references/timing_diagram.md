@@ -52,6 +52,12 @@ flip-flops and the outputs listed before it. A level depending on an unknown
 `x` is unknown unless every way of filling it gives the same result. An SR
 flip-flop with S = R = 1 on an edge goes to `x`.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## What is computed
 
 `facts` gives every wave as a string of levels, the rising and falling edges

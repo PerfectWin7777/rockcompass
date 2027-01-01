@@ -1,11 +1,11 @@
 """Specification of the ``plot`` tool (graphs of functions)."""
 
-from typing import Annotated, List, Literal, Optional, Tuple, Union
+from typing import Annotated, Any, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, field_validator, model_validator
 
 
-from .._base import Anchor, Color, Spec
+from .._base import Anchor, Color, FigureSpec, Spec
 
 
 def parse(text: str):
@@ -158,6 +158,7 @@ class AreaElement(Spec):
     label: Optional[str] = Field(None, description="Text placed in the middle of the area, e.g. '\\mathcal{A}'.")
     samples: int = Field(100, ge=10, le=2000)
 
+    _label = field_validator("label", mode="before")(classmethod(lambda cls, v: v.get("text") if isinstance(v, dict) else v))
     _expression = field_validator("expression")(classmethod(lambda cls, v: _check_expression(v)))
     _lower = field_validator("lower_expression")(classmethod(lambda cls, v: v if v is None else _check_expression(v)))
     _domain = field_validator("domain")(classmethod(lambda cls, v: _check_interval(v)))
@@ -172,6 +173,25 @@ class PointsElement(Spec):
     label_anchor: Anchor = Field("north east", description="Where labels sit relative to their point.")
     projections: bool = Field(False, description="Draw dotted lines from each point to both axes.")
     style: Style = Field(default_factory=lambda: _style(color="black", mark="*"))
+
+    @field_validator("coordinates", mode="before")
+    @classmethod
+    def _values(cls, value: Any) -> Any:
+        """A coordinate may be an expression: ``"e^(-2)"``, ``"sqrt(2)"``."""
+        def number(v: Any) -> Any:
+            if not isinstance(v, str):
+                return v
+            try:
+                return float(v.replace(",", "."))
+            except ValueError:
+                found = parse(v)
+                if found.free_symbols:
+                    raise ValueError(f"the coordinate '{v}' is not a number")
+                return float(found)
+
+        if not isinstance(value, (list, tuple)):
+            return value
+        return [[number(v) for v in point] if isinstance(point, (list, tuple)) else point for point in value]
 
     @model_validator(mode="after")
     def _one_label_per_point(self) -> "PointsElement":
@@ -231,7 +251,7 @@ class PlotConfig(Spec):
     _y = field_validator("y_range")(classmethod(lambda cls, v: v if v is None else _check_interval(v)))
 
 
-class PlotSpec(Spec):
+class PlotSpec(FigureSpec):
     """A plot: axes and the elements drawn on them, in order."""
 
     config: PlotConfig

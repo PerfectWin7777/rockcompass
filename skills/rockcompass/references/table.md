@@ -26,6 +26,12 @@ statistics table, a table of measurements or of material properties.
 | `rows[].type` | no (`"data_row"`) | `"header"`, `"data_row"` or `"footer"` (a footer is separated by a rule). |
 | `rows[].cells` | yes | Cell texts. A cell that starts with `$` is LaTeX math and is kept as is (`"$x^2$"`); any other cell is plain text and is escaped, so `%`, `&`, `_`, `#` are safe. |
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Rules checked before drawing
 
 - every row has the same number of cells;

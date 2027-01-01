@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Literal, Optional, Tuple
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from ..sign.schema import clean_tkz_options
 
 PointType = Literal["start", "end", "min", "max", "discontinuity", "forbidden_start", "forbidden_end"]
@@ -69,7 +69,7 @@ class IntermediateValue(Spec):
         return value
 
 
-class VariationSpec(Spec):
+class VariationSpec(FigureSpec):
     """A variation table built with tkz-tab."""
 
     options: Optional[List[str]] = Field(None, description="tkz-tab options for \\\\tkzTabInit.")

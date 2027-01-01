@@ -5,7 +5,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from ...render.options import clean_style
 
 
@@ -35,7 +35,7 @@ class Edge(Spec):
         return clean_style(value)
 
 
-class GraphSpec(Spec):
+class GraphSpec(FigureSpec):
     """A graph: vertices with positions, and the edges between them."""
 
     style: Literal["Normal", "Art", "Shade"] = Field(

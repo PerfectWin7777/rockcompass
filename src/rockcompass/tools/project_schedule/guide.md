@@ -36,7 +36,7 @@ answers drawn) and becomes the solution with `"solution": true`.
 | `calendar` | `{"start": "2027-01-25", "working_days": ["mon", ..., "fri"]}`: real dates on the Gantt chart (unit `days` only) | none |
 | `gantt_schedule` | `earliest` or `latest`: the schedule drawn on the Gantt chart and used by the workload histogram | `earliest` |
 | `rank_column` | precedence table: include the column of ranks | `true` |
-| `decimal_sign` | `"."` or `","` | `"."` |
+| `decimal_sign` | `"."` or `","` | `","` in French, `"."` in English |
 
 A task:
 
@@ -66,6 +66,12 @@ The specification is rejected with a clear message when a task is listed
 twice, a predecessor is unknown, a task is its own predecessor, the
 predecessors form a cycle (the cycle is named), or a workload histogram is
 asked for without workers.
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## Figures
 

@@ -4,7 +4,7 @@ from typing import Annotated, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, model_validator
 
-from .._base import Color, Spec
+from .._base import Color, FigureSpec, Spec
 
 Mark = Literal["*", "o", "x", "+", "square*", "diamond*", "triangle*", "none"]
 LineStyle = Literal["solid", "dashed", "dotted", "dashdotted"]
@@ -30,7 +30,9 @@ class ChartConfig(Spec):
     height: float = Field(7, gt=0, le=40, description="Height in centimetres.")
     grid: bool = Field(True, description="Light grid behind the data.")
     legend: bool = Field(True, description="Show the legend when series have names.")
-    legend_position: Literal["north east", "north west", "south east", "south west", "outer north east", "below"] = "north east"
+    legend_position: Optional[Literal["north east", "north west", "south east", "south west", "outer north east",
+                                      "below"]] = Field(None, description=(
+        "Place of the legend. When omitted: the first corner where it hides no data, or else outside the frame."))
     palette: Optional[List[Color]] = Field(None, min_length=1, description="Colours used in turn by series without a colour.")
     decimals: int = Field(2, ge=0, le=6, description="Decimals of the numbers written on the chart.")
 
@@ -329,7 +331,7 @@ Chart = Annotated[
 ]
 
 
-class ChartSpec(Spec):
+class ChartSpec(FigureSpec):
     """A chart: its frame (config) and its data (chart)."""
 
     config: ChartConfig = Field(default_factory=ChartConfig)

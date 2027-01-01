@@ -134,12 +134,31 @@ class DilutionSetup(_Setup):
                               "final_concentration": "concentration", "final_volume": "volume", "solute": "species"})
 
 
+class CalorimeterSetup(_Setup):
+    """A calorimeter: insulated vessel, water, thermometer, stirrer, and the body put in the water."""
+
+    type: Literal["calorimeter"] = "calorimeter"
+    contents: Text = Field("", description="The liquid: 'water, 200 g'. Named 'water' when omitted.")
+    contents_color: Optional[Tint] = None
+    body: Text = Field("", description="The solid in the liquid: 'copper block, 100 g'. None when omitted.")
+    temperature: Optional[float] = Field(None, ge=-50, le=150, description="Read on the thermometer, in degrees C.")
+    stirrer: bool = Field(True, description="The stirrer through the lid.")
+    resistor: bool = Field(False, description="A heating resistor in the liquid, with its two terminals.")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _body_names(cls, data: Any) -> Any:
+        return aliases(data, {"object": "body", "solid": "body", "metal": "body", "block": "body", "sample": "body",
+                              "water": "contents", "heater": "resistor", "heating_resistor": "resistor"})
+
+
 Scene = Annotated[Union[TitrationSetup, RefluxSetup, DistillationSetup, FiltrationSetup, VacuumFiltrationSetup, SeparatingFunnelSetup,
-                        GasCollectionSetup, DilutionSetup], Field(discriminator="type")]
+                        GasCollectionSetup, DilutionSetup, CalorimeterSetup], Field(discriminator="type")]
 _KINDS = {"titration_setup": "titration", "reflux_heating": "reflux", "heating_under_reflux": "reflux", "chauffage_a_reflux": "reflux",
           "fractional_distillation": "distillation", "simple_distillation": "distillation", "steam_distillation": "distillation",
           "hydrodistillation": "distillation", "buchner": "vacuum_filtration", "decantation": "separating_funnel", "extraction":
-          "separating_funnel", "liquid_liquid_extraction": "separating_funnel", "gas": "gas_collection", "dosage": "titration"}
+          "separating_funnel", "liquid_liquid_extraction": "separating_funnel", "gas": "gas_collection", "dosage": "titration",
+          "calorimetry": "calorimeter", "calorimetre": "calorimeter", "calorimètre": "calorimeter", "dewar": "calorimeter"}
 
 
 def _guess(data: Dict[str, Any]) -> Optional[str]:

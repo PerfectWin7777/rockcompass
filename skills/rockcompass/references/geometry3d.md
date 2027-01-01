@@ -30,8 +30,8 @@ and angles, with exact forms such as `4*sqrt(3)` where the value allows one.
 }
 ```
 
-Steps run in order. Point steps and solid steps define named points; later
-steps refer to them by id. Ids start with a letter and may contain letters,
+Point steps and solid steps define named points; the other steps refer to them
+by id, before or after them. Ids start with a letter and may contain letters,
 digits, `_` and `'` (`A`, `A'`, `O1`). Coordinates are `[x, y, z]`, with `z`
 pointing up.
 
@@ -164,6 +164,12 @@ The facts give the shape of a polygon section (`equilateral triangle`,
 
 Distances also come with an exact form when one exists, for example
 `{"value": 6.928203, "exact": "4*sqrt(3)"}`. Angles are in degrees.
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## How the hidden lines are found
 

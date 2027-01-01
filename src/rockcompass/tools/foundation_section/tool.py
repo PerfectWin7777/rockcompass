@@ -13,6 +13,7 @@ from ...drafting.drawing import text_size
 from ...registry import register
 from ...style import part, wanted
 from ...render.escape import safe_text
+from ...words import word
 from .._base import BaseTool
 from .engine import facts, levels, outlines, part_names, widths
 from .schema import FoundationSectionSpec
@@ -28,7 +29,7 @@ class _Figure:
     def __init__(self, spec: FoundationSectionSpec):
         self.spec = spec
         self.d = Drawing()
-        self.nf = NumberFormat(spec.decimal_sign)
+        self.nf = NumberFormat(spec.sign)
         self.lv = levels(spec)
         self.w = widths(spec)
         self.parts = outlines(spec)
@@ -227,7 +228,7 @@ class _Figure:
             x, y = targets[key]
             p = self.P(x, y if key in ("wall", "ring_beam") else self.wall_y(y))
             with part("labels", f"label_{key}"):
-                d.leader(p, name, (self.m * column, p[1]), FONT)
+                d.leader(p, word(name), (self.m * column, p[1]), FONT)
 
     # ---------------------------------------------------------------- dimensions
     def dimensions(self) -> None:
@@ -295,23 +296,23 @@ class _Figure:
         x, g = self.ngl
         sgn = -self.m
         # beside the dimension of its depth; without it, at the end of the ground line
-        beside = self.x_depth + sgn * 0.1 if hasattr(self, "x_depth") else x - sgn * text_size("NGL", FONT)[0]
+        beside = self.x_depth + sgn * 0.1 if hasattr(self, "x_depth") else x - sgn * text_size(word("NGL"), FONT)[0]
         with part("ground_name"):
             self.d.place_text([((beside, g + 0.06), "south east" if sgn < 0 else "south west"),
                                ((x, g + 0.06), "south west" if sgn < 0 else "south east"),
                                ((x + sgn * 0.5, g + 0.06), "south"), ((x + sgn * 0.9, g + 0.06), "south"),
-                               ((x, g + 0.4), "south west" if sgn < 0 else "south east")], "NGL", FONT)
+                               ((x, g + 0.4), "south west" if sgn < 0 else "south east")], word("NGL"), FONT)
         d = self.d
         xs = [p for seg in d.segments for p in (seg[0][0], seg[1][0])] + [b.x0 for b in d.texts] + [b.x1 for b in d.texts]
         ys = [p for seg in d.segments for p in (seg[0][1], seg[1][1])] + [b.y0 for b in d.texts]
         if not xs:                                                           # everything is hidden
             return d.to_tikz()
         cx, bottom = (min(xs) + max(xs)) / 2, min(ys) - 0.25
-        title = safe_text(self.spec.title, 80) if self.spec.title else "Section through the wall foundation"
+        title = safe_text(self.spec.title, 80) if self.spec.title else word("Section through the wall foundation")
         with part("title"):
             d.put_text((cx, bottom), rf"\textbf{{{title}}}", "north", r"\small")
         with part("scale"):
-            d.put_text((cx, bottom - 0.45), f"Scale {scale_fraction(self.scale)}, dimensions in cm", "north", FONT)
+            d.put_text((cx, bottom - 0.45), f"{word('Scale')} {scale_fraction(self.scale)}, {word('dimensions in cm')}", "north", FONT)
         return d.to_tikz()
 
 

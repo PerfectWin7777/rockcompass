@@ -5,7 +5,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 
 class TableConfig(Spec):
@@ -26,7 +26,7 @@ class TableRow(Spec):
     cells: List[str] = Field(..., min_length=1, description="Cell texts. A cell starting with '$' is LaTeX math.")
 
 
-class TableSpec(Spec):
+class TableSpec(FigureSpec):
     """A table of values or data."""
 
     style: Literal["modern", "classic_grid"] = Field(

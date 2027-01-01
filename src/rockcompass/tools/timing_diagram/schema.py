@@ -4,7 +4,7 @@ from typing import Dict, List, Literal, Optional, Union
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 WAVE_CHARS = {"0": "0", "1": "1", "l": "0", "h": "1", "L": "0", "H": "1", "x": "x", "X": "x", ".": "."}
 
@@ -140,7 +140,7 @@ class TimingShow(Spec):
     time: bool = Field(False, description="Number the slots under the diagram.")
 
 
-class TimingDiagramSpec(Spec):
+class TimingDiagramSpec(FigureSpec):
     """Signals over time, outputs computed from them."""
 
     title: Optional[str] = Field(None, max_length=80)

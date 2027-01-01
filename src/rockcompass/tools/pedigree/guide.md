@@ -60,6 +60,12 @@ into the family takes the generation of the partner. The rows are ordered so
 that siblings stay together, each partner who marries in stands beside the
 spouse, and children are centred under their parents.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Facts
 
 `individuals` (id, number, generation, sex, affected, carrier, father and

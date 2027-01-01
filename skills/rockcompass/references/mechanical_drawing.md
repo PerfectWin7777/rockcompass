@@ -37,7 +37,7 @@ title block empty.
 | `blank_views` | views drawn as empty frames, for the student to complete | none |
 | `section` | the front view becomes the section A-A by the middle plane, marked on the top view (block or disc) | `false` |
 | `show` | `hidden_edges`, `dimensions`, `axes`, `title_block`, `mass` | all `true` |
-| `decimal_sign` | `"."` or `","` | `"."` |
+| `decimal_sign` | `"."` or `","` | `","` in French, `"."` in English |
 
 Units are millimetres. Axes: x to the right, y to the back, z up; the origin
 is the front left corner of the underside. A disc lies flat with its centre
@@ -70,6 +70,12 @@ The tool checks that every feature fits in the part: holes inside, depths
 smaller than the part, a counterbore wider and shallower than its hole, the
 holes of a circle apart from each other, grooves and keyways on one step and
 clear of the chamfers.
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## Layout
 

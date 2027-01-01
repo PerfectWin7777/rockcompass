@@ -34,7 +34,7 @@ class _BeamFigure:
         self.k = BEAM_WIDTH_CM / spec.length
         self.bottom = -BEAM_HALF          # lowest height drawn so far (the diagrams stack below it)
         self.top = BEAM_HALF
-        self.nf = NumberFormat(spec.decimal_sign)
+        self.nf = NumberFormat(spec.sign)
         self.dec = spec.decimals
         self.fu = spec.force_unit
         self.qu = f"{spec.force_unit}/{spec.length_unit}"

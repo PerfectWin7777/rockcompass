@@ -18,6 +18,12 @@ domain.
 The regional maps have a north arrow and a scale bar by default. The world map
 has no single scale, so it has no scale bar.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Places
 
 A place is written as a string or an object:

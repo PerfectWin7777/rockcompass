@@ -18,7 +18,7 @@ from typing import Annotated, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field, model_validator
 
-from .._base import Anchor, Color, Spec
+from .._base import Anchor, Color, FigureSpec, Spec
 
 Id = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z][A-Za-z0-9_']*$")]
 Pair = Tuple[float, float]
@@ -220,6 +220,6 @@ class PrismScene(Spec):
 Scene = Annotated[Union[LensesScene, MirrorScene, RefractionScene, PrismScene], Field(discriminator="type")]
 
 
-class OpticsSpec(Spec):
+class OpticsSpec(FigureSpec):
     config: OpticsConfig = Field(default_factory=OpticsConfig)
     scene: Scene

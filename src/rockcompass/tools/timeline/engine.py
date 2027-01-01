@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Dict, List, Optional, Tuple
 
+from ...words import date_words, word
 from .schema import MONTHS, TimelineEvent, TimelineSpec
 
 STEPS = (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000)
@@ -37,7 +38,7 @@ def year_text(year: float, era: str) -> str:
         return f"{y:g}" if isinstance(y, float) else str(y)
     if era == "signed":
         return f"-{-y:g}"
-    return f"{-y:g} {'BC' if era == 'bc_ad' else 'BCE'}"
+    return f"{-y:g} {word('BC' if era == 'bc_ad' else 'BCE')}"
 
 
 def years_between(a: float, b: float, era: str) -> float:
@@ -65,8 +66,8 @@ def event_date_text(e: TimelineEvent, era: str) -> str:
     if month is None:
         return text
     if day is None:
-        return f"{MONTHS[month - 1]} {text}"
-    return f"{day} {MONTHS[month - 1]} {text}"
+        return f"{word(MONTHS[month - 1])} {text}"
+    return f"{date_words(day, MONTHS[month - 1])} {text}"
 
 
 def text_lines(text: str, width: float) -> int:

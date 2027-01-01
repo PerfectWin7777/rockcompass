@@ -11,8 +11,9 @@ import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from ...registry import register
-from ...style import Parts, part
+from ...style import Parts, no_styling, part
 from ...render.escape import safe_mixed
+from ...words import decimal, pgf_numbers, word
 from .._base import BaseTool
 from . import stats
 from .schema import (
@@ -49,7 +50,7 @@ def num(value: float, decimals: int) -> str:
     if rounded == int(rounded) and abs(rounded) < 1e15:
         return str(int(rounded))
     text = f"{rounded:.{decimals}f}".rstrip("0").rstrip(".")
-    return "0" if text in ("-0", "") else text
+    return "0" if text in ("-0", "") else decimal(text)
 
 
 def _math(value: float, decimals: int) -> str:
@@ -90,6 +91,7 @@ class _Axis:
         self.palette = list(config.palette or DEFAULT_PALETTE)
         self.has_legend = False
         self.legend_wanted = False
+        self.legend_position = config.legend_position or "north east"
 
     def color(self, index: int, explicit: Optional[str]) -> str:
         return explicit or self.palette[index % len(self.palette)]
@@ -112,6 +114,8 @@ class _Axis:
             "trig format plots=rad",
             "clip=false",
         ]
+        if pgf_numbers():
+            options.append(pgf_numbers())
         x_text = self.text(c.x_label) if c.x_label else (x_label or "")
         y_text = self.text(c.y_label) if c.y_label else (y_label or "")
         if x_text:
@@ -142,7 +146,7 @@ class _Axis:
         return [r"\begin{tikzpicture}", r"\begin{axis}[", "    " + ",\n    ".join(options), "]"]
 
     def _legend_options(self) -> List[str]:
-        position = self.c.legend_position
+        position = self.legend_position
         common = "legend cell align=left"
         if position == "outer north east":
             return [common, "legend style={at={(1.03,1)}, anchor=north west, font=\\small}"]
@@ -327,7 +331,7 @@ def _histogram(chart: Histogram, axis: _Axis) -> Tuple[List[str], Dict[str, Any]
     y_range = axis.c.y_range or _value_range(0, max(b.height for b in bars))
     bounds = sorted({b.lower for b in bars} | {b.upper for b in bars})
     extra = [f"xtick={{{','.join(_n(x) for x in bounds)}}}"] if not axis.c.x_step else []
-    y_label = "Frequency density" if density else "Count"
+    y_label = word("Frequency density" if density else "Count")
     lines = axis.header(x_range, y_range, extra + axis.grid("y"), y_label=y_label)
     for b in bars:
         lines.append(f"  \\filldraw[fill={chart.color}, draw=black] (axis cs:{_n(b.lower)},0) rectangle "
@@ -700,6 +704,13 @@ def _named(chart) -> bool:
 def _render(spec: ChartSpec) -> Tuple[List[str], Dict[str, Any]]:
     axis = _Axis(spec.config)
     axis.legend_wanted = _named(spec.chart)
+    if spec.config.legend and axis.legend_wanted and not spec.config.legend_position and spec.chart.type != "pie":
+        from .scene import ChartScene
+
+        with no_styling():
+            drawn = ChartScene(spec)
+            drawn.build()
+        axis.legend_position = drawn.legend_place() if drawn.entries else axis.legend_position
     lines, facts = _DRAW[spec.chart.type](spec.chart, axis)
     if spec.chart.type != "pie":
         lines += _Axis.footer()

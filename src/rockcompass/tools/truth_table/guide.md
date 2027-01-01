@@ -37,6 +37,12 @@ Each output gives either an expression or its minterms. A single output can
 also be given at the top level: `{"expression": "AB + C"}` or
 `{"minterms": [1, 3, 5], "dont_cares": [7]}`.
 
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
+
 ## Expression syntax
 
 The same syntax serves `truth_table`, `karnaugh_map`, `logic_diagram` and

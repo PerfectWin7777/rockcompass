@@ -101,9 +101,14 @@ def exponential(spec: s.TransientSpec, o: Dict[str, Any], parts: List[Tuple[str,
     tau, y = o["tau"], origin[1]
     for k, name in enumerate(names):
         f = o["functions"][name]
-        g, fx, fy = one_curve(sk, (origin[0], y), size, name, f, o["end"], st, breaks)
+        g, fx, fy = one_curve(sk, (origin[0], y), size, name, f, o["end"], st and not sc.show.curve, breaks)
         y -= step
         if st:
+            if sc.show.curve and k == 0 and not o["others"] and sc.show.tangent and "tangent" in sc.show.model_fields_set:
+                first, last = f(1e-9 * tau), f((o["turn"] or 50 * tau) * (1 - 1e-9))
+                top = last if abs(last) > 1e-6 * abs(first) else 0.0
+                with part("tangent"):                                       # asked for: the pupils read tau on it
+                    sk.segment(g.at(0, first / fy), g.at(tau / fx, top / fy), f"{sk.color('help')}, semithick, dashed", register=False)
             continue
         if k == 0 and sc.points:
             role = sk.color("path" if sk.color(role_of(sc, name)) != sk.color("path") else "second")
@@ -181,7 +186,7 @@ def draw_rc(spec: s.TransientSpec) -> Sketch:
     resistor = "$R$" if sc.other_resistances else text("R", sc.resistance, OHM)
     parts = [first, ("resistor", resistor), ("capacitor", text("C", sc.capacitance, "F"))]
     data = [f"$E = {quantity_(spec, sc.emf, 'V')}$"] if sc.emf and sc.process == "discharge" else []
-    if sc.time_constant:
+    if sc.time_constant and not (spec.statement and sc.show.curve):                 # else the pupils read it
         data.append(rf"$\tau = {quantity_(spec, sc.time_constant, 's')}$")
     if sc.discharge_resistance:
         data.append(f"$R' = {quantity_(spec, sc.discharge_resistance, OHM)}$")
@@ -227,7 +232,7 @@ def draw_rl(spec: s.TransientSpec) -> Sketch:
         data.append(text("E", sc.emf, "V"))
     if sc.coil_resistance:
         data += [text("L", sc.inductance, "H")] * (sc.inductance is not None) + [text("r", sc.coil_resistance, OHM)]
-    if sc.time_constant:
+    if sc.time_constant and not (spec.statement and sc.show.curve):                 # else the pupils read it
         data.append(rf"$\tau = {quantity_(spec, sc.time_constant, 's')}$")
     if not sc.show.circuit or sc.view == "graph":
         data = [text("E", sc.emf, "V"), "" if sc.other_resistances else text("R", sc.resistance, OHM)] + data
@@ -298,7 +303,7 @@ def draw_rlc(spec: s.TransientSpec) -> Sketch:
             continue
         f = main["u"] if name == "u_C" else main["i"]
         reach = [o["U"], -o["U"] * (1.0 if main["w"] and not main["a"] else 0.0)] if name == "u_C" else []
-        g, fx, fy = one_curve(sk, (origin[0], y), size, name, f, end, st, [], reach)
+        g, fx, fy = one_curve(sk, (origin[0], y), size, name, f, end, st and not sc.show.curve, [], reach)
         if not st and name == "u_C":
             if o["others"]:
                 for j, other in enumerate(o["others"], 1):

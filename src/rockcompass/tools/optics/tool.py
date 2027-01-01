@@ -4,11 +4,13 @@ All positions come from :mod:`.engine`; this module only writes them out.
 """
 
 import math
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...registry import register
 from ...style import Parts, part, symbol_name, wanted
 from ...render.escape import math_label, safe_math, safe_mixed, strip_dollars
+from ...words import decimal
 from .._base import BaseTool
 from . import engine as e
 from . import schema as s
@@ -46,7 +48,7 @@ def _fmt(x: float, decimals: int) -> str:
 
 
 def _angle_name(name: str, value: float, decimals: int) -> str:
-    return _math(name) if name else f"${_fmt(value, decimals)}^\\circ$"
+    return _math(name) if name else f"${decimal(_fmt(value, decimals))}^\\circ$"
 
 
 class _Figure:
@@ -330,7 +332,8 @@ class _Figure:
         for medium, n_name, y, anchor in ((sc.first, "n_1", 0.92 * top, "north west"),
                                           (sc.second, "n_2", 0.92 * bottom, "south west")):
             with part("medium_names", "first_medium" if n_name == "n_1" else "second_medium"):
-                name = (_text(medium.label) + " " if medium.label else "") + f"(${n_name} = {_fmt(medium.index, 3)}$)"
+                told = re.search(r"\bn(_\{?\w+\}?)?\s*=", medium.label or "")            # the name gives the index already
+                name = _text(medium.label) if told else (_text(medium.label) + " " if medium.label else "") + f"(${n_name} = {decimal(_fmt(medium.index, 3))}$)"
                 self.add(f"  \\node[anchor={anchor}, font=\\small] at ({_n(span[0] + 0.05 * L)},{_n(y)}) {{{name}}};")
         sgn = 1 if sc.from_side == "left" else -1
         i1 = sc.incidence

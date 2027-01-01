@@ -14,7 +14,7 @@ from typing import List, Literal, Optional, Union
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from ..stereonet.schema import COLORS, parse_azimuth, parse_color
 
 MAX_VALUES = 2000
@@ -31,7 +31,7 @@ class RoseShow(Spec):
     values: bool = Field(False, description="The count of each petal at its tip.")
 
 
-class RoseSpec(Spec):
+class RoseSpec(FigureSpec):
     """A rose diagram of directions."""
 
     title: Optional[str] = Field(None, max_length=80)

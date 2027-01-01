@@ -1,0 +1,10 @@
+{
+  "scene": {
+    "type": "calorimeter",
+    "contents": "eau, 200 g",
+    "body": "bloc de cuivre, 100 g",
+    "temperature": 24.5
+  },
+  "language": "fr",
+  "width": 13
+}

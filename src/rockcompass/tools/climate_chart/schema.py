@@ -11,7 +11,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 MONTHS_EN = ("J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D")
 MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -28,7 +28,7 @@ class ClimateShow(Spec):
     grid: bool = Field(True)
 
 
-class ClimateSpec(Spec):
+class ClimateSpec(FigureSpec):
     """The monthly normals of one station."""
 
     title: Optional[str] = Field(None, max_length=80)

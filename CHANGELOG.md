@@ -5,7 +5,43 @@ All notable changes to RockCompass are listed here. Versions follow
 
 ## Unreleased
 
+### Added
+
+- `language` (`"en"`, `"fr"`) and `decimal_sign` at the top of the specification of every tool: the
+  words of the figure in French, its numbers with a comma.
+- `mechanics`: `statement` leaves out the forces, components, reactions and accelerations that the
+  reader has to find; the steps `profile` (relief, cliff) and `track` (circular arc), which carry
+  blocks and balls; the radius of the body of an `orbit`.
+- `lab_apparatus`: the scene `calorimeter`.
+- `laplace_force`: `rod_name` names the ends of the rod on the rails.
+- `transient`: `show.curve` gives the curve in a `statement`; the time constant alone is enough for
+  the voltages of an RC circuit.
+- `plot`: a coordinate of a point may be an expression, `"e^(-2)"`.
+- `geometry2d`: a `label_segment` can go `"above"` or `"below"`.
+
+### Changed
+
+- `chart`: without `legend_position`, the legend goes where it hides no data, instead of always at the
+  north east.
+- `circuit` refuses a voltmeter connected across a plain wire, and warns of components drawn on each
+  other.
+- `graph`: a name of three letters or more is upright text, all the vertices have the same size, and
+  the graph is spread out when long names need more room.
+
 ### Fixed
+
+- Accented words in `\text{...}` were printed as source code.
+- `graph`: a weight no longer covers a vertex, another weight or an edge.
+- `mechanics`, `geometry2d` and `geometry3d`: a step can use an object defined further down, and an id
+  is accepted for coordinates in `mechanics`. The names of points keep clear of the hatching, and the
+  tension of a rope pulls on a beam.
+- `geometry3d`: the hidden sides of a section are dashed; names keep off the edges.
+- `geometry2d`: the origin is named once, the measures and the names keep clear of the lines and of
+  the numbers of the axes.
+- `plot`: the label of an asymptote stays in the frame, and the value of a point on an axis is not
+  written twice.
+- `optics`: the index is not written again when the name of the medium gives it.
+- `charged_particle`: `show.deflections` in a qualitative figure draws the screen.
 
 - In a `stratigraphic_log`, the style of a rock no longer reaches the one mixed with it: colouring the
   limestone of a limestone and marl alternation leaves the marl as it is in the legend, and hiding a

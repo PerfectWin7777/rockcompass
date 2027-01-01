@@ -6,14 +6,16 @@ import pytest
 
 import rockcompass as rc
 
-TOOLS = [t for t in rc.list_tools() if "language" in rc.get_tool(t).spec_model.model_fields]
+TOOLS = rc.list_tools()
 
 
 def written(tool, spec):
     """The texts of the figure, without the lengths and scales of the TikZ code."""
     tikz = re.sub(r"\\fontsize\{[^}]*\}\{[^}]*\}", "", rc.draw(tool, spec).tikz)
     nodes = re.findall(r"node[^;{]*\{(.*)\};$", tikz, re.M)
-    return re.sub(r"\\scalebox\{[^}]*\}|\d+\.\d+(?:cm|mm|pt|em)\b", "", "\n".join(nodes))
+    places = (r"\([-\d. ]+[,:][-\d. ]+\)|\\scalebox\{[^}]*\}|\d+\.\d+(?:cm|mm|pt|em|ex)\b|radius=[\d.]+|\[[^]]*\]"
+              r"|(?:start|end) angle=[-\d.]+|\([-\d.]+:[-\d.]+pt\)|anchor=[-\d.]+")
+    return re.sub(places, "", "\n".join(nodes))
 
 
 @pytest.mark.parametrize("tool", TOOLS)

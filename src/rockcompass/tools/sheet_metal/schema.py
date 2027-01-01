@@ -11,7 +11,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 
 PARTS = ("cylinder", "oblique_cylinder", "frustum", "branch", "elbow", "bent_part")
 PART_FIELDS = {
@@ -30,7 +30,7 @@ REQUIRED = {
     "elbow": ("diameter", "bend_radius"),
     "bent_part": ("straight_lengths", "bend_angles"),
 }
-COMMON_FIELDS = {"part", "figure", "title", "thickness", "diameter_type", "generatrices", "show", "decimal_sign"}
+COMMON_FIELDS = {"part", "figure", "title", "thickness", "diameter_type", "generatrices", "show", "decimal_sign", "language"}
 
 _PART_ALIASES = {
     "shell": "cylinder", "virole": "cylinder", "cylindrical_shell": "cylinder",
@@ -60,7 +60,7 @@ class SheetShow(Spec):
     table: bool = Field(False, description="Table of the generatrix lengths under the development.")
 
 
-class SheetMetalSpec(Spec):
+class SheetMetalSpec(FigureSpec):
     part: Literal["cylinder", "oblique_cylinder", "frustum", "branch", "elbow", "bent_part"] = Field(
         ..., description="cylinder (shell), oblique_cylinder (cut by an oblique plane), frustum (of a right cone), "
                          "branch (pipe on a main pipe, perpendicular axes that meet), elbow (segmented), bent_part.")
@@ -97,7 +97,6 @@ class SheetMetalSpec(Spec):
                                                                  "times e from the inside; 0.5 = mid-thickness.")
     width: float = Field(60, gt=1, le=5000, description="Bent part: width of the strip (blank).")
     show: SheetShow = Field(default_factory=SheetShow)
-    decimal_sign: Literal[".", ","] = Field(".", description="Decimal sign of the numbers on the figure.")
 
     @field_validator("part", mode="before")
     @classmethod

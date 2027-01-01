@@ -11,7 +11,7 @@ from typing import List, Literal, Optional
 
 from pydantic import Field, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from ..steel_profile.catalog import parse
 
 _STRUCTURE_ALIASES = {"roof_truss": "truss", "lattice": "truss", "lattice_girder": "truss",
@@ -69,7 +69,7 @@ class FrameShow(Spec):
     forces: bool = Field(False, description="Member forces written along the members (+ tension, - compression).")
 
 
-class SteelFrameSpec(Spec):
+class SteelFrameSpec(FigureSpec):
     structure: Literal["truss", "portal_frame"] = Field("truss", description="A truss on a pin and a roller, "
                                                                              "or a portal frame.")
     title: Optional[str] = Field(None, max_length=80)
@@ -92,7 +92,6 @@ class SteelFrameSpec(Spec):
         None, gt=0, le=1e4, description="Truss only: a downward load (kN) at every top-chord joint, half of it "
                                         "at the two end joints, as purlins carry a roof.")
     show: FrameShow = Field(default_factory=FrameShow)
-    decimal_sign: Literal[".", ","] = Field(".", description="Decimal sign of the numbers on the figure.")
 
     @field_validator("structure", mode="before")
     @classmethod

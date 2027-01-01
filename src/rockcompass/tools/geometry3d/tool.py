@@ -10,9 +10,11 @@ from typing import Any, Dict, List, Tuple
 
 import numpy as np
 
+from ...drafting.drawing import text_size
 from ...registry import register
 from ...style import Parts, current, part, restored, stack, wanted
 from ...render.escape import math_label, safe_mixed
+from .._axis import _crosses
 from .._base import BaseTool
 from . import engine as g
 from . import schema as s
@@ -53,6 +55,7 @@ class _Figure:
         self.size = float(np.linalg.norm(arr.max(axis=0) - arr.min(axis=0))) or 1.0
         self.vis = g.Visibility(list(self.scene.solids.values()), self.proj, self.size)
         flat = np.array([self.proj(p) for p in pts]) if pts else np.zeros((1, 2))
+        self._outlines = None
         self.center2d = flat.mean(axis=0)
         self.layers: Dict[str, Parts] = {k: Parts() for k in ("fill", "hidden", "visible", "marks", "labels")}
 
@@ -90,6 +93,35 @@ class _Figure:
         for visible, run in runs:
             self.stroke(run, visible, color, thickness, line)
 
+    def outlines(self) -> List[List[Tuple[float, float]]]:
+        """The lines of the figure on the page, in cm, which the names keep off."""
+        if self._outlines is None:
+            k, self._outlines = self.config.scale, []
+            for sol in self.scene.solids.values():
+                self._outlines += [[*c.points, *c.points[:1]] if c.closed else list(c.points) for c in sol.curves(self.proj)]
+            for d in self.scene.draws:
+                if d.kind in ("curve", "vector"):
+                    self._outlines.append([*d.points, *d.points[:1]] if d.closed else list(d.points))
+            self._outlines = [[tuple(k * q for q in self.proj(p)) for p in line] for line in self._outlines]
+        return self._outlines
+
+    def name_side(self, p, text: str, usual: str) -> str:
+        """The side of a point where its name is clear of every line: the usual one, else the nearest free one."""
+        k = self.config.scale
+        x, y = (k * q for q in self.proj(p))
+        w, h = text_size(text, "\\normalsize")
+        w, h = 0.85 * w, 0.8 * h
+        start = list(DIRECTIONS).index(usual)
+        for turn in (0, 1, -1, 2, -2, 3, -3, 4):
+            side = DIRECTIONS[(start + turn) % 8]
+            dx = ("right" in side) - ("left" in side)
+            dy = ("above" in side) - ("below" in side)
+            cx, cy = x + dx * (w / 2 + 0.07), y + dy * (h / 2 + 0.07)
+            box = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+            if not any(_crosses(line, box, 0.0) for line in self.outlines()):
+                return side
+        return usual
+
     def anchor(self, p, wanted: str = "auto") -> str:
         if wanted != "auto":
             return wanted
@@ -119,8 +151,9 @@ class _Figure:
                 if not text:
                     continue
                 p = self.scene.points[name]
+                side = self.name_side(p, _math(text), self.anchor(p)) if pos == "auto" else pos
                 with part("points", name):
-                    self.layers["labels"].append(f"  \\node[{self.anchor(p, pos)}, inner sep=2pt] at {self.xy(p)} "
+                    self.layers["labels"].append(f"  \\node[{side}, inner sep=2pt] at {self.xy(p)} "
                                                  f"{{{_math(text)}}};")
         k = self.config.scale
         body = [line for key in ("fill", "hidden", "visible", "marks", "labels") for line in self.layers[key]]

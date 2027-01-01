@@ -43,9 +43,15 @@ mixes: `"teal"`, `"red!70!black"`, `"blue!40"`.
 | `width`, `height` | `11`, `7` | Size in centimetres. |
 | `grid` | `true` | Light grid behind the data. |
 | `legend` | `true` | Show a legend when the series or signals have names. |
-| `legend_position` | `"north east"` | `"north east"`, `"north west"`, `"south east"`, `"south west"`, `"outer north east"` (right of the chart) or `"below"` (under the chart, in one row). |
+| `legend_position` | automatic | Without it, the first corner where the legend hides no data, or else the right of the chart. `"north east"`, `"north west"`, `"south east"`, `"south west"`, `"outer north east"` (right of the chart) or `"below"` (under the chart, in one row). |
 | `palette` | built in | Colours used in turn by the series that have no `color`. |
 | `decimals` | `2` | Decimals of the numbers written on the chart. Facts keep full precision. |
+
+### Language and decimal sign
+
+`"language": "fr"`, at the top of the specification, writes the words of the
+figure in French and its numbers with a comma; `"en"` is the default.
+`"decimal_sign"` (`"."` or `","`) chooses the sign alone.
 
 ## Chart types
 

@@ -19,7 +19,7 @@ from typing import Annotated, List, Literal, Optional, Union
 
 from pydantic import Field, PrivateAttr, field_validator, model_validator
 
-from .._base import Spec
+from .._base import FigureSpec, Spec
 from .formula import FormulaError, parse_equation, parse_species
 from .layout import LayoutError
 from .smiles import SmilesError, parse_smiles
@@ -222,7 +222,7 @@ class ReactionScene(Spec):
 Scene = Annotated[Union[MoleculesScene, EquationScene, ReactionScene], Field(discriminator="type")]
 
 
-class ChemistrySpec(Spec):
+class ChemistrySpec(FigureSpec):
     config: ChemistryConfig = Field(default_factory=ChemistryConfig)
     scene: Scene
 
