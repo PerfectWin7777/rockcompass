@@ -3,7 +3,7 @@
 All notable changes to RockCompass are listed here. Versions follow
 [PEP 440](https://peps.python.org/pep-0440/).
 
-## Unreleased
+## 0.4.0
 
 ### Added
 
@@ -42,7 +42,6 @@ All notable changes to RockCompass are listed here. Versions follow
   written twice.
 - `optics`: the index is not written again when the name of the medium gives it.
 - `charged_particle`: `show.deflections` in a qualitative figure draws the screen.
-
 - In a `stratigraphic_log`, the style of a rock no longer reaches the one mixed with it: colouring the
   limestone of a limestone and marl alternation leaves the marl as it is in the legend, and hiding a
   rock leaves the beds, the lenses, the nodules or the symbols of the other. The name of a layer still
